@@ -12,7 +12,7 @@ The DM draws it on a page of the [map builder](map-builder-draw.md), so it needs
 1. Draw at least two rooms in one map project and put each [in the game](map-publishing.md).
 2. On the drawing page press **Region map**. Add the largest place first, then the places in it. Say which room a place is.
 3. **Draw its outline:** press the corners on the map, then **Finish the outline**.
-4. **New way:** say what the hero does ("Dive to the reef"), choose the two rooms, and drag over the squares of each spot. **Make the way back** adds the return, which can differ in time and conditions. A way without one goes one way only.
+4. **New way:** say what the hero does ("Dive to the reef"), choose the two rooms, and drag over the squares of each spot. A spot in water or empty space can have [a height](swimming-and-drifting.md#ways-at-a-height). **Make the way back** adds the return, which can differ in time and conditions. A way without one goes one way only.
 5. **Put it in the game.** The page says first what stands against it, and warns of a room nobody can come to, one with no way back to the start, and one behind a locked door.
 
 | Of a way | What it does |

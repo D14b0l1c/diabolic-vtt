@@ -49,6 +49,7 @@ calls them. A few are also served to the pages under `/engine/` (`vision.js`, `v
 | `map-atlas-pack.js` | The drawings in a campaign's folder: written by Save to library, checked when read | [Map publishing](map-publishing.md#in-a-campaign) |
 | `backup-parts.js` | What a saved-game backup holds beside the game: drawings and region maps | [Saved-game backups](game-backups.md) |
 | `environment-rules.js` | Breath, and the time that passes for each hero | [What water and empty space do](environment-rules.md) |
+| `vertical-movement.js` | Swimming and drifting up and down in one room: what holds a creature up and what stops it | [Up and down in one room](swimming-and-drifting.md) |
 | `environment.js` | What is round a drawn room: the choices, the art each starts with and what players read. No rules | [Surroundings](map-surroundings.md) |
 | `atlas.js`, `atlas-travel.js` | The region map of a map project, checked, and what players may know of it; which way a hero may take and where everybody arrives | [Region maps](region-maps.md) |
 | `map-regions.js`, `creature-forms.js` | Named regions of a map, and creatures with forms (`campaign.json` `creatureForms`): a token is a form's creature by its picture or by its identity, its name, so a neutral token of the creature can be placed and takes a form on entering a region | [Campaign authoring: creatures with forms](campaign-authoring.md#creatures-with-forms) |

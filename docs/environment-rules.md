@@ -34,6 +34,8 @@ The clock on the wall never counts. On a way from air into water, or back into a
 
 A flooded cave can have an air pocket, and a cabin in space is not empty space. On the drawing page choose **Area**, pick what it is there, and drag over the squares: dry, in the water with the head above it, under water, or empty space. It counts there and nowhere else. Where two overlap the one with the higher order counts; the newest starts on top. It can be limited to some heights, such as below 0 feet. Two that disagree at the same order cannot be put in the game.
 
+Swimmers and those who drift have [a height of their own](swimming-and-drifting.md) in the room.
+
 ## Airlocks
 
 **Airlocks** on the region map page names two doors of a room of which only one can stand open. A way can also wait until a door is shut. Only the DM, changing the doors in the Map tab, can open both.
@@ -57,4 +59,3 @@ Besides a door and a place that has been found: only for those with a swimming s
 - Cold, heat, pressure and weightlessness have no rules, and currents move nobody.
 - Fighting under water is as on land.
 - Monsters neither hold their breath nor swim slower.
-- Swimmers at different depths of one room.

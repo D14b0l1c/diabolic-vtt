@@ -74,6 +74,8 @@
   function at(room, point, height = 0) {
     const whole = (room && of(room.environment)) || { medium: "air", support: "solid" };
     const z = ((room && room.zones) || []).filter(x => reaches(x, height) && inside(point, x.points)).sort((a, b) => (b.priority || 0) - (a.priority || 0) || (a.id < b.id ? -1 : 1))[0];
+    // a room so many feet below the sea has its surface so many feet up
+    const f = room && room.frame; if (!z && whole.medium === "water" && f && f.datumId === "sea" && f.originElevationFt < 0 && height >= -f.originElevationFt) return { medium: "air", support: "solid", zone: null };
     return z ? { medium: PLACES[z.place].medium, support: PLACES[z.place].support, zone: z.id } : { medium: whole.medium, support: whole.support, zone: null };
   }
   // Two parts that say different things of the same spot with the same priority: [id, id], or null.

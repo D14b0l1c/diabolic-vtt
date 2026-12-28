@@ -4,7 +4,7 @@
 // map moves nobody: only a link does. Pure: checks what it is given, says what is wrong with it, and what players may know of it.
 //   places:  [{ id, parentId?, kind, name, discovery, boardId? }]        boardId: the drawn room one stands in there
 //   regions: [{ id, overviewId, placeId, points: [[x, y], ...] }]        an outline on overviewId's picture, 0 to 1000 each way
-//   anchors: [{ id, boardId, name, at: [column, row], size: [columns, rows] }]
+//   anchors: [{ id, boardId, name, at: [column, row], size: [columns, rows], heightFt? }]   heightFt: where it is not on the floor
 //   links:   [{ id, from, to, name, minutes, party, secret?, needs?: [{ kind: "doorOpen", doorId } | { kind: "beenTo", placeId }] }]
 //     more needs: { kind: "doorShut", doorId } (the other door of an airlock), { kind: "canSwim" | "canFly" | "canBreathe" } (the hero
 //     itself, there where the way leads), { kind: "vesselAt", vesselId, stopId }. A link's gives: "water" | "vacuum": those who take it
@@ -74,10 +74,10 @@
       return { id: r.id, overviewId: r.overviewId, placeId: r.placeId, points };
     });
     const anchors = table("anchors", (a, ids) => {
-      record(a, ["id", "boardId", "name", "at", "size"], [], "A spot");
+      record(a, ["id", "boardId", "name", "at", "size"], ["heightFt"], "A spot");
       const { columns, rows } = boards.get(board(a.boardId, ids)), size = pair(a.size, v => whole(v, 1, 20, "The size of a spot", ids)), at = pair(a.at, v => whole(v, 0, 500, "The square of a spot", ids)), name = nameOf(a.name, "A spot", ids);
       if (at[0] + size[0] > columns || at[1] + size[1] > rows) fail("OFF_BOARD", "“" + name + "” lies outside its room.", ids);
-      return { id: a.id, boardId: a.boardId, name, at, size };
+      return { id: a.id, boardId: a.boardId, name, at, size, ...(a.heightFt !== undefined ? { heightFt: whole(a.heightFt, -500, 500, "The height of a spot", ids) } : {}) };
     });
     const anchor = (id, ids) => typeof id === "string" && anchors.has(id) ? id : fail("NO_ANCHOR", "A way needs a spot to leave from and one to arrive at.", ids);
     const door = (id, ids) => typeof id === "string" && ID.test(id) ? id : fail("BAD_ATLAS", "The region map names a door that cannot be used.", ids);

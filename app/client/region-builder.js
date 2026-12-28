@@ -71,7 +71,7 @@ const RegionBuilder = (() => {
   const spotName = a => a ? board(a.boardId).name + ", " + a.name : "";
   function spotForm(side, l, only) {
     const a = anchor(l[side]), what = { from: "Leaves from", to: "Arrives at", helm: "The helm" }[side], rooms = only ? data.boards.filter(b => only.includes(b.id) || b.id === a.boardId) : data.boards;
-    return `<fieldset><legend>${what}</legend><label>Room <select data-room="${side}">${rooms.map(b => option(b.id, b.name, a.boardId)).join("")}</select></label><label>Name of the spot <input data-spot="${side}" maxlength="80" value="${esc(a.name)}"></label>
+    return `<fieldset><legend>${what}</legend><label>Room <select data-room="${side}">${rooms.map(b => option(b.id, b.name, a.boardId)).join("")}</select></label><label>Name of the spot <input data-spot="${side}" maxlength="80" value="${esc(a.name)}"></label><label>Height in feet, if not on the ground <input type="number" min="-500" max="500" data-high="${side}" value="${a.heightFt ?? ""}"></label>
       <p class="hint">Drag over the squares of the spot.</p><canvas data-board="${side}" tabindex="0" aria-label="${what}: ${esc(spotName(a))}, square ${a.at[0] + 1} across, ${a.at[1] + 1} down. The arrow keys move it."></canvas></fieldset>`;
   }
   function linkForm() {
@@ -157,6 +157,7 @@ const RegionBuilder = (() => {
     else if (d.p) change(a => { const p = a.places.find(x => x.id === place); if (v === "" && d.p !== "name") delete p[d.p]; else p[d.p] = v; if (d.p === "parentId") a.regions = a.regions.filter(r => r.placeId !== place); });
     else if (d.l) change(a => { const l = a.links.find(x => x.id === link); if (d.l === "minutes") l.minutes = Number(v); else if (d.l === "secret") { if (v) l.secret = true; else delete l.secret; } else if (d.l === "gives") { if (v) l.gives = v; else delete l.gives; } else if (d.l === "needs") { if (!v) delete l.needs; else l.needs = [v.startsWith("door:") ? { kind: "doorOpen", doorId: v.slice(5) } : v.startsWith("shut:") ? { kind: "doorShut", doorId: v.slice(5) } : v.startsWith("can:") ? { kind: v.slice(4) } : v.startsWith("ship:") ? { kind: "vesselAt", vesselId: v.slice(5).split("/")[0], stopId: v.slice(5).split("/")[1] } : { kind: "beenTo", placeId: v.slice(5) }]; } else l[d.l] = v; });
     else if (d.spot) change(a => edit(a, d.spot, { name: v }));
+    else if (d.high) change(a => edit(a, d.high, { heightFt: v === "" ? undefined : Number(v) }));
     // another room: a spot of its own there, so that a way back keeps the one it had. A door of the room it left is no condition any more
     else if (d.room) change(a => { const l = d.room === "helm" ? a.vessels.find(x => x.id === ship) : a.links.find(x => x.id === link), spot = freeSpot(v); a.anchors.push(spot); if (a.start === l[d.room]) a.start = spot.id; l[d.room] = spot.id; if (d.room === "from" && l.needs && l.needs[0].doorId) delete l.needs; });
   }

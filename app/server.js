@@ -65,7 +65,7 @@ const GameLibrary = require("./engine/game-library.js");
 const CampaignExport = require("./engine/campaign-export.js");
 const Creator = require("./engine/campaign-creator.js"), CampaignPackage = require("./engine/campaign-package.js"); // the Campaign Creator (docs/campaign-creator.md)
 const CampaignTheme = require("./engine/campaign-theme.js");
-const MapDrafts = require("./engine/map-drafts.js"), MapDraftFiles = require("./engine/map-draft-files.js"), MapKits = require("./engine/map-kits.js"), MapAtlasPack = require("./engine/map-atlas-pack.js"), AirRules = require("./engine/environment-rules.js"), BackupParts = require("./engine/backup-parts.js"), Atlas = require("./engine/atlas.js"), AtlasTravel = require("./engine/atlas-travel.js"), Environment = require("./engine/environment.js"); // rooms being drawn (docs/map-drafts.md)
+const MapDrafts = require("./engine/map-drafts.js"), MapDraftFiles = require("./engine/map-draft-files.js"), MapKits = require("./engine/map-kits.js"), MapAtlasPack = require("./engine/map-atlas-pack.js"), AirRules = require("./engine/environment-rules.js"), VerticalMovement = require("./engine/vertical-movement.js"), BackupParts = require("./engine/backup-parts.js"), Atlas = require("./engine/atlas.js"), AtlasTravel = require("./engine/atlas-travel.js"), Environment = require("./engine/environment.js"); // rooms being drawn (docs/map-drafts.md)
 
 const PORT = Number(process.env.PORT || 3000);
 const CONTENT_DIR = path.resolve(process.env.CONTENT_DIR || "/content"); // the deployment's campaign pack (read-only)
@@ -784,6 +784,7 @@ if (!state.map) { const m = catalog().maps[0]; state.map = m ? m.url : null; }
 state.tokens.forEach(t => { if (!t.map) t.map = state.map; });
 state.tokens.forEach(t => { if (Object.hasOwn(t, "fly") && !(Number.isInteger(t.fly) && t.fly >= -500 && t.fly <= 1000)) delete t.fly; }); // a flying height (Phase 16B) that cannot be read: on the ground
 state.tokens.forEach(t => { if (Object.hasOwn(t, "flyHeld") && !(t.flyHeld === true && Number.isInteger(t.fly))) delete t.flyHeld; }); // Phase 16E: held aloft by the DM, only while flying
+state.tokens.forEach(t => { if (Object.hasOwn(t, "afloat") && !(["swim", "drift"].includes(t.afloat) && Number.isInteger(t.fly))) delete t.afloat; }); // held up by water or empty space
 state.tokens.forEach(t => { if (Object.hasOwn(t, "level") && !(Number.isInteger(t.level) && t.level >= -500 && t.level <= 500)) { delete t.level; delete t.levelId; } if (Object.hasOwn(t, "levelId") && !(typeof t.levelId === "string" && /^[A-Za-z0-9_-]{1,40}$/.test(t.levelId) && Object.hasOwn(t, "level"))) delete t.levelId; }); // Phase 16F: the level a token stands on
 state.sheets.forEach(s => { if (!s.room) s.room = state.map; });
 state.sheets.forEach(sh => { if (sh && !(sh.rev >= 1)) sh.rev = 1; }); // every stored sheet has a revision number (client/sheet-sync.js)
@@ -2005,7 +2006,7 @@ const unfound = t => !t.located && (t.conds || []).includes("invisible");
 // Whether the hero of token k can see the creature t: nothing solid between them and light enough. far: also beyond SIGHT_FEET.
 function heroSees(k, t, far, vision) {
   const sh = heroSheetOf(k);
-  if (!sh) return false;
+  if (!sh || (typeof waterBetween === "function" && waterBetween(k, t))) return false;
   const v = vision !== undefined ? vision : carriedVision(t.map, mapVision(t.map));
   const dark = !!v && !v.failed && v.config.ambient === "dark";
   if (!far && !dark && (state.visionEnabled || {})[t.map] !== true && EncounterPlay.feet(k, t, fightGrid(t.map)) > SIGHT_FEET) return false;
@@ -2061,6 +2062,7 @@ function unnamed(text, map) {
 // screen is in (its hero's, or the party's), when vision is applied there: what sightShapeFor and exploredFor need.
 function sightFor(c, maps = visionMaps(), veiled = typeof veiledTokens === "function" && !c.dm ? veiledTokens(c) : new Set()) {
   if (!c.dm && typeof sneakVeil === "function") veiled = sneakVeil(c, veiled); // heroes out of this player's sight (engine/sneak.js)
+  if (!c.dm && typeof waterVeil === "function") veiled = waterVeil(c, veiled); // creatures under the water, seen from above it, and the other way round
   if (c.dm || (!maps.size && !veiled.size)) return null;
   const describe = h => ({ heroId: h.id, darkvisionFeet: darkvisionFeet(h), companionIds: state.sheets.filter(s => companionHero(s) === h).map(s => s.id) });
   const hero = doorHero(c);
@@ -3833,6 +3835,8 @@ function tokenFly(a, who, dm) {
   const t = state.tokens.find(x => x.id === a.id);
   if (!t) throw Error("That token is no longer on the map.");
   if (!dm && !ownsToken(t, who)) throw refusal(403, "NOT_YOUR_TOKEN", "Only the DM or this token's own player can set its flying height.");
+  if (typeof swimTo === "function") { const swum = swimTo(t, a, who, dm); if (swum) return swum; }
+  delete t.afloat;
   let ground = tokenGround(t); const before = tokenHeight(t), name = t.name || "The token"; // before: Phase 16E
   const landOn = ft => { const g = surfaceBelow(t, ft); if (g) { setLevel(t, g); ground = Math.round(g.ft); } }; // Phase 16F: lands on the surface below
   if (a.feet === null || a.feet === undefined || a.feet === "") { if (Number.isInteger(t.fly)) landOn(t.fly); delete t.fly; delete t.flyHeld; return { message: flyMoved(t, who, dm, before, ground, name + " is on the ground (" + ground + " ft)") }; }
@@ -3848,6 +3852,7 @@ function tokenFly(a, who, dm) {
   if (a.held === true && !dm) throw refusal(403, "DM_ONLY", "Only the DM can hold a creature aloft.");
   const modes = movementModes(t), lost = flightLostOf(t);
   if (!dm && !(modes.fly > 0)) throw refusal(409, "NO_FLY_SPEED", name + " has no flying speed.");
+  if (!dm && typeof flyStop === "function" && flyStop(t, before, feet)) throw refusal(409, "CANNOT_FLY", "Something solid is in the way up there.");
   if (lost && !modes.hover) {
     if (a.held !== true) throw refusal(409, "CANNOT_FLY", name + " cannot fly now: " + lost + "." + (dm ? " Tick Held aloft to hold it up (magic, a rope, a grab)." : ""));
     t.flyHeld = true;
@@ -3905,7 +3910,8 @@ function flightLostOf(t) {
 function flyingFalls() {
   for (const t of state.tokens) {
     if (!Number.isInteger(t.fly)) continue;
-    const lost = flightLostOf(t);
+    let lost = flightLostOf(t);
+    if (t.afloat && typeof floatsAt === "function") { t.afloat = floatsAt(t, t.fly); if (t.afloat) continue; delete t.afloat; if (!lost && movementModes(t).fly > 0) continue; lost = "nothing holds it up here"; }
     if (t.flyHeld === true) { if (!lost) delete t.flyHeld; continue; } // held up by the DM until it can fly on its own again
     if (!lost || movementModes(t).hover) continue;
     const below = surfaceBelow(t, t.fly); if (below) setLevel(t, below); // Phase 16F: it falls onto the surface below it
@@ -4037,8 +4043,8 @@ function tokenLevel(a) {
 // surfaces: the configuration unchanged.
 function levelWalls(config, t) {
   const areas = levelAreas(t.map);
-  if (!areas || !config.walls.length) return config;
-  const band = VisionElevation.wallBands(areas), lo = tokenHeight(t), hi = lo + VisionElevation.eyeFt(t.size);
+  if ((!areas && !((t.afloat || (Number.isInteger(t.fly) && gameAtlases().length && atlasRoom(t.map))) && config.walls.some(w => w.height))) || !config.walls.length) return config; // one that swims, drifts or flies in a drawn room passes over a low wall
+  const band = VisionElevation.wallBands(areas || elevationAreas(t.map)), lo = tokenHeight(t), hi = lo + VisionElevation.eyeFt(t.size);
   return { ...config, walls: config.walls.filter(w => { const b = band(w); return lo < b.top && hi > (b.bottom === undefined ? -Infinity : b.bottom); }) };
 }
 // ----- end Phase 16F -----
@@ -4048,6 +4054,7 @@ function levelWalls(config, t) {
 function withGround(t, c) {
   if (!c.dm && Object.hasOwn(t, "flyHeld")) { t = { ...t }; delete t.flyHeld; } // Phase 16E: the DM's ruling stays on the DM's screen
   if (!c.dm && !ownsToken(t, c.name)) { if (Object.hasOwn(t, "level") || Object.hasOwn(t, "levelId")) { t = { ...t }; delete t.level; delete t.levelId; } return t; } // Phase 16F
+  const floats = typeof floatsAt === "function" && gameAtlases().length ? floatsHere(t) : null; if (floats) t = { ...t, floats }; // its own player can go up and down
   const ground = tokenGround(t);
   const levels = c.dm && typeof tokenLevels === "function" ? tokenLevels(t) : null; // Phase 16F: the DM sees the surfaces at its spot
   return ground || levels ? { ...t, ...(ground ? { ground } : {}), ...(levels ? { levels } : {}) } : t;
@@ -4694,7 +4701,9 @@ function concentrationView(c, sent) {
 // an ambush springs; the heroes roll their own initiative. Leaving an enemy's reach, being surprised and being hit while
 // holding something that helps are all asked or applied by themselves. The DM's own tools are never limited. Numbers of
 // monsters (hit points, Armor Class, saves) never leave the server for a player's screen.
-const EncounterPlay = require("./engine/encounter-play.js");
+const EncounterPlayRules = require("./engine/encounter-play.js");
+// two creatures one of which swims or drifts are as far apart as the longer of the way across and the way up (docs/swimming-and-drifting.md)
+const EncounterPlay = { ...EncounterPlayRules, feet: (a, b, grid) => { const flat = EncounterPlayRules.feet(a, b, grid); return (a.afloat || b.afloat) && a.map === b.map ? Math.max(flat, Math.ceil(heightGap(a, b) / 5) * 5) : flat; } };
 const HeroOptions = require("./engine/hero-options.js");
 const AbilityCoverage = require("./engine/ability-coverage.js");
 const d20Plus = n => "1d20" + Scaling.sign(Math.round(n) || 0);
@@ -4878,7 +4887,7 @@ function pathTo(t, target, reach, squares, grid, anyway, lined, clearWay) { // l
   const others = anyway ? [] : state.tokens.filter(o => o.map === t.map && o !== t && !o.hidden && standing(o));
   const wall = moveBlocker(t), onLine = wallLineAt(t, grid);
   return EncounterPlay.walk({ from: t, grid, squares, near: target,
-    done: at => EncounterPlay.feet({ ...at, size: t.size }, target, grid) <= reach && (!lined || overLine({ ...t, ...at }, target)),
+    done: at => EncounterPlay.feet(t.afloat || target.afloat ? { ...t, ...at } : { ...at, size: t.size }, target, grid) <= reach && (!lined || overLine({ ...t, ...at }, target)),
     free: at => !others.some(o => overlaps(at, t.size || 1, o, grid)) && !onLine(at),
     blocked: (from, to) => wall({ x: from.x, y: from.y }, to) || (!!clearWay && others.some(o => overlaps(to, t.size || 1, o, grid))) });
 }
@@ -4921,7 +4930,7 @@ function lurkingRoll(m) {
 // Whether a monster sees a hero's token: nothing solid between them, light enough for it, and the hero not sneaking past it.
 function monsterSees(m, k, grid) {
   const sh = heroSheetOf(k);
-  if (!sh || !clearLine(m, k)) return false;
+  if (!sh || !clearLine(m, k) || (typeof waterBetween === "function" && waterBetween(m, k))) return false;
   let dark = false;
   try { dark = !!(state.visionEnabled || {})[m.map] && resolvedMapConfig(m.map).configuration.vision.ambient === "dark"; } catch { /* no setup: light */ }
   if (dark && EncounterPlay.feet(m, k, grid) > 60 && !(state.carriedLights || {})[sh.id]) return false;
@@ -5509,6 +5518,7 @@ function fightChoices(sh, token, target, sender, opt = {}) {
         // where the way cannot be walked in one go after all, the hero goes as far toward it as this turn allows, and swings
         // only when it then stands in reach
         const began = token.x + "," + token.y, inReach = () => token.map === map && EncounterPlay.feet(token, target, grid) <= w.melee && overLine(token, target);
+        if (typeof swimToward === "function") { const left = it && state.autoFight !== false ? combatMovement.remaining(state, token, sh.owner, companionOwner) : 1000, up = swimToward(token, target, left === null ? 0 : left); if (up && it) combatMovement.add(state, token, sh.owner, companionOwner, up); }
         if (round || !walkHero(token, path, sender)) { if (!inReach()) walkThere(token, { x: target.x, y: target.y, near: true }, sender); }
         if (sh.hp > 0 && !inReach()) return token.x + "," + token.y === began ? "You could not get there. Move your hero and try again." : "You moved closer, but not close enough to hit yet.";
       }
@@ -7587,7 +7597,8 @@ function monsterGo(a) {
   const sh = heroSheetOf(target);
   let speed = typeof Conditions === "undefined" ? n.speed : Conditions.speed(t.conds, n.speed).speed;
   if ((t.conds || []).includes("prone") && speed) { t.conds = t.conds.filter(c => c !== "prone"); speed = Math.floor(speed / 2); fightSay(`${spoken(t)} gets up.`, a.map); }
-  const squares = o.stopped ? 0 : Math.floor(speed / 5);
+  const swum = o.stopped || typeof swimToward !== "function" ? 0 : swimToward(t, target, speed);
+  const squares = o.stopped ? 0 : Math.floor((speed - swum) / 5);
   const melee = n.attacks.filter(x => x.kind !== "ranged"), ranged = n.attacks.filter(x => x.kind === "ranged");
   let dist = EncounterPlay.feet(t, target, grid), use = null, walked = false, shut = false, stepped = 0;
   const inReach = list => list.find(x => dist <= (x.kind === "ranged" ? x.range : x.reach) && overLine(t, target));
@@ -7803,14 +7814,17 @@ function act(a) {
           let start=null;
           if(dm&&a.drag===true){if(!elevationDrags.has(t.id))elevationDrags.set(t.id,{x:t.x,y:t.y,map:t.map});}
           else{start=dm&&a.dragged===true?elevationDrags.get(t.id):null;elevationDrags.delete(t.id);if(start&&start.map!==t.map)start=null;}
-          const elev=dm&&a.drag===true?null:elevationMove(t,to,start);
+          const water=dm&&a.drag===true||typeof floatMove!=="function"?null:floatMove(t,to,start); // in water or empty space (docs/swimming-and-drifting.md)
+          if(water&&water.stop&&!dm){reply={message:water.stop};break;}
+          const elev=dm&&a.drag===true?null:water?water.elev:elevationMove(t,to,start);
           const message=dm?(elev&&elev.text?(t.name||"The token")+": "+(elev.climbExtra>0?elev.text.replace(/^climbed (\d+) ft/,"climbed $1 ft ("+Elevation.feetText(elev.climbExtra)+" extra feet of movement)"):elev.text)+".":null):playerTerrainMessage(t,to,who,elev);
           if(message)reply={message};
-          const level=dm&&a.drag===true?undefined:typeof levelAfterMove==="function"?levelAfterMove(t,to,start,elev):undefined; // Phase 16F
-          if(elev&&elev.land){delete t.fly;delete t.flyHeld;} // flyHeld: Phase 16E
+          const level=water||(dm&&a.drag===true)?undefined:typeof levelAfterMove==="function"?levelAfterMove(t,to,start,elev):undefined; // Phase 16F
+          if(elev&&elev.land){delete t.fly;delete t.flyHeld;delete t.afloat;} // flyHeld: Phase 16E
           const was = { x: t.x, y: t.y }; Object.assign(t,to);
           if (to.x !== was.x || to.y !== was.y) delete t.located; // an invisible creature that moves has to be found again
           if(level!==undefined)setLevel(t,level); // Phase 16F
+          if(water)floatDone(t,water);
           if (typeof formMoved === "function") formMoved(t, was); // a creature with forms that crossed into another region
           // walking out of an enemy's reach (the DM's drags of a hero only place it; a monster moving on its turn counts)
           if (typeof provoke === "function" && !(dm && (a.drag === true || heroSheetOf(t)))) { const hit = provoke(t, start || was); if (hit) reply = { ...reply, message: hit }; }
@@ -10161,7 +10175,12 @@ function atlasStops(release, way, map, sh) {
   } });
   return { words, hide };
 }
-const atlasAt = (way, t, squares) => !!t && !!squares && AtlasTravel.standsAt(squares, way.area, t, moveBlocker(t));
+const atlasAt = (way, t, squares) => !!t && !!squares && atlasReaches(way, t) && AtlasTravel.standsAt(squares, way.area, t, moveBlocker(t));
+// a spot has a height too: its own, or the floor's for whoever is off the floor
+function atlasReaches(way, t) {
+  const spot = way.from || way.helm, at = way.area; if (spot.heightFt === undefined && !Number.isInteger(t.fly)) return true;
+  try { return Math.abs(tokenHeight(t) - (spot.heightFt ?? Elevation.groundAt(elevationAreas(t.map), { x: (at[0] + at[2]) / 2, y: (at[1] + at[3]) / 2 }))) <= 5; } catch { return true; }
+}
 const atlasGoes = sh => !isAway(sh) && sh.hp !== 0;
 const inAFight = t => !!t && ((state.init[t.map] || {}).order || []).some(o => o.tokenId === t.id);
 // The ways a player's hero can see from where it is, among the ways out (playerExitsFor): a spot in sight, or the one it stands at.
@@ -10238,7 +10257,7 @@ function atlasTravel(a, sender) {
   const names = going.map(s => s.name), who = names.length > 1 ? names.slice(0, -1).join(", ") + " and " + names.at(-1) : names[0], long = atlasTime(way.link.minutes), was = JSON.stringify(state), ledger = combatMovement.snapshot(state), news = [];
   try {
     for (const s of going) { moveHero(s, way.map); if (state.leaveAsks) delete state.leaveAsks[s.id]; }
-    for (const o of tokens) Object.assign(state.tokens.find(k => k.id === o.id), { map: way.map }, spots.get(o.id));
+    for (const o of tokens) { const k = state.tokens.find(x => x.id === o.id); for (const f of ["fly", "flyHeld", "afloat", "level", "levelId"]) delete k[f]; Object.assign(k, { map: way.map }, spots.get(o.id)); arriveAt(k, way.to.heightFt); }
     const { [a.id]: _done, ...ready } = (state.atlas || {}).ready || {};
     state.atlas = { ...state.atlas, ready };
     for (const s of going) state.atlas = AtlasTravel.withReceipt(state.atlas, { hero: s.id, request: s === sh ? a.requestId : "with:" + sh.id + ":" + a.requestId.slice(0, 40), way: a.id, minutes: way.link.minutes, answer: { went: s.id } });
@@ -10269,11 +10288,12 @@ const atlasCon = sh => (sh.abil || {}).con;
 // where a hero stands, and what is round it there: { release, board, medium, support, zone }, or null outside every region map
 function atlasStands(sh) {
   const t = sheetToken(sh), at = t && atlasRoom(t.map); if (!at) return null;
-  let height = 0; try { height = tokenHeight(t); } catch {}
+  // one breathes where the head is
+  let height = 0; try { height = tokenHeight(t) + VisionElevation.eyeFt(t.size) - 1; } catch {}
   return { ...at, ...Environment.at(atlasAround(at.release, at.board), [t.x, t.y], height) };
 }
 // and what is round the spot a way leads to
-const atlasThere = (release, way) => { const a = release.areas[way.to.id]; return Environment.at(atlasAround(release, way.to.boardId), [(a[0] + a[2]) / 2, (a[1] + a[3]) / 2]); };
+const atlasThere = (release, way) => { const a = release.areas[way.to.id]; return Environment.at(atlasAround(release, way.to.boardId), [(a[0] + a[2]) / 2, (a[1] + a[3]) / 2], (way.to.heightFt || 0) + 4); };
 const atlasBreathes = (sh, medium, given) => AirRules.breathes(atlasHero(sh), medium, [...(given ? [given] : []), ...(typeof Powers !== "undefined" ? Powers.all(sh, "breathe") : [])]);
 const atlasSwims = sh => { const d = fightDerived(sh); return !!(d && d.speeds && d.speeds.swim > 0); };
 function atlasCan(release, way, sh, kind) {
@@ -10332,8 +10352,87 @@ function swimFeet(t, from, to, feet) {
   const at = gameAtlases().length && feet > 0 ? atlasRoom(t.map) : null, around = at && at.release.atlas.rules === "apply" ? atlasAround(at.release, at.board) : null, sh = around && state.sheets.find(s => s.id === t.sheetId);
   if (!sh || sh.role || atlasSwims(sh)) return 0;
   const walks = typeof Powers !== "undefined" && Powers.all(sh, "waterWalk").length > 0, steps = Math.min(200, Math.ceil(feet)); let height = 0, wet = 0; try { height = tokenHeight(t); } catch {}
-  for (let i = 0; i < steps; i++) { const k = (i + 0.5) / steps, e = Environment.at(around, [from.x + (to.x - from.x) * k, from.y + (to.y - from.y) * k], height); if (e.medium === "water" || (e.support === "water" && !walks && !Number.isInteger(t.fly))) wet++; }
+  for (let i = 0; i < steps; i++) { const k = (i + 0.5) / steps, e = Environment.at(around, [from.x + (to.x - from.x) * k, from.y + (to.y - from.y) * k], height); if (e.medium === "water" || (e.support === "water" && !walks && (t.afloat || !Number.isInteger(t.fly)))) wet++; }
   return feet * wet / steps;
+}
+// ----- up and down in water and empty space (engine/vertical-movement.js; docs/swimming-and-drifting.md) -----
+// Only in a drawn room of a region map whose surroundings, or a part of it, are water or empty space. A creature held up there has its
+// height in `fly`, as one that flies, so sight, light, reach and areas count it; `afloat` says that nothing has to fly for it.
+// What is round a spot of the token's map, by height: { around(height), ground, slabs, tall }, or null where nothing can hold it up.
+function floatsRound(t, p = t) {
+  const at = gameAtlases().length ? atlasRoom(t.map) : null, room = at && atlasAround(at.release, at.board); if (!room) return null;
+  const whole = Environment.of(room.environment), wet = z => ["surface", "water", "space"].includes(z.place);
+  if (!(whole && (whole.medium !== "air" || whole.support === "water")) && !(room.zones || []).some(wet)) return null;
+  const areas = elevationAreas(t.map), spot = levelPoint(p); let stack = [{ ft: 0 }]; try { if (areas.length) stack = Elevation.stackAt(areas, spot); } catch {}
+  const ground = Math.round(stack[0].ft), zones = new Map((room.zones || []).map(z => [z.id, z]));
+  return { ground, tall: VisionElevation.eyeFt(t.size), slabs: stack.slice(1).map(s => ({ underFt: s.underFt, ft: s.ft })),
+    around: height => { const e = Environment.at(room, [spot.x, spot.y], height); return { ...e, level: Math.max(ground, (e.zone && zones.get(e.zone).fromFt) ?? ground) }; } };
+}
+const floatsAt = (t, height) => { try { const r = floatsRound(t); return r && VerticalMovement.held(r.around, height); } catch { return null; } };
+// can it go up or down from where it is?
+const floatsHere = t => { const h = tokenHeight(t); return floatsAt(t, h) || floatsAt(t, h + 1); };
+// tokenFly for a creature in water or empty space: swims as far as that reaches. null: it is not, or it flies out of it by itself.
+function swimTo(t, a, who, dm) {
+  const r = floatsRound(t), from = tokenHeight(t), name = t.name || "The token"; if (!r || a.held === true || !(t.afloat || floatsHere(t))) return null;
+  const to = a.feet === null || a.feet === undefined || a.feet === "" ? r.ground : a.feet; if (typeof to !== "number" || !Number.isInteger(to) || to < -500 || to > 1000) throw Error("A height is a whole number of feet from -500 to 1000.");
+  const lost = flightLostOf(t), up = VerticalMovement.rise({ from, to, ...r });
+  if (up.stop === "top" && movementModes(t).fly > 0 && !lost) return null;
+  if (!dm) {
+    if (lost && lost !== "prone") throw refusal(409, "CANNOT_FLY", name + " cannot move now: " + lost + ".");
+    const held = typeof moveRefused === "function" ? moveRefused(t, { x: t.x, y: t.y }, who) : ""; if (held) return { message: held };
+  }
+  const feet = Math.abs(up.at - from), slow = atlasRules(t) === "apply" && up.pose !== "drift" && t.sheetId && !atlasSwims(state.sheets.find(s => s.id === t.sheetId) || {}) ? 2 : 1;
+  if (!dm && state.init[t.map] && state.autoFight !== false) { const left = combatMovement.remaining(state, t, who, companionOwner); if (left !== null && feet * slow > left + 2.5) return { message: `You can only go ${Math.floor(left / slow / 5) * 5} feet up or down this turn.` }; }
+  delete t.flyHeld; if (up.pose) { t.fly = up.at; t.afloat = up.pose; } else { delete t.fly; delete t.afloat; setLevel(t, surfaceBelow(t, up.at)); }
+  const why = { top: up.pose === "drift" ? " It goes no further." : " That is the surface.", solid: " Something solid is in the way.", ground: "", "": "" }[up.stop];
+  return { message: flyMoved(t, who, dm, from, slow === 2 ? from + (up.at - from) * 2 : up.at, up.pose ? `${name} ${up.pose === "swim" ? "swims" : "drifts"} at ${up.at} ft` : name + " is on the ground (" + up.at + " ft)") + why };
+}
+// a flyer in a drawn room does not go through a bridge or a ceiling either
+const flyStop = (t, from, to) => { if (!gameAtlases().length || !atlasRoom(t.map)) return false; const stack = Elevation.stackAt(elevationAreas(t.map), levelPoint(t)); return VerticalMovement.rise({ from, to, tall: VisionElevation.eyeFt(t.size), ground: Math.round(stack[0].ft), slabs: stack.slice(1), around: () => ({ medium: "vacuum", support: "none" }) }).stop === "solid"; };
+const atlasRules = t => { const at = atlasRoom(t.map); return (at && at.release.atlas.rules) || ""; };
+// A move over water or through it: { stop } when solid ground is in the way, else where it ends ({ at, pose, fell, from, elev }). null: heights
+// go as they do everywhere (elevationMove).
+function floatMove(t, to, start) {
+  try {
+    if (!gameAtlases().length || (Number.isInteger(t.fly) && !t.afloat)) return null;
+    const r = floatsRound(t, to), at = start || t, from = tokenHeight(start ? { ...t, x: start.x, y: start.y } : t); if (!r || (at.x === to.x && at.y === to.y)) return null;
+    const under = VerticalMovement.floor(r.ground, r.slabs, from, r.tall), done = VerticalMovement.settle({ height: from, around: r.around, ground: under.ground }); if (!t.afloat && !done.pose) return null;
+    const areas = elevationAreas(t.map), top = areas.length ? Elevation.highest({ areas, from: levelPoint(at), to: levelPoint(to), flyFt: from, tallFt: r.tall }) : r.ground;
+    const stop = top > from + VerticalMovement.STEP ? "Solid ground is in the way. Go up first." : t.afloat && under.blocked && done.pose ? "Something solid is in the way at that height." : ""; // the DM's own moves go on all the same
+    const land = done.pose === null, name = done.pose === "drift" ? "you drift" : "you swim";
+    return { ...done, stop, from, elev: { climbFeet: 0, climbExtra: 0, land, text: done.fell >= 10 ? "you drop " + done.fell + " ft" + (land ? "" : " into the water") : land ? t.afloat ? "you stand on the ground" : "" : t.afloat ? "" : name + " now" } };
+  } catch { return null; }
+}
+// what floatMove found, once the token is at its new place
+function floatDone(t, water) {
+  if (water.pose) { t.fly = water.at; t.afloat = water.pose; delete t.flyHeld; delete t.level; delete t.levelId; } else setLevel(t, surfaceBelow(t, Math.max(water.from, water.at)));
+  const dice = Elevation.fallDice([water.fell]); if (!dice || water.pose === "drift") return;
+  if (typeof noDM === "function" && noDM()) startFall(t, water.fell, dice);
+  else chat({ sys: true, secret: true, text: (t.name || "A token") + " drops " + water.fell + " ft" + (water.pose ? " into the water" : "") + ": a fall of " + dice + "d6 bludgeoning, landing prone if it takes damage. Apply or dismiss.", fall: { id: crypto.randomUUID(), tokenId: t.id, map: t.map, feet: water.fell, dice } });
+}
+// arriving by a way whose spot has a height: there, if something holds it up, else on what is below
+function arriveAt(t, heightFt) {
+  if (heightFt === undefined) return; const r = floatsRound(t), done = r && VerticalMovement.settle({ height: heightFt, around: r.around, ground: r.ground });
+  if (done && done.pose) { t.fly = done.at; t.afloat = done.pose; } else setLevel(t, surfaceBelow(t, heightFt));
+}
+// In a fight: a creature goes up or down to one it wants to strike, as far as `feet` lets it. Answers the feet it went.
+function swimToward(t, target, feet) {
+  const r = (t.afloat || target.afloat) && floatsRound(t); if (!r || !(feet > 0)) return 0;
+  const from = tokenHeight(t), goal = tokenHeight(target), to = from + Math.max(-feet, Math.min(feet, goal - from)); if (Math.abs(goal - from) <= 5) return 0;
+  const up = VerticalMovement.rise({ from, to, ...r }); if (up.pose) { t.fly = up.at; t.afloat = up.pose; } else if (up.stop === "ground") { delete t.fly; delete t.afloat; setLevel(t, surfaceBelow(t, up.at)); }
+  return Math.abs(up.at - from);
+}
+// Creatures under the water are not seen from above it, nor those above from below, unless they are within 5 feet. Heroes and their
+// companions are always shown to one another. What is not sent cannot be read on the page.
+const underWater = t => { try { const r = floatsRound(t); return !!r && r.around(tokenHeight(t) + r.tall - 1).medium === "water"; } catch { return false; } };
+function waterBetween(a, b) {
+  if (a.map !== b.map || !gameAtlases().length || !atlasRoom(a.map) || underWater(a) === underWater(b)) return false;
+  return Math.max(EncounterPlay.feet(a, b, fightGrid(a.map)), heightGap(a, b)) > 5;
+}
+function waterVeil(c, veiled) {
+  const hero = gameAtlases().length ? doorHero(c) : null, me = hero && sheetToken(hero); if (!me || !atlasRoom(me.map)) return veiled;
+  const out = new Set(veiled); for (const t of state.tokens) if (t.map === me.map && t !== me && !heroSheetOf(t) && !companionOwner(t) && waterBetween(me, t)) out.add(t.id);
+  return out;
 }
 // Only one door of an airlock stands open. Answers why a door will not open now, or "".
 function airlockHolds(map, door) {

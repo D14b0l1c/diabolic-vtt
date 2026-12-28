@@ -14065,7 +14065,7 @@
       },
       "Action_tokenFly": {
         "title": "tokenFly",
-        "description": "Sets a token's flying height in whole feet above the map's ground level (-500 to 1000), kept with the game as the token's `fly`. A height at or below the ground under the token, or `feet` null or `\"\"`, lands it. Anyone who sees the token sees its flying height. Phase 16E: a player may lift a creature only when it has a flying speed and, unless it hovers, is not prone, at speed 0 or at 0 hit points; landing is always allowed. The DM may set any height; with `held: true` (DM only) a creature that cannot fly now is held aloft (`flyHeld`, DM only) until it lands or can fly on its own again. A player's change of height on their own turn in a fight counts as movement. A flyer that loses its flight without hover falls after the action (a DM fall request at 10 ft or more).\n\nWho: DM for any token; a player for their own hero, companion or player token.\n\nReply: 200 `{message}`; 400 no such token or a bad height; 403 `NOT_YOUR_TOKEN` or `DM_ONLY`; 409 `NO_FLY_SPEED` or `CANNOT_FLY`.",
+        "description": "Sets a token's flying height in whole feet above the map's ground level (-500 to 1000), kept with the game as the token's `fly`. A height at or below the ground under the token, or `feet` null or `\"\"`, lands it. Anyone who sees the token sees its flying height. Phase 16E: a player may lift a creature only when it has a flying speed and, unless it hovers, is not prone, at speed 0 or at 0 hit points; landing is always allowed. The DM may set any height; with `held: true` (DM only) a creature that cannot fly now is held aloft (`flyHeld`, DM only) until it lands or can fly on its own again. A player's change of height on their own turn in a fight counts as movement. A flyer that loses its flight without hover falls after the action (a DM fall request at 10 ft or more). In water and empty space of a drawn room no flying speed is needed: the token goes as far as that reaches and keeps `afloat` (`swim` or `drift`) beside `fly`.\n\nWho: DM for any token; a player for their own hero, companion or player token.\n\nReply: 200 `{message}`; 400 no such token or a bad height; 403 `NOT_YOUR_TOKEN` or `DM_ONLY`; 409 `NO_FLY_SPEED` or `CANNOT_FLY`.",
         "allOf": [
           {
             "$ref": "#/components/schemas/ActionCommon"
@@ -18149,6 +18149,12 @@
                     "minimum": 0,
                     "maximum": 500
                   }
+                },
+                "heightFt": {
+                  "type": "integer",
+                  "minimum": -500,
+                  "maximum": 500,
+                  "description": "Where the spot is, in feet, when it is not on the floor."
                 },
                 "size": {
                   "type": "array",
