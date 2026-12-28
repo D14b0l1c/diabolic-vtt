@@ -83,7 +83,7 @@ test("offline: the page loads nothing from another site (HTML, styles and the pa
 });
 
 test("offline: the server and engine reach out to nothing, except the DM's optional assistant, which is off unless its address is set", async () => {
-  const sources = [path.join(APP, "server.js"), path.join(APP, "version.js"), ...files(path.join(APP, "engine"), /\.js$/)];
+  const sources = [path.join(APP, "server.js"), path.join(APP, "version.js"), ...files(path.join(APP, "engine"), /\.js$/), ...files(path.join(APP, "storage", "legacy"), /\.js$/)];
   const reaching = [];
   for (const f of sources) {
     const code = stripComments(fs.readFileSync(f, "utf8")), base = path.basename(f);

@@ -1,6 +1,6 @@
 # Storage inventory
 
-What the server writes to the disk today, operation by operation: 67 operations, and 82 functions in the source that write. It is the list to work from before the game's data moves into a database: an operation that is not here has not been thought about, and must not be moved. A test keeps it complete ([The guard](#the-guard)).
+What the server writes to the disk today, operation by operation: 67 operations, and 83 functions in the source that write. It is the list to work from before the game's data moves into a database: an operation that is not here has not been thought about, and must not be moved. A test keeps it complete ([The guard](#the-guard)).
 
 The game is one object in memory. An action changes it, the sender is answered and every screen is told, and up to a second later the whole game is written as one file. `<game>` below is the game's own folder: the data folder itself for the first ("root") game, `games/<id>/` for the others. "Server" in the column Scope means data that belongs to no single game.
 
@@ -12,10 +12,10 @@ The game is one object in memory. An action changes it, the sender is answered a
 |---|---|---|---|---|---|---|---|---|---|---|
 | `boot-folders` | Start, game switch, Creator change | `bindGame` in server.js | makes the folders for pictures, maps, room setups and backups | running game | never | none | none | makes folders | no | game-instances |
 | `boot-leftovers` | Start | `create`, `discard` in engine/game-library.js | removes half-made and half-deleted folders of games and campaigns | server | never | none | the name marks a leftover | removes | no | library-manage |
-| `state-load` | Start, game switch | `loadState`, `setAsideState` in server.js | reads state.json; one that cannot be read is kept as `state.corrupt-<time>.json` and the game starts empty | running game | never (a log line only) | none | is it JSON | renamed, else copied; when both fail the server stops | no | server-robustness, storage-fixture |
+| `state-load` | Start, game switch | `loadState` in server.js; `load`, `setAside` in storage/legacy/game-state.js | reads state.json; one that cannot be read is kept as `state.corrupt-<time>.json` and the game starts empty | running game | never (a log line only) | none | is it JSON | renamed, else copied; when both fail the server stops | no | server-robustness, game-state-storage, storage-fixture |
 | `setups-renumber` | Start, game switch, restore | `renumberMapConfigs` in server.js | reads the campaign's room list; moves room setups to the new numbers of renumbered rooms | running game | after (switch and restore) | none | the campaign says the room was renumbered | replaced through a temporary file and a rename, not flushed, then the old file is removed | no | upgrade-compatibility, die-numbered-lairs |
 | `state-repair` | Start, game switch, restore | `reconcileRoomStates`, `renumberSavedRooms`, `adoptGame` in server.js | repairs the game in memory: room names, pictures, door and light states | running game | before (switch and restore) | none | each part is cleaned or left out | the delayed save, only when something changed | yes | upgrade-compatibility |
-| `autosave` | Every change of the game | `save`, `writeState`, `writeStateFile` in server.js; `replaceFile` in engine/safe-write.js | state.json: the game, what was explored, the movement ledger | running game | before, as the views are | none; a failure shows in the log and in GET /api/health | none | replaced through a temporary file and a rename, flushed; waits for 300 ms of quiet, 1 s at most; tried again every second after a failure | yes (it is the backup's content) | performance/save-reliability, storage-fixture |
+| `autosave` | Every change of the game | `save`, `writeState` in server.js; `save` in storage/legacy/game-state.js; `replaceFile` in engine/safe-write.js | state.json: the game, what was explored, the movement ledger | running game | before, as the views are | none; a failure shows in the log and in GET /api/health | none | replaced through a temporary file and a rename, flushed; waits for 300 ms of quiet, 1 s at most; tried again every second after a failure | yes (it is the backup's content) | performance/save-reliability, game-state-storage, storage-fixture |
 | `shutdown` | SIGTERM, SIGINT | `flushSave` in server.js | writes a waiting state.json | running game | never | none | a save is waiting | replaced through a temporary file and a rename, flushed; not on SIGHUP, a crash or a kill | yes | server-robustness |
 | `hero-sync` | After each save, at the start, after a switch | `keepHeroes` in server.js; `sync`, `one`, `keep`, `sweep` in engine/saved-heroes.js | reads the heroes of the running game and their pictures; writes one file for each changed hero, its picture, and removes a picture no longer used | server | before | none; a failure is only logged | the game has been seen with this hero before, and the hero differs from then | replaced through a temporary file and a rename, flushed; separate from the save of the game | no | saved-heroes, storage-fixture |
 
@@ -146,7 +146,7 @@ Kept in memory only, and lost at a restart: when the DM last did something (`dmA
 4. **Sign-in changes are answered as made when the write failed.** `saveAuth` only logs it. A reset join code or an ended session is valid again after a restart.
 5. **A backup holds the game, not what it refers to.** Room setups (so every ordinary door), uploaded pictures and maps and their names are not in it. A restored game shows the doors and pictures of today.
 6. **Several files, no common end.** `map-delete`, `setup-clear`, `game-publish` with its record, `creator-creature`, `setups-renumber` before the restore or switch it belongs to has succeeded, and the saved heroes after the game.
-7. **A game that cannot be read opens empty.** On a switch the answer says nothing of it; when the file cannot be set aside either, `setAsideState` stops the server, also in the middle of a switch.
+7. **A game that cannot be read opens empty.** On a switch the answer says nothing of it; when the file cannot be set aside either, `loadState` stops the server, also in the middle of a switch.
 8. **A hero's growth can be missed.** The saved heroes only note a hero the first time they see it in a game. When it is loaded and changed before the first save after that, the change is not kept until the next one.
 9. **Files written straight to their name, or not flushed.** `writeBackup` (also the copy made before a restore), `backupBeforeReset`, `POST /api/upload`, `heroPictureIn`: a stop in the middle leaves part of a file under a valid name. Only the game, the records of games and the saved heroes are flushed.
 10. **Leftovers nobody sweeps.** `.import-check-*`, `.export-*`, `.map-upload-*`, `.map-delete-*` and `*.tmp` after a crash.
@@ -157,7 +157,7 @@ Kept in memory only, and lost at a restart: when the DM last did something (`dmA
 
 | Kind | What | Where now | What it becomes |
 |---|---|---|---|
-| `live-state` | The live game | `<game>/state.json` | rows of the database, by game; the first thing to go behind one interface |
+| `live-state` | The live game | `<game>/state.json` | rows of the database, by game; the first thing behind one interface ([below](#the-interface-to-the-live-game)) |
 | `explored` | What was explored, and the movement ledger | inside state.json | rows by game, room and hero; written in the same transaction as the move that made them |
 | `game-record` | The record of a game | `games/<id>/game.json` | one row for each game |
 | `active-game` | Which game runs | `games/active.json` | one server-wide row, changed in the same transaction as the switch |
@@ -175,6 +175,26 @@ Kept in memory only, and lost at a restart: when the DM last did something (`dmA
 | `temporary` | Temporary files | *.tmp, .new-*, .import-check-*, .export-*, .map-upload-*, .map-delete-* | stay files, outside the database, and are swept at the start |
 
 Content is not to be copied into the game's rows: a game refers to a revision that does not change, and keeps only what play changed.
+
+## The interface to the live game
+
+The server saves and loads the live game only through three functions, which `create({ folder })` in `app/storage/legacy/game-state.js` gives. `folder` tells it a game's folder by the game's id; the caller sees no path but the ones it prints.
+
+| Function | What it does |
+|---|---|
+| `load(gameId)` | `{ found: "none" }`, `{ found: "game", state }`, or `{ found: "unreadable", place, reason, keptAs }` when what was there has been set aside; throws `STATE_NOT_SET_ASIDE` when it could not be |
+| `save(gameId, text)` | the whole game, as JSON, takes the place of the last one; when it throws, the last one is still there |
+| `exists(gameId)` | whether something is saved for the game |
+
+What stays in server.js: when to save (`save`, `flushSave`), what is in the game (`stateText`), how the last save went (`GET /api/health`), the saved heroes after it, and what is said and done about a game that cannot be read. An ordinary save makes no copy of the last one; the copies there are belong to `action-reset`, `backup-make` and `backup-restore`.
+
+The files are its only implementation. `app/tests/storage/game-state-cases.js` is the table of cases another one has to pass as well, with a kit of its own as in `game-state-storage.test.js`. What the interface does not settle yet, because today's behaviour does not need it:
+
+- It answers at once. A database behind a worker answers later, so every caller that counts on a failed `save(true)` or `writeState` being thrown must first learn to wait, and nothing may change the game or switch to another one meanwhile.
+- A failed save always means that nothing was saved. A database can also not know; the caller must then look before it saves again.
+- It saves without asking which version is replaced, and the game apart from the saved heroes and room setups. Checking a revision, and keeping what belongs to one action in one transaction, needs more than `save`.
+
+These still reach state.json past it, in engine/game-library.js: `duplicateGame` copies it, `deleteGame` removes it with its folder, `contents` reads the heroes' names from it for the question before a game is deleted, and `rootGame` reads its date.
 
 ## The guard
 

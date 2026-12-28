@@ -6,7 +6,7 @@ const path = require("path");
 const crypto = require("crypto");
 const Scaling = require("./client/scaling.js");
 const RulesCatalog = require("./engine/rules-catalog.js");
-const SafeWrite = require("./engine/safe-write.js");
+const GameState = require("./storage/legacy/game-state.js"); // where the live game is kept (docs/engineering/storage-inventory.md)
 const MapConfiguration = require("./engine/map-configuration.js");
 const MapSetupBundle = require("./engine/map-setup-bundle.js");
 const MapSetupStatus = require("./engine/map-setup-status.js");
@@ -95,9 +95,11 @@ const localAi = LocalAi.create({ env: process.env });
 // deployment's pack read live: a deployment that never uses the DM dashboard runs exactly as before). Everything below that
 // names a game's files or its pack is bound to the running game, and useGame binds them to another one.
 const library = GameLibrary.create({ dataDir: DATA, contentDir: CONTENT_DIR, packsDir: process.env.CONTENT_PACKS_DIR || "", title: DEPLOYMENT_TITLE, warn: m => console.warn(m) });
+// loading and saving a game's state goes through this and nothing else here; it knows a game by its id
+const gameStates = GameState.create({ folder: id => library.gameDir(id === library.ROOT_ID ? { layout: "root" } : { layout: "folder", id }) });
 let GAME_ID = library.activeId();
 let GAME_RECORD = GAME_ID === library.ROOT_ID ? null : library.game(GAME_ID); // the root game's record is made only when asked for
-let GAME_DIR, CONTENT, TITLE, THEME = null, UPLOADS, MAP_UPLOADS, MAP_CONFIGS, MAP_NAMES, STATE_FILE, BACKUPS, MANIFEST = null;
+let GAME_DIR, CONTENT, TITLE, THEME = null, UPLOADS, MAP_UPLOADS, MAP_CONFIGS, MAP_NAMES, BACKUPS, MANIFEST = null;
 let EXTRA_NOTES = [], NAVIGATION_MAPS = new Set(), LIBRARY = null;
 let ROOM_MATERIALS = null; // the pack's content/room-materials.json (engine/room-materials.js); null without the file
 let AREA_EVENTS = null; // the pack's content/area-events.json, checked once (engine/area-events.js); null without the file
@@ -114,7 +116,6 @@ function bindGame(rec) {
   MAP_UPLOADS = path.join(GAME_DIR, "map-uploads");
   MAP_CONFIGS = path.join(GAME_DIR, "map-configs");
   MAP_NAMES = path.join(GAME_DIR, "map-names.json");
-  STATE_FILE = path.join(GAME_DIR, "state.json");
   BACKUPS = path.join(GAME_DIR, "backups"); // the DM's saved-game backups (/api/v1/game/backups)
   MANIFEST = (() => { try { return CampaignManifest.loadManifest(CONTENT, m => console.error("campaign.json: " + m)); } catch (e) { console.error("campaign.json was not used: " + e.message); return null; } })();
   EXTRA_NOTES = checkedExtraNotes(MANIFEST ? MANIFEST.extraNotes : []); // campaign.json "extraNotes", checked on the disk once
@@ -661,25 +662,18 @@ const GAME_START = JSON.stringify(state), freshGame = () => JSON.parse(GAME_STAR
 // not a game at all) is never overwritten: it is set aside as state.corrupt-<time>.json for repair by hand, the reason is
 // logged, and the game starts empty. If it cannot even be set aside the server stops rather than save over it.
 function loadState() {
-  let text;
-  try { text = fs.readFileSync(STATE_FILE, "utf8"); } catch (e) { if (e.code === "ENOENT") return null; return setAsideState(e); }
-  try {
-    const stored = JSON.parse(text);
-    if (!stored || typeof stored !== "object" || Array.isArray(stored)) throw new Error("the file does not hold a game");
-    return stored;
-  } catch (e) { return setAsideState(e); }
-}
-function setAsideState(reason) {
-  const aside = path.join(GAME_DIR, "state.corrupt-" + new Date().toISOString().replace(/[:.]/g, "-") + ".json");
-  try {
-    try { fs.renameSync(STATE_FILE, aside); } catch { fs.copyFileSync(STATE_FILE, aside); }
-  } catch (e) {
-    console.error("\n*** THE SAVED GAME COULD NOT BE READ AND COULD NOT BE SET ASIDE ***\n" + STATE_FILE + ": " + reason.message + "\n" + e.message +
+  let saved;
+  try { saved = gameStates.load(GAME_ID); }
+  catch (e) {
+    if (e.code !== "STATE_NOT_SET_ASIDE") throw e;
+    console.error("\n*** THE SAVED GAME COULD NOT BE READ AND COULD NOT BE SET ASIDE ***\n" + e.place + ": " + e.reason.message + "\n" + e.message +
       "\nThe server stops here so that the file is not overwritten. Repair or move the file, then start again.\n");
     process.exit(1);
   }
-  console.error("\n*** THE SAVED GAME COULD NOT BE READ ***\n" + STATE_FILE + ": " + reason.message +
-    "\nIt was kept as " + aside + " and the game starts EMPTY.\nTo get the game back: stop the server, repair that file (or take a backup) and put it back as state.json.\n");
+  if (saved.found === "game") return saved.state;
+  if (saved.found === "unreadable")
+    console.error("\n*** THE SAVED GAME COULD NOT BE READ ***\n" + saved.place + ": " + saved.reason.message +
+      "\nIt was kept as " + saved.keptAs + " and the game starts EMPTY.\nTo get the game back: stop the server, repair that file (or take a backup) and put it back as state.json.\n");
   return null;
 }
 // ----- rooms the campaign pack renumbered since the game was saved (docs/upgrade-guide.md) -----
@@ -1126,20 +1120,16 @@ function putSheetToken(sh, map, at) { // move (or create) a hero's token into a 
 }
 let saveTimer = null;
 // The game is always written to a second file first, flushed to the disk and then put in the place of state.json in one step
-// (engine/safe-write.js), so a crash, a power cut or a full disk in the middle of a save leaves the previous save whole.
+// (storage/legacy/game-state.js), so a crash, a power cut or a full disk in the middle of a save leaves the previous save whole.
 // save() writes a moment later (many actions arrive together);
 // save(true) writes now and lets a failure reach the caller. A later save that fails is logged and tried again.
 // How the last save went, for GET /api/health: memory only. No save yet in this run counts as fine.
 const saveHealth = { ok: true, at: null, error: null };
 function writeState() {
-  try { writeStateFile(); }
+  try { gameStates.save(GAME_ID, stateText()); }
   catch (e) { Object.assign(saveHealth, { ok: false, error: e.message }); throw e; }
   Object.assign(saveHealth, { ok: true, at: new Date().toISOString(), error: null });
   if (typeof keepHeroes === "function") keepHeroes(); // (tests run the save on its own)
-}
-function writeStateFile() {
-  // On Windows the swap is refused for as long as another program (a backup, a virus scanner) has state.json open: tried again at once
-  SafeWrite.replaceFile(STATE_FILE, stateText(), { retries: 20 });
 }
 // At a trusted table a screen is its chosen hero, not the name typed on it (docs/saved-heroes.md): the hero it chooses becomes
 // that name's, so everything that goes by a hero's player (its token, rolls asked of it, private lines, deleting it, a group
@@ -12254,7 +12244,7 @@ function useGame(rec) {
     if (!stored) { seedNewGame(); visionAtStart(); }
     reconcileRoomStates();
     writing = true;
-    if (!fs.existsSync(STATE_FILE)) save(true); // a new game is on disk from its first moment (autosave keeps it there)
+    if (!gameStates.exists(GAME_ID)) save(true); // a new game is on disk from its first moment (autosave keeps it there)
     library.setActive(GAME_ID);
   } catch (e) {
     state = before.state; explored = before.explored; combatMovement.restore(state, before.ledger); Object.assign(saveHealth, before.health);
