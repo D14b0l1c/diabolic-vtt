@@ -179,7 +179,7 @@ The campaign library and the game instances ([DM dashboard](dm-dashboard.md)). E
 | POST | `/api/library/campaigns/rename` | dashboard + DM of the running game | `{"ref","title"}` | 200 `{"campaign"}`. Custom campaigns only: 409 `READ_ONLY_CAMPAIGN`. 400 `BAD_NAME`; 404 `NO_CAMPAIGN`. |
 | POST | `/api/library/campaigns/duplicate` | dashboard + DM of the running game | `{"ref","title"?}` | 201 `{"campaign"}`: a custom campaign with its own id, from any campaign of the library. 404 `NO_CAMPAIGN`; 409 `BAD_CAMPAIGN` (its campaign.json cannot be used). |
 | POST | `/api/library/campaigns/delete` | dashboard + DM of the running game | `{"ref"}` | 200 `{"deleted":{"ref","title"}}`. It cannot be undone. 409 `READ_ONLY_CAMPAIGN`, `CAMPAIGN_IN_USE` (the message says how many saved games use it, and their names); 404 `NO_CAMPAIGN`. |
-| GET | `/api/builder` | dashboard | `?kinds=monster,spell` | 200 `{"things":[{"kind","id","name","rev","createdAt","updatedAt"}],"keeps"}`: what is in the [builders' library](builder-library.md); `keeps` is false when it is gone once the server stops. A player's screen is refused, here and below: 403 `DM_REQUIRED`. |
+| GET | `/api/builder` | dashboard | `?kinds=monster,spell` | 200 `{"things":[{"kind","id","name","rev","createdAt","updatedAt"}]}`: what is in the [builders' library](builder-library.md). A player's screen is refused, here and below: 403 `DM_REQUIRED`. Without `BUILDERS=1`: 404 `BUILDERS_OFF`. 503 `STORAGE_UNAVAILABLE` when the database cannot be opened. |
 | GET, POST | `/api/builder/{kind}` | dashboard | `{"name","data","own"?,"origin"?,"dmOnly"?}`, or `{"things":[...]}` | 200 the list, whole with `?data=1`. 201 what was made. 400 `NOT_USABLE` with `findings`; 404 `UNKNOWN_KIND`; 507 `LIBRARY_FULL`. |
 | GET, PUT, DELETE | `/api/builder/{kind}/{id}` | dashboard | PUT `{"rev","name"?,"data"?,"own"?}`; DELETE `?rev=` | 200. 404 `NOT_FOUND`; 409 `CHANGED_MEANWHILE` when it was saved since that `rev`. |
 | POST | `/api/builder/{kind}/{id}/copy` | dashboard | - | 201 the copy. |
@@ -193,7 +193,7 @@ In a game started from the dashboard, `POST /api/action` takes actions only from
 
 ### The Homebrew Builder
 
-`/api/homebrew-builder/...`: what the [Homebrew Builder](homebrew-builder.md) needs beside the library its things are kept in. Send `x-dm-key` as for the DM dashboard. A refusal is
+`/api/homebrew-builder/...` (404 `BUILDERS_OFF` unless the server is started with `BUILDERS=1`): what the [Homebrew Builder](homebrew-builder.md) needs beside the library its things are kept in. Send `x-dm-key` as for the DM dashboard. A refusal is
 403 `DM_REQUIRED` or 429 `TOO_MANY`, also for a player's screen. Bodies are JSON of at most 20 MB. Only `bring` keeps anything, and none of them changes a game.
 
 | Method | Path | Who | Body | Answer |

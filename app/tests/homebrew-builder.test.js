@@ -64,7 +64,7 @@ test("a table asks what its rows are and what its weights are in when nothing sa
 });
 
 test("over HTTP: made from an original, brought in from a file, saved as one, all without a joined screen, and only for the DM", async t => {
-  const f = await apiFixture(t), ask = caller(f), HB = "/api/homebrew-builder/";
+  const f = await apiFixture(t, { env: { BUILDERS: "1" } }), ask = caller(f), HB = "/api/homebrew-builder/";
   assert.equal((await ask("GET", "/homebrew.html"))[0], 200);
   const [, list] = await ask("GET", HB + "originals/spell"); assert.ok(list.things.length > 300); const [, light] = await ask("GET", HB + "originals/spell/light");
   const [made, mine] = await ask("POST", "/api/builder/spell", { name: "Blue Light", data: light.data, origin: light.origin }); assert.equal(made, 201, JSON.stringify(mine)); assert.equal(mine.origin.license, "CC-BY-4.0");
@@ -79,7 +79,7 @@ test("over HTTP: made from an original, brought in from a file, saved as one, al
 });
 
 test("a game keeps its copy: in the rules lists at once, with what it needs, hidden things for the DM only, and still there when it is opened again", async t => {
-  const f = await apiFixture(t), ask = caller(f), HB = "/api/homebrew-builder/"; let n = 0;
+  const f = await apiFixture(t, { env: { BUILDERS: "1" } }), ask = caller(f), HB = "/api/homebrew-builder/"; let n = 0;
   const add = (x, body, keys) => ask("POST", `/api/builder/${x.kind}/${x.id}/add`, { operationId: "operation-" + n++, ...body }, keys);
   const [, opened] = await ask("POST", HB + "open", { file: sample() }), [, { things }] = await ask("POST", HB + "bring", opened), named = x => things.find(y => y.name === x);
   const [, secret] = await ask("POST", "/api/builder/item", { name: "Secret Key", dmOnly: true, data: { text: "Opens the crypt." } });
@@ -102,7 +102,7 @@ test("a game keeps its copy: in the rules lists at once, with what it needs, hid
 });
 
 test("a campaign of the DM's own gets a copy among its rules; a class, an effect or a set of things says why not", async t => {
-  const f = await apiFixture(t), ask = caller(f), HB = "/api/homebrew-builder/"; let n = 0;
+  const f = await apiFixture(t, { env: { BUILDERS: "1" } }), ask = caller(f), HB = "/api/homebrew-builder/"; let n = 0;
   const [, opened] = await ask("POST", HB + "open", { file: sample() }), [, { things }] = await ask("POST", HB + "bring", opened), named = x => things.find(y => y.name === x);
   const [, camp] = await ask("POST", "/api/library/campaigns", { title: "Mine" }), add = (x, more = {}) => ask("POST", `/api/builder/${x.kind}/${x.id}/add`, { operationId: "operation-" + n++, campaign: camp.ref, ...more });
   const file = () => fs.readFileSync(path.join(f.data, "campaigns", "custom", camp.id, "content", "rules-catalog.json"), "utf8");
@@ -110,4 +110,12 @@ test("a campaign of the DM's own gets a copy among its rules; a class, an effect
   assert.equal((await add(named("Lantern Call")))[0], 200, "the same thing again changes nothing"); await ask("PUT", "/api/builder/spell/" + named("Lantern Call").id, { rev: 1, dmOnly: true });
   assert.deepEqual(code(await add(named("Lantern Call"))), [409, "NAME_TAKEN"]); assert.equal((await add(named("Lantern Call"), { replace: true }))[0], 200); assert.equal(file().split('"Lantern Call"').length, 2);
   for (const x of ["Lamplighter", "Steady Light", "Mira Tallow", "Tar-soaked", "Keeper's Satchel"]) assert.deepEqual(code(await add(named(x))), [422, "NOT_IN_CAMPAIGN"], x);
+});
+
+test("what was made is there after the server was stopped and started; with the builders switched off nothing answers and no database is made", async t => {
+  const f = await apiFixture(t, { env: { BUILDERS: "1" } }), ask = caller(f), HB = "/api/homebrew-builder/", { head, entries } = (await ask("POST", HB + "open", { file: sample() }))[1];
+  const names = (await ask("POST", HB + "bring", { head, entries }))[1].things.map(x => x.name).sort(); await f.s.stop();
+  process.env.BUILDERS = "1"; try { await f.s.start(); } finally { delete process.env.BUILDERS; }
+  const [, list] = await ask("GET", "/api/builder"); assert.deepEqual(list.things.map(x => x.name).sort(), names);
+  const off = await apiFixture(t); assert.deepEqual(code(await caller(off)("GET", HB + "originals/spell")), [404, "BUILDERS_OFF"]); assert.ok(!fs.existsSync(path.join(off.data, "db")));
 });

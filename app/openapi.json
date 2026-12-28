@@ -5196,6 +5196,10 @@
                     "dmProtected": {
                       "type": "boolean"
                     },
+                    "builders": {
+                      "type": "boolean",
+                      "description": "True when the builders are switched on (BUILDERS=1)."
+                    },
                     "oneCode": {
                       "type": "boolean",
                       "description": "ONE_CODE is on: the game's join code is its DM's code too, and one DM is in the game at a time."
@@ -6181,15 +6185,10 @@
                       "items": {
                         "$ref": "#/components/schemas/BuilderThing"
                       }
-                    },
-                    "keeps": {
-                      "type": "boolean",
-                      "description": "False when the library is gone once the server stops."
                     }
                   },
                   "required": [
-                    "things",
-                    "keeps"
+                    "things"
                   ]
                 }
               }
@@ -6221,7 +6220,7 @@
             }
           },
           "404": {
-            "description": "UNKNOWN_KIND",
+            "description": "UNKNOWN_KIND, BUILDERS_OFF",
             "content": {
               "application/json": {
                 "schema": {
@@ -6235,7 +6234,8 @@
                       "properties": {
                         "code": {
                           "enum": [
-                            "UNKNOWN_KIND"
+                            "UNKNOWN_KIND",
+                            "BUILDERS_OFF"
                           ]
                         }
                       }
@@ -6249,7 +6249,7 @@
             "$ref": "#/components/responses/MethodNotAllowed"
           },
           "503": {
-            "description": "LIBRARY_FAILED",
+            "description": "LIBRARY_FAILED, STORAGE_UNAVAILABLE, STORAGE_BUSY, OUTCOME_UNKNOWN",
             "content": {
               "application/json": {
                 "schema": {
@@ -6263,7 +6263,10 @@
                       "properties": {
                         "code": {
                           "enum": [
-                            "LIBRARY_FAILED"
+                            "LIBRARY_FAILED",
+                            "STORAGE_UNAVAILABLE",
+                            "STORAGE_BUSY",
+                            "OUTCOME_UNKNOWN"
                           ]
                         }
                       }
@@ -6371,7 +6374,7 @@
             }
           },
           "404": {
-            "description": "UNKNOWN_KIND",
+            "description": "UNKNOWN_KIND, BUILDERS_OFF",
             "content": {
               "application/json": {
                 "schema": {
@@ -6385,7 +6388,8 @@
                       "properties": {
                         "code": {
                           "enum": [
-                            "UNKNOWN_KIND"
+                            "UNKNOWN_KIND",
+                            "BUILDERS_OFF"
                           ]
                         }
                       }
@@ -6399,7 +6403,7 @@
             "$ref": "#/components/responses/MethodNotAllowed"
           },
           "503": {
-            "description": "LIBRARY_FAILED",
+            "description": "LIBRARY_FAILED, STORAGE_UNAVAILABLE, STORAGE_BUSY, OUTCOME_UNKNOWN",
             "content": {
               "application/json": {
                 "schema": {
@@ -6413,7 +6417,10 @@
                       "properties": {
                         "code": {
                           "enum": [
-                            "LIBRARY_FAILED"
+                            "LIBRARY_FAILED",
+                            "STORAGE_UNAVAILABLE",
+                            "STORAGE_BUSY",
+                            "OUTCOME_UNKNOWN"
                           ]
                         }
                       }
@@ -6576,7 +6583,7 @@
             }
           },
           "404": {
-            "description": "UNKNOWN_KIND",
+            "description": "UNKNOWN_KIND, BUILDERS_OFF",
             "content": {
               "application/json": {
                 "schema": {
@@ -6590,7 +6597,8 @@
                       "properties": {
                         "code": {
                           "enum": [
-                            "UNKNOWN_KIND"
+                            "UNKNOWN_KIND",
+                            "BUILDERS_OFF"
                           ]
                         }
                       }
@@ -6629,7 +6637,7 @@
             }
           },
           "503": {
-            "description": "LIBRARY_FAILED",
+            "description": "LIBRARY_FAILED, STORAGE_UNAVAILABLE, STORAGE_BUSY, OUTCOME_UNKNOWN",
             "content": {
               "application/json": {
                 "schema": {
@@ -6643,7 +6651,10 @@
                       "properties": {
                         "code": {
                           "enum": [
-                            "LIBRARY_FAILED"
+                            "LIBRARY_FAILED",
+                            "STORAGE_UNAVAILABLE",
+                            "STORAGE_BUSY",
+                            "OUTCOME_UNKNOWN"
                           ]
                         }
                       }
@@ -6654,7 +6665,7 @@
             }
           },
           "507": {
-            "description": "LIBRARY_FULL",
+            "description": "LIBRARY_FULL, SPACE_REQUIRED",
             "content": {
               "application/json": {
                 "schema": {
@@ -6668,7 +6679,8 @@
                       "properties": {
                         "code": {
                           "enum": [
-                            "LIBRARY_FULL"
+                            "LIBRARY_FULL",
+                            "SPACE_REQUIRED"
                           ]
                         }
                       }
@@ -6764,7 +6776,7 @@
             }
           },
           "404": {
-            "description": "NOT_FOUND, UNKNOWN_KIND",
+            "description": "NOT_FOUND, UNKNOWN_KIND, BUILDERS_OFF",
             "content": {
               "application/json": {
                 "schema": {
@@ -6779,7 +6791,8 @@
                         "code": {
                           "enum": [
                             "NOT_FOUND",
-                            "UNKNOWN_KIND"
+                            "UNKNOWN_KIND",
+                            "BUILDERS_OFF"
                           ]
                         }
                       }
@@ -6793,7 +6806,7 @@
             "$ref": "#/components/responses/MethodNotAllowed"
           },
           "503": {
-            "description": "LIBRARY_FAILED",
+            "description": "LIBRARY_FAILED, STORAGE_UNAVAILABLE, STORAGE_BUSY, OUTCOME_UNKNOWN",
             "content": {
               "application/json": {
                 "schema": {
@@ -6807,7 +6820,10 @@
                       "properties": {
                         "code": {
                           "enum": [
-                            "LIBRARY_FAILED"
+                            "LIBRARY_FAILED",
+                            "STORAGE_UNAVAILABLE",
+                            "STORAGE_BUSY",
+                            "OUTCOME_UNKNOWN"
                           ]
                         }
                       }
@@ -6958,7 +6974,7 @@
             }
           },
           "404": {
-            "description": "NOT_FOUND, UNKNOWN_KIND",
+            "description": "NOT_FOUND, UNKNOWN_KIND, BUILDERS_OFF",
             "content": {
               "application/json": {
                 "schema": {
@@ -6973,7 +6989,8 @@
                         "code": {
                           "enum": [
                             "NOT_FOUND",
-                            "UNKNOWN_KIND"
+                            "UNKNOWN_KIND",
+                            "BUILDERS_OFF"
                           ]
                         }
                       }
@@ -7037,7 +7054,7 @@
             }
           },
           "503": {
-            "description": "LIBRARY_FAILED",
+            "description": "LIBRARY_FAILED, STORAGE_UNAVAILABLE, STORAGE_BUSY, OUTCOME_UNKNOWN",
             "content": {
               "application/json": {
                 "schema": {
@@ -7051,7 +7068,10 @@
                       "properties": {
                         "code": {
                           "enum": [
-                            "LIBRARY_FAILED"
+                            "LIBRARY_FAILED",
+                            "STORAGE_UNAVAILABLE",
+                            "STORAGE_BUSY",
+                            "OUTCOME_UNKNOWN"
                           ]
                         }
                       }
@@ -7186,7 +7206,7 @@
             }
           },
           "404": {
-            "description": "NOT_FOUND, UNKNOWN_KIND",
+            "description": "NOT_FOUND, UNKNOWN_KIND, BUILDERS_OFF",
             "content": {
               "application/json": {
                 "schema": {
@@ -7201,7 +7221,8 @@
                         "code": {
                           "enum": [
                             "NOT_FOUND",
-                            "UNKNOWN_KIND"
+                            "UNKNOWN_KIND",
+                            "BUILDERS_OFF"
                           ]
                         }
                       }
@@ -7240,7 +7261,7 @@
             }
           },
           "503": {
-            "description": "LIBRARY_FAILED",
+            "description": "LIBRARY_FAILED, STORAGE_UNAVAILABLE, STORAGE_BUSY, OUTCOME_UNKNOWN",
             "content": {
               "application/json": {
                 "schema": {
@@ -7254,7 +7275,10 @@
                       "properties": {
                         "code": {
                           "enum": [
-                            "LIBRARY_FAILED"
+                            "LIBRARY_FAILED",
+                            "STORAGE_UNAVAILABLE",
+                            "STORAGE_BUSY",
+                            "OUTCOME_UNKNOWN"
                           ]
                         }
                       }
@@ -7375,7 +7399,7 @@
             }
           },
           "404": {
-            "description": "NOT_FOUND, UNKNOWN_KIND",
+            "description": "NOT_FOUND, UNKNOWN_KIND, BUILDERS_OFF",
             "content": {
               "application/json": {
                 "schema": {
@@ -7390,7 +7414,8 @@
                         "code": {
                           "enum": [
                             "NOT_FOUND",
-                            "UNKNOWN_KIND"
+                            "UNKNOWN_KIND",
+                            "BUILDERS_OFF"
                           ]
                         }
                       }
@@ -7429,7 +7454,7 @@
             }
           },
           "503": {
-            "description": "LIBRARY_FAILED",
+            "description": "LIBRARY_FAILED, STORAGE_UNAVAILABLE, STORAGE_BUSY, OUTCOME_UNKNOWN",
             "content": {
               "application/json": {
                 "schema": {
@@ -7443,7 +7468,10 @@
                       "properties": {
                         "code": {
                           "enum": [
-                            "LIBRARY_FAILED"
+                            "LIBRARY_FAILED",
+                            "STORAGE_UNAVAILABLE",
+                            "STORAGE_BUSY",
+                            "OUTCOME_UNKNOWN"
                           ]
                         }
                       }
@@ -7454,7 +7482,7 @@
             }
           },
           "507": {
-            "description": "LIBRARY_FULL",
+            "description": "LIBRARY_FULL, SPACE_REQUIRED",
             "content": {
               "application/json": {
                 "schema": {
@@ -7468,7 +7496,8 @@
                       "properties": {
                         "code": {
                           "enum": [
-                            "LIBRARY_FULL"
+                            "LIBRARY_FULL",
+                            "SPACE_REQUIRED"
                           ]
                         }
                       }
@@ -7643,7 +7672,7 @@
             }
           },
           "404": {
-            "description": "NOT_FOUND, UNKNOWN_KIND, NO_GAME, NO_CAMPAIGN",
+            "description": "NOT_FOUND, UNKNOWN_KIND, NO_GAME, NO_CAMPAIGN, BUILDERS_OFF",
             "content": {
               "application/json": {
                 "schema": {
@@ -7660,7 +7689,8 @@
                             "NOT_FOUND",
                             "UNKNOWN_KIND",
                             "NO_GAME",
-                            "NO_CAMPAIGN"
+                            "NO_CAMPAIGN",
+                            "BUILDERS_OFF"
                           ]
                         }
                       }
@@ -7728,7 +7758,7 @@
             }
           },
           "503": {
-            "description": "LIBRARY_FAILED",
+            "description": "LIBRARY_FAILED, STORAGE_UNAVAILABLE, STORAGE_BUSY, OUTCOME_UNKNOWN",
             "content": {
               "application/json": {
                 "schema": {
@@ -7742,7 +7772,10 @@
                       "properties": {
                         "code": {
                           "enum": [
-                            "LIBRARY_FAILED"
+                            "LIBRARY_FAILED",
+                            "STORAGE_UNAVAILABLE",
+                            "STORAGE_BUSY",
+                            "OUTCOME_UNKNOWN"
                           ]
                         }
                       }
@@ -7753,7 +7786,7 @@
             }
           },
           "507": {
-            "description": "TOO_MANY, SAVE_FAILED",
+            "description": "TOO_MANY, SAVE_FAILED, SPACE_REQUIRED",
             "content": {
               "application/json": {
                 "schema": {
@@ -7768,7 +7801,8 @@
                         "code": {
                           "enum": [
                             "TOO_MANY",
-                            "SAVE_FAILED"
+                            "SAVE_FAILED",
+                            "SPACE_REQUIRED"
                           ]
                         }
                       }
@@ -9429,6 +9463,31 @@
               }
             }
           },
+          "404": {
+            "description": "BUILDERS_OFF",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ],
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "BUILDERS_OFF"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
           "405": {
             "$ref": "#/components/responses/MethodNotAllowed"
           },
@@ -9558,7 +9617,7 @@
             }
           },
           "404": {
-            "description": "NOT_FOUND",
+            "description": "NOT_FOUND, BUILDERS_OFF",
             "content": {
               "application/json": {
                 "schema": {
@@ -9572,7 +9631,8 @@
                       "properties": {
                         "code": {
                           "enum": [
-                            "NOT_FOUND"
+                            "NOT_FOUND",
+                            "BUILDERS_OFF"
                           ]
                         }
                       }
@@ -9719,6 +9779,31 @@
                         "code": {
                           "enum": [
                             "DM_REQUIRED"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "BUILDERS_OFF",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ],
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "BUILDERS_OFF"
                           ]
                         }
                       }
@@ -9898,6 +9983,31 @@
                         "code": {
                           "enum": [
                             "DM_REQUIRED"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "BUILDERS_OFF",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ],
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "BUILDERS_OFF"
                           ]
                         }
                       }
@@ -10135,6 +10245,31 @@
               }
             }
           },
+          "404": {
+            "description": "BUILDERS_OFF",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ],
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "BUILDERS_OFF"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
           "405": {
             "$ref": "#/components/responses/MethodNotAllowed"
           },
@@ -10309,6 +10444,31 @@
                         "code": {
                           "enum": [
                             "DM_REQUIRED"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "BUILDERS_OFF",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ],
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "BUILDERS_OFF"
                           ]
                         }
                       }
@@ -10548,7 +10708,7 @@
             }
           },
           "404": {
-            "description": "NOT_FOUND, UNKNOWN_KIND",
+            "description": "NOT_FOUND, UNKNOWN_KIND, BUILDERS_OFF",
             "content": {
               "application/json": {
                 "schema": {
@@ -10563,7 +10723,8 @@
                         "code": {
                           "enum": [
                             "NOT_FOUND",
-                            "UNKNOWN_KIND"
+                            "UNKNOWN_KIND",
+                            "BUILDERS_OFF"
                           ]
                         }
                       }

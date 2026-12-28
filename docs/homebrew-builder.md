@@ -3,7 +3,8 @@
 Make and change your own spells, magic items, items, weapons, armor, feats, backgrounds, races, classes, paths of classes, rules and features,
 effects, conditions and NPCs. You need no game and no campaign. Open **Homebrew Builder** on the first page, or `/homebrew.html`.
 
-It is for the DM: a server with a passphrase asks for it.
+The builders are off unless the server is started with `BUILDERS=1`. What you make is then kept in the server's database, also when games are in
+files. It is for the DM: a server with a passphrase asks for it.
 
 ## Make something
 

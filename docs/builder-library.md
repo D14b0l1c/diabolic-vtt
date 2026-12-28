@@ -2,7 +2,9 @@
 
 What is made with a builder is kept on the server, apart from every game and campaign, until somebody adds a copy of it to one. The [Monster Builder](monster-builder.md#the-monster-builder-page) uses it. Heroes are kept with the [saved heroes](saved-heroes.md), and rooms with the map builder.
 
-- `app/engine/builder-library.js` has the rules: checking, versions, copies, adding once. It is given a store and knows no files, SQL or HTTP.
+It is off unless the server is started with `BUILDERS=1` (`DVTT_BUILDERS=1` in `.env` with Docker Compose). Switching it on makes the server's [database](engineering/sqlite-foundation.md) in the data folder, or uses the one that is there, whether the games are kept in files or in the database. When the database cannot be opened, the builders say that nothing can be kept, and games run as before. [A backup of the whole installation](backup-and-restore.md) holds the library.
+
+- `app/engine/builder-library.js` has the rules: checking, versions, copies, adding once. It is given a store and knows no files, SQL or HTTP. `app/storage/builders.js` is that store: it opens the database when the server starts, and closes it when the server stops.
 - `app/engine/builder-kinds.js` says for each kind how it is checked and how a copy goes into a campaign or a game. A new kind is one more object there.
 - The routes are under `/api/builder` ([API](api.md)). They need the DM dashboard's authority and refuse a player's screen.
 

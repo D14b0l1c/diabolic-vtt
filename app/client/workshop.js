@@ -21,7 +21,7 @@
   // host.library, on the Homebrew Builder page (homebrew-page.js): what is brought in goes to the library there and to no game, and no Workshop is asked.
   // { check(pack), open(value), table(text, answers), bring(entries, head) }: the server's /api/homebrew-builder/
   function controller(host) {
-    const c = { able: null, busy: "", message: "", bad: false, file: null, tag: "", entries: [], total: 0, sources: null, game: null, picked: {}, clash: null, bundle: null, draft: null, done: [], rooms: null, collections: null, people: null, key: null, peopleOpen: false, library: !!host.library, asks: null };
+    const c = { able: null, busy: "", message: "", bad: false, file: null, tag: "", entries: [], total: 0, sources: null, game: null, picked: {}, clash: null, bundle: null, draft: null, done: [], rooms: null, collections: null, people: null, key: null, peopleOpen: false, library: !!host.library, builder: false, asks: null };
     const can = op => !!c.able && c.able.operations.includes(op);
     const run = async (doing, work) => {
       if (c.busy) return false;
@@ -47,7 +47,7 @@
       c.picked = Object.fromEntries(all.map(s => [s.sourceKey, s.inGame || ""]));
     }
     // What the page asks at the start and when the panel is opened: whether there is a Workshop here, and what is installed.
-    c.look = async () => { if (host.library) { c.able = { operations: ["imports", "install"], game: "" }; host.render(); return true; } const r = await host.fetch(BASE + "/capabilities", { cache: "no-store", headers: host.headers() }).catch(() => null); const was = JSON.stringify(c.able); c.able = r && r.ok ? await r.json() : null; if (JSON.stringify(c.able) !== was) host.render(); return can("imports"); };
+    c.look = async () => { c.builder = !!host.builder && host.builder(); if (host.library) { c.able = { operations: ["imports", "install"], game: "" }; host.render(); return true; } const r = await host.fetch(BASE + "/capabilities", { cache: "no-store", headers: host.headers() }).catch(() => null); const was = JSON.stringify(c.able); c.able = r && r.ok ? await r.json() : null; if (JSON.stringify(c.able) !== was) host.render(); return can("imports"); };
     c.refresh = () => host.library ? c.look() : run("Reading...", async () => { if (await c.look()) await readGame(); });
 
     // Waits until the server has looked at the file, then reads what it would add.
@@ -317,7 +317,7 @@
     ${c.asks.asks.includes("kind") ? `<label>Each row is <select name="kind" required>${option("", "Choose...", "")}${[...PASTE, ["effect", "an effect"]].filter(([k]) => c.asks.kinds.includes(k)).map(([k, t]) => option(k, t, "")).join("")}</select></label>` : ""}
     ${c.asks.asks.includes("weight") ? `<label>Weights are in <select name="weight" required>${option("", "Choose...", "")}${option("lb", "pounds", "")}${option("kg", "kilograms", "")}</select></label>` : ""}
     <button type="submit" class="mini">Read the table</button></form>`;
-  const HTML = c => `<p class="hint">Bring in your own spells, monsters, items, classes and more. Choose a file, check what was found, add it. Nothing is added before you have seen it.${c.library ? "" : ` To make something yourself, or to keep it for several games, use the <a href="homebrew.html" target="_blank">Homebrew Builder</a>.`}</p>
+  const HTML = c => `<p class="hint">Bring in your own spells, monsters, items, classes and more. Choose a file, check what was found, add it. Nothing is added before you have seen it.${!c.builder ? "" : ` To make something yourself, or to keep it for several games, use the <a href="homebrew.html" target="_blank">Homebrew Builder</a>.`}</p>
     ${c.draft ? "" : `<h4>1. Choose</h4><label class="upload">Choose a file: a PDF, a filled-in sheet, a homebrew file (JSON), a table (CSV)${c.library ? "" : ", a map or rooms (ZIP)"} <input type="file" data-w="file" accept="${c.library ? "" : "image/*,.dd2vtt,.uvtt,.df2vtt,.zip,application/zip,"}.pdf,.txt,.json,.csv,.tsv,application/pdf,application/json,text/csv"></label>
     <details data-w="paste"${c.pasted ? " open" : ""}><summary>Or paste the text</summary><form data-w="paste"><label>From a web page or a document, the name first <textarea name="text" rows="6"></textarea></label><label>It is <select name="kind">${option("", "see for yourself", "")}${PASTE.map(([k, t]) => option(k, t, "")).join("")}</select></label><button type="submit" class="mini">Read it</button></form></details>
     <details data-w="sheets"><summary>Or fill in a blank sheet</summary><form data-w="sheet"><label>A sheet for <select name="kind">${[...PASTE, ["effect", "an effect"]].map(([k, t]) => option(k, t, "")).join("")}</select></label><button type="submit" class="mini">Save the blank sheet</button><p class="hint">It asks for the standard fields of that kind. Fill it in with any writing program, then choose it above.</p></form></details>`}
@@ -350,7 +350,7 @@
         for (const f of files) if (!loaded.has(f)) { await new Promise((yes, no) => { const s = doc.createElement("script"); s.src = ContentKey.src(f); s.onload = yes; s.onerror = () => { s.remove(); no(Error("A part of this page could not be loaded. Try again.")); }; doc.head.appendChild(s); }); loaded.add(f); }
         return { Draft: window.HomebrewDraft, Reader: window.HomebrewText, Formats: window.ImportFormats, Pdf: window.PdfText };
       },
-      ...(library ? {} : { isMap: file => typeof MapImport === "object" && !!MapImport.panel && MapImport.fits(file), map: file => MapImport.panel.bring(file, box.querySelector('[data-w="map"]')) }),
+      ...(library ? {} : { builder: () => { const a = doc.getElementById("toHomebrew"); return !!a && !a.hidden; }, isMap: file => typeof MapImport === "object" && !!MapImport.panel && MapImport.fits(file), map: file => MapImport.panel.bring(file, box.querySelector('[data-w="map"]')) }),
       newKey: () => "ws-" + (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2, 14)),
       render() {
         box.hidden = !c.able || !c.able.operations.includes("imports"); if (box.hidden) return;

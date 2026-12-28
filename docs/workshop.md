@@ -6,7 +6,7 @@ it, show what it would add, and with a second switch install it. A game that use
 built from.** The DM does it in the **Homebrew** panel. It is off unless you switch it on.
 
 To write homebrew yourself, start with [the guide for creators and its samples](homebrew-guide.md),
-or make it with forms in [the Homebrew Builder](homebrew-builder.md), which works without the Workshop.
+or make it with forms in [the Homebrew Builder](homebrew-builder.md), which works without the Workshop (`BUILDERS=1`).
 
 ## Switching it on
 

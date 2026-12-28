@@ -35,7 +35,7 @@
   async function call(method, path, body) {
     let r; try { r = await fetch(path, { method, cache: "no-store", headers: { ...AddTo.headers(), ...(body ? { "Content-Type": "application/json" } : {}) }, ...(body ? { body: JSON.stringify(body) } : {}) }); } catch { throw Error("The server did not answer. Is it still running?"); }
     const out = await r.json().catch(() => null), e = out && out.error;
-    if (!r.ok) throw Object.assign(Error(r.status === 403 && e && e.code === "DM_REQUIRED" ? "This is for the DM. Type the DM passphrase, or sign in as the DM first." : e ? e.message : "The server answered " + r.status + "."), { status: r.status, code: e && e.code, findings: e && e.findings });
+    if (!r.ok) throw Object.assign(Error(r.status === 403 && e && e.code === "DM_REQUIRED" ? "This is for the DM. Type the DM passphrase, or sign in as the DM first." : e && e.code === "BUILDERS_OFF" ? "The builders are switched off on this server. Start it with BUILDERS=1 to use them." : e ? e.message : "The server answered " + r.status + "."), { status: r.status, code: e && e.code, findings: e && e.findings });
     return out;
   }
   const post = (path, body = {}) => call("POST", path, body), at = t => "/api/builder/" + t.kind + "/" + t.id;
@@ -60,7 +60,7 @@
     $("#hbTicked").innerHTML = !things.length ? "" : `<button type="button" class="ghost" data-all="${list.length && list.every(t => ticked.has(keyOf(t))) ? "none" : "all"}">${list.length && list.every(t => ticked.has(keyOf(t))) ? "Tick none" : "Tick all"}</button>${n ? `<button type="button" class="ghost" data-all="file">Save ${n} as one file</button><button type="button" class="ghost" data-all="add">Add ${n} to a campaign or game</button><button type="button" class="danger" data-all="remove">Delete ${n}</button>` : ""}`;
   }
   async function refresh() {
-    const kinds = KINDS.map(([k]) => k).join(","); const got = await call("GET", "/api/builder?kinds=" + kinds); $("#hbKey").hidden = true; $("#hbLost").hidden = got.keeps !== false; things = got.things.sort((a, b) => a.name.localeCompare(b.name));
+    const kinds = KINDS.map(([k]) => k).join(","); const got = await call("GET", "/api/builder?kinds=" + kinds); $("#hbKey").hidden = true; things = got.things.sort((a, b) => a.name.localeCompare(b.name));
     const there = new Set(things.map(keyOf)); ticked = new Set([...ticked].filter(k => there.has(k))); $("#hbAll").hidden = !!open; draw();
   }
 

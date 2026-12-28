@@ -3,3 +3,4 @@
 .import-gaps input, .import-gaps select, .import-gaps textarea { width: 100%; box-sizing: border-box; }
 .import-gaps summary { cursor: pointer; margin: 6px 0; }
 .to-builder, #workshop a { color: var(--gold); }
+.import-gaps textarea { color: var(--ink); background: var(--control); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; font: inherit; }

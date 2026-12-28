@@ -134,7 +134,7 @@ function create({ store, kinds, newId = idFor }) {
     }
     return done;
   }
-  return Object.freeze({ list, get, create: make, put: save, copy, remove, add, deliver, kinds: Object.keys(kinds), keeps: store.keeps !== false });
+  return Object.freeze({ list, get, create: make, put: save, copy, remove, add, deliver, kinds: Object.keys(kinds) });
 }
 
 // A store in memory, for tests and for trying the pages out: it keeps nothing.
@@ -142,7 +142,6 @@ function memoryStore({ now = () => new Date().toISOString() } = {}) {
   const things = new Map(), adds = new Map(), clone = v => (v === undefined ? undefined : JSON.parse(JSON.stringify(v))), at = (kind, id) => kind + "/" + id;
   const conflict = () => Object.assign(new Error("Another version is stored."), { code: "REVISION_CONFLICT" });
   return {
-    keeps: false, // (a page says so)
     list: async ({ kinds, withData }) => [...things.values()].filter(r => kinds.includes(r.kind)).map(({ data, own, ...r }) => clone(withData ? { ...r, data, own } : r)).sort((a, b) => a.name.localeCompare(b.name) || (a.id < b.id ? -1 : 1)),
     get: async ({ kind, id }) => clone(things.get(at(kind, id))) || null,
     put: async list => {
