@@ -85,12 +85,14 @@ test("offline: the page loads nothing from another site (HTML, styles and the pa
 test("offline: the server and engine reach out to nothing, except the DM's optional assistant, which is off unless its address is set", async () => {
   const sources = [path.join(APP, "server.js"), path.join(APP, "version.js"), ...files(path.join(APP, "engine"), /\.js$/)];
   const reaching = [];
+  // the addresses the license credits of the built-in collections have to name: text that goes with the material, never fetched
+  const credits = { "built-in-packs.js": /^https:\/\/(dnd\.wizards\.com\/resources\/systems-reference-document|creativecommons\.org\/licenses\/by(-nc)?\/4\.0\/legalcode)\.?$/ };
   for (const f of sources) {
     const code = stripComments(fs.readFileSync(f, "utf8")), base = path.basename(f);
     for (const m of code.matchAll(/require\(\s*["'](?:node:)?(https|http2|net|tls|dgram|dns)["']\s*\)/g)) reaching.push(base + " loads " + m[1]);
     for (const m of code.matchAll(/\bhttp\.(request|get)\s*\(/g)) reaching.push(base + " calls http." + m[1]);
     if (/\bfetch\s*\(/.test(code) && base !== "local-ai.js") reaching.push(base + " calls fetch");
-    for (const m of code.matchAll(EXTERNAL)) if (!W3_NAMESPACE.test(m[0]) && !/^\/\/(x|localhost)\b/.test(m[0].replace(/^https?:/, ""))) reaching.push(base + " names " + m[0]);
+    for (const m of code.matchAll(EXTERNAL)) if (!W3_NAMESPACE.test(m[0]) && !/^\/\/(x|localhost)\b/.test(m[0].replace(/^https?:/, "")) && !(credits[base] && credits[base].test(m[0]))) reaching.push(base + " names " + m[0]);
   }
   assert.deepEqual(reaching, [], "the server must not reach another machine on its own");
   // the assistant, with no address set: answers "off" and never calls fetch
