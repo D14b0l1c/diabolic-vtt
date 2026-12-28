@@ -19,6 +19,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const crypto = require("node:crypto");
 const CampaignManifest = require("./campaign-manifest.js");
+const CampaignCollections = require("./campaign-collections.js");
 const CampaignTheme = require("./campaign-theme.js");
 const CreatureProfiles = require("./creature-profiles.js");
 const AreaEvents = require("./area-events.js");
@@ -645,7 +646,9 @@ function writeRules(dir, file) {
 // Everything that must be true before a campaign is published, exported or imported. { errors, warnings, summary }.
 // An error means the campaign cannot be used as it is; a warning means it can, but something is missing or left out.
 const MAP_FILE = /^(.+) map\.(png|jpe?g|webp|gif)$/i;
-function validatePack(dir) {
+// available: the content collections there are, as engine/campaign-collections.js takes them (without it, all that come with the
+// application). A campaign that names collections gets them back with their state, as `collections`.
+function validatePack(dir, { available = CampaignCollections.builtIn() } = {}) {
   const errors = [], warnings = [], err = m => errors.push(m), warn = m => warnings.push(m);
   const summary = { maps: 0, monsters: 0, npcs: 0, profiles: 0, handouts: 0, houseRules: 0, rules: 0, areas: 0, events: 0, goals: 0, tokensAtStart: 0, bytes: 0 };
   let raw = null, manifest = null;
@@ -717,8 +720,10 @@ function validatePack(dir) {
   const rules = listRules(dir); summary.rules = rules.entries.length; if (rules.problem) err(rules.problem + ".");
   // the manifest's own references
   if (manifest && manifest.creatureForms) for (const cf of manifest.creatureForms) if (!profileNames.has(CreatureProfiles.key(cf.creature)) && !creatures.some(c => CreatureProfiles.key(c.name) === CreatureProfiles.key(cf.creature))) warn("creatureForms names " + cf.creature + ", a creature the campaign does not have.");
-  return { ok: !errors.length, errors, warnings, summary, id: manifest && manifest.id || null, title: manifest && manifest.title || null };
+  const named = manifest && manifest.collections ? CampaignCollections.resolve(manifest.collections, manifest.ruleset, available) : null;
+  if (named) for (const f of named.findings) warn(f.message + " It can be played all the same: the tabletop does not use collections yet.");
+  return { ok: !errors.length, errors, warnings, summary, ...(named ? { collections: named.collections } : {}), id: manifest && manifest.id || null, title: manifest && manifest.title || null };
 }
 
-module.exports = { LIMITS, FEATURE_LABELS, SKILL_NAMES, CLASS_IDS, CreatorError, fileName, getSettings, putSettings, putPicture, removePicture, listPictures, putHandout, removeHandout, listHandouts,
+module.exports = { LIMITS, PROFILES, FEATURE_LABELS, SKILL_NAMES, CLASS_IDS, CreatorError, fileName, getSettings, putSettings, putPicture, removePicture, listPictures, putHandout, removeHandout, listHandouts,
   putCreature, listCreatures, removeCreature, listEvents, putEvent, removeEvent, RULE_FORM, listGoals, putGoal, listRules, putRule, removeRule, validatePack, folderBytes };

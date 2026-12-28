@@ -12541,7 +12541,7 @@ function creatorRoute(req, res, url, p) {
       return { saved: true };
     });
   }
-  if (p === "/api/creator/validate") return req.method === "GET" ? guard(() => json(200, Creator.validatePack(CONTENT))) : refuse(405, "METHOD_NOT_ALLOWED", "Use GET.");
+  if (p === "/api/creator/validate") return req.method === "GET" ? guard(() => json(200, Creator.validatePack(CONTENT, { available: library.collections() }))) : refuse(405, "METHOD_NOT_ALLOWED", "Use GET.");
   if (p === "/api/creator/settings") return post(input => { Creator.putSettings(CONTENT, input); return { campaign: Creator.getSettings(CONTENT) }; });
   if (p === "/api/creator/creature") return post(input => ({ creature: Creator.putCreature(CONTENT, input) }));
   if (p === "/api/creator/creature/remove") return post(input => Creator.removeCreature(CONTENT, input));
@@ -12579,7 +12579,7 @@ function libraryPackageRoute(req, res, url, p) {
       if (step === "check") {
         const scratch = path.join(DATA, ".import-check-" + crypto.randomBytes(6).toString("hex"));
         try {
-          const out = CampaignPackage.importZip(b, { customDir: scratch, taken: id => library.campaigns().some(c => c.kind === "custom" && c.id === id) });
+          const out = CampaignPackage.importZip(b, { customDir: scratch, taken: id => library.campaigns().some(c => c.kind === "custom" && c.id === id), available: library.collections() });
           return json(200, { ...out, imported: false });
         } catch (e) {
           if (e instanceof CampaignPackage.PackageError) return v1Json(res, e.status, { error: { code: e.code, message: e.message, details: e.details } });
@@ -12587,7 +12587,7 @@ function libraryPackageRoute(req, res, url, p) {
         } finally { fs.rmSync(scratch, { recursive: true, force: true }); }
       }
       try {
-        const out = CampaignPackage.importZip(b, { customDir, taken: id => library.campaigns().some(c => c.kind === "custom" && c.id === id) });
+        const out = CampaignPackage.importZip(b, { customDir, taken: id => library.campaigns().some(c => c.kind === "custom" && c.id === id), available: library.collections() });
         console.log("Campaign custom/" + out.id + " imported from a ZIP.");
         return json(201, { ...out, campaign: GameLibrary.publicCampaign(library.campaign("custom/" + out.id)) });
       } catch (e) {
@@ -12599,7 +12599,7 @@ function libraryPackageRoute(req, res, url, p) {
   if (req.method !== "GET") return refuse(405, "METHOD_NOT_ALLOWED", "Use GET.");
   const c = library.campaign(String(url.searchParams.get("ref") || ""));
   if (!c) return refuse(404, "NO_CAMPAIGN", "There is no such campaign in the library.");
-  if (p === "/api/library/validate") return json(200, Creator.validatePack(c.dir));
+  if (p === "/api/library/validate") return json(200, Creator.validatePack(c.dir, { available: library.collections() }));
   const tmp = path.join(DATA, ".export-" + crypto.randomBytes(6).toString("hex") + ".zip");
   // a pack without campaign.json (the Halloween campaign) plays with every feature on: its export says so, as a copy of it does
   const manifest = { version: 1, ruleset: Rulesets.DEFAULT, id: c.id, title: c.title, ...(c.description ? { description: c.description } : {}), schemaVersion: GameLibrary.SCHEMA_VERSION,

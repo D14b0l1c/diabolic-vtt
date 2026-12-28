@@ -48,6 +48,7 @@ calls them. A few are also served to the pages under `/engine/` (`vision.js`, `v
 | `movement.js`, `terrain-cost.js`, `combat-movement.js` | Walls and doors that stop a move, the cost of difficult ground, the movement used in a fight's turn | [Map Builder: movement during combat](map-builder-guide.md#movement-during-combat) |
 | `map-regions.js`, `creature-forms.js` | Named regions of a map, and creatures with forms (`campaign.json` `creatureForms`): a token is a form's creature by its picture or by its identity, its name, so a neutral token of the creature can be placed and takes a form on entering a region | [Campaign authoring: creatures with forms](campaign-authoring.md#creatures-with-forms) |
 | `area-events.js`, `goal-rules.js` | A campaign's area events, and goals that open (`opensWhen`) or resolve (`doneWhen`) by themselves when their conditions hold | [Campaign authoring: area events](campaign-authoring.md#area-events), [Campaign Creator: goals](campaign-creator.md#goals) |
+| `campaign-collections.js` | Whether the content collections a campaign names (`campaign.json` `collections`) are there | [Content contract](engineering/content-contract.md#the-collections-a-campaign-names) |
 | `creature-profiles.js` | A pack's own creature statistics by level and party size | [Campaign authoring: creature profiles](campaign-authoring.md#creature-profiles) |
 
 Old maps, saves and packs need no change: an area without a height is 0 ft, a wall without a height is full height, and a

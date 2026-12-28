@@ -102,7 +102,7 @@ A campaign is 300 MB at most, with up to 200 creatures, 100 handouts, 400 pictur
 
 ## Checks
 
-`GET /api/creator/validate` (in a session) and `GET /api/library/validate?ref=` (any campaign) report `ok`, the `errors` that stop a start, the `warnings`, and a count of maps, monsters, NPCs, handouts, house rules, rules options, events and goals. They check the manifest, the theme, links, files that look like programs, map setups, creature profiles, tokens placed at the start, extra notes, area events, goals and the rules options. A ZIP import runs the same checks.
+`GET /api/creator/validate` (in a session) and `GET /api/library/validate?ref=` (any campaign) report `ok`, the `errors` that stop a start, the `warnings`, and a count of maps, monsters, NPCs, handouts, house rules, rules options, events and goals. They check the manifest, the theme, links, files that look like programs, map setups, creature profiles, tokens placed at the start, extra notes, area events, goals, the rules options and the [content collections](campaign-authoring.md#collections) the campaign names (a missing one is only a warning). A ZIP import runs the same checks.
 
 ## Feature switches
 

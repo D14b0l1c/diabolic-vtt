@@ -28,7 +28,7 @@ Omitted features default to false for explicit manifests. Legacy packs remain un
 
 ## Campaign library
 
-A pack is also a template in the campaign library ([DM dashboard](dm-dashboard.md)): the mounted `CONTENT_DIR` pack, `data/campaigns/prebuilt/<id>/` and `data/campaigns/custom/<id>/` all use this layout. campaign.json may add `description`, `schemaVersion`, `templateVersion`, `status`, `theme`, `extraNotes`, `navigationMaps`, `library` and `creatureForms`, and `content/game-start.json` holds what a new game starts with. Each game reads a pinned copy of its campaign, so the switches above are read for the running game's pack whenever the server changes game.
+A pack is also a template in the campaign library ([DM dashboard](dm-dashboard.md)): the mounted `CONTENT_DIR` pack, `data/campaigns/prebuilt/<id>/` and `data/campaigns/custom/<id>/` all use this layout. campaign.json may add `description`, `schemaVersion`, `templateVersion`, `status`, `theme`, `extraNotes`, `navigationMaps`, `library`, `creatureForms` and `collections`, and `content/game-start.json` holds what a new game starts with. Each game reads a pinned copy of its campaign, so the switches above are read for the running game's pack whenever the server changes game.
 
 ## Runtime paths and authoring folders
 

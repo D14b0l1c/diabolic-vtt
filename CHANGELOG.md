@@ -19,6 +19,7 @@ Campaign packs have their own versions and notes in their folders under `campaig
 - Hand-filled heroes level like built ones: the new features, choices and slots are written under the player's own text, the hero's path is read from the sheet's words or asked once, and its powers and counters work in play.
 - Add from the rulebooks, on every hero's sheet: a searchable list (features of the hero's classes, feats, spells, skills, languages) and a small form to write in something from a rulebook the table owns, with links to the Library's books. What is added lands in its box on the sheet, has a Use/Undo counter when it has uses, can be cast from the spell buttons when it is a spell, and can be removed.
 - The Assassin and the Circle of the Moon can be chosen as paths, with their features by level in short summaries.
+- A campaign can name the content collections it needs or suggests (`collections` in `campaign.json`, see [campaign authoring](docs/campaign-authoring.md#collections)). The campaign library and the check of a campaign tell the DM whether each is there; a missing one is a warning and stops nothing, because nothing in play uses collections yet.
 
 ### Fixed
 
