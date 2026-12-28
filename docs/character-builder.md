@@ -6,7 +6,7 @@ The guided builder on a page of its own: `/characters.html`, linked from the fir
 
 - **Make a new hero** opens the same guided builder as in a game: race, class and levels, abilities, background, equipment, spells. **Save** puts the hero in **Your heroes**.
 - Each hero has **Open** (go on building), **Save as file**, **Picture**, **Copy** and **Delete**.
-- **Bring in a hero file** reads a [hero file](hero-files.md). You see who it is, and what is missing, before it is added. Nothing is replaced: a different hero with the same identity comes in as a copy.
+- **Bring in a hero file or sheet PDF** reads a [hero file](hero-files.md) or a filled-in [character sheet PDF](sheet-pdf.md). You see who it is, and what is missing, before it is added. Nothing is replaced: a different hero with the same identity comes in as a copy.
 
 To play a hero: join a game on the same device and browser, choose **Load a saved hero**, then **From the Character Builder**. The server checks the hero like any hero file and adds it to its saved heroes. From then on the hero in the game and the one on this page are two: a change to one does not reach the other. On another device, use the file.
 

@@ -12,8 +12,8 @@
   <p><a href="/">Back to the table</a></p>
   <h1>Character Builder</h1>
   <p>Make your hero here. You need no game and no code.</p>
-  <p class="ch-top"><button type="button" id="chNew" class="go">Make a new hero</button> <button type="button" id="chImport" class="ghost">Bring in a hero file</button></p>
-  <input type="file" id="chPick" accept=".json,application/json" aria-label="Hero file" hidden>
+  <p class="ch-top"><button type="button" id="chNew" class="go">Make a new hero</button> <button type="button" id="chImport" class="ghost">Bring in a hero file or sheet PDF</button></p>
+  <input type="file" id="chPick" accept=".json,application/json,.pdf,application/pdf" aria-label="Hero file" hidden>
   <input type="file" id="chPicture" accept="image/png,image/jpeg,image/webp,image/gif" aria-label="Picture" hidden>
   <p id="chMsg" role="alert"></p>
   <div id="chFile" role="status"></div>
@@ -31,6 +31,8 @@
 <script src="standard-sheet.js"></script>
 <script src="hero-shelf.js"></script>
 <script src="hero-file-card.js"></script>
+<script src="pdf-form.js"></script>
+<script src="sheet-pdf.js"></script>
 <script src="characters-host.js"></script>
 <script src="builder-core.js"></script>
 <script src="builder-spells.js"></script>

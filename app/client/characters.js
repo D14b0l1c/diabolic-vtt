@@ -35,13 +35,14 @@ const Characters = (() => {
   let waiting = null; // { sheet, picture, missing } of a file that is being looked at
   async function look(file) {
     say(""); waiting = null; $("#chFile").innerHTML = "";
-    if (file.size > HF().MAX_BYTES) return say("A hero file may be 8 MB at most.");
+    if (file.size > PdfForm.LIMITS.file) return say("That file is too large.");
     try {
       await BuilderLists.ready();
-      const { sheet, picture } = HF().read(await file.text()), missing = HF().missing(sheet, BuilderLists.catalogs()), kept = HF().without(sheet, missing);
-      const shown = shelfSheet({ ...kept, id: /^[\w-]{6,40}$/.test(sheet.id) ? sheet.id : newId() }), notes = picture && !HeroShelf.pictureSrc(picture) ? ["Its picture could not be used, so it comes without one."] : [];
-      waiting = { sheet: shown, picture: notes.length ? null : picture };
-      $("#chFile").innerHTML = HeroFileCard.html({ name: shown.name, cls: shown.cls, level: shown.level, missing, notes }, esc, "Add to your heroes");
+      const chosen = await SheetPdf.asHeroFile(file, HF()); if (chosen.text.length > HF().MAX_BYTES) return say("A hero file may be 8 MB at most.");
+      const { sheet, picture } = HF().read(chosen.text), missing = HF().missing(sheet, BuilderLists.catalogs()), kept = HF().without(sheet, missing);
+      const shown = shelfSheet({ ...kept, id: /^[\w-]{6,40}$/.test(sheet.id) ? sheet.id : newId() }), notes = picture && !HeroShelf.pictureSrc(picture) ? ["Its picture could not be used, so it comes without one."] : [], lost = notes.length > 0;
+      waiting = { sheet: shown, picture: lost ? null : picture };
+      $("#chFile").innerHTML = HeroFileCard.html({ name: shown.name, cls: shown.cls, level: shown.level, missing, notes: [...notes, ...chosen.notes] }, esc, "Add to your heroes");
       $('#chFile [data-in="apply"]').focus();
     } catch (e) { say(e.code ? e.message : "The hero in this file cannot be used: " + e.message); }
   }

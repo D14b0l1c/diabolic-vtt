@@ -7,7 +7,9 @@ A hero can be saved as a file and brought into another Diabolic VTT. The file is
 Open **Load a saved hero** (a player on **My hero**, the DM under **Characters**).
 
 - **Save as file**, beside a hero, downloads its file.
-- **Bring in a hero file** reads one. You see the hero's name, class and level first; nothing is kept until you tap **Add to the saved heroes**. The hero is then in the list: tap it to play it.
+- **Bring in a hero file or sheet PDF** reads one. You see the hero's name, class and level first; nothing is kept until you tap **Add to the saved heroes**. The hero is then in the list: tap it to play it.
+
+**Bring in a hero file or sheet PDF** also takes the fillable [5e character sheet PDF](sheet-pdf.md).
 
 The [Character Builder](character-builder.md) page saves and reads the same files with no game running.
 

@@ -30,7 +30,7 @@
       <p class="hint" id="shError" role="alert"></p>
       <div id="shFile" role="status"></div>
       <div id="shShelf"></div>
-      <button type="button" class="ghost" id="shImport">Bring in a hero file</button><input type="file" id="shPick" accept=".json,application/json" aria-label="Hero file" hidden>
+      <button type="button" class="ghost" id="shImport">Bring in a hero file or sheet PDF</button><input type="file" id="shPick" accept=".json,application/json,.pdf,application/pdf" aria-label="Hero file" hidden>
       <p class="hint">A hero is saved by itself, with its picture, while it is played. It comes back rested: full health and every spell slot. The party's coins and things stay with the party.</p>
       <div class="tm-row"><span></span><button type="button" id="shClose" class="ghost">Close</button></div></div>`;
     document.body.appendChild(box);
@@ -63,15 +63,15 @@
     const look = async text => {
       error.textContent = ""; forget();
       try {
-        fileText = await text();
+        const chosen = await text(); fileText = chosen.text;
         if (fileText.length > 8e6) { forget(); error.textContent = "A hero file may be 8 MB at most."; return; }
         const r = await post("step=check");
         if (!r.ok) { const said = await refusalText(r); forget(); error.textContent = said; return; }
-        const f = await r.json(); missing = f.missing.length > 0;
+        const f = await r.json(); f.notes = [...f.notes, ...(chosen.notes || [])]; missing = f.missing.length > 0;
         card.innerHTML = HeroFileCard.html(f, esc, "Add to the saved heroes"); card.querySelector('[data-in="apply"]').focus();
-      } catch { forget(); error.textContent = "The hero could not be read. Try again."; }
+      } catch (e) { forget(); error.textContent = e instanceof PdfForm.PdfError ? e.message : "The hero could not be read. Try again."; }
     };
-    pick.onchange = () => { const file = pick.files[0]; pick.value = ""; if (file) look(() => file.text()); };
+    pick.onchange = () => { const file = pick.files[0]; pick.value = ""; if (file) look(() => SheetPdf.asHeroFile(file, DiabolicEngine.heroFile)); };
     // the heroes made on the Character Builder page in this browser (hero-shelf.js)
     let shelf = [];
     HeroShelf.all().then(all => { shelf = all; box.querySelector("#shShelf").innerHTML = api.shelf(all, esc); }).catch(() => {}); // a browser that keeps nothing has none
@@ -101,7 +101,7 @@
       if (b.id === "shImport") return pick.click();
       if (b.dataset.in) { error.textContent = ""; return b.dataset.in === "apply" ? bringIn(b) : forget(); }
       const made = b.dataset.shelf && shelf.find(x => x.id === b.dataset.shelf);
-      if (made) return look(async () => JSON.stringify(await HeroShelf.file(made, DiabolicEngine)));
+      if (made) return look(async () => ({ text: JSON.stringify(await HeroShelf.file(made, DiabolicEngine)) }));
       const wanted = b.dataset.file && heroes.find(x => x.id === b.dataset.file);
       if (wanted) { error.textContent = ""; return saveFile(wanted).catch(() => { error.textContent = "The file could not be made. Try again."; }); }
       const h = heroes.find(x => x.id === (b.dataset.load || b.dataset.remove)); if (!h) return;
