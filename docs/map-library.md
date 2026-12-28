@@ -52,4 +52,16 @@ It is JSON:
 
 On the server, with the drawings of the games, in `atlas/` of the data folder. They belong to no game: deleting a game leaves them, and the backup of one game does not hold them. The [backup of the whole installation](backup-and-restore.md) does.
 
+### In the database
+
+With `DVTT_BUILDER_STORE=1` in `.env` as well (`BUILDER_STORE=1` for the server) every map, of the Map Builder and of the games, is kept in the server's [database](engineering/sqlite-foundation.md) instead: the projects, each room with its undo, and what was put in a game. Pictures stay files, in the store of the database, named by their contents. Nothing looks different on the page.
+
+- **What you have comes along.** At the first start the server copies every map from `atlas/` into the database, reads it back and compares it. The files are only read, and stay where they are. The log says how many maps came over. One that cannot be read is named there and left out.
+- **Once.** A map that came over is not copied again, also when you delete it here. When you switch back, draw on the files and switch on again, a map you changed there comes in beside yours, as “... (from the files)”. It never takes the place of anything.
+- **Switching back.** Without the switch the server uses the files as they were left. What was drawn in the meantime stays in the database and is there again with the switch.
+- **An answer means saved.** The page is told that a change is done when the database has it. When it cannot be saved, the change is taken back and the page says so.
+- **When the database cannot be used,** no map is shown and none can be drawn (503); nothing is written to the files instead. Games are played as ever, and a backup of a game says that its drawings are not in it.
+
+Keep a [backup of the whole installation](backup-and-restore.md) before you switch it on.
+
 The addresses are in [the API](api.md#the-map-builders-own-maps-off-unless-map_builder1).

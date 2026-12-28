@@ -15,6 +15,8 @@ global.SceneGeometry = Geometry; global.MapGrid = require("../engine/map-grid.js
 const SceneDraw = global.SceneDraw = require("../client/scene-draw.js"), Core = require("../client/map-builder-core.js");
 const { apiFixture, until } = require("./api-test-kit.js");
 
+const DATABASE = process.env.BUILDER_STORE === "1"; // the maps are in the database (map-draft-server.test.js)
+
 const T = Geometry.TICKS, P = "/api/map-projects", B = "/api/v1/game/backups";
 const PLAN = fs.readFileSync(path.join(__dirname, "..", "client", "map-kits", "harbor-kit", "1.0.0", "rug.png")), sum = b => "sha256:" + crypto.createHash("sha256").update(b).digest("hex"); // 192 x 288
 const layers = [{ id: "ground", order: 0 }, { id: "structure", order: 1 }];
@@ -65,10 +67,10 @@ test("with the builder switched off again the game plays on, is backed up and pu
   const at = await until("a token", token); await f.action({ type: "move", id: at.id, x: 1.5 / 6, y: 4.5 / 9 }); await until("saved", () => token().y === 0.5);
   const travel = async (name, requestId) => { const way = await until(name, async () => ((await act({ type: "playerDoorMarkers" })).body.playerExits || { exits: [] }).exits.find(x => x.name === name && x.travel)); return (await act({ type: "atlasTravel", heroId: "hero-ada", id: way.travel.id, requestId })).body; };
   const kept = await good(B, {}); assert.deepEqual(kept.parts, ["drawings", "region-maps"]);
-  const store = path.join(f.data, "atlas"), print = () => fs.readdirSync(store, { recursive: true, withFileTypes: true }).filter(e => e.isFile()).map(e => path.join(e.parentPath || e.path, e.name)).sort().map(p => p + sum(fs.readFileSync(p)));
+  const store = path.join(f.data, "atlas"), print = () => DATABASE ? [] : fs.readdirSync(store, { recursive: true, withFileTypes: true }).filter(e => e.isFile()).map(e => path.join(e.parentPath || e.path, e.name)).sort().map(p => p + sum(fs.readFileSync(p)));
   const restart = async on => { await f.s.stop(); order.on = on; await f.s.start(); dm = await f.screen("dm", "Test DM"); ada = await f.screen("player", "Ada"); await act({ type: "playing", id: "hero-ada" }); };
 
-  await restart(""); const drawings = print(); assert.ok(drawings.length > 3);
+  await restart(""); const drawings = print(); if (!DATABASE) assert.ok(drawings.length > 3);
   assert.equal((await call(P)).status, 404); assert.equal(dm.hello.game.mapBuilder, undefined); assert.equal(dm.hello.state.map, urls.Pier);
   assert.equal((await good("/api/map-configuration?map=" + encodeURIComponent(urls.Pier))).configuration.vision.walls.length, 1); assert.ok(Buffer.from(await (await f.get(urls.Pier, as(ada))).arrayBuffer()).equals(PLAN));
   await f.action({ type: "move", id: token().id, x: 1.5 / 6, y: 3.5 / 9 }); await f.action({ type: "move", id: token().id, x: 1.5 / 6, y: 4.5 / 9 });

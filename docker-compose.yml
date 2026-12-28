@@ -41,7 +41,8 @@ services:
       WORKSHOP: ${DVTT_WORKSHOP:-}
       # 1 as well: homebrew can be installed. This makes a database in the data volume; a backup of the whole installation holds it (docs/backup-and-restore.md)
       WORKSHOP_STORE: ${DVTT_WORKSHOP_STORE:-}
-      BUILDER_STORE: ${DVTT_BUILDER_STORE:-} # 1 keeps the maps of the map builder in the database (docs/map-library.md)
+      # 1: the maps of the map builder are kept in the database, and those kept as files are copied there once (docs/map-library.md, In the database)
+      BUILDER_STORE: ${DVTT_BUILDER_STORE:-}
       # 1 as well, and only in protected mode: people the DM invites can send homebrew files for review (docs/workshop.md, Invited creators)
       WORKSHOP_CREATORS: ${DVTT_WORKSHOP_CREATORS:-}
       # empty (the default) = the complete application; or the tools to offer, with commas between them: play, maps, characters,

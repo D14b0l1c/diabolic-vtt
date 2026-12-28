@@ -20,7 +20,7 @@ Every change is sent with three things that keep work from being lost:
 
 ## Files
 
-Under `atlas/` in the data folder, which no address serves:
+Under `atlas/` in the data folder, which no address serves. (With `BUILDER_STORE=1` the same things are kept [in the database](map-library.md#in-the-database) instead.)
 
 | File | What it holds |
 |---|---|

@@ -12,6 +12,12 @@ const Pack = require("../engine/map-atlas-pack.js");
 const Geometry = require("../engine/scene-geometry.js");
 const { apiFixture } = require("./api-test-kit.js");
 
+const DATABASE = process.env.BUILDER_STORE === "1"; // the maps are in the database (map-draft-server.test.js)
+async function inDatabase(data) {
+  const storage = await require("../storage/beside-files.js").store(data), { maps } = require("../storage/repositories/library.js").create(storage), out = [];
+  for (const { id } of await maps.projects({ all: true })) out.push((await maps.read(id)).document);
+  await storage.close(); return out;
+}
 const T = Geometry.TICKS, STARTER = path.join(__dirname, "..", "..", "VTT Engine", "Starter Campaign"), KIT = path.join(__dirname, "..", "client", "map-kits", "harbor-kit", "1.0.0");
 const PLAN = fs.readFileSync(path.join(KIT, "rug.png")), DIGEST = "sha256:" + crypto.createHash("sha256").update(PLAN).digest("hex"); // 192 x 288
 const add = entity => ({ type: "addEntity", entity: { layerId: "structure", ...entity } });
@@ -72,8 +78,10 @@ test("a copy of a game has the drawings, and changing one leaves the other", { t
   const f = await host(t), made = await f.json("/api/library/campaigns", { title: "Twins" }), c = await f.create(made.body.ref, "authoring"), project = (await c.post("/api/map-projects", { operationId: "p", name: "Harbor" })).body.id;
   assert.equal((await c.post("/api/map-projects/" + project + "/boards", { operationId: "b", name: "Pier", grid: { columns: 8, rows: 8, feetPerSquare: 5, pixelsPerSquare: 40 } })).status, 201);
   const copy = await f.json("/api/games/" + c.id + "/duplicate", { name: "Copy" }, { "x-game-key": f.key }); assert.ok(copy.status < 300, JSON.stringify(copy.body));
-  const root = path.join(f.data, "atlas"), projects = fs.readdirSync(root).filter(n => n.startsWith("map-")).map(n => JSON.parse(fs.readFileSync(path.join(root, n, "project.json"), "utf8")));
-  assert.deepEqual(projects.map(p => [p.gameId, p.name, p.boards[0].name]).sort(), [[c.id, "Harbor", "Pier"], [copy.body.game.id, "Harbor", "Pier"]].sort()); assert.equal((await c.get("/api/map-projects")).body.projects.length, 1);
+  assert.equal((await c.get("/api/map-projects")).body.projects.length, 1);
+  if (DATABASE) await f.s.stop(); // its database has one user at a time
+  const root = path.join(f.data, "atlas"), projects = DATABASE ? await inDatabase(f.data) : fs.readdirSync(root).filter(n => n.startsWith("map-")).map(n => JSON.parse(fs.readFileSync(path.join(root, n, "project.json"), "utf8")));
+  assert.deepEqual(projects.map(p => [p.gameId, p.name, p.boards[0].name]).sort(), [[c.id, "Harbor", "Pier"], [copy.body.game.id, "Harbor", "Pier"]].sort());
 });
 
 test("a region map goes with its campaign, and is travelled where nothing is drawn", { timeout: 180000 }, async t => {
