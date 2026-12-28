@@ -9,7 +9,10 @@ fails when a route or an action type is missing here, so a new one is documented
 - **Auth `none`**: anybody who can reach the server.
 - **Auth `DM connection`**: the request carries the header `x-connection: <id>`, the connection id a DM screen was given in
   its `hello` (`hello.you.connection`), and that screen is still connected (`mapDM(req)` in server.js). Anything else is
-  refused with **403**. For one release, a request with no `x-connection` is still accepted with the old headers `x-role: dm`
+  refused with **403**. On a trusted table with `DM_PASSPHRASE` set, the passphrase in the `x-dm-key` header is accepted
+  too (a program needs no screen of its own), under the limit on wrong ones below: while an address waits, the passphrase is
+  refused as well (the same 403), but the DM's connection is not. A game started from the DM dashboard asks the same, and takes its own DM key in `x-game-key` as well. Only on a trusted table without a passphrase, in a game without a DM key, and for one
+  release, a request with no `x-connection` is still accepted with the old headers `x-role: dm`
   and `x-name: <name>` when a DM screen is connected under that name; the server logs that once as deprecated and answers
   with `Deprecation: true` (see [Deprecated](#deprecated)). The refusal is `{"error":{"code":"DM_REQUIRED","message":"DM connection required"}}`.
 - **Bodies** are read up to a cap. Over the cap every route answers **413** `TOO_LARGE` before it reads the rest (the message
@@ -55,7 +58,7 @@ instead ([the policy](versioning.md#the-http-api-v1-and-its-deprecation-policy))
 
 | What | Instead | Since |
 |---|---|---|
-| A DM request named by `x-role: dm` and `x-name` without `x-connection` (trusted mode) | `x-connection: <hello.you.connection>` | the `x-connection` header |
+| A DM request named by `x-role: dm` and `x-name` without `x-connection` (trusted mode without `DM_PASSPHRASE` or a game's DM key; refused with one) | `x-connection: <hello.you.connection>` | the `x-connection` header |
 | `key=<DM passphrase>` in the address of `/api/events` | the `x-dm-key` header | the `x-dm-key` header |
 | `role` and `who` in an action's body | nothing: the sender is the connection's (they are ignored for authority already) | `x-connection` |
 
@@ -184,9 +187,9 @@ The routes of the [Campaign Creator](campaign-creator.md). Every refusal is JSON
 | Method | Path | Auth | Request | Response |
 |---|---|---|---|---|
 | GET | `/api/guest-name` | none | - | 200 `text/plain`: a free guest name (`Adventurer`, `Adventurer 2`, ...) |
-| GET | `/api/catalog` | none (DM catalog only with a DM connection) | headers `x-role`, `x-name` | 200 the campaign catalog `{title, maps, monsters, notes, doors, books, tokens, cover}`, plus `features` when the campaign has `campaign.json` and `theme: {colors}` when it has a colour theme (see [Start screen and colour themes](start-screen-and-themes.md)); without a DM connection it is the players' catalog (see *What a player's view leaves out*: no `doors`, only revealed rooms, no monster list, only the Player Guide notes). |
-| GET | `/api/rules-catalog` | none | query `role=dm\|player`, `kind` (none: the list of kinds), `text=1` (with rules text) | 200 `{"kinds":[...]}` or `{"kind","options":[...]}`; 400 `UNKNOWN_KIND`; 500 `RULES_UNAVAILABLE` |
-| GET | `/api/rules-catalog/entry` | none | query `id`, `role` | 200 the entry; 404 `NO_ENTRY`; 500 `RULES_UNAVAILABLE` |
+| GET | `/api/catalog` | none (DM catalog only with a DM connection) | header `x-connection` | 200 the campaign catalog `{title, maps, monsters, notes, doors, books, tokens, cover}`, plus `features` when the campaign has `campaign.json` and `theme: {colors}` when it has a colour theme (see [Start screen and colour themes](start-screen-and-themes.md)); without a DM connection it is the players' catalog (see *What a player's view leaves out*: no `doors`, only revealed rooms, no monster list, only the Player Guide notes). |
+| GET | `/api/rules-catalog` | none (DM-only entries: see `role`) | query `role=dm\|player` (`dm` adds the entries marked for the DM only; with `DM_PASSPHRASE` set or a DM key on the game it counts only with a DM connection or that key, and in protected mode only with the DM's session: anybody else gets the players' answer), `kind` (none: the list of kinds), `text=1` (with rules text) | 200 `{"kinds":[...]}` or `{"kind","options":[...]}`; 400 `UNKNOWN_KIND`; 500 `RULES_UNAVAILABLE` |
+| GET | `/api/rules-catalog/entry` | none (DM-only entries: see `role`) | query `id`, `role` (as above) | 200 the entry; 404 `NO_ENTRY`; 500 `RULES_UNAVAILABLE` |
 | POST | `/api/action` | `x-connection` (see [Actions](#actions-post-apiaction)) | JSON `{type, role, who, ...}`, 1e5 bytes cap | 204, or 200 JSON when the action has something to tell its sender; 400 `BAD_REQUEST` / `UNKNOWN_ACTION` / `ACTION_REFUSED` (the action's own reason in `message`), 403 `DM_REQUIRED`, 409 `FEATURE_OFF` (see [Actions](#actions-post-apiaction)) |
 | POST | `/api/upload` | none | body: a whole PNG, JPEG, WebP or GIF; `Content-Type` exactly `image/png`, `image/jpeg`, `image/webp` or `image/gif` (parameters allowed) and matching the bytes; 5 MB cap; header `x-name` (file name hint) | 200 `{"url":"/uploads/...","name"}`, stored under the checked format's extension; 400 `BAD_PICTURE` another type, empty, not a picture, a picture of another type than declared, or damaged or incomplete; 413 `TOO_LARGE`; 507 picture storage full (`UPLOAD_COUNT_LIMIT`, `UPLOAD_BYTES_LIMIT`); 500 `STORE_FAILED` |
 

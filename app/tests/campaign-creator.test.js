@@ -508,8 +508,9 @@ test("the whole path: Create, set up, make a monster, place it, Save, Start, rol
   assert.ok((await act2({ type: "areaEvent", event: goal.id, status: "resolved" })).status < 300);
   const houseUrl = "/content/Handout%20Notes/Slow%20mud.md";
   assert.equal((await f.get(houseUrl, { "x-connection": pat.id })).status, 404, "the house rule is the DM's until it is shown");
-  const lists = async role => (await json(await f.get("/api/rules-catalog?kind=magic-item" + role, {}))).options.some(x => x.name === "Wraith Lantern");
-  assert.equal(await lists(""), false); assert.equal(await lists("&role=dm"), true);
+  const lists = async (role, by) => (await json(await f.get("/api/rules-catalog?kind=magic-item" + role, by ? { "x-connection": by.id } : {}))).options.some(x => x.name === "Wraith Lantern");
+  assert.equal(await lists("", dm2), false); assert.equal(await lists("&role=dm", dm2), true);
+  assert.equal(await lists("&role=dm"), false, "this game has a DM key: asking as the DM is not enough"); assert.equal(await lists("&role=dm", pat), false);
 
   // export from the library and import into the same library under a new id
   const z = await f.get("/api/library/export?ref=custom/bog-tales");

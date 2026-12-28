@@ -1296,7 +1296,8 @@ function rulesCatalog() { // rebuilt when a custom entry changes or the campaign
   return rulesCache.cat;
 }
 // GET /api/rules-catalog[?kind=weapon][&text=1][&role=dm] and GET /api/rules-catalog/entry?id=srd-5-1:weapon:longsword[&role=dm].
-// role=dm is the same honour-system flag the event stream uses: without it, entries marked for the DM only are left out.
+// role=dm asks for the entries marked for the DM only, which are left out without it. route() drops it first when the request
+// is not the DM's: in protected mode, and on a trusted table with a DM passphrase or a game with a DM key. With none it is the honour system.
 function rulesCatalogRoute(p, query) {
   const role = query.get("role") === "dm" ? "dm" : "player", cat = rulesCatalog();
   if (p === "/api/rules-catalog/entry") {
@@ -11163,13 +11164,21 @@ function actionSender(req, a) {
   if (typeof PROTECTED !== "undefined" && PROTECTED) { const who = principalOf(req); return { dm: !!who && who.role === "dm", who: who ? who.name : "", connection: c, principal: who }; }
   return { dm: !!c && c.dm, who: c ? c.name : clean(a && a.who), connection: c };
 }
-// A request from the DM's screen. With an x-connection header that connection must be a DM's. Without one, the old x-role and
-// x-name headers are still accepted for one release (a page loaded before the update); that is logged once as deprecated.
+// A request from the DM's screen. With an x-connection header that connection must be a DM's. With DM_PASSPHRASE set, the
+// passphrase in x-dm-key does as well, and nothing else: a name is not a key. Without either, a request with no
+// x-connection may still use the old x-role and x-name headers for one release (a page loaded before the update); that is
+// logged once as deprecated.
 // Protected mode: the DM's signed-in session, and nothing else.
+// The same goes for a game with a DM key of its own (the DM dashboard's): that key in x-game-key, or the passphrase.
 let mapDMNameWarned = false;
+const dmIsGuarded = () => !!process.env.DM_PASSPHRASE || !!(GAME_RECORD && GAME_RECORD.dmKeyHash);
 function mapDM(req) {
   if (typeof PROTECTED !== "undefined" && PROTECTED) { const who = principalOf(req); return !!who && who.role === "dm" && (!req.headers["x-connection"] || !!senderConnection(req)); }
-  if (req.headers["x-connection"]) { const c = senderConnection(req); return !!c && c.dm; }
+  const c = senderConnection(req);
+  if (c && c.dm) return true;
+  if (GAME_RECORD && GAME_RECORD.dmKeyHash && gameKeysOf(req).some(k => library.dmKeyMatches(GAME_RECORD, k))) return true;
+  if (process.env.DM_PASSPHRASE) return dmKeyAccepted(req, new URL("http://x/")); // the header only, never key= in the address
+  if (dmIsGuarded() || req.headers["x-connection"]) return false;
   const ok = req.headers["x-role"] === "dm" && [...clients].some(c => c.dm && c.name === clean(req.headers["x-name"]));
   if (ok && !mapDMNameWarned) { mapDMNameWarned = true; console.warn("Deprecated: a DM request named the DM by x-role and x-name without x-connection. Reload the DM's page."); }
   if (ok) deprecated(req, "x-role and x-name name the DM: send x-connection");
@@ -11623,7 +11632,8 @@ function route(req, res, url, p) {
   if (p === "/api/catalog") { res.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" }); recordDiscoveries(); return res.end(JSON.stringify(catalogFor({ dm: mapDM(req) }))); }
   if (p === "/api/rules-catalog" || p === "/api/rules-catalog/entry") {
     let status, out;
-    if (PROTECTED && (principalOf(req) || {}).role !== "dm") url.searchParams.delete("role"); // role=dm is the DM's session's, not the address's
+    // role=dm is the DM's (the session's; with a DM passphrase or a game's own DM key, the DM's connection's or the key's), not the address's
+    if (PROTECTED ? (principalOf(req) || {}).role !== "dm" : dmIsGuarded() && url.searchParams.get("role") === "dm" && !mapDM(req)) url.searchParams.delete("role");
     try { [status, out] = rulesCatalogRoute(p, url.searchParams); } catch (e) { console.error(e); [status, out] = [500, { error: { code: "RULES_UNAVAILABLE", message: "Rules catalog unavailable" } }]; }
     res.writeHead(status, { "Content-Type": "application/json", "Cache-Control": "no-store" }); return res.end(JSON.stringify(out));
   }
