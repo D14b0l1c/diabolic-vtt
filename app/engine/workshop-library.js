@@ -39,6 +39,7 @@ async function openDatabase(dataDir) {
 // open(): an open database. Replaced by tests.
 function create({ dataDir, games = () => [], changed = () => {}, open = () => openDatabase(dataDir), warn = () => {} }) {
   let storage = null, repo = null, last = Promise.resolve();
+  const effects = new Map(); // game id -> [effect definitions for the DM's list]
   const content = new Map(); // game id -> { "hb-...": [options] }
   const opening = open().then(s => { storage = s; repo = require("../storage/repositories/content.js").create(s); }).catch(e => { warn("The Workshop's database could not be opened: " + e.message); return e; });
   const started = opening.then(async () => { if (repo) for (const id of games()) await load(id); }).catch(e => warn("The Workshop's installed content could not be read: " + e.message));
@@ -85,15 +86,17 @@ function create({ dataDir, games = () => [], changed = () => {}, open = () => op
 
   // What a game's versions hold, as the rules catalog lists it. Of a key two collections have, the one the game chose counts.
   async function load(gameId) {
-    const { releases, bindings } = await repo.readGameContent(gameId), from = new Map(bindings.map(b => [b.key, b.releaseId])), out = {};
+    const { releases, bindings } = await repo.readGameContent(gameId), from = new Map(bindings.map(b => [b.key, b.releaseId])), out = {}, put = [];
     for (const { releaseId } of releases) {
       const { pack } = await repo.exportRelease(releaseId, { principal: KEEPER }), namespace = Contract.namespaceOf(pack.source.id), collection = { id: pack.source.id, author: pack.source.author || NO_AUTHOR, version: pack.packVersion };
       for (const e of pack.entries) {
-        const option = from.get(Contract.formatKey({ namespace, kind: e.kind, id: e.id })) === releaseId ? Kinds.optionOf(e) : null;
+        const key = Contract.formatKey({ namespace, kind: e.kind, id: e.id }); if (from.get(key) !== releaseId) continue;
+        if (e.kind === "effect") put.push(Kinds.presetOf(e, key));
+        const option = Kinds.optionOf(e);
         if (option) (out[namespace] = out[namespace] || []).push({ ...option, collection });
       }
     }
-    content.set(gameId, out); changed(gameId);
+    effects.set(gameId, put.sort((a, b) => a.name.localeCompare(b.name))); content.set(gameId, out); changed(gameId);
     return out;
   }
   // Asked while the game runs, so it answers at once. A game that was not there at the start is read now, and changed() tells of it.
@@ -101,6 +104,7 @@ function create({ dataDir, games = () => [], changed = () => {}, open = () => op
     if (!content.has(gameId)) { content.set(gameId, {}); opening.then(() => repo && load(gameId)).catch(e => { content.delete(gameId); warn("The Workshop's installed content could not be read: " + e.message); }); }
     return content.get(gameId);
   }
+  const effectsOf = gameId => { contentOf(gameId); return effects.get(gameId) || []; };
   const keysIn = groups => Object.entries(groups).flatMap(([namespace, list]) => list.map(e => ({ key: namespace + ":" + e.kind + ":" + e.id, name: e.name })));
 
   // Every installed collection with its versions, the newest first. inGame: the version the game uses.
@@ -145,7 +149,7 @@ function create({ dataDir, games = () => [], changed = () => {}, open = () => op
   }));
 
   const close = async () => { await opening; if (storage) await storage.close(); };
-  return { context, install, sources, game, use, copy, contentOf, close, opened: started };
+  return { context, install, sources, game, use, copy, contentOf, effectsOf, close, opened: started };
 }
 
 module.exports = { create, LibraryError };

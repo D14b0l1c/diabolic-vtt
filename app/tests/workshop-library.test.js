@@ -331,3 +331,23 @@ test("the longest ids there can be stay on a hero", () => {
   const id = "hb-" + "a".repeat(77) + ":item:" + "b".repeat(60); assert.ok(Contract.parseKey(id));
   assert.deepEqual(require("../engine/build-sheet.js").cleanBuild({ ...built, equipment: [{ id }] }).equipment, [{ id }]);
 });
+
+test("a game's homebrew effects are told to its DM alone, work on a creature, and stay on it when the game stops using them", async t => {
+  const s = await table(t), dm = await s.screen(null, "role=dm&name=DM"), player = await s.screen(null, "role=player&name=Ann"), told = c => (c.last("homebrewEffects") || {}).effects;
+  const legs = { kind: "effect", id: "sea-legs", name: "Sea Legs", data: { text: "Steady.", operations: [{ kind: "add", stat: "saves", value: 1 }], duration: { kind: "rounds", rounds: 10 } } };
+  const one = await s.install(packOf("1.0.0", [legs]));
+  assert.equal(told(dm), undefined, "installed, and in no game yet");
+  assert.equal((await s.uses([one]))[0], 200);
+  const [effect] = await until("told", async () => told(dm)), { hint, ...definition } = effect;
+  assert.deepEqual([effect.id, effect.name, hint], ["hb-harbor-lab:effect:sea-legs", "Sea Legs", "Steady."]);
+  assert.deepEqual(told(await s.screen(null, "role=dm&name=DM")) || await until("told at hello", async () => told(await s.screen(null, "role=dm&name=DM"))), [effect]);
+  const act = async a => { const [status, why] = await s.act(null, a, dm.id); assert.ok(status < 300, JSON.stringify(why)); };
+  await act({ type: "add", name: "Ghoul", kind: "monster", map: "/maps/hall.png", x: 0.5, y: 0.5, hpMax: 22, url: "" });
+  const ghoul = await until("the token", async () => dm.state().tokens.find(x => x.name === "Ghoul"));
+  await act({ type: "effectApply", tokenId: ghoul.id, effect: definition });
+  await until("the effect", async () => dm.state().effects && dm.state().effects.active.find(e => e.id === effect.id));
+  assert.equal((await s.uses([]))[0], 200);
+  await until("none left", async () => told(dm).length === 0);
+  assert.ok(dm.state().effects.active.some(e => e.id === effect.id));
+  assert.equal(told(player), undefined);
+});

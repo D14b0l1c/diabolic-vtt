@@ -306,3 +306,15 @@ test("a subclass belongs to one of the game's classes and brings each feature at
     ["FIELD_MISSING", 5, "/data/subclassOf"], ["FIELD_MISSING", 5, "/data/featuresByLevel"]]);
   const t = look(Buffer.from('Name,Parent Class,Features,Text\nShade,Rogue,"3: Shadow Step; level 9 - Night Eyes",x\n')); assert.equal(t.table.proposal ? t.table.proposal.kind : t.table.kind, "subclass", JSON.stringify(t.table).slice(0, 300));
 });
+
+test("an effect is one the game can read, and what the tabletop does not run is said", () => {
+  const add = (stat, value) => ({ kind: "add", stat, value }), effect = (id, data, more) => entry("effect", id, data, more);
+  const good = json(packOf(effect("sea-legs", { operations: [add("saves", 1)], duration: { kind: "rounds", rounds: 10 }, stack: "unique" }),
+    effect("shanty", { operations: [{ kind: "bonus-die", die: "d6", rolls: ["attack"] }], resource: { max: 2, recovery: "long-rest" } }),
+    effect("iron-skin", { operations: [add("ac", 1), { kind: "defense", damage: "fire", mode: "resistance" }] })));
+  assert.deepEqual(good.findings.map(f => [f.severity, f.code, f.index, f.path]), [["warning", "MANUAL", 2, "/data/operations"]]);
+  assert.match(good.findings[0].message, /does not apply "defense fire" in play yet/);
+  const bad = json(packOf(effect("none", {}), effect("odd", { operations: [add("ac", 1), add("luck", 1)] }), effect("when", { operations: [add("ac", 1)], duration: { kind: "someday" } }),
+    effect("long", { operations: [add("ac", 1)] }, { name: "x".repeat(61) }), effect("words", { operations: "+1 AC" })));
+  assert.deepEqual(codes(bad).sort((a, b) => a[1] - b[1]), [["FIELD_MISSING", 0, "/data/operations"], ["BAD_VALUE", 1, "/data/operations/1"], ["BAD_VALUE", 2, "/data"], ["TOO_LARGE", 3, "/name"], ["BAD_VALUE", 4, "/data"]]);
+});

@@ -230,3 +230,17 @@ test("limited uses: the uses left on the DM's card and the hero panel, and Use s
   dmPage.AE.heroClick({ target: { closest: () => ({ disabled: false, getAttribute: () => "fx-3" }) } });
   assert.equal(dmPage.sent.length, 0);
 });
+
+test("the effects of the game's homebrew are in the DM's list, are sent as they are, and go when the game stops using them", async () => {
+  const { AE, sent } = page({ tokens }, { dm: true });
+  AE.setHomebrew([{ id: "hb-a:effect:legs", name: "Sea <Legs>", operations: [{ kind: "add", stat: "saves", value: 1 }], hint: "Steady." }]);
+  const card = element(); AE.decorate(card, tokens[1]);
+  const box = card.children[0];
+  assert.ok(box.innerHTML.includes('<optgroup label="Homebrew"><option value="hb-a:effect:legs">Sea &lt;Legs&gt;</option></optgroup>'));
+  box.handlers.change({ target: { dataset: { fx: "preset" }, value: "hb-a:effect:legs" } });
+  assert.equal(box.fields.hint.textContent, "Steady.");
+  box.handlers.click({ target: { dataset: { fx: "apply" }, closest: () => null } }); await tick();
+  assert.deepEqual([sent[0].type, sent[0].tokenId, sent[0].effect.id, "hint" in sent[0].effect], ["effectApply", "t-g", "hb-a:effect:legs", false]);
+  AE.setHomebrew([]);
+  const after = element(); AE.decorate(after, tokens[1]); assert.ok(!after.children[0].innerHTML.includes("Homebrew"));
+});

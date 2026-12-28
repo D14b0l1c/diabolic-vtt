@@ -26,6 +26,7 @@ const PictureUrl = require("./engine/picture-url.js");
 const SavedHeroes = require("./engine/saved-heroes.js");
 const Workshop = require("./engine/workshop.js");
 const WorkshopLibrary = require("./engine/workshop-library.js");
+const { EVENT_WORDS: EFFECT_EVENT_WORDS, notLive: effectNotLive } = require("./engine/effects-live.js"); // what the tabletop applies in play
 const HomebrewKinds = require("./engine/homebrew-kinds.js");
 const ImportStaging = require("./engine/import-staging.js");
 const VisionRuntime = require("./engine/vision-runtime.js");
@@ -1278,7 +1279,12 @@ function flushSave() {
 const WORKSHOP = process.env.WORKSHOP === "1"; // the Workshop for homebrew files (docs/workshop.md); its routes are further down
 // What is installed, in the server's database. Off unless WORKSHOP_STORE=1 as well: without it no database is loaded or made.
 const homebrewLibrary = WORKSHOP && process.env.WORKSHOP_STORE === "1" ? WorkshopLibrary.create({ dataDir: DATA, warn: m => console.warn(m), games: () => [...new Set([GAME_ID, ...library.games().map(g => g.id)])],
-  changed: id => { if (id !== GAME_ID) return; rulesCache.cat = null; for (const kind of HomebrewKinds.KINDS) broadcast({ type: "rulesCatalog", kind }); } }) : null;
+  changed: id => { if (id !== GAME_ID) return; rulesCache.cat = null; for (const kind of HomebrewKinds.KINDS) if (kind !== "effect") broadcast({ type: "rulesCatalog", kind }); for (const c of clients) tellHomebrewEffects(c, true); } }) : null;
+// The effects of the collections this game uses, for the list on the DM's token card. Nobody else is sent them.
+function tellHomebrewEffects(c, changed = false) {
+  const effects = homebrewLibrary && c.dm ? homebrewLibrary.effectsOf(GAME_ID) : [];
+  if (c.dm && (changed || effects.length)) send(c, { type: "homebrewEffects", effects });
+}
 // Heroes may wear what is installed, so requests wait until that is read (handleRequest); a database that does not answer keeps nobody waiting for long.
 let installedRead = homebrewLibrary && Promise.race([homebrewLibrary.opened, new Promise(r => setTimeout(r, 10000).unref())]).then(() => { installedRead = null; });
 
@@ -4122,11 +4128,6 @@ function effectsMade() {
   return state.effects;
 }
 const EFFECT_LIMIT = 300, EFFECT_ENDED = 50, EFFECT_SEEN = 2000, EFFECT_ID = /^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,119}$/;
-// What the tabletop applies in play. Anything else is refused when the effect is put on, so nothing sits on a token doing nothing.
-const EFFECT_LIVE = { add: ["attack", "saves", "abilityChecks", "initiative", "ac", "speed"], bound: ["ac", "speed"],
-  events: ["short-rest", "long-rest", "encounter-end", "death", "campaign-end", "dismiss", "concentration-end"] };
-const EFFECT_EVENT_WORDS = { "short-rest": "a short rest", "long-rest": "a long rest", "encounter-end": "the end of the fight", death: "death",
-  "campaign-end": "the end of the campaign", dismiss: "the DM takes it off", "concentration-end": "the end of its source's concentration", unequip: "unequipping" };
 function effectTarget(t) { return !t ? null : typeof t.sheetId === "string" && t.sheetId ? "sheet:" + t.sheetId : "token:" + t.id; }
 function effectToken(target) {
   if (target.startsWith("sheet:")) return sheetToken(state.sheets.find(s => s.id === target.slice(6)));
@@ -4315,28 +4316,6 @@ function effectDeaths() {
   const fx = state.effects, now = effectDeadNow(), before = new Set(fx.dead || []);
   for (const k of now) if (!before.has(k)) effectEvent("death", [k], "death");
   if (now.length) fx.dead = now; else delete fx.dead;
-}
-// The words that refuse a definition the tabletop cannot run in play, or null.
-function effectNotLive(d) {
-  for (const ev of [...d.removeOn, ...(d.duration.kind === "event" ? [d.duration.event] : [])])
-    if (!EFFECT_LIVE.events.includes(ev)) return `The tabletop does not end effects on ${EFFECT_EVENT_WORDS[ev]} yet.`;
-  // limited uses (effectSpend): a bonus die for one roll, or a use that gives a spell or ability the DM rules on. Never a
-  // passive number: that would count on every roll while uses are left, or never while none are.
-  if (d.resource) {
-    for (const o of d.operations) {
-      if (o.kind === "bonus-die" || (o.kind === "grant" && ["spell", "ability"].includes(o.category))) continue;
-      return `An effect with limited uses holds bonus dice ("bonus-die") and uses that give a spell or ability ("grant") only: "${o.kind}${o.stat ? " " + o.stat : o.category ? " " + o.category : ""}" would be a lasting modifier. Put that on as an effect without uses.`;
-    }
-    return null;
-  }
-  for (const o of d.operations) {
-    if (o.kind === "roll-mode") continue;
-    if (o.kind === "add" && EFFECT_LIVE.add.includes(o.stat)) continue;
-    if (["set", "minimum", "maximum"].includes(o.kind) && EFFECT_LIVE.bound.includes(o.stat)) continue;
-    return `The tabletop does not apply "${o.kind}${o.stat ? " " + o.stat : o.damage ? " " + o.damage : o.category ? " " + o.category : ""}" in play yet. ` +
-      "It applies advantage and disadvantage, additions to attack rolls, saving throws, ability checks and initiative, and AC and speed.";
-  }
-  return null;
 }
 // effectApply: a token, a definition, an optional source token, an optional instance id (a repeated request with the same id
 // changes nothing) and secret. concentration: "new" (a new casting by the source token: any concentration it held ends, with
@@ -11565,6 +11544,7 @@ function route(req, res, url, p) {
     recordDiscoveries(); const maps = visionMaps(); explore(maps);
     const sight = sightFor(c, maps);
     send(c, { type: "hello", you: { name: c.name, connection: c.id, dm: c.dm, ...(req.dmKeyWait ? { dmKeyWait: req.dmKeyWait } : {}), ...(c.dm && !PROTECTED ? { contentKey: dmContentKey } : {}) }, game: helloGame(c), catalog: catalogFor(c), state: { ...viewFor(c, sight), chat: chatHistory(c, sight) } });
+    tellHomebrewEffects(c);
     clients.add(c); presence(); veilMoved(); req.on("close", () => { clients.delete(c); if (c.heroId && !c.dm) hadPlayer.add(c.heroId); /* a player's screen played this hero: it may step out when they stay away (awayWatch) */ presence(); veilMoved(); }); return;
   }
   const lt = p.match(/^\/letter\/([A-Z0-9_])-(\d{1,3})\.svg$/);
@@ -12172,6 +12152,7 @@ function restoreBackup(id) {
   for (const c of clients) {
     const sight = sightFor(c, maps);
     send(c, { type: "hello", you: { name: c.name, connection: c.id, ...(c.dm && !PROTECTED ? { contentKey: dmContentKey } : {}) }, game: helloGame(c), catalog: catalogFor(c), state: { ...viewFor(c, sight), chat: chatHistory(c, sight) } });
+    tellHomebrewEffects(c);
   }
   console.log("Game restored from backup " + id + " (the game before it: " + safety.id + ").");
   return [200, { restored: id, before: safety.id, warnings }];

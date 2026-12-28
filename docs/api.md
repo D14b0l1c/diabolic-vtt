@@ -273,6 +273,7 @@ Off unless the server has `OLLAMA_URL`; see [the local AI walkthrough](local-ai-
 | `mapConfiguration` | DM screens | - | a room setup changed: reload it |
 | `playerDoorMarkers` | one player's screen | the doors that screen may click | a player's door markers changed without a full state |
 | `rulesCatalog` | every screen | `kind` | a custom rules entry changed: fetch that kind again |
+| `homebrewEffects` | the DM's screens | `effects`: effect definitions, each with a `hint` | only with the Workshop's installed collections: after `hello` when the game has any, and whenever what the game uses changes |
 | `presence` | every screen | `users`: who is connected | a screen connects or leaves |
 | `kicked` | the kicked player's screens | - | the DM's `kick` action; the stream ends (protected mode: their sessions end too) |
 | `signedOut` | the screens of a session that ended | - | protected mode: signed out, revoked by the DM, a join code reset or removed, or the session expired; the stream ends |

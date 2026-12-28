@@ -4,6 +4,8 @@
 const RulesCatalog = require("./rules-catalog.js");
 const Rulesets = require("./rulesets.js");
 const Classes = require("./classes-2014.js");
+const Effects = require("./effects.js");
+const Live = require("./effects-live.js");
 
 const F = RulesCatalog.FIELDS, TEXT = RulesCatalog.LIMITS.packText, NAME = RulesCatalog.LIMITS.name;
 const SCHOOLS = ["abjuration", "conjuration", "divination", "enchantment", "evocation", "illusion", "necromancy", "transmutation"];
@@ -21,6 +23,10 @@ const features = (v, strict, key) => {
   if (strict && Array.isArray(v)) for (const f of v) if (f && f.text !== undefined && (typeof f.text !== "string" || f.text.length > 4000)) throw new TypeError("Invalid " + key);
   return F.class.featuresByLevel(Array.isArray(v) ? plainFeatures(v) : v, strict, key);
 };
+// An effect's fields are the effects engine's; it looks at them together (effectOf), so each alone is taken as it is.
+const asIs = v => v;
+const EFFECT = Object.freeze(Object.fromEntries(["stack", "group", "duration", "removeOn", "operations", "resource"].map(k => [k, asIs])));
+const effectOf = (id, name, { text, ...d }) => Effects.normalizeDefinition({ ...Object.fromEntries(Object.entries(d).filter(([k, v]) => Object.hasOwn(EFFECT, k) && v !== null)), id, name });
 const KINDS = Object.freeze({
   // an item may have the fields of a magic item too, so nobody has to know which of the two lists a thing belongs in
   item: Object.freeze({ fields: Object.freeze({ ...F["magic-item"], ...F.item, charges }), required: [] }),
@@ -34,6 +40,7 @@ const KINDS = Object.freeze({
   ability: Object.freeze({ fields: F.ability, required: [] }),
   // a path of one of the game's own classes. The rules catalog lists it as a "class" with subclassOf
   subclass: Object.freeze({ fields: Object.freeze({ subclassOf: F.class.subclassOf, featuresByLevel: features }), required: ["subclassOf", "featuresByLevel"] }),
+  effect: Object.freeze({ fields: EFFECT, required: ["operations"] }),
 });
 const HINTS = { weightLb: 'Write "weight", in pounds.', description: 'Write "text".', damageDice: 'Write "damage".', dc: 'Write "save", with the ability.' };
 const EXPECTED = {
@@ -83,6 +90,13 @@ function check(kind, { name, data }) {
     });
     if (!data.featuresByLevel.some(f => f.level === first)) say("error", "BAD_VALUE", "/data/featuresByLevel", `There is nothing at level ${first}, when a ${data.subclassOf} chooses this path.`);
   }
+  if (kind === "effect" && data.operations) {
+    // which operation it is, when one of them is the trouble
+    const wrong = (Array.isArray(data.operations) ? data.operations : []).findIndex(o => { try { effectOf("x", "x", { operations: [o], resource: o && o.kind === "bonus-die" ? { max: 1, recovery: "never" } : null }); return false; } catch { return true; } });
+    if (name.length > 60) say("error", "TOO_LARGE", "/name", `The name of an effect has at most 60 characters; this has ${name.length}.`);
+    else try { const off = Live.notLive(effectOf("x", name, data)); if (off) say("warning", "MANUAL", "/data/operations", off + " The effect is listed, and cannot be put on a creature."); }
+    catch (e) { say("error", "BAD_VALUE", wrong < 0 ? "/data" : "/data/operations/" + wrong, "This is not an effect the game can read: " + e.message + "."); }
+  }
   if (kind === "background") {
     // the hero builder offers only a background it can carry out: two skills, and two tools or languages to choose
     if (Array.isArray(data.skills) && (new Set(data.skills).size !== 2 || data.skills.some(s => !SKILLS.includes(s)))) say("error", "BAD_VALUE", "/data/skills", `A background gives two different skills, from: ${SKILLS.join(", ")}.`);
@@ -104,7 +118,7 @@ const references = Object.freeze({ item: e => refsOf("item", e.data).filter(r =>
 // An installed entry as the rules catalog lists it, or null for a kind it does not have here. What the game does not work out is
 // listed in `manual`, in words, so that somebody at the table can.
 function optionOf({ kind, id, name, dmOnly, data }) {
-  if (!Object.hasOwn(KINDS, kind)) return null;
+  if (!Object.hasOwn(KINDS, kind) || kind === "effect") return null; // effects are in no rules list (presetOf)
   const out = { kind, id, name: name.replace(/[<>]/g, "").trim().slice(0, NAME) || id, text: typeof data.text === "string" ? data.text : "" };
   if (dmOnly) out.dmOnly = true;
   for (const [k, read] of Object.entries(KINDS[kind].fields)) { if (data[k] == null) continue; const v = read(data[k], false, k); if (v !== undefined) out[k] = v; }
@@ -118,5 +132,10 @@ function optionOf({ kind, id, name, dmOnly, data }) {
   if (manual.length) out.manual = manual;
   return out;
 }
+// An installed effect as the DM's list has it: the definition, with what it is in `hint`. Its id is its whole key where that fits.
+function presetOf({ id, name, data }, key) {
+  const d = effectOf(key.length <= 120 ? key : id, name, data);
+  return { ...d, hint: [typeof data.text === "string" ? data.text.slice(0, 600) : "", Live.notLive(d)].filter(Boolean).join(" ") };
+}
 const validators = Object.freeze(Object.fromEntries(Object.keys(KINDS).map(k => [k, entry => check(k, entry)])));
-module.exports = { KINDS: Object.freeze(Object.keys(KINDS)), validators, refsOf, references, optionOf, fieldsOf: kind => Object.keys(KINDS[kind].fields) };
+module.exports = { KINDS: Object.freeze(Object.keys(KINDS)), validators, refsOf, references, optionOf, presetOf, fieldsOf: kind => Object.keys(KINDS[kind].fields) };
