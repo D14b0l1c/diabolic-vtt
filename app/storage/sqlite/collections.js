@@ -1,5 +1,5 @@
 "use strict";
-// Installed collections, and which versions each game uses, taken whole from one database to another: from the one that the Workshop's
+// Installed collections, which versions each game uses, and the builders' library, taken whole from one database to another: from the one that the Workshop's
 // store keeps beside games in files to the one an import makes, and back (docs/engineering/sqlite-foundation.md). Every id, date and digest
 // stays what it was, so a request that is sent again after the move is still known. The database that is read is copied first and only
 // the copy is opened, because opening one can already write beside it.
@@ -15,7 +15,7 @@ const Migrations = require("./migrations/index.js");
 
 const RELEASE = " WHERE release_id = ?", LIBRARY = " WHERE game_id IS NULL"; // (a receipt without a game is the library's: also who a creator is, is found by one)
 // What is copied, in an order in which every row finds what it points at; a release goes with everything of it, in the order they were published
-const BEFORE = ["rulesets", "content_licenses", "creators", "content_sources"], OF_A_RELEASE = ["release_dependencies", "asset_refs", "definitions", "definition_edges"], AFTER = ["campaigns", "campaign_sources"], OF_A_GAME = ["game_releases", "game_bindings"];
+const BEFORE = ["rulesets", "content_licenses", "creators", "content_sources"], OF_A_RELEASE = ["release_dependencies", "asset_refs", "definitions", "definition_edges"], AFTER = ["campaigns", "campaign_sources"], MADE = ["library_entries", "library_additions", "map_projects", "map_drafts", "map_edits", "map_releases", "map_assets"], OF_A_GAME = ["game_releases", "game_bindings"];
 const COLUMNS = new Map();
 function columnsOf(db, table) {
   if (!COLUMNS.has(table)) COLUMNS.set(table, db.prepare("SELECT name FROM pragma_table_info(?)").all(table).map(c => c.name).filter(c => c !== "receipt_id"));
@@ -24,11 +24,12 @@ function columnsOf(db, table) {
 const put = (db, table, how = "") => { const names = columnsOf(db, table), s = db.prepare("INSERT INTO " + table + " (" + names.join(", ") + ") VALUES (" + names.map(() => "?").join(", ") + ")" + how); return row => s.run(...names.map(n => row[n])); };
 const rows = (db, table, where = "", ...values) => db.prepare("SELECT " + columnsOf(db, table).join(", ") + " FROM " + table + where).iterate(...values);
 
-// { collections, versions } of homebrew, and how many of the games (a list of ids) use some
+// { collections, versions } of homebrew, and how many of the games (a list of ids) use some; made: how much is in the builders' library, when there is some
 function count(db, games) {
   const one = sql => db.prepare(sql).get(), uses = db.prepare("SELECT 1 FROM game_releases WHERE game_id = ? LIMIT 1");
   const { versions, collections } = one("SELECT count(*) AS versions, count(DISTINCT source_key) AS collections FROM releases JOIN content_sources USING (source_key) WHERE source_type = 'homebrew' AND published_at IS NOT NULL");
-  return { collections, versions, games: games.filter(id => uses.get(id)).length };
+  const made = one("SELECT (SELECT count(*) FROM library_entries) + (SELECT count(*) FROM library_additions) + (SELECT count(*) FROM map_projects) AS n").n;
+  return { collections, versions, games: games.filter(id => uses.get(id)).length, ...(made ? { made } : {}) };
 }
 // The same for the same contents, wherever they stand
 function digest(db, games) {
@@ -36,18 +37,19 @@ function digest(db, games) {
   const sorted = (table, by, where = "") => add(table, rows(db, table, where + " ORDER BY " + by));
   sorted("creators", "creator_id"); sorted("content_licenses", "license_id"); sorted("content_sources", "source_key"); sorted("releases", "release_id"); sorted("release_dependencies", "release_id, source_id");
   sorted("definitions", "release_id, public_id"); sorted("definition_edges", "release_id, public_id, position"); sorted("asset_refs", "ref_id"); sorted("campaigns", "campaign_key"); sorted("campaign_sources", "campaign_key, source_key"); sorted("receipts", "principal, command_id", LIBRARY);
+  for (const [table, by] of [["library_entries", "kind, entry_id"], ["library_additions", "position"], ["map_projects", "project_id"], ["map_drafts", "project_id, board_id, revision"], ["map_edits", "project_id, board_id, revision"], ["map_releases", "project_id, release_id"], ["map_assets", "project_id, digest"]]) sorted(table, by);
   for (const id of [...games].sort()) { add("game_releases", rows(db, "game_releases", " WHERE game_id = ? ORDER BY release_id", id)); add("game_bindings", rows(db, "game_bindings", " WHERE game_id = ? ORDER BY public_id", id)); }
   return "sha256:" + hash.digest("hex");
 }
 // null when there is nothing that a person installed: the application's own collections the Workshop puts in by itself
-function about(db, games) { const n = count(db, games); return n.versions || n.games ? { ...n, digest: digest(db, games) } : null; }
+function about(db, games) { const n = count(db, games); return n.versions || n.games || n.made ? { ...n, digest: digest(db, games) } : null; }
 
 // Into a database that has none of it yet. keep(digest, bytes): puts a stored file in its place there.
 function copy(from, to, keep) {
   return Connection.transaction(to, () => {
     for (const table of BEFORE) { const add = put(to, table, table === "rulesets" ? " ON CONFLICT DO NOTHING" : ""); for (const r of rows(from, table)) add(r); }
     const blob = put(to, "asset_blobs");
-    for (const b of from.prepare("SELECT * FROM asset_blobs WHERE digest IN (SELECT digest FROM asset_refs)").all()) { keep(b.digest, b.bytes); blob(b); }
+    for (const b of from.prepare("SELECT * FROM asset_blobs WHERE digest IN (SELECT digest FROM asset_refs UNION SELECT digest FROM map_assets)").all()) { keep(b.digest, b.bytes); blob(b); }
     const handed = put(to, "asset_refs"); for (const r of rows(from, "asset_refs", " WHERE release_id IS NULL")) handed(r);
     const add = put(to, "releases"), publish = to.prepare("UPDATE releases SET published_at = ?" + RELEASE), parts = OF_A_RELEASE.map(t => [t, put(to, t)]);
     for (const { id } of from.prepare("SELECT release_id AS id FROM releases WHERE published_at IS NOT NULL ORDER BY rowid").all()) {
@@ -57,6 +59,7 @@ function copy(from, to, keep) {
       publish.run(r.published_at, id); // from here on it cannot change
     }
     for (const table of AFTER) { const one = put(to, table); for (const r of rows(from, table)) one(r); }
+    for (const table of MADE) { const one = put(to, table); for (const r of rows(from, table, table === "library_additions" ? " ORDER BY position" : "")) one(r); }
     const receipt = put(to, "receipts"); for (const r of rows(from, "receipts", LIBRARY)) receipt(r);
   });
 }

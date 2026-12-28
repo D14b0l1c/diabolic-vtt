@@ -1,5 +1,5 @@
 "use strict";
-// How a live game becomes the rows of 0005-game-rows.sql, and those rows the game again (docs/engineering/sqlite-foundation.md, "The game
+// How a live game becomes the rows of 0005-game-rows.sql and 0006-own-npcs-and-conditions.sql, and those rows the game again (docs/engineering/sqlite-foundation.md, "The game
 // in rows"). Pure: no SQL and no files. The live game owns everything here; the rows are a copy.
 //
 // A game is taken apart into units: a sheet, a token, a fight, the party's things, the things on the ground, the effects. The text of a unit
@@ -10,14 +10,14 @@ const LegacyLevel = require("../engine/legacy-level.js");
 const Spellcasting = require("../engine/spellcasting-2014.js");
 
 // Raise it with every change of what the rows of a game are: rows of another number are made again when the game is opened.
-const FORMAT = 1;
+const FORMAT = 2;
 const ABILITIES = ["str", "dex", "con", "int", "wis", "cha"], COPPER = { cp: 1, sp: 10, ep: 50, gp: 100, pp: 1000 };
 
 // The tables, each after those it points at. cols: without game_id; key: how many of them are the key. pin: the kinds of definition a
 // row may mean. The columns of PIN are filled in by the database's side (sqlite/game-rows.js), which knows what the game uses.
 const PIN = ["release_id", "definition_key", "definition_kind"];
 const TABLES = {
-  actors: { key: 1, pin: ["monster"], cols: ["actor_id", "position", "source", "role", "name", "label", "race", "race_from", "class_text", "level", "hp", "hp_max", "temp_hp", "ac", "speed", "xp", "inspiration", "death_successes", "death_failures",
+  actors: { key: 1, pin: ["monster", "npc"], cols: ["actor_id", "position", "source", "role", "name", "label", "race", "race_from", "class_text", "level", "hp", "hp_max", "temp_hp", "ac", "speed", "xp", "inspiration", "death_successes", "death_failures",
     "spell_ability", "picture", "room", "owner", "companion_of", "revision", "counted_in_game", "written_id", "resolution", "rest"] },
   actor_scores: { key: 2, cols: ["actor_id", "ability", "score", "save_proficient"] },
   actor_skills: { key: 2, cols: ["actor_id", "skill", "position", "proficiency"] },
@@ -34,7 +34,7 @@ const TABLES = {
   effect_clocks: { key: 1, cols: ["clock_id", "position", "map", "clock", "round", "rest"] },
   concentrations: { key: 1, cols: ["concentration_id", "position", "creature", "actor_id", "name", "visibility", "rest"] },
   active_effects: { key: 1, cols: ["effect_id", "position", "target", "target_actor", "source", "source_actor", "name", "definition_id", "stacking", "duration", "clock_id", "applied_at", "expires_at", "uses_left", "turn_of", "concentration_id", "secret", "rest"] },
-  actor_conditions: { key: 1, cols: ["condition_id", "position", "actor_id", "token_id", "condition", "level", "written"] }
+  actor_conditions: { key: 1, pin: ["condition"], cols: ["condition_id", "position", "actor_id", "token_id", "condition", "level", "written", "written_id", "resolution"] }
 };
 // The tables of the saved heroes: the same rows under the hero's id, with the columns that mean something outside a game.
 const HERO_TABLES = {
@@ -68,7 +68,7 @@ const sameKeys = (v, keys) => plain(v) && Object.keys(v).join() === keys.join();
 const entries = v => (plain(v) ? Object.entries(v) : []);
 
 const SHEET = { name: ["name", "text"], race: ["race", "text"], cls: ["class_text", "text"], level: ["level", "int"], hp: ["hp", "int"], hpMax: ["hp_max", "int"], temp: ["temp_hp", "int"], ac: ["ac", "int"], speed: ["speed", "int"], xp: ["xp", "int"],
-  insp: ["inspiration", "bool"], spellAbil: ["spell_ability", "text"], token: ["picture", "text"], room: ["room", "text"], owner: ["owner", "text"], rev: ["revision", "int"] };
+  insp: ["inspiration", "bool"], spellAbil: ["spell_ability", "text"], token: ["picture", "text"], room: ["room", "text"], owner: ["owner", "text"], rev: ["revision", "int"], brew: ["written_id", "text"] };
 const HERO = Object.fromEntries(Object.entries(SHEET).filter(([, [col]]) => HERO_TABLES.hero_sheets.cols.includes(col)));
 const labelled = fields => ({ ...fields, name: ["label", "text"] });
 const PLACE = { map: ["map", "text"], x: ["x", "real"], y: ["y", "real"], size: ["size", "real"], fly: ["elevation", "int"], level: ["ground_level", "int"], hidden: ["hidden", "bool"], owner: ["owner", "text"], url: ["picture", "text"], kind: ["kind", "text"] };
@@ -241,7 +241,7 @@ const MAKE = {
     }
     if (listOf(t.conds, text)) {
       rest.conds = null;
-      t.conds.forEach((condition, i) => add("actor_conditions", { condition_id: "token:" + token_id + "/" + i, position: i, actor_id, token_id, condition, level: Number(/^exhaustion ([1-6])$/.exec(condition)?.[1]) || null }));
+      t.conds.forEach((condition, i) => add("actor_conditions", { condition_id: "token:" + token_id + "/" + i, position: i, actor_id, token_id, condition, level: Number(/^exhaustion ([1-6])$/.exec(condition)?.[1]) || null, written_id: condition.startsWith("hb-") ? condition : null, resolution: null }));
     }
     add("placements", { ...row, rest: json(rest) });
   },

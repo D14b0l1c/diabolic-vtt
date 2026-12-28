@@ -17,8 +17,12 @@ const KINDS = Object.fromEntries(Fields.KINDS.filter(k => k !== "class" && k !==
 const FIELDS = Object.assign({}, ...Object.values(KINDS), KINDS.spell, KINDS.item, COMMON);
 // Other names people give the columns, written as `plain` leaves them.
 const ALIASES = { item: "name", spell: "name", title: "name", itemname: "name", spellname: "name", label: "name", sku: "id", externalid: "id", sourceexternalid: "id", itemid: "id", spellid: "id", description: "text", desc: "text", wt: "weight", weightlb: "weight", weightlbs: "weight", weightkg: "weight",
-  price: "cost", value: "cost", requiresattunement: "attunement", spelllevel: "level", spellrank: "level", rank: "level", casttime: "castingTime", materials: "material", savingthrow: "save", class: "classes", hidden: "dmOnly", ac: "baseAc", armorclass: "baseAc", abilities: "abilityBonus", abilityscores: "abilityBonus", property: "properties", skill: "skills", parentclass: "subclassOf", features: "featuresByLevel" };
+  price: "cost", value: "cost", requiresattunement: "attunement", spelllevel: "level", spellrank: "level", rank: "level", casttime: "castingTime", materials: "material", savingthrow: "save", class: "classes", hidden: "dmOnly", ac: "baseAc", armorclass: "baseAc", abilities: "abilityBonus", abilityscores: "abilityBonus", property: "properties", skill: "skills", parentclass: "subclassOf", features: "featuresByLevel", whatitdoes: "does", effects: "does" };
 const BY_NAME = new Map([...Object.keys(FIELDS).map(k => [plain(k), k]), ...Object.entries(ALIASES)]);
+// what the columns of a table of people mean: one with a column for the race
+const PEOPLE = { class: "class", level: "level", size: "size", type: "type", ac: "statBlock/ac", armorclass: "statBlock/ac", baseac: "statBlock/ac", hp: "statBlock/hp", hitpoints: "statBlock/hp", hpmax: "statBlock/hp", hitdice: "statBlock/hitDice", speed: "statBlock/speed", abilities: "statBlock/abilities", abilityscores: "statBlock/abilities", stats: "statBlock/abilities",
+  saves: "statBlock/saves", savingthrows: "statBlock/saves", skills: "statBlock/skills", skill: "statBlock/skills", senses: "statBlock/senses", languages: "statBlock/languages", cr: "statBlock/cr", traits: "statBlock/traits", actions: "statBlock/actions", reactions: "statBlock/reactions", resistances: "statBlock/resistances", vulnerabilities: "statBlock/vulnerabilities", immunities: "statBlock/immunities", conditionimmunities: "statBlock/conditionImmunities",
+  notes: "dmNotes", dmnotes: "dmNotes", notesforthedm: "dmNotes", notesforthedmonly: "dmNotes", secret: "dmNotes", whattheplayersmayknow: "text", whatplayersmayknow: "text", whotheyare: "role", portrait: "picture", token: "picture", image: "picture", statblock: "monster", monster: "monster" };
 const unitIn = header => /kg|kilo/i.test(header) ? "kg" : /\blbs?\b|lbs?$|pound/i.test(header) ? "lb" : null;
 const isObject = v => !!v && typeof v === "object" && !Array.isArray(v);
 
@@ -45,11 +49,12 @@ function read(text) {
 
 // The columns as the server understands them, to be confirmed or changed: a mapping without its source and packVersion.
 function propose({ headers, rows }) {
+  const people = headers.some(h => plain(h) === "race"), meant = n => (people && Object.hasOwn(PEOPLE, n) ? PEOPLE[n] : null);
   const used = new Set(), columns = headers.map(column => {
-    const name = plain(column), field = BY_NAME.get(name) || BY_NAME.get(plain(column.replace(/\(.*\)/, ""))) || null, take = field && !used.has(field) ? field : null;
+    const name = plain(column), field = meant(name) || BY_NAME.get(name) || BY_NAME.get(plain(column.replace(/\(.*\)/, ""))) || null, take = field && !used.has(field) ? field : null;
     if (take) used.add(take); return { column, field: take };
   });
-  const has = k => used.has(k), kind = has("kind") ? null : has("subclassOf") ? "subclass" : has("level") || has("school") ? "spell" : has("weaponKind") || has("properties") ? "weapon" : has("baseAc") ? "armor" : has("skills") && has("feature") ? "background" : has("darkvision") ? "race" : has("prerequisite") ? "feat" : has("weight") || has("cost") || has("rarity") ? "item" : null;
+  const has = k => used.has(k), kind = has("kind") ? null : people ? "npc" : has("does") ? "condition" : has("subclassOf") ? "subclass" : has("level") || has("school") ? "spell" : has("weaponKind") || has("properties") ? "weapon" : has("baseAc") ? "armor" : has("skills") && has("feature") ? "background" : has("darkvision") ? "race" : has("prerequisite") ? "feat" : has("weight") || has("cost") || has("rarity") ? "item" : null;
   const weight = columns.find(c => c.field === "weight"), unit = weight && unitIn(weight.column);
   return { ruleset: Rulesets.DEFAULT, ...(kind ? { kind } : {}), columns, ...(unit ? { units: { weight: unit } } : {}),
     // the first cell of each column that is not empty, to recognise it by
@@ -120,7 +125,7 @@ function toPack({ headers, rows, headRow }, mapping) {
           if (e.id !== raw) say("warning", "ID_CHANGED", path, `"${raw.slice(0, 60)}" is kept as "${e.id.slice(0, 60)}": an id has lower-case letters, digits and hyphens.`, i);
         } else if (how === "weight") { if (!unitMissing || known(raw)) data.weight = weight(raw, mapping.units.weight); }
         else if (how === "components") { const c = READ.components(raw); data.components = c.letters; if (c.material && !got.material) data.material = c.material; }
-        else if (path.startsWith("/data/")) data[field] = READ[how](raw);
+        else if (path.startsWith("/data/")) Fields.put(data, field, READ[how](raw));
         else e[field] = READ[how](raw);
       } catch (x) { if (!(x instanceof Fields.FieldError)) throw x; say("error", "BAD_CELL", path, x.message, i); }
     }
@@ -133,7 +138,7 @@ function toPack({ headers, rows, headRow }, mapping) {
 
 // The column a finding inside an entry came from.
 function columnOf(mapping, path) {
-  const m = /^\/(?:data\/)?([^/]+)/.exec(path), c = m && mapping.columns.find(c => c.field === m[1]);
+  const m = /^\/(?:data\/)?([^/]+)(\/[^/]+)?/.exec(path), c = m && (mapping.columns.find(c => c.field === m[1] + m[2]) || mapping.columns.find(c => c.field === m[1]));
   return c ? c.column : undefined;
 }
 

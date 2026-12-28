@@ -93,6 +93,19 @@ const FOR = { gameId: SLUG, reader: oneOf("dm", "player"), player: optional(text
 const COLUMN = v => v === null || typeof v === "string" || (typeof v === "number" && Number.isFinite(v)), CHANGED = v => Array.isArray(v) && v.length === 2 && Object.hasOwn(TABLES, v[0]) && Array.isArray(v[1]) && v[1].every(COLUMN);
 const ROWS = record({ put: list(1000000, v => CHANGED(v) && v[1].length === TABLES[v[0]].cols.length), drop: list(1000000, v => CHANGED(v) && v[1].length === TABLES[v[0]].key) });
 
+// The builders' library. Values are what the builder's own check let through; here only their size and shape are looked at.
+const ENTRY_ID = text(64, /^[a-z0-9-]+$/), OPERATION_ID = text(100, /^[\w.:-]+$/), MAP_ID = text(200, /^[A-Za-z0-9][\w.-]*$/), REV = whole(0, Number.MAX_SAFE_INTEGER);
+const object = max => v => v !== null && typeof v === "object" && !Array.isArray(v) && JSON.stringify(v).length <= max;
+const ORIGIN = object(20000); // { source, author, url, license, redistribution, attribution }
+const MAP_CHANGE = (() => {
+  const board = { id: MAP_ID, boardId: MAP_ID }, all = {
+    project: { id: MAP_ID, gameId: optional(SLUG), name: LINE(200), document: object(8000000), rev: REV }, removeProject: { id: MAP_ID, rev: COUNT },
+    draft: { ...board, revision: REV, document: object(16000000), keep: optional(whole(1, 10)) }, edit: { ...board, revision: COUNT, edit: object(8000000) }, removeBoard: board,
+    release: { id: MAP_ID, releaseId: MAP_ID, document: object(64000000) }, asset: { id: MAP_ID, digest: DIGEST, bytes: COUNT, mime: LINE(120), width: optional(whole(1, 65535)), height: optional(whole(1, 65535)) }
+  };
+  return v => v !== null && typeof v === "object" && typeof v.do === "string" && Object.hasOwn(all, v.do) && record({ do: ANY, ...all[v.do] })(v);
+})();
+
 // kind: "read" changes nothing; "write" is one transaction, kept whole or not at all; "care" looks after the file itself.
 // A later part of the program adds its operation here and its SQL in sqlite/operations.js, sqlite/content.js, sqlite/saved-games.js or sqlite/play.js.
 const OPERATIONS = {
@@ -165,6 +178,19 @@ const OPERATIONS = {
   "actor.read": { kind: "read", args: { ...FOR, actorId: NAME } },
   "holding.list": { kind: "read", args: { ...FOR, actorId: optional(NAME) } },
   "fight.read": { kind: "read", args: { ...FOR, map: optional(NAME) } },
+  // The builders' library: asked for through repositories/library.js
+  "library.list": { kind: "read", args: { kinds: list(100, SLUG), withData: optional(flag) } },
+  "library.get": { kind: "read", args: { kind: SLUG, id: ENTRY_ID } },
+  "library.put": { kind: "write", args: { records: list(1000, record({ kind: SLUG, id: ENTRY_ID, name: LINE(200), owner: optional(LINE(200)), dmOnly: optional(flag), data: object(524288), own: optional(object(100000)), origin: optional(ORIGIN), rev: REV })) } },
+  "library.remove": { kind: "write", args: { kind: SLUG, id: ENTRY_ID, rev: COUNT } },
+  "library.added": { kind: "read", args: { operationId: OPERATION_ID } },
+  "library.add": { kind: "write", args: { operationId: OPERATION_ID, kind: SLUG, id: ENTRY_ID, name: LINE(200), target: record({ type: oneOf("game", "campaign"), id: SLUG }), copy: object(1000000), waiting: flag } },
+  "library.waiting": { kind: "read", args: { gameId: SLUG } },
+  "library.arrived": { kind: "write", args: { operationId: OPERATION_ID } },
+  "map.projects": { kind: "read", args: { gameId: optional(SLUG), all: optional(flag), documents: optional(flag) } },
+  "map.read": { kind: "read", args: { id: MAP_ID } },
+  "map.release": { kind: "read", args: { id: MAP_ID, releaseId: MAP_ID } },
+  "map.write": { kind: "write", args: { changes: list(1000, MAP_CHANGE) } },
   "import.begin": { kind: "write", args: { id: JOB_ID, source: DIGEST } },
   "import.files": { kind: "write", args: { id: JOB_ID, files: list(1000, record({ ...FILE, digest: DIGEST, place: oneOf("rows", "file", "left-out"), same: optional(oneOf("bytes", "json")) })) } },
   "import.issues": { kind: "write", args: { id: JOB_ID, issues: list(1000, record({ code: CODE, blocking: flag, path: v => typeof v === "string", gameId: optional(SLUG), detail: text(1000), digest: optional(DIGEST), bytes: optional(whole(1, Number.MAX_SAFE_INTEGER)) })) } },

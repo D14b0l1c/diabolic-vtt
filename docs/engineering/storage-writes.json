@@ -187,7 +187,6 @@
     {"file": "app/engine/saved-heroes.js", "function": "remove", "operations": ["action-hero-remove"], "data": ["saved-hero"], "calls": {"keep": 1, "sweep": 1}},
     {"file": "app/engine/saved-heroes.js", "function": "sweep", "operations": ["hero-sync", "hero-file-import", "action-hero-remove"], "data": ["saved-hero"], "calls": {"fs.unlinkSync": 1}},
     {"file": "app/engine/workshop-library.js", "function": "create", "operations": ["workshop-install", "workshop-use"], "data": ["database"], "calls": {"repo.addCreator": 1, "repo.publish": 1, "repo.setGameReleases": 3}},
-    {"file": "app/engine/workshop-library.js", "function": "openDatabase", "operations": ["workshop-install"], "data": ["database"], "calls": {"Generations.initialise": 1}},
     {"file": "app/server.js", "function": "(top level)", "operations": ["shutdown", "hero-sync", "setups-renumber", "workshop-file"], "data": ["live-state", "explored", "saved-hero", "room-setup", "workshop-import"], "calls": {"flushSave": 1, "keepHeroes": 1, "renumberMapConfigs": 1, "imports.sweep": 1}},
     {"file": "app/installer/store.js", "function": "move", "operations": ["installer-change"], "data": ["installed-packs"], "calls": {"moveFolder": 1}},
     {"file": "app/installer/store.js", "function": "open", "operations": ["installer-change"], "data": ["installed-packs"], "calls": {"fs.mkdirSync": 4, "fs.renameSync": 2, "fs.rmSync": 1, "move": 6, "remove": 4, "replaceFile": 6}},

@@ -122,6 +122,22 @@
       d.text = whole(list); return d;
     },
     ability: (lines, { words }) => ({ text: whole(prose(lines, words)) }),
+    // somebody: what stands behind a name of a field, a stat block if there is one, and the rest is what is told of them
+    npc(lines, { words }) {
+      const named = [["race", /^race\s*[:.]\s*/i], ["class", /^class\s*[:.]\s*/i], ["level", /^level\s*[:.]\s*/i], ["role", /^(?:role|occupation|who they are)\s*[:.]\s*/i], ["size", /^size\s*[:.]\s*/i], ["alignment", /^alignment\s*[:.]\s*/i], ["monster", /^(?:stat block|statistics|uses the numbers of)\s*[:.]\s*(?:use |of )?(?:the |an? )?/i], ["dmNotes", /^(?:notes for the dm(?: only)?|dm notes?|secrets?)\s*[:.]\s*/i]], d = {}, rest = [];
+      const at = lines.findIndex((l, i) => MONSTER.test(straight(l.text)) && lines.slice(i + 1, i + 4).some(x => AC.test(straight(x.text)))), before = at < 0 ? lines : lines.slice(0, at);
+      if (at >= 0) { const [m] = Statblock.readText("X\n" + olderBlock(lines.slice(at)).text).monsters; if (m) { const { name, size, type, tags, alignment, legendaryIntro, ...numbers } = m; Object.assign(d, { size, type, alignment, statBlock: numbers }); } }
+      let secret = false; // a note for the DM goes on until an empty line or another name: none of it may land in what players may know
+      for (const l of before) { const t = straight(l.text), hit = named.find(([k, r]) => r.test(t) && d[k + "?"] === undefined); if (!hit) { if (secret && t) d.dmNotes = d.dmNotes ? d.dmNotes + " " + t : t; else { secret = false; rest.push(l); } continue; } secret = hit[0] === "dmNotes"; const v = t.replace(hit[1], "").replace(secret ? /^$/ : /\.$/, "").trim(); d[hit[0] + "?"] = 1; try { if (v) d[hit[0]] = Fields.read("npc", hit[0], v); } catch (e) { if (!(e instanceof Fields.FieldError)) throw e; d[hit[0]] = v; } }
+      for (const k of Object.keys(d)) if (k.endsWith("?")) delete d[k]; if (d.statBlock) delete d.monster;
+      const text = whole(prose(rest, words)).slice(0, 6000); if (text) d.text = text; return d;
+    },
+    // only what a line "It does:" says is read; what a text tells in other words is not guessed at
+    condition(lines, { words }) {
+      const i = lines.findIndex(l => /^(?:what it does|does|effects?)\s*:/i.test(l.text)), d = {}; let left = lines;
+      if (i >= 0) { let n = i + 1; const said = [straight(lines[i].text).replace(/^[^:]*:\s*/, "")]; while (n < lines.length && lines[n].text) said.push(straight(lines[n++].text)); try { const does = Fields.read("condition", "does", said.filter(Boolean).join("\n")); if (does.length) { d.does = does; left = [...lines.slice(0, i), ...lines.slice(n)]; } } catch (e) { if (!(e instanceof Fields.FieldError)) throw e; } }
+      const text = whole(prose(left, words)); if (text) d.text = text; return d;
+    },
     item(lines, { words }) { const text = whole(prose(lines, words)), d = { text }; for (const [, a, u] of text.matchAll(/\b([\d,]+) ?([csegp]p)\b/g)) { d.cost = costOf(a + " " + u); break; } const w = /\b(?:weighs?|weight:?) (\d+(?:\.\d+)?) ?(?:lb|pound)/i.exec(text); if (w) d.weight = Number(w[1]); return d; },
   };
   // "Your Dexterity score increases by 2, and your Wisdom score increases by 1."

@@ -9,9 +9,10 @@
 const { StorageError } = require("../contract.js");
 const { transaction } = require("./connection.js");
 const Contract = require("../../engine/content-contract.js");
+const { DOES } = require("../../engine/homebrew-fields.js");
 
 // Raise it when the same data would give other rows. Every database then makes its rows again when it opens.
-const FORMAT = 1;
+const FORMAT = 2;
 
 // ---------- reading one value: what the column takes, or null ----------
 const record = v => v !== null && typeof v === "object" && !Array.isArray(v) ? v : {};
@@ -102,7 +103,7 @@ const KINDS = {
   feat: { tables: ["feat_details"], fields: { prerequisite: "feat_details.prerequisite", abilityBonus: null, acBonus: null, saveBonus: null, initiativeBonus: null, speedBonus: null, hpPerLevel: null, hpMaxBonus: null, text: null, page: null },
     rows: d => [["feat_details", { prerequisite: line(d.prerequisite) }]] },
   ability: { tables: ["ability_details"], fields: { text: null }, rows: () => [["ability_details", {}]] },
-  condition: { tables: ["condition_details"], rows: d => [["condition_details", { levels: list(d.levels).length || null }]] },
+  condition: { tables: ["condition_details", "condition_effects"], fields: { does: "condition_effects.does", text: null }, rows: d => [["condition_details", { levels: list(d.levels).length || null }], ...[...new Set(list(d.does))].filter(c => typeof c === "string" && Object.hasOwn(DOES, c)).map(does => ["condition_effects", { does }])] },
   spell: { tables: ["spell_details", "spell_classes"],
     fields: { level: "spell_details.level", school: "spell_details.school", castingTime: "spell_details.casting_time", range: "spell_details.range", components: ["spell_details.verbal", "spell_details.somatic", "spell_details.material"], duration: "spell_details.duration", concentration: "spell_details.concentration", ritual: "spell_details.ritual",
       classes: "spell_classes.class", damageType: "spell_details.damage_type", attack: "spell_details.attack", save: "spell_details.save", material: null, damage: null, text: null, page: null },
@@ -132,12 +133,15 @@ const KINDS = {
       senses: monsterColumns("blindsight", "darkvision", "tremorsense", "truesight", "passive_perception"), cr: monsterColumns("challenge_num", "challenge_den"), xp: "monster_details.xp", traits: "monster_features.name", actions: "monster_features.name", reactions: "monster_features.name", legendaryActions: "monster_features.name",
       acNote: null, saves: null, skills: null, vulnerabilities: null, resistances: null, immunities: null, conditionImmunities: null, languages: null, legendaryIntro: null } },
   // ac and hp are those of the sheet or stat block that the entry has; one that points at a monster has them there
-  npc: { tables: ["npc_details"], rows: d => { const n = record(d.statBlock ?? d.sheet), name = word(d.class);
+  npc: { tables: ["npc_details"],
+    fields: { race: "npc_details.race", class: "npc_details.class", level: "npc_details.level", role: "npc_details.role", size: "npc_details.size", type: "npc_details.type", alignment: "npc_details.alignment", monster: "npc_details.monster_id", "statBlock/ac": "npc_details.ac", "statBlock/hp": "npc_details.hp",
+      ...Object.fromEntries(["subclass", "text", "dmNotes", "picture", ...["hitDice", "speed", "abilities", "saves", "skills", "vulnerabilities", "resistances", "immunities", "conditionImmunities", "senses", "languages", "cr", "traits", "actions", "reactions"].map(k => "statBlock/" + k)].map(k => [k, null])) },
+    rows: d => { const n = record(d.statBlock ?? d.sheet), name = word(d.class);
     return [["npc_details", { race: line(d.race), class: name, level: name ? whole(1, 20)(d.level) : null, role: line(d.role), size: oneWord(...SIZES)(d.size ?? n.size), type: word(d.type ?? record(d.statBlock).type), alignment: line(d.alignment ?? n.alignment), ac: whole(1, 40)(n.ac), hp: whole(1, 9999)(n.hpMax ?? n.hp),
       stats: d.statBlock ? "stat-block" : d.sheet ? "sheet" : d.monster ? "monster" : null, monster_id: !d.statBlock && !d.sheet && Contract.parseKey(d.monster) ? d.monster : null }]]; } }
 };
 // parents before their children, and the other way round to take them away
-const ORDERED = new Set(["race_traits", "class_features", "effect_operations", "monster_features"]);
+const ORDERED = new Set(["condition_effects", "race_traits", "class_features", "effect_operations", "monster_features"]);
 const TABLES = [...new Set(Object.values(KINDS).flatMap(k => k.tables))].sort((a, b) => Number(!a.endsWith("_details")) - Number(!b.endsWith("_details")));
 
 // The rows of one definition: [table, row] with the key, and the position where the table has one.

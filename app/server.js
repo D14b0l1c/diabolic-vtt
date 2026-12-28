@@ -29,6 +29,7 @@ const HeroFile = require("./engine/hero-file.js"); // a hero as a file for anoth
 const Workshop = require("./engine/workshop.js");
 const WorkshopLibrary = require("./engine/workshop-library.js");
 const HomebrewKinds = require("./engine/homebrew-kinds.js");
+const HomebrewFields = require("./engine/homebrew-fields.js");
 const ImportStaging = require("./engine/import-staging.js");
 const VisionRuntime = require("./engine/vision-runtime.js");
 const VisionElevation = require("./engine/vision-elevation.js"); // Phase 16D: sight, light and cover with height
@@ -1477,7 +1478,7 @@ const homebrewLibrary = WORKSHOP && process.env.WORKSHOP_STORE === "1" ? Worksho
   shipped: () => require("./storage/built-in.js").load(process.env.CONTENT_PACKS_DIR ? { campaigns: process.env.CONTENT_PACKS_DIR } : {}),
   // played from the database it is the same one, opened and locked once
   ...(PLAY ? { open: PLAY.store, ownGames: false } : {}),
-  changed: id => { const tell = () => { if (id !== GAME_ID) return; rulesCache.cat = null; for (const kind of HomebrewKinds.KINDS) if (kind !== "effect") broadcast({ type: "rulesCatalog", kind }); for (const c of clients) tellHomebrewEffects(c, true); if (typeof broadcastCatalog === "function") broadcastCatalog(); };
+  changed: id => { const tell = () => { if (id !== GAME_ID) return; rulesCache.cat = null; for (const kind of HomebrewKinds.KINDS) if (!["effect", "npc", "condition"].includes(kind)) broadcast({ type: "rulesCatalog", kind }); for (const c of clients) tellHomebrewEffects(c, true); if (typeof broadcastCatalog === "function") broadcastCatalog(); };
     if (id === GAME_ID) rulesCache.cat = null;
     return PLAY ? id === GAME_ID && clients.size ? PLAY.turn({ work: tell, must: true }) : undefined : tell(); } }) : null; // between two changes, so that no screen hears of it in the middle of one
 // The effects of the collections this game uses, for the list on the DM's token card. Nobody else is sent them.
@@ -1666,7 +1667,7 @@ function playerSheets(sight, c) {
   const out = [];
   for (const sh of state.sheets) {
     if (!sh.role) out.push(ownHero(c, sh) ? sh : typeof sneakSheet === "function" ? sneakSheet(c, sh, withoutBelongings(sh)) : withoutBelongings(sh));
-    else if (companionHero(sh)) out.push(sh);
+    else if (companionHero(sh)) out.push(sh.brew ? { ...sh, brew: undefined } : sh);
     else if (shown.has(sh.id)) out.push({ id: sh.id, name: sh.name, role: sh.role, limited: true,
       ...(sh.role === "npc" || (foeHpShown() && Number.isFinite(sh.hp) && sh.hpMax > 0) ? { hp: sh.role === "npc" ? sh.hp : Math.max(0, sh.hp), hpMax: sh.hpMax } : {}), ...(sh.role !== "npc" && Number.isFinite(sh.hp) && sh.hp <= 0 ? { down: true } : {}) });
   }
@@ -1687,7 +1688,8 @@ function catalogFor(c) {
   if (c && c.dm) { // keptPictures: the pictures the campaign keeps for the DM (content/dm-only-pictures.json), which the DM may show by hand
     const kept = typeof dmOnlyList === "function" && typeof Authorization !== "undefined" ? dmOnlyList() : [];
     const homebrew = typeof homebrewCreatures === "function" ? homebrewCreatures() : [];
-    return kept.length || homebrew.length ? { ...cat, ...(kept.length ? { keptPictures: kept } : {}), ...(homebrew.length ? { homebrew } : {}) } : cat;
+    const own = typeof homebrewPeopleList === "function" ? { homebrewPeople: homebrewPeopleList(), homebrewConditions: homebrewConditionList() } : {};
+    return kept.length || homebrew.length || Object.values(own).some(l => l.length) ? { ...cat, ...(kept.length ? { keptPictures: kept } : {}), ...(homebrew.length ? { homebrew } : {}), ...Object.fromEntries(Object.entries(own).filter(([, l]) => l.length)) } : cat;
   }
   const { doors, library: _dmLibrary, forms, pictures: _dmPictures, areaEvents: _dmEvents, roomMaterials: _dmRooms, exits: _dmExits, guide: _dmGuide, ...rest } = cat, lairs = new Set(doors.map(d => d.lair)), isLair = m => !m.custom && lairs.has(m.name);
   const hidden = typeof hiddenRooms === "function" ? hiddenRooms() : new Set(); // (tests run this function on its own)
@@ -3346,6 +3348,7 @@ function viewFor(c, sight = sightFor(c)) {
     if (base.tokens) base.tokens = base.tokens.filter(t => !unseen(t));
     if (finaleHere() || (state.tokens || []).some(t => finaleList().tokens.includes(t.name) && t.hidden)) base.finale = { shown: state.finale === true };
   }
+  if (c.dm && typeof peopleNotes === "function") Object.assign(base, peopleNotes(), ownConditionsOn(state.tokens));
   if (c.dm) return { ...base, ...(typeof thingsForDM === "function" ? thingsForDM() : {}), ...(state.autoTravel === false ? { autoTravel: false } : {}), ...(state.milestones && state.milestones.auto ? { milestones: { auto: true } } : {}), ...(typeof grantsList === "function" && state.grants ? { grants: grantsList().map(({ id, sheetId, kind, ref, name }) => ({ id, sheetId, kind, ref, name })) } : {}), ...visionOnView(), ...(Object.keys(state.darknessDoorState||{}).length?{darknessDoorState:state.darknessDoorState}:{}), ...(Object.keys(state.liftedExitSeals||{}).length?{liftedExitSeals:state.liftedExitSeals}:{}), ...(Object.keys(state.roomLightState||{}).length?{roomLightState:state.roomLightState}:{}), ...(typeof travelView === "function" ? travelView() : {}), ...(state.guideAt ? { guideAt: state.guideAt } : {}), revealAreas: state.revealAreas, tokens: typeof withGround === "function" ? state.tokens.map(t => withGround(t, c)) : state.tokens, init: state.init, progress: state.progress, ...(typeof dmCounterplay === "function" ? { counterplay: dmCounterplay(), essenceCards: essenceText() } : {}), campaign: { ...state.campaign, partyL: partyL(), L: monsterL() },
     ...(typeof LIBRARY !== "undefined" && LIBRARY ? { library: { found: libraryFound() } } : {}), ...(typeof handoutsFor === "function" ? handoutsFor(c) : {}), ...(typeof loreFor === "function" ? loreFor(c) : {}),
     ...(typeof AREA_EVENTS !== "undefined" && AREA_EVENTS ? { areaEvents: { status: AreaEvents.statusOf(state.areaEvents, AREA_EVENTS) } } : {}), // the DM's alone: a player's view has no such key
@@ -3358,7 +3361,8 @@ function viewFor(c, sight = sightFor(c)) {
   // the vision setting; a screen with no hero chosen (the table view) is sent every revealed room, as before (docs/security-model.md)
   const playing = typeof doorHero === "function" ? doorHero(c) : null;
   const rooms = playing ? new Set(state.sheets.filter(s => !s.role && ownHero(c, s)).map(s => typeof s.room === "string" ? s.room : state.map)) : null;
-  const tokens = state.tokens.filter(t => !t.hidden && (!rooms || rooms.has(t.map)) && !hidden.has(t.map) && !(sight && sight.unseen.has(t.id))).map(t => isMonster(t) ? { ...t, ...foeHp(t), ac: undefined, form: undefined, stat: undefined, brew: undefined, temp: undefined, group: undefined, copies: undefined, returned: undefined, summoned: undefined, healed: undefined, raisedBy: undefined, ...(t.hpMax && t.hp <= 0 ? { down: true } : {}) } : t.form ? { ...t, form: undefined } : t).map(t => typeof withGround === "function" ? withGround(t, c) : t);
+  const tokens = state.tokens.filter(t => !t.hidden && (!rooms || rooms.has(t.map)) && !hidden.has(t.map) && !(sight && sight.unseen.has(t.id))).map(t => isMonster(t) ? { ...t, ...foeHp(t), ac: undefined, form: undefined, stat: undefined, brew: undefined, temp: undefined, group: undefined, copies: undefined, returned: undefined, summoned: undefined, healed: undefined, raisedBy: undefined, ...(t.hpMax && t.hp <= 0 ? { down: true } : {}) } : t.form ? { ...t, form: undefined } : t).map(t => typeof withGround === "function" ? withGround(t, c) : t).map(t => typeof playerConds === "function" ? playerConds(t) : t);
+  if (typeof ownConditionsOn === "function") Object.assign(base, ownConditionsOn(tokens));
   if (typeof sneakMarkers === "function") tokens.push(...sneakMarkers(c)); // "someone is here": an invisible hero this screen has only located
   const init = {};
   for (const [m, it] of Object.entries(state.init)) if ((!rooms || rooms.has(m)) && !hidden.has(m)) init[m] = playerInit(it, sight ? sight.seen.get(m) : undefined);
@@ -3575,6 +3579,8 @@ function cleanSheet(a) {
   // built by hand. Anything else means hero. Everywhere below, "!sheet.role" therefore reads "this is a hero".
   if (a.role === "npc" || a.role === "monster") s.role = a.role;
   // an NPC may be the companion of one hero: that hero's sheet id
+  // one put down from a homebrew collection says which entry it was: the game knows, whatever is sent (placePerson)
+  const from = s.role === "npc" && typeof personKept === "function" ? personKept(s.id) : null; if (from) s.brew = from.key;
   if (s.role === "npc" && typeof a.companionOf === "string" && /^[\w-]{6,40}$/.test(a.companionOf) && a.companionOf !== s.id) s.companionOf = a.companionOf;
   Object.assign(s, require("./client/sheet-sync.js").storyFields(a)); // the story boxes of the standard sheet layout: only the ones filled in
   if (typeof PartyLedger !== "undefined") Object.assign(s, PartyLedger.sheetFields(a)); // purse, experience points, things from the party's list (putSheet keeps the stored ones)
@@ -3627,10 +3633,10 @@ const monsterL = () => state.campaign.lockL || partyL();
 const CONDS = ["blinded", "charmed", "deafened", "frightened", "grappled", "incapacitated", "invisible", "paralyzed",
   "petrified", "poisoned", "prone", "restrained", "stunned", "unconscious", "exhaustion 1", "exhaustion 2", "exhaustion 3",
   "exhaustion 4", "exhaustion 5", "exhaustion 6", "concentrating", "bloodied"];
-// a token's conditions as sent: known names only, each once; a creature has one level of exhaustion, so the last level named
+// a token's conditions as sent: known names only (and those of one's own that the game keeps, conditionKept), each once; a creature has one level of exhaustion, so the last level named
 // (the chip just pressed, which the card adds at the end) replaces any other
 function tokenConds(list) {
-  const known = [...new Set(list.filter(c => CONDS.includes(c)))];
+  const known = [...new Set(list.filter(c => CONDS.includes(c) || (typeof conditionKept === "function" && conditionKept(c))))];
   const level = known.filter(c => c.startsWith("exhaustion ")).at(-1);
   return known.filter(c => !c.startsWith("exhaustion ") || c === level);
 }
@@ -6461,7 +6467,7 @@ function startFall(t, feet, dice) {
   chat({ who: (sh && sh.owner) || "The table", roll: rolled, label: `${name}: falling ${feet} feet` });
   if (!sh) return landFall(t, null, fall);
   const derived = fightDerived(sh), flies = (derived && derived.speeds && derived.speeds.fly > 0) || !!Powers.first(sh, "fly");
-  if (flies && !(t.conds || []).some(c => c === "prone" || c === "incapacitated" || c === "unconscious")) return fightSay(`${sh.name} opens up and flies: no fall.`, t.map);
+  if (flies && !(t.conds || []).some(c => c === "prone" || c === "incapacitated" || c === "unconscious") && !conditionsEngine().doing(t.conds, "no-actions").length) return fightSay(`${sh.name} opens up and flies: no fall.`, t.map);
   if (heroFeature(derived, "slow-fall")) { fall.amount = Math.max(0, fall.amount - 5 * EncounterPlay.classLevel(sh, "monk")); fightSay(`${sh.name} slows the fall like a monk.`, t.map); }
   if (!fall.amount || !(sh.hp > 0) || state.pendingHit) return landFall(t, sh, fall);
   const grid = fightGrid(t.map);
@@ -7984,7 +7990,8 @@ function act(a) {
         sheetId: clean(a.sheetId), map: validMap(a.map) ? a.map : state.map, x: within(a.x, 0, 1, 0.5), y: within(a.y, 0, 1, 0.5),
         size: within(a.size, 0.5, 6, 1), hidden: !!a.hidden, conds: [] };
       roomFor("tokens", state.tokens.length);
-      if (dm && a.brew !== undefined) placeHomebrew(t, a.brew); // a monster of a homebrew collection or of the free rules
+      if (dm && a.person !== undefined) placePerson(t, a.person, who); // somebody of a homebrew collection
+      else if (dm && a.brew !== undefined) placeHomebrew(t, a.brew); // a monster of a homebrew collection or of the free rules
       else if (dm && a.hpMax) { t.hpMax = num(a.hpMax, 1, 9999, 10); t.hp = t.hpMax; }
       // the DM placing an NPC or monster sheet: the token takes the sheet's name and picture, as a hero's token does
       const sh = dm && t.sheetId && state.sheets.find(s => s.id === t.sheetId && s.role);
@@ -8170,7 +8177,7 @@ function act(a) {
         // a token without a sheet that loses hit points has taken damage: a concentrating one is asked for a save
         if (!t.sheetId && Number.isFinite(before) && t.hp < before && typeof concentrationDamage === "function") concentrationDamage(effectTarget(t), before - t.hp);
       }
-      if ((dm || t.kind === "player") && Array.isArray(a.conds)) t.conds = tokenConds(a.conds);
+      if ((dm || t.kind === "player") && Array.isArray(a.conds)) t.conds = tokenConds(ownConditionsAsked(t, a.conds, dm));
       break;
     }
     // creatureForm { id, form?, auto? }: the DM sets a creature's form by hand (form: a form tag) or turns its automatic change
@@ -8655,6 +8662,7 @@ function act(a) {
       if (typeof forgetExplored === "function" && typeof x.id === "string" && x.id) forgetExplored(undefined, x.id); // what it had explored goes with it
       chat({ sys: true, text: `${x.name} was removed from the game.` }, shown.length ? { parts: [[shown]] } : undefined);
       if (state.carriedLights) delete state.carriedLights[x.id]; // and the light it carried
+      if (state.homebrewPeople) state.homebrewPeople = Object.fromEntries(Object.entries(state.homebrewPeople).filter(([id]) => id !== x.id)); // and the DM's notes on it
       dropTokens(state.tokens.filter(t => t.sheetId === x.id)); break;
     }
     case "grid": {
@@ -10825,6 +10833,67 @@ function placeHomebrew(t, id) {
   const s = CreatureProfiles.stats(homebrewProfile(c.id), fightLevel(t.map).L, { heroes: fightLevel(t.map).heroes });
   Object.assign(t, { brew: c.id, name: c.name, kind: "monster", sheetId: "", size: packSize(c.profile).size || 1, hpMax: s.hp, hp: s.hp });
 }
+// ----- NPCs and conditions of homebrew collections (docs/workshop.md) -----
+// The DM's lists have those of the collections this game uses. Both keep what they were when they came into the game, so another version of the
+// collection, or none, changes nothing: an NPC is a character sheet like any other from then on, and what the DM alone may know of them is in
+// state.homebrewPeople { <sheet id>: { key, notes } }, never on the sheet, since a companion's sheet goes to its player. A condition is on a
+// token by its key, and state.homebrewConditions { <key>: { name, text, does, dmOnly } } says what it is, once for the whole game.
+const homebrewPeopleList = () => (typeof homebrewLibrary === "undefined" || !homebrewLibrary ? [] : homebrewLibrary.peopleOf(GAME_ID)).map(({ key, name, race, sheet, why, dmOnly, collection }) => ({ key, name, race, cls: sheet ? sheet.cls : "", ...(why ? { why } : {}), ...(dmOnly ? { dmOnly: true } : {}), collection }));
+const homebrewConditionList = () => (typeof homebrewLibrary === "undefined" || !homebrewLibrary ? [] : homebrewLibrary.conditionsOf(GAME_ID)).map(({ key, collection, ...c }) => ({ key, ...conditionShown(c), collection }));
+const conditionShown = c => ({ name: c.name, text: c.text, does: c.does.map(k => HomebrewFields.DOES[k]), ...(c.dmOnly ? { dmOnly: true } : {}) });
+function plainRecord(v) { return !!v && typeof v === "object" && !Array.isArray(v); }
+function personKept(id) { const all = state.homebrewPeople, p = plainRecord(all) && Object.hasOwn(all, id) ? all[id] : null; return plainRecord(p) && typeof p.key === "string" && /^hb-[a-z0-9-]{1,80}:npc:[a-z0-9-]{1,80}$/.test(p.key) ? p : null; }
+function conditionKept(key) {
+  const all = state.homebrewConditions, c = typeof key === "string" && /^hb-[a-z0-9-]{1,80}:condition:[a-z0-9-]{1,80}$/.test(key) && plainRecord(all) && Object.hasOwn(all, key) ? all[key] : null;
+  if (!plainRecord(c)) return null;
+  const conditionsRead = conditionKept.read || (conditionKept.read = new WeakMap()); // a kept one -> what it is, read again: a saved game may come from anywhere
+  if (!conditionsRead.has(c)) conditionsRead.set(c, HomebrewKinds.conditionOf({ name: c.name || key.split(":").pop(), dmOnly: c.dmOnly === true, data: c }));
+  return conditionsRead.get(c);
+}
+if (typeof Conditions !== "undefined") Conditions.provide(key => { const c = conditionKept(key); return c && { name: c.dmOnly ? "something the DM knows of" : c.name, does: c.does }; });
+// What a token's conditions are to be when conds is asked for. Only the DM puts one of a collection on or takes it off; a player who changes the
+// others leaves those as they are. The ones no token has are forgotten here.
+function ownConditionsAsked(t, conds, dm) {
+  const has = (Array.isArray(t.conds) ? t.conds : []).filter(c => typeof c === "string" && c.startsWith("hb-"));
+  if (!dm) return [...conds.filter(c => !has.includes(c) && !(typeof c === "string" && c.startsWith("hb-"))), ...has];
+  const fresh = [...new Set(conds)].filter(c => typeof c === "string" && c.startsWith("hb-") && !has.includes(c)); if (!fresh.length) return conds;
+  const there = homebrewLibrary ? homebrewLibrary.conditionsOf(GAME_ID) : [], used = new Set(state.tokens.flatMap(o => Array.isArray(o.conds) ? o.conds : [])), next = {};
+  for (const [k, c] of Object.entries(plainRecord(state.homebrewConditions) ? state.homebrewConditions : {})) if (used.has(k)) next[k] = c;
+  for (const key of fresh) {
+    const c = there.find(c => c.key === key);
+    if (c) next[key] = { name: c.name, text: c.text, does: c.does, ...(c.dmOnly ? { dmOnly: true } : {}) };
+    else if (!Object.hasOwn(next, key)) throw Error("This game does not use that condition now. Choose it from the list again.");
+  }
+  state.homebrewConditions = next; return conds;
+}
+// A token as a player is sent it: without a condition that only the DM may know of.
+function playerConds(t) { return Array.isArray(t.conds) && t.conds.some(c => (conditionKept(c) || {}).dmOnly) ? { ...t, conds: t.conds.filter(c => !(conditionKept(c) || {}).dmOnly) } : t; }
+// What the conditions on these tokens are, for whoever is sent the tokens.
+function ownConditionsOn(tokens) {
+  const keys = [...new Set(tokens.flatMap(t => Array.isArray(t.conds) ? t.conds : []))].map(k => [k, conditionKept(k)]).filter(([, c]) => c);
+  return keys.length ? { ownConditions: Object.fromEntries(keys.map(([k, c]) => [k, conditionShown(c)])) } : {};
+}
+// The DM's own: what only they know of the NPCs that came from a collection.
+function peopleNotes() {
+  const some = state.sheets.map(s => [s.id, personKept(s.id)]).filter(([, p]) => p && typeof p.notes === "string" && p.notes);
+  return some.length ? { peopleNotes: Object.fromEntries(some.map(([id, p]) => [id, p.notes.slice(0, 6000)])) } : {};
+}
+// One person is there once: their sheet is made the first time, and later only a token for it.
+function placePerson(t, key, who) {
+  let sh = state.sheets.find(s => s.role === "npc" && s.brew === key && (personKept(s.id) || {}).key === key);
+  if (sh && state.tokens.some(o => o.sheetId === sh.id)) throw Error(`${sh.name} is on a map already. Move that token, or remove it first.`);
+  const p = (homebrewLibrary ? homebrewLibrary.peopleOf(GAME_ID) : []).find(p => p.key === key);
+  if (!sh) {
+    if (!p) throw Error("This game does not use that NPC now. Choose them from the list again.");
+    if (!p.sheet) throw Error(p.why);
+    roomFor("sheets", state.sheets.length);
+    const id = crypto.randomBytes(8).toString("hex"), there = new Set(state.sheets.map(s => s.id)), kept = Object.entries(plainRecord(state.homebrewPeople) ? state.homebrewPeople : {}).filter(([k]) => there.has(k));
+    state.homebrewPeople = { ...Object.fromEntries(kept), [id]: { key, notes: p.dmNotes } };
+    sh = { ...cleanSheet({ ...p.sheet, id }), rev: 1, owner: who, room: t.map }; state.sheets.push(sh);
+  }
+  Object.assign(t, { sheetId: sh.id, kind: "npc", size: p ? p.size || 1 : t.size }); if (p && p.dmOnly) t.hidden = true;
+  delete t.hp; delete t.hpMax;
+}
 // "Build encounter here" for a homebrew monster: as many as the DM says, hidden, each on free squares nearest the middle of the
 // map. All of them or none. They are numbered on from the ones of that name already there.
 const HOMEBREW_GROUP = 12;
@@ -12786,7 +12855,7 @@ if (homebrewLibrary) homebrewOfGame = () => homebrewLibrary.contentOf(GAME_ID);
 let gameSwitches = 0; // moved on by useGame: a check begun before a change of game is not kept
 // (the keys of the rules that come with the app, for what a homebrew entry refers to; they never change while the server runs)
 let shippedKeys = null;
-const shippedRules = () => shippedKeys || (shippedKeys = RulesCatalog.KINDS.flatMap(kind => rulesCatalog().list(kind, { role: "dm" })).filter(o => o.id.startsWith(RulesCatalog.NAMESPACES.srd + ":")).map(o => o.id));
+const shippedRules = () => shippedKeys || (shippedKeys = RulesCatalog.KINDS.flatMap(kind => rulesCatalog().list(kind, { role: "dm" })).filter(o => o.id.startsWith(RulesCatalog.NAMESPACES.srd + ":")).map(o => o.id).concat([...WorkshopLibrary.freeMonsters().keys()]));
 const imports = ImportStaging.create({ dir: path.join(DATA, "workshop-imports"), known: shippedRules, compare: async preview => homebrewLibrary && homebrewLibrary.context(preview), current: () => ({ game: GAME_ID, generation: gameSwitches }), rooms: homebrewRoomsCheck, warn: m => console.warn(m) });
 setInterval(() => imports.sweep(), 3600e3).unref();
 // ----- invited creators (engine/workshop-creators.js) -----
