@@ -22,6 +22,7 @@ const Generations = require("../app/storage/sqlite/generations.js");
 const { discover } = require("../app/storage/compat/discover.js");
 const { importFiles, summary } = require("../app/storage/compat/import.js");
 const { exportFiles, compareFolders } = require("../app/storage/compat/export.js");
+const { NOTES } = require("../app/storage/game-rows.js");
 const { noted } = require("../app/storage/legacy/games-in-database.js");
 
 function parseArgs(argv) {
@@ -114,6 +115,10 @@ function describe(r) {
     for (const i of list.slice(0, 10)) out.push(`${i.blocking ? "BLOCKS" : "note  "}      ${code}${i.path ? " " + JSON.stringify(i.path) : ""}: ${i.detail}`);
     if (list.length > 10) out.push(`            ${code}: ${list.length - 10} more`);
   }
+  // what a person may want to put right in a character; it stops nothing
+  if (r.asRows?.failed.length) out.push(`note        the characters and fights of these games could not also be written as rows, and they are played all the same: ${few(r.asRows.failed)}`);
+  if (r.asRows?.heroes.length) out.push(`note        the same with the saved heroes ${few(r.asRows.heroes)}`);
+  for (const [code, list] of Map.groupBy(r.asRows?.notes || [], n => n.code)) out.push(`note        ${code} ${list.length} times, as in ${few(list.map(n => n.gameId + " " + n.at), 3)}: ${NOTES[code]}`);
   return out;
 }
 const say = lines => { for (const l of lines) console.log(l); };

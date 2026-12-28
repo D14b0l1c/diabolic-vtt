@@ -16,6 +16,7 @@ const Setups = require("../repositories/room-setups.js");
 const Files = require("../repositories/files.js");
 const Heroes = require("../repositories/saved-heroes.js");
 const Imports = require("../repositories/imports.js");
+const Actors = require("../repositories/actors.js");
 const Json = require("./json-text.js");
 const Discover = require("./discover.js");
 const { rowFiles } = require("./export.js");
@@ -62,8 +63,9 @@ async function fill(storage, assets, found, id) {
   await imports.addIssues(id, issues);
 }
 
-// Reads everything back and compares it with the files that were discovered. Throws DATABASE_DAMAGED at the first difference.
-async function check(storage, assets, found) {
+// Reads everything back and compares it with the files that were discovered. Throws DATABASE_DAMAGED at the first difference. fresh: it was
+// filled just now. Answers what the characters and fights as rows have to tell: { failed: [game], heroes: [saved hero], notes: [{ gameId, code, at }] }.
+async function check(storage, assets, found, fresh) {
   const wrong = why => { throw new StorageError("DATABASE_DAMAGED", "What was read back is not what was in the files: " + why); };
   const health = await storage.call("database.check"), rows = new Map(found.files.filter(f => f.place === "rows").map(f => [f.path, f])), kept = new Map(found.files.filter(f => f.place === "file").map(f => [f.path, f]));
   if (!health.ok) wrong("the database does not pass its own check.");
@@ -87,6 +89,17 @@ async function check(storage, assets, found) {
   for (const i of issues) if (i.digest && !assets.sound(i.digest, found.files.find(f => f.digest === i.digest).bytes)) wrong("the original of " + i.path + ".");
   const { gameId, note } = await Games.create(storage).readActive();
   if (gameId !== found.active.gameId || note !== found.active.note) wrong("which game runs.");
+  // the rows are a copy of the live games: those of an older version of the program are made again when the game is opened, and a game that
+  // cannot be written as rows is played all the same
+  const actors = Actors.create(storage), told = { failed: [], heroes: [], notes: [] };
+  for (const g of found.games.filter(x => x.state)) {
+    const r = await actors.check(g.gameId);
+    if (fresh && !["ready", "failed"].includes(r.state) || r.state !== "outdated" && r.wrong.length) wrong("the characters and fights of game " + g.gameId + (r.wrong.length ? " (" + r.wrong.join("; ") + ")." : "."));
+    if (r.state === "failed") told.failed.push(g.gameId);
+    told.notes.push(...r.notes.map(n => ({ gameId: g.gameId, ...n })));
+  }
+  for (const h of await actors.checkHeroes()) if (h.state === "different") wrong("the rows of the saved hero " + h.heroId + "."); else if (h.state === "missing") told.heroes.push(h.heroId);
+  return told;
 }
 
 // What a discovery says, for a report: no join code, key, address or name of a person.
@@ -125,7 +138,7 @@ async function sameImport(target, place, sqlite, source) {
 
 // source: a data folder that no server is using; target: another folder, for the database. activate: puts the new database in use there,
 // which is refused when one is in use already and when something blocks it. Answers { status, generation, activated, ...summary }; status
-// is "imported", or "unchanged" when the target has these files already. Both were read back whole.
+// is "imported", or "unchanged" when the target has these files already. Both were read back whole. asRows is what check() answered.
 async function importFiles(source, target, { activate = false, ...runtime } = {}) {
   const found = Discover.discover(source);
   if (!found.files.length) throw new StorageError("NOT_FOUND", "There are no saved games in " + found.root + ".");
@@ -137,24 +150,24 @@ async function importFiles(source, target, { activate = false, ...runtime } = {}
     if (activate && place.state === "ready") throw new StorageError("ALREADY_INITIALISED", "The new one can only stand beside it. Leave out the wish to put it in use.");
     Generations.sweep(lock);
     assets.sweep();
-    let generation = await sameImport(target, place, sqlite, found.digest), status = "unchanged";
+    let generation = await sameImport(target, place, sqlite, found.digest), status = "unchanged", asRows;
     if (generation) {
       const storage = Direct.open(target, generation, sqlite);
-      try { await check(storage, assets, found); } finally { storage.close(); }
+      try { asRows = await check(storage, assets, found, false); } finally { storage.close(); }
     } else {
       const installation = place.installation || (place.generations.length ? Generations.describe(target, place.generations[0]).value.installation : crypto.randomUUID());
       const made = Generations.begin(lock, installation, sqlite);
       try {
         const storage = Direct.over(made.db), id = "import-" + made.id.toLowerCase();
         await fill(storage, assets, found, id);
-        await check(storage, assets, found);
+        asRows = await check(storage, assets, found, true);
         if (Discover.stamp(Discover.look(found.root)) !== found.stamp) throw new StorageError("SOURCE_CHANGED");
         await Imports.create(storage).finish(id);
         generation = made.finish();
         status = "imported";
       } catch (e) { made.abandon(); throw e; }
     }
-    const answer = { status, generation, activated: false, ...summary(found) };
+    const answer = { status, generation, activated: false, ...summary(found), asRows };
     if (!activate || answer.blocked) return answer;
     const noted = Elsewhere.note(target); // first: a folder with this database in use is never opened by a server that plays from files
     try { Generations.activate(lock, target, generation, sqlite, { recover: true }); } // there is no marker: that was looked at above

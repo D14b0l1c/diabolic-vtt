@@ -31,7 +31,17 @@ async function verified(storage) {
   const check = await storage.call("database.check");
   if (!check.ok) throw new StorageError("DATABASE_DAMAGED", [...check.problems, check.orphans ? "Rows are left that point at nothing." : ""].filter(Boolean).join("; ").slice(0, 300));
 }
+// The characters, fights and gear of a game as rows are only a copy, so what goes wrong with them never keeps a game from being played.
+let said = false;
+function rowsFailed(e) { if (!said) console.error("The game is saved. Its characters could not also be written as rows" + (e ? ": " + e.message : ".") + " It is tried again when the game is opened."); said = true; }
+async function rowsOf(storage, gameId) { // without a game: of the saved heroes
+  try {
+    if (!await storage.call("rows.wanted", { gameId })) return;
+    if (gameId === undefined) await storage.call("rows.rebuildHeroes"); else if ((await storage.call("rows.rebuild", { gameId })).state === "failed") rowsFailed();
+  } catch (e) { rowsFailed(e); }
+}
 async function readGame(storage, gameId) {
+  await rowsOf(storage, gameId);
   const state = await Games.create(storage).readState(gameId), setups = Setups.create(storage), list = [];
   for (const { key } of await setups.listSetups(gameId)) list.push(await setups.readSetup(gameId, key));
   return { text: state ? state.text : null, setups: list, names: await setups.listNames(gameId) };
@@ -40,6 +50,7 @@ async function readAll(storage) {
   const games = Games.create(storage), heroes = Heroes.create(storage), rows = [], library = [];
   for (const g of await games.listGames()) { const state = await games.readState(g.gameId); rows.push({ gameId: g.gameId, epoch: g.epoch, rev: g.rev, record: g.record, ...await games.readAccess(g.gameId), savedAt: state ? state.savedAt : null }); }
   for (const { heroId } of await heroes.listHeroes()) library.push(await heroes.readHero(heroId));
+  await rowsOf(storage);
   const working = Working.create({ games: rows, active: await games.readActive(), heroes: library });
   const running = working.activeId() ?? Layout.ROOT_ID;
   if (!working.isOpen(running)) working.put(running, await readGame(storage, running));
@@ -79,7 +90,7 @@ function play(storage, working, about, dataDir) {
       const plan = working.take(running());
       return { ...plan, receipt: { gameId: running(), principal: OWN, digest: "sha256:" + crypto.createHash("sha256").update(receipt.command).digest("hex"), result: "{}", ...receipt } };
     },
-    async commit(plan) { await wellAgain(); return storage.call("game.commit", plan); },
+    async commit(plan) { await wellAgain(); const made = await storage.call("game.commit", plan); if (made.games.some(g => g.rowsFailed)) rowsFailed(); return made; },
     settle(plan, { games }) { working.settle(plan, games); working.keepOnly(running()); },
     undo(mark, how) { working.drop(); hooks.undo(mark, how); working.drop(); },
     // Answers what the commit made, or null when it was not made. The receipt decides; the numbers of the games only confirm it.
@@ -115,7 +126,7 @@ function play(storage, working, about, dataDir) {
       Unsettled.note(dataDir, what);
       working.afterwards(() => Unsettled.settle(dataDir, what, stands)); working.ifDropped(() => Unsettled.settle(dataDir, what, !stands));
     },
-    custom: (gameId, raw) => working.custom(gameId, raw), replaced: gameId => working.replaced(gameId), activeId: () => working.activeId(),
+    custom: (gameId, raw) => working.custom(gameId, raw), rows: (gameId, state) => working.rows(gameId, state), replaced: gameId => working.replaced(gameId), activeId: () => working.activeId(),
     afterwards: fn => working.afterwards(fn), ifDropped: fn => working.ifDropped(fn),
     at: () => wire.now(), textNow: gameId => working.textNow(gameId),
     health() {

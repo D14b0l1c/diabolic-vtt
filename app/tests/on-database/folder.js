@@ -6,6 +6,7 @@ const path = require("node:path");
 const { execFileSync } = require("node:child_process");
 const Layout = require("../../storage/compat/layout.js");
 const Documents = require("../../storage/compat/documents.js");
+const { HANDLERS: GameRows } = require("../../storage/sqlite/game-rows.js");
 
 const real = { ...fs }; // before hook.js puts its own in their place
 const ROWS = new Set(["live-state", "game-record", "active-game", "room-setup", "map-names", "saved-hero"]);
@@ -17,10 +18,10 @@ function databaseOf(data) {
   try { return path.join(data, "db", "generations", JSON.parse(real.readFileSync(path.join(data, "db", "active.json"), "utf8")).generation, "diabolic.sqlite"); }
   catch { return null; }
 }
-// A connection of its own for each look, that cannot write: { all(sql, ...values) }
+// A connection of its own for each look, that cannot write: fn(all, db) with all(sql, ...values)
 function look(data, fn) {
   const { DatabaseSync } = require("node:sqlite"), db = new DatabaseSync(databaseOf(data), { readOnly: true });
-  try { db.exec("PRAGMA busy_timeout = 5000; BEGIN"); return fn((sql, ...values) => db.prepare(sql).all(...values)); } finally { db.close(); }
+  try { db.exec("PRAGMA busy_timeout = 5000; BEGIN"); return fn((sql, ...values) => db.prepare(sql).all(...values), db); } finally { db.close(); }
 }
 // Every such file with its text not read yet: { path, at (its date or null), text() }
 function files(all) {
@@ -44,16 +45,19 @@ const read = (data, rel) => look(data, all => { const f = files(all).find(x => x
 const names = data => look(data, all => files(all).map(f => f.path));
 
 // What a server that has ended must not leave: [text]. A game's file beside the database that the database does not know of, rows that
-// point at nothing, or a list of the table's own rules entries that is not the one in the game.
+// point at nothing, a list of the table's own rules entries that is not the one in the game, or characters and fights as rows that are not.
 function faults(data) {
   if (!databaseOf(data)) return [];
   const out = real.readdirSync(data, { recursive: true }).filter(n => !/^db([\\/]|$)/.test(n) && isRow(n) && !/(^|[\\/])campaign[\\/]/.test(n)).map(n => "A file that belongs in the database: " + n);
-  look(data, all => {
+  look(data, (all, db) => {
     if (all("PRAGMA foreign_key_check").length) out.push("Rows in the database point at nothing.");
     for (const { id, text } of all("SELECT game_id AS id, payload AS text FROM snapshots")) {
       const want = Documents.customEntries(JSON.parse(text).customContent), have = all("SELECT public_id AS key, position, kind, name, body FROM custom_entries WHERE game_id = ? ORDER BY position", id).map(r => ({ ...r }));
       if (JSON.stringify(want) !== JSON.stringify(have)) out.push("The rules entries of game " + id + " are not those in the game.");
+      const rows = GameRows["rows.check"](db, { gameId: id });
+      if (rows.state !== "ready" || rows.wrong.length) out.push("The characters and fights as rows of game " + id + " are not those in the game: " + [rows.state, rows.problem, ...rows.wrong].filter(Boolean).join("; "));
     }
+    for (const h of GameRows["rows.checkHeroes"](db)) out.push("The rows of the saved hero " + h.heroId + " are not its document: " + h.state);
   });
   return out;
 }

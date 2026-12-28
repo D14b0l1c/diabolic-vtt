@@ -22,6 +22,7 @@ What uses it:
 | `play.js` | [Playing from the database](#playing-from-the-database): opens it, or says why not, and gives the server what it plays with |
 | `turns.js`, `outbox.js` | One change after another, and nothing sent before its commit; neither knows of SQL or of the game |
 | `working.js` | The committed games in memory and what the running change does to them, with the functions of `legacy/` |
+| `game-rows.js`, `sqlite/game-rows.js` | How a game becomes [rows](#the-game-in-rows) and rows a game, without SQL; and the SQL that writes, checks, makes again and reads them |
 | `unsettled.js` | Notes about a game's or campaign's folder that is being made, changed or removed, so that a stop halfway is put right at the next start |
 | `legacy/games-in-database.js` | The note that tells a server playing from files that the games are in the database. It loads nothing of the database |
 | `kept-in-place.js` | Puts the pictures and campaigns that an import kept where the server reads them, once |
@@ -30,6 +31,7 @@ What uses it:
 | `sqlite/assets.js` | The stored files, each under its digest |
 | `repositories/content.js` | Collections, releases, campaigns and what a game uses, as the rest of the program will ask for them |
 | `repositories/games.js`, `room-setups.js`, `files.js`, `saved-heroes.js`, `imports.js` | The same for games with their live state, room setups and map names, files and backups, heroes, and what an import found |
+| `repositories/actors.js` | Who is in a game, who holds what and who is in a fight, read from the [rows](#the-game-in-rows), for the DM or for one player |
 | `compat/` | Reads [today's files](#copying-a-data-folder), copies them into a database and writes them again: `discover.js`, `import.js`, `export.js`; `layout.js` knows where each file stands |
 | `built-in.js` | Reads the [application's own collections](#the-applications-own-collections), publishes them and compares the result with the files |
 | `sqlite/connection.js` | Opens a file, sets and reads back the settings, runs a transaction |
@@ -239,7 +241,8 @@ files that stand beside the database, not the ones the import kept. The exit cod
 2. **Copy** (`importFiles`). Into a new database beside those already there; what was there does not change. It is a staging folder until all is
    verified. An import that was killed starts again from the beginning.
 3. **Verify.** All rows and stored files are read back and compared with the digests. Then the source is looked at once more; a file that
-   changed meanwhile stops the import (`SOURCE_CHANGED`).
+   changed meanwhile stops the import (`SOURCE_CHANGED`). The [rows](#the-game-in-rows) of each game are compared with its live game too. What is missing in a character,
+   such as a race, is told and blocks nothing.
 4. **Put in use**, only with `--activate`, only when nothing blocks, and only where no database is in use yet.
 
 The same files again are `unchanged`: no second database is made. Changed files make another one.
@@ -336,6 +339,62 @@ If a change was not saved, or nobody can say, the person who made it sees one sh
 `app/engine/passing-actions.js` lists, such as chat and moving a token, are removed after 24 hours, a few at a time with a later change. In their place stays one line that says up to where; an
 action of that kind that is older is refused and never repeated. A type that is not in the list is kept.
 
+### The game in rows
+
+Step 5 makes a table for each kind of thing in a game: its characters and creatures, their gear, their spells, the fights. **They are a copy.** The live game in `snapshots` stays the owner,
+nothing is played from the rows yet, and the server has no route that shows them. They are there so that later work can read one creature without reading the whole game.
+
+Every table but those of the saved heroes has the game's id first in its key, so the same creature in two games is two rows.
+
+| Table | One row is |
+|---|---|
+| `game_rows` | a game that has rows: the version of the program's format that made them, and the `epoch` and `rev` of the game they were made from |
+| `actors` | somebody in the game: a sheet, or a token without a sheet. Role, name or label, race, level, hit points, armor class, whose companion |
+| `actor_scores`, `actor_skills` | one ability with its score and saving throw; one skill |
+| `actor_classes` | one class of an actor, with its level and subclass, in order. A monster may have some too |
+| `placements` | a token: map, place, size, height, hidden or not |
+| `encounters`, `participants` | a fight on a map, with its round and whose turn it is; one line of its order with the initiative |
+| `purses` | the coins of an actor, of the party, or set aside by the DM, also counted in copper |
+| `held_items` | a thing, and the one place where it is: with an actor, with the party, or on the ground |
+| `actor_spells` | a spell of an actor: granted, known or prepared |
+| `slot_pools`, `actor_resources` | the spell slots of one level, used and at most; the uses of something else that runs out |
+| `active_effects`, `effect_clocks`, `concentrations` | an effect with its target, source and end; the clock of a map that ends count by; a spell that somebody holds |
+| `actor_conditions` | a condition of a token, or the text about conditions on a sheet |
+| `hero_sheets`, `hero_scores`, `hero_skills`, `hero_classes`, `hero_items`, `hero_spells` | the same for a hero in `hero_library`, without what only means something in a game |
+
+**Names and races.** A hero, a companion and an NPC have a `name` of their own and a `race`. A monster has only a race, which is its kind, and some have a class as well. What a monster's
+token is called stands in `label`. The race of a creature without a sheet is read from its form, or from its token's name without the number at the end; `race_from` says which. An older game may lack a name or a
+race. Then the column is empty, nothing is made up, and the check names it: `NAME_MISSING`, `RACE_MISSING`, `KIND_MISSING`, `ROLE_MISSING`. None of these stops a game or an import.
+
+**Which entry is meant.** An id is tied to the exact entry of a published collection only when the game uses a collection with that key. `resolution` says how it went:
+
+| `resolution` | Meaning |
+|---|---|
+| `pinned` | It is this entry of this release |
+| `custom` | A rules entry added at this table |
+| `inline` | It is described in full on the sheet |
+| `unmatched` | It has an id, and no collection of this game has that. Games use no collection for the shipped rules yet, so today this is the usual case |
+| `free-text` | Somebody typed it. The text is kept as it is and never matched by its name |
+
+The ids are looked up again when the game's collections or its own entries change.
+
+**How they are kept right:**
+
+- A turn works out what it changed in the rows, and `game.commit` writes only that, in the same transaction as the game. Both are saved or neither is.
+- What has no column stands in `rest`, as JSON. So the covered parts can be put together again from the rows, sign for sign (`parts()`).
+- `rows.check` makes the rows anew in memory, compares each one, puts the game together from them and compares that too. The import and the tests use it.
+- Rows are made again when the game is opened if they are missing, older than the game, or made by another version of the format. When that is interrupted, everything stays as it was and the next start does it.
+- A fault in the rows does not cost anybody a turn. The game is saved, all its rows are removed, the log says so once, and it is tried again when the game is opened.
+- Rows that are not those of the saved game are never read: a read answers `ROWS_OUTDATED`.
+
+**Who may read what.** `repositories/actors.js` has two sides, `dm()` and `player(name)`, and there is no reading without one. The DM gets everything, with `dmOnly` on what no player may know. A player gets a short
+list of columns: who is shown on a map, everything of an own hero and its companion, what the party was shown, and the visible ones in a fight. Hidden creatures, secret effects, hidden loot, coins set aside and things on the ground
+are left out, and so is whose turn it is when that one is hidden. The database does not know what fog, walls or stealth hide. A route for players must also ask the server's own sight.
+
+**Not in columns, only in `rest`:** the choices a hero was built with, attacks, features and notes, what an effect does in detail, and what somebody has done this turn.
+**Not in the rows at all:** chat, explored areas, pins, drawings, handouts, books and pictures on the ground, the campaign's own counters, quests and events, the memory of rolls and moves that are under way, and ended effects. For these the saved
+game is the only place. The columns for containers and for the charges that are left stay empty, because the game does not have them yet.
+
 ### What stays files
 
 Pictures, campaigns, backups and the sign-in records. The first start copies those that the import kept from `db/assets` to where the server
@@ -371,6 +430,16 @@ With files the answer comes before the save, up to a second of play can be lost,
 nothing that was answered is lost. A name for the action adds nothing that can be measured. A slow disk adds its own time for one confirmed write to every change. The time grows with the size of the game because the whole
 game is one text; a table of its own for what changes most often would be the next step if that is too slow.
 
+The [rows](#the-game-in-rows) add this, measured on the same kind of machine with nothing else running; medians of 100, in milliseconds, without and with them:
+
+| Saved game | A line of chat | A step | A wound |
+|---|---|---|---|
+| Small, 11 KB | 2.2 / 2.4 | 10.2 / 11.4 | 11.5 / 11.6 |
+| Winter Wonderland, 3.3 MB with 4 heroes of level 8 | 40.5 / 48.6 | 57.7 / 63.9 | 50.1 / 58.5 |
+| 3.3 MB with 190 heroes and 480 tokens | 56 / 70 | 151 / 165 | 150 / 163 |
+
+Working out and writing the rows takes less than 1 ms of this for a game of ordinary size, and about 3 ms for the crowd. Making all rows again took 19 ms and 118 ms.
+
 ## Error codes
 
 | Code | What it means | What to do |
@@ -401,6 +470,7 @@ game is one text; a table of its own for what changes most often would be the ne
 | `SOURCE_CHANGED` | A file changed while a data folder was being copied; nothing was taken over | Stop the server, copy its folder, and import that copy |
 | `IMPORT_BLOCKED` | The database has an import with something that blocks | Solve what the [report](#copying-a-data-folder) names in the source, then import again |
 | `NOT_IMPORTED` | The database was not filled by an import, so there is no game to play | Make one with `tools/import_saved_games.js` |
+| `ROWS_OUTDATED` | The [rows](#the-game-in-rows) of this game are not those of the saved game, so they are not read | Open the game: they are made again. The game itself is not touched |
 | `REVISION_CONFLICT` | The game in the database is not the one the change was made on; nothing was changed | Something else wrote to it: stop it. The server reads the game again |
 | `REQUEST_REUSED` | The id of an earlier request came with other values | Give a new request an id of its own |
 | `UNKNOWN_OPERATION`, `INVALID_ARGUMENT` | The request is not on the list, or has a wrong value | A fault in the caller |
@@ -474,7 +544,8 @@ runtimes. For content: the rules of the tables, raw SQL against a published rele
 and every example pack out again with its digest. For the application's own collections: the same keys, kinds, names and fields as today's
 catalogs and files, and the command. For saved games: both layouts and saves of several versions, in and out again with every file compared;
 the unchanged server on the original and on the copy, with the same games, heroes, rooms and pictures; damaged files, odd names, a large
-save, and an import killed at each step. For playing: every command of the [way there and back](switching-to-the-database.md) run as the page has it, with play in between. For the backup: files and a database written meanwhile, a kill halfway, spoiled sets, a full disk and odd names. Continuous integration runs it on Node 22, 24 and 26 on Linux.
+save, and an import killed at each step. For playing: every command of the [way there and back](switching-to-the-database.md) run as the page has it, with play in between. For the [rows](#the-game-in-rows): what stands in each table, 250 games
+with random damage, a worker that dies while the rows are written or made again, what a player may be told, and an evening in each campaign with a check after every step. For the backup: files and a database written meanwhile, a kill halfway, spoiled sets, a full disk and odd names. Continuous integration runs it on Node 22, 24 and 26 on Linux.
 
 `node tools/ci/docker-switch.js` does the Docker part of that page in real containers of the Alpine image, there and back, with the page's own commands, a container killed
 during play, and the mistakes a person can make. It needs Docker and about two minutes, and does nothing when an installation is there. Continuous integration runs it too.
@@ -487,7 +558,7 @@ name one file. No test is changed for it, and without this command everything is
 - A server is started through `start.js`, which first imports the files that the test wrote and puts the database in use, as the command does.
 - When the test reads `state.json` or another file that is rows now, it gets what is committed at that moment. When it writes one while no server
   runs, the folder is exported to files first and imported again at the next start. Under a running server that is an error.
-- After each server has stopped its folder is looked at: no file that belongs in the database, no row that points at nothing. Its output may have no
+- After each server has stopped its folder is looked at: no file that belongs in the database, no row that points at nothing, and [rows](#the-game-in-rows) that are those of the saved game. Its output may have no
   word of a change that was not saved or not undone. Each is a failure.
 
 `listed.json` has the tests that cannot pass, each with its reason. They run too, and one that passes has to be taken off.
