@@ -192,9 +192,13 @@ for (const mode of ["trusted", "protected"]) test(mode + ": the DM installs a fi
   assert.deepEqual([sources.length, sources[0].inGame, sources[0].releases.length], [1, done.releaseId, 1]);
 });
 
-test("with the Workshop alone there is no database, no install address and no database code", async t => {
+test("with the Workshop alone there is no database, and a file of entries can be looked at but not installed", async t => {
   const s = await game(t, { mode: "trusted", env: { WORKSHOP: "1" } }), dm = { headers: { "x-connection": (await s.screen(null, "role=dm&name=DM")).id } };
-  for (const [method, p] of [["GET", "/sources"], ["GET", "/games/main/sources"], ["POST", "/imports/imp_x/install"]]) assert.equal((await s.req(W + p, { ...dm, method }))[0], 404, p);
+  for (const [method, p] of [["GET", "/sources"], ["GET", "/games/main/sources"]]) assert.equal((await s.req(W + p, { ...dm, method }))[0], 404, p);
+  const file = Buffer.from(JSON.stringify(packOf("1", [item("lens")]))), [, made] = await s.req(W + "/imports", { ...dm, method: "POST", headers: { ...dm.headers, "idempotency-key": key() }, body: { purpose: "content", fileName: "a.json", declaredBytes: file.length } });
+  await fetch(s.base + W + "/imports/" + made.id + "/file", { method: "PUT", body: file, headers: dm.headers });
+  const [job, tag] = await until("checked", async () => { const [, j, r] = await s.req(W + "/imports/" + made.id, dm); return j.state === "ready" && [j, r.headers.get("etag")]; });
+  for (const id of [made.id, "imp_x"]) assert.equal((await s.req(W + "/imports/" + id + "/install", { method: "POST", headers: { ...dm.headers, "if-match": tag, "idempotency-key": key() }, body: { digest: job.preview.digest } }))[0], 404, id);
   assert.equal(fs.existsSync(path.join(s.data, "db")), false);
   const both = await game(t, { mode: "trusted", env: { WORKSHOP_STORE: "1" } });
   assert.equal(fs.existsSync(path.join(both.data, "db")), false, "nor with the second switch alone");

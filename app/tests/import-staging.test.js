@@ -28,7 +28,7 @@ test("a file is told from its bytes, and one that belongs elsewhere is sent ther
   assert.deepEqual(inspect(CSV), { family: "csv", findings: [] });
   assert.deepEqual(told("\ufeffName;Weight\nLens;1\n"), ["csv"], "a byte order mark and semicolons, as a spreadsheet writes them");
   assert.deepEqual(told("\ufeff" + JSON.stringify(PACK)), ["homebrew-json"]);
-  assert.deepEqual(told("PK\u0003\u0004rest"), ["zip", undefined]);
+  assert.deepEqual(told("PK\u0003\u0004rest"), ["zip"]);
   assert.deepEqual(told({ format: "diabolic-vtt-map-setup", version: 1, entries: [] }), ["map-setup", "WRONG_IMPORT"]);
   assert.deepEqual(told({ tokens: [], sheets: [], chat: [] }), ["saved-game", "WRONG_IMPORT"]);
   assert.deepEqual(told({ version: 1, entries: [] }), ["campaign-rules", "WRONG_IMPORT"]);

@@ -12131,9 +12131,9 @@ function workshopRoute(req, res, p, query) {
   if (one && one[2] === "/install") {
     if (req.method !== "POST") return only("POST");
     return body(req, res, 4096, b => answer(async () => {
+      if (!homebrewLibrary && !(imports.get(actor, one[1]).preview || {}).rooms) return fail(res, 404, "NOT_FOUND", "This server installs no collections (WORKSHOP_STORE is off).");
       const plan = imports.plan(actor, one[1], readJson(b).digest, req.headers["if-match"]);
       if (plan.rooms) { const added = installHomebrewRooms(plan); imports.installed(actor, one[1], added); return v1Json(res, added.status === "added" ? 201 : 200, added); }
-      if (!homebrewLibrary) return fail(res, 404, "NOT_FOUND", "This server installs no collections (WORKSHOP_STORE is off).");
       const done = await homebrewLibrary.install(plan, req.headers["idempotency-key"]);
       imports.installed(actor, one[1], done);
       return v1Json(res, done.status === "published" ? 201 : 200, done);
