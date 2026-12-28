@@ -694,6 +694,19 @@ function putRule(dir, input) {
   writeRules(dir, file);
   return listRules(dir);
 }
+// A thing of the Homebrew Builder (homebrew-builder.js forCampaign), whole: with the fields the form above has no box for. One of that name is
+// replaced only when replace says so; it keeps its id, so heroes who have it go on having it. Answers { entry, replaced }.
+function addRule(dir, option, { replace = false } = {}) {
+  const file = usableRules(dir), at = file.entries.findIndex(e => e.kind === option.kind && e.name.toLowerCase() === option.name.toLowerCase()), old = file.entries[at];
+  const label = (RULE_FORM.find(r => r.kind === option.kind) || { label: option.kind }).label.toLowerCase();
+  if (old) { const { id, ...rest } = old; if (JSON.stringify(Object.entries(rest).sort()) === JSON.stringify(Object.entries(option).sort())) return { entry: old, replaced: false, same: true }; }
+  if (old && !replace) bad("The campaign already has a " + label + " called " + old.name + ". Put this one in its place?", "NAME_TAKEN", 409);
+  if (!old && file.entries.length >= LIMITS.rules) bad("There are already " + LIMITS.rules + " rules options.", "TOO_MANY", 507);
+  const used = new Set(file.entries.filter(e => e.kind === option.kind).map(e => e.id)), slug = slugOf(option.name, "entry").slice(0, 50).replace(/-+$/, "");
+  let id = old ? old.id : slug; if (!old) for (let i = 2; used.has(id); i++) id = slug + "-" + i;
+  const entry = { ...option, id }; if (old) file.entries[at] = entry; else file.entries.push(entry);
+  writeRules(dir, file); return { entry, replaced: !!old };
+}
 function removeRule(dir, { key }) {
   const file = usableRules(dir), kept = file.entries.filter(e => ruleKey(e) !== key);
   if (kept.length === file.entries.length) bad("There is no such rules option.", "NOT_FOUND", 404);
