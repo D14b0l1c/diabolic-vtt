@@ -29,7 +29,7 @@
   const REDISTRIBUTION = Object.freeze(["allowed", "with-attribution", "not-allowed", "unknown"]);
   // depth, list, properties, key and text are the content catalog's own limits, so a pack that passes here fits there.
   const LIMITS = Object.freeze({ depth: 20, list: 2000, properties: 500, key: 120, text: 16000, entryValues: 20000, packValues: 400000, packText: 10000000,
-    localId: 60, name: 120, line: 200, url: 500, attribution: 2000, versions: 50, findings: 100, message: 300 });
+    localId: 60, name: 120, line: 200, url: 500, attribution: 2000, versions: 50, collections: 200, findings: 100, message: 300 });
   const CODES = Object.freeze({
     FORMAT_UNSUPPORTED: "The file is not a content pack.",
     VERSION_UNSUPPORTED: "The pack was made for another version of the format.",
@@ -171,6 +171,70 @@
   // where a finding is, counted from the top of the file
   const filePath = f => Number.isInteger(f.index) ? `/entries/${f.index}${f.path}` : f.path;
 
+  // ---------- reading a record ----------
+  // Readers for one record. Each reports what is wrong and answers undefined for it; a missing optional field and null are the same.
+  function fields(record, say, known) {
+    const seen = k => { const v = own(record, k); return v === undefined || v === null ? undefined : v; };
+    const wrong = (k, message) => { say.error("BAD_VALUE", [k], message); };
+    function get(k, required, ok, message) {
+      const v = seen(k);
+      if (v === BROKEN) return undefined;
+      if (v === undefined) { if (required) say.error("FIELD_MISSING", [k], `"${k}" is missing.`); return undefined; }
+      return ok(v) ? v : wrong(k, message);
+    }
+    const text = (k, max, { required = false, lines = false } = {}) => {
+      const v = get(k, required, x => typeof x === "string" && x.trim() !== "" && x.length <= max && !(lines ? /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/ : /[\u0000-\u001f\u007f]/).test(x),
+        `"${k}" must be ${lines ? "text" : "one line of text"} of 1 to ${max} characters.`);
+      return v === undefined ? undefined : v.trim();
+    };
+    const web = k => get(k, false, x => typeof x === "string" && x.length <= LIMITS.url && WEB.test(x), `"${k}" must be a web address that starts with https:// or http://.`);
+    const rest = () => Object.fromEntries(Object.keys(record).filter(k => !known.includes(k)).map(k => {
+      say.warn("UNKNOWN_FIELD", [k], `This version does not know the field ${quote(k)}. It is kept as it is.`); return [k, record[k]];
+    }));
+    // when and where the file moved: text, kept as written
+    const transport = keys => tidy(Object.fromEntries(keys.map(k => [k, text(k, LIMITS.line)])));
+    return { get, text, web, rest, transport };
+  }
+  const tidy = o => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined));
+  // a record, or null after saying what is wrong
+  function recordOf(v, say, required, what) {
+    if (v === BROKEN) return null;
+    if (v === undefined || v === null) { if (required) say.error("FIELD_MISSING", [], `${what} is missing.`); return null; }
+    if (isRecord(v)) return v;
+    say.error("BAD_VALUE", [], `${what} must be an object, not ${quote(v)}.`); return null;
+  }
+  // One row that names a collection: { source, versions, required }. A pack and a campaign name one in the same way, but a campaign
+  // may leave the versions out (anyVersion): then any will do, and the list is empty. what: how the row is called in a finding.
+  // others: the ids named before it. Answers the row, with what was wrong already said, or undefined when it names nothing.
+  function sourceRow(v, say, { what, others, self, anyVersion = false }) {
+    const d = recordOf(v, say, true, what); if (!d) return undefined;
+    const f = fields(d, say, ["source", "versions", "required"]), id = own(d, "source"), label = x => matches(VERSION, x);
+    if (id === undefined || id === null) say.error("FIELD_MISSING", ["source"], `${what} has no "source", the id of a collection.`);
+    else if (id !== BROKEN && !namespaceOf(id)) say.error(RESERVED.includes(id) ? "RESERVED_ID" : "BAD_ID", ["source"], `${quote(id)} is not the id of a collection.`);
+    else if (self !== undefined && id === self) say.error("SELF_DEPENDENCY", ["source"], "A collection cannot depend on itself.");
+    else if (others.has(id)) say.error("DUPLICATE_DEPENDENCY", ["source"], `${quote(id)} is named twice. List its versions in one row.`);
+    const versions = f.get("versions", !anyVersion, x => label(x) || (Array.isArray(x) && (anyVersion || x.length > 0) && x.length <= LIMITS.versions && x.every(label)), '"versions" must be one exact version label or a list of them. Ranges are not read.');
+    const required = f.get("required", false, x => typeof x === "boolean", '"required" must be true or false.');
+    return typeof id === "string" ? { source: id, versions: [...new Set([].concat(versions || []))].sort(byText), required: required ?? true, ...f.rest() } : undefined;
+  }
+  // The collections a campaign names (campaign.json `collections`). Answers { collections, findings }: the rows in their normal form
+  // and their own order, without those that have an error. A campaign is never refused for this list.
+  function checkCollections(value) {
+    const found = collector(), rows = new Map(), whole = packBudget();
+    const at = (...base) => ({ error: (code, path, message) => found.add("error", code, pointer(["collections", ...base, ...path]), message),
+      warn: (code, path, message) => found.add("warning", code, pointer(["collections", ...base, ...path]), message) });
+    if (value === undefined || value === null) return { collections: [], findings: [] };
+    if (!Array.isArray(value)) at().error("BAD_VALUE", [], '"collections" must be a list.');
+    else if (value.length > LIMITS.collections) at().error("TOO_LARGE", [], `"collections" has ${value.length} rows; ${LIMITS.collections} is the most.`);
+    else Array.from(value).forEach((v, i) => {
+      let wrong = false;
+      const say = at(i), error = (...a) => { wrong = true; say.error(...a); };
+      const row = sourceRow(copy(v, [], 2, whole, error), { ...say, error }, { what: "The row", others: rows, anyVersion: true });
+      if (row && !wrong) rows.set(row.source, row);
+    });
+    return { collections: [...rows.values()], findings: found.all() };
+  }
+
   // ---------- the pack ----------
   // Checks a parsed pack file. Answers { pack, findings }: `pack` is a normal copy (see the guide), or null when there is an error.
   // validators: { <kind>: entry => findings }. Each gets its own copy of { key, kind, id, name, ruleset, dmOnly, data } and answers
@@ -188,37 +252,6 @@
     if (own(value, "format") !== FORMAT) { top.error("FORMAT_UNSUPPORTED", ["format"], `This is not a content pack: its format must be "${FORMAT}".`); return answer(null); }
     if (own(value, "schemaVersion") !== SCHEMA_VERSION) { top.error("VERSION_UNSUPPORTED", ["schemaVersion"], `This version reads packs with schemaVersion ${SCHEMA_VERSION}.`); return answer(null); }
 
-    // Readers for one record. Each reports what is wrong and answers undefined for it; a missing optional field and null are the same.
-    function fields(record, say, known) {
-      const seen = k => { const v = own(record, k); return v === undefined || v === null ? undefined : v; };
-      const wrong = (k, message) => { say.error("BAD_VALUE", [k], message); };
-      function get(k, required, ok, message) {
-        const v = seen(k);
-        if (v === BROKEN) return undefined;
-        if (v === undefined) { if (required) say.error("FIELD_MISSING", [k], `"${k}" is missing.`); return undefined; }
-        return ok(v) ? v : wrong(k, message);
-      }
-      const text = (k, max, { required = false, lines = false } = {}) => {
-        const v = get(k, required, x => typeof x === "string" && x.trim() !== "" && x.length <= max && !(lines ? /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/ : /[\u0000-\u001f\u007f]/).test(x),
-          `"${k}" must be ${lines ? "text" : "one line of text"} of 1 to ${max} characters.`);
-        return v === undefined ? undefined : v.trim();
-      };
-      const web = k => get(k, false, x => typeof x === "string" && x.length <= LIMITS.url && WEB.test(x), `"${k}" must be a web address that starts with https:// or http://.`);
-      const rest = () => Object.fromEntries(Object.keys(record).filter(k => !known.includes(k)).map(k => {
-        say.warn("UNKNOWN_FIELD", [k], `This version does not know the field ${quote(k)}. It is kept as it is.`); return [k, record[k]];
-      }));
-      // when and where the file moved: text, kept as written
-      const transport = keys => tidy(Object.fromEntries(keys.map(k => [k, text(k, LIMITS.line)])));
-      return { get, text, web, rest, transport };
-    }
-    const tidy = o => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined));
-    // a record, or null after saying what is wrong
-    function recordOf(v, say, required, what) {
-      if (v === BROKEN) return null;
-      if (v === undefined || v === null) { if (required) say.error("FIELD_MISSING", [], `${what} is missing.`); return null; }
-      if (isRecord(v)) return v;
-      say.error("BAD_VALUE", [], `${what} must be an object, not ${quote(v)}.`); return null;
-    }
     function listAt(k) {
       const v = own(value, k);
       if (v === undefined || v === null) { if (k === "entries") top.error("FIELD_MISSING", [k], '"entries" is missing.'); return []; }
@@ -266,16 +299,8 @@
     // the collections it needs
     const needs = new Map();
     listAt("dependencies").forEach((v, i) => {
-      const say = at({}, ["dependencies", i]), d = recordOf(safe(v, ["dependencies", i], top), say, true, "The dependency"); if (!d) return;
-      const f = fields(d, say, ["source", "versions", "required"]), id = own(d, "source");
-      if (id === undefined || id === null) say.error("FIELD_MISSING", ["source"], "The dependency names no collection.");
-      else if (id !== BROKEN && !namespaceOf(id)) say.error(RESERVED.includes(id) ? "RESERVED_ID" : "BAD_ID", ["source"], `${quote(id)} is not the id of a collection.`);
-      else if (namespace && id === source.id) say.error("SELF_DEPENDENCY", ["source"], "A collection cannot depend on itself.");
-      else if (needs.has(id)) say.error("DUPLICATE_DEPENDENCY", ["source"], `${quote(id)} is named twice. List its versions in one row.`);
-      const label = x => matches(VERSION, x);
-      const versions = f.get("versions", true, x => label(x) || (Array.isArray(x) && x.length > 0 && x.length <= LIMITS.versions && x.every(label)), '"versions" must be one exact version label or a list of them. Ranges are not read.');
-      const required = f.get("required", false, x => typeof x === "boolean", '"required" must be true or false.');
-      if (typeof id === "string") needs.set(id, { source: id, versions: [...new Set([].concat(versions || []))].sort(byText), required: required ?? true, ...f.rest() });
+      const row = sourceRow(safe(v, ["dependencies", i], top), at({}, ["dependencies", i]), { what: "The dependency", others: needs, self: namespace ? source.id : undefined });
+      if (row) needs.set(row.source, row);
     });
 
     // the records of its pictures and other files
@@ -365,5 +390,5 @@
 
   return Object.freeze({ FORMAT, SCHEMA_VERSION, KINDS, RESERVED, BUILT_IN, SHARING, REDISTRIBUTION, TRANSPORT, LIMITS, CODES,
     publicKind, engineKind, namespaceOf, parseKey, formatKey, parsePin, formatPin, isDigest, pointer, filePath, canonicalJson,
-    checkPack, mayRedistribute, digestOf, packDigest, releaseId });
+    checkPack, checkCollections, mayRedistribute, digestOf, packDigest, releaseId });
 });

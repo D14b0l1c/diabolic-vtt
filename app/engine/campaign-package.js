@@ -134,8 +134,8 @@ function readZip(buf) {
 
 // Take a campaign from a ZIP into `customDir` (the library's custom folder). It must hold one campaign (at the top or inside one
 // folder), only the kinds of file a campaign has, and pass validatePack. It is unpacked beside the library and renamed into place
-// under a free id (the one it has, else -2, -3 ...). Returns { id, title, warnings, files }.
-function importZip(buf, { customDir, taken = () => false }) {
+// under a free id (the one it has, else -2, -3 ...). available: as for validatePack. Returns { id, title, warnings, files }.
+function importZip(buf, { customDir, taken = () => false, available }) {
   const all = readZip(buf); if (!all.length) throw new PackageError("The ZIP is empty.");
   const first = all.map(e => e.name.split("/")[0]); let strip = 0;
   if (all.every(e => e.name.includes("/")) && first.every(f => f === first[0])) strip = 1;
@@ -156,7 +156,7 @@ function importZip(buf, { customDir, taken = () => false }) {
     manifest.id = id; manifest.status = "published"; manifest.importedAt = new Date().toISOString();
     if (!Number.isSafeInteger(manifest.templateVersion) || manifest.templateVersion < 0) manifest.templateVersion = 0;
     fs.writeFileSync(path.join(stage, "campaign.json"), JSON.stringify(manifest, null, 2) + "\n");
-    const check = Creator.validatePack(stage);
+    const check = Creator.validatePack(stage, { available });
     if (!check.ok) throw new PackageError("The campaign did not pass the checks and was not imported.", "INVALID_CAMPAIGN", 422, check.errors);
     fs.renameSync(stage, path.join(customDir, id));
     return { id, title: manifest.title, warnings: check.warnings, files: entries.length };

@@ -6,6 +6,7 @@
 // trusts both. What such a reader may not see is null, or left out, the same as what is not there.
 const { StorageError } = require("../contract.js");
 const Contract = require("../../engine/content-contract.js");
+const CampaignCollections = require("../../engine/campaign-collections.js");
 
 // what a value of the caller must be is checked by the database's own list of operations; leave out what is not given
 const given = o => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined));
@@ -85,9 +86,19 @@ function create(storage) {
     const { ref, status, findings } = await ask("campaign.set", { principal, creatorId, campaignId, title, ruleset, collections: rows, request });
     return { campaignKey: ref, status, findings };
   }
+  // The same from a manifest as engine/campaign-manifest.js reads it: the collections it names are looked up among those the person
+  // may use. One that is not there, or not in an accepted version, is left out; choose ({ "<source id>": sourceKey }) decides between
+  // two of one id. Answers as setCampaign does, with a warning for each required one left out.
+  async function setCampaignFromManifest(manifest, { principal, creatorId, choose, request }) {
+    const { id: campaignId, title, ruleset } = manifest, listed = [], limit = 200;
+    for (let page; !page || page.length === limit;) { page = await listCollections({ ruleset, principal, limit, offset: listed.length }); listed.push(...page); }
+    const { collections, findings } = CampaignCollections.forDatabase(manifest.collections || [], ruleset, listed, choose);
+    const done = await setCampaign({ principal, creatorId, campaignId, title, ruleset, collections, request });
+    return { ...done, findings: [...done.findings, ...findings] };
+  }
   const readCampaign = (campaignKey, { principal }) => ask("campaign.read", { campaignKey, principal });
 
-  return Object.freeze({ addCreator, listCreators, recordAsset, publish, readRelease, listCollections, readDefinition, exportRelease, setGameReleases, readGameContent, setCampaign, readCampaign });
+  return Object.freeze({ addCreator, listCreators, recordAsset, publish, readRelease, listCollections, readDefinition, exportRelease, setGameReleases, readGameContent, setCampaign, setCampaignFromManifest, readCampaign });
 }
 
 // The references one reader finds in an entry, in their normal form, or null when it fails or answers something else.

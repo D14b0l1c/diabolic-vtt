@@ -10549,11 +10549,52 @@
         ],
         "responses": {
           "200": {
-            "description": "{ok, errors, warnings, summary}",
+            "description": "{ok, errors, warnings, summary, id, title}, and `collections` for a campaign that names content collections. A required one that is not there is a warning.",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "warnings": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "summary": {
+                      "type": "object"
+                    },
+                    "id": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "title": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "collections": {
+                      "$ref": "#/components/schemas/Campaign/properties/collections"
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "errors",
+                    "warnings",
+                    "summary"
+                  ]
                 }
               }
             }
@@ -11826,11 +11867,52 @@
         ],
         "responses": {
           "200": {
-            "description": "Done.",
+            "description": "{ok, errors, warnings, summary, id, title}, and `collections` for a campaign that names content collections. A required one that is not there is a warning.",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "warnings": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "summary": {
+                      "type": "object"
+                    },
+                    "id": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "title": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "collections": {
+                      "$ref": "#/components/schemas/Campaign/properties/collections"
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "errors",
+                    "warnings",
+                    "summary"
+                  ]
                 }
               }
             }
@@ -19603,6 +19685,57 @@
               "null"
             ],
             "description": "The campaign's colours (engine/campaign-theme.js: content/theme.json, else campaign.json \"theme\"): {version:1, name?, colors}. Null for the default palette or a theme that cannot be used."
+          },
+          "collections": {
+            "type": "array",
+            "description": "The content collections its campaign.json names, and whether they are there. Only on a campaign that has the field. Nothing in play uses collections yet, so none is a reason to refuse the campaign.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "source": {
+                  "type": "string",
+                  "description": "The collection's source id."
+                },
+                "name": {
+                  "type": "string",
+                  "description": "Its name, or the source id when it is not there."
+                },
+                "versions": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "The exact versions the campaign accepts; empty for any."
+                },
+                "required": {
+                  "type": "boolean",
+                  "description": "False: only suggested."
+                },
+                "state": {
+                  "enum": [
+                    "met",
+                    "missing",
+                    "other-version",
+                    "other-ruleset"
+                  ]
+                },
+                "available": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "The version that is used when it is met, otherwise the versions that are there."
+                }
+              },
+              "required": [
+                "source",
+                "name",
+                "versions",
+                "required",
+                "state",
+                "available"
+              ]
+            }
           }
         },
         "required": [

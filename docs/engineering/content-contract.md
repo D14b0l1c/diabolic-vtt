@@ -2,7 +2,7 @@
 
 One file format, one way to name things and one way to name an exact version of them, for everything people make for the tabletop: weapons, spells, monsters, maps and whole collections. The code is `app/engine/content-contract.js`; its tests are `app/tests/content-contract.test.js`, with example packs in `app/tests/fixtures/content-contract/`.
 
-**Status.** The module exists and is tested. Nothing in the server uses it yet: there is no import, export or install. The [database](sqlite-foundation.md#content) can keep packs, and the application's own collections can be [made into packs](sqlite-foundation.md#the-applications-own-collections) for it, but it is switched off. Parts marked *(not built)* describe what is planned.
+**Status.** The module exists and is tested. The server uses it to read [the collections a campaign names](#the-collections-a-campaign-names), and for nothing else yet: there is no import, export or install. The [database](sqlite-foundation.md#content) can keep packs, and the application's own collections can be [made into packs](sqlite-foundation.md#the-applications-own-collections) for it, but it is switched off. Parts marked *(not built)* describe what is planned.
 
 ## A pack
 
@@ -61,9 +61,29 @@ The `data` of a `monster` entry has one of three forms. The contract carries all
 - `profile.name` and the entry's `name` are the same.
 - A `form` a reader does not know is an error, never read as a stat block.
 - A picture is an asset of the pack. A path inside `profile`, such as `token`, still means a file of the campaign and is a hint, as `file` is.
-- Lore, loot, encounters and the names of a creature's forms stay with the campaign, which names the collection as something it needs.
+- Lore, loot, encounters and the names of a creature's forms stay with the campaign, which [names the collection](#the-collections-a-campaign-names) as something it needs.
 
 *(Not built: checking the last two forms in the monster builder, and playing any monster from a pack.)*
+
+## The collections a campaign names
+
+A campaign owns no collection and needs none. In `campaign.json` it may name those it needs or suggests:
+
+```json
+"collections": [
+  { "source": "srd-5-1" },
+  { "source": "pier-nights", "versions": ["1.0.0", "1.1.0"] },
+  { "source": "harbor-lab", "versions": "2.0.0", "required": false }
+]
+```
+
+- A row is written as in `dependencies`, with the same rules and codes, except that `versions` may be left out: any version will do. `required` is true unless you say false; false means suggested. At most 200 rows, each collection once. The collection is for the campaign's own ruleset.
+- `checkCollections(list)` answers `{ collections, findings }`. An error leaves out its row and never refuses the campaign. `campaign-manifest.js` passes the findings on as plain warnings; a campaign without the field reads as it always did, and an older server ignores the field.
+- `resolve(collections, ruleset, available)` of `app/engine/campaign-collections.js` compares the rows with what there is and answers `{ collections, findings }`. Each row has a `state`: `met`, `missing`, `other-version` or `other-ruleset`. A required one that is not met is a warning: `DEPENDENCY_MISSING`, `DEPENDENCY_VERSION` or `DEPENDENCY_RULESET`. A suggested one only has its state.
+- `available` is handed in. The server gives `builtIn()`, the collections that come with the application: `winter-wonderland` only where its campaign came with the server, because its files lie there. What `listCollections` of the database answers has the same shape *(not built: the server does not open the database, so a homebrew collection is always missing)*.
+- `setCampaignFromManifest(manifest, { principal, creatorId, choose })` of `app/storage/repositories/content.js` writes the list to the database: the newest accepted release for a collection named with versions, none for one named without. What is not met is left out with a finding, and so is an id that two people chose, unless `choose` says which is meant (`DEPENDENCY_AMBIGUOUS`). `campaign.json` stays the record of what the campaign asks for *(not used by the server yet)*.
+
+*(Not built: nothing in play uses a collection, so nothing is refused when one is missing.)*
 
 ## Checking a pack
 
@@ -171,6 +191,7 @@ To export a release with the same digest, the database must keep the whole norma
 | Function | Answers |
 |---|---|
 | `checkPack(value, { validators, builtIn })` | `{ pack, findings }`. `builtIn: true` is only for the collections that come with the application. |
+| `checkCollections(list)` | `{ collections, findings }`: the collections a campaign names, without the rows that have an error |
 | `filePath(finding)`, `pointer(segments)` | A path from the top of the file; an escaped JSON Pointer |
 | `parseKey(text)`, `formatKey({ namespace, kind, id })` | The parts or null; the key, or a `TypeError` |
 | `parsePin(value)`, `formatPin(value)` | A pinned reference in its normal form or null; one text to compare by, or a `TypeError` |

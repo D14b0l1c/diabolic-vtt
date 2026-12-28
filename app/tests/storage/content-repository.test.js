@@ -9,6 +9,7 @@ const path = require("node:path");
 const Contract = require("../../engine/content-contract.js");
 const Repository = require("../../storage/repositories/content.js");
 const Games = require("../../storage/repositories/games.js");
+const { normalizeManifest } = require("../../engine/campaign-manifest.js");
 const { installed, opened, raw, refusal } = require("./storage-kit.js");
 
 const fixture = name => JSON.parse(fs.readFileSync(path.join(__dirname, "../fixtures/content-contract", name + ".json"), "utf8"));
@@ -249,6 +250,21 @@ test("a campaign names several collections and owns none", async t => {
   assert.deepEqual(codes(await set([{ sourceKey: ka }, { sourceKey: ka }, { sourceKey: "src_" + "0".repeat(32) }])), [["COLLECTION_TWICE", "/collections/1/sourceKey"], ["COLLECTION_UNKNOWN", "/collections/2/sourceKey"]]);
   assert.deepEqual([(await set([])).campaignKey, (await repo.readCampaign(campaignKey, { principal: DM })).collections], [campaignKey, []]);
   assert.equal((await repo.listCollections({ ruleset: "5e-2014", principal: DM })).length, 2, "the collections do not mind");
+});
+
+test("the collections a campaign.json names go into the database, those that are there and in an accepted version", async t => {
+  const { repo, who, put } = await library(t), other = { principal: DM, ...await repo.addCreator({ principal: DM, name: "Pier Lab" }) };
+  const first = await put(pack("a", "1.0.0")); await put(pack("a", "1.1.0")); await put(pack("b", "1.0.0")); await put(pack("twin", "1.0.0")); await repo.publish(pack("twin", "1.0.0", [item("net")]), other);
+  await repo.publish(pack("hidden", "1.0.0"), { principal: OTHER, ...await repo.addCreator({ principal: OTHER, name: "Else" }) });
+  const manifest = normalizeManifest({ version: 1, ruleset: "5e-2014", id: "test-keep", title: "Test Keep", features: {}, collections: [{ source: "a", versions: "1.0.0" }, { source: "b", required: false }, { source: "twin" }, { source: "hidden" }, { source: "b2", required: false }] });
+  const done = await repo.setCampaignFromManifest(manifest, who), kept = async () => (await repo.readCampaign(done.campaignKey, { principal: DM })).collections;
+  assert.deepEqual([done.status, done.findings.map(f => [f.severity, f.code, f.path])], ["set", [["warning", "DEPENDENCY_MISSING", "/collections/3/source"], ["warning", "DEPENDENCY_AMBIGUOUS", "/collections/2/source"]]]);
+  assert.deepEqual((await kept()).map(c => [c.sourceId, c.required, c.releaseId]), [["a", true, first], ["b", false, null]]);
+  const twin = (await repo.listCollections({ ruleset: "5e-2014", principal: DM })).find(c => c.sourceId === "twin" && c.creator === "Pier Lab").sourceKey;
+  const chosen = await repo.setCampaignFromManifest(manifest, { ...who, choose: { twin } });
+  assert.deepEqual([chosen.campaignKey, chosen.findings.length, (await kept()).at(-1).sourceKey], [done.campaignKey, 1, twin]);
+  const { collections, ...without } = manifest;
+  assert.deepEqual([(await repo.setCampaignFromManifest(without, who)).findings, await kept()], [[], []], "a campaign that names none");
 });
 
 test("a request sent twice is done once; its id with other values is refused; a refusal may be tried again", async t => {

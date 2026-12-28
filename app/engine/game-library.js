@@ -19,6 +19,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const crypto = require("node:crypto");
 const CampaignManifest = require("./campaign-manifest.js");
+const CampaignCollections = require("./campaign-collections.js");
 const Rulesets = require("./rulesets.js");
 const CampaignTheme = require("./campaign-theme.js");
 const Creator = require("./campaign-creator.js");
@@ -127,9 +128,21 @@ function create({ dataDir, contentDir, packsDir = "", title = "Diabolic VTT", wa
     // so the same id in two places is two entries, each shown with its source. Only a custom campaign can be a draft.
     const status = kind === "custom" && x.status === "draft" ? "draft" : "published";
     return { ref: (source === "deployment" ? "mounted" : kind) + "/" + id, id, kind, source, title: m ? m.title : fallbackTitle, description: text(x.description, 500),
-      schemaVersion, templateVersion: version, status, features: m ? { ...m.features } : null, theme: themeOf(dir), dir };
+      schemaVersion, templateVersion: version, status, features: m ? { ...m.features } : null, theme: themeOf(dir), dir,
+      ...(m && m.collections ? { names: { collections: m.collections, ruleset: m.ruleset } } : {}) };
   }
+  // The content collections of this server, for a list of campaigns: those that come with the application. One whose files lie in a
+  // campaign's folder is there when that campaign came with the server too.
+  const collectionsWith = list => CampaignCollections.builtIn(id => list.some(c => c.id === id && c.kind === "prebuilt" && fs.existsSync(path.join(c.dir, ...Creator.PROFILES.split("/")))));
+  const collections = () => collectionsWith(listCampaigns());
+  // Every campaign; one that names collections says for each whether it is there.
   function campaigns() {
+    const list = listCampaigns();
+    if (!list.some(c => c.names)) return list;
+    const available = collectionsWith(list);
+    return list.map(({ names, ...c }) => names ? { ...c, collections: CampaignCollections.resolve(names.collections, names.ruleset, available).collections } : c);
+  }
+  function listCampaigns() {
     const out = [], seen = new Set();
     // the deployment's pack: listed whenever the content folder exists, with or without campaign.json
     if (fs.existsSync(CONTENT) && fs.statSync(CONTENT).isDirectory()) {
@@ -410,7 +423,7 @@ function create({ dataDir, contentDir, packsDir = "", title = "Diabolic VTT", wa
   }
   const byCode = code => { const c = String(code || "").toUpperCase().replace(/[^A-Z0-9]/g, ""); return CODE.test(c) ? games().find(g => g.joinCode === c) || null : null; };
 
-  return { ROOT_ID, states, stateFolder, campaigns, campaign, createCustomCampaign, games, game, rootGame, gameDir, contentDir: packDir, activeId, setActive,
+  return { ROOT_ID, states, stateFolder, campaigns, campaign, collections, createCustomCampaign, games, game, rootGame, gameDir, contentDir: packDir, activeId, setActive,
     createGame, dmKeyMatches, newDmKey, repin, touch, byCode, renameGame, contents, duplicateGame, deleteGame, renameCampaign, duplicateCampaign, deleteCampaign, fingerprint: dir => fingerprint(dir), campaignsDir: CAMPAIGNS, gamesDir: GAMES };
 }
 // What a screen may be told of a game (never the DM key's hash or a folder).
@@ -419,6 +432,7 @@ function publicGame(r, { withCode = false } = {}) {
     createdAt: r.createdAt, lastPlayedAt: r.lastPlayedAt, protected: !!r.dmKeyHash, ...(r.openDm ? { openDm: true } : {}), ...(withCode ? { joinCode: r.joinCode } : {}) };
 }
 function publicCampaign(c) {
-  return { ref: c.ref, id: c.id, kind: c.kind, source: c.source, title: c.title, description: c.description, schemaVersion: c.schemaVersion, templateVersion: c.templateVersion, status: c.status, features: c.features, theme: c.theme };
+  return { ref: c.ref, id: c.id, kind: c.kind, source: c.source, title: c.title, description: c.description, schemaVersion: c.schemaVersion, templateVersion: c.templateVersion, status: c.status, features: c.features, theme: c.theme,
+    ...(c.collections ? { collections: c.collections } : {}) };
 }
 module.exports = { create, publicGame, publicCampaign, themeOf, SCHEMA_VERSION, ROOT_ID, GAME_ID, CODE, fingerprint, walk, copyPack, moveFolder };
