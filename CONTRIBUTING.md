@@ -58,7 +58,7 @@ Every pull request and every push to main runs `.github/workflows/ci.yml`, and i
 - The security suite and the performance suite, each one file at a time ([system acceptance plan](docs/system-acceptance-plan.md)).
 - The assurance gate: no test in those suites is skipped, and every `todo` test names an open finding of the plan.
 - Campaign integrity: the Halloween campaign's Devil's Die doors, room setups and pictures, candy and Essence cards and links all resolve, and a repeat publication keeps the whole structure ([Halloween test plan](docs/halloween-test-plan.md)).
-- The container build and smoke test (on Node 26, the image's runtime): the image is built with the commit, started on a throwaway volume, `GET /api/health` must answer and `GET /api/version` must report the version and the commit, and the image's own health check must turn healthy.
+- The container build and smoke test (on Node 26, the image's runtime): the image is built with the commit, started on a throwaway volume, `GET /api/health` must answer and `GET /api/version` must report the version and the commit, and the image's own health check must turn healthy. Then the Docker part of [Switching to the database](docs/engineering/switching-to-the-database.md) is done from start to finish with the commands of that page.
 
 The endurance job (a 15 000-action session, the performance suite three times in a row, and the Halloween play-through five times side by side) runs only on the nightly schedule or when started by hand. It is not a merge check; a failure is investigated and recorded as a finding in the system acceptance plan.
 
@@ -74,6 +74,7 @@ Python 3.15 also runs, marked "allowed to fail": its result is shown but does no
 | Assurance gate | `node tools/ci/assurance-gate.js` |
 | Campaign integrity | `node --test app/tests/campaign-integrity.test.js app/tests/die-numbered-lairs.test.js app/tests/shipped-room-setups.test.js app/tests/halloween-maps.test.js app/tests/halloween-game-concepts.test.js`, `python -I tools/validate_public.py campaigns/halloween-haunted-mansion` and `python -I -m unittest discover -s tools/tests -p test_export_public.py -v` |
 | Container build and smoke test | `docker build --build-arg GIT_COMMIT=<first 12 characters of the commit> --build-context licenses=. -t diabolic-vtt:local-check app` from the repository root, run it on a spare port with a throwaway volume, then `node tools/ci/smoke-health.js --url http://127.0.0.1:<port> --expect-build <the same 12 characters>` |
+| The way to the database and back, with Docker | `node tools/ci/docker-switch.js` (about two minutes, port 30000; it does nothing when an installation is there, and removes what it made) |
 | Endurance (nightly, not a merge check) | `ENDURANCE_ACTIONS=15000 node --test --test-concurrency=1 app/tests/security/long-session.test.js`, then the performance suite three times |
 
 A failing test fails its job. Jobs marked "allowed to fail" show their result without blocking a merge; each becomes required once its toolchain upgrade lands. Each job's summary names the commit it tested. `tools/ci/smoke-health.js` waits for `GET /api/health` to answer 200 with `"ok": true` and checks `GET /api/version` (with `--expect-build`, that it reports that commit); it exits 1 if the server is not healthy in time.

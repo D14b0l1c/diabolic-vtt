@@ -195,6 +195,8 @@ jobs:
             sleep 3
           done
           exit 1
+      - name: To the database and back with Docker, by the guide's own commands (about two minutes; removes what it makes)
+        run: node tools/ci/docker-switch.js
       - name: Container log
         if: always()
         run: docker logs "$CONTAINER" || true

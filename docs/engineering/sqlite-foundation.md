@@ -222,7 +222,7 @@ node tools/import_saved_games.js --target <folder> --export <new folder> --sourc
 ```
 
 Use a copy of the data folder that was made with the server stopped. The source is only read. No folder is guessed, and these are refused: the
-server's own data folder (as a target it does while it is new, for a volume in a container), one that a running server on this machine has (seen on Linux only, and not in
+server's own data folder (as a target it does while it is new, for a volume in a container: no file, no database in use, and none of the folders a server makes when it starts), one that a running server on this machine has (seen on Linux only, and not in
 another container), and a target with anything besides `db`. Only `--export` also takes a folder that a server has [played on](#playing-from-the-database): it then writes the
 files that stand beside the database, not the ones the import kept. The exit code is 0 only when all of it was read and is the same.
 
@@ -440,6 +440,7 @@ works on the whole data folder, with or without a database, and does not take th
   The list has its own sum and is written after the copies were flushed, read back and checked. A new place for data in the data folder should get its line in `KINDS`;
   a new name for temporary files, in `TEMPORARY`.
 - **Refused:** links and special files anywhere in the data folder, a name that is not UTF-8, a target in the data folder or that is not there.
+- **Dates.** A copy keeps the date of its file, in the set and restored: the DM's list of earlier moments of a game goes by it.
 - **Restore** checks the set first, copies into `.restoring` in the new folder, compares every file again and only then moves it into place. A folder that has a
   file, or lies in an installation, is refused.
 - **The drill** starts the server on 127.0.0.1 only, with a passphrase of its own, and opens each saved game as the DM.
@@ -463,4 +464,7 @@ runtimes. For content: the rules of the tables, raw SQL against a published rele
 and every example pack out again with its digest. For the application's own collections: the same keys, kinds, names and fields as today's
 catalogs and files, and the command. For saved games: both layouts and saves of several versions, in and out again with every file compared;
 the unchanged server on the original and on the copy, with the same games, heroes, rooms and pictures; damaged files, odd names, a large
-save, and an import killed at each step. For playing: every command of the [way there and back](switching-to-the-database.md) run as the page has it, with play in between. For the backup: files and a database written meanwhile, a kill halfway, spoiled sets, a full disk and odd names. Continuous integration runs it on Node 22, 24 and 26 on Linux. Windows and the Alpine image are not covered yet.
+save, and an import killed at each step. For playing: every command of the [way there and back](switching-to-the-database.md) run as the page has it, with play in between. For the backup: files and a database written meanwhile, a kill halfway, spoiled sets, a full disk and odd names. Continuous integration runs it on Node 22, 24 and 26 on Linux.
+
+`node tools/ci/docker-switch.js` does the Docker part of that page in real containers of the Alpine image, there and back, with the page's own commands, a container killed
+during play, and the mistakes a person can make. It needs Docker and about two minutes, and does nothing when an installation is there. Continuous integration runs it too. Windows is not covered yet.
