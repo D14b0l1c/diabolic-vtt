@@ -8,6 +8,7 @@
 (function (root) {
   "use strict";
   const ContentCatalog = typeof module !== "undefined" && module.exports ? require("./content-catalog.js") : root.ContentCatalog;
+  const Rulesets = typeof module !== "undefined" && module.exports ? require("./rulesets.js") : root.Rulesets;
 
   // The kinds this catalog offers. "magic-item" is kept in the content catalog as an item; "ability" is a feature or trait.
   const KINDS = Object.freeze(["race", "class", "background", "feat", "spell", "weapon", "armor", "item", "magic-item", "ability", "condition"]);
@@ -169,7 +170,7 @@
     const { kind, name, text, dmOnly, ...fields } = e, at = inner(kind, id);
     return { kind: at.kind, id: at.id, name, visibility: dmOnly ? "dm" : "player", references: [], data: { kind, text, fields, ...extra } };
   }
-  const pack = (source, namespace, entries, extra) => ({ version: 1, ruleset: "5e-2014", namespace, source, entries, ...extra });
+  const pack = (source, namespace, entries, extra) => ({ version: 1, ruleset: Rulesets.DEFAULT, namespace, source, entries, ...extra });
 
   // ---------- the three packs ----------
   const paragraphs = (...parts) => parts.flat().filter(Boolean).join("\n\n");

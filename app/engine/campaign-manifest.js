@@ -1,6 +1,7 @@
 "use strict";
 const fs = require("node:fs");
 const path = require("node:path");
+const Rulesets = require("./rulesets.js");
 const FEATURES = Object.freeze(["dynamicLighting","individualFog","interactiveDoors","dynamicScaling","splitParty","campaignClock","devilsDie","tricksOrTreats","essence","finalProgression"]);
 const slug = /^[a-z0-9][a-z0-9-]{0,79}$/;
 const AUDIENCES = Object.freeze(["dm","players"]);
@@ -132,7 +133,7 @@ function visionAtStart(v, warn) {
 }
 // warn(message): told of each extra note, navigation map or library entry left out (the rest of the manifest is all or nothing).
 function normalizeManifest(v, warn = () => {}) {
-  if (!record(v) || v.version !== 1 || v.ruleset !== "5e-2014") throw new TypeError("Unsupported campaign manifest");
+  if (!record(v) || v.version !== 1 || !Rulesets.isSupported(v.ruleset)) throw new TypeError("Unsupported campaign manifest");
   if (typeof v.id !== "string" || !slug.test(v.id)) throw new TypeError("Invalid campaign id");
   if (typeof v.title !== "string" || !v.title.trim() || v.title.length > 120) throw new TypeError("Invalid campaign title");
   if (!record(v.features)) throw new TypeError("Expected feature configuration");
@@ -177,6 +178,6 @@ function switchedOff(manifest, action) {
 // The campaign.json of a pack that has none (the Halloween campaign), for a copy or a ZIP of it, which need one. It says how such
 // a pack plays: every feature on, and a new game starts with vision on (server.js visionAtStart).
 function unwritten({ id, title, description = "", schemaVersion = 1 }) {
-  return { version: 1, ruleset: "5e-2014", id, title, ...(description ? { description } : {}), schemaVersion, status: "published", visionAtStart: true, features: Object.fromEntries(FEATURES.map(k => [k, true])) };
+  return { version: 1, ruleset: Rulesets.DEFAULT, id, title, ...(description ? { description } : {}), schemaVersion, status: "published", visionAtStart: true, features: Object.fromEntries(FEATURES.map(k => [k, true])) };
 }
 module.exports = {FEATURES, unwritten, featuresOf, switchedOff, FEATURE_ACTIONS, AUDIENCES, DEFAULT_NOTE_GROUP, notePathProblem, picturePathProblem, normalizeManifest, loadManifest};

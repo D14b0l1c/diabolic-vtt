@@ -3,7 +3,7 @@
 // Versioned character build records. Live HP, conditions and manual sheet
 // values stay outside this record until a dedicated rules engine is available.
 const VERSION = 1;
-const RULESET = "5e-2014";
+const RULESET = require("./rulesets").DEFAULT;
 const CLASSES = Object.freeze(["barbarian","bard","cleric","druid","fighter","monk","paladin","ranger","rogue","sorcerer","warlock","wizard"]);
 const ABILITIES = Object.freeze(["str","dex","con","int","wis","cha"]);
 const identifier = /^[a-z0-9][a-z0-9-]{0,79}$/;

@@ -4,6 +4,7 @@ The rules modules in `app/engine/`; the map, height and campaign modules the ser
 
 | Module | Guide | What it does |
 |---|---|---|
+| `rulesets.js` | – | The rulesets this version plays: id, label, core content namespace and the database's spelling. The only file that writes a ruleset id; also served to the pages as `/engine/rulesets.js` |
 | `abilities-2014.js` | [ability-engine.md](ability-engine.md) | Standard array, point buy, rolled scores, modifiers, layered permanent and temporary scores |
 | `races-2014.js` | [race-engine.md](race-engine.md) | Nine races and four subraces with validated choices |
 | `classes-2014.js` | [class-engine.md](class-engine.md) | Twelve classes: hit dice, saves, proficiencies, level progression, spell slots |
@@ -16,6 +17,7 @@ The rules modules in `app/engine/`; the map, height and campaign modules the ser
 | `effects.js` | [effects-engine.md](effects-engine.md) | Declarative modifiers with stacking, duration and removal events. The server keeps the game's active effects in it: the DM puts them on tokens, rounds count per room, and they change rolls, AC and speed in play ([active effects in play](effects-engine.md#active-effects-in-play)) |
 | `conditions-2014.js` | [effects-engine.md](effects-engine.md#conditions-appengineconditions-2014js) | Server only: the SRD conditions on a token change d20 rolls (advantage, disadvantage, automatic failures, critical hits) and speed. Several sources cancel under the 2014 rules |
 | `content-catalog.js` | [content-catalog.md](content-catalog.md) | Registry for core, local and campaign content packs |
+| `content-contract.js` | [content-contract.md](engineering/content-contract.md) | The content pack file, content keys, pinned references, licenses and the digest that names a release. Not used by the server yet |
 | `build-sheet.js` | [derive-sheet.md](derive-sheet.md) | The link between a sheet's optional build record and the engine: build checks, catalogs, derive on save, play-state counters |
 | `derive-sheet.js` | [derive-sheet.md](derive-sheet.md) | Full sheet from a build record: hit points, AC, saves, skills, attacks, spellcasting, features, warnings; level-up choices; mapping to the current sheet fields |
 | `turn-guide.js` | [api.md](api.md) (`turnGuide`, `turnMark`) | Server only: what a hero in a fight has used of its action, bonus action and reaction, kept on its line of the initiative order |
