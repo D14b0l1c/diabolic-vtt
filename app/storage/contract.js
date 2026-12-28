@@ -187,7 +187,7 @@ const OPERATIONS = {
   "library.add": { kind: "write", args: { operationId: OPERATION_ID, kind: SLUG, id: ENTRY_ID, name: LINE(200), target: record({ type: oneOf("game", "campaign"), id: SLUG }), copy: object(1000000), waiting: flag } },
   "library.waiting": { kind: "read", args: { gameId: SLUG } },
   "library.arrived": { kind: "write", args: { operationId: OPERATION_ID } },
-  "map.projects": { kind: "read", args: { gameId: optional(SLUG), all: optional(flag) } },
+  "map.projects": { kind: "read", args: { gameId: optional(SLUG), all: optional(flag), documents: optional(flag) } },
   "map.read": { kind: "read", args: { id: MAP_ID } },
   "map.release": { kind: "read", args: { id: MAP_ID, releaseId: MAP_ID } },
   "map.write": { kind: "write", args: { changes: list(1000, MAP_CHANGE) } },
