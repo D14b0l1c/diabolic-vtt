@@ -383,6 +383,29 @@
         <label><input type="checkbox" id="setGridCustom"> My own look where the DM chose none:</label>
         <select id="setGridColour" aria-label="Default grid line colour"></select> <select id="setGridStrength" aria-label="Default grid line strength"></select>
       </fieldset>
+      <!-- drawn over the map picture by the graphics chip (map-effects.js); kept in this browser like the rest -->
+      <fieldset><legend>Lighting and surfaces on this screen</legend>
+        <label>Effects <select id="setEffects"><option value="off">Off</option><option value="light">Light</option><option value="full">Full</option><option value="own">My own choice</option></select></label>
+        <details><summary>Choose each effect</summary>
+          <label><input type="checkbox" data-effect="displacement"> <span>Raised surfaces (displacement)</span></label>
+          <label><input type="checkbox" data-effect="normal"> <span>Light on every bump (normal mapping)</span></label>
+          <label><input type="checkbox" data-effect="roughness"> <span>Shiny and dull surfaces (roughness)</span></label>
+          <label><input type="checkbox" data-effect="occlusion"> <span>Darker corners and joints (ambient occlusion)</span></label>
+          <label><input type="checkbox" data-effect="shadows"> <span>Soft shadows</span></label>
+          <label><input type="checkbox" data-effect="subsurface"> <span>Glow through snow, ice and leaves (subsurface scattering)</span></label>
+          <label><input type="checkbox" data-effect="fog"> <span>Drifting fog (volumetric fog)</span></label>
+          <label><input type="checkbox" data-effect="depth"> <span>Blur far from the action (depth of field)</span></label>
+          <label><input type="checkbox" data-effect="motion"> <span>Blur while moving (motion blur)</span></label>
+          <label><input type="checkbox" data-effect="bloom"> <span>Glow round bright lights (HDR bloom)</span></label>
+          <label><input type="checkbox" data-effect="detail"> <span>Fine grain close up (procedural noise)</span></label>
+          <label><input type="checkbox" data-effect="grass"> <span>Swaying grass on green ground (instanced grass)</span></label>
+          <label><input type="checkbox" data-effect="reflection"> <span>Water that mirrors sky and lights (reflections)</span></label>
+          <label><input type="checkbox" data-effect="rim"> <span>Lit edge on tokens (rim light)</span></label>
+          <label><input type="checkbox" data-effect="clouds"> <span>Clouds passing over, for open-air maps (volumetric clouds)</span></label>
+          <label><input type="checkbox" data-effect="film"> <span>Colours like film (ACES tone mapping)</span></label>
+        </details>
+        <small id="setEffectsNote" role="status"></small>
+      </fieldset>
       <label class="dm-only"><input type="checkbox" id="setDmModeAuto" checked> Turn to Combat when a fight starts in the room on screen</label>
       <button id="setOnline" class="mini dm-only" type="button">Manage players (Online)</button>
     </details>
@@ -999,6 +1022,9 @@
 <script src="darkness-draw.js"></script>
 <script src="darkness-overlay.js"></script>
 <script src="hero-preview-panel.js"></script>
+<script src="map-effects-core.js"></script>
+<script src="map-effects-shaders.js"></script>
+<script src="map-effects.js"></script>
 <script src="local-ai.js"></script>
 <script src="/engine/bundle.js"></script>
 <script src="builder-core.js"></script>

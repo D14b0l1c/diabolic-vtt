@@ -454,6 +454,7 @@ function fit() {
 function apply() {
   const b = $("#board").style; b.transform = `translate(${view.x}px,${view.y}px) scale(${view.z})`;
   if (b.setProperty) b.setProperty("--unzoom", String(1 / (view.z || 1))); // a player's map pin keeps a size to tap at any zoom (style.css)
+  if (typeof MapEffects === "object") MapEffects.viewChanged(); // the lighting effects follow zoom and pan (map-effects.js)
 }
 function cols() {
   const vm = viewMap(), m = catalog.maps.find(m => m.url === vm);
@@ -539,7 +540,9 @@ function renderTokens() {
     el.onpointerdown = e => dragToken(e, t, el);
     el.oncontextmenu = e => { e.preventDefault(); tokenMenu(e, t); };
     box.appendChild(el);
+    if (typeof MapEffects === "object") MapEffects.token(el, t); // its shadow, and its glide when it moved (map-effects.js)
   }
+  if (typeof MapEffects === "object") MapEffects.tokensDrawn();
   renderPlayerDoors(box);
   if(typeof renderPlayerLights==="function")renderPlayerLights(box);
   if (typeof Interact === "object") Interact.render(box); // what lies on the map (interact.js)
