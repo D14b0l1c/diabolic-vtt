@@ -88,5 +88,5 @@ test("the page shows the SRD 5.1 attribution of LICENSE-SRD.md by the Find box, 
   assert.equal(text, statement);
   const links = [...credit[1].matchAll(/<a href="([^"]+)" target="_blank" rel="noopener noreferrer">/g)].map(m => m[1]);
   assert.deepEqual(links, ["https://dnd.wizards.com/resources/systems-reference-document",
-    "https://creativecommons.org/licenses/by/4.0/legalcode", "/srd/SRD_CC_v5.1.pdf"]);
+    "https://creativecommons.org/licenses/by/4.0/legalcode", "/srd/SRD_CC_v5.1.pdf", "https://www.dndbeyond.com/srd"]);
 });
