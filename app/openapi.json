@@ -1254,7 +1254,7 @@
             }
           },
           "403": {
-            "$ref": "#/components/responses/DmRequired"
+            "$ref": "#/components/responses/WorkshopRefused"
           },
           "404": {
             "description": "`NOT_FOUND`: the Workshop is off, or no such import in this game.",
@@ -1346,7 +1346,7 @@
             }
           },
           "403": {
-            "$ref": "#/components/responses/DmRequired"
+            "$ref": "#/components/responses/WorkshopRefused"
           },
           "404": {
             "description": "`NOT_FOUND`: the Workshop is off, or no such import in this game.",
@@ -1401,7 +1401,7 @@
             "description": "Deleted."
           },
           "403": {
-            "$ref": "#/components/responses/DmRequired"
+            "$ref": "#/components/responses/WorkshopRefused"
           },
           "404": {
             "description": "`NOT_FOUND`: the Workshop is off, or no such import in this game.",
@@ -1485,7 +1485,7 @@
             }
           },
           "403": {
-            "$ref": "#/components/responses/DmRequired"
+            "$ref": "#/components/responses/WorkshopRefused"
           },
           "404": {
             "description": "`NOT_FOUND`: the Workshop is off, or no such import in this game.",
@@ -9558,7 +9558,7 @@
             }
           },
           "404": {
-            "description": "UNKNOWN_KIND, BUILDERS_OFF",
+            "description": "NOT_FOUND, UNKNOWN_KIND, BUILDERS_OFF",
             "content": {
               "application/json": {
                 "schema": {
@@ -9572,6 +9572,7 @@
                       "properties": {
                         "code": {
                           "enum": [
+                            "NOT_FOUND",
                             "UNKNOWN_KIND",
                             "BUILDERS_OFF"
                           ]
@@ -9767,7 +9768,7 @@
             }
           },
           "404": {
-            "description": "UNKNOWN_KIND, BUILDERS_OFF",
+            "description": "NOT_FOUND, UNKNOWN_KIND, BUILDERS_OFF",
             "content": {
               "application/json": {
                 "schema": {
@@ -9781,6 +9782,7 @@
                       "properties": {
                         "code": {
                           "enum": [
+                            "NOT_FOUND",
                             "UNKNOWN_KIND",
                             "BUILDERS_OFF"
                           ]
@@ -12655,7 +12657,7 @@
             }
           },
           "404": {
-            "description": "BUILDERS_OFF",
+            "description": "NOT_FOUND, BUILDERS_OFF",
             "content": {
               "application/json": {
                 "schema": {
@@ -12669,6 +12671,7 @@
                       "properties": {
                         "code": {
                           "enum": [
+                            "NOT_FOUND",
                             "BUILDERS_OFF"
                           ]
                         }
@@ -16798,7 +16801,7 @@
             }
           },
           "403": {
-            "$ref": "#/components/responses/DmRequired"
+            "$ref": "#/components/responses/WorkshopRefused"
           },
           "404": {
             "description": "`NOT_FOUND`: the Workshop is off, or no such import in this game.",
@@ -16967,7 +16970,7 @@
             }
           },
           "403": {
-            "$ref": "#/components/responses/DmRequired"
+            "$ref": "#/components/responses/WorkshopRefused"
           },
           "404": {
             "description": "`NOT_FOUND`: the Workshop is off, or no such import in this game.",
@@ -17255,7 +17258,7 @@
             }
           },
           "403": {
-            "$ref": "#/components/responses/DmRequired"
+            "$ref": "#/components/responses/WorkshopRefused"
           },
           "404": {
             "description": "`NOT_FOUND`: installing is off, or no such import in this game.",
@@ -17422,7 +17425,7 @@
             }
           },
           "403": {
-            "$ref": "#/components/responses/DmRequired"
+            "$ref": "#/components/responses/WorkshopRefused"
           },
           "404": {
             "description": "`NOT_FOUND`: installing is off.",
@@ -17536,7 +17539,7 @@
             }
           },
           "403": {
-            "$ref": "#/components/responses/DmRequired"
+            "$ref": "#/components/responses/WorkshopRefused"
           },
           "404": {
             "description": "`NOT_FOUND`: installing is off, or this is not the running game.",
@@ -17708,7 +17711,7 @@
             }
           },
           "403": {
-            "$ref": "#/components/responses/DmRequired"
+            "$ref": "#/components/responses/WorkshopRefused"
           },
           "404": {
             "description": "`NOT_FOUND`: installing is off, or this is not the running game.",
@@ -18488,7 +18491,7 @@
             }
           },
           "403": {
-            "$ref": "#/components/responses/DmRequired"
+            "$ref": "#/components/responses/WorkshopRefused"
           },
           "404": {
             "description": "`NOT_FOUND`: the Workshop is off, or no such import in this game.",
@@ -18596,7 +18599,7 @@
             }
           },
           "403": {
-            "$ref": "#/components/responses/DmRequired"
+            "$ref": "#/components/responses/WorkshopRefused"
           },
           "404": {
             "description": "`NOT_FOUND`: invited creators are off, or there is no such thing.",
@@ -18714,7 +18717,7 @@
             }
           },
           "403": {
-            "$ref": "#/components/responses/DmRequired"
+            "$ref": "#/components/responses/WorkshopRefused"
           },
           "404": {
             "description": "`NOT_FOUND`: invited creators are off, or there is no such thing.",
@@ -18815,7 +18818,7 @@
             }
           },
           "403": {
-            "$ref": "#/components/responses/DmRequired"
+            "$ref": "#/components/responses/WorkshopRefused"
           },
           "404": {
             "description": "`NOT_FOUND`: invited creators are off, or there is no such thing.",
@@ -18915,7 +18918,7 @@
             }
           },
           "403": {
-            "$ref": "#/components/responses/DmRequired"
+            "$ref": "#/components/responses/WorkshopRefused"
           },
           "404": {
             "description": "`NOT_FOUND`: invited creators are off, or there is no such thing.",
@@ -19061,7 +19064,7 @@
             }
           },
           "403": {
-            "$ref": "#/components/responses/DmRequired"
+            "$ref": "#/components/responses/WorkshopRefused"
           },
           "404": {
             "description": "`NOT_FOUND`: invited creators are off, or there is no such thing.",
@@ -19690,7 +19693,7 @@
             }
           },
           "403": {
-            "$ref": "#/components/responses/DmRequired"
+            "$ref": "#/components/responses/WorkshopRefused"
           },
           "404": {
             "description": "`NOT_FOUND`: the Workshop is off.",
@@ -19806,7 +19809,7 @@
             }
           },
           "403": {
-            "$ref": "#/components/responses/DmRequired"
+            "$ref": "#/components/responses/WorkshopRefused"
           },
           "404": {
             "description": "`NOT_FOUND`: the Workshop is off, or there is no such collection or room.",
@@ -19932,7 +19935,7 @@
             }
           },
           "403": {
-            "$ref": "#/components/responses/DmRequired"
+            "$ref": "#/components/responses/WorkshopRefused"
           },
           "404": {
             "description": "`NOT_FOUND`: the Workshop is off.",
@@ -20033,7 +20036,7 @@
             }
           },
           "403": {
-            "$ref": "#/components/responses/DmRequired"
+            "$ref": "#/components/responses/WorkshopRefused"
           },
           "404": {
             "description": "`NOT_FOUND`: the Workshop is off, or the game has no such room.",
@@ -20125,7 +20128,7 @@
             }
           },
           "403": {
-            "$ref": "#/components/responses/DmRequired"
+            "$ref": "#/components/responses/WorkshopRefused"
           },
           "404": {
             "description": "`NOT_FOUND`: installing is off.",
@@ -35333,6 +35336,16 @@
                   }
                 }
               }
+            }
+          }
+        }
+      },
+      "WorkshopRefused": {
+        "description": "`JOIN_REQUIRED`: no connected screen. `DM_REQUIRED`: only the DM can do that.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
             }
           }
         }
