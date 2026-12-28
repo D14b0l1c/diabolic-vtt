@@ -294,6 +294,7 @@
         if (!Array.isArray(v.entries)) return stop("The file has no list of entries.");
         for (const e of v.entries) if (record(e) && (e.kind === "monster" || e.kind === "creature")) list.push({ ...(record(e.data) ? e.data : {}), name: e.name }); else skipped.push(clean(record(e) ? (e.name || e.id || "an entry") + " (" + (e.kind || "no kind") + ")" : "an entry").slice(0, 100));
       } else if (v.version === 1 && Array.isArray(v.statLines)) list = [leveled(v)]; // a file of a campaign's content/monster-profiles
+      else if (v.baseAttributes !== undefined && v.size === undefined) return stop("This is one of the application's own profiles, which hold formulas and no stat block. It cannot be brought in.");
       else if (v.name !== undefined) list = [v];
       else return stop("This JSON holds no monster in a form that can be read here.");
     } else { const r = readText(s); list = r.monsters; findings = r.findings; }
