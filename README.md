@@ -133,6 +133,7 @@ These work, and are off until you switch them on in `.env`: [the Workshop](docs/
 | [Dungeon Master's Guide (spoilers)](campaigns/halloween-haunted-mansion/DM%20Secrets/Dungeon%20Master%27s%20Guide.md) | Run the Halloween adventure |
 | [DM's modes and map cards](docs/dm-ui-modes.md) | Play, Build and Combat, and the cards for doors, lights and areas |
 | [Map Builder](docs/map-builder-guide.md) | Build maps and rooms, with heights |
+| [Lighting and surfaces](docs/map-effects.md) | Shadows, fog, water and glow over the map, chosen for each screen |
 | [Campaign Creator](docs/campaign-creator.md) | Make your own campaign in the app |
 | [Character Builder](docs/character-builder.md) | Make a hero without a game, and take it along |
 | [Monster builder](docs/monster-builder.md) | Whole stat blocks, built or brought in |

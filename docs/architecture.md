@@ -84,6 +84,8 @@ first on the screen and sends nothing to the server. Clicking a door, a light or
 (`client/map-cards.js`), whose buttons use the requests the Map tab already uses. See [the DM's modes and map
 cards](dm-ui-modes.md).
 
+On any screen, `client/map-effects.js` can draw [light and surface effects](map-effects.md) over the map picture with WebGL 2. It uses only what that screen was already sent, and the choice is kept in the browser.
+
 ## The API
 
 The contract is [docs/api.md](api.md): every route, live message and action type, with who may use it. API v1:

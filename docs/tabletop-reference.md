@@ -32,6 +32,7 @@ Available in the preview (see the [roadmap](#development-roadmap) for what is ve
 - Whole monsters, [built or pasted](../docs/monster-builder.md) as stat blocks.
 - Heroes made [without a game](../docs/character-builder.md), carried to another server [as a file](../docs/hero-files.md), or [read from a character sheet PDF](../docs/sheet-pdf.md).
 - Maps [brought in](../docs/map-import.md) from a picture, a PDF or a Universal VTT file.
+- [Lighting and surface effects](../docs/map-effects.md) over the map picture, chosen for each screen in Settings and off until then.
 - [One command](../docs/backup-and-restore.md) that backs up the whole installation, checks the copy and puts it back.
 - Off until switched on: [the Workshop](../docs/workshop.md) for homebrew, [drawn rooms and region maps](../docs/map-builder-draw.md), and [saving in a database](../docs/engineering/switching-to-the-database.md) for test installations.
 - Rules engine modules for D&D 5E (2014), used by the builder, the sheets and play.
@@ -297,6 +298,7 @@ The image runs on Node 26 LTS; continuous integration runs the Node suite on Nod
 - Homebrew: [the Workshop](../docs/workshop.md), [guide for creators](../docs/homebrew-guide.md), [from a PDF](../docs/homebrew-pdf.md), [standard formats](../docs/import-formats.md)
 - Drawn rooms: [drawing](../docs/map-builder-draw.md), [surroundings](../docs/map-surroundings.md), [making a map](../docs/map-generators.md), [art kits](../docs/map-kits.md), [region maps](../docs/region-maps.md), [putting one in the game](../docs/map-publishing.md), [switching it on](../docs/map-builder-release.md); for developers [the document](../docs/map-scenes.md) and [drafts](../docs/map-drafts.md)
 - [Bring in a map](../docs/map-import.md)
+- [Lighting and surface effects](../docs/map-effects.md)
 - Saving: [back up everything](../docs/backup-and-restore.md), [saved-game backups](../docs/game-backups.md), [every place that writes](../docs/engineering/storage-inventory.md), [the SQLite groundwork](../docs/engineering/sqlite-foundation.md), [switching to the database](../docs/engineering/switching-to-the-database.md)
 - Downloads: [selected campaigns](../docs/selected-campaigns.md), [installer](../docs/installer.md), [release downloads](../docs/release-downloads.md), [campaigns](../docs/campaign-downloads.md), [monsters](../docs/monster-downloads.md)
 - [HTTP API](../docs/api.md) (also drawn at `/api/docs` in a running game)

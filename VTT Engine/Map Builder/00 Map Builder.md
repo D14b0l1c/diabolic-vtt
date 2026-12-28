@@ -8,6 +8,7 @@
 - [vision engine](../../docs/vision-engine.md)
 - [map builder test plan](../../docs/map-builder-test-plan.md)
 - [bring in a map](../../docs/map-import.md)
+- [lighting and surface effects](../../docs/map-effects.md)
 - [drawing a room](../../docs/map-builder-draw.md)
 - [surroundings](../../docs/map-surroundings.md)
 - [making a map](../../docs/map-generators.md)

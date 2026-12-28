@@ -669,6 +669,7 @@ Built after the release of 1.0.0. The suites cover every line here. A table has 
 | Hero files, and heroes from a character sheet PDF | [Hero files](hero-files.md), [sheet PDF](sheet-pdf.md) | on |
 | Whole monsters, built or pasted | [Monster builder](monster-builder.md) | on |
 | Maps from a picture, a PDF or a Universal VTT file | [Bring in a map](map-import.md) | on |
+| Lighting and surface effects over the map; speed on real tablets and phones is not measured yet | [Lighting and surfaces](map-effects.md) | off: each screen chooses in Settings |
 | Backup of the whole installation, checked and tried out | [Back up everything](backup-and-restore.md) | on |
 | A server that offers only some tools, or no campaign | [DM dashboard](dm-dashboard.md#choosing-the-tools) | as set |
 | Homebrew: checked, installed, chosen for each game, passed on; from a PDF, text or a table | [Workshop](workshop.md), [standard formats](import-formats.md), [acceptance](engineering/homebrew-acceptance.md) | off: `WORKSHOP`, `WORKSHOP_STORE`, `WORKSHOP_CREATORS` |
