@@ -13,7 +13,7 @@ const SIDES = [4, 6, 8, 10, 12, 20, 100];
 // A plain number of charges is the most the item holds.
 const charges = (v, strict, key) => typeof v === "number" ? F["magic-item"].charges({ max: v }, strict, key) : F["magic-item"].charges(v, strict, key);
 const KINDS = Object.freeze({
-  // gear and magic items are one kind in a pack
+  // gear and magic items are one kind here; a pack may also say "magic-item", which is not read yet
   item: Object.freeze({ fields: Object.freeze({ ...F["magic-item"], ...F.item, charges }), required: [] }),
   spell: Object.freeze({ fields: F.spell, required: ["level"] }),
 });
