@@ -70,7 +70,7 @@ function create({ store, kits = [], now = Date.now, alive = () => true, warn = (
   const saving = write => {
     try { return write(); }
     catch (e) {
-      if (e instanceof DraftError) throw e;
+      if (e instanceof DraftError || e.code === "NOT_HERE") throw e; // (engine/map-draft-database.js: its drawings have to be read first)
       warn("A map draft could not be saved: " + e.message);
       const full = ["ENOSPC", "EDQUOT"].includes(e.code);
       throw new DraftError(full ? 507 : 500, full ? "STORAGE_FULL" : "SAVE_FAILED", full ? "The server's disk is full. Nothing was changed." : "The server could not save that. Nothing was changed.");
@@ -263,6 +263,8 @@ function create({ store, kits = [], now = Date.now, alive = () => true, warn = (
   }
 
   return Object.freeze({
+    // what is stored was read again: nothing remembered here counts any more
+    forget() { open.clear(); },
     projects: gameId => projectsOf(gameId).map(shown),
     // for a list of maps: when each was last changed
     listed: gameId => projectsOf(gameId).map(p => ({ id: p.id, kind: "map", name: p.name, rev: p.revision, updatedAt: store.changedAt(p.id) || p.createdAt, rooms: p.boards.map(b => ({ id: b.id, name: b.name })), pictures: assetsOf(p).length })).sort((a, b) => (a.updatedAt < b.updatedAt ? 1 : a.updatedAt > b.updatedAt ? -1 : 0)),
@@ -554,7 +556,7 @@ function create({ store, kits = [], now = Date.now, alive = () => true, warn = (
     // The game's projects as they are now, each board without its undo. left: the names of boards that cannot be read, which are not in it.
     backup(gameId) {
       const left = [], projects = projectsOf(gameId).map(p => ({ id: p.id, ...(p.from ? { from: p.from } : {}), name: p.name, createdAt: p.createdAt, assets: assetsOf(p), releases: p.releases || [], ...(p.atlas ? { atlas: p.atlas.atlas } : {}), ...(templatesOf(p).length ? { templates: templatesOf(p).map(plain) } : {}),
-        boards: p.boards.flatMap(b => { try { const { draft } = opened(p.id, b.id); return [{ id: b.id, name: b.name, revision: draft.revision, scene: draft.scene }]; } catch (e) { left.push(b.name); return []; } }) }));
+        boards: p.boards.flatMap(b => { try { const { draft } = opened(p.id, b.id); return [{ id: b.id, name: b.name, revision: draft.revision, scene: draft.scene }]; } catch (e) { if (e.code === "NOT_HERE") throw e; left.push(b.name); return []; } }) }));
       return { data: projects.length ? { projects } : null, left };
     },
     // What a backup holds, checked before anything is changed: what putBack() takes. Throws an Error that says what is wrong.

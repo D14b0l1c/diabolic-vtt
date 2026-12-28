@@ -28,7 +28,7 @@ const Maps = (() => {
       $("#chList").innerHTML = maps.map(row).join(""); $("#chNone").hidden = maps.length > 0; return true;
     } catch (e) {
       $("#mpAll").hidden = $("#mpYours").hidden = true; const key = e.status === 403 && e.code === "DM_REQUIRED"; $("#mpKey").hidden = !key;
-      say(e.status === 404 ? "The Map Builder is switched off on this server. Start it with MAP_BUILDER=1 (docs/map-builder-draw.md says how)." : key && !sessionStorage.getItem("dvtt-dm-key") ? "" : e.message); return false;
+      say(e.status === 404 ? "The Map Builder is switched off on this server. Start it with BUILDERS=1 (docs/map-library.md says how)." : key && !sessionStorage.getItem("dvtt-dm-key") ? "" : e.message); return false;
     }
   }
 

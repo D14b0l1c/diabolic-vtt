@@ -57,7 +57,8 @@ const MAP = {
   release(db, { id, releaseId, document }) { db.prepare("INSERT INTO map_releases (project_id, release_id, created_at, document) VALUES (?, ?, ?, ?)").run(id, releaseId, now(), json(document)); },
   // A picture whose file is in its place already (sqlite/assets.js)
   asset(db, { id, digest, bytes, mime, width, height }) {
-    if (!db.prepare("SELECT 1 FROM asset_blobs WHERE digest = ?").get(digest)) db.prepare("INSERT INTO asset_blobs (digest, bytes, mime, width, height, relative_key, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)").run(digest, bytes, mime, width ?? null, height ?? null, assetKey(digest), now());
+    if (!db.prepare("SELECT 1 FROM asset_blobs WHERE digest = ?").get(digest)) // a picture that another project has already
+      db.prepare("INSERT INTO asset_blobs (digest, bytes, mime, width, height, relative_key, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)").run(digest, bytes, mime, width ?? null, height ?? null, assetKey(digest), now());
     db.prepare("INSERT INTO map_assets (project_id, digest) VALUES (?, ?) ON CONFLICT DO NOTHING").run(id, digest);
   }
 };

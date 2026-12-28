@@ -48,7 +48,7 @@ services:
       SERVER_TOOLS: ${DVTT_TOOLS:-}
       # 1: the map builder being made, reached only through the API so far (docs/map-drafts.md)
       MAP_BUILDER: ${DVTT_MAP_BUILDER:-}
-      # 1: the Monster Builder's own page, with a library that needs no game (docs/builder-library.md). This makes the same database in the data volume
+      # 1: all the builders, the Map Builder too, with a library that needs no game. This makes a database in the data volume, and maps kept as files are copied into it once (docs/map-library.md, In the database)
       BUILDERS: ${DVTT_BUILDERS:-}
       # EXPERIMENTAL, for test installations only: 1 plays from the database (docs/engineering/switching-to-the-database.md). Leave it empty
       EXPERIMENTAL_DATABASE: ${EXPERIMENTAL_DATABASE:-}

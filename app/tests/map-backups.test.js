@@ -11,6 +11,8 @@ const zlib = require("node:zlib");
 const Parts = require("../engine/backup-parts.js");
 const { apiFixture } = require("./api-test-kit.js");
 
+const DATABASE = process.env.BUILDERS === "1"; // the maps are in the database (map-draft-server.test.js)
+
 const T = 1024;
 function png(size) {
   const chunk = (type, data) => { const head = Buffer.alloc(4), end = Buffer.alloc(4), body = Buffer.concat([Buffer.from(type), data]); head.writeUInt32BE(data.length); end.writeUInt32BE(zlib.crc32(body)); return Buffer.concat([head, body, end]); };
@@ -72,10 +74,12 @@ test("drawings and region maps through a backup, more drawing, a restore and a r
   assert.equal((await call(B + "/" + kept.id + "/restore?drawings=maybe", undefined, "POST")).status, 400);
 
   // a drawing the server cannot read: the backup is made without it and says so, and a backup from before puts it right
+  if (!DATABASE) {
   await f.s.stop(); const drafts = path.join(f.data, "atlas", base.split("/").at(-1), "drafts", ids.Pier); for (const name of fs.readdirSync(drafts)) fs.writeFileSync(path.join(drafts, name), "broken\n");
   await f.s.start(); dm = await f.screen("dm", "Test DM"); assert.equal((await call(base + "/boards/" + ids.Pier + "/draft")).body.error.code, "DRAFT_DAMAGED");
   const partly = await good(B, undefined, "POST"); assert.match(partly.warnings.join(), /“Pier” cannot be read/); assert.deepEqual(partly.parts, ["drawings", "region-maps"]);
   const healed = await restore(kept.id, true); assert.equal(healed.status, 200, JSON.stringify(healed.body)); assert.deepEqual(await walls("Pier"), ["wall-2"]);
+  }
 
   // the oldest go, and their folders with them
   for (let i = 0; i < 20; i++) await good(B, undefined, "POST");

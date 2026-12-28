@@ -9,6 +9,9 @@ What uses it:
 - With both `WORKSHOP=1` and `WORKSHOP_STORE=1` the [Workshop](../workshop.md#installing-and-the-games-that-use-it) keeps what the DM installs in the
   [content](#content) tables, through `app/engine/workshop-library.js`. The database is made at the first such start, beside the saved games.
 - The same start puts the [shipped collections](#the-applications-own-collections) there, so that what the DM installs may depend on them.
+- With `BUILDERS=1` the maps of the map builder are kept in the builders' library, through `app/engine/map-draft-database.js`: in
+  memory for the requests, written as one transaction before anybody is answered. `app/engine/map-draft-carry.js` brings those kept as files over once and notes
+  it in the library as `map-files`, `atlas` ([where the maps are kept](../map-library.md#in-the-database)).
 - Two commands run by hand: [one](#the-applications-own-collections) for the shipped collections and [one](#copying-a-data-folder) that copies a data folder.
 - One experimental switch lets a server [play from a copied data folder](#playing-from-the-database). It is for test installations only. The Workshop then uses that
   same database, through the same connection and lock.

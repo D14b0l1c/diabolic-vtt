@@ -193,7 +193,11 @@ function revisionTold(res) { const { epoch, rev } = PLAY.at(); res.setHeader("X-
 // cannot be saved, so they are named before the first is touched (storage/unsettled.js).
 const keepFiles = (file, made) => { if (PLAY) PLAY.keepFiles([file], made); };
 let drawingsKept = false; // the drawings' files are named too: only while they change together with the game
-function withDrawings(act) { const was = drawingsKept; drawingsKept = true; try { return act(); } finally { drawingsKept = was; } }
+function withDrawings(act) {
+  if (typeof mapStore !== "undefined" && mapStore) return PLAY && !drawingsKept ? mapStore.after(PLAY.saved(), () => keepingDrawings(act)) : act();
+  return keepingDrawings(act);
+}
+function keepingDrawings(act) { const was = drawingsKept; drawingsKept = true; try { return act(); } finally { drawingsKept = was; } }
 function databaseHealth(res) {
   let writable = true;
   try { fs.accessSync(DATA, fs.constants.W_OK); } catch { writable = false; }
@@ -12301,8 +12305,14 @@ const handleRequest = (req, res) => {
     if (p.includes("\0")) throw new URIError("zero byte in the address");
   } catch { return answerError(res, 400, "That address cannot be read."); }
   heardFrom(req); // a DM screen that still asks for things is there (ONE_CODE)
-  try { return route(req, res, url, p); }
-  catch (e) { console.error("Request failed", req.method, req.url, e); return answerError(res, 500, "The server could not do that."); }
+  const go = () => {
+    try { return route(req, res, url, p); }
+    catch (e) { console.error("Request failed", req.method, req.url, e); return answerError(res, 500, "The server could not do that."); }
+  };
+  const maps = typeof mapStore !== "undefined" && mapStore && mapsFor(p); if (!maps) return go();
+  // Maps kept in the database: the drawings this request may need are read first, and it is answered when what it changed is saved.
+  mapStore.answerAfter(res, e => fail(res, e.code === "STORAGE_FULL" ? 507 : 500, e.code === "STORAGE_FULL" ? "STORAGE_FULL" : "SAVE_FAILED", "The maps could not be saved, so they are as they were before. " + (e.code === "STORAGE_FULL" ? "The server's disk is full." : "Try again in a moment.")));
+  mapStore.hold(maps.ids).then(letGo => { if (res.destroyed) return letGo(); res.once("close", letGo); go(); }, e => { if (!maps.must) return go(); if (!res.destroyed) fail(res, 503, "TRY_AGAIN", MAPS_AWAY); });
 };
 http.createServer(handleRequest).on("checkContinue", handleRequest).on("clientError", (e, socket) => { try { socket.destroy(); } catch {} }) // a request that is not HTTP at all
   .listen(PORT, function () { console.log(`${TITLE} on :${this.address().port} (content ${CONTENT}) Diabolic VTT ${APP.version}${APP.build ? " build " + APP.build : ""}`); });
@@ -13111,12 +13121,24 @@ function workshopRoute(req, res, p, query) {
   return fail(res, 404, "NOT_FOUND", "There is no such API address.");
 }
 // ----- map projects: /api/map-projects... (docs/map-drafts.md) -----
-// Off unless MAP_BUILDER=1: every address is 404 then. The DM's only, from the DM's own open screen (x-connection): that screen is
+// Off unless MAP_BUILDER=1 or BUILDERS=1: every address is 404 then. The DM's only, from the DM's own open screen (x-connection): that screen is
 // also what holds a board while it is edited. A project belongs to the game it was made in.
-const MAP_BUILDER = process.env.MAP_BUILDER === "1";
+const MAP_BUILDER = (process.env.MAP_BUILDER || process.env.BUILDERS) === "1"; // BUILDERS=1 is every builder; MAP_BUILDER=0 leaves this one out
 const MAP_COMMAND_BYTES = 1024 * 1024;
 const mapKits = MAP_BUILDER ? MapKits.load(path.join(CLIENT, "map-kits"), { size: imageDimensions, warn: m => console.warn(m) }) : [];
-const mapDrafts = MAP_BUILDER ? MapDrafts.create({ kits: mapKits, store: MapDraftFiles.create({ root: path.join(DATA, "atlas"), before: (file, made) => { if (drawingsKept) keepFiles(file, made); }, warn: m => console.warn(m) }),
+// Maps are kept as files, or with BUILDERS=1 in the server's database (engine/map-draft-database.js; docs/map-library.md).
+const MAPS_AWAY = "The saved maps cannot be read at the moment. Nothing was changed. Try again in a moment; if it stays like this, the server's log says why.";
+const mapStore = MAP_BUILDER && process.env.BUILDERS === "1" ? require("./engine/map-draft-database.js").serve({ dataDir: DATA, root: path.join(DATA, "atlas"), warn: m => console.warn(m), forget: () => mapDrafts.forget(),
+  open: () => PLAY ? PLAY.store() : require("./storage/beside-files.js").store(DATA) }) : null;
+// Which requests need drawings, and whose. must: without the maps there is nothing to answer.
+function mapsFor(p) {
+  if (/^\/api\/v1\/(?!game\/|workshop\/|v1\/)/.test(p)) p = "/api/" + p.slice(8);
+  const map = p.match(/^\/api\/(?:map-projects|builder\/map)(?:\/([^/]+))?(?=\/|$)/), game = p.match(/^\/api\/games\/([^/]+)\/(?:duplicate|save-to-library)$/);
+  if (map) return { must: true, ids: map[1] ? [map[1]] : [] };
+  if (game) return { ids: () => mapStore.ofGame(game[1]) };
+  return /^\/api\/v1\/(game\/backups|workshop)(\/|$)/.test(p) ? { ids: () => mapStore.ofGame(GAME_ID) } : null;
+}
+const mapDrafts = MAP_BUILDER ? MapDrafts.create({ kits: mapKits, store: mapStore ? mapStore.store : MapDraftFiles.create({ root: path.join(DATA, "atlas"), before: (file, made) => { if (drawingsKept) keepFiles(file, made); }, warn: m => console.warn(m) }),
   alive: id => id.startsWith("page:") || [...clients].some(c => c.id === id), warn: m => console.warn(m) }) : null;
 // a picture for the map builder, checked by its bytes: { bytes, ext, mime, width, height }
 function drawnPicture(b) {
@@ -13141,6 +13163,12 @@ function adoptDrawings() {
 // Maps that were added to this game while it was not open (docs/map-library.md) go in now. Nothing that goes wrong with them keeps the game shut.
 function mapsArrive() {
   if (!mapDrafts) return;
+  if (!mapStore) return putWaitingMaps();
+  const id = GAME_ID, work = () => { if (GAME_ID === id) putWaitingMaps(); }; // in the database: a moment later, when its drawings are read
+  mapStore.hold(() => mapStore.ofGame(id).filter(x => mapStore.store.project(x).waits)).then(async letGo => { try { if (PLAY) await PLAY.turn({ work, must: true }); else work(); await mapStore.saved(); } finally { letGo(); } })
+    .catch(e => console.error("The maps that wait for this game were not put in: " + e.message));
+}
+function putWaitingMaps() {
   try { const made = withDrawings(() => mapDrafts.arrive(GAME_ID, { install: installDrawnMap })); if (made.length) console.log("Maps that waited for this game were put in: " + made.join(", ") + "."); }
   catch (e) { console.error("The maps that wait for this game were not put in", e); }
 }
@@ -13158,6 +13186,7 @@ function mapProjectRoute(req, res, url, p) {
     if (!c || !c.dm) return own ? fail(res, ...librarianRefusal(req)) : fail(res, 403, "DM_REQUIRED", "DM connection required");
     try { return v1Json(res, status, make(c)); }
     catch (e) {
+      if (e.code === "NOT_HERE") return fail(res, 503, "TRY_AGAIN", MAPS_AWAY);
       if (!(e instanceof MapDrafts.DraftError)) throw e;
       return v1Json(res, e.status, { error: { code: e.code, message: e.message, ...e.details } });
     }
@@ -13168,6 +13197,8 @@ function mapProjectRoute(req, res, url, p) {
     if (!c || !c.dm) return answer(status, null); // refused before anything is read
     return body(req, res, MAP_COMMAND_BYTES, b => {
       let input; try { input = JSON.parse(b.toString("utf8")); } catch { return fail(res, 400, "BAD_REQUEST", "The request could not be read."); }
+      const from = mapStore && p === "/api/builder/map/take" && input && typeof input.map === "string" ? input.map : null; // the only one whose map is named in what is sent
+      if (from) return void mapStore.hold([from]).then(letGo => { if (res.destroyed) return letGo(); res.once("close", letGo); answer(status, c => make(c, input)); }).catch(e => { console.error("Request failed", e); answerError(res, 503, MAPS_AWAY); });
       return answer(status, c => make(c, input));
     });
   };
@@ -13276,7 +13307,7 @@ function mapLibraryRoute(req, res, url, p, { answer, post, wrongMethod, asker })
   if (file) {
     if (req.method !== "GET") return wrongMethod("GET");
     if (!asker()) return answer(200, null);
-    let text, name; try { const project = mapDrafts.one(L, file[1]); name = project.name; text = MapFile.write(project); } catch (e) { return answer(200, () => { if (e instanceof MapDrafts.DraftError) throw e; noMap(413, "TOO_LARGE", e.message + "."); }); }
+    let text, name; try { const project = mapDrafts.one(L, file[1]); name = project.name; text = MapFile.write(project); } catch (e) { return answer(200, () => { if (e instanceof MapDrafts.DraftError || e.code === "NOT_HERE") throw e; noMap(413, "TOO_LARGE", e.message + "."); }); }
     res.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "Content-Disposition": "attachment; filename*=UTF-8''" + encodeURIComponent(name.replace(/[\\/:*?"<>|]/g, "-")).replace(/['()]/g, c => "%" + c.charCodeAt(0).toString(16)) + ".dvttmap.json" });
     return res.end(text);
   }
@@ -13357,7 +13388,8 @@ function listBackups() {
 }
 // What the game has beside its state now: { parts: for BackupParts.write, warnings }.
 function backupParts() {
-  const own = path.join(GAME_DIR, AtlasTravel.FILE), warnings = [], drawn = mapDrafts ? mapDrafts.backup(GAME_ID) : { data: null, left: [] };
+  const own = path.join(GAME_DIR, AtlasTravel.FILE), warnings = []; let drawn = { data: null, left: [] };
+  if (mapDrafts) try { drawn = mapDrafts.backup(GAME_ID); } catch (e) { if (e.code !== "NOT_HERE") throw e; warnings.push("The saved maps cannot be read at the moment, so the drawings are not in this backup."); }
   let maps = null; if (fs.existsSync(own)) try { maps = JSON.parse(fs.readFileSync(own, "utf8")); } catch { warnings.push("The region map in the game cannot be read, so it is not in this backup."); }
   for (const name of drawn.left) warnings.push("The drawing “" + name + "” cannot be read, so it is not in this backup.");
   const uses = homebrewLibrary ? homebrewLibrary.usesOf(GAME_ID) : null;
@@ -14698,10 +14730,10 @@ setInterval(ticking(() => { try { if (awayWatch()) { save(); broadcastState(); }
 // Told to stop (docker stop, Ctrl+C): write a save that is still waiting, then go.
 for (const sig of ["SIGTERM", "SIGINT"]) process.on(sig, () => {
   const go = () => { if (PLAY) return void PLAY.close().finally(() => setTimeout(() => process.exit(0), 50)); flushSave(); process.exit(0); };
-  if (!homebrewLibrary && !BUILDERS) return go();
+  if (!homebrewLibrary && !BUILDERS && !mapStore) return go();
   flushSave();
   setTimeout(go, 2000); // what was installed is safe either way: closing only tidies up
-  Promise.allSettled([homebrewLibrary && homebrewLibrary.close(), builderStore && builderStore.close()]).finally(go);
+  Promise.allSettled([homebrewLibrary && homebrewLibrary.close(), builderStore && builderStore.close(), mapStore && mapStore.close()]).finally(go);
 });
 if (PLAY) PLAY.start({ running: () => GAME_ID, mark: turnMark, write: writeTurn, undo: undoTurn });
 setImmediate(() => { builderDeliveries(); }); // what a stop kept from the running game
