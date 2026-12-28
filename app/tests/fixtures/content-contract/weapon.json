@@ -1,0 +1,12 @@
+{
+  "format": "diabolic-vtt-homebrew",
+  "schemaVersion": 1,
+  "source": { "id": "harbor-lab", "author": "Harbor Lab", "sharing": "private" },
+  "packVersion": "1.0.0",
+  "ruleset": "5e-2014",
+  "license": { "id": "CC-BY-4.0", "url": "https://creativecommons.org/licenses/by/4.0/", "attribution": "Tide Hook by Harbor Lab", "redistribution": "with-attribution" },
+  "entries": [
+    { "kind": "weapon", "id": "tide-hook", "name": "Tide Hook",
+      "data": { "category": "martial", "weaponKind": "melee", "damage": "1d8", "damageType": "piercing", "weight": 3.5, "text": "A boat hook, sharpened on both edges." } }
+  ]
+}
