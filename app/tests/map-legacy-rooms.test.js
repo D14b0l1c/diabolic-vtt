@@ -191,6 +191,12 @@ test("today: a door worked in play is written into the room's setup, so a setup 
   // the revision is optional: a save without one puts the door back as it was drawn
   assert.equal((await save({})).status, 200);
   assert.equal((await s.setup(HALL)).configuration.vision.doors[0].state, "closed");
+  // loading a setup file never compares one
+  const file = await (await s.asDM("/api/map-setups/export")).text();
+  await workDoor(s, one, "open");
+  assert.equal((await s.setup(HALL)).configuration.vision.doors[0].state, "open");
+  assert.equal((await s.asDM("/api/map-setups/import?step=apply", { method: "POST", body: file })).status, 200);
+  assert.equal((await s.setup(HALL)).configuration.vision.doors[0].state, "closed");
 });
 
 test("today: an uploaded map's picture is open to anybody who has its address", { timeout: 120000 }, async t => {

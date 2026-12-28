@@ -19,7 +19,7 @@ Everything runs in one Node process, one request at a time. There is no queue or
 
 | Written by | File | How | Who |
 |---|---|---|---|
-| `writeMapConfiguration` (save, regions, reset the grid, a door worked in play, a setup file loaded) | `map-configs/<sha-256 of the map address>.json` | temporary file, then rename; not flushed to the disk | the DM; a player's hero for a door |
+| `writeMapConfiguration` (save, regions, reset the grid, a setup file loaded, and a door opened by a hero, a spell, a story step or a won fight) | `map-configs/<sha-256 of the map address>.json` | temporary file, then rename; not flushed to the disk | the DM; for a door also a player's hero or the server |
 | `mapConfigAction` clear and resetGrid, map deletion | the same file, removed | unlink | the DM |
 | `mapSetupsApply` | several of those files, in order | puts the earlier ones back if a write fails; the undo list is in memory, so a crash in between leaves some new and some old | the DM |
 | `renumberMapConfigs` | the same files, moved to a renumbered room's address | when a game is loaded | the server |
@@ -40,8 +40,11 @@ A saved-game backup holds `state.json` only: not the room setups, the uploaded p
 | `exploration` | each time views are sent; forgotten by a changed grid, a cleared setup, a deleted map or hero, `forgetExploration`, a campaign reset |
 | `roomLightState` | `/api/room-light-state`, a player's `playerLight`; tidied when the setup changes |
 | `darknessDoorState`, `liftedExitSeals` | `/api/darkness-door`, a hero opening such a door; `/api/exit-seal` |
+| `things` | the DM's `thing...` actions; a hero takes or finds one; a won fight |
 | `revealAreas`, `pins`, `drawings` | the DM's `revealArea...`, `pin...` and `drawing...` actions; story steps add pins |
 | `travel`, `discovered` | travel between places; entering a room |
+
+A campaign reset clears live lights, darkness doors, exit seals, exploration and things. It keeps pins, sketches, hand-made areas, the grid, the vision switch and every room setup, with its ordinary doors as they stand.
 
 An ordinary door is the exception: **open or closed is written into the room's setup file**, not into the saved game.
 
@@ -75,7 +78,7 @@ A new `/api/` route is the DM's in protected mode until it is in the authorizati
 
 | Limit | Value |
 |---|---|
-| One setup | 128 KiB |
+| One setup, and one save request with its address and revision | 128 KiB, so a setup within about 200 bytes of it can be loaded from a file but not saved from the editor |
 | Walls, doors and windows together | 500 |
 | Lights | 64 |
 | Places where walls cross without ending | 128 |
@@ -84,7 +87,8 @@ A new `/api/` route is the DM's in protected mode until it is in the authorizati
 | Regions | 64 |
 | Squares across | 5 to 120 |
 | Setup file for many rooms | 5 MiB, 200 rooms |
-| Uploaded picture | 20 MB, 16,000 px a side, 64 megapixels |
+| Uploaded picture | 20 MB, 16,000 px a side, 64 megapixels; 100 maps and 500 MB in a game unless set otherwise |
+| One-way walls | 100 |
 
 The counts cannot be reached together. With separate walls that never cross, sight allows 64 lights at 50 walls, 45 at 100, 10 at 200, 3 at 300, 1 at 400 and none at 500. Obscured areas count as walls, and heroes' torches need room too.
 
@@ -97,19 +101,21 @@ One machine: Linux container, 4 cores of an Intel Xeon at 2.30 GHz, Node 22.24, 
 | A move until 5 screens have it, 111 walls and 34 tokens | 27 ms without vision, 59 ms with |
 | The same, 80 low walls, 6 ledges and 44 tokens | 31 ms flat, 33 ms with heights |
 | State sent to a player | 10.3 KB and 17.3 KB in those two rooms |
+| Catalog sent to the DM after every setup save | 510 bytes with one small room, 573 KB with the whole winter campaign |
 | Page and engine bundle | 81.7 KB and 224.9 KB |
 | DM page until a 3000 x 3000 px picture is set (median of 5) | 190 ms with the campaign fixture, 201 ms with 111 walls |
 | Editor, press until the next frame is drawn, 30 walls added | 14.8 ms with the campaign fixture, 22.2 ms with 111 walls |
 | Editor, time between frames while drawing | 16.8 ms (60 a second) in both |
 
-The first four rows come from `app/tests/performance/`; the browser rows were measured once by a script and have no test.
+The two rows on moves, the state sent and the page sizes come from `app/tests/performance/`; the others were measured once by scripts and have no test.
 
 ## What a new builder must not make worse
 
 | Risk | Today | What it means for the builder |
 |---|---|---|
 | Play and drawing share the door's state | A door worked in play makes a setup being edited out of date (409 with a revision). A save without a revision puts the door back | Keep live door state apart from the drawing, or carry it over by door id when publishing |
-| The revision is optional | An older client can overwrite a newer setup | Always require one for drafts |
+| The revision is optional | An older client can overwrite a newer setup, and loading a file, clearing and resetting the grid check none | Always require one for drafts |
+| Every setup save is told to every screen | The DM's whole catalog is sent again, and each player gets a catalog and a state even when nothing they may see changed | Saving a draft tells no player anything; publish once, not at each stroke |
 | Uploaded pictures are open | `/map-uploads/` serves any file in it | Never put a draft, a secret layer, a thumbnail or source art there; publish only a picture that shows no secrets |
 | Several files are not one step | A crash between two setups leaves a mix | Publish one complete release and then switch one pointer |
 | Setups are not flushed | A power cut just after a save can lose that file | Write drafts and releases with `SafeWrite.replaceFile` |
