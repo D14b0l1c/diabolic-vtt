@@ -60,6 +60,8 @@ const ROUTES = Object.freeze([
   { path: "/api/map-upload", need: "dm" },
   { path: "/api/map-projects", need: "dm" },       // rooms being drawn (docs/map-drafts.md)
   { prefix: "/api/map-projects/", need: "dm" },
+  { path: "/api/builder/map", need: "dm" },        // the Map Builder's own page (docs/map-library.md)
+  { prefix: "/api/builder/map/", need: "dm" },
   // the campaign library and the Campaign Creator (docs/campaign-creator.md): making, saving, uploading, exporting and importing
   { prefix: "/api/creator", need: "dm" },
   { prefix: "/api/library/", need: "dm" },

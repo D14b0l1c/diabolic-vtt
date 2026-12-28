@@ -58,6 +58,9 @@
     ctx.fillStyle = PAPER; ctx.fillRect(0, 0, v.width, v.height);
     if (background) ctx.drawImage(background, 0, 0, v.width, v.height);
     const openings = new Map(); for (const e of scene.entities) if (e.kind === "opening" && !(play && e.secret)) { if (!openings.has(e.parentId)) openings.set(e.parentId, []); openings.get(e.parentId).push(e); }
+    // Walls, doors and windows without art over a picture (from a Universal VTT file) are in the picture already: only the DM sees where they are.
+    const bare = e => !!scene.background && !(e.kind === "opening" ? e.style || thing(scene, e.parentId).material : e.material);
+    const line = (a, b, color) => { const [x, y] = v.xy(a), [x2, y2] = v.xy(b); ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x2, y2); for (const [w, c] of [[5, "rgba(0,0,0,.6)"], [2.5, color]]) { ctx.lineWidth = w; ctx.strokeStyle = c; ctx.stroke(); } };
     for (const e of painted(scene)) {
       if ((hidden && hidden.has(e.layerId)) || (seen && outside(e))) continue;
       if (e.kind === "floor" || (e.kind === "roof" && roofs)) {
@@ -70,6 +73,10 @@
         if (a) ctx.drawImage(a.image, -w * square / 2, -h * square / 2, w * square, h * square);
         else { ctx.fillStyle = PLAIN; ctx.strokeStyle = INK; ctx.lineWidth = 1.5; ctx.fillRect(-square * .35, -square * .35, square * .7, square * .7); ctx.strokeRect(-square * .35, -square * .35, square * .7, square * .7); }
         ctx.restore();
+      } else if ((e.kind === "wall" || e.kind === "opening") && bare(e)) {
+        if (play) continue;
+        if (e.kind === "wall") line(e.a, e.b, e.blocksSight === false ? "#f5a8b8" : "#ff5470");
+        else { const w = thing(scene, e.parentId); line(...[e.offsetTicks, e.offsetTicks + e.widthTicks].map(t => Geometry.along(w.a, w.b, t)), e.type === "window" ? "#5fb8ff" : "#5fdc8c"); }
       } else if (e.kind === "wall") {
         const cuts = (openings.get(e.id) || []).sort((a, b) => a.offsetTicks - b.offsetTicks), whole = Geometry.length(e.a, e.b), a = e.material && art(e.material); let from = 0;
         const piece = (f, t) => { if (t > f) along(Geometry.along(e.a, e.b, f), Geometry.along(e.a, e.b, t), (long, thick) => {

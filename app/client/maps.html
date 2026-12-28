@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Map Builder - Diabolic VTT</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="import-gaps.css">
+<link rel="stylesheet" href="add-to.css">
+<link rel="stylesheet" href="map-builder.css">
+<link rel="stylesheet" href="maps.css">
+</head>
+<body class="maps">
+<main id="maps">
+  <p><a href="/">Back to the table</a> · <a href="characters.html">Character Builder</a></p>
+  <h1>Map Builder</h1>
+  <p>Make your maps here. You need no game. A map holds one room or several, and a region map that joins them.</p>
+  <form id="mpKey" hidden><label>The DM passphrase of this server <input type="password" name="key" autocomplete="current-password" required></label> <button>Open</button></form>
+  <div id="mpAll" hidden>
+    <p class="ch-top"><button type="button" id="mpNew" class="go">Make a new map</button> <button type="button" id="mpImport" class="ghost">Bring in a file</button> <button type="button" id="mpTake" class="ghost">Take one from a game or campaign</button></p>
+    <p class="hint">A file is a map saved here, a picture, a PDF with a map in it, or a Universal VTT file (.dd2vtt, .uvtt, .df2vtt).</p>
+  </div>
+  <input type="file" id="mpPick" aria-label="Map file" hidden>
+  <p id="chMsg" role="alert"></p>
+  <div id="mpCard"></div>
+  <div id="mpYours" hidden>
+    <h2>Your maps</h2>
+    <p id="chNone" class="hint" hidden>No map yet.</p>
+    <ul id="chList"></ul>
+    <p class="hint">Your maps are kept on this server, apart from every game and campaign.</p>
+  </div>
+</main>
+<div id="toast" role="status" hidden></div>
+<script src="content-key.js"></script>
+<script src="import-gaps.js"></script>
+<script src="map-import.js"></script>
+<script src="add-to.js"></script>
+<script src="maps-host.js"></script>
+<script src="/engine/scene-geometry.js"></script>
+<script src="/engine/scene-model.js"></script>
+<script src="/engine/scene-commands.js"></script>
+<script src="/engine/environment.js"></script>
+<script src="/engine/map-noise.js"></script>
+<script src="/engine/map-reach.js"></script>
+<script src="/engine/map-generators.js"></script>
+<script src="scene-draw.js"></script>
+<script src="map-builder-core.js"></script>
+<script src="map-from-setup.js"></script>
+<script src="map-builder.js"></script>
+<script src="/engine/atlas.js"></script>
+<script src="region-builder.js"></script>
+<script src="ui-dialogs.js"></script>
+<script src="maps.js"></script>
+</body>
+</html>

@@ -42,6 +42,19 @@ function create({ root, before = () => {}, warn = () => {} }) {
       SafeWrite.replaceFile(file, JSON.stringify(project), { mode: 0o600, retries: 20 });
       SafeWrite.flushFolder(root);
     },
+    // when anything of it was last written, as an ISO date, or null
+    changedAt(id) {
+      const at = [], look = f => { try { at.push(fs.statSync(f).mtimeMs); } catch (e) { if (e.code !== "ENOENT") throw e; } }, drafts = path.join(root, part(id), "drafts");
+      look(projectFile(id)); let boards = []; try { boards = fs.readdirSync(drafts); } catch (e) { if (e.code !== "ENOENT") throw e; }
+      for (const b of boards) for (const f of fs.readdirSync(path.join(drafts, b))) look(path.join(drafts, b, f));
+      return at.length ? new Date(Math.max(...at)).toISOString() : null;
+    },
+    // Everything of a project; with kept, all but the project itself. It has another name first, so that a stop halfway leaves no half of it.
+    removeProject(id, kept = false) {
+      const dir = path.join(root, part(id)), away = f => { if (!fs.existsSync(f)) return; const gone = path.join(root, ".removed-" + id + "-" + path.basename(f)); fs.rmSync(gone, { recursive: true, force: true }); fs.renameSync(f, gone); SafeWrite.flushFolder(root); try { fs.rmSync(gone, { recursive: true, force: true, maxRetries: 5 }); } catch (e) { warn("What was deleted of a map project is still on the disk: " + e.message); } };
+      if (kept) for (const f of ["drafts", "releases"]) away(path.join(dir, f)); else away(dir);
+    },
+    removeBoard(project, board) { try { fs.rmSync(draftDir(project, board), { recursive: true, force: true, maxRetries: 5 }); } catch (e) { warn("The drawing of a deleted room is still on the disk: " + e.message); } },
     // A release is written once: the same id is the same content.
     saveRelease(project, id, text) {
       if (!RELEASE.test(id)) throw new Error("Not a release id.");

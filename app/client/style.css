@@ -1174,16 +1174,16 @@ body.self-run #npcCard .npc-do button { min-height: 52px; font-size: 1.15rem; } 
 }
 /* the DM paused the game: said on every screen, over the map, without blocking a press */
 #pausedBanner { position: fixed; left: 50%; top: 10px; transform: translateX(-50%); z-index: 60; pointer-events: none; padding: 8px 36px; font-size: 2rem; font-weight: 700; background: var(--panel); border: 3px solid var(--gold); border-radius: 12px; } #pausedBanner[hidden] { display: none; }
-/* The Character Builder page (characters.html, docs/character-builder.md) */
-body.characters { display: block; height: auto; min-height: 100vh; overflow: auto; }
-#characters { max-width: 860px; margin: 0 auto; padding: 20px 16px 60px; }
-#characters #chList { list-style: none; margin: 0; padding: 0; }
-#characters .ch-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; padding: 12px; margin: 0 0 10px; border: 1px solid var(--line); border-radius: 10px; }
-#characters .ch-who { flex: 1 1 180px; min-width: 0; } #characters .ch-who b, #characters .ch-who small { display: block; overflow-wrap: anywhere; }
-#characters .ch-do, #characters .ch-top { display: flex; flex-wrap: wrap; gap: 6px; }
-#characters button { min-height: 44px; }
+/* The pages of the builders: characters.html (docs/character-builder.md) and maps.html (docs/map-library.md) */
+body:is(.characters, .maps) { display: block; height: auto; min-height: 100vh; overflow: auto; }
+:is(#characters, #maps) { max-width: 860px; margin: 0 auto; padding: 20px 16px 60px; }
+#chList { list-style: none; margin: 0; padding: 0; }
+:is(#characters, #maps) .ch-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; padding: 12px; margin: 0 0 10px; border: 1px solid var(--line); border-radius: 10px; }
+:is(#characters, #maps) .ch-who { flex: 1 1 180px; min-width: 0; } :is(#characters, #maps) .ch-who b, :is(#characters, #maps) .ch-who small { display: block; overflow-wrap: anywhere; }
+:is(#characters, #maps) .ch-do, :is(#characters, #maps) .ch-top { display: flex; flex-wrap: wrap; gap: 6px; }
+:is(#characters, #maps) button { min-height: 44px; }
 #chMsg:empty { display: none; }
-#characters a, #toCharacters a { color: var(--gold); }
+:is(#characters, #maps) a, :is(#toCharacters, #toMaps) a { color: var(--gold); }
 
 /* the DM's Homebrew panel (workshop.js) */
 #workshop .bad, #workshop .ws-error summary, #workshop .ws-blocked { color: var(--bad); }
