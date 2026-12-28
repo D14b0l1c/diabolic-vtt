@@ -7,8 +7,8 @@
 (function (root, factory) {
   if (typeof module === "object" && module.exports) module.exports = factory(require("../engine/homebrew-fields.js")); else { root.HomebrewPage = factory(root.HomebrewFields); root.HomebrewPage.start(root.document); }
 })(typeof globalThis === "object" ? globalThis : this, function (Fields) {
-  const KINDS = [["spell", "Spells"], ["magic-item", "Magic items"], ["item", "Items"], ["weapon", "Weapons"], ["armor", "Armor"], ["feat", "Feats"], ["background", "Backgrounds"], ["race", "Races"], ["class", "Classes"], ["subclass", "Paths of classes"], ["ability", "Rules and features"], ["effect", "Effects"], ["monster", "Monsters"]];
-  const MADE = KINDS.filter(([k]) => k !== "monster"), GAME_ONLY = ["class", "effect"]; // (a campaign's folder has no place for these)
+  const KINDS = [["spell", "Spells"], ["magic-item", "Magic items"], ["item", "Items"], ["weapon", "Weapons"], ["armor", "Armor"], ["feat", "Feats"], ["background", "Backgrounds"], ["race", "Races"], ["class", "Classes"], ["subclass", "Paths of classes"], ["ability", "Rules and features"], ["effect", "Effects"], ["condition", "Conditions"], ["npc", "NPCs"], ["monster", "Monsters"]];
+  const MADE = KINDS.filter(([k]) => k !== "monster"), GAME_ONLY = ["class", "effect", "condition", "npc"]; // (a campaign's folder has no place for these)
   const needs = raw => new Set(["/name", ...Fields.of(raw.kind).filter(d => d.ask === "must").map(d => "/data/" + d.key)]);
 
   function boxes(raw, findings = [], typed = {}, wrong = {}) {
@@ -108,7 +108,7 @@
   }
   async function addTo(list) {
     const only = list.filter(t => GAME_ONLY.includes(t.kind)), operation = Object.fromEntries(list.map(t => [keyOf(t), "hb-" + crypto.getRandomValues(new Uint32Array(4)).join("-")])), done = new Set();
-    const got = await AddTo.open({ name: list.length === 1 ? list[0].name : list.length + " things", kinds: only.length ? ["game"] : ["game", "campaign"], note: only.length ? "Classes and effects go into games only, not into a campaign." : "It is a copy. What you change here later does not change it there.",
+    const got = await AddTo.open({ name: list.length === 1 ? list[0].name : list.length + " things", kinds: only.length ? ["game"] : ["game", "campaign"], note: only.length ? "Classes, effects, conditions and NPCs go into games only, not into a campaign." : "It is a copy. What you change here later does not change it there.",
       onPick: async place => {
         let wait = false; const target = place.kind === "game" ? { game: place.id } : { campaign: place.ref };
         for (const t of list) {

@@ -21,7 +21,7 @@ test("every kind has a form, and what it calls needed is enough to keep and to u
   for (const [kind] of Page.KINDS.filter(([k]) => k !== "monster")) {
     const { raw, wrong } = least(kind); assert.deepEqual(wrong, {}, kind); assert.equal(raw.left, undefined);
     const kept = KINDS[kind].check({ ...raw, id: "my-thing-abcdef" }); assert.ok(kept.data, kind + ": " + JSON.stringify(kept.findings));
-    const made = B.inGame({ kind, id: "my-thing-abcdef", name: kept.name, data: kept.data }); assert.ok(kind === "effect" ? made.preset : made.option, kind);
+    const made = B.inGame({ kind, id: "my-thing-abcdef", name: kept.name, data: kept.data }); assert.ok(made[{ effect: "preset", condition: "condition", npc: "person" }[kind] || "option"], kind);
   }
   assert.deepEqual(Page.KINDS.map(([k]) => k).sort(), Object.keys(KINDS).sort());
 });
@@ -70,7 +70,7 @@ test("over HTTP: made from an original, brought in from a file, saved as one, al
   const [made, mine] = await ask("POST", "/api/builder/spell", { name: "Blue Light", data: light.data, origin: light.origin }); assert.equal(made, 201, JSON.stringify(mine)); assert.equal(mine.origin.license, "CC-BY-4.0");
   assert.equal((await ask("GET", HB + "originals/spell/light"))[1].name, "Light"); assert.deepEqual(code(await ask("GET", HB + "originals/spell/none")), [404, "NOT_FOUND"]);
   const [, opened] = await ask("POST", HB + "open", { file: sample() }), [, seen] = await ask("POST", HB + "check", { entries: opened.entries, source: opened.head.source }); assert.ok(seen.things.every(x => !x.problems.length));
-  const [brought, kept] = await ask("POST", HB + "bring", opened); assert.equal(brought, 201, JSON.stringify(kept)); assert.equal(kept.things.length, 14);
+  const [brought, kept] = await ask("POST", HB + "bring", opened); assert.equal(brought, 201, JSON.stringify(kept)); assert.equal(kept.things.length, sample().entries.length);
   const [again, more] = await ask("POST", HB + "bring", opened); assert.equal(again, 201); assert.notEqual(more.things[0].id, kept.things[0].id, "nothing that is there is replaced");
   const satchel = kept.things.find(x => x.name === "Keeper's Satchel"), [, file] = await ask("POST", HB + "file", { things: [satchel], title: "Satchel" }); assert.ok(file.added.length); assert.equal(file.pack.license.redistribution, "allowed");
   assert.deepEqual(code(await ask("POST", HB + "bring", { entries: [{ kind: "spell", id: "x", name: "X", data: { level: 99 } }] })), [422, "NOT_USABLE"]); assert.deepEqual(code(await ask("POST", HB + "file", { things: [] })), [400, "BAD_REQUEST"]);
@@ -86,9 +86,12 @@ test("a game keeps its copy: in the rules lists at once, with what it needs, hid
   const [, one] = await ask("POST", "/api/games", { campaign: "mounted/diabolic-vtt", name: "One" }), k = [one.dmKey], game = one.game.id;
   assert.deepEqual(code(await add(named("Lantern Call"), { game })), [403, "DM_KEY_REQUIRED"]);
   const dm = await f.screen("dm", "Table DM", "&gamekey=" + encodeURIComponent(one.dmKey)), player = await f.screen("player", "Player One", one.game.joinCode ? "&code=" + one.game.joinCode : "");
-  for (const x of [named("Lantern Call"), named("Keeper's Satchel"), named("Steady Light"), named("Lamplighter"), secret]) { const r = await add(x, { game }, k); assert.equal(r[0], 200, x.name + JSON.stringify(r[1])); }
+  for (const x of [named("Lantern Call"), named("Keeper's Satchel"), named("Steady Light"), named("Lamplighter"), named("Mira Tallow"), named("Bram Ladder"), named("Tar-soaked"), secret]) { const r = await add(x, { game }, k); assert.equal(r[0], 200, x.name + JSON.stringify(r[1])); }
   const rules = async (kind, who) => { const out = await (await f.get("/api/rules-catalog?kind=" + kind + (who === dm ? "&role=dm" : ""), { "x-connection": who.id })).json(); return out.options.map(e => e.name); };
   assert.ok((await rules("spell", player)).includes("Lantern Call")); const seen = await rules("item", player); assert.ok(seen.includes("Keeper's Satchel") && seen.includes("Signal Lens"), "with what is in it"); assert.ok(!seen.includes("Secret Key")); assert.ok((await rules("item", dm)).includes("Secret Key"));
+  const lists = async who => (await (await f.get("/api/catalog" + (who === dm ? "?role=dm" : ""), { "x-connection": who.id })).json()), own = await lists(dm);
+  assert.deepEqual(own.homebrewPeople.map(p => [p.name, p.why]), [["Mira Tallow", undefined], ["Bram Ladder", undefined]], "NPCs with numbers of their own and with a monster's"); assert.deepEqual(own.homebrewConditions.map(c => c.name), ["Tar-soaked"]);
+  const theirs = await lists(player); assert.equal(theirs.homebrewPeople, undefined); assert.equal(theirs.homebrewConditions, undefined);
   assert.equal((await add(named("Lantern Call"), { game }, k))[0], 200, "the same thing again changes nothing");
   await ask("PUT", "/api/builder/spell/" + named("Lantern Call").id, { rev: 1, name: "Lamp Call" }); assert.deepEqual(code(await add(named("Lantern Call"), { game }, k)), [409, "NAME_TAKEN"]);
   assert.ok((await rules("spell", player)).includes("Lantern Call"), "a change in the library does not change the game"); assert.equal((await add(named("Lantern Call"), { game, replace: true }, k))[0], 200); assert.ok((await rules("spell", player)).includes("Lamp Call"));
@@ -106,5 +109,5 @@ test("a campaign of the DM's own gets a copy among its rules; a class, an effect
   for (const x of ["Lantern Call", "Glimmerfolk", "Everlit Wick", "Night Watch"]) { const r = await add(named(x)); assert.equal(r[0], 200, x + JSON.stringify(r[1])); assert.ok(file().includes(x)); }
   assert.equal((await add(named("Lantern Call")))[0], 200, "the same thing again changes nothing"); await ask("PUT", "/api/builder/spell/" + named("Lantern Call").id, { rev: 1, dmOnly: true });
   assert.deepEqual(code(await add(named("Lantern Call"))), [409, "NAME_TAKEN"]); assert.equal((await add(named("Lantern Call"), { replace: true }))[0], 200); assert.equal(file().split('"Lantern Call"').length, 2);
-  for (const x of ["Lamplighter", "Steady Light", "Keeper's Satchel"]) assert.deepEqual(code(await add(named(x))), [422, "NOT_IN_CAMPAIGN"], x);
+  for (const x of ["Lamplighter", "Steady Light", "Mira Tallow", "Tar-soaked", "Keeper's Satchel"]) assert.deepEqual(code(await add(named(x))), [422, "NOT_IN_CAMPAIGN"], x);
 });

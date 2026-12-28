@@ -325,7 +325,7 @@
     ${c.bundle && !c.busy ? bundle(c) : ""}${c.draft && c.drawDraft ? c.drawDraft(c.draft, esc) : ""}${c.file && !c.busy && !c.draft ? `<section class="ws-file"><h4>${esc(c.file.fileName)} <button type="button" class="mini" data-w="close">Put it away</button></h4>${c.file.error ? `<p class="bad">${esc(c.file.error.message)}</p>` : ""}${problems(c)}${
       c.file.state === "needs_mapping" ? table(c) : ""}${c.file.state === "ready" ? preview(c) + (c.file.table ? `<details><summary>Change the columns</summary>${table(c)}</details>` : "") : ""}${["queued", "checking"].includes(c.file.state) ? `<button type="button" class="mini" data-w="again">Check again</button>` : ""}</section>` : ""}
     ${c.library ? "" : people(c) + installed(c) + passOn(c)}`;
-  const PASTE = [["spell", "a spell"], ["magic-item", "a magic item"], ["item", "an item"], ["weapon", "a weapon"], ["armor", "armor"], ["monster", "a monster"], ["feat", "a feat"], ["background", "a background"], ["race", "a race"], ["subclass", "a path of a class"], ["class", "a class"], ["ability", "a rule or feature"]];
+  const PASTE = [["spell", "a spell"], ["magic-item", "a magic item"], ["item", "an item"], ["weapon", "a weapon"], ["armor", "armor"], ["monster", "a monster"], ["feat", "a feat"], ["background", "a background"], ["race", "a race"], ["subclass", "a path of a class"], ["class", "a class"], ["ability", "a rule or feature"], ["npc", "an NPC"], ["condition", "a condition"]];
   // a table's form as the mapping the server takes
   function mappingOf(form, headers) {
     const v = new FormData(form), text = k => String(v.get(k) || "").trim(), fields = v.getAll("column");

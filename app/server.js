@@ -10525,8 +10525,16 @@ function placeHomebrew(t, id) {
 // collection, or none, changes nothing: an NPC is a character sheet like any other from then on, and what the DM alone may know of them is in
 // state.homebrewPeople { <sheet id>: { key, notes } }, never on the sheet, since a companion's sheet goes to its player. A condition is on a
 // token by its key, and state.homebrewConditions { <key>: { name, text, does, dmOnly } } says what it is, once for the whole game.
-const homebrewPeopleList = () => (typeof homebrewLibrary === "undefined" || !homebrewLibrary ? [] : homebrewLibrary.peopleOf(GAME_ID)).map(({ key, name, race, sheet, why, dmOnly, collection }) => ({ key, name, race, cls: sheet ? sheet.cls : "", ...(why ? { why } : {}), ...(dmOnly ? { dmOnly: true } : {}), collection }));
-const homebrewConditionList = () => (typeof homebrewLibrary === "undefined" || !homebrewLibrary ? [] : homebrewLibrary.conditionsOf(GAME_ID)).map(({ key, collection, ...c }) => ({ key, ...conditionShown(c), collection }));
+// Those of the installed collections this game uses, and those added to it from the Homebrew Builder.
+const inLibrary = what => typeof homebrewLibrary === "undefined" || !homebrewLibrary ? [] : homebrewLibrary[what](GAME_ID), fromBuilder = what => typeof builderEntries === "undefined" ? [] : builderEntries().map(e => e[what]).filter(Boolean);
+const gameConditions = () => [...inLibrary("conditionsOf"), ...fromBuilder("condition")];
+function gamePeople() {
+  const own = fromBuilder("person"); if (!own.length) return inLibrary("peopleOf");
+  const blocks = new Map(fromBuilder("block").map(b => [b.key, b.data])), free = WorkshopLibrary.freeMonsters();
+  return [...inLibrary("peopleOf"), ...own.map(({ entry, key, collection }) => ({ ...HomebrewKinds.personOf(entry, key, id => blocks.get(id) || free.get(id) || null), collection }))];
+}
+const homebrewPeopleList = () => gamePeople().map(({ key, name, race, sheet, why, dmOnly, collection }) => ({ key, name, race, cls: sheet ? sheet.cls : "", ...(why ? { why } : {}), ...(dmOnly ? { dmOnly: true } : {}), collection }));
+const homebrewConditionList = () => gameConditions().map(({ key, collection, ...c }) => ({ key, ...conditionShown(c), collection }));
 const conditionShown = c => ({ name: c.name, text: c.text, does: c.does.map(k => HomebrewFields.DOES[k]), ...(c.dmOnly ? { dmOnly: true } : {}) });
 function plainRecord(v) { return !!v && typeof v === "object" && !Array.isArray(v); }
 function personKept(id) { const all = state.homebrewPeople, p = plainRecord(all) && Object.hasOwn(all, id) ? all[id] : null; return plainRecord(p) && typeof p.key === "string" && /^hb-[a-z0-9-]{1,80}:npc:[a-z0-9-]{1,80}$/.test(p.key) ? p : null; }
@@ -10544,7 +10552,7 @@ function ownConditionsAsked(t, conds, dm) {
   const has = (Array.isArray(t.conds) ? t.conds : []).filter(c => typeof c === "string" && c.startsWith("hb-"));
   if (!dm) return [...conds.filter(c => !has.includes(c) && !(typeof c === "string" && c.startsWith("hb-"))), ...has];
   const fresh = [...new Set(conds)].filter(c => typeof c === "string" && c.startsWith("hb-") && !has.includes(c)); if (!fresh.length) return conds;
-  const there = homebrewLibrary ? homebrewLibrary.conditionsOf(GAME_ID) : [], used = new Set(state.tokens.flatMap(o => Array.isArray(o.conds) ? o.conds : [])), next = {};
+  const there = gameConditions(), used = new Set(state.tokens.flatMap(o => Array.isArray(o.conds) ? o.conds : [])), next = {};
   for (const [k, c] of Object.entries(plainRecord(state.homebrewConditions) ? state.homebrewConditions : {})) if (used.has(k)) next[k] = c;
   for (const key of fresh) {
     const c = there.find(c => c.key === key);
@@ -10569,7 +10577,7 @@ function peopleNotes() {
 function placePerson(t, key, who) {
   let sh = state.sheets.find(s => s.role === "npc" && s.brew === key && (personKept(s.id) || {}).key === key);
   if (sh && state.tokens.some(o => o.sheetId === sh.id)) throw Error(`${sh.name} is on a map already. Move that token, or remove it first.`);
-  const p = (homebrewLibrary ? homebrewLibrary.peopleOf(GAME_ID) : []).find(p => p.key === key);
+  const p = gamePeople().find(p => p.key === key);
   if (!sh) {
     if (!p) throw Error("This game does not use that NPC now. Choose them from the list again.");
     if (!p.sheet) throw Error(p.why);
@@ -13349,7 +13357,7 @@ function placeInGame(copy, { gameId, replace = false, another = false }) {
 const builderRead = new WeakMap();
 function builderEntries() {
   return (Array.isArray(state.builderEntries) ? state.builderEntries : []).filter(e => e && typeof e === "object").map(e => {
-    if (!builderRead.has(e)) { let out = null; try { const { data, name } = HomebrewBuilder.KINDS.includes(e.kind) && typeof e.id === "string" ? BuilderKinds.KINDS[e.kind].check(e) : {}; if (data) out = HomebrewBuilder.inGame({ ...HomebrewBuilder.entryOf(e), name, data }); } catch (x) { console.error("A thing added to the game cannot be used: " + x.message); } builderRead.set(e, out); }
+    if (!builderRead.has(e)) { let out = null; try { const { data, name } = Object.hasOwn(BuilderKinds.KINDS, e.kind) && typeof e.id === "string" ? BuilderKinds.KINDS[e.kind].check(e) : {}; if (data) out = HomebrewBuilder.inGame({ ...HomebrewBuilder.entryOf(e), name, data }); } catch (x) { console.error("A thing added to the game cannot be used: " + x.message); } builderRead.set(e, out); }
     return builderRead.get(e);
   }).filter(Boolean);
 }
@@ -13371,7 +13379,7 @@ function placeEntries(things, { gameId, replace = false, another = false }) {
   });
   if (JSON.stringify(next) === JSON.stringify(before || [])) return;
   if (next.length > GAME_ENTRIES) throw builderRefusal(507, "TOO_MANY", "A game holds up to " + GAME_ENTRIES + " things of your own.");
-  const heard = () => { rulesCache.cat = null; for (const kind of HomebrewKinds.KINDS) if (kind !== "effect") broadcast({ type: "rulesCatalog", kind }); for (const c of clients) tellHomebrewEffects(c, true); };
+  const heard = () => { rulesCache.cat = null; for (const kind of HomebrewKinds.KINDS) if (!["effect", "npc", "condition"].includes(kind)) broadcast({ type: "rulesCatalog", kind }); for (const c of clients) tellHomebrewEffects(c, true); broadcastCatalog(); };
   const undo = () => { state.builderEntries = before; if (before === undefined) delete state.builderEntries; rulesCache.cat = null; };
   state.builderEntries = next; rulesCache.cat = null;
   // one thing that refers to nothing would keep all the others out of the lists
@@ -13479,7 +13487,7 @@ function homebrewBuilderRoute(req, res, url, p) {
     return answer(() => { if (!one[2]) return json(200, { things: originalsHere().list(one[1]) }); const e = originalsHere().get(one[1], one[2]); return e ? json(200, e) : v1Error(res, 404, "NOT_FOUND", "The free rules have no such thing."); });
   }
   // what is in the library may be referred to as well
-  const known = async () => new Set([...shippedRules(), ...(await builderLibrary.list({ kinds: HomebrewBuilder.KINDS })).map(HomebrewBuilder.keyOf)]);
+  const known = async () => new Set([...shippedRules(), ...WorkshopLibrary.freeMonsters().keys(), ...(await builderLibrary.list()).map(HomebrewBuilder.keyOf)]);
   if (p === "/api/homebrew-builder/check") return post(async ({ entries, source }) => json(200, { things: HomebrewBuilder.check(entries, { known: await known(), ...(source && typeof source === "object" ? { source } : {}) }) }));
   if (p === "/api/homebrew-builder/open") return post(({ file }) => json(200, HomebrewBuilder.open(file)));
   if (p === "/api/homebrew-builder/table") return post(({ text, kind, weight }) => json(200, HomebrewBuilder.table(text, { kind, weight })));

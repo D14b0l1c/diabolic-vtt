@@ -1,7 +1,7 @@
 # The Homebrew Builder
 
-Make and change your own spells, magic items, items, weapons, armor, feats, backgrounds, races, classes, paths of classes, rules and features, and
-effects. You need no game and no campaign. Open **Homebrew Builder** on the first page, or `/homebrew.html`.
+Make and change your own spells, magic items, items, weapons, armor, feats, backgrounds, races, classes, paths of classes, rules and features,
+effects, conditions and NPCs. You need no game and no campaign. Open **Homebrew Builder** on the first page, or `/homebrew.html`.
 
 It is for the DM: a server with a passphrase asks for it.
 
@@ -36,11 +36,11 @@ Monsters that came with a file are in the list too; they have a [builder of thei
 | | A game | A campaign of your own |
 |---|---|---|
 | Spells, items, weapons, armor, magic items, feats, backgrounds, races, paths, rules | yes | yes |
-| Classes and effects | yes | no |
+| Classes, effects, conditions and NPCs | yes | no |
 | A pack that holds other things of your homebrew | yes, with them | no |
 
 In a game they are in the lists of the character builder and the sheets at once, like [installed homebrew](homebrew-guide.md#what-the-table-does-not-work-out),
-and the Workshop does not have to be on. They are part of the saved game, so they are in its backups.
+and the Workshop does not have to be on. Conditions and NPCs are in the DM's lists, and so are effects. They are part of the saved game, so they are in its backups.
 
 ## Not there yet
 

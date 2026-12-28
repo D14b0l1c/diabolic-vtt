@@ -86,7 +86,7 @@ function originals(pack, files) {
   const steps = read => { const out = []; for (let level = 1; level <= 20; level++) { const count = read(level); if (count && (!out.length || out.at(-1).count !== count)) out.push({ level, count }); } return out; };
   const some = o => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== null && v !== undefined && v !== "" && !(Array.isArray(v) && !v.length)));
   const made = [...listed].flatMap(kind => lists.list(kind, { role: "dm" }).map(o => { const { id, kind: _k, name, source: _s, references: _r, ...data } = lists.get(o.id, { role: "dm" }); return { kind, id: id.split(":")[2], name, data: some(copy(data)), origin }; }))
-    .concat(pack.entries.filter(e => KINDS.includes(e.kind) && !listed.has(e.kind)).map(e => {
+    .concat(pack.entries.filter(e => KINDS.includes(e.kind) && !listed.has(e.kind) && e.kind !== "condition").map(e => {
       const { subclassLevels, ...data } = some(copy(e.data)); // (a class of one's own says at which level its own paths begin)
       if (e.kind === "class" && data.casting) {
         const cantrips = steps(l => knownLimits(e.id, l).cantrips), known = steps(l => knownLimits(e.id, l).spellsKnown);
@@ -94,6 +94,7 @@ function originals(pack, files) {
       }
       return { kind: e.kind, id: e.id, name: e.name, data, origin };
     }));
+  // (the game has the conditions of the rules itself, and one of your own may not be called the same)
   const at = new Map(made.map(e => [placeOf(e), e]));
   return Object.freeze({ list: kind => made.filter(e => e.kind === kind).map(({ id, name }) => ({ id, name })).sort((a, b) => a.name.localeCompare(b.name)), get: (kind, id) => { const e = at.get(kind + ":" + id); return e ? copy(e) : null; } });
 }
@@ -131,10 +132,20 @@ function file(things, { title = "", author = "", share = false, version = "1.0.0
 }
 
 // A thing as a game keeps it, in its saved game (state.builderEntries), and how the rules lists have it there.
-const inGame = t => ({ option: ["effect", "monster"].includes(t.kind) ? null : { ...Kinds.optionOf(t), collection: SOURCE.name }, preset: t.kind === "effect" ? Kinds.presetOf(t, keyOf(t)) : null });
-// How a campaign keeps a thing (content/rules-catalog.json): the entry, or why it cannot. A campaign's folder has no place for whole classes and effects.
+// { option } for the rules lists, { preset } for the DM's effects, { condition }, { person } (npc.js personOf reads it with the monsters there are) or
+// { block }, a monster whose numbers an NPC uses.
+function inGame(t) {
+  const collection = SOURCE.name, key = keyOf(t);
+  if (t.kind === "effect") return { preset: Kinds.presetOf(t, key) };
+  if (t.kind === "condition") return { condition: { key, ...Kinds.conditionOf(t), collection } };
+  if (t.kind === "npc") return { person: { entry: entryOf(t), key, collection } };
+  if (t.kind === "monster") return { block: { key, data: { ...t.data, name: t.name } } };
+  return { option: { ...Kinds.optionOf(t), collection } };
+}
+// How a campaign keeps a thing (content/rules-catalog.json): the entry, or why it cannot. A campaign's folder has no place for whole classes, effects, conditions and these NPCs.
 function forCampaign(t) {
-  if (t.kind === "class" || t.kind === "effect") refuse(422, "NOT_IN_CAMPAIGN", `"${t.name}" is ${t.kind === "class" ? "a class" : "an effect"}. A campaign cannot carry these yet. Add it to a game.`);
+  const what = { class: "a class", effect: "an effect", npc: "an NPC", condition: "a condition" }[t.kind];
+  if (what) refuse(422, "NOT_IN_CAMPAIGN", `"${t.name}" is ${what}. A campaign cannot carry these yet. Add it to a game.`);
   const own = Kinds.refsOf(t.kind, t.data).some(r => r.ref.startsWith(NAMESPACE + ":")); if (own) refuse(422, "NOT_IN_CAMPAIGN", `"${t.name}" holds other things of your library. A campaign cannot carry that yet. Add it to a game.`);
   const { manual, collection, id, ...option } = Kinds.optionOf(entryOf(t)); return option;
 }
