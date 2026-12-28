@@ -1,6 +1,6 @@
 # Storage inventory
 
-What the server writes to the disk today, operation by operation: 72 operations, and 108 functions in the source that write. It is the list to work from before the game's data moves into a database: an operation that is not here has not been thought about, and must not be moved. A test keeps it complete ([The guard](#the-guard)).
+What the server writes to the disk today, operation by operation: 73 operations, and 111 functions in the source that write. It is the list to work from before the game's data moves into a database: an operation that is not here has not been thought about, and must not be moved. A test keeps it complete ([The guard](#the-guard)).
 
 The game is one object in memory. An action changes it, the sender is answered and every screen is told, and up to a second later the whole game is written as one file. `<game>` below is the game's own folder: the data folder itself for the first ("root") game, `games/<id>/` for the others. "Server" in the column Scope means data that belongs to no single game.
 
@@ -83,7 +83,7 @@ The game is one object in memory. An action changes it, the sender is answered a
 | `campaign-duplicate` | POST /api/library/campaigns/duplicate | `manageRoute` in server.js; `duplicateCampaign`, `pinCopy`, `copyPack`, `moveFolder` in engine/game-library.js | a copy of the campaign folder | server | after | none | the key of the running game; the campaign exists | made beside its place and renamed; most files not flushed | no | library-manage |
 | `campaign-delete` | POST /api/library/campaigns/delete | `manageRoute` in server.js; `deleteCampaign`, `moveFolder`, `discard` in engine/game-library.js | removes the campaign folder | server | after | none | the key of the running game; a custom campaign no game uses | renamed, then removed | no | library-manage |
 | `campaign-import` | POST /api/library/import: check and apply | `libraryPackageRoute` in server.js; `importZip` in engine/campaign-package.js | check: a scratch folder in the data folder; apply: a new campaign folder | server | after (check: after the scratch folder is removed) | none | who may use the dashboard; the package's names, sizes and contents | unpacked beside its place and renamed; not flushed | no | campaign-creator, api-contract |
-| `campaign-export` | GET /api/library/export | `libraryPackageRoute` in server.js; `exportZip` in engine/campaign-package.js | a temporary ZIP in the data folder | server | after; the file is removed when it has been sent | none | who may use the dashboard | written under another name and renamed | no | campaign-creator |
+| `campaign-export` | GET /api/library/export | `libraryPackageRoute` in server.js; `exportZip`, `writeZip` in engine/campaign-package.js | a temporary ZIP in the data folder | server | after; the file is removed when it has been sent | none | who may use the dashboard | written under another name and renamed | no | campaign-creator |
 | `campaign-recover` | Any reading of the library | `campaigns`, `recoverPublish` in engine/game-library.js | puts back or removes what an interrupted publication left | server | after | none | the name marks a leftover | renamed or removed | no | game-instances |
 
 ### Games
@@ -120,6 +120,12 @@ The game is one object in memory. An action changes it, the sender is answered a
 | `database` | none in the server: tools/import_built_in_content.js and tools/import_saved_games.js, and tools/installation_backup.js, which only copies it, run by hand | `begin`, `activate`, `sweep` in storage/sqlite/generations.js; `acquire` in storage/sqlite/lock.js; `probe` in storage/sqlite/probe.js; `loadSqlite` in storage/sqlite/connection.js | the `db` folder: which database is in use, its lock and the database itself ([SQLite foundation](sqlite-foundation.md)) | server | after | none | the runtime, the lock and the version of the tables | by SQLite in one transaction; the small files are replaced through a temporary file and a rename, flushed | no | storage/built-in |
 | `database-import` | none in the server: tools/import_saved_games.js, run by hand | `importFiles` in storage/compat/import.js; `keep`, `sweep` in storage/sqlite/assets.js | reads a whole data folder and never writes there; a new database and its stored files in another folder | server | after | none | the target has nothing but `db`; every row and file is read back; the source did not change meanwhile | into a database that nothing uses until all is verified; stored files through a temporary file and a rename, flushed | no | storage/saved-games, storage/saved-games-command |
 | `database-export` | none in the server: tools/import_saved_games.js, run by hand | `exportFiles` in storage/compat/export.js | today's files, from a database, in a folder that is new | server | after | none | the folder is not there yet or is empty; every digest | into a folder beside it, then one rename | no | storage/saved-games, storage/saved-games-command |
+
+### The installer (a container of its own, not the server)
+
+| Id | Entry point | Function and file | Reads and writes | Scope | Answered, relative to the write | Told to others | Checks before | How written | In a game backup | Test |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `installer-change` | `distribution/dvtt`: setup, packs, rollback | `open`, `move`, `remove` in installer/store.js | campaign folders in packs/, install.lock.json and .dvtt/, beside compose.yaml; never the data folder | the installation | after | none; the tabletop is stopped and started by the launcher | the catalog's checksums; what the host changed is not replaced; one disk, room on it | unpacked beside its place, listed in a journal, renamed and flushed; undone or finished by the next run | no | installer |
 
 ### No write of the game
 
@@ -184,6 +190,7 @@ Kept in memory only, and lost at a restart: when the DM last did something (`dmA
 | `reset-copy` | Copies made before a reset | `<game>/state-before-reset-<time>.json` | a backup like any other |
 | `unread-state` | Files that could not be read | `<game>/state.corrupt-<time>.json` | stay files, never imported silently |
 | `sign-in` | Sign-in records | `auth.json` | server-wide rows, never in a backup or export of a game; "last used" may stay delayed |
+| `installed-packs` | Campaigns of a ready-made server, and the installer's own notes | `packs/`, `install.lock.json`, `.dvtt/`, beside compose.yaml | stay files, outside the data folder; the server only reads `packs/` |
 | `temporary` | Temporary files | *.tmp, .new-*, .import-check-*, .export-*, .map-upload-*, .map-delete-* | stay files, outside the database, and are swept at the start |
 
 Content is not to be copied into the game's rows: a game refers to a revision that does not change, and keeps only what play changed.
