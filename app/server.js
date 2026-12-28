@@ -13404,18 +13404,18 @@ function homebrewBuilderRoute(req, res, url, p) {
     let input; try { input = JSON.parse(b.toString("utf8") || "{}"); if (!input || typeof input !== "object" || Array.isArray(input)) throw 0; } catch { return v1Error(res, 400, "BAD_REQUEST", "The request could not be read."); }
     return answer(() => act(input));
   });
-  const what = p.slice("/api/homebrew-builder/".length), one = what.match(/^originals\/([a-z-]{1,40})(?:\/([a-z0-9-]{1,80}))?$/);
+  const one = p.slice("/api/homebrew-builder/".length).match(/^originals\/([a-z-]{1,40})(?:\/([a-z0-9-]{1,80}))?$/);
   if (one) {
     if (req.method !== "GET") return only("GET");
     return answer(() => { if (!one[2]) return json(200, { things: originalsHere().list(one[1]) }); const e = originalsHere().get(one[1], one[2]); return e ? json(200, e) : v1Error(res, 404, "NOT_FOUND", "The free rules have no such thing."); });
   }
   // what is in the library may be referred to as well
   const known = async () => new Set([...shippedRules(), ...(await builderLibrary.list({ kinds: HomebrewBuilder.KINDS })).map(HomebrewBuilder.keyOf)]);
-  if (what === "check") return post(async ({ entries, source }) => json(200, { things: HomebrewBuilder.check(entries, { known: await known(), ...(source && typeof source === "object" ? { source } : {}) }) }));
-  if (what === "open") return post(({ file }) => json(200, HomebrewBuilder.open(file)));
-  if (what === "table") return post(({ text, kind, weight }) => json(200, HomebrewBuilder.table(text, { kind, weight })));
+  if (p === "/api/homebrew-builder/check") return post(async ({ entries, source }) => json(200, { things: HomebrewBuilder.check(entries, { known: await known(), ...(source && typeof source === "object" ? { source } : {}) }) }));
+  if (p === "/api/homebrew-builder/open") return post(({ file }) => json(200, HomebrewBuilder.open(file)));
+  if (p === "/api/homebrew-builder/table") return post(({ text, kind, weight }) => json(200, HomebrewBuilder.table(text, { kind, weight })));
   // things that were checked, kept in the library with ids of their own
-  if (what === "bring") return post(async ({ entries, head }) => {
+  if (p === "/api/homebrew-builder/bring") return post(async ({ entries, head }) => {
     const h = head && typeof head === "object" ? head : {}, source = h.source && typeof h.source === "object" ? h.source : null;
     const seen = HomebrewBuilder.check(entries, { known: await known(), ...(source ? { source } : {}) }), bad = seen.find(e => e.problems.length || e.status === "unchecked");
     if (bad) throw builderRefusal(422, "NOT_USABLE", `"${bad.name || bad.id}" cannot be kept yet: ${bad.problems.length ? bad.problems[0].message : "it was not checked."}`);
@@ -13427,7 +13427,7 @@ function homebrewBuilderRoute(req, res, url, p) {
     return json(201, { things: kept.map(({ kind, id, name }) => ({ kind, id, name })) });
   });
   // one homebrew file of the things that are named, with what they cannot do without
-  if (what === "file") return post(async ({ things, title, author, share }) => {
+  if (p === "/api/homebrew-builder/file") return post(async ({ things, title, author, share }) => {
     if (!Array.isArray(things) || !things.length || things.length > HomebrewBuilder.LIMITS.entries) throw builderRefusal(400, "BAD_REQUEST", "Tick what the file is to hold.");
     const chosen = []; for (const t of things) chosen.push(await builderLibrary.get(String(t && t.kind), String(t && t.id)));
     const { things: all, added } = await HomebrewBuilder.whole(chosen, (kind, id) => builderLibrary.get(kind, id).catch(() => null)); return json(200, { ...HomebrewBuilder.file(all, { title, author, share: share === true }), added });
