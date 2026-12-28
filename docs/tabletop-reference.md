@@ -225,7 +225,7 @@ docker compose up -d --build
 ```
 Then open `http://<this computer's IP>:30000`, choose **Join as DM**, then **Start**, and pick Halloween Haunted Mansion.
 
-Game state lives in the `diabolic-vtt-data` volume, for every campaign. `docker compose down -v` resets all of it.
+Game state lives in the `diabolic-vtt-data` volume, for every campaign. `docker compose down -v` resets all of it. [Back it up](../docs/backup-and-restore.md) with one command.
 
 #### Open the vault and guides
 

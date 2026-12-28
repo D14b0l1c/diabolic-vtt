@@ -55,7 +55,7 @@ test("the Compose image tag, build argument and label of every game service are 
       }
     }
     assert.ok(service.includes(`- ${name}-data:/data`), name + ": its own data volume");
-    assert.match(compose, new RegExp("^  " + name + "-data:\\n    name: " + name + "-data$", "m"), name + ": the volume is named, so a rebuilt container finds its game");
+    assert.match(compose, new RegExp("^  " + name + "-data:\\n(?:    #.*\\n)*    name: \\$\\{DVTT_DATA_VOLUME:-" + name + "-data\\}$", "m"), name + ": the volume is named, so a rebuilt container finds its game, unless a restored one is chosen");
     // no other hand-kept number for the app
     assert.deepEqual([...service.matchAll(/\b\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?\b/g)].map(m => m[0]).filter(v => v !== VERSION), [], "another version in the " + name + " service");
   });

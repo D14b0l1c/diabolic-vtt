@@ -115,7 +115,7 @@ The game is one object in memory. An action changes it, the sender is answered a
 
 | Id | Entry point | Function and file | Reads and writes | Scope | Answered, relative to the write | Told to others | Checks before | How written | In a game backup | Test |
 |---|---|---|---|---|---|---|---|---|---|---|
-| `database` | none in the server: tools/import_built_in_content.js, run by hand | `create`, `activate` in storage/sqlite/generations.js; `acquire` in storage/sqlite/lock.js; `probe` in storage/sqlite/probe.js; `loadSqlite` in storage/sqlite/connection.js | the `db` folder: which database is in use, its lock and the database itself ([SQLite foundation](sqlite-foundation.md)) | server | after | none | the runtime, the lock and the version of the tables | by SQLite in one transaction; the small files are replaced through a temporary file and a rename, flushed | no | storage/built-in |
+| `database` | none in the server: tools/import_built_in_content.js, and tools/installation_backup.js, which only copies it, run by hand | `create`, `activate` in storage/sqlite/generations.js; `acquire` in storage/sqlite/lock.js; `probe` in storage/sqlite/probe.js; `loadSqlite` in storage/sqlite/connection.js | the `db` folder: which database is in use, its lock and the database itself ([SQLite foundation](sqlite-foundation.md)) | server | after | none | the runtime, the lock and the version of the tables | by SQLite in one transaction; the small files are replaced through a temporary file and a rename, flushed | no | storage/built-in |
 
 ### No write of the game
 
@@ -275,7 +275,7 @@ Line numbers, order, comments and the names of helpers inside a function do not 
 3. Put the entry the message prints into storage-writes.json, with the row's id under `operations` (or beside the action or path) and the kind of data under `data`.
 4. A new function that writes for others also goes under `writers`, so that its callers are seen.
 
-It does not see: a plain `save()` (every one of them ends in the one operation `autosave`), a change of the game that nobody saves, a new timer, a write function handed on by name, and writes by other programs. The tools under `tools/` are not part of the server and are left out.
+It does not see: a plain `save()` (every one of them ends in the one operation `autosave`), a change of the game that nobody saves, a new timer, a write function handed on by name, and writes by other programs. The tools under `tools/` are not part of the server and are left out. `tools/installation_backup.js` knows the kinds of data by their place (`KINDS`) and the names of temporary files (`TEMPORARY`): a new one of either belongs there too.
 
 ## The test installation
 

@@ -104,11 +104,11 @@ function create(lock, installation, sqlite) {
   return id;
 }
 
-// Opens a closed generation, checks every page and link in it, and closes it.
-function verify(dataDir, id, sqlite) {
+// Opens a closed generation, checks every page and link in it, and closes it. readOnly: for a copy made by copyTo.
+function verify(dataDir, id, sqlite, { readOnly = false } = {}) {
   const about = ID.test(id) ? describe(dataDir, id) : { problem: "not a generation" };
   if (about.problem) throw new StorageError("GENERATION_INVALID", String(id).slice(0, 40) + " is " + about.problem + ".");
-  const file = databaseFile(dataDir, id), db = Connection.openDatabase(sqlite, file);
+  const file = databaseFile(dataDir, id), db = Connection.openDatabase(sqlite, file, { readOnly });
   try {
     if (Migrations.schemaStatus(db, Migrations.loadMigrations()).version < 1) throw new StorageError("GENERATION_INVALID", "It has no steps at all.");
     const own = db.prepare("SELECT installation_id, generation_id FROM installation").get();
@@ -120,6 +120,25 @@ function verify(dataDir, id, sqlite) {
   finally { db.close(); }
   if (fs.existsSync(file + "-wal")) throw new StorageError("GENERATION_INVALID", "Something else has it open.");
   return about.value;
+}
+
+// Copies the database of a generation to a new file, through SQLite's own backup, so also while a server has it open and
+// changes it: all pages are taken in one step, as they are at one moment, and no server waits for it. The copy is one file that
+// needs no log beside it. The source is not changed, but when nobody else has it open, closing it puts its log into it, as
+// every ordinary close does. The database file itself is never read here with fs (sqlite/lock.js says why).
+const ALL_PAGES = 0x7fffffff;
+async function copyTo(dataDir, id, file, sqlite) {
+  const about = ID.test(id) ? describe(dataDir, id) : { problem: "not a generation" };
+  if (about.problem) throw new StorageError("GENERATION_INVALID", String(id).slice(0, 40) + " is " + about.problem + ".");
+  const from = Connection.openDatabase(sqlite, databaseFile(dataDir, id));
+  let copy;
+  try {
+    from.exec("PRAGMA query_only = ON");
+    await sqlite.backup(from, file, { rate: ALL_PAGES });
+    copy = Connection.openDatabase(sqlite, file);
+    if (Connection.pragma(copy, "journal_mode = DELETE") !== "delete") throw new StorageError("CONNECTION_UNSAFE", "journal_mode");
+  } catch (e) { throw Connection.mapError(e); }
+  finally { try { copy?.close(); } finally { from.close(); } }
 }
 
 // Puts a verified generation in use, with the database closed. The marker is replaced in one step: a crash leaves the old one
@@ -167,4 +186,4 @@ function recover(dataDir, id, runtime = {}) {
   });
 }
 
-module.exports = { inspect, create, verify, activate, initialise, recover, databaseFile };
+module.exports = { ID, inspect, create, verify, copyTo, activate, initialise, recover, databaseFile };

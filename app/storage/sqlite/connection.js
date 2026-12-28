@@ -22,14 +22,14 @@ function mapError(e) {
 
 // Opens a file and knows it for ours, changing nothing in it. SQLite makes an empty database when a file is missing, so
 // that is refused here first; only create, for a new copy that nothing uses yet, may make one.
-function openDatabase(sqlite, file, { create = false } = {}) {
+function openDatabase(sqlite, file, { create = false, readOnly = false } = {}) {
   let stat = null;
   try { stat = fs.lstatSync(file); } catch (e) { if (e.code !== "ENOENT") throw new StorageError("STORAGE_IO", e.code, { cause: e }); }
   if (create ? stat : !stat || !stat.isFile() || stat.size === 0)
     throw new StorageError("GENERATION_INVALID", create ? "A database file is already there." : "The database file is missing or empty.");
   let db;
   try {
-    db = new sqlite.DatabaseSync(file, { enableForeignKeyConstraints: true, allowExtension: false });
+    db = new sqlite.DatabaseSync(file, { enableForeignKeyConstraints: true, allowExtension: false, readOnly });
     db.exec("PRAGMA busy_timeout = " + SETTINGS.busy_timeout);
     if (create) db.exec("PRAGMA application_id = " + APPLICATION_ID);
     if (pragma(db, "application_id") !== APPLICATION_ID) throw new StorageError("DATABASE_DAMAGED", "The file is not a Diabolic VTT database.");

@@ -19,7 +19,7 @@ because `app/storage/legacy/` beside them keeps today's games.
 | `sqlite/connection.js` | Opens a file, sets and reads back the settings, runs a transaction |
 | `sqlite/probe.js` | Tries out the running Node.js and the kind of storage |
 | `sqlite/migrations/` | The numbered upgrade steps and their checksums |
-| `sqlite/generations.js` | Which database is in use; `initialise()` and `recover()` |
+| `sqlite/generations.js` | Which database is in use; `initialise()` and `recover()`; `copyTo()`, the copy for a backup |
 | `sqlite/lock.js` | One server for one data folder |
 
 ```
@@ -52,8 +52,7 @@ database. See the [dependency policy](../dependency-policy.md#nodesqlite) for ho
 - **It stops when the disk does.** After a full or failing disk it still reads but refuses changes until `reopen()`.
 - **Upgrades are asked for.** A database that needs an upgrade step is refused unless it is opened with `migrate: true`. Each
   step, its row in `schema_migrations` and `user_version` are one transaction. A changed, missing or newer step is refused,
-  and the file is left as it was. There is no automatic backup before an upgrade yet: copy the data folder first, with the
-  server stopped.
+  and the file is left as it was. There is no automatic backup before an upgrade yet: [make one](../backup-and-restore.md) first.
 - **An empty database is never a fallback.** Only `initialise()` makes one, and only where there is no trace of an earlier one.
 
 `health()` gives the state (`opening`, `open`, `blocked`, `crashed`, `closed`), queue depth and limit, the age of the oldest
@@ -216,13 +215,13 @@ node tools/import_built_in_content.js --data <folder> --create   # makes a datab
 
 ## Recovery
 
-There is no command-line tool for this yet; these steps are functions that a later one will use. In every case, first stop the server
+A [backup of the installation](#backup-of-the-installation) is the first thing to reach for. The steps below have no command yet; they are functions. In every case, first stop the server
 and copy the whole `db` folder, with every `-wal` file. Never delete a `-wal` or `-shm` file.
 
 - **The marker is missing or damaged.** `inspect(dataDir)` lists the complete generations. Choose the right one, normally the
   newest that was in use, and call `recover(dataDir, id)`. It checks the whole database first, and keeps a damaged marker as
   `active.json.replaced-<time>`.
-- **The database in use is missing or damaged.** Restore the `db` folder from a copy. `recover()` can also name another complete
+- **The database in use is missing or damaged.** Restore the newest good backup into a new folder. `recover()` can also name another complete
   generation, but what was saved since that one was in use is then left behind.
 - **The first `initialise()` was interrupted.** Before the database was complete: run it again. After that, just before the marker:
   use `recover()` with the one generation that `inspect()` lists.
@@ -234,6 +233,30 @@ A lock that is held always belongs to a live process, or to one that the system 
 server; `owner.json` says which it was. If the message is `LOCK_UNUSABLE`, check the folder's permissions. If the lock file is
 not empty, stop every server that uses the folder, make sure that none is left, and only then delete `lock.sqlite`; the next
 start makes a new one.
+
+## Backup of the installation
+
+`tools/installation_backup.js` has `backup`, `verify`, `drill` and `restore`; [the guide for hosts](../backup-and-restore.md) has the commands. It
+works on the whole data folder, with or without a database, and does not take the lock, because a server may hold it.
+
+- **One moment.** A file is known by its size and its times of change. The folder is looked at, copied and looked at again; only what changed is
+  copied again, until two looks at least 50 ms apart agree and every copy belongs to them. Then all copies were right at one same moment. After 20
+  rounds without that it fails and removes what it made. The state is one that a power cut could have left, no better: a change the server makes in
+  several steps with a pause between them can be caught halfway, as a power cut would.
+- **The database** is copied by `copyTo()` when the files have come to rest, and the files must not change during that either. It opens a second
+  connection, never `fs`, takes all pages in one step, so a busy writer neither waits nor makes it start again, and gives the copy without a write-ahead
+  log, so that checking the copy later writes nothing. Every complete generation is copied. When no server has the database open, closing that connection puts a
+  log left by a crash into the database, as the next start would. A folder in the state `recovery` is refused.
+- **The set** is `data/` and `manifest.json` (format 1): application version, date, source folder, and for each file its path, size, SHA-256 and kind, with the
+  kinds of the [storage inventory](storage-inventory.md#what-each-kind-of-data-becomes). A file in no known place has the kind `unknown`, is copied and is reported.
+  The list has its own sum and is written after the copies were flushed, read back and checked. A new place for data in the data folder should get its line in `KINDS`;
+  a new name for temporary files, in `TEMPORARY`.
+- **Refused:** links and special files anywhere in the data folder, a name that is not UTF-8, a target in the data folder or that is not there.
+- **Restore** checks the set first, copies into `.restoring` in the new folder, compares every file again and only then moves it into place. A folder that has a
+  file, or lies in an installation, is refused.
+- **The drill** starts the server on 127.0.0.1 only, with a passphrase of its own, and opens each saved game as the DM.
+
+When games move into the database, `check()` has to read them there too, and the drill has to find them there.
 
 ## Adding to it
 
@@ -250,4 +273,4 @@ start makes a new one.
 around a commit and around the change of the marker, several servers at once, a disk that refuses, damaged files and unsupported
 runtimes. For content: the rules of the tables, raw SQL against a published release, a worker that dies at each step of publishing,
 and every example pack out again with its digest. For the application's own collections: the same keys, kinds, names and fields as today's
-catalogs and files, and the command. Continuous integration runs it on Node 22, 24 and 26 on Linux. Windows and the Alpine image are not covered yet.
+catalogs and files, and the command. For the backup: files and a database written meanwhile, a kill halfway, spoiled sets, a full disk and odd names. Continuous integration runs it on Node 22, 24 and 26 on Linux. Windows and the Alpine image are not covered yet.

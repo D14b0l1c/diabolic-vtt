@@ -111,6 +111,7 @@ The Map Builder draws walls, doors, lights and heights: ledges, pits, stairs, ba
 | Guide | What it covers |
 | :--- | :--- |
 | [Getting started](docs/getting-started.md) | Install, update, stop or fix the game |
+| [Back up everything](docs/backup-and-restore.md) | Copy every game to a safe place, try the copy out, get it back |
 | [Player's Guide](campaigns/halloween-haunted-mansion/Player%20Guide/Player%27s%20Guide.md) | Learn to play the Halloween adventure |
 | [Dungeon Master's Guide (spoilers)](campaigns/halloween-haunted-mansion/DM%20Secrets/Dungeon%20Master%27s%20Guide.md) | Run the Halloween adventure |
 | [DM's modes and map cards](docs/dm-ui-modes.md) | Play, Build and Combat, and the cards for doors, lights and areas |

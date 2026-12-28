@@ -140,7 +140,7 @@ No file is moved. The game that existed before game instances, with `state.json`
 - Its state, backups, uploads, map setups and map names stay exactly where they were, and it keeps reading the deployment's pack (`CONTENT_DIR`) live, as it always has.
 - A deployment that never opens the dashboard runs exactly as before: same files, same join screen, players join without a code, and the DM is checked as before (`DM_PASSPHRASE` when it is set, otherwise the honor system).
 - The root game's save format isn't changed or converted, and no snapshot is made of its campaign. The id `main` is reserved: every other game id is `g-` and ten characters.
-- Rolling back to an older image should be safe: an older server ignores `games/` and `campaigns/` and opens the root game. Prove it before deploying. Back up the data volume, run the new image against a copy of it, then open that copy with the previous image (see [Release check](#release-check)).
+- Rolling back to an older image should be safe: an older server ignores `games/` and `campaigns/` and opens the root game. Prove it before deploying. [Back up everything](backup-and-restore.md), run the new image against a restored copy, then open that copy with the previous image (see [Release check](#release-check)).
 - If `active.json` or a game record can't be read, the server opens the root game and logs why.
 
 ## API
@@ -282,7 +282,7 @@ These are the owner-approved recommendations of 2026-12-10, given in review of t
 
 Before this ships to a live deployment:
 
-- Back up the data volume.
+- [Back up everything](backup-and-restore.md).
 - Run the new image against a copy of it. Check that the root game opens with its heroes, tokens, fog and campaign progress, that players join without a code, and that the DM is checked as before.
 - Start a second game, resume the root game, and stop the server.
 - Open the same copy with the previous image, and check that the root game is unchanged.
