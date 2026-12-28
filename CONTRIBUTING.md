@@ -55,6 +55,7 @@ Every pull request and every push to main runs `.github/workflows/ci.yml`, and i
 
 - Node 22, 24 and 26: the regression suite, the storage suite, then the startup smoke test.
 - Python 3.11, 3.12, 3.13 and 3.14 on Linux, and 3.14 on Windows: the publication tool tests.
+- The database on Windows (Node 24): the storage suite, then the [way to the database and back](docs/engineering/switching-to-the-database.md) in PowerShell.
 - The security suite and the performance suite, each one file at a time ([system acceptance plan](docs/system-acceptance-plan.md)).
 - The assurance gate: no test in those suites is skipped, and every `todo` test names an open finding of the plan.
 - Campaign integrity: the Halloween campaign's Devil's Die doors, room setups and pictures, candy and Essence cards and links all resolve, and a repeat publication keeps the whole structure ([Halloween test plan](docs/halloween-test-plan.md)).
@@ -69,6 +70,7 @@ Python 3.15 also runs, marked "allowed to fail": its result is shown but does no
 | Node 22, 24 and 26 tests | `node --test app/tests/*.test.js` |
 | Startup smoke test (no container) | `node tools/ci/smoke-health.js --server` |
 | Publication tool tests (Python 3.11 to 3.14 on Linux and 3.14 on Windows; 3.15 runs too, allowed to fail) | `python -I -m unittest discover -s tools/tests -v` |
+| Database on Windows | `node --test --test-concurrency=4 app/tests/storage/*.test.js`, and `./tools/ci/database-switch.ps1` in a throwaway checkout |
 | Security suite | `node --test --test-concurrency=1 app/tests/security/*.test.js` |
 | Performance suite | `node --test --test-concurrency=1 app/tests/performance/*.test.js` (on a quiet machine: the targets are timings) |
 | Assurance gate | `node tools/ci/assurance-gate.js` |

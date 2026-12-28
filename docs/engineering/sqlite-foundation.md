@@ -84,8 +84,8 @@ longer save (`LOCK_LOST`).
 
 What it cannot do:
 
-- It trusts the operating system's file locks. NFS, SMB, 9P, Ceph, AFS and Coda folders and Windows network paths are refused.
-  A mapped Windows network drive and storage passed through FUSE cannot be recognised; there `storageVerified` is false. Two
+- It trusts the operating system's file locks. NFS, SMB, 9P, Ceph, AFS and Coda folders and Windows network paths are refused,
+  also as a mapped drive letter. Storage passed through FUSE cannot be recognised; there, and on Windows, `storageVerified` is false. Two
   computers must never share the folder.
 - Containers on one machine that share a local volume share its locks. Folders passed from a Windows or macOS host into a Linux
   container may not; use a named volume.
