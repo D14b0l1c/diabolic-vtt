@@ -3370,7 +3370,7 @@ function viewFor(c, sight = sightFor(c)) {
 function send(c, msg) { c.res.write(`data: ${JSON.stringify(msg)}\n\n`); }
 function broadcast(msg, dmOnly) { for (const c of clients) if (!dmOnly || c.dm) send(c, msg); }
 // each screen gets its own view; the maps with vision are looked up once for all of them
-function broadcastState() { if (typeof dropDeathAsks === "function") dropDeathAsks(); if(typeof combatMovement!=="undefined")combatMovement.reconcile(state); if (typeof recordVisits === "function") recordVisits(); if (typeof recordDiscoveries === "function" && recordDiscoveries()) broadcastCatalog(); if (typeof atlasDiscover === "function" && atlasDiscover()) save(); if (typeof runGoalRules === "function") runGoalRules(); if (typeof storyRun === "function") storyRun(); if (typeof guidedRun === "function") guidedRun(); const maps = visionMaps(); explore(maps); const veiled = typeof veiledTokens === "function" ? veiledTokens() : new Set(); veilSent = [...veiled].join(); for (const c of clients) send(c, { type: "state", state: viewFor(c, sightFor(c, maps, veiled)) }); }
+function broadcastState() { if(typeof combatMovement!=="undefined")combatMovement.reconcile(state); if (typeof dropDeathAsks === "function") dropDeathAsks(); if (typeof recordVisits === "function") recordVisits(); if (typeof recordDiscoveries === "function" && recordDiscoveries()) broadcastCatalog(); if (typeof atlasDiscover === "function" && atlasDiscover()) save(); if (typeof runGoalRules === "function") runGoalRules(); if (typeof storyRun === "function") storyRun(); if (typeof guidedRun === "function") guidedRun(); const maps = visionMaps(); explore(maps); const veiled = typeof veiledTokens === "function" ? veiledTokens() : new Set(); veilSent = [...veiled].join(); for (const c of clients) send(c, { type: "state", state: viewFor(c, sightFor(c, maps, veiled)) }); }
 
 // who may see a chat entry: public, DM-only (secret rolls), to the DM, private to people, or a group
 function canSee(e, c) {
@@ -14228,7 +14228,7 @@ function autoTick() {
       }
       const away = up.length ? roam.filter(m => !strikes(m)) : [];
       if (away.length) {
-        fightSay(away.length > 1 ? "The monsters that could not reach you give up." : `${EncounterPlay.capital(spoken(away[0]))} could not reach you and gives up.`, map);
+        fightSay(away.length > 1 ? "The monsters that could not reach you give up." : `${EncounterPlay.capital(spoken(away[0]))} could not reach you and gives up.`, map, true);
         const ids = new Set(away.map(m => m.id));
         for (const m of away) m.lost = true;
         it.foes = it.foes.filter(id => !ids.has(id)); initDrop(it, o => ids.has(o.tokenId));
@@ -14253,7 +14253,7 @@ function autoTick() {
           const ids = new Set(free.map(m => m.id));
           for (const m of free) m.lost = true;
           it.foes = it.foes.filter(id => !ids.has(id)); initDrop(it, o => ids.has(o.tokenId));
-          fightSay(free.length > 1 ? "Nobody has been hurt for a long while. The monsters give up." : `Nobody has been hurt for a long while. ${EncounterPlay.capital(spoken(free[0]))} gives up.`, map);
+          fightSay(free.length > 1 ? "Nobody has been hurt for a long while. The monsters give up." : `Nobody has been hurt for a long while. ${EncounterPlay.capital(spoken(free[0]))} gives up.`, map, true);
           if (!state.tokens.some(t => t.map === map && it.foes.includes(t.id) && standing(t))) { endFight(map); fightTidy(map); fightSay("The fight is over. You can move on.", map); }
           changed = true; continue;
         }
