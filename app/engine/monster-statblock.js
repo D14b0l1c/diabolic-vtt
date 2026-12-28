@@ -24,8 +24,8 @@
   const SECTIONS = ["traits", "actions", "reactions", "legendaryActions"];
   const LIMIT = { monsters: 200, fileChars: 2e6, entries: 30, name: 60, line: 400, text: 4000, profile: 200000, attacks: 12, powerText: 600, note: 300 };
   // the text fields and how long each may be
-  const LINES = { type: 60, tags: 80, alignment: 80, acNote: 120, hitDice: 40, speed: 120, saves: 120, skills: 300, vulnerabilities: LIMIT.line, resistances: LIMIT.line, immunities: LIMIT.line, conditionImmunities: LIMIT.line, senses: 160, languages: LIMIT.line, legendaryIntro: 1000 };
-  const KNOWN = new Set(["id", "name", "page", "size", "ac", "hp", "abilities", "cr", "xp", "source", ...Object.keys(LINES), ...SECTIONS]);
+  const LINES = { type: 60, tags: 80, alignment: 80, class: 60, acNote: 120, hitDice: 40, speed: 120, saves: 120, skills: 300, vulnerabilities: LIMIT.line, resistances: LIMIT.line, immunities: LIMIT.line, conditionImmunities: LIMIT.line, senses: 160, languages: LIMIT.line, legendaryIntro: 1000 };
+  const KNOWN = new Set(["id", "name", "page", "size", "ac", "hp", "abilities", "cr", "xp", "classLevel", "source", ...Object.keys(LINES), ...SECTIONS]);
   const record = v => v !== null && typeof v === "object" && !Array.isArray(v);
   const sign = n => (n >= 0 ? "+" : "") + n;
   const mod = score => Math.floor((score - 10) / 2);
@@ -87,6 +87,8 @@
       out.abilities = {};
       for (const k of ABIL) { const n = Number(raw.abilities[k]); if (raw.abilities[k] !== "" && raw.abilities[k] !== null && Number.isInteger(n) && n >= 1 && n <= 30) out.abilities[k] = n; else err("abilities." + k, k.toUpperCase() + " is a whole number from 1 to 30."); }
     }
+    // some monsters have a class as a hero has, with its level; most have neither
+    if (raw.classLevel !== undefined && raw.classLevel !== null && raw.classLevel !== "") { whole("classLevel", 1, 20, "The level of the class"); if (!out.class) err("class", "A level needs the class it is of.", "MISSING"); }
     if (out.saves && !savesOf(out.saves)) err("saves", "Saving throws look like Dex +6, Con +13.");
     const cr = clean(raw.cr);
     if (!cr) warn("cr", "No challenge rating was given: a proficiency bonus of +2 is used.");

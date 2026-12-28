@@ -4,6 +4,7 @@
 const { StorageError, checkRequest } = require("../contract.js");
 const { pragma, transaction } = require("./connection.js");
 const Content = require("./content.js");
+const Details = require("./details.js");
 const SavedGames = require("./saved-games.js");
 const Play = require("./play.js");
 
@@ -37,6 +38,7 @@ const HANDLERS = {
     return { waited: r.busy !== 0, pages: r.log, moved: r.checkpointed };
   },
   ...Content.HANDLERS,
+  ...Details.HANDLERS,
   ...SavedGames.HANDLERS,
   ...Play.HANDLERS
 };

@@ -41,7 +41,7 @@ A pack is one JSON file that holds one collection.
 | `assets` | Optional: a record of each picture or other file. Digest, type and size in bytes always; width and height for `image/...`. The record is a claim: whoever stores the file checks it, and decides which types are allowed *(not built)*. |
 | `entries` | Required, may be empty: `kind`, `id` (at most 60 characters), `name` (at most 120), `data` (an object), and optionally `dmOnly`. Leaving `dmOnly` out means the author does not ask to hide the entry; a kind may still be shown to the DM only. |
 
-**Kinds:** `item`, `weapon`, `armor`, `spell`, `ability`, `feat`, `class`, `subclass`, `race`, `background`, `condition`, `monster`, `companion`, `map`, `encounter`, `handout`, `magic-item`, `subrace`, `effect`. The engine's own word for a monster, `creature`, is read as `monster`. A kind in this list is one a pack may hold; whether the tabletop can play it is up to its builder.
+**Kinds:** `item`, `weapon`, `armor`, `spell`, `ability`, `feat`, `class`, `subclass`, `race`, `background`, `condition`, `monster`, `companion`, `map`, `encounter`, `handout`, `magic-item`, `subrace`, `effect`, `npc`. The engine's own word for a monster, `creature`, is read as `monster`. A kind in this list is one a pack may hold; whether the tabletop can play it is up to its builder.
 
 **Limits:** 2000 entries, 20 levels of nesting in the whole file, 2000 rows in a list, 500 fields in an object, 16000 characters in a text, 120 in a field name, 20000 values in an entry, 400000 values and 10 million characters in a pack. The nesting, list, field and text limits are those of the [content catalog](../content-catalog.md). The character lists show names of up to 80 characters.
 
@@ -64,6 +64,25 @@ The `data` of a `monster` entry has one of three forms. The contract carries all
 - Lore, loot, encounters and the names of a creature's forms stay with the campaign, which names the collection as something it needs.
 
 *(Not built: checking the last two forms in the monster builder, and playing any monster from a pack.)*
+
+Some monsters also have a class. A stat block may say it in `class` ("wizard") and `classLevel` (1 to 20, only beside `class`); a profile says it beside `profile`, in the same two fields. Nearly all have none.
+
+## People
+
+A hero or an NPC has a **name** of their own and a **race**, and may have a class. A monster has only its race, which is what it is: "a ghoul". So somebody with a name is an entry of the kind `npc`. The name is the entry's `name`; `app/engine/npc.js` checks the rest of `data`:
+
+| Field | What it is |
+|---|---|
+| `race` | "Human", in a line of text |
+| `class`, `level`, `subclass` | The class by its id, such as `warlock`, or the key of a homebrew class; the level is 1 to 20 and needs a class |
+| `role` | What they are in the story, in a few words |
+| `size`, `type`, `alignment` | As in a stat block |
+| `text` | What is told of them |
+| `statBlock`, `sheet` or `monster` | Their numbers, at most one of the three: a stat block; a sheet as a campaign's `game-start.json` has it; or the key of the monster that has them |
+
+- What the notes do not say is left out, never guessed. Only the name is needed.
+- An NPC whom the players do not know, or whose text gives something away, has `dmOnly`: true for the whole entry. There is no secret field inside an entry that players may see.
+- A pack without the kind is read exactly as before, with the same digest. The check of the Workshop does not take an `npc` from a homebrew file yet: it answers `KIND_UNSUPPORTED`.
 
 ## Checking a pack
 
@@ -163,6 +182,7 @@ The tables are there but switched off: [SQLite foundation](sqlite-foundation.md#
 | `assets` | `asset_blobs` (the file, once per digest), `asset_refs` (who may reach it, and its license) |
 | the release a game uses, and the one behind each key | `game_releases`, `game_bindings` |
 | the collections a campaign names | `campaigns`, `campaign_sources` |
+| the fields of `data` that lists search and sort by | [the detail tables](sqlite-foundation.md#a-table-for-each-kind), one or more for each kind |
 
 To export a release with the same digest, the database must keep the whole normal pack: also `dmOnly`, `sharing`, and the fields the contract does not know. Keeping its canonical JSON beside the rows is enough. Knowing a digest gives no access to a file.
 

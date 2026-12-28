@@ -6,6 +6,7 @@ const crypto = require("node:crypto");
 const Contract = require("./content-contract.js");
 const Kinds = require("./homebrew-kinds.js");
 const Rulesets = require("./rulesets.js");
+const { accepts } = require("./built-in-packs.js");
 
 // Whoever is the DM of this server looks after what is installed. Players are never asked for here.
 const KEEPER = "dm";
@@ -73,8 +74,11 @@ function create({ dataDir, games = () => [], layoutOf = () => "folder", changed 
   // These releases, and the application's own ones they were matched with when they were installed: one of each, since a game uses one.
   async function withNeeded(ids) {
     const more = new Map();
-    for (const id of ids) for (const d of (await repo.readRelease(id, { principal: KEEPER }) || { dependencies: [] }).dependencies) if (own({ sourceId: d.source }) && d.required !== false && d.releaseId && !more.has(d.source)) more.set(d.source, d.releaseId);
-    return [...ids, ...more.values()];
+    for (const id of ids) for (const d of (await repo.readRelease(id, { principal: KEEPER }) || { dependencies: [] }).dependencies) if (own({ sourceId: d.source }) && d.required !== false && d.releaseId && more.get(d.source)?.releaseId !== d.releaseId) {
+      const { revision } = await repo.readRelease(d.releaseId, { principal: KEEPER }); // two may have been matched with different versions: the newer holds the older
+      if (!(more.get(d.source)?.revision > revision)) more.set(d.source, { releaseId: d.releaseId, revision });
+    }
+    return [...ids, ...[...more.values()].map(m => m.releaseId)];
   }
   // The database knows a game from the first time it is given a collection. Its record and its state stay in its files.
   async function known(gameId) {
@@ -93,7 +97,7 @@ function create({ dataDir, games = () => [], layoutOf = () => "folder", changed 
   const context = told(async (repo, { source, ruleset, dependencies = [] }) => {
     const all = await collections(repo, { ruleset }), own = mine(all, source), newest = own && own.releases[0], known = [], matched = [];
     for (const d of dependencies) for (const c of all.filter(c => c.sourceId === d.source)) {
-      const r = c.releases.find(r => d.versions.includes(r.version)); if (!r) continue;
+      const r = c.releases.find(r => accepts(d.source, d.versions, r.version)); if (!r) continue;
       matched.push(c.sourceId); known.push(...(await repo.readRelease(r.releaseId, { principal: KEEPER })).definitions.map(x => x.key));
     }
     return { installed: newest ? (await repo.exportRelease(newest.releaseId, { principal: KEEPER })).pack.entries : [], against: newest ? { sourceKey: own.sourceKey, releaseId: newest.releaseId, version: newest.version } : null, known, matched };

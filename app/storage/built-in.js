@@ -11,16 +11,17 @@ const Repository = require("./repositories/content.js");
 // Who looks after these collections. The server must never give a person this name.
 const PRINCIPAL = "system:built-in";
 const APP = path.join(__dirname, "..");
+// where the monsters of a collection are, or the SRD's tables
 const FOLDERS = {
   "srd-5-1": ({ app }) => path.join(app, "catalogs", "srd-5.1"),
   "winter-wonderland": ({ campaigns }) => path.join(campaigns, "winter-wonderland", "content", "monster-profiles"),
   "halloween-haunted-mansion": ({ app }) => path.join(app, "monster-profiles")
 };
 
-// The parsed .json files of a folder by name, or null when it is not there or has none.
-function readFolder(dir) {
+// The parsed .json files of a folder by name, or null when it is not there or has none. only: the names that are asked for.
+function readFolder(dir, only) {
   let names;
-  try { names = fs.readdirSync(dir).filter(f => f.endsWith(".json")).sort(); }
+  try { names = fs.readdirSync(dir).filter(f => f.endsWith(".json") && (!only || only.includes(f.slice(0, -5)))).sort(); }
   catch (e) { if (e.code === "ENOENT") return null; throw e; }
   return names.length ? Object.fromEntries(names.map(f => {
     try { return [f.slice(0, -5), JSON.parse(fs.readFileSync(path.join(dir, f), "utf8"))]; }
@@ -37,7 +38,9 @@ function load({ app = APP, campaigns = path.join(app, "..", "campaigns") } = {})
     try {
       const files = readFolder(folder({ app, campaigns }));
       if (!files && id !== "srd-5-1") return out;
-      const { pack, findings } = Contract.checkPack(Packs.build(id, files || {}), { builtIn: true, validators: Packs.validators });
+      const own = id === "srd-5-1" ? null : readFolder(path.join(campaigns, id, "content"), Packs.CAMPAIGN_FILES), made = Packs.build(id, files || {}, own);
+      out.version = made.packVersion;
+      const { pack, findings } = Contract.checkPack(made, { builtIn: true, validators: Packs.validators });
       if (!pack) return { ...out, problems: errorsOf(findings) };
       for (const e of pack.entries) out.kinds[e.kind] = (out.kinds[e.kind] || 0) + 1;
       return { ...out, pack, entries: pack.entries.length, digest: Contract.packDigest(pack, { builtIn: true }) };

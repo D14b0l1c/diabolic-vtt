@@ -15,7 +15,7 @@
   const FORMAT = "diabolic-vtt-homebrew", SCHEMA_VERSION = 1;
   // What a pack may hold. Being listed here does not make a kind playable: each builder says what it supports.
   const KINDS = Object.freeze(["item", "weapon", "armor", "spell", "ability", "feat", "class", "subclass", "race", "background", "condition",
-    "monster", "companion", "map", "encounter", "handout", "magic-item", "subrace", "effect"]);
+    "monster", "companion", "map", "encounter", "handout", "magic-item", "subrace", "effect", "npc"]);
   // The engine's catalog says "creature" for a monster. Both are read, "monster" is written.
   const publicKind = kind => kind === "creature" ? "monster" : kind;
   const engineKind = kind => kind === "monster" ? "creature" : kind;

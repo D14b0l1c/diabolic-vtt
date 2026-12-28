@@ -8,6 +8,8 @@ const crypto = require("node:crypto");
 const { StorageError } = require("../contract.js");
 const Contract = require("../../engine/content-contract.js");
 const Rulesets = require("../../engine/rulesets.js");
+const { accepts } = require("../../engine/built-in-packs.js");
+const Details = require("./details.js");
 
 const now = () => new Date().toISOString();
 const newId = prefix => prefix + "_" + crypto.randomBytes(16).toString("hex");
@@ -86,7 +88,7 @@ function matchDependencies(db, pack, ruleset, { principal, choose }, findings) {
   pack.dependencies.forEach((d, i) => {
     const all = named.all({ principal, source: d.source }), ours = all.filter(r => r.ruleset === ruleset), want = chosen.get(d.source);
     chosen.delete(d.source);
-    const fit = ours.filter(r => d.versions.includes(r.version) && (!want || r.releaseId === want));
+    const fit = ours.filter(r => accepts(d.source, d.versions, r.version) && (!want || r.releaseId === want));
     if (fit.length && new Set(fit.map(r => r.sourceKey)).size === 1) return void matched.set(d.source, fit[0].releaseId);
     const say = d.required || fit.length || want ? error : warning, name = JSON.stringify(d.source);
     if (fit.length) findings.push(say("DEPENDENCY_AMBIGUOUS", `/dependencies/${i}/source`, `There is more than one collection called ${name}. Choose which one is meant.`));
@@ -180,6 +182,7 @@ function publish(db, args) {
     for (const e of pack.entries) define.run(release, [Contract.namespaceOf(id), e.kind, e.id].join(":"), e.kind, e.name, Number(!!e.dmOnly), pack.schemaVersion, JSON.stringify(e.data));
     const link = db.prepare("INSERT INTO definition_edges (release_id, public_id, position, relation, to_release_id, to_public_id, to_kind) VALUES (?, ?, ?, ?, ?, ?, ?)");
     for (const l of links) link.run(release, l.from, l.position, l.relation, l.release ?? release, l.to, l.kind);
+    Details.write(db, release);
     db.prepare("UPDATE releases SET published_at = ? WHERE release_id = ?").run(at, release); // from here on it cannot change
     return { status: "published", ref: release, findings: listed(findings) };
   });
@@ -202,7 +205,7 @@ function use(db, args) {
     if (new Set([...rows.values()].map(r => r.ruleset)).size > 1) findings.push(error("RULESET_MISMATCH", "/releases", "A game uses collections of one ruleset."));
     const needs = db.prepare("SELECT d.source_id AS source, d.versions, m.source_key AS sourceKey FROM release_dependencies d JOIN releases m ON m.release_id = d.matched_release_id WHERE d.release_id = ? AND d.required = 1 ORDER BY d.source_id");
     releases.forEach((id, i) => {
-      if (rows.has(id)) for (const d of needs.all(id)) if (!JSON.parse(d.versions).includes(sources.get(d.sourceKey)?.version))
+      if (rows.has(id)) for (const d of needs.all(id)) if (!accepts(d.source, JSON.parse(d.versions), sources.get(d.sourceKey)?.version))
         findings.push(error("DEPENDENCY_MISSING", `/releases/${i}`, `It needs the collection ${JSON.stringify(d.source)}, version ${JSON.parse(d.versions).join(" or ")}, in the same game.`));
     });
     const chosen = new Map(choose.map(c => [c.key, c.releaseId])), keys = new Map(), has = db.prepare("SELECT public_id AS key, kind FROM definitions WHERE release_id = ? ORDER BY public_id");

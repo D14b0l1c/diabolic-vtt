@@ -165,6 +165,8 @@ These are no part of a homebrew file, because they belong to a game and not to a
 | Kind of creature | **yes** | a word | `"type": "beast"` |
 | Tags |  | a line of text | `"tags": "goblinoid"` |
 | Alignment |  | a line of text | `"alignment": "neutral evil"` |
+| Class |  | a class, for a monster that has one | `"class": "wizard"` |
+| Level of the class |  | a number from 1 to 20 | `"classLevel": 5` |
 | Armor class | **yes** | a number from 1 to 40 | `"ac": 13` |
 | Armor |  | a line of text | `"acNote": "natural armor"` |
 | Hit points | **yes** | a number from 1 to 9999 | `"hp": 22` |

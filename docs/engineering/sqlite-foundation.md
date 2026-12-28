@@ -26,6 +26,7 @@ What uses it:
 | `legacy/games-in-database.js` | The note that tells a server playing from files that the games are in the database. It loads nothing of the database |
 | `kept-in-place.js` | Puts the pictures and campaigns that an import kept where the server reads them, once |
 | `sqlite/operations.js`, `sqlite/content.js`, `sqlite/saved-games.js`, `sqlite/play.js` | The SQL behind each operation; the second has those for content, the third those for saved games, the fourth the commit of a change and its receipt |
+| `sqlite/details.js` | Makes, checks and reads the [tables for each kind](#a-table-for-each-kind) |
 | `sqlite/direct.js` | The same operations on the connection of a command that fills or reads a database nobody uses |
 | `sqlite/assets.js` | The stored files, each under its digest |
 | `repositories/content.js` | Collections, releases, campaigns and what a game uses, as the rest of the program will ask for them |
@@ -162,6 +163,52 @@ drafts; switching a collection off for new games; removing collections, unused f
 it can use a release, but nothing chooses releases for the games that were copied in, and a hero that keeps an older release than its game
 does not yet keep it readable.
 
+### A table for each kind
+
+`definitions` keeps every entry whole, as JSON. That is what exports, digests and the game read. Step 4 puts tables **beside** it, with columns for what a list
+searches, sorts or limits by. This is every table there is for content of a kind:
+
+| Table | One row is | Columns worth knowing |
+|---|---|---|
+| `race_details` | a race or a subrace (`subrace_of` names its race) | size, speed, darkvision |
+| `race_traits` | one trait of it, by name and in order | |
+| `class_details` | a class | hit die, number of skills, how it casts and with which ability |
+| `subclass_details` | a path | its class |
+| `class_features` | one feature of a class or path, in order | level, name |
+| `background_details` | a background | tool and language choices, its feature |
+| `feat_details` | a feat | prerequisite |
+| `ability_details` | a rule or feature that has only a name and a text | |
+| `condition_details` | a condition | number of levels, if it has any |
+| `spell_details` | a spell | level, school, casting time, range, `verbal`, `somatic`, `material`, duration, concentration, ritual, damage type, attack, save |
+| `spell_classes` | one class that has the spell | |
+| `item_details` | an item | price in copper, weight in pounds, group, tool, pack, mount or vehicle |
+| `magic_item_details` | a magic item, or an item with a magic field | type, attunement, charges, bonuses |
+| `magic_item_rarities` | one rarity it comes in | |
+| `weapon_details` | a weapon | category, melee or ranged, damage and its type, range, price, weight |
+| `weapon_properties` | one property of it | |
+| `armor_details` | an armor or shield | category, armor class, Dexterity, Strength, Stealth |
+| `effect_details` | an effect | how long it lasts |
+| `effect_operations` | one thing it changes, in order | kind of change, and of what |
+| `monster_details` | a monster | size, type, tags, class and level if it has one, armor class, hit points, speeds, abilities, challenge, XP, senses |
+| `monster_features` | one trait, action, reaction or legendary action, in order | section, name, and the level it comes at |
+| `npc_details` | somebody with a name of their own | race, class, level, role, armor class, hit points, where their numbers are |
+| `release_details` | that a release has all its rows here | which version of the code made them |
+
+- **One set of tables for all.** Every row begins with `release_id` and `public_id`, so it belongs to one version of one collection. The SRD and each campaign
+  are collections of their own. They share the tables and are never mixed, also when two have an entry of the same name. No campaign has tables of its own.
+- **A game takes what it wants.** The DM of a game with the Halloween collection can also use the SRD or homebrew: a game names several releases.
+- **Made, not written.** `sqlite/details.js` makes the rows from the JSON, in the transaction that publishes the release. Triggers then refuse every change. An upgraded database
+  gets the rows of the releases it already has when it opens, one release in one transaction; a stop in between goes on at the next start.
+- **An empty column** means that the entry does not say it, or says it in a way the column does not take. Nothing is refused for that. A challenge is a fraction, `1/4`
+  as 1 and 4. The numbers of a campaign's monster grow with the party: armor class, hit points and challenge stay in its profile, and the columns are empty.
+  The SRD's spells tell their damage, attack and save only in their text, so those three are empty there.
+- **A new standard field** in `app/engine/import-formats.js` needs a decision: a column, or `null` in `details.js`. A test fails until there is one. When the rows of
+  the same data would change, raise `FORMAT` there: every database then makes its rows again.
+- **Lists.** `findDefinitions({ gameId, role, kind, text, filters })` answers the entries of one kind in the releases that a game uses, by name. Without `role: "dm"` it leaves out
+  what is `dmOnly`. The filters: a spell by `level`, `school`, `class`, `ritual`, `concentration`; a monster by `type`, `size`, `class`, `challenge`, `challengeFrom`, `challengeTo`; a magic item by
+  `rarity`, `attunement`; an NPC by `race`, `class`; a subclass by `class`; a subrace by `race`; a weapon and an armor by `category`. Another name or value is refused.
+- **Check.** `checkDetails()` compares every row with what the JSON says and names what is missing or different. *(Not built: a page that shows these lists.)*
+
 ### The application's own collections
 
 The files stay where they are and stay what is edited; the database gets a copy that can be made again at any time.
@@ -171,21 +218,27 @@ node tools/import_built_in_content.js --dry-run                  # reads, checks
 node tools/import_built_in_content.js --data <folder> --create   # makes a database there if there is none, and fills it
 ```
 
-| Collection | Read from | `data` of an entry | License |
+| Collection | Read from | What it has | License |
 |---|---|---|---|
-| `srd-5-1` | every file of `app/catalogs/srd-5.1/` | the file's row without `id` and `name`, which the entry has | CC BY 4.0 |
-| `winter-wonderland` | `campaigns/winter-wonderland/content/monster-profiles/` | `{ "form": "levels", "profile": ... }` | CC BY-NC 4.0 |
-| `halloween-haunted-mansion` | `app/monster-profiles/` | `{ "form": "formula", "profile": ... }` | CC BY-NC 4.0 |
+| `srd-5-1` | every file of `app/catalogs/srd-5.1/`; the races, classes, subclasses and the background of the engine | the row of the file without `id` and `name`, which the entry has; the rules in the fields of the [standard sheets](../import-formats.md) | CC BY 4.0 |
+| `winter-wonderland` | `campaigns/winter-wonderland/content/` | monsters (`{ "form": "levels", "profile": ... }`), people, magic items, items, and the feat of each manuscript | CC BY-NC 4.0 |
+| `halloween-haunted-mansion` | `app/monster-profiles/`; `campaigns/halloween-haunted-mansion/content/` | monsters (`{ "form": "formula", "profile": ... }`), people and items | CC BY-NC 4.0 |
+
+From a campaign's `content` folder come `rules-catalog.json`, the NPC sheets of `game-start.json`, what lies on the maps (`map-things.json`) with its cards (`room-materials.json`), the feats of `lore-boosts.json`,
+and `collection.json`: entries written by hand from what the notes clearly say. What they do not say, such as the race of an NPC or the rarity of a relic, is left out.
 
 - **Keys** are those the [rules catalog](../rules-catalog.md) gives today. SRD monsters, which it does not offer, are `srd-5-1:monster:<id>`.
-  A campaign monster's id comes from its file's name. The campaigns' monsters are `dmOnly`.
+  A campaign monster's id comes from its file's name. The campaigns' monsters and people are `dmOnly`, and so are a
+  feat that is still in its book and a thing that players have not seen yet.
 - **SRD rows** keep every field as the file writes it, also empty ones. Two things are said in the rules catalog's words: a weapon's `kind` is
-  `weaponKind`, and `tool`, `pack` or `mountOrVehicle` marks an item of those tables. Races, classes and backgrounds are engine code, not
-  entries of a catalog, so they are not in the pack.
-- **Versions** are written by hand in `app/engine/built-in-packs.js`: `5.1-1` is the first extraction of the SRD 5.1. After changing a file,
+  `weaponKind`, and `tool`, `pack` or `mountOrVehicle` marks an item of those tables. Races, classes and backgrounds are engine code; the
+  pack has a copy of them, made from that code. Only what the SRD 5.1 has is in it.
+- **Versions** are written by hand in `app/engine/built-in-packs.js`: `5.1-2` is the second extraction of the SRD 5.1, and a campaign is at `1.1.0`. After changing a file,
   raise the version of its collection before it is published again. Until then a database that has the old contents refuses the new ones
   (`VERSION_REUSED`), keeps what it has, and the report names the entries that differ. The application's own version would not do: it
   stays the same while files change, and changes while they do not.
+- **Earlier versions** stay as they are, in the games that use them. `5.1-2` has every entry of `5.1-1` unchanged, and each `1.1.0` every entry of `1.0.0`. `HOLDS` in the
+  same file says so, and a homebrew file that asks for the earlier version gets the later one.
 - **In the Workshop** the server does this itself when its database opens, for each collection whose version is not there with these contents. One
   that is refused is named in the server's log and holds nothing up. A game gets those its homebrew needs. The game goes on playing them from
   the files, and no list of the Workshop shows them.

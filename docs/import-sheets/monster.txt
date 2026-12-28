@@ -9,6 +9,8 @@ Size [needed; Tiny, Small, Medium, Large, Huge, Gargantuan]:
 Kind of creature [needed; for example: beast]: 
 Tags [for example: goblinoid]: 
 Alignment [for example: neutral evil]: 
+Class [for example: wizard]: 
+Level of the class [for example: 5]: 
 Armor class [needed; for example: 13]: 
 Armor [for example: natural armor]: 
 Hit points [needed; for example: 22]: 

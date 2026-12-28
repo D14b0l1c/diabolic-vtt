@@ -213,7 +213,7 @@ People can send you files without being in a game. This is off unless `DVTT_WORK
 - **A file may need the collections that come with the app**: `"dependencies": [{ "source": "srd-5-1", "versions": ["5.1-1"] }]` for the basic rules,
   or `winter-wonderland` or `halloween-haunted-mansion`, version `1.0.0`, for the monsters of a campaign that is there. A game gets them by itself with
   the homebrew that needs them, and they are in no list to choose from. The preview says when there is no such version. This is only needed to
-  hold a file to one version: naming an entry such as `srd-5-1:item:torch` works without it.
+  hold a file to one version, and a later version that has all of the one you name will do: naming an entry such as `srd-5-1:item:torch` works without it.
 - **At the table** its entries are in the rules lists and the hero builder beside the others, marked "homebrew", and their numbers count
   on a hero. An entry marked `dmOnly` is in the DM's lists only. What an entry says and the app does not work out, such as a field it does not
   know, is in `manual` and stands beside the entry in the hero builder as "not worked out by the app".

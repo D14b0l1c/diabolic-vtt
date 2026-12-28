@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "entries": [
+    {"kind": "npc", "id": "umbraeth", "name": "Umbraeth", "dmOnly": true, "data": {"role": "Lord of Shadows, the master of the mansion", "size": "Large", "type": "fiend", "alignment": "neutral evil", "text": "He takes shape only when five different Essences have been brought together at midnight. His numbers follow the heroes' level: see Villain/Umbraeth Scaling.md."}},
+    {"kind": "npc", "id": "mara", "name": "Mara", "dmOnly": true, "data": {"role": "Alistair Drevan's little sister", "text": "He made his bargain with Umbraeth to save her from the plague, 250 years ago."}}
+  ]
+}
