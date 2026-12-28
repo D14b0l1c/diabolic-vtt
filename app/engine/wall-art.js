@@ -23,7 +23,8 @@ const SOLID=30;     // an enclosed area under this many squares, with no door, i
 const RIM=2;        // how wide the strip of floor along an outer wall is whose small shadows are filled, in squares
 const RIM_SEEN=3;   // how many of the squares around must be seen for that: a hairline of sight between two walls fills nothing
 
-function build(config,grid){
+// depth: how far the painted walls of this map reach behind the traced ones, when its setup says so (wallArt)
+function build(config,grid,depth=DEPTH){
   const g=Vision.validateGrid(grid),square=g.squareSizePx??g.width/g.squaresAcross;
   const ox=g.offsetXPx??0,oy=g.offsetYPx??0;
   const sub=Math.max(g.width,g.height)/square>125?1:2,size=square/sub;
@@ -178,7 +179,7 @@ function build(config,grid){
       if(room(id)){inRoom=true;break;}
       if(behindDoor(x,y))continue;
       const near=[];
-      for(let f=0;f<feet.length;f++){const d=(feet[f].x-x)**2+(feet[f].y-y)**2;if(d<=(square*DEPTH)**2)near.push([d,f]);}
+      for(let f=0;f<feet.length;f++){const d=(feet[f].x-x)**2+(feet[f].y-y)**2;if(d<=(square*depth)**2)near.push([d,f]);}
       near.sort((a,b)=>a[0]-b[0]);
       let kept=0;
       for(const [,f] of near){
@@ -228,7 +229,7 @@ function build(config,grid){
     if(near.length)cells.push({c,r,places:near,need:Math.min(RIM_SEEN,near.length)});
   }
   cells.sort((a,b)=>a.r-b.r||a.c-b.c);
-  return Object.freeze({g,square,sub,size,x0,y0,cols,rows,cells,places,area,areas,room});
+  return Object.freeze({g,square,sub,size,x0,y0,cols,rows,cells,places,area,areas,room,thin:depth<1});
 }
 
 // Are as many of a cell's places seen (or remembered) as it needs?
@@ -292,7 +293,7 @@ function remembered(art,explored,skip){
     count.set(n,(count.get(n)||0)+1);
   }
   const add=[];
-  for(const [n,c] of count)if(c*2>=sub*sub)add.push(n);
+  for(const [n,c] of count)if(art.thin?c===sub*sub:c*2>=sub*sub)add.push(n); // behind a thin wall lies floor or open ground: not remembered for half a square of wall
   return add.length?Exploration.add(explored,add):explored;
 }
 

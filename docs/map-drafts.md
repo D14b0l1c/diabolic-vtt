@@ -20,7 +20,7 @@ Every change is sent with three things that keep work from being lost:
 
 ## Files
 
-Under `atlas/` in the data folder, which no address serves:
+Under `atlas/` in the data folder, which no address serves. (With `BUILDERS=1` the same things are kept [in the database](map-library.md#in-the-database) instead.)
 
 | File | What it holds |
 |---|---|
@@ -37,5 +37,5 @@ Limits: 100 projects in a game, 100 boards in a project, 1 MB in one request, 10
 
 ## Not there yet
 
-- Projects and boards cannot be renamed or deleted, and stay when their game is deleted.
+- Projects stay when their game is deleted, and so do the pictures of a deleted project.
 - One server process must own the data folder, as for the games.

@@ -195,6 +195,44 @@ These are no part of a homebrew file, because they belong to a game and not to a
 | Legendary actions |  | a paragraph for each: its name, a full stop, what it does | `"legendaryActions": [{"name":"Scuttle","text":"The crab moves up to its speed."}]` |
 | Only for the DM |  | yes or no | `"dmOnly": true` |
 
+### NPC
+
+`npc` in a file. [Blank sheet](import-sheets/npc.txt).
+
+| On the sheet | Needed | What goes in | In a file |
+|---|---|---|---|
+| Name | **yes** | a line of text | `"name": "Lantern Call"` |
+| Race | **yes** | a line of text | `"race": "Half-elf"` |
+| Class |  | one of the list | `"class": "wizard"` |
+| Level of the class |  | a whole number | `"level": 3` |
+| Path of the class |  | a line of text | `"subclass": "School of the Lamp"` |
+| Who they are | asked for | a line of text | `"role": "Keeper of the harbor lamp"` |
+| Size |  | Tiny, Small, Medium, Large, Huge, Gargantuan | `"size": "Small"` |
+| Kind of creature |  | a line of text | `"type": "humanoid"` |
+| Alignment |  | a line of text | `"alignment": "neutral good"` |
+| What players may know | asked for | text, as long as it needs | `"text": "What it is and what it does."` |
+| Notes for the DM only | asked for | text, as long as it needs | `"dmNotes": "What it is and what it does."` |
+| Picture |  | a line of text | `"picture": "/uploads/lamp-keeper.png"` |
+| Uses the numbers of |  | a monster of the free rules by its name, or any by its key | `"monster": "srd-5-1:monster:mage"` |
+| Armor class | asked for | a whole number | `"statBlock": { "ac": 12 }` |
+| Hit points | asked for | a whole number | `"statBlock": { "hp": 18 }` |
+| Hit dice |  | a line of text | `"statBlock": { "hitDice": "4d8" }` |
+| Speed |  | a line of text | `"statBlock": { "speed": "30 ft." }` |
+| Ability scores | asked for | abilities, each with a score from 1 to 30 | `"statBlock": { "abilities": {"str":8,"dex":14,"con":11,"int":16,"wis":12,"cha":13} }` |
+| Saving throws |  | a line of text | `"statBlock": { "saves": "Int +5, Wis +3" }` |
+| Skills |  | a line of text | `"statBlock": { "skills": "Arcana +5" }` |
+| Vulnerable to |  | a line of text | `"statBlock": { "vulnerabilities": "fire" }` |
+| Resists |  | a line of text | `"statBlock": { "resistances": "cold" }` |
+| Immune to damage |  | a line of text | `"statBlock": { "immunities": "poison" }` |
+| Immune to conditions |  | a line of text | `"statBlock": { "conditionImmunities": "charmed" }` |
+| Senses |  | a line of text | `"statBlock": { "senses": "darkvision 60 ft." }` |
+| Languages |  | a line of text | `"statBlock": { "languages": "Common" }` |
+| Challenge rating |  | a line of text | `"statBlock": { "cr": "1/2" }` |
+| Traits |  | a paragraph for each: its name, a full stop, what it does | `"statBlock": { "traits": [{"name":"Lamp Sight","text":"She sees in dim light as if it were bright."}] }` |
+| Actions |  | a paragraph for each: its name, a full stop, what it does | `"statBlock": { "actions": [{"name":"Dagger","text":"Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 4 (1d4 + 2) piercing damage."}] }` |
+| Reactions |  | a paragraph for each: its name, a full stop, what it does | `"statBlock": { "reactions": [{"name":"Shutter","text":"She closes the lamp when somebody comes near."}] }` |
+| Only for the DM |  | yes or no | `"dmOnly": true` |
+
 ### Feat
 
 `feat` in a file. [Blank sheet](import-sheets/feat.txt).
@@ -292,6 +330,52 @@ These are no part of a homebrew file, because they belong to a game and not to a
 | How long it lasts | asked for | rounds, minutes, or until something happens | `"duration": {"kind":"rounds","rounds":10}` |
 | Description | asked for | text, as long as it needs | `"text": "What it is and what it does."` |
 | Only for the DM |  | yes or no | `"dmOnly": true` |
+
+### Condition
+
+`condition` in a file. [Blank sheet](import-sheets/condition.txt).
+
+| On the sheet | Needed | What goes in | In a file |
+|---|---|---|---|
+| Name | **yes** | a line of text | `"name": "Lantern Call"` |
+| What it does | asked for | a line for each, from the list below this table | `"does": ["attack-disadvantage","speed-zero"]` |
+| Description | asked for | text, as long as it needs | `"text": "What it is and what it does."` |
+| Only for the DM |  | yes or no | `"dmOnly": true` |
+
+What a condition can do. Each is something the conditions of the 2014 rules do already; write it as in either column. Anything else belongs in the description, and is done by whoever runs the table.
+
+| On the sheet | In a file |
+|---|---|
+| Advantage on its attack rolls | `attack-advantage` |
+| Disadvantage on its attack rolls | `attack-disadvantage` |
+| Advantage on ability checks | `check-advantage` |
+| Disadvantage on ability checks | `check-disadvantage` |
+| Advantage on saving throws | `save-advantage` |
+| Disadvantage on saving throws | `save-disadvantage` |
+| Advantage on Strength saving throws | `save-str-advantage` |
+| Disadvantage on Strength saving throws | `save-str-disadvantage` |
+| Fails Strength saving throws | `fail-save-str` |
+| Advantage on Dexterity saving throws | `save-dex-advantage` |
+| Disadvantage on Dexterity saving throws | `save-dex-disadvantage` |
+| Fails Dexterity saving throws | `fail-save-dex` |
+| Advantage on Constitution saving throws | `save-con-advantage` |
+| Disadvantage on Constitution saving throws | `save-con-disadvantage` |
+| Fails Constitution saving throws | `fail-save-con` |
+| Advantage on Intelligence saving throws | `save-int-advantage` |
+| Disadvantage on Intelligence saving throws | `save-int-disadvantage` |
+| Fails Intelligence saving throws | `fail-save-int` |
+| Advantage on Wisdom saving throws | `save-wis-advantage` |
+| Disadvantage on Wisdom saving throws | `save-wis-disadvantage` |
+| Fails Wisdom saving throws | `fail-save-wis` |
+| Advantage on Charisma saving throws | `save-cha-advantage` |
+| Disadvantage on Charisma saving throws | `save-cha-disadvantage` |
+| Fails Charisma saving throws | `fail-save-cha` |
+| Attacks against it have advantage | `attacked-with-advantage` |
+| Attacks against it have disadvantage | `attacked-with-disadvantage` |
+| A hit from within 5 feet is a critical hit | `critical-within-5` |
+| Cannot act | `no-actions` |
+| Speed 0 | `speed-zero` |
+| Speed halved | `speed-half` |
 
 ### Rule or feature
 

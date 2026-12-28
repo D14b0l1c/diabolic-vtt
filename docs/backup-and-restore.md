@@ -42,7 +42,7 @@ docker compose run --rm --no-deps --name diabolic-vtt-backup -v "${PWD}:/repo:ro
 
 With `verify` in the place of `drill` it only checks that every file is still as it was backed up, that the database is whole and that every saved game can be read. Do that after copying a backup to another disk.
 
-If your games live in the database (the experimental switch, [Switching to the database](engineering/switching-to-the-database.md)), all commands here are the same: `verify` reads the games from the database, `drill` starts its server with the switch on, and `restore` brings them back as they were. The restored folder needs the switch too: a server without it says so and does not start.
+If your games live in the database (the experimental switch, [Switching to the database](engineering/switching-to-the-database.md)), all commands here are the same: `verify` reads the games from the database, `drill` starts its server with the switch on, and `restore` brings them back as they were. The restored folder needs the switch too: a server without it says so and does not start. Only if the server moved the games there by itself (`GAME_STORAGE=auto`) does it go on with the database without being told.
 
 ### Get it back
 
@@ -67,6 +67,18 @@ Keep the line in `.env`: it says which volume is used from now on. Docker may me
 
 On a new computer, first do steps 1 and 2 of [Getting started](getting-started.md), copy the backup into `diabolic-backups` beside the project folder, then do steps 2 to 4 here. Use the version of Diabolic VTT that made the backup, or a newer one; `verify` says which it was.
 
+### The backup from before the database
+
+A server that moved its games into the database by itself (`DVTT_GAME_STORAGE=auto`, [how](engineering/switching-to-the-database.md#the-server-does-it-by-itself)) made a backup first. It is in the volume, in `database-switch/backups`, and has the games as they were at that moment, in files. To play what was
+played since, do not use it: `DVTT_GAME_STORAGE=files` brings the games back with everything. To return to that moment, stop the tabletop, choose a new volume as in step 2 above, take `DVTT_GAME_STORAGE` out of `.env`, and:
+
+```
+docker compose run --rm --no-deps -v diabolic-vtt-data:/old:ro diabolic-vtt sh -c "node storage/installation-backup.js restore --set /old/database-switch/backups/* --to /data"
+docker compose up -d
+```
+
+It lies on the same disk as the games and is not in the backups you make with the command above, so it does not replace them.
+
 ## Without Docker
 
 `--data` is the folder you give the server as `DATA_DIR`. Run the command as the same user as the server.
@@ -84,7 +96,7 @@ Then start the server as always, with `DATA_DIR` set to the restored folder.
 A backup is a folder with `data/`, which is the data folder again, and `manifest.json`, the list of its files with their sizes and checksums. The list is written last: a folder without it was never finished, and is refused.
 
 - **Everything in the data folder** is copied, also files this version does not know; those are named at the end.
-- **Left out** is only what a stopped write, upload, import or delete left behind, which the program never reads again (such as `*.tmp`), and the lock of a running database. What was left out is named too.
+- **Left out** is the server's own backup from before the database, if there is one, and otherwise only what a stopped write, upload, import or delete left behind, which the program never reads again (such as `*.tmp`), and the lock of a running database. What was left out is named too.
 - **Not in the data folder, so not in the backup:** your `.env` file with its passphrase, rulebook PDFs, campaigns you mount from a folder of your own, models of the local AI, and the program itself. Keep a copy of `.env` and of your own campaign folders yourself.
 
 **While the server runs,** all files of a backup are as they were at one same moment. The command looks at every file before and after copying, copies again what changed, and stops with an error if the folder does not come to rest. The database is copied by SQLite's own backup. What the server had not saved yet, about the last second of play, is not in it.

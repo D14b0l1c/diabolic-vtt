@@ -393,6 +393,7 @@ function putMonsters(dir, input) {
   if (count.size > LIMITS.creatures) bad("The campaign would have more than " + LIMITS.creatures + " creatures.", "TOO_MANY", 507);
   for (const r of ready) r.note = statBlockNote(dir, r);
   room(dir, ready.reduce((n, r) => n + Buffer.byteLength(r.note) + 2 * JSON.stringify(r.full).length, 0));
+  if (input.check === true) return ready.map(r => ({ role: r.role, name: r.name })); // only asked whether it would do
   for (const r of ready) { writeAtomic(inside(dir, ROLES[r.role].folder, r.name + ".md"), r.note); writeJson(r.profileFile, r.full); }
   return ready.map(r => creatureOf(dir, r.role, r.name));
 }
@@ -695,15 +696,32 @@ function putRule(dir, input) {
   writeRules(dir, file);
   return listRules(dir);
 }
+// A thing of the Homebrew Builder (homebrew-builder.js forCampaign), whole: with the fields the form above has no box for. One of that name is
+// replaced only when replace says so; it keeps its id, so heroes who have it go on having it. check: only looks whether it can be done.
+function addRule(dir, option, { replace = false, check = false } = {}) {
+  const file = usableRules(dir), at = file.entries.findIndex(e => e.kind === option.kind && e.name.toLowerCase() === option.name.toLowerCase()), old = file.entries[at];
+  const label = (RULE_FORM.find(r => r.kind === option.kind) || { label: option.kind }).label.toLowerCase();
+  if (old) { const { id, ...rest } = old; if (JSON.stringify(Object.entries(rest).sort()) === JSON.stringify(Object.entries(option).sort())) return { entry: old, replaced: false, same: true }; }
+  if (old && !replace) bad("The campaign already has a " + label + " called " + old.name + ". Put this one in its place?", "NAME_TAKEN", 409);
+  if (!old && file.entries.length >= LIMITS.rules) bad("There are already " + LIMITS.rules + " rules options.", "TOO_MANY", 507);
+  const used = new Set(file.entries.filter(e => e.kind === option.kind).map(e => e.id)), slug = slugOf(option.name, "entry").slice(0, 50).replace(/-+$/, "");
+  let id = old ? old.id : slug; if (!old) for (let i = 2; used.has(id); i++) id = slug + "-" + i;
+  const entry = { ...option, id }; if (old) file.entries[at] = entry; else file.entries.push(entry);
+  if (check) checkedRules(file); else writeRules(dir, file);
+  return { entry, replaced: !!old };
+}
 function removeRule(dir, { key }) {
   const file = usableRules(dir), kept = file.entries.filter(e => ruleKey(e) !== key);
   if (kept.length === file.entries.length) bad("There is no such rules option.", "NOT_FOUND", 404);
   file.entries = kept; writeRules(dir, file);
   return listRules(dir);
 }
+function checkedRules(file) {
+  try { checkRules(file); } catch (e) { bad("The rules option could not be used: " + e.message.replace(/^entry \d+ \([^)]*\): /, "").replace(/^Invalid (\w+)$/, (m, k) => { const f = RULE_FORM.flatMap(r => r.fields).find(x => x.key === k); return (f ? f.label : k) + " has a value the tabletop cannot use"; }) + ".", "BAD_RULE"); }
+}
 function writeRules(dir, file) {
   if (JSON.stringify(file) === JSON.stringify(readRules(dir))) return; // nothing changed: the file stays as it is written
-  try { checkRules(file); } catch (e) { bad("The rules option could not be used: " + e.message.replace(/^entry \d+ \([^)]*\): /, "").replace(/^Invalid (\w+)$/, (m, k) => { const f = RULE_FORM.flatMap(r => r.fields).find(x => x.key === k); return (f ? f.label : k) + " has a value the tabletop cannot use"; }) + ".", "BAD_RULE"); }
+  checkedRules(file);
   room(dir, 20000);
   const out = inside(dir, ...RULES_FILE.split("/"));
   if (file.entries.length) writeJson(out, file); else { try { fs.unlinkSync(out); } catch (e) { if (e.code !== "ENOENT") throw e; } }
@@ -794,4 +812,4 @@ function validatePack(dir, { available = CampaignCollections.builtIn() } = {}) {
 }
 
 module.exports = { LIMITS, PROFILES, FEATURE_LABELS, SKILL_NAMES, CLASS_IDS, CreatorError, fileName, getSettings, putSettings, putPicture, removePicture, listPictures, putHandout, removeHandout, listHandouts,
-  putCreature, putMonsters, listCreatures, removeCreature, listEvents, putEvent, removeEvent, RULE_FORM, listGoals, putGoal, listRules, putRule, removeRule, validatePack, folderBytes };
+  putCreature, putMonsters, listCreatures, removeCreature, listEvents, putEvent, removeEvent, RULE_FORM, listGoals, putGoal, listRules, putRule, addRule, removeRule, validatePack, folderBytes };

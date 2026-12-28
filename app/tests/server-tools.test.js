@@ -77,7 +77,12 @@ const PLAY_ROUTES = [
   "GET /api/library/campaigns", "GET /api/games", "GET /api/games/{id}", "POST /api/games/{id}/rename",
   "POST /api/games/{id}/duplicate", "POST /api/games/{id}/delete", "POST /api/games/{id}/dm-key", "GET /api/library/validate",
   "GET /api/library/export", "POST /api/library/import", "GET /api/saved-heroes",
-  "POST /api/saved-heroes/import", "GET /api/saved-heroes/{id}/file",
+  "POST /api/saved-heroes/import", "GET /api/saved-heroes/{id}/file", "PUT+DELETE /api/saved-heroes/{id}", "POST /api/saved-heroes/{id}/add",
+  // the builders have a switch of their own too (BUILDERS); the maps among them are the tool "maps"
+  "GET /api/builder", "GET+POST /api/builder/{kind}", "GET+PUT+DELETE /api/builder/{kind}/{id}", "POST /api/builder/{kind}/{id}/copy",
+  "POST /api/builder/{kind}/{id}/add", "GET /api/homebrew-builder/originals/{kind}", "GET /api/homebrew-builder/originals/{kind}/{id}",
+  "POST /api/homebrew-builder/check", "POST /api/homebrew-builder/open", "POST /api/homebrew-builder/table",
+  "POST /api/homebrew-builder/bring", "POST /api/homebrew-builder/file",
   // the Workshop has a switch of its own (WORKSHOP), and is off without it
   "GET /api/v1/workshop/capabilities", "POST /api/v1/workshop/imports", "GET+DELETE /api/v1/workshop/imports/{id}",
   "PUT /api/v1/workshop/imports/{id}/file", "PUT /api/v1/workshop/imports/{id}/mapping", "GET /api/v1/workshop/imports/{id}/entries",
@@ -133,6 +138,7 @@ test("a part of a route that belongs to a tool is asked for by that route, and e
 const REQUESTS = [
   ["POST", "/api/map-upload"], ["POST", "/api/map-manage", { type: "rename", url: "x", name: "y" }],
   ["GET", "/api/map-projects"], ["POST", "/api/map-projects", { requestId: "tools-1", name: "x" }],
+  ["GET", "/api/builder/map"], ["POST", "/api/builder/map/import?check=1", {}],
   ["GET", "/api/map-setups/export"], ["GET", "/api/map-setups/status"], ["POST", "/api/map-setups/import?step=apply", {}],
   ["POST", "/api/map-configuration", { type: "clear", url: MAP() }], ["POST", "/api/map-configuration", { type: "resetGrid", url: MAP() }], ["POST", "/api/map-configuration", { type: "regions", url: MAP(), regions: [] }],
   ["GET", "/api/creator"], ["POST", "/api/creator/settings", { title: "x" }], ["POST", "/api/creator/picture?kind=monster&name=x"],
@@ -158,7 +164,7 @@ test("play alone: the DM is told the tool is off on every route of it, under bot
     assert.deepEqual(code(await ask(only.base, [m, at, sent], a.dm)), OFF, m + " " + at);
     if (at !== p || p.startsWith("/api/games/")) continue;
     // a trusted table with no passphrase lets anybody make a campaign: what needs no DM's screen is told it is off like the DM
-    const open = p === "/api/library/campaigns";
+    const open = p === "/api/library/campaigns" || p.startsWith("/api/builder/");
     for (const who of ["player", "nobody"]) {
       const got = await ask(only.base, [m, p, sent], a[who]);
       if (open || (who === "nobody" && p.startsWith("/api/library/"))) assert.deepEqual(code(got), OFF, who + " " + p);

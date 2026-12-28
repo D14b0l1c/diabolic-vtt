@@ -64,7 +64,7 @@
     const list = (k, title) => (d[k] || []).length ? `<p><b>${title}:</b> ${d[k].map(html).join(", ")}</p>` : "";
     const power = (w, dim) => `<div class="ab${dim ? " dim" : ""}"><b>${html(w.name)}</b> <span class="kind">${html(powerLine(w))}</span><div>${html(w.text || "")}${w.counter ? " <i>" + html(w.counter) + "</i>" : ""}</div></div>`;
     return `
-  <p class="hint">${html(s.type || "")}${s.speed ? " · speed " + html(s.speed) : ""}${s.senses ? " · " + html(s.senses) : ""}. These numbers are the campaign's own, for level ${s.L}${s.hpByHeroes ? " and the heroes in this room" : ""}; a token keeps the level of the fight it started in.</p>
+  <p class="hint">${html(s.type || "")}${s.speed ? " · speed " + html(s.speed) : ""}${s.senses ? " · " + html(s.senses) : ""}${/\.$/.test(s.senses || s.speed || s.type || "") ? "" : "."} These numbers are the campaign's own, for level ${s.L}${s.hpByHeroes ? " and the heroes in this room" : ""}; a token keeps the level of the fight it started in.</p>
   <table class="mp-stats">
     <tr><th>HP</th><td>${s.hp}${s.hpByHeroes ? " <small>(" + Object.entries(s.hpByHeroes).map(([n, v]) => v + " for " + n).join(", ") + " heroes)</small>" : ""}</td><th>AC</th><td>${s.ac}</td></tr>
     <tr><th>Attack</th><td>${r("1d20" + sign(s.atk), "attack", sign(s.atk))} × ${s.attacks}/action</td><th>Save DC</th><td>${s.dc ?? "—"}</td></tr>

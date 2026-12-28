@@ -16,7 +16,7 @@ const read = name => fs.readFileSync(path.join(client, name), "utf8").replace(/\
 
 test("the join screen is a framed panel: the whole banner, never enlarged, with the name box and join buttons under it", () => {
   const html = read("index.html");
-  const card = html.match(/<div id="join" class="banner-bg">\s*<div class="card">([\s\S]*?)<\/div>\s*<\/div>\s*<p class="hint" id="toCharacters"><a href="characters\.html">[^<]+<\/a><\/p>\s*<\/div>/); // under the panel: the Character Builder
+  const card = html.match(/<div id="join" class="banner-bg">\s*<div class="card">([\s\S]*?)<\/div>\s*<\/div>\s*<p class="hint" id="toCharacters"><a href="characters\.html">[^<]+<\/a><\/p>\s*<p class="hint" id="toMonsters" hidden><a href="monsters\.html">[^<]+<\/a><\/p>\s*<p class="hint" id="toHomebrew" hidden><a href="homebrew\.html"[^>]*>[^<]+<\/a><\/p>\s*<p class="hint" id="toMaps" hidden><a href="maps\.html">[^<]+<\/a><\/p>\s*<\/div>/); // under the panel: the pages of the builders
   assert.ok(card, "the join panel sits on the banner backdrop");
   // the game's title is there for screen readers only (app.js writes the game's name into it), then the banner, then the
   // name box and the two buttons, and for protected mode (docs/security-model.md) the join code box and the sign-in hint,

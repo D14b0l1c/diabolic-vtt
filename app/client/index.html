@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="import-gaps.css">
 <link rel="stylesheet" href="creator.css">
+<link rel="stylesheet" href="monster-library.css">
 <link rel="stylesheet" href="import-gaps.css">
 </head>
 <body class="no-build">
@@ -90,6 +91,9 @@
     </div>
   </div>
   <p class="hint" id="toCharacters"><a href="characters.html">Character Builder: make a hero without a game</a></p>
+  <p class="hint" id="toMonsters" hidden><a href="monsters.html">Monster Builder: make monsters without a game</a></p>
+  <p class="hint" id="toHomebrew" hidden><a href="homebrew.html" class="to-builder">Homebrew Builder: make spells, items, races and more without a game</a></p>
+  <p class="hint" id="toMaps" hidden><a href="maps.html">Map Builder: make a map without a game</a></p>
 </div>
 
 <div id="creatorPanel" role="dialog" aria-modal="true" aria-label="Campaign Creator" hidden></div>
@@ -354,6 +358,7 @@
       <div id="toast" hidden></div>
       <p id="toastAnnounce" class="visually-hidden" role="status" aria-live="polite"></p>
       <div id="heroPreviewBanner" role="status" hidden><span id="heroPreviewText"></span> <button id="heroPreviewBack" class="mini" type="button">Back to DM view</button></div>
+      <p id="mapNone" role="status" hidden></p>
       <p id="mapError" role="status" hidden>This map image could not be shown.</p>
       <div id="roomJump" hidden></div>
       <button id="drawerBtn" type="button" title="Open the menu" aria-controls="sidePanel" aria-expanded="false">☰ Menu <span id="unread2" hidden></span></button>
@@ -899,6 +904,7 @@
 <!-- a player's pop-ups in the middle of the screen, one at a time, each closed with its own button: what the hero was just told
      or given (given.js), and "Who is your hero?" for a player with no hero yet (player.js) -->
 <div id="pausedBanner" role="status" hidden>Paused</div>
+<div id="storageNotice" class="dm-only" role="status" hidden><span id="storageNoticeText"></span> <button id="storageNoticeOk" class="mini" type="button" title="Put this notice away">OK</button></div>
 <section id="tellCard" class="player-only" role="status" aria-live="polite" hidden></section>
 <div id="heroAsk" class="player-only" role="dialog" aria-label="Who is your hero?" hidden></div>
 <div id="nextCard" class="player-only" role="dialog" aria-label="What to do next" hidden></div>
@@ -930,6 +936,7 @@
 <script src="monster-builder.js"></script>
 <script src="creator.js"></script>
 <script src="named-actions.js"></script>
+<script src="storage-notice.js"></script>
 <script src="app.js"></script>
 <script src="map-tab-mode.js"></script>
 <script src="dm-modes.js"></script>
@@ -952,6 +959,7 @@
 <script src="creature-profile-view.js"></script>
 <script src="monsters.js"></script>
 <script src="initiative.js"></script>
+<script src="own-content.js"></script>
 <script src="active-effects.js"></script>
 <script src="combat-tab.js"></script>
 <script src="dm-dice.js"></script>

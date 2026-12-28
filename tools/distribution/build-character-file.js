@@ -32,7 +32,7 @@ function engineBundle() {
 // Runs before the page's scripts: the rules lists are in the file, and nothing else is asked for.
 function offline(lists, minion) {
   const kept = window.fetch;
-  window.fetch = (url, options) => (Object.hasOwn(lists, url) ? Promise.resolve(new Response(JSON.stringify(lists[url]), { headers: { "Content-Type": "application/json" } })) : kept(url, options));
+  window.fetch = (url, options) => (Object.hasOwn(lists, url) ? Promise.resolve(new Response(JSON.stringify(lists[url]), { headers: { "Content-Type": "application/json" } })) : url === "/api/saved-heroes" ? Promise.reject(new TypeError("There is no server.")) : kept(url, options)); // heroes stay in the browser
   // a hero from a game can have the server's stand-in picture
   addEventListener("error", e => { if (e.target instanceof HTMLImageElement && /\/minion\.svg$/.test(e.target.src)) e.target.src = minion; }, true);
 }
@@ -43,12 +43,14 @@ function build() {
   const minion = "data:image/svg+xml;base64," + Buffer.from(read(CLIENT, "minion.svg")).toString("base64");
   let html = read(CLIENT, "characters.html");
   html = html.replace(/<script src="([^"]+)"><\/script>/g, (_, src) => "<script>\n" + inScript(src === "/engine/bundle.js" ? engineBundle() : read(CLIENT, src), src) + "\n</script>");
-  html = swap(html, '<link rel="stylesheet" href="import-gaps.css">\n', "");
+  const more = ["import-gaps.css", "add-to.css"];
+  for (const f of more) html = swap(html, '<link rel="stylesheet" href="' + f + '">\n', "");
   html = swap(html, '<link rel="stylesheet" href="style.css">', "<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; base-uri 'none'; form-action 'none'\">\n" +
     "<!--\nDiabolic VTT Character Builder " + version + "\n\n" + read(ROOT, "LICENSE").trim().replace(/--/g, "- -") + "\n-->\n" +
-    "<style>\n" + read(CLIENT, "style.css") + "\n" + read(CLIENT, "import-gaps.css") + "\n</style>\n<script>\n" + inScript("(" + offline + ")(" + JSON.stringify(lists) + ", " + JSON.stringify(minion) + ");", "the rules lists") + "\n</script>");
+    "<style>\n" + ["style.css", ...more].map(f => read(CLIENT, f)).join("\n") + "\n</style>\n<script>\n" + inScript("(" + offline + ")(" + JSON.stringify(lists) + ", " + JSON.stringify(minion) + ");", "the rules lists") + "\n</script>");
   html = swap(html, '  <p><a href="/">Back to the table</a></p>\n', "");
-  html = swap(html, '<p class="hint">To play one: join a game, choose <b>Load a saved hero</b>, then <b>From the Character Builder</b>. On another device, use the file.</p>',
+  html = swap(html, "Save one as a file, or add it to a campaign or a game when you like.", "Save one as a file to play it.");
+  html = swap(html, '<p class="hint">In a game, <b>Load a saved hero</b> offers all of these. For another server, use the file.</p>',
     '<p class="hint">To play one: choose <b>Save as file</b> here. In the game, choose <b>Load a saved hero</b>, then <b>Bring in a hero file or sheet PDF</b>.</p>\n' +
     '  <p class="hint">Diabolic VTT Character Builder ' + esc(version) + ". It works without the internet and sends nothing. " + esc(lists["/srd/attribution.json"].attribution) +
     " The rules material was shortened and reformatted. Diabolic VTT is not affiliated with, endorsed, sponsored, or specifically approved by Wizards of the Coast LLC.</p>");

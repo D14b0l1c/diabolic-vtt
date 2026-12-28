@@ -4,6 +4,8 @@
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
 const vm = require("node:vm");
 const { build, engineBundle } = require("../../tools/distribution/build-character-file.js");
 const { apiFixture } = require("./api-test-kit.js");
@@ -15,7 +17,7 @@ test("the file is complete, reaches nothing outside itself and is the same each 
   assert.match(name, /^diabolic-vtt-character-builder-\d+\.\d+\.\d+.*\.html$/);
   assert.equal(build().html, html);
   const list = scripts(html), rest = html.replace(/<script>[\s\S]*?<\/script>/g, "");
-  assert.equal(list.length, 19, "the rules lists, then the eighteen scripts of the page");
+  assert.equal(list.length, 1 + (fs.readFileSync(path.join(__dirname, "../client/characters.html"), "utf8").match(/<script src=/g) || []).length, "the rules lists, then the scripts of the page");
   for (const s of list) new vm.Script(s);
   assert.doesNotMatch(rest, /<script|<link rel="stylesheet"|@import|url\((?!["']?data:)|Back to the table/);
   assert.match(rest, /default-src 'none'/);

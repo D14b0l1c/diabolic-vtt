@@ -42,6 +42,19 @@ function create({ root, before = () => {}, warn = () => {} }) {
       SafeWrite.replaceFile(file, JSON.stringify(project), { mode: 0o600, retries: 20 });
       SafeWrite.flushFolder(root);
     },
+    // when anything of it was last written, as an ISO date, or null
+    changedAt(id) {
+      const at = [], look = f => { try { at.push(fs.statSync(f).mtimeMs); } catch (e) { if (e.code !== "ENOENT") throw e; } }, drafts = path.join(root, part(id), "drafts");
+      look(projectFile(id)); let boards = []; try { boards = fs.readdirSync(drafts); } catch (e) { if (e.code !== "ENOENT") throw e; }
+      for (const b of boards) for (const f of fs.readdirSync(path.join(drafts, b))) look(path.join(drafts, b, f));
+      return at.length ? new Date(Math.max(...at)).toISOString() : null;
+    },
+    // Everything of a project; with kept, all but the project itself. It has another name first, so that a stop halfway leaves no half of it.
+    removeProject(id, kept = false) {
+      const dir = path.join(root, part(id)), away = f => { if (!fs.existsSync(f)) return; const gone = path.join(root, ".removed-" + id + "-" + path.basename(f)); fs.rmSync(gone, { recursive: true, force: true }); fs.renameSync(f, gone); SafeWrite.flushFolder(root); try { fs.rmSync(gone, { recursive: true, force: true, maxRetries: 5 }); } catch (e) { warn("What was deleted of a map project is still on the disk: " + e.message); } };
+      if (kept) for (const f of ["drafts", "releases"]) away(path.join(dir, f)); else away(dir);
+    },
+    removeBoard(project, board) { try { fs.rmSync(draftDir(project, board), { recursive: true, force: true, maxRetries: 5 }); } catch (e) { warn("The drawing of a deleted room is still on the disk: " + e.message); } },
     // A release is written once: the same id is the same content.
     saveRelease(project, id, text) {
       if (!RELEASE.test(id)) throw new Error("Not a release id.");
@@ -75,11 +88,11 @@ function create({ root, before = () => {}, warn = () => {} }) {
     },
     // The edits after a copy. A line is answered for only once its line end is on the disk, so what follows the last line end
     // was cut off by a crash before anybody was told it was saved: it is dropped.
-    readEdits(project, board, revision) {
+    readEdits(project, board, revision, { look = false } = {}) { // look: the file is not to be touched
       const file = path.join(draftDir(project, board), revision + ".jsonl");
       let text; try { text = fs.readFileSync(file); } catch (e) { if (e.code === "ENOENT") return []; throw e; }
       const end = text.lastIndexOf(10) + 1;
-      if (end < text.length) fs.truncateSync(file, end);
+      if (end < text.length && !look) fs.truncateSync(file, end);
       return text.toString("utf8", 0, end).split("\n").slice(0, -1).map(line => JSON.parse(line));
     },
     // On the disk when this returns. A failed one leaves the file as it was, or throws with e.unsure set when that failed too.

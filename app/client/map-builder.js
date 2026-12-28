@@ -18,9 +18,12 @@ const MapBuilder = (() => {
   let queue = [], pumping = null, halted = false, turning = false, opened = 0, drawing = false;
 
   // ----- the server -----
+  // On the table the rooms are the running game's. The Map Builder's own page (maps.html) says where its maps are instead, before this file is
+  // loaded: MapBuilderHost = { own: true, base, headers(), add(project), closed() }.
+  const HOST = globalThis.MapBuilderHost || { base: "/api/v1/map-projects", headers: () => ({ "x-connection": connection }) };
   const wait = ms => new Promise(r => setTimeout(r, ms));
   async function ask(method, path, body, raw) {
-    const r = await fetch("/api/v1/map-projects" + path, { method, cache: "no-store", headers: { "x-connection": connection, ...(body && !raw ? { "Content-Type": "application/json" } : {}) }, body: body && !raw ? JSON.stringify(body) : body });
+    const r = await fetch(HOST.base + path, { method, cache: "no-store", headers: { ...HOST.headers(), ...(body && !raw ? { "Content-Type": "application/json" } : {}) }, body: body && !raw ? JSON.stringify(body) : body });
     if (raw === "blob" && r.ok) return r.blob();
     const out = await r.json().catch(() => null);
     if (!r.ok) throw Object.assign(new Error((out && out.error && out.error.message) || "The server could not do that."), { code: (out && out.error && out.error.code) || "SERVER", status: r.status });
@@ -472,10 +475,31 @@ const MapBuilder = (() => {
       + `<h3>The whole room</h3><label>Surroundings <select data-set="environment">${surroundings(scene.environmentId)}</select></label>` + about() + pick("Without lamps it is", "ambient", { bright: "Bright", dim: "Dim", dark: "Dark" }, scene.ambient)
       + '<p><button type="button" data-do="check">Can it be played?</button></p>' + (verdict ? `<div role="status">${verdict.findings.map(f => `<p class="${f.severity === "error" ? "bad" : "hint"}">${esc(f.message)}${f.ids.length ? ` <button type="button" class="mini" data-show="${esc(f.ids[0])}">Show</button>` : ""}</p>`).join("")}${verdict.playable ? `<p>Yes: ${verdict.uses.walls} walls, ${verdict.uses.doors} doors, ${verdict.uses.windows} windows and ${verdict.uses.lights} lights.</p>` : ""}</div>` : "")
       + (own() ? `<h3>Your picture</h3><label>Who made it <input data-own="creator" maxlength="80" value="${esc(own().creator || "")}"></label><label>May it be shared with others? <select data-own="redistribution">${Object.entries({ unknown: "I don't know", allowed: "Yes", "with-attribution": "Yes, naming who made it", "not-allowed": "No" }).map(([v, t]) => `<option value="${v}" ${own().license.redistribution === v ? "selected" : ""}>${t}</option>`).join("")}</select></label><p class="hint">A campaign with a picture that may not be shared, or that nobody knows of, cannot be exported.</p>` : "")
-      + `<h3>Into the game</h3><label><input type="checkbox" data-sight ${sight ? "checked" : ""}> Players see only what their heroes see</label>${scene.entities.some(e => e.kind === "roof") ? `<label class="mb-check"><input type="checkbox" data-opt="roofs" ${roofs ? "checked" : ""}> Draw the roofs too, as seen from above</label>` : ""}<p><button type="button" data-do="put">Put it in the game</button></p>`
+      + (HOST.own ? '<h3>Use it</h3><p><button type="button" data-do="add">Add to a campaign or game</button></p>' : `<h3>Into the game</h3><label><input type="checkbox" data-sight ${sight ? "checked" : ""}> Players see only what their heroes see</label>${scene.entities.some(e => e.kind === "roof") ? `<label class="mb-check"><input type="checkbox" data-opt="roofs" ${roofs ? "checked" : ""}> Draw the roofs too, as seen from above</label>` : ""}<p><button type="button" data-do="put">Put it in the game</button></p>`)
+      + '<p><button type="button" data-do="picture">Save as a picture</button></p>' + (HOST.own && scene.entities.some(e => e.kind === "roof") ? `<label class="mb-check"><input type="checkbox" data-opt="roofs" ${roofs ? "checked" : ""}> Draw the roofs too, as seen from above</label>` : "")
       + (published ? `<p class="hint">${published.revision === revision ? "The game has the room as it is here" : "The game has an older drawing of it"}: “${esc(published.name)}”. Putting it in again makes a new map and leaves that one alone.</p>` : "")
-      + layersHere();
+      + layersHere() + managing();
   }
+  // names, copies and deleting: of the room on the board and, on the table, of its project (the Map Builder's own page does that in its list)
+  function managing() {
+    const p = project(), b = p && p.boards.find(b => b.id === at.board); if (!b) return "";
+    const part = (what, thing, words) => `<form class="mb-name" data-named="${what}"><label>${words} <input name="name" maxlength="80" required value="${esc(thing.name)}"></label><p><button>Rename</button> <button type="button" data-twin="${what}">Copy</button> <button type="button" data-gone="${what}">Delete</button></p></form>`;
+    return "<details><summary>Rename, copy or delete</summary>" + part("room", b, "This room") + (HOST.own ? "" : part("project", p, "The map project it is in")) + "</details>";
+  }
+  const place = what => "/" + at.project + (what === "room" ? "/boards/" + at.board : ""), named = what => what === "room" ? project().boards.find(b => b.id === at.board).name : project().name;
+  function leave() { opened++; drop(); at = scene = picture = published = null; queue = []; halted = false; choose([]); }
+  async function settled() { await idle(); if (queue.length) throw new Error("Your last change is not saved yet."); }
+  async function twin(what) {
+    await settled(); const r = await ask("POST", place(what) + "/copy", { operationId: crypto.getRandomValues(new Uint32Array(4)).join("-"), name: named(what).slice(0, 73) + " (copy)" });
+    await list(); if (what === "room") await openBoard(at.project, r.id); else refresh(); say("Copied." + (what === "room" ? " This is the copy." : ""));
+  }
+  async function gone(what) {
+    await settled(); const p = project(), name = named(what);
+    if (!confirm("Delete “" + name + "”" + (what === "project" && p.boards.length > 1 ? " with its " + p.boards.length + " rooms" : "") + "? This cannot be undone." + (HOST.own ? " Copies in games and files stay." : " A map made of it stays in the game."))) return;
+    await ask("DELETE", place(what)); const was = at.project; leave(); await list(); await first(HOST.own || projects.some(x => x.id === was) ? was : null); say("“" + name + "” is deleted.");
+  }
+  // the newest room of a project, or of any; without one the form for a new room
+  async function first(id) { const p = projects.find(x => (!id || x.id === id) && x.boards.length); if (p) await openBoard(p.id, p.boards[p.boards.length - 1].id); else { forming = true; refresh(); } }
   // the surroundings in words. They have no rules, and the page says so.
   function about() {
     const p = around(); if (!p) return scene.environmentId ? '<p class="hint">Its surroundings were named by another version of Diabolic VTT.</p>' : "";
@@ -485,7 +509,7 @@ const MapBuilder = (() => {
   }
   function form() {
     return `<form id="mbNew"><h3>New room</h3><label>Name <input name="name" maxlength="80" required></label>
-      <label>Map project <select name="project">${projects.map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join("")}<option value="">A new project</option></select></label>
+      <label ${HOST.own ? "hidden" : ""}>Map project <select name="project">${(HOST.own ? projects.filter(p => p.id === only) : projects).map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join("")}${HOST.own ? "" : '<option value="">A new project</option>'}</select></label>
       <label id="mbNewProject" ${projects.length ? "hidden" : ""}>Project name <input name="projectName" maxlength="80"></label>
       <label>Surroundings <select name="environment">${surroundings("")}</select></label>
       <fieldset><legend>Start with</legend><label><input type="radio" name="from" value="blank" checked> An empty board</label> <label><input type="radio" name="from" value="picture"> A picture of mine</label></fieldset>
@@ -501,8 +525,9 @@ const MapBuilder = (() => {
     const focus = document.activeElement && el.contains(document.activeElement) ? document.activeElement : null, again = focus && [...focus.attributes].find(a => /^data-/.test(a.name));
     $("#mbSide").innerHTML = forming ? form() : side();
     if (again && !focus.isConnected) { const b = el.querySelector(`[${again.name}="${CSS.escape(again.value)}"]`); if (b) b.focus(); }
-    $("#mbBoards").innerHTML = (at ? "" : '<option value="">Choose a room</option>') + projects.map(p => `<optgroup label="${esc(p.name)}">${p.boards.map(b => `<option value="${esc(p.id)}/${esc(b.id)}" ${at && at.board === b.id ? "selected" : ""}>${esc(b.name)}</option>`).join("")}</optgroup>`).join("");
+    $("#mbBoards").innerHTML = (at ? "" : '<option value="">Choose a room</option>') + projects.filter(p => !HOST.own || p.id === only).map(p => `<optgroup label="${esc(p.name)}">${p.boards.map(b => `<option value="${esc(p.id)}/${esc(b.id)}" ${at && at.board === b.id ? "selected" : ""}>${esc(b.name)}</option>`).join("")}</optgroup>`).join("");
     for (const b of el.querySelectorAll("[data-tool]")) { b.setAttribute("aria-pressed", String(b.dataset.tool === tool)); b.disabled = !scene; }
+    if (HOST.own) { const p = projects.find(p => p.id === only); $("h2").textContent = p ? p.name : "Draw a map"; }
     $("#mbUndo").disabled = !scene || !canUndo; $("#mbRedo").disabled = !scene || !canRedo; $("#mbTake").hidden = !halted; $("#mbView").dataset.tool = tool;
     saved(); paint();
   }
@@ -552,6 +577,9 @@ const MapBuilder = (() => {
       else if (d.template) { template = template && template.id === d.template ? null : await ask("GET", "/" + at.project + "/templates/" + d.template); refresh(); }
       else if (d.forget) { await ask("POST", "/" + at.project + "/templates/" + d.forget, { remove: true }); const p = project(); p.templates = p.templates.filter(t => t.id !== d.forget); if (template && template.id === d.forget) template = null; refresh(); }
       else if (d.do === "check") { await idle(); if (!queue.length) { verdict = await ask("POST", "/" + at.project + "/validate", { boardId: at.board }); refresh(); } }
+      else if (d.twin) await twin(d.twin); else if (d.gone) await gone(d.gone);
+      else if (d.do === "picture") { b.disabled = true; try { say("Drawing the picture…"); const blob = await render(); save(blob, named("room") + ({ "image/webp": ".webp", "image/jpeg": ".jpg" }[blob.type] || ".png")); say("The picture is in your downloads. No secret door, light or grid is in it."); } finally { if (b.isConnected) b.disabled = false; } }
+      else if (d.do === "add") { await settled(); await HOST.add(at.project); }
       else if (d.do === "put") { b.disabled = true; try { await put(); } finally { if (b.isConnected) b.disabled = false; } }
       else if (d.do === "new" || d.do === "cancel") { forming = d.do === "new"; making = null; refresh(); if (forming) $("#mbNew input").focus(); }
       else if (d.do === "region") { await idle(); if (queue.length) return say("Your last change is not saved yet.", true); if (at) await RegionBuilder.open(at.project); else say("Make a room first.", true); }
@@ -561,7 +589,7 @@ const MapBuilder = (() => {
       else if (d.do === "starter") edit(Core.starter(scene, around(), kits));
       else if (d.do === "fill") { const x = picked(floor, ["ground", "floor"]); draws(Core.fillFloor(scene, x.kit, x.a.id, Core.rectangle(scene, [0, 0], [scene.grid.columns * T - 1, scene.grid.rows * T - 1]))); }
       else if (d.do === "take") { halted = false; if (queue[0]) queue[0].takeOver = true; refresh(); pump(); }
-      else if (d.do === "close") { if (queue.length && !confirmClose) { confirmClose = true; say("Your last change is not saved yet. Press Close again to leave without it.", true); return; } el.hidden = true; confirmClose = false; document.body.classList.remove("mb-open"); }
+      else if (d.do === "close") { if (queue.length && !confirmClose) { confirmClose = true; say("Your last change is not saved yet. Press Close again to leave without it.", true); return; } el.hidden = true; confirmClose = false; document.body.classList.remove("mb-open"); if (HOST.closed) HOST.closed(); }
     } catch (e) { failed(e); }
   });
   let confirmClose = false;
@@ -569,7 +597,8 @@ const MapBuilder = (() => {
     ev.preventDefault(); const f = ev.target, b = f.querySelector("button"); b.disabled = true;
     try {
       const v = Object.fromEntries(new FormData(f));
-      if (f.id === "mbNew") await make(f);
+      if (f.dataset.named) { await settled(); const name = v.name.trim(); await ask("POST", place(f.dataset.named) + "/rename", { name }); await list(); refresh(); say("It is called “" + name + "” now."); }
+      else if (f.id === "mbNew") await make(f);
       else if (f.id === "mbAdd") { await addPicture(v); refresh(); } else if (f.classList.contains("mb-mine")) { await savePicture(f.dataset.asset, v); refresh(); say("Saved."); }
       else if (f.id === "mbLayer") edit([{ type: "addLayer", layer: { id: "layer-" + crypto.getRandomValues(new Uint32Array(1))[0].toString(36), order: Math.max(...scene.layers.map(l => l.order)) + 10, name: v.name.trim() } }]);
       else if (f.id === "mbKeep") { const t = Core.template(scene, picks()); if (!t) throw new Error("Choose something first."); const made = await ask("POST", "/" + at.project + "/templates", { operationId: crypto.getRandomValues(new Uint32Array(4)).join("-"), name: v.name.trim(), template: t }), p = project(); p.templates = [...(p.templates || []), made]; f.reset(); say("Kept as “" + made.name + "”. You find it under Templates."); }
@@ -599,10 +628,20 @@ const MapBuilder = (() => {
   el.addEventListener("toggle", ev => { if (ev.target.matches && ev.target.matches("[data-fold]") && ev.target.isConnected) unfolded = ev.target.open; }, true);
   el.addEventListener("keydown", key); addEventListener("resize", paint);
 
-  async function open() {
+  const save = (blob, name) => { const a = document.createElement("a"), url = URL.createObjectURL(blob); a.href = url; a.download = name.replace(/[\\/:*?"<>|]/g, "-"); a.click(); setTimeout(() => URL.revokeObjectURL(url), 10000); };
+  // id: only this map, on the Map Builder's own page
+  let only = null;
+  async function open(id) {
+    if (id && id !== only) { only = id; forming = false; leave(); }
     el.hidden = false; document.body.classList.add("mb-open"); refresh(); say("Loading…");
-    try { await idle(); await list(); say(""); if (at && !queue.length) await openBoard(at.project, at.board); else if (!at) { const p = projects.find(x => x.boards.length); if (p) await openBoard(p.id, p.boards[p.boards.length - 1].id); else forming = true; } refresh(); }
+    try { await idle(); await list(); say(""); if (at && !queue.length) await openBoard(at.project, at.board); else if (!at) await first(only); refresh(); }
     catch (e) { failed(e); }
   }
-  return { open, artOf: of => name => { const a = known(name, of); return a && a.ready ? a : null; } };
+  // the picture of every room of a map, as players get it: a Map of room id -> blob. For the page's list, while the drawing page is closed.
+  async function pictures(id) {
+    await settled(); const was = at; await list(); const out = new Map(), p = projects.find(x => x.id === id);
+    try { for (const b of p ? p.boards : []) { await openBoard(id, b.id); out.set(b.id, await render()); } } finally { if (el.hidden) leave(); else if (was) await openBoard(was.project, was.board); }
+    return out;
+  }
+  return { open, pictures, artOf: of => name => { const a = known(name, of); return a && a.ready ? a : null; } };
 })();

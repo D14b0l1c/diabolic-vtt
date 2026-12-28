@@ -14,6 +14,8 @@ const client = name => fs.readFileSync(path.join(__dirname, "../client", name), 
 const STRENGTHS = ["faint", "normal", "strong"];
 // The grid as it was drawn before a map could have a style of its own.
 const BEFORE = "linear-gradient(#0006 1px, transparent 1px), linear-gradient(90deg, #0006 1px, transparent 1px)";
+// on the screen every line keeps at least its own width when the picture is shown small (app.js drawGrid, --unzoom)
+const shown = image => image.replace(/([\d.]+)px/g, "calc($1px * max(1, var(--unzoom, 1)))");
 const set = (f, style, who, role, url = HALL) => f.action({ type: "gridStyle", url, style }, who, role);
 
 test("the DM may give a map each colour and strength; everyone on the table is told", async t => {
@@ -77,16 +79,16 @@ function page({ style, on = true, draft = null, offset = [3, 7] } = {}) {
   return { tokens: els["#tokens"].style, colour: els["#gridColour"].value, strength: els["#gridStrength"].value, on: els["#gridOn"].checked };
 }
 
-test("a map with no style is drawn exactly as before", () => {
+test("a map with no style is drawn as before, with lines that stay wide enough to see", () => {
   for (const style of [undefined, null]) {
     const p = page({ style });
-    assert.equal(p.tokens.backgroundImage, BEFORE);
+    assert.equal(p.tokens.backgroundImage, shown(BEFORE));
     assert.equal(p.tokens.backgroundSize, "50px 50px");
     assert.equal(p.tokens.backgroundPosition, "3px 7px");
     assert.deepEqual([p.colour, p.strength, p.on], ["black", "normal", true], "the selects show today's drawing");
   }
   assert.equal(GridStyle.css(GridStyle.defaults(), 50).backgroundImage, BEFORE);
-  assert.equal(page({ style: GridStyle.defaults() }).tokens.backgroundImage, BEFORE, "black and normal, chosen, is the same drawing");
+  assert.equal(page({ style: GridStyle.defaults() }).tokens.backgroundImage, shown(BEFORE), "black and normal, chosen, is the same drawing");
   assert.equal(page({ style: GridStyle.defaults() }).tokens.backgroundPosition, "3px 7px");
   assert.equal(page({ on: false }).tokens.backgroundImage, "none");
 });
@@ -94,7 +96,7 @@ test("a map with no style is drawn exactly as before", () => {
 test("a map's style is drawn with GridStyle.css, and a thinner or thicker line stays on the middle of the one-pixel line", () => {
   for (const { name: colour } of GridStyle.colours()) for (const strength of STRENGTHS) {
     const style = { colour, strength }, look = GridStyle.css(style, 50), p = page({ style });
-    assert.equal(p.tokens.backgroundImage, look.backgroundImage);
+    assert.equal(p.tokens.backgroundImage, shown(look.backgroundImage));
     assert.equal(p.tokens.backgroundSize, "50px 50px");
     // the line runs from the position to the position plus its thickness: its middle is where the one-pixel line's was
     const [x, y] = p.tokens.backgroundPosition.split(" ").map(parseFloat);
@@ -104,7 +106,7 @@ test("a map's style is drawn with GridStyle.css, and a thinner or thicker line s
   assert.equal(page({ style: { colour: "white", strength: "strong" }, offset: [0, 0] }).tokens.backgroundPosition, "-0.5px -0.5px");
   assert.equal(page({ style: { colour: "white", strength: "faint" }, offset: [0, 0] }).tokens.backgroundPosition, "0.25px 0.25px");
   assert.equal(page({ style: { colour: "white", strength: "strong" }, on: false }).tokens.backgroundImage, "none");
-  assert.equal(page({ style: { colour: "purple", strength: "strong" } }).tokens.backgroundImage, BEFORE, "a style that cannot be drawn falls back to the ordinary grid");
+  assert.equal(page({ style: { colour: "purple", strength: "strong" } }).tokens.backgroundImage, shown(BEFORE), "a style that cannot be drawn falls back to the ordinary grid");
 });
 
 test("the DM's unsaved alignment preview is still painted its own way over a styled map", () => {

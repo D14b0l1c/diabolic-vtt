@@ -9,8 +9,8 @@
   if (typeof module === "object" && module.exports) module.exports = factory(require("../engine/homebrew-fields.js"), require("../engine/homebrew-text.js"), require("./import-gaps.js"), require("../engine/rulesets.js"));
   else root.HomebrewDraft = factory(root.HomebrewFields, root.HomebrewText, root.ImportGaps, root.Rulesets);
 })(typeof globalThis === "object" ? globalThis : this, function (Fields, Reader, Gaps, Rulesets) {
-  const KINDS = ["spell", "magic-item", "item", "weapon", "armor", "monster", "feat", "background", "race", "subclass", "class", "ability"];
-  const MANY = { spell: "Spells", "magic-item": "Magic items", item: "Items", weapon: "Weapons", armor: "Armor", monster: "Monsters", feat: "Feats", background: "Backgrounds", race: "Races", subclass: "Paths of classes", class: "Classes", ability: "Rules and features", effect: "Effects" };
+  const KINDS = ["spell", "magic-item", "item", "weapon", "armor", "monster", "npc", "feat", "background", "race", "subclass", "class", "condition", "ability"];
+  const MANY = { spell: "Spells", "magic-item": "Magic items", item: "Items", weapon: "Weapons", armor: "Armor", monster: "Monsters", feat: "Feats", background: "Backgrounds", race: "Races", subclass: "Paths of classes", class: "Classes", ability: "Rules and features", effect: "Effects", npc: "NPCs", condition: "Conditions" };
   const isObject = v => !!v && typeof v === "object" && !Array.isArray(v), errors = e => e.findings.filter(f => f.severity === "error"), count = (n, one, many = one + "s") => n + " " + (n === 1 ? one : many);
 
   const entry = e => ({ raw: { kind: e.kind, id: e.id, name: e.name || "", ...(e.dmOnly ? { dmOnly: true } : {}), data: isObject(e.data) ? e.data : {}, ...(e.left ? { left: e.left } : {}) }, page: e.page, source: e.source || "", findings: e.findings || [], typed: {}, skipped: [], off: !!e.off });
@@ -37,7 +37,7 @@
   const skipAll = d => d.entries.forEach((e, i) => { if (!e.off && stateOf(e) !== "stuck" && openIn(e).length) skip(d, i); });
   // the spots that several things of one kind lack: one answer for all of them
   function shared(d) {
-    const found = new Map(); d.entries.forEach((e, i) => { if (!e.off && stateOf(e) !== "stuck") for (const g of openIn(e)) if (!g.value && !["/name", "/data/text", "/data/featuresByLevel", "/data/material"].includes(g.path) && g.path.split("/").length === 3) { const k = e.raw.kind + " " + g.path; if (!found.has(k)) found.set(k, { kind: e.raw.kind, gap: g, at: [] }); found.get(k).at.push(i); } });
+    const found = new Map(); d.entries.forEach((e, i) => { if (!e.off && stateOf(e) !== "stuck") for (const g of openIn(e)) if (!g.value && !["/name", "/data/text", "/data/featuresByLevel", "/data/material"].includes(g.path) && (g.path.split("/").length === 3 || e.raw.kind === "npc")) { const k = e.raw.kind + " " + g.path; if (!found.has(k)) found.set(k, { kind: e.raw.kind, gap: g, at: [] }); found.get(k).at.push(i); } });
     return [...found.values()].filter(s => s.at.length > 2);
   }
   function answerAll(d, kind, path, text) {
@@ -66,7 +66,7 @@
   // ---------- the page ----------
   const option = (v, t, now) => `<option value="${v}"${v === now ? " selected" : ""}>${t}</option>`, kinds = now => KINDS.map(k => option(k, Fields.called(k), now)).join("");
   function facts(e) { // what was read, in a line
-    const d = e.raw.data, some = e.raw.kind === "monster" ? [d.size && d.size + " " + (d.type || ""), d.ac && "AC " + d.ac, d.hp && d.hp + " hit points", d.cr !== undefined && "challenge " + d.cr] : Fields.of(e.raw.kind).filter(f => f.key !== "text" && f.key !== "page" && d[f.key] !== undefined && d[f.key] !== false).slice(0, 5).map(f => { const v = Fields.show(e.raw.kind, f.key, d[f.key]); return f.options ? (f.options.find(o => o[0] === v) || [, v])[1] : v; });
+    const d = e.raw.data, some = e.raw.kind === "monster" ? [d.size && d.size + " " + (d.type || ""), d.ac && "AC " + d.ac, d.hp && d.hp + " hit points", d.cr !== undefined && "challenge " + d.cr] : Fields.of(e.raw.kind).filter(f => f.key !== "text" && f.key !== "page" && f.key !== "dmNotes" && Fields.at(d, f.key) !== undefined && Fields.at(d, f.key) !== false).slice(0, 5).map(f => { const v = Fields.show(e.raw.kind, f.key, Fields.at(d, f.key)); return f.options ? (f.options.find(o => o[0] === v) || [, v])[1] : v; });
     return some.filter(Boolean).map(s => String(s).replace(/\n/g, "; ")).join(" · ").slice(0, 160);
   }
   function row(d, e, i, esc) {
@@ -88,9 +88,9 @@
       ${all.length ? `<details open><summary>One answer for all</summary>${all.map((s, k) => `<form data-d="all" data-of="${esc(s.kind)}" data-path="${esc(s.gap.path)}">${Gaps.html([{ ...s.gap, label: s.gap.label + ": " + count(s.at.length, Fields.called(s.kind).toLowerCase(), (MANY[s.kind] || s.kind).toLowerCase()) + (s.at.length ? " do not say it" : ""), why: d.allWrong && d.allWrong[0] === s.kind + s.gap.path ? d.allWrong[1] : undefined }], d.allWrong && d.allWrong[0] === s.kind + s.gap.path ? { [s.gap.path]: d.allWrong[2] } : {}, esc)}<p class="ws-row"><button type="submit" class="mini">Fill it in for all</button><button type="button" class="mini" data-d="allSkip" data-of="${esc(s.kind)}" data-path="${esc(s.gap.path)}">Skip it for all</button></p></form>`).join("")}</details>` : ""}
       ${groups.map(([k, l]) => { const shut = Object.hasOwn(d.folded, k) ? d.folded[k] : l.length > 40 && !l.some(([, i]) => i === d.open); return `<details class="hd-group" data-d="group" data-of="${esc(k)}"${shut ? "" : " open"}><summary>${esc(MANY[k] || k)} (${l.length})</summary><p class="ws-row"><button type="button" class="mini" data-d="tickAll" data-of="${esc(k)}">Tick all</button><button type="button" class="mini" data-d="tickNone" data-of="${esc(k)}">Tick none</button></p><ul class="hd-list">${shut ? "" : l.map(([e, i]) => row(d, e, i, esc)).join("")}</ul></details>`; }).join("")}
       <details data-d="missed"${n ? "" : " open"}><summary>Something is missing</summary><form data-d="add"><label>Paste its text, the name first <textarea name="text" rows="5"></textarea></label><label>It is a <select name="kind">${option("", "see for yourself", "")}${kinds("")}</select></label><button type="submit" class="mini">Read it</button></form></details>
-      ${!n ? "" : `<h4>3. Add</h4>${d.head ? "" : `<form data-d="about"><label>Name of this collection <input name="title" maxlength="60" value="${esc(d.title)}"></label><label>Who made it <input name="author" maxlength="80" value="${esc(d.author)}" placeholder="not needed"></label></form>`}
+      ${!n ? "" : `<h4>3. Add</h4>${d.head || d.to ? "" : `<form data-d="about"><label>Name of this collection <input name="title" maxlength="60" value="${esc(d.title)}"></label><label>Who made it <input name="author" maxlength="80" value="${esc(d.author)}" placeholder="not needed"></label></form>`}
       ${waits ? `<p class="ws-row"><button type="button" class="mini" data-d="skipAll">Skip every open spot</button></p>` : ""}
-      <p class="ws-row"><button type="button" data-d="add"${ready && d.install ? "" : " disabled"}>Add the ${count(ready, "ticked thing")} to this game</button> <button type="button" class="mini" data-d="file"${ready ? "" : " disabled"}>Save them as a file</button></p>
+      <p class="ws-row"><button type="button" data-d="add"${ready && d.install ? "" : " disabled"}>Add the ${count(ready, "ticked thing")} to ${esc(d.to || "this game")}</button> <button type="button" class="mini" data-d="file"${ready ? "" : " disabled"}>Save them as a file</button></p>
       <p class="hint">${d.install ? "Nothing is saved before you press Add." : "This server can check files and not install them (WORKSHOP_STORE is off)."}${waits ? " Things that still need an answer are left out." : ""}</p>`}</section>`;
   }
   return { create, told, boxes, openIn, stateOf, next, answer, skip, skipAll, shared, answerAll, reread, add, ticked, pack, html, KINDS };

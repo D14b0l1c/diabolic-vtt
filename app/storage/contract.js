@@ -32,6 +32,8 @@ const CODES = {
   NOT_IMPORTED: "This database was not made from saved games, so there is nothing to play in it.",
   GAME_CHANGED: "An older copy was put in the place of this game since. Look at it again first.",
   SOURCE_CHANGED: "The files changed while they were being read, so nothing was taken over.",
+  BACKUP_FAILED: "The backup of the data folder could not be made, so nothing was moved.",
+  SWITCH_INTERRUPTED: "The server was stopped again and again while it moved the games into the database.",
   IMPORT_BLOCKED: "Something that was brought into this database could not be read, or does not fit together. Until that is solved it is not put in use.",
   REQUEST_REUSED: "This request id was already used for something else.",
   UNKNOWN_OPERATION: "There is no such database operation.",
@@ -42,6 +44,7 @@ const CODES = {
   WORKER_CRASHED: "The database worker stopped.",
   NOT_OPEN: "The database is not open.",
   ROWS_OUTDATED: "The rows of this game's characters are not those of the saved game. They are made again when the game is opened.",
+  GAME_DAMAGED: "A saved game does not come back from its tables as it was saved, so it is not opened. Nothing was changed.",
   INTERNAL: "The database failed in an unexpected way."
 };
 
@@ -91,7 +94,22 @@ const HERO = { heroId: ANY, removed: flag, picturePath: optional(PATH), savedAt:
 // never given the DM's by a slip. player: the name the server knows the player by.
 const FOR = { gameId: SLUG, reader: oneOf("dm", "player"), player: optional(text(1000)) }, NAME = text(8000);
 const COLUMN = v => v === null || typeof v === "string" || (typeof v === "number" && Number.isFinite(v)), CHANGED = v => Array.isArray(v) && v.length === 2 && Object.hasOwn(TABLES, v[0]) && Array.isArray(v[1]) && v[1].every(COLUMN);
+// A game kept in tables: what changed in the part of it that has no rows. A name is JSON text.
+const REST = record({ frame: text(100000000), put: list(1000000, v => Array.isArray(v) && v.length === 2 && text(100000000)(v[0]) && text(500000000)(v[1])), drop: list(1000000, text(100000000)) });
 const ROWS = record({ put: list(1000000, v => CHANGED(v) && v[1].length === TABLES[v[0]].cols.length), drop: list(1000000, v => CHANGED(v) && v[1].length === TABLES[v[0]].key) });
+
+// The builders' library. Values are what the builder's own check let through; here only their size and shape are looked at.
+const ENTRY_ID = text(64, /^[a-z0-9-]+$/), OPERATION_ID = text(100, /^[\w.:-]+$/), MAP_ID = text(200, /^[A-Za-z0-9][\w.-]*$/), REV = whole(0, Number.MAX_SAFE_INTEGER);
+const object = max => v => v !== null && typeof v === "object" && !Array.isArray(v) && JSON.stringify(v).length <= max;
+const ORIGIN = object(20000); // { source, author, url, license, redistribution, attribution }
+const MAP_CHANGE = (() => {
+  const board = { id: MAP_ID, boardId: MAP_ID }, all = {
+    project: { id: MAP_ID, gameId: optional(SLUG), name: LINE(200), document: object(8000000), rev: REV }, removeProject: { id: MAP_ID, rev: COUNT },
+    draft: { ...board, revision: REV, document: object(16000000), keep: optional(whole(1, 10)) }, edit: { ...board, revision: COUNT, edit: object(8000000) }, removeBoard: board,
+    release: { id: MAP_ID, releaseId: MAP_ID, document: object(64000000) }, asset: { id: MAP_ID, digest: DIGEST, bytes: COUNT, mime: LINE(120), width: optional(whole(1, 65535)), height: optional(whole(1, 65535)) }
+  };
+  return v => v !== null && typeof v === "object" && typeof v.do === "string" && Object.hasOwn(all, v.do) && record({ do: ANY, ...all[v.do] })(v);
+})();
 
 // kind: "read" changes nothing; "write" is one transaction, kept whole or not at all; "care" looks after the file itself.
 // A later part of the program adds its operation here and its SQL in sqlite/operations.js, sqlite/content.js, sqlite/saved-games.js or sqlite/play.js.
@@ -128,6 +146,11 @@ const OPERATIONS = {
   "game.activate": { kind: "write", args: { gameId: SLUG, note: optional(text(1000000)) } },
   "state.add": { kind: "write", args: { gameId: SLUG, format: whole(1, 1), savedAt: MOMENT, text: FILE_TEXT } },
   "state.read": { kind: "read", args: { gameId: SLUG } },
+  "state.saved": { kind: "read", args: { gameId: SLUG } },
+  "state.toTables": { kind: "write", args: { gameId: SLUG } },
+  "state.pieces": { kind: "read", args: { gameId: SLUG } },
+  "state.prove": { kind: "read", args: { gameId: SLUG, epoch: COUNT, rev: whole(0, Number.MAX_SAFE_INTEGER), text: FILE_TEXT } },
+  "state.keepWhole": { kind: "write", args: { gameId: SLUG, epoch: COUNT, rev: whole(0, Number.MAX_SAFE_INTEGER), text: FILE_TEXT } },
   "custom.add": { kind: "write", args: { gameId: SLUG, entries: list(1000, record(CUSTOM)) } },
   "custom.list": { kind: "read", args: { gameId: SLUG } },
   "setup.add": { kind: "write", args: { gameId: SLUG, setups: list(1000, record({ key: HEX, map: optional(text(100000)), savedAt: MOMENT, text: FILE_TEXT })) } },
@@ -140,13 +163,14 @@ const OPERATIONS = {
   "backup.add": { kind: "write", args: { gameId: SLUG, backups: list(1000, record({ path: PATH, id: text(80), kind: oneOf("manual", "before-restore", "before-reset"), madeAt: MOMENT, readable: flag })) } },
   "backup.list": { kind: "read", args: { gameId: SLUG } },
   "hero.add": { kind: "write", args: HERO },
+  "hero.put": { kind: "write", args: HERO }, // the one kind of these that replaces
   "hero.list": { kind: "read", args: {} },
   "hero.read": { kind: "read", args: { heroId: v => typeof v === "string" } },
   // The running game: asked for through play.js. One commit is everything that one turn changed, with its receipt. Of each game: what
-  // it was made on (epoch, rev), and only the parts that changed. A setup without a text is taken away. copyOf: a new game uses the collections that this one uses. rows: what the new live game changes in its rows, if that was worked out; else they are all made again. removed: games that are deleted. passing: the receipt is kept for a time only.
+  // it was made on (epoch, rev), and only the parts that changed. A setup without a text is taken away. copyOf: a new game uses the collections that this one uses. rows: what the new live game changes in its rows, if that was worked out; else they are all made again. tables: the game is to be kept in tables; rest: what changes in the part without rows. removed: games that are deleted. passing: the receipt is kept for a time only.
   "game.commit": { kind: "write", args: {
     games: v => v.length > 0 && list(20, record({ gameId: SLUG, epoch: COUNT, rev: whole(0, Number.MAX_SAFE_INTEGER), replaced: optional(flag), create: optional(record({ ruleset: RULESET, layout: oneOf("root", "folder") })), copyOf: optional(SLUG),
-      record: optional(record({ record: text(1000000), joinCode: optional(WORD), dmKeyHash: optional(WORD) })), state: optional(record({ savedAt: MOMENT, text: FILE_TEXT, rows: optional(ROWS) })),
+      record: optional(record({ record: text(1000000), joinCode: optional(WORD), dmKeyHash: optional(WORD) })), state: optional(record({ savedAt: MOMENT, text: FILE_TEXT, rows: optional(ROWS), tables: optional(flag), rest: optional(REST) })),
       setups: optional(list(100000, record({ key: HEX, map: optional(text(100000)), savedAt: MOMENT, text: optional(FILE_TEXT) }))), names: optional(list(100000, record({ file: ANY, name: ANY }))),
       custom: optional(list(100000, record(CUSTOM))) }))(v),
     removed: optional(list(20, record({ gameId: SLUG, epoch: COUNT, rev: whole(0, Number.MAX_SAFE_INTEGER) }))),
@@ -155,7 +179,7 @@ const OPERATIONS = {
   "receipt.read": { kind: "read", args: { gameId: SLUG, epoch: COUNT, principal: PRINCIPAL, command: JOB_ID } },
   // the same, with the revision up to which receipts of this game were thrown away: { receipt, forgotten }
   "command.look": { kind: "read", args: { gameId: SLUG, epoch: COUNT, principal: PRINCIPAL, command: JOB_ID } },
-  // The game in rows: asked for through repositories/actors.js. A copy of what the live game says; nothing is played from it.
+  // The game in rows: asked for through repositories/actors.js. Of a game that is kept whole they are a copy.
   "rows.check": { kind: "read", args: { gameId: SLUG } },
   "rows.checkHeroes": { kind: "read", args: {} },
   "rows.wanted": { kind: "read", args: { gameId: optional(SLUG) } },
@@ -165,6 +189,19 @@ const OPERATIONS = {
   "actor.read": { kind: "read", args: { ...FOR, actorId: NAME } },
   "holding.list": { kind: "read", args: { ...FOR, actorId: optional(NAME) } },
   "fight.read": { kind: "read", args: { ...FOR, map: optional(NAME) } },
+  // The builders' library: asked for through repositories/library.js
+  "library.list": { kind: "read", args: { kinds: list(100, SLUG), withData: optional(flag) } },
+  "library.get": { kind: "read", args: { kind: SLUG, id: ENTRY_ID } },
+  "library.put": { kind: "write", args: { records: list(1000, record({ kind: SLUG, id: ENTRY_ID, name: LINE(200), owner: optional(LINE(200)), dmOnly: optional(flag), data: object(524288), own: optional(object(100000)), origin: optional(ORIGIN), rev: REV })) } },
+  "library.remove": { kind: "write", args: { kind: SLUG, id: ENTRY_ID, rev: COUNT } },
+  "library.added": { kind: "read", args: { operationId: OPERATION_ID } },
+  "library.add": { kind: "write", args: { operationId: OPERATION_ID, kind: SLUG, id: ENTRY_ID, name: LINE(200), target: record({ type: oneOf("game", "campaign"), id: SLUG }), copy: object(1000000), waiting: flag } },
+  "library.waiting": { kind: "read", args: { gameId: SLUG } },
+  "library.arrived": { kind: "write", args: { operationId: OPERATION_ID } },
+  "map.projects": { kind: "read", args: { gameId: optional(SLUG), all: optional(flag), documents: optional(flag) } },
+  "map.read": { kind: "read", args: { id: MAP_ID } },
+  "map.release": { kind: "read", args: { id: MAP_ID, releaseId: MAP_ID } },
+  "map.write": { kind: "write", args: { changes: list(1000, MAP_CHANGE) } },
   "import.begin": { kind: "write", args: { id: JOB_ID, source: DIGEST } },
   "import.files": { kind: "write", args: { id: JOB_ID, files: list(1000, record({ ...FILE, digest: DIGEST, place: oneOf("rows", "file", "left-out"), same: optional(oneOf("bytes", "json")) })) } },
   "import.issues": { kind: "write", args: { id: JOB_ID, issues: list(1000, record({ code: CODE, blocking: flag, path: v => typeof v === "string", gameId: optional(SLUG), detail: text(1000), digest: optional(DIGEST), bytes: optional(whole(1, Number.MAX_SAFE_INTEGER)) })) } },

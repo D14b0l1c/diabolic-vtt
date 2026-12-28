@@ -13,6 +13,7 @@ const { importFiles } = require("../../storage/compat/import.js");
 const Generations = require("../../storage/sqlite/generations.js");
 const Play = require("../../storage/play.js");
 const Turns = require("../../storage/turns.js");
+const { readLive } = require("../../storage/sqlite/game-rows.js");
 const Outbox = require("../../storage/outbox.js");
 
 const FAULTY = path.join(__dirname, "faulty-worker.js"), quiet = t => t.mock.method(console, "error", () => {});
@@ -56,7 +57,7 @@ async function table(t, dir, { fault } = {}) {
     });
     return { ...r, res, text: res.text, code: r.error?.code };
   };
-  f.saved = () => raw(Generations.databaseFile(dir, Generations.inspect(dir).generation), db => ({ n: JSON.parse(db.prepare("SELECT payload FROM snapshots WHERE game_id = 'main'").get().payload).n ?? 0, rev: db.prepare("SELECT rev FROM games WHERE game_id = 'main'").get().rev }));
+  f.saved = () => raw(Generations.databaseFile(dir, Generations.inspect(dir).generation), db => ({ n: JSON.parse(readLive(db, "main").text).n ?? 0, rev: db.prepare("SELECT rev FROM games WHERE game_id = 'main'").get().rev }));
   return f;
 }
 

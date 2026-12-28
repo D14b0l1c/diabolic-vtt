@@ -42,6 +42,16 @@
 
   // a death save is rolled only by a character at 0 health who is neither stable nor dead
   const canDeathSave = s => !!s && Number.isFinite(s.hp) && s.hp <= 0 && !((s.death || {}).f >= 3) && !((s.death || {}).s >= 3);
+  // Why this hero rolls no death save at this moment, or "". In a fight it is one roll on each of the hero's own turns, whichever
+  // button rolls it. rolled: the keys (as in turnCues) of the turns whose save this screen has rolled.
+  function noDeathSave(state, s, rolled) {
+    if (!canDeathSave(s)) return "Death saves are only rolled at 0 health.";
+    const token = ((state && state.tokens) || []).find(t => t.sheetId === s.id), it = token && ((state && state.init) || {})[token.map];
+    if (!it || !Array.isArray(it.order) || !it.order.some(o => o.tokenId === token.id)) return "";
+    const act = it.waiting ? null : it.order[it.turn];
+    if (!act || act.tokenId !== token.id) return `Wait for ${s.name}'s turn: a death save is rolled once on each turn.`;
+    return act.deathRolled || (rolled && rolled.has([token.map, it.round, it.turn, s.id].join("|"))) ? "You have rolled for this turn. Press End my turn." : "";
+  }
   // a token shows as down at 0 health: a sheet's health for a sheet token, the token's own for a monster. Players are not sent a
   // monster's numbers, only a "down" flag.
   // A monster sheet the DM built reaches the players in part: with a "down" flag in place of its numbers.
@@ -247,7 +257,7 @@
     return rest.length ? `${head} — owns ${rest.map(s => s.name).join(", ")}; no hero chosen yet` : `${head} — no hero yet`;
   }
 
-  const api = { isHero, mine, owned, roomName, turns, turnCues, cueText, canDeathSave, isDown, defeated, chooser, heroLine,
+  const api = { isHero, mine, owned, roomName, turns, turnCues, cueText, canDeathSave, noDeathSave, isDown, defeated, chooser, heroLine,
     derivedBonus, checkBonus, attackInfo, cantripExpr, saveText, featEntry, skillEdges, initMod, initParts, initNeed, askCues, askText, sentCues, sentText, presenceLine };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.HeroCues = api;
 })(this);

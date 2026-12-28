@@ -8,7 +8,7 @@
 //   temporary hit points absorb is still damage taken.
 // - Ends: a failed save, an incapacitating condition, 0 hit points, death, the DM, another concentration.
 // A save is kept with the id of the casting it was asked for, so an answer that comes late never ends a newer casting.
-const { INCAPACITATING } = require("./conditions-2014.js");
+const { incapacitated } = require("./conditions-2014.js");
 const ID = /^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,119}$/;
 const VISIBILITY = ["secret", "indicator", "named"];
 const SAVES = 20, SEEN = 2000;
@@ -24,7 +24,7 @@ function amount(v) { if (!Number.isInteger(v) || v < 0 || v > 10000) throw new R
 // The DC of the Constitution save damage asks for: 10 or half the damage (rounded down), whichever is higher.
 function saveDc(damage) { return Math.max(10, Math.floor(amount(damage) / 2)); }
 // The condition that ends concentration (an incapacitating one) in a token's list, or null.
-function breaker(conds) { const list = Array.isArray(conds) ? conds : []; return INCAPACITATING.find(c => list.includes(c)) || null; }
+function breaker(conds) { return incapacitated(conds); }
 
 function createTable() { return { version: 1, by: {}, seen: [] }; }
 const copy = t => ({ version: 1, by: { ...t.by }, seen: [...t.seen] });

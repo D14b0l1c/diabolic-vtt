@@ -1,6 +1,6 @@
 "use strict";
 // EXPERIMENTAL. Playing from the database (docs/engineering/sqlite-foundation.md, "Playing from the database"). server.js loads this only
-// when EXPERIMENTAL_DATABASE=1. It opens the database of the data folder, or says why not; reads what the server needs into memory
+// when legacy/chosen.js says so (GAME_STORAGE, EXPERIMENTAL_DATABASE). It opens the database of the data folder, or says why not; reads what the server needs into memory
 // (storage/working.js); and makes every change of the running game a turn (storage/turns.js) and one commit.
 const crypto = require("node:crypto");
 const { StorageError } = require("./contract.js");
@@ -12,7 +12,10 @@ const Heroes = require("./repositories/saved-heroes.js");
 const Imports = require("./repositories/imports.js");
 const Layout = require("./compat/layout.js");
 const { place } = require("./kept-in-place.js");
-const { note } = require("./legacy/games-in-database.js");
+const { note, noted, byServer } = require("./legacy/games-in-database.js");
+const { putAside } = require("./switch/aside.js");
+const Notices = require("./switch/notices.js");
+const { free } = require("./switch/to-database.js");
 const { OWN } = require("./sqlite/play.js");
 const Outbox = require("./outbox.js");
 const Turns = require("./turns.js");
@@ -31,52 +34,73 @@ async function verified(storage) {
   const check = await storage.call("database.check");
   if (!check.ok) throw new StorageError("DATABASE_DAMAGED", [...check.problems, check.orphans ? "Rows are left that point at nothing." : ""].filter(Boolean).join("; ").slice(0, 300));
 }
-// The characters, fights and gear of a game as rows are only a copy, so what goes wrong with them never keeps a game from being played.
+// Whether games are kept in tables ("A game kept in tables"). They are where the server itself looks after the database (GAME_STORAGE);
+// with EXPERIMENTAL_DATABASE=1 only when EXPERIMENTAL_DATABASE_TABLES is 1. That setting, 1 or 0, has the last word.
+function tablesWanted(dataDir, env = process.env) {
+  const value = env.EXPERIMENTAL_DATABASE_TABLES || "";
+  if (value === "1" || value === "0") return value === "1";
+  if (value === "") return env.GAME_STORAGE === "auto" || byServer(dataDir);
+  throw new Error("EXPERIMENTAL_DATABASE_TABLES is \"" + String(value).slice(0, 20) + "\". It is 1 to keep games in tables, 0 to keep them as one text each, and is left out otherwise.");
+}
+const staysWhole = (gameId, why) => console.error("Game " + gameId + " is kept as one whole text and not in tables: " + why + ". It is saved and played as ever, and tried again when the server starts.");
+const madeAnew = (gameId, why) => console.error("The tables of game " + gameId + " were all written anew, from the game itself: " + why + ".");
+
+// The characters, fights and gear of a game that is kept whole are only a copy as rows, so what goes wrong with them never keeps a game from being played.
 let said = false;
 function rowsFailed(e) { if (!said) console.error("The game is saved. Its characters could not also be written as rows" + (e ? ": " + e.message : ".") + " It is tried again when the game is opened."); said = true; }
 async function rowsOf(storage, gameId) { // without a game: of the saved heroes
   try {
     if (!await storage.call("rows.wanted", { gameId })) return;
     if (gameId === undefined) await storage.call("rows.rebuildHeroes"); else if ((await storage.call("rows.rebuild", { gameId })).state === "failed") rowsFailed();
-  } catch (e) { rowsFailed(e); }
+  } catch (e) { if (e.code === "GAME_DAMAGED") throw e; rowsFailed(e); }
 }
-async function readGame(storage, gameId) {
+async function readGame(storage, gameId, tables) {
   await rowsOf(storage, gameId);
-  const state = await Games.create(storage).readState(gameId), setups = Setups.create(storage), list = [];
+  const games = Games.create(storage), { whole } = tables && (await games.readSaved(gameId))?.format === 1 ? await games.intoTables(gameId) : {};
+  if (whole) staysWhole(gameId, whole);
+  const state = await games.readState(gameId), setups = Setups.create(storage), list = [];
   for (const { key } of await setups.listSetups(gameId)) list.push(await setups.readSetup(gameId, key));
   return { text: state ? state.text : null, setups: list, names: await setups.listNames(gameId) };
 }
-async function readAll(storage) {
+async function readAll(storage, tables) {
   const games = Games.create(storage), heroes = Heroes.create(storage), rows = [], library = [];
-  for (const g of await games.listGames()) { const state = await games.readState(g.gameId); rows.push({ gameId: g.gameId, epoch: g.epoch, rev: g.rev, record: g.record, ...await games.readAccess(g.gameId), savedAt: state ? state.savedAt : null }); }
+  for (const g of await games.listGames()) rows.push({ gameId: g.gameId, epoch: g.epoch, rev: g.rev, record: g.record, ...await games.readAccess(g.gameId), savedAt: (await games.readSaved(g.gameId))?.savedAt ?? null });
   for (const { heroId } of await heroes.listHeroes()) library.push(await heroes.readHero(heroId));
   await rowsOf(storage);
-  const working = Working.create({ games: rows, active: await games.readActive(), heroes: library });
+  const working = Working.create({ games: rows, active: await games.readActive(), heroes: library, tables });
   const running = working.activeId() ?? Layout.ROOT_ID;
   // Beside a Create session the first game is read too: a server without the Campaign Creator opens that one instead.
   const wanted = working.records.load(running)?.mode === "authoring" ? [running, Layout.ROOT_ID] : [running];
-  for (const id of wanted) if (!working.isOpen(id)) working.put(id, await readGame(storage, id));
+  for (const id of wanted) if (!working.isOpen(id)) working.put(id, await readGame(storage, id, tables));
   return working;
 }
 
-// options are those of sqlite/client.js, for tests.
-async function open(dataDir, options = {}) {
+// options are those of sqlite/client.js, for tests, and tables: whether games are to be kept in tables.
+async function open(dataDir, { tables = tablesWanted(dataDir), ...options } = {}) {
+  if (noted(dataDir)) note(dataDir); // one that the server stopped over names the database in use, and an upgrade changes which that is
   const storage = await Client.open(dataDir, { upgrade: true, ...options });
   if (storage.upgradedFrom) console.log("The database was made ready for this version of the program. The one from before is kept in db/generations/" + storage.upgradedFrom + ".");
   try {
     await verified(storage);
     note(dataDir); // from here on no server that plays from files opens this folder
     const placed = await place(storage, dataDir);
-    const working = await readAll(storage);
+    let notice = null;
+    if (byServer(dataDir)) { // the files of before are still there after the switch, or an older version has written new ones
+      const { old, found, folder } = await putAside(storage, dataDir);
+      if (old) console.log("The files whose games are in the database now were put away: " + old + ".");
+      if (found) console.warn("\n*** FILES FROM ELSEWHERE ***\n" + found + " saved files were written beside the database, by an older version of the program or by another server. They are kept in " + folder + ".\nThe games are those of the database: nothing of these files is in them.\n");
+      notice = Notices.found(dataDir);
+    }
+    const working = await readAll(storage, tables);
     const settled = Unsettled.settleAll(dataDir, id => working.records.load(id), id => working.at(id)); // what a stopped server had begun with a folder
     if (settled) console.log("What was not finished when the server stopped was put in order: " + settled + ".");
-    return play(storage, working, { placed }, dataDir);
+    return play(storage, working, { placed, notice }, dataDir, tables);
   } catch (e) { await storage.close(); throw e; }
 }
 
-function play(storage, working, about, dataDir) {
+function play(storage, working, about, dataDir, tables) {
   const outbox = Outbox.create();
-  let hooks = null, triedAt = 0, turns = null, reopening = null;
+  let hooks = null, triedAt = 0, turns = null, reopening = null, closed = null;
   let kept = null; // the note of the files that this turn changes, or that could not be put back as they were
   const reopen = () => reopening ??= storage.reopen().finally(() => { reopening = null; }); // one at a time, whoever asks
 
@@ -107,6 +131,11 @@ function play(storage, working, about, dataDir) {
   }
   const commandOf = plan => ({ gameId: plan.receipt.gameId, epoch: plan.games.reduce((n, g) => (g.gameId === plan.receipt.gameId ? g.epoch + (g.replaced ? 1 : 0) : n), 1), principal: plan.receipt.principal, command: plan.receipt.command });
   const running = () => hooks.running();
+  // A game in tables is read back when it is left, while its text is still here to put things right with.
+  async function proven() {
+    const gameId = tables && hooks && running(), text = gameId && working.textNow(gameId);
+    if (text) try { const at = { gameId, ...working.at(gameId), text }, { why } = await storage.call("state.prove", at); if (why) { await storage.call("state.keepWhole", at); staysWhole(gameId, why); } } catch (e) { console.error("Game " + gameId + " could not be read back: " + e.message); }
+  }
   const wire = {
     mark: () => hooks.mark(),
     gather({ all, receipt }) {
@@ -116,7 +145,9 @@ function play(storage, working, about, dataDir) {
       return { ...plan, receipt: { gameId: running(), principal: OWN, digest: "sha256:" + crypto.createHash("sha256").update(receipt.command).digest("hex"), result: "{}", ...receipt } };
     },
     async commit(plan) { if (kept?.lost) try { putBack(); } catch (e) { throw new StorageError("STORAGE_IO", "Files of a change that was not saved could not be put back: " + e.message); } // else the next start would take that change for saved
-      await wellAgain(); const made = await storage.call("game.commit", plan); if (made.games.some(g => g.rowsFailed)) rowsFailed(); return made; },
+      await wellAgain(); const made = await storage.call("game.commit", plan); if (made.games.some(g => g.rowsFailed)) rowsFailed();
+      for (const g of made.games) if (g.whole) staysWhole(g.gameId, g.whole); else if (g.anew) madeAnew(g.gameId, g.anew);
+      return made; },
     settle(plan, { games }) { working.settle(plan, games); working.keepOnly(running()); },
     undo(mark, how) { working.drop(); hooks.undo(mark, how); working.drop(); },
     // Answers what the commit made, or null when it was not made. The receipt decides; the numbers of the games only confirm it.
@@ -130,7 +161,7 @@ function play(storage, working, about, dataDir) {
     },
     async reload() {
       await wellAgain();
-      const fresh = await readAll(storage);
+      const fresh = await readAll(storage, tables);
       working.drop(); // what the change that was not made had begun
       Object.assign(working, fresh); // the very functions that were handed out go on: see below
     },
@@ -145,7 +176,7 @@ function play(storage, working, about, dataDir) {
     // hooks: running() the running game's id; mark(); write() puts the running game into states and heroes; undo(mark, { tell })
     start(h) { hooks = h; return turns.run({ work: () => turns.changed() }); },
     turn: turns.run, timer: work => () => { turns.runNow(work); }, changed: turns.changed, watch: outbox.watch,
-    read: async gameId => { if (!working.isOpen(gameId)) working.put(gameId, await readGame(storage, gameId)); },
+    read: async gameId => { if (working.isOpen(gameId)) return; await proven(); working.put(gameId, await readGame(storage, gameId)); },
     copyGame: (from, to) => working.copyGame(from, to), flushTree: Unsettled.flushTree, beforeOf: Unsettled.beforeOf,
     // The turn is about to change a folder with it (storage/unsettled.js). stands: what is so when it is committed; else the opposite.
     unsettled(what, stands) {
@@ -155,14 +186,14 @@ function play(storage, working, about, dataDir) {
     store: async () => shared, keepFiles,
     // true once this turn is committed, false when it is not: for what can only follow a change that was saved
     saved: () => new Promise(done => { working.afterwards(() => done(true)); working.ifDropped(() => done(false)); }),
-    custom: (gameId, raw) => working.custom(gameId, raw), rows: (gameId, state) => working.rows(gameId, state), replaced: gameId => working.replaced(gameId), activeId: () => working.activeId(),
+    custom: (gameId, raw) => working.custom(gameId, raw), rows: (gameId, state) => working.rows(gameId, state), textFor: state => working.textFor(state), replaced: gameId => working.replaced(gameId), activeId: () => working.activeId(),
     afterwards: fn => working.afterwards(fn), ifDropped: fn => working.ifDropped(fn),
     at: () => wire.now(), textNow: gameId => working.textNow(gameId),
     health() {
       const t = turns.health(), s = storage.health();
       return { experimental: true, ...t, database: s.state, schemaVersion: s.schemaVersion, restarts: s.restarts, walBytes: s.walBytes, ...wire.now() };
     },
-    async close() { await turns.close(); await storage.close(); }
+    close: () => closed ??= (async () => { await turns.close(); await proven(); await storage.close(); })()
   };
   return forGame;
 }
@@ -175,19 +206,27 @@ function wanted(value) {
 }
 // The opened database, once begin() is done; null before.
 const ready = () => opened;
-// Opens the database and then loads the server's module again. Nothing starts when there is no database to play from.
-function begin(value, dataDir, again) {
+// Opens the database and then loads the server's module again. Nothing starts when there is no database to play from. by: "setting" or
+// "folder" when the server itself moved the games there, and not somebody with a command.
+function begin(value, dataDir, again, { by = "" } = {}) {
   (async () => {
-    wanted(value);
+    if (!by) wanted(value);
     const place_ = Generations.inspect(dataDir);
     if (place_.state === "uninitialised") throw new StorageError("NOT_INITIALISED", "There is none in " + dataDir + ".");
-    console.warn("EXPERIMENTAL: this server plays from the database in " + dataDir + ". Use it on a test installation only.");
+    if (!by) console.warn("EXPERIMENTAL: this server plays from the database in " + dataDir + ". Use it on a test installation only.");
+    else console.log("DATABASE  The games are in the database in " + dataDir + ", and the server plays from it." + (by === "folder" ? " GAME_STORAGE is not set, and that changes nothing: files from before would be older. To go back to files, set GAME_STORAGE=files." : ""));
     opened = await open(dataDir);
     if (opened.placed) console.log("The " + opened.placed + " files that the database had kept were put in their places.");
   })().then(again, e => {
+    if (["ENOSPC", "EDQUOT"].includes(e.code) || (e.code === "STORAGE_IO" && free(dataDir) !== null && free(dataDir) < 1e6)) e = new StorageError("STORAGE_FULL", (e.code === "STORAGE_IO" ? e.message : "(" + e.code + ")"), { cause: e });
+    if (by) {
+      console.error("\n*** THE SERVER DID NOT START ***\nThe games are in the database in " + dataDir + ", and it could not be opened.\n" + (e.code ? e.code + ": " : "") + e.message + "\nThe older files were not used in its place: what was played since would be missing. No game was changed. " +
+        (e.code === "INSTALLATION_LOCKED" ? "Stop the other server or command first, and never delete the lock.\n" : e.code === "STORAGE_FULL" ? "Make room on the disk, then start the server again.\n" : "docs/engineering/switching-to-the-database.md, \"When something goes wrong\", has the ways to go on.\n"));
+      return process.exit(1);
+    }
     console.error("\n*** THE SERVER DID NOT START ***\nIt was asked to play from the database (EXPERIMENTAL_DATABASE), and that is not possible.\n" + (e.code ? e.code + ": " : "") + e.message +
       "\nNo game was changed. " + (e.code === "INSTALLATION_LOCKED" ? "Stop the other server or command first, and never delete the lock.\n" :
-        "Make a database with tools/import_saved_games.js --activate, or start without EXPERIMENTAL_DATABASE to play from the files.\n"));
+        e.code === "STORAGE_FULL" ? "Make room on the disk, then start the server again.\n" : "Make a database with tools/import_saved_games.js --activate, or start without EXPERIMENTAL_DATABASE to play from the files.\n"));
     process.exit(1);
   });
 }

@@ -1,7 +1,9 @@
 "use strict";
-// The SQL behind the characters, fights, gear, spells and effects of a game as rows (storage/game-rows.js), and those of the saved heroes.
-// The live game in snapshots owns all of it. The rows are written in the transaction that saves the game; when they cannot be made, the game
-// is saved all the same, all rows of it are taken away and game_rows says so. Nothing reads rows that are not those of the live game.
+// The SQL behind the live game and its characters, fights, gear, spells and effects as rows (storage/game-rows.js), and those of the saved
+// heroes. A game is kept in one of two ways, and snapshots.format says which. Whole: its text in snapshots owns everything, and the rows are a
+// copy; when they cannot be made, the game is saved all the same, all rows of it are taken away and game_rows says so. In tables: the rows own
+// what they cover and game_rest has the rest; when that cannot be written, the game is saved whole in the same transaction. Everybody who
+// wants the text of a live game asks readLive(), and save() is the only one that writes it. Nothing reads rows that are not those of the live game.
 const crypto = require("node:crypto");
 const { StorageError } = require("../contract.js");
 const { mapError } = require("./connection.js");
@@ -77,7 +79,7 @@ function whole(db, gameId, at, text) {
   apart(db, () => { clear(db, gameId); mark(db, gameId, at); write(db, gameId, { put: Rows.allRows(JSON.parse(text)), drop: [] }); },
     code => { clear(db, gameId); mark(db, gameId, at, code); });
 }
-// The game was changed from before to after, in this transaction. text: its new live game, if that changed; rows: what that changes in the
+// The game was changed from before to after, in this transaction, and is kept whole. text: its new live game, if that changed; rows: what that changes in the
 // rows of before, if the caller worked it out. Answers whether the rows are those of the game now.
 function follow(db, gameId, { before, after, text, rows }) {
   const m = markOf(db, gameId), sound = isOf(m, before) && m.state === "ready";
@@ -88,8 +90,99 @@ function follow(db, gameId, { before, after, text, rows }) {
   return markOf(db, gameId).state === "ready";
 }
 
-// ---------- the saved heroes ----------
+// ---------- the live game, whole or in tables ----------
+const WHOLE = 1, TABLED = 2; // snapshots.format
+const COPY_MS = 600000; // with the first change after so long, a game in tables is read back whole and compared, and its text is kept beside it
 const digestOf = text => "sha256:" + crypto.createHash("sha256").update(text).digest("hex");
+const put = (db, gameId, format, savedAt, payload) => statement(db, "INSERT INTO snapshots (game_id, format, saved_at, payload) VALUES (?, ?, ?, ?) ON CONFLICT (game_id) DO UPDATE SET format = excluded.format, saved_at = excluded.saved_at, payload = excluded.payload").run(gameId, format, savedAt, payload);
+const formatOf = (db, gameId) => statement(db, "SELECT format FROM snapshots WHERE game_id = ?").get(gameId)?.format ?? null;
+const restOf = (db, gameId) => new Map(statement(db, "SELECT part, body FROM game_rest WHERE game_id = ?").all(gameId).map(r => [r.part, r.body]));
+const readTables = (db, gameId) => Object.fromEntries(NAMES.map(n => [n, statement(db, PLAN[n].read).all(gameId)]));
+// { format, savedAt, text } of a live game, however it is kept, or null when it was never saved. One in tables is put together again, and is
+// answered only when it is, sign for sign, what was saved.
+function readLive(db, gameId) {
+  const r = statement(db, "SELECT format, saved_at AS savedAt, payload AS text FROM snapshots WHERE game_id = ?").get(gameId);
+  if (!r || r.format === WHOLE) return r ? { ...r } : null;
+  const wrong = why => { throw new StorageError("GAME_DAMAGED", "Game " + gameId + ": " + why); };
+  if (r.format !== TABLED) wrong("it is kept in a way that this version of the program does not know (" + r.format + ").");
+  const parts = restOf(db, gameId), rows = readTables(db, gameId);
+  let text = null; try { text = Rows.join({ frame: r.text, parts }, rows); } catch {}
+  if (text === null) wrong("its rows and the rest of it do not fit together.");
+  if (digestOf(text) !== JSON.parse(r.text).digest) wrong("what its rows and the rest of it give is not what was saved.");
+  return { format: TABLED, savedAt: r.savedAt, text };
+}
+// Throws unless the database gives the text back that was just written. Which parts differ is said, never what is in them.
+function proveLive(db, gameId, text) {
+  let back = null; try { back = readLive(db, gameId).text; } catch (e) { if (e.code !== "GAME_DAMAGED") throw e; }
+  if (back === text) return;
+  let have = null; try { have = JSON.parse(Rows.join({ frame: statement(db, "SELECT payload FROM snapshots WHERE game_id = ?").get(gameId).payload, parts: restOf(db, gameId) }, readTables(db, gameId))); } catch {}
+  const want = JSON.parse(text), other = have && Object.keys(want).filter(k => JSON.stringify(want[k]) !== JSON.stringify(have[k]));
+  throw new StorageError("CONSTRAINT", !have ? "its rows cannot be put together again" : other.length ? "these parts of it come back different: " + other.join(", ").slice(0, 200) : "it comes back with another spelling or order of names");
+}
+const framed = (text, frame) => JSON.stringify({ digest: digestOf(text), ...JSON.parse(frame) });
+const copyWhole = (db, gameId, { epoch, rev }, text) => statement(db, "INSERT INTO whole_copies (game_id, epoch, rev, copied_at, payload) VALUES (?, ?, ?, ?, ?) ON CONFLICT (game_id) DO UPDATE SET epoch = excluded.epoch, rev = excluded.rev, copied_at = excluded.copied_at, payload = excluded.payload").run(gameId, epoch, rev, Date.now(), text);
+function dropTabled(db, gameId) { for (const table of ["game_rest", "whole_copies"]) statement(db, "DELETE FROM " + table + " WHERE game_id = ?").run(gameId); }
+const putRest = (db, gameId) => { const s = statement(db, "INSERT INTO game_rest (game_id, part, body) VALUES (?, ?, ?) ON CONFLICT (game_id, part) DO UPDATE SET body = excluded.body"); return ([part, body]) => s.run(gameId, part, body); };
+
+// Runs work, which writes a game into tables. When that breaks a rule or does not come back the same, all it wrote is undone and why is
+// answered, else null. A full or failing disk is the change's.
+function trying(db, work) {
+  let why = null;
+  db.exec("SAVEPOINT in_tables");
+  try { work(); } catch (thrown) {
+    const e = mapError(thrown);
+    if (!["CONSTRAINT", "INTERNAL"].includes(e.code)) throw e;
+    db.exec("ROLLBACK TO in_tables"); why = thrown instanceof StorageError && e.detail ? e.detail : "its rows cannot be written (" + e.code + ")";
+  }
+  db.exec("RELEASE in_tables");
+  return why;
+}
+// The whole game into tables, from its text and nothing else, and proven. Answers why not, or null. A text with another spacing than the
+// server writes, such as an import may bring, would not come back the same: that game goes into tables when the server saves it.
+const OTHER_SPACING = "its file was written with another spacing or order than the server's. The first change puts it into tables";
+const intoTables = (db, gameId, at, { savedAt, text }) => (JSON.stringify(JSON.parse(text)) === text ? trying(db, () => {
+  const game = JSON.parse(text), rest = Rows.split(game);
+  clear(db, gameId); mark(db, gameId, at); write(db, gameId, { put: Rows.allRows(game), drop: [] });
+  put(db, gameId, TABLED, savedAt, framed(text, rest.frame));
+  statement(db, "DELETE FROM game_rest WHERE game_id = ?").run(gameId); rest.parts.entries().forEach(putRest(db, gameId));
+  proveLive(db, gameId, text); copyWhole(db, gameId, at, text);
+}) : OTHER_SPACING);
+const stayWhole = new WeakMap(); // connection -> the games that could not be kept in tables: tried again when the server starts, not at every step
+const givenUp = db => { if (!stayWhole.has(db)) stayWhole.set(db, new Set()); return stayWhole.get(db); };
+// Only what changed in a game that is in tables. Now and then all of it is read back and compared, and its whole text kept.
+function changeTables(db, gameId, after, { savedAt, text, rows, rest }) {
+  write(db, gameId, rows); mark(db, gameId, after);
+  rest.put.forEach(putRest(db, gameId)); for (const part of rest.drop) statement(db, "DELETE FROM game_rest WHERE game_id = ? AND part = ?").run(gameId, part);
+  put(db, gameId, TABLED, savedAt, framed(text, rest.frame));
+  const copy = statement(db, "SELECT copied_at AS at FROM whole_copies WHERE game_id = ?").get(gameId);
+  if (!copy || Math.abs(Date.now() - copy.at) >= COPY_MS) { proveLive(db, gameId, text); copyWhole(db, gameId, after, text); }
+}
+// Saves the live game that a change from before to after made; without state the change was to something else of the game. state: { savedAt,
+// text, rows, tables, rest }. tables: it is to be kept in tables; rows and rest: what that changes in those of before, if the caller worked
+// it out. Answers { sound: whether the rows are those of the game now, whole: why it is not in tables although it should be, anew: why what the
+// caller worked out did not do, so that the tables were written anew from the text }.
+function save(db, gameId, { before, after, state }) {
+  if (!state) return { sound: follow(db, gameId, { before, after }) };
+  const was = formatOf(db, gameId), given = givenUp(db);
+  let notTabled = null, anew = null;
+  if (state.tables && !given.has(gameId)) {
+    if (was === TABLED) {
+      const m = markOf(db, gameId);
+      if (!state.rows || !state.rest) anew = "what changed in it could not be worked out";
+      else if (!isOf(m, before) || m.state !== "ready") anew = "its rows were not those of the game";
+      else anew = trying(db, () => changeTables(db, gameId, after, state));
+      if (!anew) return { sound: true };
+    }
+    notTabled = intoTables(db, gameId, after, state);
+    if (!notTabled) return { sound: true, ...(anew && { anew }) };
+    if (notTabled !== OTHER_SPACING) given.add(gameId);
+  }
+  put(db, gameId, WHOLE, state.savedAt, state.text);
+  if (was === TABLED) dropTabled(db, gameId);
+  return { sound: follow(db, gameId, { before, after, text: state.text, rows: state.rows }), ...(notTabled && { whole: notTabled }) };
+}
+
+// ---------- the saved heroes ----------
 function clearHero(db, heroId) { for (const name of HERO_NAMES.toReversed()) statement(db, "DELETE FROM " + name + " WHERE hero_id = ?").run(heroId); }
 function writeHero(db, heroId, removed, text) {
   apart(db, () => {
@@ -108,14 +201,14 @@ const heroTables = (db, heroId) => Object.fromEntries(HERO_NAMES.map(n => [n, st
 
 // ---------- looking ----------
 const standing = (db, gameId) => statement(db, "SELECT epoch, rev FROM games WHERE game_id = ?").get(gameId);
-const readTables = (db, gameId) => Object.fromEntries(NAMES.map(n => [n, statement(db, PLAN[n].read).all(gameId)]));
-// Compares the rows of a game with its live game: { state, wrong: [text], notes }. state: "none" (never saved), "missing", "outdated", "failed"
-// or "ready". wrong is empty when every row is as it would be made now and the game can be put together again from them.
+// Compares the rows of a game with its live game: { state, wrong: [text], notes }. state: "none" (never saved), "missing", "outdated", "failed",
+// "damaged" (it is kept in tables, and they do not give it back) or "ready". wrong is empty when every row is as it would be made now and the game can be put together again from them.
 function check(db, { gameId }) {
-  const saved = statement(db, "SELECT payload FROM snapshots WHERE game_id = ?").get(gameId), m = markOf(db, gameId), at = standing(db, gameId);
+  let saved; try { saved = readLive(db, gameId); } catch (e) { if (e.code !== "GAME_DAMAGED") throw e; return { state: "damaged", problem: e.code, wrong: [e.detail], notes: [] }; }
+  const m = markOf(db, gameId), at = standing(db, gameId);
   const state = !saved ? "none" : !m ? "missing" : m.state === "failed" ? "failed" : isOf(m, at) ? "ready" : "outdated";
   if (!saved || !m || m.state === "failed") return { state, problem: m?.problem ?? null, wrong: saved && NAMES.some(n => statement(db, PLAN[n].read).get(gameId)) ? ["Rows were left behind."] : [], notes: [] };
-  const game = JSON.parse(saved.payload), have = readTables(db, gameId), match = matcher(db, gameId), wrong = [];
+  const game = JSON.parse(saved.text), have = readTables(db, gameId), match = matcher(db, gameId), wrong = [];
   const want = Object.fromEntries(NAMES.map(n => [n, new Map()]));
   for (const [name, values] of Rows.allRows(game)) want[name].set(JSON.stringify(values.slice(0, PLAN[name].key)), JSON.stringify(complete(name, values, match)));
   for (const n of NAMES) {
@@ -125,6 +218,7 @@ function check(db, { gameId }) {
   }
   let lost; try { lost = Rows.differences(game, have); } catch { lost = ["everything"]; }
   if (lost.length) wrong.push("Not the same when put together again: " + lost.join(", "));
+  if (saved.format === WHOLE && restOf(db, gameId).size) wrong.push("A part of the game in tables was left behind.");
   return { state, problem: null, wrong, notes: Rows.notes(game, have) };
 }
 // The saved heroes whose rows are not their document: [{ heroId, state }]; state is "missing", "outdated" or "different"
@@ -165,11 +259,40 @@ const HANDLERS = {
   },
   // Makes the rows of a game again when they are not those of its live game: missing, older, made by another version, or failed.
   "rows.rebuild": (db, { gameId }) => {
-    const at = standing(db, gameId), saved = statement(db, "SELECT payload FROM snapshots WHERE game_id = ?").get(gameId), m = markOf(db, gameId);
-    if (!at || !saved) return { made: false, state: "none" };
+    const at = standing(db, gameId), saved = at && formatOf(db, gameId), m = markOf(db, gameId);
+    if (!saved) return { made: false, state: "none" };
     if (isOf(m, at) && m.state === "ready") return { made: false, state: "ready" };
-    whole(db, gameId, at, saved.payload);
+    const live = readLive(db, gameId); // of a game in tables too: rows of an earlier format still give it back, and one that is damaged stays as it is
+    if (saved === TABLED) { if (intoTables(db, gameId, at, live) === null) return { made: true, state: "ready" }; put(db, gameId, WHOLE, live.savedAt, live.text); dropTabled(db, gameId); }
+    whole(db, gameId, at, live.text);
     return { made: true, state: markOf(db, gameId).state };
+  },
+  // A game that is kept whole goes into tables, or stays as it is when they would not give it back. For the game that runs when the server starts; another one goes into tables with its first change. Answers why not, or null.
+  "state.toTables": (db, { gameId }) => {
+    givenUp(db).delete(gameId);
+    if (formatOf(db, gameId) !== WHOLE) return { whole: null };
+    const whole = intoTables(db, gameId, standing(db, gameId), readLive(db, gameId));
+    if (whole && whole !== OTHER_SPACING) givenUp(db).add(gameId);
+    return { whole };
+  },
+  // All there is of a game, as it stands: for putting right one that is damaged. asItIs: what its tables give, right or not, or null.
+  "state.pieces": (db, { gameId }) => {
+    const r = statement(db, "SELECT format, saved_at AS savedAt, payload FROM snapshots WHERE game_id = ?").get(gameId), c = statement(db, "SELECT epoch, rev, copied_at AS copiedAt, payload AS text FROM whole_copies WHERE game_id = ?").get(gameId), parts = restOf(db, gameId), rows = readTables(db, gameId);
+    let asItIs = null; try { asItIs = Rows.join({ frame: r.payload, parts }, rows); if (Object.keys(JSON.parse(asItIs)).length === 0) asItIs = null; } catch {}
+    return { kept: r ? { ...r } : null, rest: [...parts], rows, copy: c ? { ...c } : null, asItIs };
+  },
+  // Reads a game back while the server still has its text: why it does not come back as that, or null. Only a game in tables that stands there.
+  "state.prove": (db, { gameId, epoch, rev, text }) => {
+    const at = standing(db, gameId);
+    if (formatOf(db, gameId) !== TABLED || at.epoch !== epoch || at.rev !== rev) return { why: null };
+    try { proveLive(db, gameId, text); return { why: null }; } catch (e) { if (e.code !== "CONSTRAINT") throw e; return { why: e.detail }; }
+  },
+  // And then puts that text in its place, whole.
+  "state.keepWhole": (db, { gameId, epoch, rev, text }) => {
+    const at = standing(db, gameId);
+    if (at?.epoch !== epoch || at.rev !== rev) throw new StorageError("REVISION_CONFLICT", gameId + " is not at " + epoch + "." + rev + " any more.");
+    put(db, gameId, WHOLE, statement(db, "SELECT saved_at AS at FROM snapshots WHERE game_id = ?").get(gameId).at, text); dropTabled(db, gameId); whole(db, gameId, at, text);
+    return { gameId };
   },
   "rows.rebuildHeroes": db => { let made = 0; for (const h of heroes(db)) if (!heroSound(db, h)) { writeHero(db, h.heroId, h.removed === 1, h.text); made++; } return { made }; },
 
@@ -190,9 +313,12 @@ const HANDLERS = {
     const { game_id, dm_only, position, rest, counted_in_game, ...own } = a;
     const all = (table, by = "actor_id", more = "") => statement(db, `SELECT * FROM ${table} WHERE game_id = ? AND ${by} = ?${more}`).all(gameId, actorId).map(({ game_id: _, actor_id, rest: __, ...r }) => r);
     const fx = all("active_effects", "target_actor", (dm ? "" : " AND secret = 0") + " ORDER BY position").map(({ source, source_actor, turn_of, ...e }) => (dm ? { ...forDm(e, e.secret), source, source_actor, turn_of } : e)); // who put it on may be somebody unseen
+    // an own condition may be one that the DM alone knows of: a player is told of it only when its entry is there and says that it is not
+    const told = c => c.written_id === null || (c.release_id !== null && statement(db, "SELECT dm_only FROM definitions WHERE release_id = ? AND public_id = ?").get(c.release_id, c.definition_key)?.dm_only === 0);
+    if (!dm && own.role === "companion") for (const k of ["written_id", "release_id", "definition_key", "definition_kind", "resolution"]) own[k] = null; // which entry of a collection it is, is the DM's
     const clocks = new Map(statement(db, "SELECT clock_id, clock FROM effect_clocks WHERE game_id = ?").all(gameId).map(c => [c.clock_id, c.clock]));
     return { ...own, ...(dm && { dmOnly: dm_only === 1 }), places: placesOf(db, gameId, actorId, dm), scores: all("actor_scores"), skills: all("actor_skills", "actor_id", " ORDER BY position"), classes: all("actor_classes", "actor_id", " ORDER BY position"), purse: all("purses")[0] ?? null,
-      items: all("held_items", "actor_id", " ORDER BY position"), spells: all("actor_spells", "actor_id", " ORDER BY position"), slots: all("slot_pools"), resources: all("actor_resources"), conditions: all("actor_conditions", "actor_id", " ORDER BY position"),
+      items: all("held_items", "actor_id", " ORDER BY position"), spells: all("actor_spells", "actor_id", " ORDER BY position"), slots: all("slot_pools"), resources: all("actor_resources"), conditions: all("actor_conditions", "actor_id", " ORDER BY position").filter(c => dm || told(c)),
       effects: fx.map(e => ({ ...e, rounds_left: e.expires_at === null || !clocks.has(e.clock_id) ? null : Math.max(0, e.expires_at - clocks.get(e.clock_id)) })), concentration: all("concentrations").filter(c => dm || c.visibility !== "secret") };
   },
   // Who holds what. A player: what its own heroes and companions hold, and what of the party's was shown. What lies on the ground is the DM's
@@ -220,4 +346,4 @@ const HANDLERS = {
   }
 };
 
-module.exports = { HANDLERS, NAMES, follow, whole, matchAgain, writeHero, readTables };
+module.exports = { HANDLERS, NAMES, COPY_MS, readLive, save, whole, matchAgain, writeHero, readTables, restOf };

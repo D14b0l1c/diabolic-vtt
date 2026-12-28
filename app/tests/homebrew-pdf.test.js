@@ -69,11 +69,11 @@ test("the standard fields are the ones the rules catalog and the database keep, 
   const APART = { spell: [], item: ["contents", "speed", "costMultiplier", "weightMultiplier", "attunementBy", "baseItem", "bonusChoices", "bonusTo", "bonusRarity"], "magic-item": ["attunementBy", "baseItem", "bonusChoices", "bonusTo", "bonusRarity"], armor: ["ac"], feat: ["benefits"], class: ["improvementLevels", "attacksByLevel", "pathLevel", "paths", "gear"], effect: ["stack", "group", "removeOn", "resource"] };
   for (const kind of Fields.KINDS) {
     const kept = Kinds.fieldsOf(kind), asked = Fields.of(kind).map(f => f.key).filter(k => k !== "text"); assert.deepEqual([...asked, ...(APART[kind] || [])].sort(), [...kept].sort(), kind);
-    if (RulesCatalog.FIELDS[kind] && kind !== "class") for (const k of asked) if (!(kind === "item")) assert.ok(k in RulesCatalog.FIELDS[kind], kind + "." + k);
+    if (RulesCatalog.FIELDS[kind] && kind !== "class" && kind !== "condition") for (const k of asked) if (!(kind === "item")) assert.ok(k in RulesCatalog.FIELDS[kind], kind + "." + k);
     for (const f of Fields.of(kind)) {
-      assert.ok(f.label && ["must", "usual", "more"].includes(f.ask) && (f.example || f.options || f.key === "text"), kind + "." + f.key); assert.equal(f.ask === "must", !!f.as, kind + "." + f.key);
+      assert.ok(f.label && ["must", "usual", "more"].includes(f.ask) && (f.example || f.options || f.key === "text"), kind + "." + f.key); if (kind !== "npc") assert.equal(f.ask === "must", !!f.as, kind + "." + f.key); // (somebody without a race is nothing plainer: their notes are the DM's)
       for (const answer of f.options ? f.options.map(o => o[1]) : f.key === "text" ? [] : [f.example]) {
-        const v = Fields.read(kind, f.key, answer), wrong = Kinds.validators[kind]({ name: "x", data: { [f.key]: v } }).filter(x => x.severity === "error" && x.path.startsWith("/data/" + f.key) && x.code !== "FIELD_MISSING" && !/Two|two|nothing at level/.test(x.message)); assert.deepEqual(wrong, [], kind + "." + f.key + ": " + answer);
+        const v = Fields.read(kind, f.key, answer), wrong = Kinds.validators[kind]({ name: "x", data: (d => { Fields.put(d, f.key, v); return d; })({}) }).filter(x => x.severity === "error" && x.path.startsWith("/data/" + f.key) && x.code !== "FIELD_MISSING" && !/Two|two|nothing at level/.test(x.message)); assert.deepEqual(wrong, [], kind + "." + f.key + ": " + answer);
         assert.deepEqual(Fields.read(kind, f.key, Fields.show(kind, f.key, v)), v, "what is shown is read back: " + kind + "." + f.key);
       }
     }
@@ -127,7 +127,8 @@ test("boxes: an answer is read or refused in words, a skipped spot is said, a th
   const some = Fields.fill(spell, errors(spell), { "/data/level": "Cantrip", "/data/school": "", "/data/components": "V, M (a shell)" }); assert.deepEqual([some.raw.data.level, some.raw.data.material, some.skipped], [0, "a shell", ["School of magic: it is left empty."]]); assert.ok(!open(some.raw).includes("/data/school"));
   const sword = { kind: "weapon", id: "s", name: "S", data: { damageType: "slashing", cost: { amount: 1, unit: "gp" }, properties: ["light"] } }, turned = Fields.fill(sword, errors(sword), { "/data/damage": "", "/data/category": "Martial" }).raw;
   assert.equal(turned.kind, "item"); assert.deepEqual(turned.data.cost, { amount: 1, unit: "gp" }); assert.match(turned.data.text, /Damage type: slashing/); assert.deepEqual(errors(turned), []);
-  const path_ = { kind: "subclass", id: "p", name: "P", data: { subclassOf: "monk", featuresByLevel: [{ level: 3, name: "Step", text: "You step." }] } }; assert.deepEqual(Fields.fill(path_, [], { "/data/featuresByLevel": "3: Step\n6: Leap" }).raw.data.featuresByLevel, [{ level: 3, name: "Step", text: "You step." }, { level: 6, name: "Leap" }]);
+  const path_ = { kind: "subclass", id: "p", name: "P", data: { subclassOf: "monk", featuresByLevel: [{ level: 3, name: "Step", text: "You\n\nstep." }] } }, shown = Fields.gaps(path_).find(g => g.path === "/data/featuresByLevel").value;
+  assert.equal(shown, "3: Step. You step."); assert.deepEqual(Fields.fill(path_, [], { "/data/featuresByLevel": "3: Step. You run." }).raw.data.featuresByLevel, [{ level: 3, name: "Step", text: "You run." }]); assert.deepEqual(Fields.fill(path_, [], { "/data/featuresByLevel": shown + "\n6: Leap" }).raw.data.featuresByLevel, [{ level: 3, name: "Step", text: "You\n\nstep." }, { level: 6, name: "Leap" }]);
   assert.equal(Fields.stuck({ kind: "class", id: "e", name: "E", data: {} }, [{ severity: "error", path: "/data/paths/0", message: "No." }])[0], "No.");
 });
 

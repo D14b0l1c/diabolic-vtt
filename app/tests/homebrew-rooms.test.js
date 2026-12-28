@@ -83,7 +83,7 @@ async function table(t, env = {}) {
 }
 
 test("finished rooms become maps of the game: the chosen ones, once, with walls and scale, and no player hears of them", { timeout: 120000 }, async t => {
-  const { f, player, as, c, send, uploads } = await table(t);
+  const { f, dm, player, as, c, send, uploads } = await table(t);
   await send(finished(t)); assert.equal(c.file.family, "rooms-zip", c.message); assert.equal(c.file.preview.usable, false); assert.deepEqual(uploads(), []);
   assert.match(UI.HTML(c), /Lost room/); assert.equal(c.entries[0].about, "20 x 10 squares, 2 walls, 1 door, 1 light"); await c.choose("valid"); assert.match(UI.HTML(c), /Add 2 rooms to this game/);
   const id = c.file.id, digest = c.file.preview.digest, tag = c.tag, ask = (body, more = {}) => f.post("/api/v1/workshop/imports/" + id + "/install", body, { ...as, "if-match": tag, "idempotency-key": "k-12345678", ...more });
@@ -92,6 +92,7 @@ test("finished rooms become maps of the game: the chosen ones, once, with walls 
   const again = await ask({ digest }); assert.equal(again.status, 200); assert.equal((await again.json()).status, "unchanged"); assert.equal(uploads().length, 2);
   const url = "/map-uploads/" + encodeURIComponent(uploads().find(n => n.includes("Old mill"))), config = await (await fetch(f.base + "/api/map-configuration?map=" + encodeURIComponent(url), { headers: as })).json();
   assert.equal((config.configuration || config).vision.doors.length, 1); assert.equal((config.configuration || config).map, url);
+  await until("the DM's status line knows that vision is on there", () => (dm.last("state")?.state.visionOn || {})[url] === "on");
   assert.doesNotMatch(JSON.stringify(player.messages), /Old mill|Sea cave/);
   await send(finished(t)); assert.deepEqual(c.entries.map(e => e.status), ["unchanged", "unchanged", "blocked"]);
   await send(zip(t, d => write(d, { "a.json": setups(setup(MILL)), "Old mill.png": png(9, 100) }))); assert.deepEqual([c.entries[0].status, c.file.findings[0].code, c.file.preview.usable], ["blocked", "WRONG_PICTURE", false]);

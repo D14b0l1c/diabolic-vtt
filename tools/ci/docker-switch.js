@@ -20,7 +20,9 @@ const { spawn, spawnSync } = require("node:child_process");
 const { waitHealthy } = require("./smoke-health.js");
 
 const REPO = path.resolve(__dirname, "..", ".."), PAGE = "docs/engineering/switching-to-the-database.md";
-const BASE = "http://127.0.0.1:30000", SERVER = "diabolic-vtt", OLD = "diabolic-vtt-data", DATABASE = "diabolic-vtt-database", FILES = "diabolic-vtt-files", USED = "diabolic-vtt-check-used";
+// where the table is: docker-switch-by-itself.js, which uses the functions below, has another place
+const AT = { base: "http://127.0.0.1:30000" };
+const SERVER = "diabolic-vtt", OLD = "diabolic-vtt-data", DATABASE = "diabolic-vtt-database", FILES = "diabolic-vtt-files", USED = "diabolic-vtt-check-used";
 const CONTAINERS = [SERVER, "diabolic-vtt-backup", "diabolic-vtt-import"], VOLUMES = [OLD, DATABASE, FILES, USED], EXAMPLE = /diabolic-vtt-backup-2026010\dT183000Z/g;
 
 // ---------- the page ----------
@@ -85,7 +87,7 @@ function picture(width, height) {
 }
 // Connection: close, as a connection that is kept is gone after a command that took a while
 async function ask(where, { body, headers = {}, raw = false } = {}) {
-  const r = await fetch(BASE + where, { method: body === undefined ? "GET" : "POST", headers: { Connection: "close", ...headers }, body: body === undefined || Buffer.isBuffer(body) ? body : JSON.stringify(body), signal: AbortSignal.timeout(120000) });
+  const r = await fetch(AT.base + where, { method: body === undefined ? "GET" : "POST", headers: { Connection: "close", ...headers }, body: body === undefined || Buffer.isBuffer(body) ? body : JSON.stringify(body), signal: AbortSignal.timeout(120000) });
   const bytes = Buffer.from(await r.arrayBuffer());
   assert.ok(r.ok, where + ": " + r.status + " " + bytes.toString("utf8", 0, 300));
   if (raw) return bytes;
@@ -93,7 +95,7 @@ async function ask(where, { body, headers = {}, raw = false } = {}) {
 }
 function screen(role, name, query) {
   return new Promise((resolve, reject) => {
-    const req = http.get(BASE + "/api/events?role=" + role + "&name=" + encodeURIComponent(name) + query, res => {
+    const req = http.get(AT.base + "/api/events?role=" + role + "&name=" + encodeURIComponent(name) + query, res => {
       let rest = "";
       res.setEncoding("utf8"); res.on("error", () => {}); res.on("close", () => reject(new Error("the screen of " + name + " was closed")));
       res.on("data", d => {
@@ -110,7 +112,7 @@ function screen(role, name, query) {
 }
 const wait = ms => new Promise(r => setTimeout(r, ms));
 async function up(database) {
-  const h = await waitHealthy(BASE, 90);
+  const h = await waitHealthy(AT.base, 90);
   assert.ok(h.ok, "the tabletop did not start: " + h.last + "\n" + run("docker", ["logs", "--tail", "30", SERVER], { ok: false }).out);
   assert.equal("database" in JSON.parse(h.last), database, "/api/health has a part named database: " + h.last);
 }
@@ -269,4 +271,4 @@ if (require.main === module) {
   if (process.argv.length > 2) { console.error("usage error: node tools/ci/docker-switch.js takes nothing"); process.exitCode = 2; }
   else main().then(code => { process.exitCode = code; });
 }
-module.exports = { steps };
+module.exports = { steps, AT, run, docker, wait, screen, installation, capture, play };

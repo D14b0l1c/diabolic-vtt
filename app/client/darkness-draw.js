@@ -121,5 +121,17 @@
       }
     }finally{ctx.restore();}
   }
-  return Object.freeze({draw});
+  // Does this point of the picture lie in what the shape shows? A hero whose own place does not stands in the dark.
+  function shows(shape,x,y){
+    const within=poly=>{
+      let inside=false;
+      for(let i=0,j=poly.length-1;i<poly.length;j=i++){
+        const a=poly[i],b=poly[j];
+        if((a.y>y)!==(b.y>y)&&x<(b.x-a.x)*(y-a.y)/(b.y-a.y)+a.x)inside=!inside;
+      }
+      return inside;
+    };
+    return regionsOf(shape).some(r=>Array.isArray(r)?within(r):r.lit.some(within));
+  }
+  return Object.freeze({draw,shows});
 });

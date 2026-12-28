@@ -28,7 +28,7 @@ function finite(v,min,max,label) {
   return v;
 }
 function validateEnvelope(v, expectedMap) {
-  object(v,["version","map","vision","doorIds","lightIds"],["grid","terrain","regions"],"map configuration");
+  object(v,["version","map","vision","doorIds","lightIds"],["grid","terrain","regions","wallArt"],"map configuration");
   if (v.version !== 1) throw new RangeError("Unsupported map configuration version");
   const map = mapURL(v.map);
   if (expectedMap !== undefined && map !== expectedMap) throw new Error("Configuration map URL does not match selected map");
@@ -52,6 +52,9 @@ function validateEnvelope(v, expectedMap) {
     const regions=MapRegions.validate(v.regions);
     if(regions.length)out.regions=regions;
   }
+  // how far, in squares, the painted walls reach behind the traced ones (engine/wall-art.js). Missing: as far as a lair's
+  // picture may paint them. A drawn room and a map file have thin walls, with floor or open ground right behind them.
+  if (Object.hasOwn(v,"wallArt")) out.wallArt=finite(v.wallArt,0,10,"wallArt");
   return out;
 }
 // Structural validity and playability are separate: old setups must remain

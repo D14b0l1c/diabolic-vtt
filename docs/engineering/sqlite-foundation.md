@@ -9,7 +9,11 @@ What uses it:
 - With both `WORKSHOP=1` and `WORKSHOP_STORE=1` the [Workshop](../workshop.md#installing-and-the-games-that-use-it) keeps what the DM installs in the
   [content](#content) tables, through `app/engine/workshop-library.js`. The database is made at the first such start, beside the saved games.
 - The same start puts the [shipped collections](#the-applications-own-collections) there, so that what the DM installs may depend on them.
+- With `BUILDERS=1` the maps of the map builder are kept in the builders' library, through `app/engine/map-draft-database.js`: in
+  memory for the requests, written as one transaction before anybody is answered. `app/engine/map-draft-carry.js` brings those kept as files over once and notes
+  it in the library as `map-files`, `atlas` ([where the maps are kept](../map-library.md#in-the-database)).
 - Two commands run by hand: [one](#the-applications-own-collections) for the shipped collections and [one](#copying-a-data-folder) that copies a data folder.
+- With `GAME_STORAGE=auto` a server [moves its games into the database by itself](#the-switch-that-the-server-makes-by-itself) and plays from it.
 - One experimental switch lets a server [play from a copied data folder](#playing-from-the-database). It is for test installations only. The Workshop then uses that
   same database, through the same connection and lock.
 
@@ -24,9 +28,12 @@ What uses it:
 | `turns.js`, `outbox.js` | One change after another, and nothing sent before its commit; neither knows of SQL or of the game |
 | `working.js` | The committed games in memory and what the running change does to them, with the functions of `legacy/` |
 | `sqlite/collections.js` | The installed collections of one database, and which of them each game uses, for another database |
-| `game-rows.js`, `sqlite/game-rows.js` | How a game becomes [rows](#the-game-in-rows) and rows a game, without SQL; and the SQL that writes, checks, makes again and reads them |
+| `game-rows.js`, `sqlite/game-rows.js` | How a game becomes [rows](#the-game-in-rows) and rows a game, without SQL; and the SQL that writes, checks, makes again and reads them, and the live game itself, whole or [in tables](#a-game-kept-in-tables) |
 | `unsettled.js` | Notes about a folder or a file that is being made, changed or removed together with a commit, so that a stop halfway is put right at the next start |
+| `legacy/chosen.js` | What the settings and the folder together mean: play from files, from the database, or move the games first. It loads nothing of the database |
 | `legacy/games-in-database.js` | The note that tells a server playing from files that the games are in the database. It loads nothing of the database |
+| `switch/` | [The switch that the server makes by itself](#the-switch-that-the-server-makes-by-itself): `at-start.js` leads it, `work.js` is its thread, `to-database.js` and `to-files.js` do it, `aside.js` puts the old files away, `last-try.js` remembers a failure, `waiting.js` answers meanwhile, `notices.js` has the DM's words |
+| `installation-backup.js` | [Backup of the installation](#backup-of-the-installation) |
 | `kept-in-place.js` | Puts the pictures and campaigns that an import kept where the server reads them, once |
 | `sqlite/operations.js`, `sqlite/content.js`, `sqlite/saved-games.js`, `sqlite/play.js` | The SQL behind each operation; the second has those for content, the third those for saved games, the fourth the commit of a change and its receipt |
 | `sqlite/details.js` | Makes, checks and reads the [tables for each kind](#a-table-for-each-kind) |
@@ -34,8 +41,10 @@ What uses it:
 | `sqlite/assets.js` | The stored files, each under its digest |
 | `repositories/content.js` | Collections, releases, campaigns and what a game uses, as the rest of the program will ask for them |
 | `repositories/games.js`, `room-setups.js`, `files.js`, `saved-heroes.js`, `imports.js` | The same for games with their live state, room setups and map names, files and backups, heroes, and what an import found |
+| `repositories/library.js`, `sqlite/library.js` | [The builders' library](#the-builders-library): what people make without a game |
+| `beside-files.js` | Opens the database once for all who use it while the games are in files |
 | `repositories/actors.js` | Who is in a game, who holds what and who is in a fight, read from the [rows](#the-game-in-rows), for the DM or for one player |
-| `compat/` | Reads [today's files](#copying-a-data-folder), copies them into a database and writes them again: `discover.js`, `import.js`, `export.js`; `layout.js` knows where each file stands |
+| `compat/` | Reads [today's files](#copying-a-data-folder), copies them into a database and writes them again: `discover.js`, `import.js`, `export.js`; `layout.js` knows where each file stands; `put-back.js` is the way out of a damaged [game in tables](#a-game-kept-in-tables) |
 | `built-in.js` | Reads the [application's own collections](#the-applications-own-collections), publishes them and compares the result with the files |
 | `sqlite/connection.js` | Opens a file, sets and reads back the settings, runs a transaction |
 | `sqlite/probe.js` | Tries out the running Node.js and the kind of storage |
@@ -199,6 +208,7 @@ searches, sorts or limits by. This is every table there is for content of a kind
 | `feat_details` | a feat | prerequisite |
 | `ability_details` | a rule or feature that has only a name and a text | |
 | `condition_details` | a condition | number of levels, if it has any |
+| `condition_effects` | one thing a homebrew condition does, in order (step 6) | `does`, a word of the fixed list in `app/engine/homebrew-fields.js` |
 | `spell_details` | a spell | level, school, casting time, range, `verbal`, `somatic`, `material`, duration, concentration, ritual, damage type, attack, save |
 | `spell_classes` | one class that has the spell | |
 | `item_details` | an item | price in copper, weight in pounds, group, tool, pack, mount or vehicle |
@@ -280,7 +290,7 @@ Step 3 makes the tables. They hold a copy of a data folder, made to be compared 
 |---|---|
 | `games` | a game: its record without the join code and the DM key's hash, which have columns of their own; `rev` goes up with each change, `epoch` when an older copy is put in its place |
 | `installation` | (two more columns) which game runs, and the note that said so |
-| `snapshots` | the live game: the whole text of `state.json` |
+| `snapshots` | the live game: the whole text of `state.json`, or the frame of a [game kept in tables](#a-game-kept-in-tables) |
 | `map_configs`, `game_maps` | a room setup, whole; the name of an uploaded map |
 | `custom_entries` | a rules entry added at the table, to look it up; made from the live game, which still owns it |
 | `kept_files` | a file that stays a file: where it stands, whose it is, its digest |
@@ -354,8 +364,8 @@ campaign; removing old databases and the files only they had.
 
 ## Playing from the database
 
-**Experimental, and off.** Only with `EXPERIMENTAL_DATABASE=1` does the server play from the database in its data folder. Without it, or with `0`,
-none of this is loaded. Any other value, and a database that is missing, not in use, damaged, or not a whole verified import, stops the
+**Experimental, and off.** Only with `GAME_STORAGE=auto` ([below](#the-switch-that-the-server-makes-by-itself)) or `EXPERIMENTAL_DATABASE=1` does the server play from the database in its data folder. Without them, or with `0`,
+none of this is loaded, unless the server has moved the games there before. Any other value, and a database that is missing, not in use, damaged, or not a whole verified import, stops the
 start with the reason. It never falls back to files or to an empty game. For test installations only.
 **[Switching to the database, and back](switching-to-the-database.md)** has every step, also for Docker; in short:
 
@@ -368,6 +378,23 @@ node tools/import_saved_games.js --target <new folder> --export <another folder>
 **The ordinary server does not start on the new folder.** It has no `state.json`, so from files it would look empty. A note, `db/games-in-database.json`, is
 on the disk before the database is put in use, and again before the first game is opened. A server without the switch finds it, says what to do, exits with 1 and changes nothing. A
 folder without the note starts as ever. An export does not take the note away: the games of that folder are still in its database. The exported folder has none.
+
+### The switch that the server makes by itself
+
+`GAME_STORAGE=auto` ([for hosts](switching-to-the-database.md#the-server-does-it-by-itself)). To make it the default for everybody, change `WHEN_NOT_SET` in `legacy/chosen.js` to `"auto"`; nothing else depends on it.
+
+- **One step decides.** The note is written first and names the database that is about to be used (`pending`). It counts only when `active.json` names the same one. So the rename of `active.json` changes both at once: before it
+  a server plays from the files, after it from the database, with or without the setting. Everything before is beside the files, and everything after can be done again.
+- **In place.** The import is the one of the command, with one difference: files that stay files are not kept in `db/assets`, because they are where the server reads them. Their digests are compared all the same.
+- **The backup** is an ordinary set in `database-switch/backups`. Files that the program never writes again under the same name (uploads, map pictures, pictures of heroes and of campaigns, stored files) get a second name there; the rest is copied. Whether
+  the disk can do that is tried with one file. The older set goes only when the newer one was read back.
+- **Files of before.** After the change over, and at every later start, whatever stands where a server playing from files has its saves is moved into `database-switch`: to `old-files` when it is byte for byte what the import took, else to `found-<time>`, and the DM is told
+  for 30 days. A file named `map-configs` takes the place of the folder that every version without this page makes at its start, before it writes anything: it ends with `EEXIST`.
+- **The way back** writes the files into `database-switch/back-to-files` and reads them back. The rename of `back-to-files.json` decides. Then they go to their places, a database with only the installed collections is put in use, and the note goes. A start that finds `back-to-files.json` ends this first, whatever the setting.
+- **Failure.** `last-try.json` has the version, a digest of the names, sizes and dates of all files, the step, the code, and for `STORAGE_FULL` the room it needs. "trying" is written before the work, so three starts that die over it are seen. The runtime and the kind of disk are looked at anew each time.
+- **Meanwhile** the server's own thread answers on its port: `/api/health` with 200 and a part `preparing`, a page that waits, 503 `PREPARING` for the rest. A container is neither unhealthy nor restarted by it. The port is taken before anything is copied, so a second server on the same port does nothing.
+
+A database that was made by hand is not taken up without a setting, as before. `GAME_STORAGE=auto` plays from it, and `files` brings it back too.
 
 ### One turn after another
 
@@ -417,8 +444,8 @@ action of that kind that is older is refused and never repeated. A type that is 
 
 ### The game in rows
 
-Step 5 makes a table for each kind of thing in a game: its characters and creatures, their gear, their spells, the fights. **They are a copy.** The live game in `snapshots` stays the owner,
-nothing is played from the rows yet, and the server has no route that shows them. They are there so that later work can read one creature without reading the whole game.
+Step 5 makes a table for each kind of thing in a game: its characters and creatures, their gear, their spells, the fights. **They are a copy**, unless a second switch makes them
+[the owner](#a-game-kept-in-tables): the live game in `snapshots` owns everything, and nothing is played from the rows. The server has no route that shows them. They are there so that later work can read one creature without reading the whole game.
 
 Every table but those of the saved heroes has the game's id first in its key, so the same creature in two games is two rows.
 
@@ -435,7 +462,7 @@ Every table but those of the saved heroes has the game's id first in its key, so
 | `actor_spells` | a spell of an actor: granted, known or prepared |
 | `slot_pools`, `actor_resources` | the spell slots of one level, used and at most; the uses of something else that runs out |
 | `active_effects`, `effect_clocks`, `concentrations` | an effect with its target, source and end; the clock of a map that ends count by; a spell that somebody holds |
-| `actor_conditions` | a condition of a token, or the text about conditions on a sheet |
+| `actor_conditions` | a condition of a token, or the text about conditions on a sheet. A homebrew one has its whole key, and the entry it is (step 6) |
 | `hero_sheets`, `hero_scores`, `hero_skills`, `hero_classes`, `hero_items`, `hero_spells` | the same for a hero in `hero_library`, without what only means something in a game |
 
 **Names and races.** A hero, a companion and an NPC have a `name` of their own and a `race`. A monster has only a race, which is its kind, and some have a class as well. What a monster's
@@ -452,7 +479,12 @@ race. Then the column is empty, nothing is made up, and the check names it: `NAM
 | `unmatched` | It has an id, and no collection of this game has that. Games use no collection for the shipped rules yet, so today this is the usual case |
 | `free-text` | Somebody typed it. The text is kept as it is and never matched by its name |
 
+An NPC that was placed from a homebrew collection (`actors`) and a homebrew condition (`actor_conditions`) are tied in the same way. When the game leaves the collection they are `unmatched`, and play goes on with what
+the game itself keeps. A player's read leaves out a homebrew condition unless its entry is there and is not `dmOnly`.
+
 The ids are looked up again when the game's collections or its own entries change.
+
+Step 6 makes `actors` and `actor_conditions` anew, since a check of a table cannot be changed. It takes away the rows of all games, and each game's are written again when it is opened.
 
 **How they are kept right:**
 
@@ -468,8 +500,50 @@ list of columns: who is shown on a map, everything of an own hero and its compan
 are left out, and so is whose turn it is when that one is hidden. The database does not know what fog, walls or stealth hide. A route for players must also ask the server's own sight.
 
 **Not in columns, only in `rest`:** the choices a hero was built with, attacks, features and notes, what an effect does in detail, and what somebody has done this turn.
-**Not in the rows at all:** chat, explored areas, pins, drawings, handouts, books and pictures on the ground, the campaign's own counters, quests and events, the memory of rolls and moves that are under way, and ended effects. For these the saved
+**Not in the rows at all:** the DM's notes on a homebrew NPC and what a homebrew condition says and does (the live game keeps both), chat, explored areas, pins, drawings, handouts, books and pictures on the ground, the campaign's own counters, quests and events, the memory of rolls and moves that are under way, and ended effects. For these the saved
 game is the only place. The columns for containers and for the charges that are left stay empty, because the game does not have them yet.
+
+### A game kept in tables
+
+**Experimental.** Where the server moved the games into the database by itself (`GAME_STORAGE=auto`), and with `EXPERIMENTAL_DATABASE_TABLES=1` beside `EXPERIMENTAL_DATABASE=1`, the [rows](#the-game-in-rows) are no copy any more: they own what they cover, and the whole
+text is not saved. A game is then opened from its rows and the rest. Without the switch, or with `0`, games are kept whole, as before; any other value stops the start.
+
+`snapshots.format` says of each game how it is kept, and the server reads both ways with the switch and without:
+
+| `format` | `payload` | The rows |
+|---|---|---|
+| 1 | the whole live game | a copy |
+| 2 | a small frame: the digest of the whole text, the names of its parts in their order, and which places the rows fill | the owner |
+
+`0008-games-in-tables.sql` adds two tables. `game_rest` has a row for each part at the top of the live game (chat, explored areas, pins) with what the rows do not hold of it: also a sheet that is no sheet, coins of no known
+kind and whatever else has no place in a column. `whole_copies` has the whole text of the game as it was some minutes ago.
+
+**The switch may be turned at any start.** With it, the running game goes into tables at the start and any other with its first change. Without it, a game in tables is put together, played, and written whole by its next
+change. A start on a game that is already kept as wanted writes nothing. A file from an import with another spacing than the server's stays as it is until the first change.
+
+**Everybody asks one place.** `readLive()` in `sqlite/game-rows.js` gives the text of a live game however it is kept: to the server, a copy of a game, an export, the check after an import, the backup of the installation, `rows.check` and
+`rows.rebuild`. `save()` beside it is the only one that writes it. A new part of the program must not read `snapshots.payload` itself.
+
+**How nothing is lost:**
+
+- Before a game goes into tables it is written there, read back and compared with its text, sign for sign, in one transaction. If anything is different, all of that is undone, the game stays whole, and the log says why, naming the
+  parts and never what is in them. It is tried again when the server starts.
+- A change writes the rows and the parts of the rest that changed, and the digest of the whole text, in the one transaction of `game.commit`. Each creature, token or fight that changed is first made again from its new rows and compared.
+- When the rows cannot be written, the same transaction writes the tables anew from the text, and if that fails too, the whole text. The change is saved either way, and the log says so.
+- With the first change after 10 minutes everything is read back and compared, and the whole text goes to `whole_copies`. When the server stops, or opens another game, the game is read back once more. One that is not right is then saved whole, from memory.
+- When a game is opened, its text must have the digest that was saved. Otherwise it is refused with `GAME_DAMAGED`, with either switch: it is never played, exported or written over. If it is the running game, the server does not start.
+
+**The way out of `GAME_DAMAGED`**, with the server stopped. First copy the whole `db` folder. Then:
+
+```sh
+node tools/import_saved_games.js --target <folder> --put-back <game>               # says what there is; changes nothing
+node tools/import_saved_games.js --target <folder> --put-back <game> --from copy   # its last whole copy, at most 10 minutes of play behind its last change
+node tools/import_saved_games.js --target <folder> --put-back <game> --from rows   # what the tables give now, with whatever is wrong in it
+```
+
+`<game>` is `main` or the id in the message. Everything that the database had of the game is first written to `state.corrupt-<time>.json` beside it, with both texts. A backup of the game or of the installation is the other way.
+
+A program from before step 8 does not open such a database (`SCHEMA_TOO_NEW`). Before going back to one, export the games as files.
 
 ### What stays files
 
@@ -523,11 +597,50 @@ The [rows](#the-game-in-rows) add this, measured on the same kind of machine wit
 
 Working out and writing the rows takes less than 1 ms of this for a game of ordinary size, and about 3 ms for the crowd. Making all rows again took 19 ms and 118 ms.
 
+A game [kept in tables](#a-game-kept-in-tables), measured in the same way with other work on the machine; two runs of 100 each, medians, whole and in tables:
+
+| Saved game | A line of chat | A step | A wound |
+|---|---|---|---|
+| Winter Wonderland with 4 heroes and 8 monsters, 40 KB | 2.3, 2.5 / 2.0, 2.5 | 7.5, 7.0 / 6.6, 7.3 | 6.1, 6.1 / 6.4, 7.2 |
+| The same, 540 KB | 5.3, 8.8 / 6.0, 7.7 | 10.6, 13.6 / 10.2, 14.2 | 13.3, 11.3 / 12.0, 15.5 |
+| The same, 3.3 MB | 39, 40 / 19, 28 | 40, 53 / 24, 32 | 56, 44 / 32, 32 |
+| 3.3 MB with 190 heroes and 480 tokens | 56, 51 / 30, 39 | 106, 103 / 76, 88 | 108, 100 / 84, 88 |
+
+Small games gain nothing. The large ones here are large through a part that did not change; when the part that changes is itself the large one, it is written whole each time. What is left is the server's own work, and writing the
+game as text to see whether anything changed. A start took the same time either way.
+
+## The builders' library
+
+What people make in the builders is kept in tables of its own (`0007-library.sql`), without a game. A game or a campaign gets a copy.
+
+| Table | What a row is |
+|---|---|
+| `library_entries` | one thing: its kind and id, name, whether only the DM may see it, `data` as [its kind writes it](../import-formats.md), `own` (notes that are never handed on), `origin` (source, author, license), and `rev`, which goes up with each save |
+| `library_additions` | what was added to a game or a campaign, once for each `operation_id`, with a copy of the thing as it was then. It is `waiting` until a game that was not open is opened |
+| `map_projects` | drawn maps: a project of the library, or of a game |
+| `map_drafts`, `map_edits` | whole drawings of a room, of which the newest two are kept, and one row for each stroke since the older of them |
+| `map_releases` | a finished map. It never changes |
+| `map_assets` | the pictures a project draws with. The files are [stored by their digest](#what-stays-files) |
+
+Heroes are not here: the saved heroes are the library of heroes.
+
+`repositories/library.js` has the calls. A save names the `rev` that was read and is refused with `REVISION_CONFLICT` when somebody else saved since.
+What a thing may say is checked before it comes here; the database looks at sizes and shapes only.
+
+**Games in files.** The library does not need games in the database. `beside-files.js` opens the database beside them, and makes it the first time:
+one connection for the Workshop's collections and the library together. A server that plays from the database uses `PLAY.store()` instead, which has the
+same calls. When the games are taken into the database, or back to files, the library goes along.
+
+```js
+const storage = PLAY ? await PLAY.store() : await require("./storage/beside-files.js").store(DATA);
+const library = require("./storage/repositories/library.js").create(storage);
+```
+
 ## Error codes
 
 | Code | What it means | What to do |
 |---|---|---|
-| `RUNTIME_UNSUPPORTED` | This Node.js cannot run the database safely; the message says why | Use a newer Node.js |
+| `RUNTIME_UNSUPPORTED` | This Node.js cannot run the database safely; the message says why. A disk that is full or refuses during that look is `STORAGE_FULL` or `STORAGE_IO` instead | Use a newer Node.js |
 | `FILESYSTEM_UNSUPPORTED` | The data folder is on network storage | Move it to a local disk |
 | `INSTALLATION_LOCKED` | Another running server has the data folder | Stop that server. Do not delete the lock file |
 | `LOCK_UNUSABLE` | The lock could not be taken: no permission, or the lock file is not empty | [Below](#the-lock-cannot-be-taken) |
@@ -550,9 +663,12 @@ Working out and writing the rows takes less than 1 ms of this for a game of ordi
 | `CONSTRAINT` | The change breaks a rule of the database; it was undone | A fault in the request |
 | `NOT_FOUND` | The creator is not there, or belongs to someone else | A fault in the request |
 | `GAME_CHANGED` | An older copy was put in the place of the game since | Read the game again, then decide |
+| `BACKUP_FAILED` | The backup before the server's own switch could not be made, or did not match | The message says why; the games stay in files |
+| `SWITCH_INTERRUPTED` | The server ended three times during its own switch | [What to do](switching-to-the-database.md#when-it-is-not-possible); the games stay in files |
 | `SOURCE_CHANGED` | A file changed while a data folder was being copied; nothing was taken over | Stop the server, copy its folder, and import that copy |
 | `IMPORT_BLOCKED` | The database has an import with something that blocks | Solve what the [report](#copying-a-data-folder) names in the source, then import again |
 | `NOT_IMPORTED` | The database was not filled by an import, so there is no game to play | Make one with `tools/import_saved_games.js` |
+| `GAME_DAMAGED` | A [game kept in tables](#a-game-kept-in-tables) does not come back as it was saved. It is not opened, and nothing was changed | Stop the server, copy the `db` folder, then `tools/import_saved_games.js --put-back` |
 | `ROWS_OUTDATED` | The [rows](#the-game-in-rows) of this game are not those of the saved game, so they are not read | Open the game: they are made again. The game itself is not touched |
 | `REVISION_CONFLICT` | The game in the database is not the one the change was made on; nothing was changed | Something else wrote to it: stop it. The server reads the game again |
 | `REQUEST_REUSED` | The id of an earlier request came with other values | Give a new request an id of its own |
@@ -587,7 +703,7 @@ start makes a new one.
 
 ## Backup of the installation
 
-`tools/installation_backup.js` has `backup`, `verify`, `drill` and `restore`; [the guide for hosts](../backup-and-restore.md) has the commands. It
+`app/storage/installation-backup.js`, which `tools/installation_backup.js` calls and the image has as `node storage/installation-backup.js`, has `backup`, `verify`, `drill` and `restore`; [the guide for hosts](../backup-and-restore.md) has the commands. It
 works on the whole data folder, with or without a database, and does not take the lock, because a server may hold it.
 
 - **One moment.** A file is known by its size and its times of change. The folder is looked at, copied and looked at again; only what changed is
@@ -602,6 +718,7 @@ works on the whole data folder, with or without a database, and does not take th
   kinds of the [storage inventory](storage-inventory.md#what-each-kind-of-data-becomes). A file in no known place has the kind `unknown`, is copied and is reported.
   The list has its own sum and is written after the copies were flushed, read back and checked. A new place for data in the data folder should get its line in `KINDS`;
   a new name for temporary files, in `TEMPORARY`.
+- **Left out** are temporary files, and the backup from before the database and the note of a failed try that the [server's own switch](#the-switch-that-the-server-makes-by-itself) keeps; the files of before are in the set.
 - **Refused:** links and special files anywhere in the data folder, a name that is not UTF-8, a target in the data folder or that is not there.
 - **Dates.** A copy keeps the date of its file, in the set and restored: the DM's list of earlier moments of a game goes by it.
 - **Restore** checks the set first, copies into `.restoring` in the new folder, compares every file again and only then moves it into place. A folder that has a
@@ -614,6 +731,8 @@ works on the whole data folder, with or without a database, and does not take th
 - **An upgrade step:** write the next numbered file in `sqlite/migrations/` and add it to the list in `index.js` with its
   checksum. Never change a released one. A step is SQL only, without transaction commands or `PRAGMA`; foreign keys stay on, and
   a step that leaves a row pointing at nothing is undone.
+- **The tables of a game** may own it. So a step may never empty, drop or rewrite them, as step 6 still could; a test refuses it. When `FORMAT` in `game-rows.js` is raised, `parts()` must go on reading the rows
+  of the earlier number: they are read once more, compared with the digest, and written anew.
 - **An operation:** its values go in `OPERATIONS` in `contract.js`, its SQL in `HANDLERS` in `operations.js`, `content.js` or `saved-games.js`. Work
   that needs no database, such as making a digest, goes in `PREPARE` and is done before the transaction. What belongs
   together in one action is one operation: two calls are two transactions. What a change of the running game has to keep goes into
@@ -628,16 +747,20 @@ and every example pack out again with its digest. For the application's own coll
 catalogs and files, and the command. For saved games: both layouts and saves of several versions, in and out again with every file compared;
 the unchanged server on the original and on the copy, with the same games, heroes, rooms and pictures; damaged files, odd names, a large
 save, and an import killed at each step. For playing: every command of the [way there and back](switching-to-the-database.md) run as the page has it, with play in between. For the [rows](#the-game-in-rows): what stands in each table, 250 games
-with random damage, a worker that dies while the rows are written or made again, what a player may be told, and an evening in each campaign with a check after every step. For the Workshop and the map builder: all they write there and back, every combination of their switches, and a full disk or a kill
+with random damage, a worker that dies while the rows are written or made again, what a player may be told, and an evening in each campaign with a check after every step. For a [game in tables](#a-game-kept-in-tables): 300 random games one after another, the switch turned at each start, every kind of damage, both ways out, and a kill before and after the commit that
+takes a game into tables and that saves it. For the Workshop and the map builder: all they write there and back, every combination of their switches, and a full disk or a kill
 at the commit of a published room, a room from a file, a region map, a copy and a restore. For the backup: files and a database written meanwhile, a kill halfway, spoiled sets, a full disk and odd names. Continuous integration runs it on Node 22, 24 and 26 on Linux.
 
 `node tools/ci/docker-switch.js` does the Docker part of that page in real containers of the Alpine image, there and back, with the page's own commands, a container killed
 during play, and the mistakes a person can make. It needs Docker and about two minutes, and does nothing when an installation is there. Continuous integration runs it too.
 
+`node tools/ci/docker-switch-by-itself.js` does the same for the switch that the server makes by itself: a new image on the volume of a running installation, kills at random moments, a full disk, and back. `switch-by-itself.test.js` kills the work before every single change of the disk, both ways, and `switch-server.test.js` compares what every screen is sent.
+
 ### The ordinary tests on the database
 
 `node app/tests/on-database/run.js` runs every test file that starts a server, with that server playing from the database; `--part 1/3` runs a part, and a
-name one file. No test is changed for it, and without this command everything is as ever. `hook.js` is loaded before each file:
+name one file. With `--tables` the games are [kept in tables](#a-game-kept-in-tables), and one that is not, or had to be written anew, is a failure.
+No test is changed for it, and without this command everything is as ever. `hook.js` is loaded before each file:
 
 - A server is started through `start.js`, which first imports the files that the test wrote and puts the database in use, as the command does.
 - When the test reads `state.json` or another file that is rows now, it gets what is committed at that moment. When it writes one while no server

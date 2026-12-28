@@ -113,7 +113,7 @@ test("a drawing that is wrong is refused, and the refusal names what is wrong", 
 test("the wall with a gate becomes two walls and a door, which a new floor or picture size does not change", () => {
   const { configuration, sources } = compile(scene("harbor-gate"), { map });
   const y = 4 / 24, seg = (a, b) => ({ a: { x: a / 32, y }, b: { x: b / 32, y } });
-  assert.deepEqual(configuration, { version: 1, map, vision: { ambient: "bright", walls: [seg(2, 5), seg(6, 10)], doors: [{ ...seg(5, 6), state: "closed" }], windows: [], lights: [] }, doorIds: ["gate-a"], lightIds: [], grid: { squareSizePx: 96, offsetXPx: 0, offsetYPx: 0 } });
+  assert.deepEqual(configuration, { version: 1, wallArt: .5, map, vision: { ambient: "bright", walls: [seg(2, 5), seg(6, 10)], doors: [{ ...seg(5, 6), state: "closed" }], windows: [], lights: [] }, doorIds: ["gate-a"], lightIds: [], grid: { squareSizePx: 96, offsetXPx: 0, offsetYPx: 0 } });
   assert.deepEqual(sources, { walls: ["wall-a", "wall-a"], windows: [], terrain: [] });
   assert.deepEqual(compile(scene("harbor-gate"), { map }).configuration, configuration);
   assert.deepEqual(compile(changed("harbor-gate", s => { s.entities[0].material = "harbor-kit/brick"; }), { map }).configuration, configuration);
@@ -131,7 +131,7 @@ test("the wall with a gate becomes two walls and a door, which a new floor or pi
 test("a room set up by hand, drawn again, is the same room to the game", () => {
   const byHand = read("maps", "campaign-room"), { regions, ...rest } = byHand;
   const { grid, ...drawn } = compile(scene("start-hall"), { map: byHand.map }).configuration;
-  assert.deepEqual(drawn, rest);
+  assert.deepEqual(drawn, { ...rest, wallArt: .5 }); // a drawn wall is thin
   assert.deepEqual(grid, { squareSizePx: 50, offsetXPx: 0, offsetYPx: 0 });
 });
 

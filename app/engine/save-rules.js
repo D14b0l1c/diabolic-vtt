@@ -1,6 +1,7 @@
 "use strict";
 // Diabolic VTT - what a hero's own features do to a saving throw forced on them (2014): advantage, extra proficiency,
 // immunity to a condition and what is left of the damage. Pure: no I/O, no dice.
+const Conditions = require("./conditions-2014.js");
 const has = (derived, id) => ((derived && derived.features) || []).find(f => f.id === id) || null;
 const chosen = (derived, id, pick) => { const f = has(derived, id); return !!f && JSON.stringify(f.choices || []).includes(pick); };
 const level = (derived, cls) => (((derived && derived.classes) || []).find(c => c.id === cls) || {}).level || 0;
@@ -19,7 +20,7 @@ function immune(derived, cond, ctx = {}) {
 // conditions a lasting help gives advantage against.
 function advantages(derived, move, ctx = {}) {
   const why = [], cond = move.cond, mind = ["int", "wis", "cha"].includes(move.abil);
-  if (move.abil === "dex" && has(derived, "danger-sense") && !(ctx.conds || []).some(c => c === "blinded" || c === "deafened" || c === "incapacitated")) why.push("Danger Sense");
+  if (move.abil === "dex" && has(derived, "danger-sense") && !(ctx.conds || []).some(c => c === "blinded" || c === "deafened" || c === "incapacitated") && !Conditions.doing(ctx.conds, "no-actions").length) why.push("Danger Sense");
   if (move.magic && mind && has(derived, "gnome-cunning")) why.push("Gnome Cunning");
   if (cond === "frightened" && has(derived, "brave")) why.push("Brave");
   if (cond === "charmed" && has(derived, "fey-ancestry")) why.push("Fey Ancestry");

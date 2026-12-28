@@ -1,6 +1,7 @@
 "use strict";
-// How a live game becomes the rows of 0005-game-rows.sql, and those rows the game again (docs/engineering/sqlite-foundation.md, "The game
-// in rows"). Pure: no SQL and no files. The live game owns everything here; the rows are a copy.
+// How a live game becomes the rows of 0005-game-rows.sql and 0006-own-npcs-and-conditions.sql, and those rows the game again (docs/engineering/sqlite-foundation.md, "The game
+// in rows"). Pure: no SQL and no files. As a rule the live game owns everything here and the rows are a copy. A game that is kept in tables is
+// its rows and the rest (split(), join()), and nothing else.
 //
 // A game is taken apart into units: a sheet, a token, a fight, the party's things, the things on the ground, the effects. The text of a unit
 // holds all that its rows are made from, so a unit with the same text has the same rows, and only the others are looked at (changes()).
@@ -9,15 +10,16 @@ const Roles = require("../client/sheet-roles.js");
 const LegacyLevel = require("../engine/legacy-level.js");
 const Spellcasting = require("../engine/spellcasting-2014.js");
 
-// Raise it with every change of what the rows of a game are: rows of another number are made again when the game is opened.
-const FORMAT = 1;
+// Raise it with every change of what the rows of a game are: rows of another number are made again when the game is opened. Of a game that is
+// kept in tables they are read first, so parts() must go on reading the rows of every earlier number since 2.
+const FORMAT = 2;
 const ABILITIES = ["str", "dex", "con", "int", "wis", "cha"], COPPER = { cp: 1, sp: 10, ep: 50, gp: 100, pp: 1000 };
 
 // The tables, each after those it points at. cols: without game_id; key: how many of them are the key. pin: the kinds of definition a
 // row may mean. The columns of PIN are filled in by the database's side (sqlite/game-rows.js), which knows what the game uses.
 const PIN = ["release_id", "definition_key", "definition_kind"];
 const TABLES = {
-  actors: { key: 1, pin: ["monster"], cols: ["actor_id", "position", "source", "role", "name", "label", "race", "race_from", "class_text", "level", "hp", "hp_max", "temp_hp", "ac", "speed", "xp", "inspiration", "death_successes", "death_failures",
+  actors: { key: 1, pin: ["monster", "npc"], cols: ["actor_id", "position", "source", "role", "name", "label", "race", "race_from", "class_text", "level", "hp", "hp_max", "temp_hp", "ac", "speed", "xp", "inspiration", "death_successes", "death_failures",
     "spell_ability", "picture", "room", "owner", "companion_of", "revision", "counted_in_game", "written_id", "resolution", "rest"] },
   actor_scores: { key: 2, cols: ["actor_id", "ability", "score", "save_proficient"] },
   actor_skills: { key: 2, cols: ["actor_id", "skill", "position", "proficiency"] },
@@ -34,7 +36,7 @@ const TABLES = {
   effect_clocks: { key: 1, cols: ["clock_id", "position", "map", "clock", "round", "rest"] },
   concentrations: { key: 1, cols: ["concentration_id", "position", "creature", "actor_id", "name", "visibility", "rest"] },
   active_effects: { key: 1, cols: ["effect_id", "position", "target", "target_actor", "source", "source_actor", "name", "definition_id", "stacking", "duration", "clock_id", "applied_at", "expires_at", "uses_left", "turn_of", "concentration_id", "secret", "rest"] },
-  actor_conditions: { key: 1, cols: ["condition_id", "position", "actor_id", "token_id", "condition", "level", "written"] }
+  actor_conditions: { key: 1, pin: ["condition"], cols: ["condition_id", "position", "actor_id", "token_id", "condition", "level", "written", "written_id", "resolution"] }
 };
 // The tables of the saved heroes: the same rows under the hero's id, with the columns that mean something outside a game.
 const HERO_TABLES = {
@@ -68,7 +70,7 @@ const sameKeys = (v, keys) => plain(v) && Object.keys(v).join() === keys.join();
 const entries = v => (plain(v) ? Object.entries(v) : []);
 
 const SHEET = { name: ["name", "text"], race: ["race", "text"], cls: ["class_text", "text"], level: ["level", "int"], hp: ["hp", "int"], hpMax: ["hp_max", "int"], temp: ["temp_hp", "int"], ac: ["ac", "int"], speed: ["speed", "int"], xp: ["xp", "int"],
-  insp: ["inspiration", "bool"], spellAbil: ["spell_ability", "text"], token: ["picture", "text"], room: ["room", "text"], owner: ["owner", "text"], rev: ["revision", "int"] };
+  insp: ["inspiration", "bool"], spellAbil: ["spell_ability", "text"], token: ["picture", "text"], room: ["room", "text"], owner: ["owner", "text"], rev: ["revision", "int"], brew: ["written_id", "text"] };
 const HERO = Object.fromEntries(Object.entries(SHEET).filter(([, [col]]) => HERO_TABLES.hero_sheets.cols.includes(col)));
 const labelled = fields => ({ ...fields, name: ["label", "text"] });
 const PLACE = { map: ["map", "text"], x: ["x", "real"], y: ["y", "real"], size: ["size", "real"], fly: ["elevation", "int"], level: ["ground_level", "int"], hidden: ["hidden", "bool"], owner: ["owner", "text"], url: ["picture", "text"], kind: ["kind", "text"] };
@@ -119,8 +121,8 @@ function keyed(list, first, other, idOf = x => x.id) {
 // The id that such a key is, or null for one that was made up. An id that looks made up stays in rest.
 const idIn = key => (key.startsWith("?") ? null : key);
 // { <unit>: its text } in the order their rows are written in
-function units(state) {
-  const { game } = covered(state), out = new Map(), { sheets, tokens } = game, put = (key, ...parts) => out.set(key, json(parts));
+function units(state, { game } = covered(state)) {
+  const out = new Map(), { sheets, tokens } = game, put = (key, ...parts) => out.set(key, json(parts));
   const actors = keyed(sheets, "sheet:", "sheet?"), first = new Map(sheets.map((s, i) => [s, actors[i]])), byId = new Map(), placed = new Map(), everybody = new Set(actors);
   sheets.forEach((s, i) => { if (text(s.id) && !byId.has(s.id)) byId.set(s.id, actors[i]); });
   const tokenKeys = keyed(tokens, "", "?"), of = tokens.map((t, i) => (text(t.sheetId) && byId.get(t.sheetId)) || "token:" + tokenKeys[i]);
@@ -241,7 +243,7 @@ const MAKE = {
     }
     if (listOf(t.conds, text)) {
       rest.conds = null;
-      t.conds.forEach((condition, i) => add("actor_conditions", { condition_id: "token:" + token_id + "/" + i, position: i, actor_id, token_id, condition, level: Number(/^exhaustion ([1-6])$/.exec(condition)?.[1]) || null }));
+      t.conds.forEach((condition, i) => add("actor_conditions", { condition_id: "token:" + token_id + "/" + i, position: i, actor_id, token_id, condition, level: Number(/^exhaustion ([1-6])$/.exec(condition)?.[1]) || null, written_id: condition.startsWith("hb-") ? condition : null, resolution: null }));
     }
     add("placements", { ...row, rest: json(rest) });
   },
@@ -296,11 +298,16 @@ function rowsOf(unit, told) {
 // ---------- what changed ----------
 const ORDER = Object.keys(TABLES), place = r => ORDER.indexOf(r[0]);
 const keyOf = ([table, v]) => json([table, ...v.slice(0, TABLES[table].key)]);
-// before, after: units(). Answers { put, drop }: rows to write, parents first; and the keys of rows to take away, children first.
-function changes(before, after) {
+// before, after: units(). Answers { put, drop }: rows to write, parents first; and the keys of rows to take away, children first. proven: each
+// unit that changed is first made again from its new rows, and the first that is not the same throws.
+function changes(before, after, proven = false) {
   const put = [], drop = [], was = new Map(), is = new Map();
   for (const [unit, told] of before) if (after.get(unit) !== told) for (const r of rowsOf(unit, told)) was.set(keyOf(r), r);
-  for (const [unit, told] of after) if (before.get(unit) !== told) for (const r of rowsOf(unit, told)) is.set(keyOf(r), r);
+  for (const [unit, told] of after) if (before.get(unit) !== told) {
+    const made = rowsOf(unit, told);
+    if (proven && !gives(unit, told, made)) throw new Error("The rows of a " + /^\w+/.exec(unit)[0] + " do not give it back.");
+    for (const r of made) is.set(keyOf(r), r);
+  }
   for (const [k, r] of is) if (!was.has(k) || json(was.get(k)) !== json(r)) put.push(r);
   for (const [k, r] of was) if (!is.has(k)) drop.push([r[0], r[1].slice(0, TABLES[r[0]].key)]);
   return { put: put.sort((a, b) => place(a) - place(b)), drop: drop.reverse().sort((a, b) => place(b) - place(a)) };
@@ -368,6 +375,64 @@ function differences(state, rows) {
   return Object.keys(want).filter(k => json(want[k]) !== json(have[k]));
 }
 
+// Whether the rows of one unit, told, give back what it was made from.
+function gives(unit, told, made) {
+  const rows = Object.fromEntries(ORDER.map(t => [t, []])), kind = /^\w+/.exec(unit)[0], list = JSON.parse(told);
+  for (const [table, v] of made) rows[table].push(Object.fromEntries(TABLES[table].cols.map((c, i) => [c, v[i]])));
+  if (kind === "token" && !list[3]) rows.actors.push({ actor_id: list[2], source: "its sheet" }); // which is a unit of its own
+  const g = parts(rows), same = (a, b) => json(a) === json(b);
+  if (kind === "sheet") return same(g.sheets, [list[5]]) && same(Object.values(g.counted), list[4] === null ? [] : [list[4]]);
+  if (kind === "token") return same(g.tokens, [list[4]]);
+  if (kind === "fight") return same(Object.entries(g.fights), [[list[1], list[3]]]);
+  return kind === "party" ? same(g.party, list[0]) : kind === "ground" ? same(g.ground, list[0]) : same([g.effects, g.clocks, g.concentration], list.slice(1));
+}
+
+// ---------- a game kept in tables: the rest beside the rows ----------
+// Where the parts of covered() stand in the live game, and what each is: a list, a table by keys, or one value
+const HELD = [["sheets", "list", ["sheets"]], ["tokens", "list", ["tokens"]], ["fights", "table", ["init"]], ["items", "list", ["party", "items"]], ["coins", "value", ["party", "coins"]], ["stash", "value", ["party", "stash"]],
+  ["ground", "table", ["things"]], ["counted", "table", ["fightUses"]], ["effects", "list", ["effects", "ledger", "effects"]], ["clocks", "table", ["effects", "clocks"]], ["concentration", "table", ["effects", "concentration", "by"]]];
+const OF_THE_PARTY = ["items", "coins", "stash"], heldIn = (game, name) => (OF_THE_PARTY.includes(name) ? game.party[name] : game[name]);
+const at = (value, path) => path.reduce((v, k) => (plain(v) && Object.hasOwn(v, k) ? v[k] : undefined), value);
+const putAt = (value, [key, ...more], v) => ({ ...value, [key]: more.length ? putAt(value[key], more, v) : v });
+// What the rows do not hold of a live game: { frame, parts }, all text. parts has one entry for each part at the top of the game with what is
+// left of it, by its name as JSON; none for null. frame has the names in their order, and "held": which places the rows fill, true for a
+// whole list or table and else its places or keys. A place that the rows fill is null in the rest.
+function split(state, { game } = covered(state)) {
+  const held = {}, keys = [], parts = new Map();
+  let left = state;
+  for (const [name, kind, path] of HELD) {
+    const value = at(state, path), has = heldIn(game, name);
+    if (kind === "value" ? has === undefined : kind === "list" ? !Array.isArray(value) : !plain(value)) continue;
+    const mine = kind === "value" ? [] : kind === "list" ? value.flatMap((x, i) => (plain(x) ? [i] : [])) : Object.keys(has), all = kind === "value" || (mine.length === Object.keys(value).length && name !== "counted"); // the counts are in the order of the sheets
+    if (!all && !mine.length) continue;
+    held[name] = all || mine;
+    left = putAt(left, path, all ? null : kind === "list" ? value.map(x => (plain(x) ? null : x)) : Object.fromEntries(Object.entries(value).map(([k, x]) => [k, Object.hasOwn(has, k) ? null : x])));
+  }
+  for (const [key, value] of Object.entries(left)) {
+    const told = json(value);
+    if (told === undefined) continue;
+    keys.push(key);
+    if (told !== "null") parts.set(json(key), told);
+  }
+  return { frame: json({ keys, held }), parts };
+}
+// The text of a live game whose rest is given, as JSON.stringify writes it, without writing the large parts a second time.
+const TOPS = new Set(HELD.map(([, , [top]]) => top));
+const textOf = (state, rest) => "{" + Object.entries(state).map(([k, v]) => [json(k), TOPS.has(k) ? json(v) : v === undefined ? undefined : rest.parts.get(json(k)) ?? "null"]).filter(([, v]) => v !== undefined).map(kv => kv.join(":")).join() + "}";
+// The text of the live game again, from its rest and its rows. Throws when they do not fit together; whether it is the right one, only its
+// digest says.
+function join({ frame, parts: left }, rows) {
+  const { keys, held } = JSON.parse(frame), game = parts(rows), out = Object.fromEntries(keys.map(k => { const told = left.get(json(k)); return [k, told === undefined ? null : JSON.parse(told)]; }));
+  for (const [name, , path] of HELD) if (Object.hasOwn(held, name)) {
+    const has = heldIn(game, name), which = held[name], into = path.length > 1 ? at(out, path.slice(0, -1)) : out, key = path.at(-1), list = which === true ? null : new Set(which);
+    let n = 0;
+    into[key] = which === true ? has : Array.isArray(into[key]) ? into[key].map((x, i) => (list.has(i) ? has[n++] : x)) : Object.fromEntries(Object.entries(into[key]).map(([k, x]) => [k, list.has(k) ? has[k] : x]));
+  }
+  return json(out);
+}
+// What of the rest changed: { frame, put: [[name, text]], drop: [name] }
+const restChanges = (before, after) => ({ frame: after.frame, put: [...after.parts].filter(([k, v]) => before.parts.get(k) !== v), drop: [...before.parts.keys()].filter(k => !after.parts.has(k)) });
+
 // ---------- the saved heroes ----------
 // { player, tables: { <hero table>: [[value, ...]] } } of a hero's document; its rest has what no column holds
 function heroRows(entry, heroId) {
@@ -400,4 +465,4 @@ function notes(state, rows) {
   return out;
 }
 
-module.exports = { FORMAT, TABLES, HERO_TABLES, PIN, NOTES, covered, units, rowsOf, changes, allRows, parts, differences, notes, heroRows, heroSheet };
+module.exports = { FORMAT, TABLES, HERO_TABLES, PIN, NOTES, covered, units, rowsOf, changes, allRows, parts, split, textOf, join, restChanges, differences, notes, heroRows, heroSheet };

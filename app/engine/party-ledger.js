@@ -124,6 +124,18 @@
     }
     return rows.filter((e, i) => !gone.has(i));
   }
+  // The other half: the rows (with their numbers) that the party gave, for a hero whose own equipment was changed elsewhere.
+  function onlyLoot(equipment, loot) {
+    const own = withoutLoot(equipment, loot), left = own.map(e => ({ key: keyOf(e), text: JSON.stringify({ ...e, quantity: 1 }), qty: whole(e.quantity, 1, LIMITS.qty) ? e.quantity : 1 })), out = [];
+    for (const e of equipment.map(e => clone(typeof e === "string" ? { id: e } : e))) {
+      let qty = whole(e.quantity, 1, LIMITS.qty) ? e.quantity : 1; const same = left.find(x => x.qty && x.text === JSON.stringify({ ...e, quantity: 1 }));
+      if (same) { const n = Math.min(same.qty, qty); same.qty -= n; qty -= n; }
+      if (!qty) continue;
+      if (qty > 1) e.quantity = qty; else delete e.quantity;
+      out.push(e);
+    }
+    return out;
+  }
   // The sheet with a thing added (a copy). match(name): the id of the rules entry of exactly that name, or null; plain(id):
   // whether that entry is ordinary gear, which is counted in one row. A thing of the list is carried, never put in hand.
   function given(sheet, t, { match = () => null, plain = () => false } = {}) {
@@ -357,5 +369,5 @@
     }
     return fail("That is not something the party's list knows.");
   }
-  return Object.freeze({ COINS, LIMITS, XP_LEVELS, GOAL, ACTIONS, act, view, cleanStored, afterReset, sheetFields, healSheet, keep, mergeSave, withoutLoot, gear, purse, anyCoins, coinsText, times, xpView, goalsOf, playerGoals, tell });
+  return Object.freeze({ COINS, LIMITS, XP_LEVELS, GOAL, ACTIONS, act, view, cleanStored, afterReset, sheetFields, healSheet, keep, mergeSave, withoutLoot, onlyLoot, gear, purse, anyCoins, coinsText, times, xpView, goalsOf, playerGoals, tell });
 });

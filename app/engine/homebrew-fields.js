@@ -30,6 +30,12 @@
   const STATS = { ac: "armor class", speed: "speed", attack: "attack rolls", damage: "damage", saves: "saving throws", abilityChecks: "ability checks", initiative: "initiative", spellAttack: "spell attacks", spellDc: "spell save DC", hpMax: "hit points", ...Object.fromEntries(Object.entries(ABILITIES).map(([w, k]) => ["ability." + k, w[0].toUpperCase() + w.slice(1)])) };
   const ROLLS = { attack: "attack rolls", check: "ability checks", save: "saving throws", initiative: "initiative", "death-save": "death saving throws" }, BOUNDS = { set: "is", minimum: "is at least", maximum: "is at most" };
   const ENDS = { "short-rest": "a short rest", "long-rest": "a long rest", "encounter-end": "the end of the fight", death: "death", "campaign-end": "the end of the campaign", "concentration-end": "the end of concentration", unequip: "it is taken off" };
+  // ---------- what a condition of one's own does: a fixed list, each a thing the rules of the 2014 conditions do already (conditions-2014.js) ----------
+  const DOES = Object.freeze({ "attack-advantage": "Advantage on its attack rolls", "attack-disadvantage": "Disadvantage on its attack rolls", "check-advantage": "Advantage on ability checks", "check-disadvantage": "Disadvantage on ability checks",
+    "save-advantage": "Advantage on saving throws", "save-disadvantage": "Disadvantage on saving throws",
+    ...Object.fromEntries(Object.entries(ABILITIES).flatMap(([w, k]) => { const W = w[0].toUpperCase() + w.slice(1); return [["save-" + k + "-advantage", `Advantage on ${W} saving throws`], ["save-" + k + "-disadvantage", `Disadvantage on ${W} saving throws`], ["fail-save-" + k, `Fails ${W} saving throws`]]; })),
+    "attacked-with-advantage": "Attacks against it have advantage", "attacked-with-disadvantage": "Attacks against it have disadvantage", "critical-within-5": "A hit from within 5 feet is a critical hit", "no-actions": "Cannot act", "speed-zero": "Speed 0", "speed-half": "Speed halved" });
+  const doing = x => { const k = plain(x); return Object.keys(DOES).find(c => plain(c) === k || plain(DOES[c]) === k) || bad(`"${x.slice(0, 60)}" is not something a condition can do. Choose from the list, such as Disadvantage on its attack rolls, Speed 0 or Cannot act; anything else belongs in the description.`); };
   const LEVEL = /^(?:level\s*)?(\d{1,2})\s*[:.)-]\s*(.+)$/is, wordOf = (map, w) => (Object.entries(map).find(([k, v]) => plain(v) === plain(w) || plain(k) === plain(w)) || [])[0];
   function change(x) {
     if (x.startsWith("{")) { try { return JSON.parse(x); } catch { bad(`"${x.slice(0, 60)}" cannot be read.`); } } // (what these words cannot say, as a file has it)
@@ -84,18 +90,25 @@
       const m = /^(\d{1,3})(?:\s*[,;:]?\s*(?:back at |regained? )?(.{1,80}))?$/i.exec(v) || bad(`"${v.slice(0, 40)}" does not start with a number of charges, such as 3 or 3, back at dawn.`); return m[2] ? { max: Number(m[1]), recharge: m[2].trim() } : Number(m[1]); },
     saves: v => { const out = [...new Set(parts(v.replace(/ and /gi, ",")).map(READ.ability))]; return out.length === 2 ? out : bad("A class has two saving throws, such as Dexterity, Wisdom."); },
     armors: v => parts(v).map(x => { const k = plain(x).replace(/armou?r$/, "").replace(/^shield$/, "shields"); return ["light", "medium", "heavy", "shields"].includes(k) ? k : bad(`"${x.slice(0, 40)}" is not light, medium, heavy or shields.`); }),
+    does: v => [...new Set(v.split(/[,;\n]/).map(x => x.trim().replace(/^- |\.$/g, "")).filter(Boolean).map(doing))],
+    scores: v => { // "Str 8, Dex 14": a stat block's scores; one nobody says is 10
+      const out = {}; for (const x of parts(v)) { const m = /^([a-z]+)\s*:?\s*(\d{1,2})(?:\s*\([+-]?\d+\))?$/i.exec(x) || bad(`"${x.slice(0, 40)}" is not an ability and its score, such as Dex 14.`); out[READ.ability(m[1])] = Number(m[2]); } return out; },
+    entries: v => Statblock.entriesOf(v),
+    monster: v => { if (v.includes(":")) return v.replace(/\s/g, ""); const id = slug(v); return id ? "srd-5-1:monster:" + id : bad(`"${v.slice(0, 40)}" is not the name of a monster.`); },
     slugs: v => parts(v).map(slug).filter(Boolean),
     casting: v => { const [type, ability] = v.split(" "); return ["full", "half", "pact"].includes(type) && ["int", "wis", "cha"].includes(ability) ? { type, ability, mode: "prepared" } : bad("Choose one of the list."); },
     pounds: v => { const m = /^(.*?)\s*(lbs?\.?|pounds?)?$/i.exec(v); return decimal(m[1]); },
   };
   // the same values as the text somebody would type
-  const signed = n => (n < 0 ? "" : "+") + n, joined = v => Array.isArray(v) ? v.join(", ") : v;
+  const inLine = t => t.replace(/\s+/g, " ").trim(), signed = n => (n < 0 ? "" : "+") + n, joined = v => Array.isArray(v) ? v.join(", ") : v;
   const SHOW = {
     changes: v => Array.isArray(v) ? v.map(changeText).join("\n") : v,
     lasts: v => !v || typeof v !== "object" ? v : v.kind === "rounds" ? v.rounds + (v.rounds === 1 ? " round" : " rounds") : v.kind === "event" && ENDS[v.event] ? "until " + ENDS[v.event] : v.kind === "permanent" ? "until the DM takes it off" : v,
+    does: v => Array.isArray(v) ? v.map(x => DOES[x] || x).join("\n") : v, scores: v => isObject(v) ? Object.entries(v).map(([k, n]) => k[0].toUpperCase() + k.slice(1) + " " + n).join(", ") : v,
+    entries: v => Array.isArray(v) ? v.map(e => e && e.name + ". " + e.text).join("\n") : v,
     saves: joined, armors: joined, slugs: joined, casting: v => v && typeof v === "object" ? v.type + " " + v.ability : v,
     bool: v => v === true ? "yes" : v === false ? "no" : String(v), list: joined, names: joined, skills: joined, components: joined, reach: v => Array.isArray(v) ? v.join("/") : v,
-    levels: v => Array.isArray(v) ? v.map(f => f && f.level + ": " + f.name).join("\n") : v, abilities: v => v && typeof v === "object" ? Object.entries(v).map(([k, n]) => k + " " + signed(n)).join(", ") : v,
+    levels: v => Array.isArray(v) ? v.map(f => f && f.level + ": " + f.name + (typeof f.text === "string" && f.text.trim() ? ". " + inLine(f.text) : "")).join("\n") : v, abilities: v => v && typeof v === "object" ? Object.entries(v).map(([k, n]) => k + " " + signed(n)).join(", ") : v,
     cost: v => v && typeof v === "object" ? v.amount + " " + v.unit : v, charges: v => v && typeof v === "object" ? [v.max ?? v.roll, v.recharge].filter(x => x !== undefined).join(", ") : v,
   };
 
@@ -147,10 +160,21 @@
       f("casting", "Spell slots", "casting", "more", "", { options: CASTS.flatMap(([t, as]) => ["int", "wis", "cha"].map(a => [t + " " + a, `Like a ${as}, with ${ABILITY.find(x => x[0] === a)[1]}`])) }), TEXT],
     effect: [f("operations", "What it changes", "changes", "must", "+1 saving throws", { long: true, help: "One in a line, such as advantage on attack rolls, or resistance to fire.", ...without("ability", "Without a change it is kept as a rule to look up, not as an effect to put on somebody.") }),
       f("duration", "How long it lasts", "lasts", "usual", "10 rounds", { skip: "It lasts until the DM takes it off." }), TEXT],
+    // somebody with a name of their own (npc.js): their numbers are those of a monster, or written here in the fields of a stat block
+    npc: [f("race", "Race", "line", "must", "Half-elf", { skip: "Somebody with a name has a race too. Without one they cannot be added." }), f("class", "Class", "word", "more", "wizard"), f("level", "Level of the class", "whole", "more", "3"), f("subclass", "Path of the class", "line", "more", "School of the Lamp"),
+      f("role", "Who they are", "line", "usual", "Keeper of the harbor lamp"), f("size", "Size", "line", "more", "", { options: Statblock.SIZES.map(v => [v, v]) }), f("type", "Kind of creature", "line", "more", "humanoid"), f("alignment", "Alignment", "line", "more", "neutral good"),
+      f("text", "What players may know", "text", "usual", "", { skip: "Nothing is told of them." }), f("dmNotes", "Notes for the DM only", "text", "usual", "She put the lamp out herself.", { skip: "There are none." }), f("picture", "Picture", "line", "more", "/uploads/lamp-keeper.png", { help: "Only a picture this table keeps." }),
+      f("monster", "Uses the numbers of", "monster", "more", "Mage", { help: "A monster of the free rules by its name, or any by its key." }),
+      ...[["ac", "Armor class", "whole", "usual", "12", "It is 10, unless they use a monster's numbers."], ["hp", "Hit points", "whole", "usual", "18", "They have 4, unless they use a monster's numbers."], ["hitDice", "Hit dice", "line", "more", "4d8"], ["speed", "Speed", "line", "more", "30 ft."], ["abilities", "Ability scores", "scores", "usual", "Str 8, Dex 14, Con 11, Int 16, Wis 12, Cha 13", "Each is 10, unless they use a monster's numbers."],
+        ["saves", "Saving throws", "line", "more", "Int +5, Wis +3"], ["skills", "Skills", "line", "more", "Arcana +5"], ["vulnerabilities", "Vulnerable to", "line", "more", "fire"], ["resistances", "Resists", "line", "more", "cold"], ["immunities", "Immune to damage", "line", "more", "poison"], ["conditionImmunities", "Immune to conditions", "line", "more", "charmed"],
+        ["senses", "Senses", "line", "more", "darkvision 60 ft."], ["languages", "Languages", "line", "more", "Common"], ["cr", "Challenge rating", "line", "more", "1/2"],
+        ...[["traits", "Traits", "Lamp Sight. She sees in dim light as if it were bright."], ["actions", "Actions", "Dagger. Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 4 (1d4 + 2) piercing damage."], ["reactions", "Reactions", "Shutter. She closes the lamp when somebody comes near."]].map(([k, l, e]) => [k, l, "entries", "more", e])]
+        .map(([k, label, how, ask, example, skip]) => f("statBlock/" + k, label, how, ask, example, { ...(skip ? { skip } : {}), ...(how === "entries" ? { long: true } : {}) }))],
+    condition: [f("does", "What it does", "does", "usual", "Disadvantage on its attack rolls, Speed 0", { long: true, help: "One in a line, from the list on the page of standard formats.", skip: "It is a label, with no effect on any roll." }), TEXT],
     ability: [TEXT],
   };
   for (const list of Object.values(FIELDS)) Object.freeze(list); Object.freeze(FIELDS);
-  const CALLED = { spell: "Spell", item: "Item", "magic-item": "Magic item", weapon: "Weapon", armor: "Armor", feat: "Feat", background: "Background", race: "Race", subclass: "Path of a class", ability: "Rule or feature", monster: "Monster", class: "Class", effect: "Effect" };
+  const CALLED = { spell: "Spell", item: "Item", "magic-item": "Magic item", weapon: "Weapon", armor: "Armor", feat: "Feat", background: "Background", race: "Race", subclass: "Path of a class", ability: "Rule or feature", monster: "Monster", class: "Class", effect: "Effect", npc: "NPC", condition: "Condition" };
   const of = kind => Object.hasOwn(FIELDS, kind) ? FIELDS[kind] : [], fieldOf = (kind, key) => of(kind).find(x => x.key === key);
   function read(kind, key, text) {
     const d = fieldOf(kind, key) || bad("This kind has no such field."), v = valueOf(d, String(text).trim());
@@ -164,8 +188,12 @@
   // ---------- the boxes of an entry ----------
   const NAME = Object.freeze({ key: "", label: "Name", how: "line", ask: "must", example: "", skip: "Without a name it cannot be added." });
   const isObject = v => !!v && typeof v === "object" && !Array.isArray(v), dataOf = raw => isObject(raw.data) ? raw.data : {};
+  // a key with a slash is a field inside another: "statBlock/ac"
+  const at = (data, key) => { const [a, b] = key.split("/"); return b ? isObject(data[a]) ? data[a][b] : undefined : data[a]; };
+  const put = (data, key, v) => { const [a, b] = key.split("/"); if (!b) { if (v === undefined) delete data[a]; else data[a] = v; return; } const { [b]: _was, ...rest } = isObject(data[a]) ? data[a] : {}; if (v !== undefined) rest[b] = v; if (Object.keys(rest).length) data[a] = rest; else delete data[a]; };
   const flat = raw => ({ ...dataOf(raw), name: raw.name });
   const errors = findings => (findings || []).filter(x => x.severity === "error"), rootOf = path => { const m = /^(\/name|\/data\/[^/]+)/.exec(path || ""); return m ? m[1] : path || ""; };
+  const boxOf = (kind, path) => { const m = /^\/data\/([^/]+\/[^/]+)/.exec(path || ""); return m && fieldOf(kind, m[1]) ? "/data/" + m[1] : rootOf(path); };
   const empty = v => v === undefined || v === null || v === "" || Array.isArray(v) && !v.length;
   const skipOf = d => { const s = d.skip || "It is left empty."; return s[0].toLowerCase() + s.slice(1).replace(/\.$/, ""); }; // (it follows "Leave it empty to skip: ")
   const labelOf = (d, v) => ((d.options || []).find(o => o[0] === v) || [, ""])[1], valueOf = (d, text) => ((d.options || []).find(o => o[1].toLowerCase() === text.toLowerCase()) || [text])[0];
@@ -175,9 +203,9 @@
     if (raw.kind === "monster") { // (a value that is there and will not do says why)
       const said = new Map(errors(findings).map(x => [x.path, x.message])); return Statblock.gaps(flat(raw), errors(findings)).filter(g => !(raw.left || []).includes(g.path)).map(g => !g.optional && g.value && said.has(g.path) ? { ...g, why: said.get(g.path) } : g);
     }
-    const said = new Map(errors(findings).map(x => [rootOf(x.path), x.message])), data = dataOf(raw), left = raw.left || [];
+    const said = new Map(errors(findings).map(x => [boxOf(raw.kind, x.path), x.message])), data = dataOf(raw), left = raw.left || [];
     return [NAME, ...of(raw.kind)].map(d => {
-      const path = d.key ? "/data/" + d.key : "/name", v = d.key ? data[d.key] : raw.name, why = said.get(path), missing = empty(v), open = !!why || (missing && d.ask !== "more" && !left.includes(path));
+      const path = d.key ? "/data/" + d.key : "/name", v = d.key ? at(data, d.key) : raw.name, why = said.get(path), missing = empty(v), open = !!why || (missing && d.ask !== "more" && !left.includes(path) && !(raw.kind === "npc" && data.monster && d.key.startsWith("statBlock/"))); // (whoever has the numbers of a monster needs none)
       const now = d.key ? show(raw.kind, d.key, v) : String(v || ""), known = !d.options || !now || d.options.some(([x]) => x === now);
       return { path, label: d.label, help: [d.help, d.example && "For example: " + d.example].filter(Boolean).join(" "), box: d.options && known ? "choice" : d.how === "text" || d.long ? "long" : ["whole", "number"].includes(d.how) ? "number" : "text",
         ...(d.options && known ? { options: d.options.map(o => o[1]) } : {}), value: d.options && known ? labelOf(d, now) : now, skip: skipOf(d), ...(why && !missing ? { why } : {}), ...(open ? {} : { optional: true, ...(missing ? {} : { found: true }) }) };
@@ -185,7 +213,7 @@
   }
   // Why an entry cannot be used, whatever is typed: a class's paths or a reference have no boxes.
   function stuck(raw, findings = []) {
-    const boxes = new Set(gaps(raw, findings).map(g => g.path)); return [...new Set(errors(findings).filter(x => !boxes.has(raw.kind === "monster" ? x.path : rootOf(x.path))).map(x => x.message))];
+    const boxes = new Set(gaps(raw, findings).map(g => g.path)); return [...new Set(errors(findings).filter(x => !boxes.has(raw.kind === "monster" ? x.path : boxOf(raw.kind, x.path))).map(x => x.message))];
   }
   function fill(raw, findings = [], answers = {}) {
     if (raw.kind === "monster") {
@@ -200,10 +228,10 @@
       out.left = out.left.filter(p => p !== g.path);
       if (!text) {
         if (!key) { wrong[g.path] = "It needs a name."; continue; }
-        delete out.data[key]; if (d.ask !== "more") out.left.push(g.path); if (!g.optional || d.ask === "must") skipped.push(d.label + ": " + g.skip + "."); if (d.as) as = d.as; continue;
+        put(out.data, key); if (d.ask !== "more") out.left.push(g.path); if (!g.optional || d.ask === "must") skipped.push(d.label + ": " + g.skip + "."); if (d.as) as = d.as; continue;
       }
       try {
-        if (!key) out.name = READ.line(text).slice(0, 80); else out.data[key] = kept(d.how, out.data[key], read(raw.kind, key, text));
+        if (!key) { out.name = READ.line(text).slice(0, 80); if (raw.kind === "condition" && raw.id === slug(raw.name)) delete out.id; } else put(out.data, key, kept(d.how, at(out.data, key), read(raw.kind, key, text))); // (a condition named as one of the game's gets another id with its other name)
         if (d.how === "components") { const m = READ.components(text).material; if (m) out.data.material = m; }
       } catch (e) { if (!(e instanceof FieldError)) throw e; wrong[g.path] = e.message; }
     }
@@ -211,9 +239,9 @@
     if (!out.left.length) delete out.left;
     return { raw: out, skipped, wrong };
   }
-  // A box shows a feature's level and name and not its text, and of a class's spells not how many: that stays when the box is changed.
+  // A box shows a feature's text in one line, and of a class's spells not how many: the paragraphs and the numbers stay when the box is changed.
   function kept(how, before, now) {
-    if (how === "levels" && Array.isArray(before)) return now.map(f => { const same = before.find(b => b && plain(b.name) === plain(f.name)); return same && same.text ? { ...f, text: same.text } : f; });
+    if (how === "levels" && Array.isArray(before)) return now.map(f => { const same = before.find(b => b && plain(b.name) === plain(f.name)); return same && typeof same.text === "string" && f.text && inLine(same.text) === inLine(f.text) ? { ...f, text: same.text } : f; });
     return how === "casting" && isObject(before) ? { ...before, ...now, mode: before.mode || "prepared" } : now;
   }
   // The same thing as a plainer kind, with whatever that one has room for. What it has no room for goes into its text.
@@ -222,5 +250,5 @@
     if (lost.length) data.text = [lost.join(". ") + ".", data.text, ...texts].filter(Boolean).join("\n\n").slice(0, 15000);
     const { left, ...rest } = raw; return { ...rest, kind, data, ...(left && kind !== "ability" ? { left: of(kind).filter(d => d.ask !== "more" && empty(data[d.key])).map(d => "/data/" + d.key) } : { left: ["/data/text"] }) };
   }
-  return { of, read, show, gaps, fill, stuck, turned, READ, FieldError, plain, slug, called: k => CALLED[k] || k, KINDS: Object.freeze(Object.keys(FIELDS)), SKILLS, SCHOOLS, DAMAGE, CLASSES, PROPERTIES, RARITIES, ABILITIES };
+  return { DOES, at, put, of, read, show, gaps, fill, stuck, turned, READ, FieldError, plain, slug, called: k => CALLED[k] || k, KINDS: Object.freeze(Object.keys(FIELDS)), SKILLS, SCHOOLS, DAMAGE, CLASSES, PROPERTIES, RARITIES, ABILITIES };
 });

@@ -60,6 +60,13 @@ test("on an unsupported Node.js nothing is made in a new data folder and nothing
   assert.deepEqual(tree(dir), before);
 });
 
+test("a full disk is said to be one, and not blamed on the Node.js", async t => {
+  const load = altered(sql => { if (/CREATE TABLE/.test(sql)) throw Object.assign(new Error("database or disk is full"), { code: "ERR_SQLITE_ERROR", errcode: 13 }); });
+  const { dir } = await installed(t), before = tree(dir);
+  await assert.rejects(Client.open(dir, { load }), e => { assert.equal(e.code, "STORAGE_FULL"); assert.match(e.message, /no room left/); assert.doesNotMatch(e.message, /Node\.js/); return true; });
+  assert.deepEqual(tree(dir), before);
+});
+
 test("a Node.js really started without its SQLite is refused, without a crash", t => {
   const script = "require(" + JSON.stringify(path.join(__dirname, "../../storage/sqlite/probe.js")) + ").probe().then(r => console.log(JSON.stringify(r)))";
   if (!process.allowedNodeEnvironmentFlags.has("--experimental-sqlite")) return t.diagnostic("this Node.js cannot switch it off");

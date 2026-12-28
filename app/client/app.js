@@ -295,6 +295,7 @@ function connect() {
     if (m.type === "kicked") { es.close(); goHome(); }
     if (m.type === "signedOut") { es.close(); goHome(); } // protected mode: this session was ended (signed out, revoked or expired)
     if (m.type === "rulesCatalog" && typeof Builder !== "undefined") Builder.catalogChanged(m.kind); // someone added to the option lists
+    if (m.type === "hello" && typeof StorageNotice === "object") StorageNotice.show(isDM() && m.game ? m.game.storageNotice : null);
     if (m.type === "hello" && isDM() && typeof WorkshopPanel === "object") WorkshopPanel.joined();
     if ((m.type === "homebrewEffects" || m.type === "hello") && typeof ActiveEffects === "object") ActiveEffects.setHomebrew(m.effects); // a hello has none: the game may be another
     if (m.type === "state" || m.type === "hello") renderChannels();
@@ -416,10 +417,22 @@ function renderMap(newMap) {
   } else renderTokens();
   // the room's name follows the catalog: a renamed map shows its new name at once, not at the next room change
   const m = catalog.maps.find(m => m.url === vm); $("#roomName").textContent = m ? m.title || m.name : ""; // title: the name a player is shown (server.js catalogFor)
-  $("#gridCols").value = cols();
+  // squares that were lined up with the picture (a drawn room, a map file) are not a number to type here: it would change nothing on
+  // the map, and the server would forget what the heroes explored
+  const lined = m && m.calibration && m.calibration.squareSizePx > 0 && m.width > 0 ? Math.round(m.width / m.calibration.squareSizePx) : 0;
+  $("#gridCols").value = lined || cols(); $("#gridCols").disabled = !!lined;
+  $("#gridCols").title = lined ? "The squares of this map are lined up with its picture. Change them under \u201cLine the grid up with the map art\u201d." : "";
+  noMapYet(vm);
   if (typeof refreshMapConfiguration === "function") refreshMapConfiguration(vm);
   if (typeof refreshGridAlignment === "function") refreshGridAlignment(vm);
   if (typeof isDM === "function" && $("#mapManage")) $("#mapManage").hidden = !isDM() || !catalog.maps.some(m => m.url === vm && m.custom);
+}
+// No map on the table: say what to do, instead of an empty board.
+function noMapYet(vm) {
+  const p = $("#mapNone"); if (!p) return;
+  p.hidden = !!vm;
+  if (!vm) p.textContent = !isDM() ? "The DM has not put a map on the table yet." : catalog.maps.length ? "No map is on the table yet. Choose one in the Map tab."
+    : typeof DmModes === "object" && DmModes.canBuild && DmModes.canBuild() ? "This campaign has no map yet. Press Build in the Map tab: draw a room, or bring in a map." : "This campaign has no map yet.";
 }
 // A map image that failed to load: the board becomes a plain rectangle of the map's size (the catalog's, or a square), the
 // tokens are drawn on it and a line says the picture could not be shown.
@@ -494,6 +507,8 @@ function drawGrid() {
     // A thinner or thicker line keeps the middle of the ordinary one-pixel line. Not while the alignment preview is painted instead.
     if (shift && box.backgroundImage === drawn) { const g = currentMapGrid(); box.backgroundPosition = `${g.offsetXPx + shift}px ${g.offsetYPx + shift}px`; }
   }
+  // A line keeps at least its own width on the screen when a large picture is shown small (--unzoom: apply); it was too thin to see.
+  if (on && box.backgroundImage === drawn) box.backgroundImage = box.backgroundImage.replace(/([\d.]+)px/g, "calc($1px * max(1, var(--unzoom, 1)))");
   $("#gridOn").checked = on;
   // a navigation map (campaign.json "navigationMaps": a travel overview) is drawn with no grid, whatever the Grid box says
   if (typeof catalog === "object" && catalog && (catalog.maps || []).some(m => m.url === viewMap() && m.grid === false)) box.backgroundImage = "none";
@@ -532,7 +547,7 @@ function renderTokens() {
     if (sh && !sh.limited) el.ondblclick = () => openSheet(sh.id);
     if (!sh && t.hpMax) { const b = document.createElement("div"); b.className = "tbar mon"; const i = document.createElement("i"); i.style.width = Math.max(0, Math.min(100, 100 * t.hp / t.hpMax)) + "%"; b.appendChild(i); el.appendChild(b); }
     const badges = tokenBadges(t.conds, down);
-    if (badges.length) { const c = document.createElement("div"); c.className = "conds"; c.textContent = badges.join(" · "); c.title = [...(down ? ["down (0 HP)"] : []), ...(t.conds || [])].join(", "); el.appendChild(c); }
+    if (badges.length) { const c = document.createElement("div"); c.className = "conds"; c.textContent = badges.join(" · "); c.title = [...(down ? ["down (0 HP)"] : []), ...(t.conds || []).map(c => typeof OwnContent === "object" ? OwnContent.title(c) : c)].join(", "); el.appendChild(c); }
     if (typeof Sneak === "object") Sneak.badge(el, t); // a hero out of sight: faded with a badge for its own player and the DM; "someone is here" (sneak.js)
     if (typeof ActiveEffects === "object") ActiveEffects.badge(el, t); // the names of the active effects this screen may know of (active-effects.js)
     const height = typeof tokenHeight === "function" ? tokenHeight(t) : "";
@@ -789,11 +804,13 @@ function renderCatalog() {
   $("#storyRoom").textContent = "";
 }
 // The DM's lists show the materials of the map on screen (room-materials.js); a player's screen is filtered by nothing.
+// what the collections of this game add to the list: their monsters and their NPCs
+const homebrewOptions = () => ((catalog.homebrew || []).length ? `<optgroup label="Homebrew">${catalog.homebrew.map(m => `<option value="brew:${esc(m.brew)}">${esc(m.name)}</option>`).join("")}</optgroup>` : "") + (typeof OwnContent === "object" ? OwnContent.options() : "");
 function renderMonsterPick() {
   const pick = $("#monsters"), was = pick.value;
   pick.innerHTML = `<option value="">Pick a monster to see its stats...</option>` +
     catalog.monsters.filter(m => typeof RoomMaterials !== "object" || m.name === was || RoomMaterials.creature(m.name)).map(m => `<option value="${esc(m.name)}">${esc(m.name)}${m.villain ? " (villain)" : ""}</option>`).join("") +
-    ((catalog.homebrew || []).length ? `<optgroup label="Homebrew">${catalog.homebrew.map(m => `<option value="brew:${esc(m.brew)}">${esc(m.name)}</option>`).join("")}</optgroup>` : "");
+    homebrewOptions();
   pick.value = was;
 }
 function renderPalette() {
@@ -994,7 +1011,7 @@ const CONDS = ["blinded", "charmed", "deafened", "frightened", "grappled", "inca
   "poisoned", "prone", "restrained", "stunned", "unconscious", "exhaustion 1", "exhaustion 2", "exhaustion 3", "exhaustion 4",
   "exhaustion 5", "exhaustion 6", "concentrating", "bloodied"];
 // short labels for the badge on a token (no icons): "Prone", "Pois", "Exh 2"; "Bloodied" is written out
-const CSHORT = c => c.startsWith("exhaustion") ? "Exh " + c.slice(-1) : c === "bloodied" || c.length <= 5 ? c[0].toUpperCase() + c.slice(1) : c[0].toUpperCase() + c.slice(1, 4);
+const CSHORT = c => typeof OwnContent === "object" && OwnContent.own(c) ? OwnContent.short(c) : c.startsWith("exhaustion") ? "Exh " + c.slice(-1) : c === "bloodied" || c.length <= 5 ? c[0].toUpperCase() + c.slice(1) : c[0].toUpperCase() + c.slice(1, 4);
 // what the badge on a token reads: "Down" at 0 health (it replaces "Bloodied"), then the conditions
 const tokenBadges = (conds, down) => [...(down ? ["Down"] : []), ...(conds || []).filter(c => !(down && c === "bloodied")).map(CSHORT)];
 // A token's height off the map's ground level (Phase 16B): its flying height, which anyone who sees the token is sent, else the
@@ -1053,8 +1070,8 @@ function renderTokCard() {
     ${sh ? `<div class="tc-row"><span class="tc-hpline">HP ${sh.hp}/${sh.hpMax}${sh.hp <= 0 ? " · down" : ""}</span> <button class="mini" data-a="sheet">Open sheet</button></div>` : ""}
     ${carriesLight(t, sh) ? `<label class="tc-row">Carrying a light: <select data-a="light">${CARRIED_LIGHTS.map(([k, name]) => `<option value="${k}"${k === carriedLight(sh) ? " selected" : ""}>${name}</option>`).join("")}</select></label>` : ""}
     <div class="tc-row tc-elev"><span class="tc-elevline"></span>${typeof levelButtons === "function" ? levelButtons(t) : "" /* Phase 16F */}${isDM() || (typeof flyOwner === "function" && flyOwner(t)) ? ` <input type="number" min="-500" max="1000" step="5" data-a="flyFt" placeholder="ft" aria-label="Flying height in feet" title="Feet above the map's ground. A flying creature neither climbs nor falls."><button class="mini" data-a="fly" title="${t.floats ? "Go to this height, as far as the water or the empty space reaches." : "Lift the token to this height. A player can lift a creature only when it has a flying speed."}">${t.floats === "swim" ? "Swim" : t.floats ? "Drift" : "Fly"}</button>${t.floats ? `<button class="mini" data-a="up">Up 5 ft</button><button class="mini" data-a="down">Down 5 ft</button>` : ""}${isDM() ? ` <label class="tc-held" title="Hold up a creature that cannot fly now (magic, a rope, a grab)"><input type="checkbox" data-held${t.flyHeld ? " checked" : ""}> Held aloft</label>` /* Phase 16E */ : ""}${Number.isInteger(t.fly) ? `<button class="mini" data-a="land" title="Put it down on the ground under it.">${t.floats ? "To the bottom" : "Land"}</button>` : ""}` : ""}</div>
-    <details class="tc-fold" ${phone() ? "" : "open"}><summary>Conditions${(t.conds || []).length ? ": " + t.conds.join(", ") : ""}</summary>
-    <div class="tc-conds" role="group" aria-label="Conditions">${CONDS.map(c => `<button type="button" class="chip ${(t.conds || []).includes(c) ? "on" : ""}" aria-pressed="${(t.conds || []).includes(c)}" data-c="${c}">${c}</button>`).join("")}</div></details>
+    <details class="tc-fold" ${phone() ? "" : "open"}><summary>Conditions${(t.conds || []).length ? ": " + t.conds.map(c => typeof OwnContent === "object" ? esc(OwnContent.name(c)) : c).join(", ") : ""}</summary>
+    <div class="tc-conds" role="group" aria-label="Conditions">${CONDS.map(c => `<button type="button" class="chip ${(t.conds || []).includes(c) ? "on" : ""}" aria-pressed="${(t.conds || []).includes(c)}" data-c="${c}">${c}</button>`).join("")}</div>${typeof OwnContent === "object" ? OwnContent.chips(t) : ""}</details>
     ${isDM() ? `<div class="tc-row">
       <button class="mini" data-a="hide">${t.hidden ? "Reveal to players" : "Hide"}</button>
       ${it && !inInit ? `<button class="mini" data-a="init">Add to initiative</button>` : ""}
