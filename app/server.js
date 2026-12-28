@@ -13095,14 +13095,14 @@ function workshopRoute(req, res, p, query) {
   return fail(res, 404, "NOT_FOUND", "There is no such API address.");
 }
 // ----- map projects: /api/map-projects... (docs/map-drafts.md) -----
-// Off unless MAP_BUILDER=1: every address is 404 then. The DM's only, from the DM's own open screen (x-connection): that screen is
+// Off unless MAP_BUILDER=1 or BUILDERS=1: every address is 404 then. The DM's only, from the DM's own open screen (x-connection): that screen is
 // also what holds a board while it is edited. A project belongs to the game it was made in.
-const MAP_BUILDER = process.env.MAP_BUILDER === "1";
+const MAP_BUILDER = (process.env.MAP_BUILDER || process.env.BUILDERS) === "1"; // BUILDERS=1 is every builder; MAP_BUILDER=0 leaves this one out
 const MAP_COMMAND_BYTES = 1024 * 1024;
 const mapKits = MAP_BUILDER ? MapKits.load(path.join(CLIENT, "map-kits"), { size: imageDimensions, warn: m => console.warn(m) }) : [];
-// Maps are kept as files, or with BUILDER_STORE=1 in the server's database (engine/map-draft-database.js; docs/map-library.md).
+// Maps are kept as files, or with BUILDERS=1 in the server's database (engine/map-draft-database.js; docs/map-library.md).
 const MAPS_AWAY = "The saved maps cannot be read at the moment. Nothing was changed. Try again in a moment; if it stays like this, the server's log says why.";
-const mapStore = MAP_BUILDER && process.env.BUILDER_STORE === "1" ? require("./engine/map-draft-database.js").serve({ dataDir: DATA, root: path.join(DATA, "atlas"), warn: m => console.warn(m), forget: () => mapDrafts.forget(),
+const mapStore = MAP_BUILDER && process.env.BUILDERS === "1" ? require("./engine/map-draft-database.js").serve({ dataDir: DATA, root: path.join(DATA, "atlas"), warn: m => console.warn(m), forget: () => mapDrafts.forget(),
   open: () => PLAY ? PLAY.store() : require("./storage/beside-files.js").store(DATA) }) : null;
 // Which requests need drawings, and whose. must: without the maps there is nothing to answer.
 function mapsFor(p) {

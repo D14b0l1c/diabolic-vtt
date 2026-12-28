@@ -1,8 +1,8 @@
 // Run from repository root: node --test app/tests/map-draft-server.test.js
-// A server that keeps its maps in the database (BUILDER_STORE=1, docs/map-library.md): the tests of the maps on files once more, and what
+// A server that keeps its maps in the database (BUILDERS=1, docs/map-library.md): the tests of the maps on files once more, and what
 // only this has: the files come over at the first start, a server that is killed has lost nothing, and one whose database cannot be used.
 "use strict";
-process.env.BUILDER_STORE = "1"; // before the tests below look at it; every server they start has it too
+process.env.BUILDERS = "1"; // before the tests below look at it; every server they start has it too
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const crypto = require("node:crypto");
@@ -27,21 +27,21 @@ const kit = f => {
 };
 
 test("what was drawn on files is there after the switch, drawn on, and after the server was killed; the files are as they were", { timeout: 120000 }, async t => {
-  const env = { MAP_BUILDER: "1", BUILDER_STORE: "" }, f = await apiFixture(t, { env }), k = kit(f), P = "/api/map-projects", as = async () => ({ "x-connection": (await f.screen("dm", "Ada")).id, "content-type": "application/json" });
+  const env = { MAP_BUILDER: "1", BUILDERS: "" }, f = await apiFixture(t, { env }), k = kit(f), P = "/api/map-projects", as = async () => ({ "x-connection": (await f.screen("dm", "Ada")).id, "content-type": "application/json" });
   const mine = await k.map(B, "Harbor"), ofGame = await k.map(P, "Pier", await as()); await f.s.stop();
   const root = path.join(f.data, "atlas"), files = () => fs.readdirSync(root, { recursive: true }).sort().filter(n => fs.statSync(path.join(root, n)).isFile()).map(n => n + crypto.createHash("sha256").update(fs.readFileSync(path.join(root, n))).digest("hex")), before = files();
-  assert.ok(before.length > 3); env.BUILDER_STORE = "1"; await f.s.start();
+  assert.ok(before.length > 3); env.BUILDERS = "1"; await f.s.start();
   assert.equal(await k.walls(B, mine), 1); ofGame.as = await as(); assert.equal(await k.walls(P, ofGame, ofGame.as), 1);
   for (let i = 1; i <= 5; i++) { await k.draw(B, mine, i); await k.draw(P, ofGame, i); }
   // many at the same time: each is answered when it is saved
   const many = await Promise.all(Array.from({ length: 8 }, (_, i) => k.map(B, "Map " + i)));
   f.s.child.kill("SIGKILL"); await f.s.stop(); await f.s.start(); assert.equal(await k.walls(B, mine), 6); assert.equal(await k.walls(P, ofGame, await as()), 6); for (const m of many) assert.equal(await k.walls(B, m), 1);
   assert.equal((await k.ok("GET", B)).things.length, 9); assert.deepEqual(files(), before);
-  await f.s.stop(); env.BUILDER_STORE = ""; await f.s.start(); assert.equal(await k.walls(B, mine), 1, "without the switch the files are used, as they were left");
+  await f.s.stop(); env.BUILDERS = ""; await f.s.start(); assert.equal(await k.walls(B, mine), 1, "without the switch the files are used, as they were left");
 });
 
 test("a database that cannot be used: no map is shown, nothing goes to the files, and the game is played and backed up", async t => {
-  const env = { MAP_BUILDER: "1" }, f = await apiFixture(t, { env }), k = kit(f); await k.map(B, "Harbor"); await f.s.stop();
+  const env = { MAP_BUILDER: "" }, f = await apiFixture(t, { env }), k = kit(f); await k.map(B, "Harbor"); await f.s.stop();
   const db = path.join(f.data, "db"), away = path.join(f.data, "db-away"); fs.renameSync(db, away); fs.writeFileSync(db, "not a folder"); await f.s.start();
   for (const a of [["GET", B], ["POST", B, { operationId: "x", name: "X" }]]) { const r = await k.ask(...a); assert.deepEqual([r.status, r.body.error.code], [503, "TRY_AGAIN"]); }
   assert.equal(fs.existsSync(path.join(f.data, "atlas")), false); await f.action({ type: "chat", text: "Still here" });

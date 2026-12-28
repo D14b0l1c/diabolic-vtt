@@ -15,7 +15,7 @@ global.SceneGeometry = Geometry; global.MapGrid = require("../engine/map-grid.js
 const SceneDraw = global.SceneDraw = require("../client/scene-draw.js"), Core = require("../client/map-builder-core.js");
 const { apiFixture, until } = require("./api-test-kit.js");
 
-const DATABASE = process.env.BUILDER_STORE === "1"; // the maps are in the database (map-draft-server.test.js)
+const DATABASE = process.env.BUILDERS === "1"; // the maps are in the database (map-draft-server.test.js)
 
 const T = Geometry.TICKS, P = "/api/map-projects", B = "/api/v1/game/backups";
 const PLAN = fs.readFileSync(path.join(__dirname, "..", "client", "map-kits", "harbor-kit", "1.0.0", "rug.png")), sum = b => "sha256:" + crypto.createHash("sha256").update(b).digest("hex"); // 192 x 288

@@ -11,7 +11,7 @@ const MapFile = require("../engine/map-file.js");
 const Geometry = require("../engine/scene-geometry.js");
 const { apiFixture, until } = require("./api-test-kit.js");
 
-const DATABASE = process.env.BUILDER_STORE === "1"; // the same, with the maps in the database (map-draft-server.test.js)
+const DATABASE = process.env.BUILDERS === "1"; // the same, with the maps in the database (map-draft-server.test.js)
 
 const T = Geometry.TICKS, B = "/api/builder/map", STARTER = path.join(__dirname, "..", "..", "VTT Engine", "Starter Campaign");
 const PLAN = fs.readFileSync(path.join(__dirname, "..", "client", "map-kits", "harbor-kit", "1.0.0", "rug.png")), DIGEST = "sha256:" + crypto.createHash("sha256").update(PLAN).digest("hex"); // 192 x 288
@@ -143,7 +143,7 @@ test("the page is made of files that are there, and is offered only where the ma
   for (const p of parts) assert.equal((await fetch(new URL(p, f.base + "/maps.html"))).status, 200, p);
   assert.match(fs.readFileSync(path.join(dir, "index.html"), "utf8"), /<p[^>]*id="toMaps" hidden><a href="maps.html">/);
   assert.equal((await f.ok("GET", "/api/games/running")).mapBuilder, true);
-  const off = await apiFixture(t); assert.equal((await (await off.get("/api/games/running")).json()).mapBuilder, undefined);
+  const off = await apiFixture(t, { env: { MAP_BUILDER: "0" } }); assert.equal((await (await off.get("/api/games/running")).json()).mapBuilder, undefined);
   assert.equal((await fetch(off.base + B, { headers: { "x-screen": "page-0001" } })).status, 404);
 });
 

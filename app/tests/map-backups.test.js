@@ -11,7 +11,7 @@ const zlib = require("node:zlib");
 const Parts = require("../engine/backup-parts.js");
 const { apiFixture } = require("./api-test-kit.js");
 
-const DATABASE = process.env.BUILDER_STORE === "1"; // the maps are in the database (map-draft-server.test.js)
+const DATABASE = process.env.BUILDERS === "1"; // the maps are in the database (map-draft-server.test.js)
 
 const T = 1024;
 function png(size) {

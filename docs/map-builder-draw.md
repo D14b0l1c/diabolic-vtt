@@ -2,7 +2,7 @@
 
 For the DM. The drawing page makes a room from nothing, or on a picture of your own. To set up walls on a map you already have, use the [Map Builder](map-builder-guide.md).
 
-It is off unless the server is started with `MAP_BUILDER=1` (`DVTT_MAP_BUILDER=1` in `.env` with Docker Compose). [Switching it on and off](map-builder-release.md) says how to try it safely.
+It is off unless the server is started with `MAP_BUILDER=1` (`DVTT_MAP_BUILDER=1` in `.env` with Docker Compose), or with `BUILDERS=1`, which switches on all the builders and [keeps the maps in the database](map-library.md#in-the-database). [Switching it on and off](map-builder-release.md) says how to try it safely.
 
 You can draw in a game, as below, or without one on [the Map Builder's own page](map-library.md). The tools are the same.
 

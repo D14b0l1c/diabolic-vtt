@@ -12,7 +12,7 @@ const Pack = require("../engine/map-atlas-pack.js");
 const Geometry = require("../engine/scene-geometry.js");
 const { apiFixture } = require("./api-test-kit.js");
 
-const DATABASE = process.env.BUILDER_STORE === "1"; // the maps are in the database (map-draft-server.test.js)
+const DATABASE = process.env.BUILDERS === "1"; // the maps are in the database (map-draft-server.test.js)
 async function inDatabase(data) {
   const storage = await require("../storage/beside-files.js").store(data), { maps } = require("../storage/repositories/library.js").create(storage), out = [];
   for (const { id } of await maps.projects({ all: true })) out.push((await maps.read(id)).document);
