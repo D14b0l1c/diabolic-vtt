@@ -42,7 +42,8 @@ function remove(dir) {
 // the game's folder, with the region maps as they were. A server that finds it when it reads the game was stopped on the way: while
 // the game is still the old one its region maps are put back too, so the two are always of one time.
 const MARK = "restore-unfinished.json";
-const print = file => { try { return crypto.createHash("sha256").update(fs.readFileSync(file)).digest("hex"); } catch (e) { if (e.code === "ENOENT") return null; throw e; } };
+// (game: the game as it is saved, as text, or null; the server asks its store for it, wherever that keeps games)
+const print = game => (game === null ? null : crypto.createHash("sha256").update(game).digest("hex"));
 const begin = (dir, game, own) => SafeWrite.replaceFile(path.join(dir, MARK), JSON.stringify({ schemaVersion: 1, game: print(game), own: fs.existsSync(own) ? fs.readFileSync(own, "utf8") : null }), { mode: 0o600, retries: 20 });
 const end = dir => fs.rmSync(path.join(dir, MARK), { force: true });
 // true: a restore had been cut short before the game was written, and is undone

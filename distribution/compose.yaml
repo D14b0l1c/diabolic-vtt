@@ -19,8 +19,10 @@ services:
       ONE_CODE: ${DVTT_ONE_CODE:-}
       WORKSHOP: ${DVTT_WORKSHOP:-}
       WORKSHOP_STORE: ${DVTT_WORKSHOP_STORE:-}
+      WORKSHOP_CREATORS: ${DVTT_WORKSHOP_CREATORS:-}
       SERVER_TOOLS: ${DVTT_TOOLS:-}
       MAP_BUILDER: ${DVTT_MAP_BUILDER:-}
+      EXPERIMENTAL_DATABASE: ${EXPERIMENTAL_DATABASE:-}
       OLLAMA_URL: ${OLLAMA_URL:-}
     volumes:
       # every folder in packs/ is a campaign, read only; a missing packs folder stops the start instead of hiding every campaign

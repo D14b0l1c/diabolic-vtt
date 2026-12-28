@@ -808,9 +808,10 @@ const GAME_START = JSON.stringify(state), freshGame = () => JSON.parse(GAME_STAR
 // The saved game. No file yet: a new game. A file that cannot be read as a game (cut short by a full disk or a power cut, or
 // not a game at all) is never overwritten: it is set aside as state.corrupt-<time>.json for repair by hand, the reason is
 // logged, and the game starts empty. If it cannot even be set aside the server stops rather than save over it.
+const savedGameText = () => { const saved = gameStates.peek(GAME_ID); return saved === null ? null : JSON.stringify(saved); };
 function loadState() {
   let saved;
-  if (typeof BackupParts !== "undefined") try { if (BackupParts.settle(GAME_DIR, STATE_FILE, path.join(GAME_DIR, AtlasTravel.FILE))) console.log("A restore had been cut short: the game is as it was before it."); } catch (e) { console.error("An unfinished restore could not be settled", e); }
+  if (typeof BackupParts !== "undefined") try { if (BackupParts.settle(GAME_DIR, savedGameText(), path.join(GAME_DIR, AtlasTravel.FILE))) console.log("A restore had been cut short: the game is as it was before it."); } catch (e) { console.error("An unfinished restore could not be settled", e); }
   try { saved = gameStates.load(GAME_ID); }
   catch (e) {
     if (e.code !== "STATE_NOT_SET_ASIDE") throw e;
@@ -13191,7 +13192,7 @@ function restoreBackup(id, { drawings = false } = {}) {
   catch (e) { return [507, "BACKUP_FAILED", "The current game could not be backed up first (" + e.message + "), so nothing was restored."]; }
   const before = { state, explored, ledger: combatMovement.snapshot(state) }, had = regions && fs.existsSync(own) ? fs.readFileSync(own) : null;
   const warnings = [...notes, ...adoptGame(stored)];
-  try { if (regions) { BackupParts.begin(GAME_DIR, STATE_FILE, own); SafeWrite.replaceFile(own, JSON.stringify(regions, null, 2) + "\n", { retries: 20 }); } save(true); }
+  try { if (regions) { BackupParts.begin(GAME_DIR, savedGameText(), own); SafeWrite.replaceFile(own, JSON.stringify(regions, null, 2) + "\n", { retries: 20 }); } save(true); }
   catch (e) {
     if (regions) try { if (had) SafeWrite.replaceFile(own, had, { retries: 20 }); else fs.rmSync(own, { force: true }); } catch (x) { console.error("The region maps could not be put back as they were", x); }
     if (regions) try { BackupParts.end(GAME_DIR); } catch {} // (a mark that stays is settled when the game is next read)

@@ -82,6 +82,10 @@ const PLAY_ROUTES = [
   "GET /api/v1/workshop/capabilities", "POST /api/v1/workshop/imports", "GET+DELETE /api/v1/workshop/imports/{id}",
   "PUT /api/v1/workshop/imports/{id}/file", "PUT /api/v1/workshop/imports/{id}/mapping", "GET /api/v1/workshop/imports/{id}/entries",
   "POST /api/v1/workshop/imports/{id}/install", "GET /api/v1/workshop/sources", "GET+PUT /api/v1/workshop/games/{game}/sources",
+  "POST /api/v1/workshop/imports/{id}/parts", "GET /api/v1/workshop/creatures/{id}", "GET+POST /api/v1/workshop/export", "GET /api/v1/workshop/rooms",
+  "POST /api/v1/workshop/rooms/export", "GET+POST /api/v1/workshop/creators", "DELETE /api/v1/workshop/creators/{id}",
+  "POST /api/v1/workshop/submissions/{id}/import", "POST /api/v1/workshop/submissions/{id}/answer", "GET+POST /api/v1/workshop/inbox",
+  "DELETE /api/v1/workshop/inbox/{id}", "PUT /api/v1/workshop/inbox/{id}/file",
 ].flatMap(r => { const [m, p] = r.split(" "); return m.split("+").map(x => x + " " + p); });
 const PLAY_ACTIONS = ("map room place add move tokenFly tokenLevel fallResolve playerDoorMarkers thingLook thingTake npcCard fightCard fightDo " +
   "monsterGo fightReact fightLost fightDefend exitAnswer storyGo joinAnswer exploreDo farewell fightSeen doorTry pause " +
@@ -97,7 +101,7 @@ const PLAY_ACTIONS = ("map room place add move tokenFly tokenLevel fallResolve p
   "revealAreaAdd revealAreaRemove revealAreasClear campaign essenceAdd essenceChange candy essenceUse essenceLearn " +
   "loreStudy loreChoose loreReady loreSet candyUse candyGive candyFeed heroFell heroRevive fifthToll dawnStep counterplay " +
   "counterplayReset campaignEnd progress effectApply effectRemove effectEvent effectSecret effectUse concentrationStart " +
-  "concentrationEnd concentrationSave concentrationShow atlasTravel").split(" ");
+  "concentrationEnd concentrationSave concentrationShow atlasTravel atlasSet").split(" ");
 
 const rowOf = (method, p) => Tools.ROUTES.find(r => (!r.methods || r.methods.includes(method)) && (r.path ? r.path === p : p.startsWith(r.prefix)));
 // openapi.test.js keeps openapi.json and the routes of server.js in step, so its operations are the server's

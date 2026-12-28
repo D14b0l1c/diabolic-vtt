@@ -43,9 +43,10 @@ function build() {
   const minion = "data:image/svg+xml;base64," + Buffer.from(read(CLIENT, "minion.svg")).toString("base64");
   let html = read(CLIENT, "characters.html");
   html = html.replace(/<script src="([^"]+)"><\/script>/g, (_, src) => "<script>\n" + inScript(src === "/engine/bundle.js" ? engineBundle() : read(CLIENT, src), src) + "\n</script>");
+  html = swap(html, '<link rel="stylesheet" href="import-gaps.css">\n', "");
   html = swap(html, '<link rel="stylesheet" href="style.css">', "<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; base-uri 'none'; form-action 'none'\">\n" +
     "<!--\nDiabolic VTT Character Builder " + version + "\n\n" + read(ROOT, "LICENSE").trim().replace(/--/g, "- -") + "\n-->\n" +
-    "<style>\n" + read(CLIENT, "style.css") + "\n</style>\n<script>\n" + inScript("(" + offline + ")(" + JSON.stringify(lists) + ", " + JSON.stringify(minion) + ");", "the rules lists") + "\n</script>");
+    "<style>\n" + read(CLIENT, "style.css") + "\n" + read(CLIENT, "import-gaps.css") + "\n</style>\n<script>\n" + inScript("(" + offline + ")(" + JSON.stringify(lists) + ", " + JSON.stringify(minion) + ");", "the rules lists") + "\n</script>");
   html = swap(html, '  <p><a href="/">Back to the table</a></p>\n', "");
   html = swap(html, '<p class="hint">To play one: join a game, choose <b>Load a saved hero</b>, then <b>From the Character Builder</b>. On another device, use the file.</p>',
     '<p class="hint">To play one: choose <b>Save as file</b> here. In the game, choose <b>Load a saved hero</b>, then <b>Bring in a hero file or sheet PDF</b>.</p>\n' +

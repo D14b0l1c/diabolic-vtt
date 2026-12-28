@@ -14521,7 +14521,7 @@
             "$ref": "#/components/responses/MethodNotAllowed"
           },
           "409": {
-            "description": "OPERATION_REUSED or STALE_CONNECTION.",
+            "description": "OPERATION_REUSED or STALE_CONNECTION. `TOOL_DISABLED`: the map tools are switched off on this server.",
             "content": {
               "application/json": {
                 "schema": {
@@ -14687,6 +14687,16 @@
           },
           "405": {
             "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "409": {
+            "description": "`TOOL_DISABLED`: the map tools are switched off on this server.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           }
         },
         "x-auth-need": "dm"
@@ -14787,7 +14797,7 @@
             "$ref": "#/components/responses/MethodNotAllowed"
           },
           "409": {
-            "description": "STALE_CONNECTION.",
+            "description": "STALE_CONNECTION. `TOOL_DISABLED`: the map tools are switched off on this server.",
             "content": {
               "application/json": {
                 "schema": {
