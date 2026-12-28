@@ -50,7 +50,8 @@ const labels = card => card.choices.map(c => c.label);
 const find = (card, label) => card.choices.find(c => (label instanceof RegExp ? label.test(c.label) : c.label === label));
 const BASE = { level: 5, hp: 40, hpMax: 40, ac: 30 };
 // the DM's screen is open but nobody is playing the DM: the game decides (a DM's own action still goes through)
-const NO_DM = { AUTO_DM_IDLE_MS: "1", AUTO_STEP_MS: "600000", AUTO_GONE_MS: "600000", AUTO_ANSWER_MS: "600000", AUTO_TURN_MS: "600000" };
+// a DM who did something in this very millisecond counts as gone too: with "1" a fast player was taken to have a DM
+const NO_DM = { AUTO_DM_IDLE_MS: "-1", AUTO_STEP_MS: "600000", AUTO_GONE_MS: "600000", AUTO_ANSWER_MS: "600000", AUTO_TURN_MS: "600000" };
 
 // ----- two-weapon fighting -----
 test("the other hand: a row marked for it, a second light weapon, or any one-handed weapon with Dual Wielder", () => {

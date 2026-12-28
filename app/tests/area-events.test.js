@@ -284,6 +284,7 @@ test("a read-aloud reaches the players as a chat line only when the DM sends it;
   assert.equal(await f.ok(dm, { type: "areaEventCheck", event: "the-creaking-wheel", check: 0, sheetId: "hero-pat", skill: "Perception", adv: "adv" }), "");
   const asked = await until("the request reaches Pat", () => pat.state().encounterRolls[0]);
   assert.deepEqual({ ...asked, id: "" }, { id: "", label: "The Creaking Wheel", sheetId: "hero-pat", expr: "1d20+4", adv: "adv" });
+  await f.sync(dm, pat, sam); // each screen has its own stream: Pat's copy says nothing about the DM's or Sam's
   assert.deepEqual(sam.state().encounterRolls, [], "nobody else is asked");
   const kept = dm.state().encounterRolls.find(r => r.id === asked.id);
   assert.deepEqual([kept.label, kept.dc, kept.kind, kept.ability, kept.status], ["The Creaking Wheel", 12, "check", "wis", "pending"]);
@@ -295,6 +296,7 @@ test("a read-aloud reaches the players as a chat line only when the DM sends it;
   // what cannot be asked is said, and asks nothing
   for (const [a, re] of [[{ check: 5, sheetId: "hero-pat" }, /no such check/], [{ check: 0, sheetId: "nobody" }, /Choose a hero/], [{ check: 0, sheetId: "hero-pat", skill: "Arcana" }, /not one this check allows/]])
     assert.match((await f.ok(dm, { type: "areaEventCheck", event: "the-creaking-wheel", ...a })).message, re);
+  await f.sync(dm);
   assert.equal(dm.state().encounterRolls.length, 1);
 });
 test("a pack without the file is unchanged, and a file that cannot be used is said once and leaves the game running", async t => {
