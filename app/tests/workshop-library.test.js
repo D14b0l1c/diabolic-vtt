@@ -401,3 +401,34 @@ test("a homebrew monster is the DM's to place; each one on the map keeps its own
   await did({ type: "monsterPower", tokenId: b.id, power: "Mud Spray (Recharge 5-6)" });
   await until("its own power", async () => seen()[1][2] === 1); assert.equal(seen()[0][2], 1);
 });
+
+test("a backup knows which versions the game used; restoring one brings them back, also after another start", async t => {
+  const s = await table(t), one = await s.install(packOf("1.0.0", [cloak(1)])), two = await s.install(packOf("2.0.0", [cloak(2), CALL]));
+  const at = "/api/v1/game/backups", inGame = async () => (await s.send("GET", W + "/sources"))[1].sources[0].inGame, restore = id => s.send("POST", at + "/" + id + "/restore");
+  const [, none] = await s.send("POST", at); assert.ok(none.parts.includes("collections"), "that it used none is said too");
+  await s.uses([one]); const [, first] = await s.send("POST", at); assert.deepEqual(first.warnings, []);
+  await s.uses([two]);
+  const [status, back] = await restore(first.id); assert.deepEqual([status, back.warnings, await inGame()], [200, [], one]); assert.equal((await s.brew("item"))[0].acBonus, 1);
+  assert.deepEqual([(await restore(back.before))[0], await inGame()], [200, two], "the game before it was kept with its own");
+  await restore(none.id); assert.equal(await inGame(), null);
+  await s.stop(); await s.start(); await s.join(); await restore(first.id); assert.equal(await inGame(), one);
+  const part = path.join(s.data, "backups", first.id, "collections.json"), held = JSON.parse(fs.readFileSync(part, "utf8"));
+  fs.writeFileSync(part, JSON.stringify({ ...held, data: { releases: [{ ...held.data.releases[0], releaseId: "x" }], choose: {} } }));
+  const [bad, said] = await restore(first.id); assert.deepEqual([bad, code(said), await inGame()], [409, "BAD_BACKUP", one], "nothing is changed by a damaged one");
+  fs.writeFileSync(part, JSON.stringify({ ...held, data: { releases: [{ ...held.data.releases[0], digest: "sha256:" + "0".repeat(64) }], choose: {} } }));
+  const [ok, left] = await restore(first.id); assert.equal(ok, 200); assert.match(left.warnings.join(), /harbor-lab 1\.0\.0 by Harbor Lab is not installed here/); assert.equal(await inGame(), null);
+});
+
+test("the same collections are found again in another database, with the choice between two; where an entry comes from is known", async t => {
+  const a = await shelf(t), b = await shelf(t), lens = packOf("1.0.0", [item("lens")]), other = packOf("3", [item("lens", { weight: 9 })], { source: { id: "harbor-lab", author: "Somebody" } });
+  const [x, y] = [await a.install(lens), await a.install(other)], tag = (await a.library.game("g-a")).tag, KEY = "hb-harbor-lab:item:lens";
+  assert.equal(a.library.usesOf("g-a"), null); await until("read", () => a.library.usesOf("g-a")); assert.equal(a.library.originOf("g-a", KEY), null);
+  await a.library.use({ gameId: "g-a", releases: [x.releaseId, y.releaseId], choose: { [KEY]: y.releaseId } }, tag, key());
+  assert.deepEqual(a.library.originOf("g-a", KEY), { releaseId: y.releaseId, digest: y.digest, source: { id: "harbor-lab", author: "Somebody" }, version: "3", ruleset: "5e-2014", license: a.library.originOf("g-a", KEY).license });
+  assert.equal(a.library.originOf("g-a", KEY).license.id, "CC0-1.0");
+  const uses = a.library.readUses(JSON.parse(JSON.stringify(a.library.usesOf("g-a")))); assert.deepEqual(uses.choose, { [KEY]: y.releaseId });
+  await b.install(packOf("0.9", [CALL], { source: { id: "deep-lab", author: "Deep" } })); await b.install(lens); const there = await b.install(other);
+  assert.deepEqual(await b.library.putBack("g-a", uses), { changed: true, warnings: [] }); assert.equal(b.library.originOf("g-a", KEY).releaseId, there.releaseId);
+  assert.deepEqual(await b.library.putBack("g-a", uses), { changed: false, warnings: [] });
+  for (const v of [null, {}, { releases: [], choose: [] }, { releases: [{}], choose: {} }, { releases: [], choose: { "no key": x.releaseId } }]) assert.throws(() => a.library.readUses(v), /cannot be read/);
+});

@@ -1265,7 +1265,7 @@ function flushSave() {
 // ---------- the Workshop's switches ----------
 const WORKSHOP = process.env.WORKSHOP === "1"; // the Workshop for homebrew files (docs/workshop.md); its routes are further down
 // What is installed, in the server's database. Off unless WORKSHOP_STORE=1 as well: without it no database is loaded or made.
-const homebrewLibrary = WORKSHOP && process.env.WORKSHOP_STORE === "1" ? WorkshopLibrary.create({ dataDir: DATA, warn: m => console.warn(m), games: () => [...new Set([GAME_ID, ...library.games().map(g => g.id)])],
+const homebrewLibrary = WORKSHOP && process.env.WORKSHOP_STORE === "1" ? WorkshopLibrary.create({ dataDir: DATA, warn: m => console.warn(m), games: () => [...new Set([GAME_ID, ...library.games().map(g => g.id)])], layoutOf: id => id === GameLibrary.ROOT_ID ? "root" : "folder",
   changed: id => { if (id !== GAME_ID) return; rulesCache.cat = null; for (const kind of HomebrewKinds.KINDS) if (kind !== "effect") broadcast({ type: "rulesCatalog", kind }); for (const c of clients) tellHomebrewEffects(c, true); if (typeof broadcastCatalog === "function") broadcastCatalog(); } }) : null;
 // The effects of the collections this game uses, for the list on the DM's token card. Nobody else is sent them.
 function tellHomebrewEffects(c, changed = false) {
@@ -12428,7 +12428,9 @@ function backupParts() {
   const own = path.join(GAME_DIR, AtlasTravel.FILE), warnings = [], drawn = mapDrafts ? mapDrafts.backup(GAME_ID) : { data: null, left: [] };
   let maps = null; if (fs.existsSync(own)) try { maps = JSON.parse(fs.readFileSync(own, "utf8")); } catch { warnings.push("The region map in the game cannot be read, so it is not in this backup."); }
   for (const name of drawn.left) warnings.push("The drawing “" + name + "” cannot be read, so it is not in this backup.");
-  return { parts: { "region-maps": maps, drawings: drawn.data }, warnings };
+  const uses = homebrewLibrary ? homebrewLibrary.usesOf(GAME_ID) : null;
+  if (homebrewLibrary && !uses) warnings.push("The homebrew collections of this game cannot be read now, so this backup does not say which it uses.");
+  return { parts: { "region-maps": maps, drawings: drawn.data, collections: uses }, warnings };
 }
 // Writes text as a new backup of the kind given (never over another file) and keeps that kind's newest ones. Answers its entry.
 // parts: what goes beside it. They are written first: the file is what makes it a backup.
@@ -12492,9 +12494,10 @@ function restoreBackup(id, { drawings = false } = {}) {
   let stored;
   try { stored = parseGame(text); adoptGame(parseGame(text), { dryRun: true }); }
   catch (e) { return [409, "BAD_BACKUP", "Backup " + id + " cannot be restored: " + e.message + " The game was not changed."]; }
-  const beside = path.join(path.dirname(file), id), own = path.join(GAME_DIR, AtlasTravel.FILE); let regions = null, drawn = null;
+  const beside = path.join(path.dirname(file), id), own = path.join(GAME_DIR, AtlasTravel.FILE); let regions = null, drawn = null, uses = null;
   try {
     regions = BackupParts.read(beside, "region-maps"); if (regions) AtlasTravel.read(regions);
+    uses = BackupParts.read(beside, "collections"); if (uses && homebrewLibrary) homebrewLibrary.readUses(uses);
     const held = drawings ? BackupParts.read(beside, "drawings") : null; if (drawings && !held) return [409, "NO_DRAWINGS", "Backup " + id + " holds no drawings. The game was not changed."];
     if (drawings && !mapDrafts) return [409, "MAP_BUILDER_OFF", "The map builder is switched off on this server, so the drawings cannot be put back. The game was not changed."];
     if (held) drawn = mapDrafts.readBackup(GAME_ID, held);
@@ -12524,7 +12527,14 @@ function restoreBackup(id, { drawings = false } = {}) {
     tellHomebrewEffects(c);
   }
   console.log("Game restored from backup " + id + " (the game before it: " + safety.id + ").");
-  return [200, { restored: id, before: safety.id, warnings, ...(drawn ? { drawings: boards } : {}) }];
+  return [200, { restored: id, before: safety.id, warnings, ...(drawn ? { drawings: boards } : {}) }, uses];
+}
+// The collections the game used then, once the rest is back: the database answers later than a file.
+async function restoreCollections(gameId, uses, out) {
+  if (!uses) return out;
+  if (!homebrewLibrary) return uses.releases && uses.releases.length ? { ...out, warnings: [...out.warnings, "The game used homebrew collections, and this server has them switched off (WORKSHOP_STORE)"] } : out;
+  try { const { warnings } = await homebrewLibrary.putBack(gameId, uses); return { ...out, warnings: [...out.warnings, ...warnings] }; }
+  catch (e) { console.warn("The collections of game " + gameId + " were not put back: " + e.message); return { ...out, warnings: [...out.warnings, "Which homebrew collections the game uses was not put back. Look at the Homebrew panel"] }; }
 }
 
 // The answers of the /api/v1 routes: JSON, and a refusal is {"error":{"code","message"}}.
@@ -12563,8 +12573,8 @@ function backupRoute(req, res, p) {
     if (req.method !== "POST") return v1Error(res, 405, "METHOD_NOT_ALLOWED", "Use POST.");
     const what = new URL(req.url, "http://x").searchParams.get("drawings");
     if (what !== null && what !== "yes") return v1Error(res, 400, "BAD_REQUEST", "drawings is yes or left out.");
-    const [status, out, message] = restoreBackup(id, { drawings: what === "yes" });
-    return status === 200 ? v1Json(res, 200, out) : v1Error(res, status, out, message);
+    const gameId = GAME_ID, [status, out, more] = restoreBackup(id, { drawings: what === "yes" });
+    return status === 200 ? restoreCollections(gameId, more, out).then(all => v1Json(res, 200, all)) : v1Error(res, status, out, more);
   }
   if (req.method !== "GET") return v1Error(res, 405, "METHOD_NOT_ALLOWED", "Use GET.");
   let st;
