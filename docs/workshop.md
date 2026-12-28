@@ -5,6 +5,8 @@ reviewed and added to a game. It is still being built. **Today it can read a fil
 it, show what it would add, and with a second switch install it. A game that uses it then has its entries in the lists heroes are
 built from.** The DM does it in the **Homebrew** panel. It is off unless you switch it on.
 
+To write homebrew yourself, start with [the guide for creators and its samples](homebrew-guide.md).
+
 ## Switching it on
 
 Set `DVTT_WORKSHOP=1` in `.env` and run `docker compose up -d` again (the server's own setting is `WORKSHOP=1`). Take the line
@@ -225,6 +227,31 @@ People can send you files without being in a game. This is off unless `DVTT_WORK
   A race, a background and a subclass are different: the hero has a copy of them from the day they were chosen, and keeps it.
 - A copy of a game uses the same versions. A hero taken to another game takes only the ids along.
 - An installed version cannot be deleted yet. No saved game, hero, map or campaign file is written by any of this.
+
+## Looking after it
+
+- **Try it first** on a copy: make [a backup](backup-and-restore.md), restore it into a new volume, and switch the Workshop on there. In your own installation switch on `DVTT_WORKSHOP=1` alone at first. Files can
+  then be looked at, and nothing can be installed.
+- **Going back, from small to large.** Choose the earlier version of a collection for the game. Or leave the collection out. Or take both lines out of `.env` and start again: every game plays as before, homebrew
+  stops counting, and what is installed waits on the disk. The last resort is the backup from before, restored into a new volume. It does not have what was played since.
+- **What stays without the Workshop:** creatures on the map with their numbers, effects on a creature, a hero's race, background, path and class, and rooms that were added.
+- **Space.** An installed version takes two to three times the size of its file, so 100 entries are well under 1 MB and the largest file about 30 MB. It is not given back, since a version cannot be deleted yet.
+  Files that wait take at most 900 MB when the waiting room is full of the largest (usually nothing), and those of invited creators at most 50 MB for each and 400 MB together. A room takes the size of its picture.
+- **Backup.** The backup of everything has it all: collections, which game uses what, files that wait, invited creators. A saved-game backup has the game and the names of its versions, not the collections themselves.
+- **Somebody should no longer send files:** press **Take back** beside their name. It counts at once, also for a request that was sent before and is repeated. What they sent stays until you decide. When you do not
+  know who has a key, take all of them back and make new ones; or take out `DVTT_WORKSHOP_CREATORS=1`.
+- **After a crash** nothing is half installed. If you do not know whether an install went through, look at **Installed collections**, or install the same file again: it says that it is there already.
+
+| What fits what | |
+|---|---|
+| The address of the routes | `/api/v1/workshop`. New fields may be added to answers; `capabilities` says what a server can do |
+| A file of entries | `schemaVersion` 1. A higher one is refused, and says that the server needs an update |
+| `homebrew.zip` | `schemaVersion` 1, in the same way. The files in it can always be sent one by one |
+| Rules | `5e-2014`, also written `dnd-5e-2014` |
+| Rooms | [room setups](map-configuration.md) version 1, drawings as [the map builder](map-drafts.md) packs them; drawings need `MAP_BUILDER=1` |
+| Saved games | those of 0.7.0 and later are opened and used with homebrew by a test. Nobody has tried a game with homebrew on an older server: go back with a backup instead |
+
+What was tried and measured is in [the acceptance list](engineering/homebrew-acceptance.md).
 
 ## For programs
 

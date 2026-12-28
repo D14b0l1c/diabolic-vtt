@@ -47,6 +47,7 @@ Targets are for one host serving a table of up to eight screens (a DM, six playe
 | Save after a crash | server killed outright: after a quiet second, and in the middle of a burst | nothing lost after a quiet second; mid-burst the file is whole and only the newest actions can be missing | after a quiet second nothing lost; mid-burst the file was whole, the 200 burst actions were lost (finding P1) |
 | Large game | 200 sheets and 500 tokens (the token limit) | written within 2 s, read back whole, limit enforced | 321 KB written in 382 ms; restart 0.6 s; token 501 refused |
 | Steady play | an action every 150 ms for 4 s | the file on disk never more than 2 s behind during sustained activity | was 3.9 s behind (finding P1); fixed in `727e5e8`: a save is written at most a second after the first unsaved action, and this test passes since `e3f26ba` |
+| Homebrew imports | `homebrew-imports`: a DM and five players play while 2,000 entries (9.5 MB), a second version of them and 49 MB of rooms are checked and installed; then the server is killed right behind an install | half of all moves within 150 ms, slowest at most 1 s; everything back, nothing twice | 2026-12-28, a cloud machine: half within 15 ms, p95 105 ms, slowest 250 ms ([more](engineering/homebrew-acceptance.md#measured)) |
 
 ## Security
 

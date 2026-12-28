@@ -288,6 +288,11 @@ test("weapons, armor, magic items, feats, backgrounds, races and abilities are c
     ["UNKNOWN_VALUE", 4, "/data/properties/0"], ["UNKNOWN_FIELD", 4, "/data/level"], ["UNKNOWN_VALUE", 5, "/data/skills/0"], ["UNKNOWN_VALUE", 5, "/data/resistances/0"], ["MANUAL", 6, "/data/tools"]].sort((x, y) => codes(r).findIndex(c => String(c) === String(x)) - codes(r).findIndex(c => String(c) === String(y))));
 });
 
+test("a value that is not allowed is answered with the ones that are, which can differ from kind to kind", () => {
+  const r = json(packOf(entry("weapon", "a", { ...GOOD[0].data, category: "odd" }), entry("armor", "b", { category: "odd", baseAc: 12 }), entry("race", "c", { size: "Small", abilityBonus: { dex: 9 } }), entry("magic-item", "d", { rarity: "Rare" }), entry("feat", "e", { abilityBonus: { dex: 9 } })));
+  assert.deepEqual(r.findings.map(f => f.message.replace(/^"\w+" must be /, "")), ["simple or martial.", "light, medium, heavy or shield.", "small, medium or large.", 'abilities with whole numbers from -4 to 4, such as {"dex":2,"wis":1}.', 'a list such as ["Uncommon"].', 'abilities with whole numbers from 0 to 2, such as {"dex":1}.']);
+});
+
 test("a table of several kinds reads each cell the way its kind means it", () => {
   const { preview, findings } = look(Buffer.from("Kind,Name,Category,Weapon Kind,Damage,Damage Type,Range,AC,Dex,Skills,Feature,Tool Choices,Language Choices,Abilities,Darkvision,Text\nweapon,Gaff,Simple,Melee,1d6,Piercing,20/60,,,,,,,,,x\narmor,Oilskin,Light,,,,,12,full,,,,,,,x\n" +
     "background,Sailor,,,,,,,,\"athletics, sleight of hand\",Passage,2,0,,,x\nrace,Selkie,,,,,,,,,,,,\"Con +2, wisdom 1\",60,x\nMagic Item,Lamp,Wondrous Item,,,,,,,,,,,,,x\nspell,Fog,,,,,60 feet,,,,,,,,,x\nweapon,Bad,Simple,Melee,1d6,Piercing,far,,,,,,,,,x\n"),

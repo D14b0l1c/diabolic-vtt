@@ -53,8 +53,12 @@ const EXPECTED = {
   level: "a whole number from 0 (a cantrip) to 9", weight: "a number of pounds from 0 to 100000", cost: 'an amount and a coin, such as {"amount":5,"unit":"gp"} (cp, sp, ep, gp or pp)',
   damage: "dice such as 2d6 or 1d8+2", save: "str, dex, con, int, wis or cha", attack: "ranged or melee", components: 'a list such as ["V","S","M"]', charges: 'a whole number, or {"max":3,"recharge":"dawn"}',
   subclassOf: "one of the game's classes: " + CLASSES.join(", "), featuresByLevel: 'a list such as [{"level":3,"name":"Shadow Step","text":"..."}]',
-  contents: 'a list such as [{"id":"srd-5-1:item:rope","quantity":1}]', ...Object.fromEntries(["ritual", "concentration", "attunement", "consumable", "tool", "pack", "mountOrVehicle"].map(k => [k, "true or false"])),
+  rarity: 'a list such as ["Uncommon"]', size: "small, medium or large", speed: "a whole number of feet from 0 to 120", darkvision: "a whole number of feet from 0 to 300", weaponKind: "melee or ranged",
+  "weapon.category": "simple or martial", "armor.category": "light, medium, heavy or shield", baseAc: "a whole number from 0 to 30", dex: "full, max2 or none", "race.abilityBonus": 'abilities with whole numbers from -4 to 4, such as {"dex":2,"wis":1}',
+  "feat.abilityBonus": 'abilities with whole numbers from 0 to 2, such as {"dex":1}', "feat.speedBonus": "a whole number of feet from -60 to 60",
+  "item.speed": 'an amount and a unit, such as {"amount":4,"unit":"mph"}', contents: 'a list such as [{"id":"srd-5-1:item:rope","quantity":1}]', ...Object.fromEntries(["ritual", "concentration", "attunement", "consumable", "tool", "pack", "mountOrVehicle"].map(k => [k, "true or false"])),
 };
+const expected = (kind, k) => [kind + "." + k, k].map(x => Object.hasOwn(EXPECTED, x) && EXPECTED[x]).find(Boolean) || "a value the game knows for it";
 const called = kind => (/^[aeiou]/.test(kind) && kind !== "armor" ? "an " : kind === "armor" ? "" : "a ") + kind.replace("-", " ");
 // Fields that are kept and shown, and that no screen works out: whoever runs the table does.
 const MANUAL = { background: ["tools"], "magic-item": ["charges"], item: ["charges"] };
@@ -73,7 +77,7 @@ function check(kind, { name, data }) {
     try { fields[k](v, true, k); }
     catch (e) {
       const inner = /^Invalid ([\w.-]+)$/.exec(e.message);
-      say("error", "BAD_VALUE", pointer(["data", ...(inner ? inner[1].split(".") : [k])]), `"${k}" must be ${Object.hasOwn(EXPECTED, k) ? EXPECTED[k] : "a value the game knows for it"}.`);
+      say("error", "BAD_VALUE", pointer(["data", ...(inner ? inner[1].split(".") : [k])]), `"${k}" must be ${expected(kind, k)}.`);
       continue;
     }
     if (k === "damage") for (const [, count, sides] of v.matchAll(/(\d+)d(\d+)/g))
