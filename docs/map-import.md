@@ -1,7 +1,7 @@
 # Bring in a map
 
-The DM brings in a map from the file they have. Open the **Map** tab, press **Build**, and choose the file under **Bring in a map**. With the
-[Workshop](workshop.md) on, a map can be chosen in the Homebrew panel too. No ZIP is needed.
+The DM brings in a map from the file they have. In a **Create** session, open the **Map** tab, press **Build**, and choose
+the file under **Bring in a map**. In a game being played there is no **Build**: with the [Workshop](workshop.md) on, choose the map in the Homebrew panel. No ZIP is needed.
 
 | File | What is read |
 |---|---|

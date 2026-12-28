@@ -112,6 +112,31 @@ test("the game's own fight lines do not name a creature the players cannot see",
   for (const s of [f.one, f.two, f.tv]) assert.doesNotMatch(s.messages.filter(m => m.type === "chat").map(m => m.entry.text || m.entry.label || "").join("\n").split(/^.*rolls to hit/m)[0], /grumble/i, s.name);
 });
 
+test("a monster strikes the hero it can reach, not a healthier one as near behind a wall, and a hidden one is not named", async t => {
+  // a wall between the squares of Hero A and Hero B, who both stand beside the monster
+  const f = await table(t, { configuration: envelope(HALL, { walls: [seg(0.5, 0, 0.5, 1)] }) });
+  await f.dm({ type: "autoFight", on: false });
+  await f.dm({ type: "sheet", owner: "Player Two", sheet: sheet("hero-00b", "Hero B", { hp: 40, hpMax: 40 }) });
+  await f.move("Hero A", 0.475, 0.525);
+  await f.move("Hero B", 0.525, 0.475);
+  const m = await f.add(0.475, 0.475);
+  await f.dm({ type: "initRoll", map: HALL });
+  await f.dm({ type: "initFill", map: HALL });
+  await f.sync2();
+  const it = () => f.watcher.state().init[HALL];
+  for (let i = 0; i < 4 && it().order[it().turn].tokenId !== m.id; i++) { await f.dm({ type: "initNext", map: HALL }); await f.sync(f.watcher); }
+  assert.equal(it().order[it().turn].tokenId, m.id);
+  await f.dm({ type: "update", id: m.id, hidden: true });
+  await f.dm({ type: "monsterGo", map: HALL });
+  await f.sync2();
+  // (it was in plain view when the dice for initiative fell; hidden since, no line sent to a player names it)
+  const lines = s => s.messages.filter(x => x.type === "chat").map(x => x.entry);
+  const told = lines(f.watcher).map(e => e.text).join("\n");
+  assert.doesNotMatch(told, /cannot reach anyone/);
+  assert.match(told, /Grumble.*Hero A/);
+  for (const s of [f.one, f.two]) assert.doesNotMatch(JSON.stringify(lines(s).filter(e => (e.fight || e.dice) && !/^Monsters roll/.test(e.text))), /grumble/i, s.name);
+});
+
 test("creatures a road's table puts down do not stand on the arriving heroes, and only those in view are sent", async t => {
   // the road is 40 squares of 5 feet across, 200 feet. The dice are fixed: two creatures come; the first rolls the very square the
   // hero arrives on (column 21, row 21: the 742nd of the 38 x 38 inside the outer ring), the second the far corner of them

@@ -3449,7 +3449,7 @@ function chat(entry, named) {
   if ((entry.fight || entry.dice) && !named && !entry.secret && typeof unnamed === "function") { const heard = unnamed(entry.text, entry.at); if (heard !== entry.text) entry.heard = heard; }
   chatNamed.set(entry, named ? { ...named, sent: new Map() } : null);
   const maps = named ? visionMaps() : null;
-  for (const c of clients) if (canSee(entry, c)) { const e = named ? chatFor(entry, c, sightFor(c, maps), true) : entry; if (e) send(c, { type: "chat", entry: e }); }
+  for (const c of clients) if (canSee(entry, c)) { const e = chatFor(entry, c, named ? sightFor(c, maps) : null, !!named); if (e) send(c, { type: "chat", entry: e }); }
 }
 // the chat a screen is sent when it connects
 function chatHistory(c, sight) { return state.chat.filter(e => canSee(e, c)).map(e => chatFor(e, c, sight)).filter(Boolean); }
@@ -7800,7 +7800,9 @@ function monsterGo(a) {
   // a fight the table sized for the heroes: each hero takes at most one of the group's attacks in a round
   const fair = t.group ? groupStruck(it) : null;
   // and it strikes at a hero it has in reach before it walks after a nearer one it cannot get to
-  if (fair) { const reach = Math.max(5, ...n.attacks.filter(x => x.kind !== "ranged").map(x => x.reach || 5)), near = k => (EncounterPlay.feet(t, k, grid) <= reach && overLine(t, k) ? 0 : 1); heroes.sort((x, y) => near(x) - near(y)); }
+  const reach = Math.max(5, ...n.attacks.filter(x => x.kind !== "ranged").map(x => x.reach || 5));
+  const near = k => ((fair || !unseen(k)) && EncounterPlay.feet(t, k, grid) <= reach && overLine(t, k) ? 0 : 1);
+  heroes.sort((x, y) => near(x) - near(y));
   const target = heroes.find(k => !(fair && fair.includes(k.id)) && !Powers.warded(t, heroSheetOf(k)));
   if (!target) return next(fair && heroes.some(k => fair.includes(k.id)) ? `${spoken(t)} circles, waiting for an opening.` : `${spoken(t)} cannot bring itself to attack.`);
   const sh = heroSheetOf(target);
