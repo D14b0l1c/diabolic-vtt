@@ -70,7 +70,7 @@ test("collections with what they need and a room go to a server that has none of
 
   const b = await table(t); await b.send(a.saved[0].blob, "homebrew.zip");
   assert.equal(b.c.file, null); assert.deepEqual(b.c.bundle.parts.map(p => [p.as, p.name]), [["collection", "harbor-tools"], ["collection", "harbor-kit"], ["maps", "rooms.zip"]]); assert.deepEqual(b.c.sources, []); assert.deepEqual(b.c.bundle.findings, []);
-  const app = b.c.bundle.parts[1].needs.find(n => n.withApp); assert.deepEqual([app.source, app.version], ["srd-5-1", "5.1-1"]);
+  const app = b.c.bundle.parts[1].needs.find(n => n.withApp); assert.deepEqual([app.source, app.version], ["srd-5-1", require("../engine/built-in-packs.js").COLLECTIONS["srd-5-1"].version], "the one it was made with, which holds all of the 5.1-1 it asks for");
   await b.did(b.c.part(1)); assert.equal(b.c.file.preview.usable, false, "it needs the other one first"); assert.equal(b.c.sources.length, 0);
   for (const n of [0, 1, 2]) { await b.did(b.c.part(n)); assert.equal(b.c.file.preview.usable, true, JSON.stringify(b.c.file.findings)); await b.did(b.c.install()); assert.equal(b.c.file, null); }
   assert.equal((UI.HTML(b.c).match(/· (installed|done)</g) || []).length, 3);

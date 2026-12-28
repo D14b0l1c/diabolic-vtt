@@ -146,7 +146,7 @@ For homebrew files; see [the Workshop](workshop.md). While it is off its address
 | GET | `/api/v1/workshop/sources` | DM connection; `WORKSHOP_STORE=1` | - | 200 `{sources}`: every installed collection with its `releases`, the newest first, and `inGame`. 503 as above |
 | GET | `/api/v1/workshop/games/{game}/sources` | DM connection; `WORKSHOP_STORE=1` | - | 200 `{game, releases, entries}` of the running game, with its `ETag`. 404 for any other game; 503 as above |
 | PUT | `/api/v1/workshop/games/{game}/sources` | DM connection; `WORKSHOP_STORE=1` | JSON `{releases, choose, evenIfUsed}`, 256 KB, `If-Match` and `Idempotency-Key` | 200 the new list, in place of the old one. 400 `BAD_JSON`, `BAD_REQUEST`, `KEY_REQUIRED`; 404; 409 `IN_USE` with the heroes in `detail`, `KEY_REUSED`, `GAME_CHANGED`; 412 `REVISION_CHANGED`; 422 `USE_REFUSED` with `detail`; 428 `REVISION_REQUIRED`; 503 and 507 as above |
-| GET | `/api/v1/workshop/creatures/{id}` | DM connection; `WORKSHOP_STORE=1` | - | 200 `{id, name, profile, note}`: a monster of the running game's collections (`homebrew[].brew` in the DM's catalog), or one still on its maps (`brew` of a token). 404 |
+| GET | `/api/v1/workshop/creatures/{id}` | DM connection | - | 200 `{id, name, profile, note}`: a monster of the running game's collections (`homebrew[].brew` in the DM's catalog; `WORKSHOP_STORE=1`), or one still on its maps (`brew` of a token), also with the Workshop off. 404 |
 | DELETE | `/api/v1/workshop/imports/{id}` | DM connection | - | 204: the import and its file are gone. 404 |
 
 ### Game state and backups (`/api/v1`, DM connection)
@@ -469,7 +469,7 @@ names) or `group` (a group's id); a private line whose people cannot be found go
 | `expedition` | DM | `teams?`, `groups?` | Rolls the round's expedition dice per group and locks the monster level. | 204; 400 all rounds played or no heroes |
 | `embark` | DM | `n` | Sends a door's groups into its lair. | 204; 200 `{message}` if sealed |
 | `lairGroupOpen` | DM | `monster`, `map`, `members`, `manual?` | Opens a lair for a chosen group: hidden monsters placed, heroes moved in. | 204; 400; 200 `{message}` if sealed |
-| `encounter` | DM | `monster`, `map?`, `groups?`, `fresh?`; or `brew`, `count` (1 to 12), `map` | Places hidden monsters for a lair with a secret summary. With `brew`, places that many of a homebrew monster of this game on free squares near the middle of the map, or none when there is no space. | 204; unknown monster silent 204; with `brew` 400 with the reason |
+| `encounter` | DM | `monster`, `map?`, `groups?`, `fresh?`; or `brew`, `count` (1 to 12), `map` | Places hidden monsters for a lair with a secret summary. With `brew`, places that many of a homebrew monster of this game, or of a free-rules monster (`brew: "srd-5-1:monster:goblin"`), on free squares near the middle of the map, or none when there is no space. | 204; unknown monster silent 204; with `brew` 400 with the reason |
 | `initRoll` | DM | `map` | Rolls initiative for every token on a map. | 204; non-DM 403 `DM_REQUIRED`; other refusals silent 204 |
 | `initAsk` | DM | `map` | Rolls for non-heroes and asks players to roll for their heroes. | 204 |
 | `initMine` | owner or DM (or the screen playing the hero) | `sheetId`, `connection?` | Rolls initiative for one's own hero. | 204; 200 `{message}` if not one's hero |

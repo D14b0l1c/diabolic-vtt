@@ -18,6 +18,8 @@ const races = {
  human:{name:"Human",size:"medium",speed:30,bonuses:Object.fromEntries(ABIL.map(k=>[k,1])),languages:["Common"],choices:{language:1}},
  tiefling:{name:"Tiefling",size:"medium",speed:30,darkvision:60,bonuses:{int:1,cha:2},languages:["Common","Infernal"],resistances:["fire"],traits:["infernal-legacy"],innateSpells:[{id:"thaumaturgy",level:1},{id:"hellish-rebuke",level:3,slotLevel:2,uses:1,recovery:"long-rest"},{id:"darkness",level:5,slotLevel:2,uses:1,recovery:"long-rest"}],spellAbility:"cha"}
 };
+// every race with its subraces, as it is written above
+function raceData(){return structuredClone(races);}
 function resolveRace(selection, options={}) {
  if (!selection || !Object.hasOwn(races,selection.id)) throw new RangeError("Unknown race");
  const r=races[selection.id];
@@ -45,4 +47,4 @@ function listRaces(){return Object.entries(races).map(([id,r])=>({id,name:r.name
 function applyRaceAbilities(base, resolved){
  return Object.fromEntries(ABIL.map(k=>{if(!Number.isInteger(base?.[k])||base[k]<1||base[k]>20)throw new RangeError("Invalid base ability: "+k);return [k,base[k]+(resolved.bonuses[k]||0)];}));
 }
-module.exports={listRaces,resolveRace,applyRaceAbilities};
+module.exports={listRaces,raceData,resolveRace,applyRaceAbilities};

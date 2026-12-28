@@ -15,6 +15,11 @@ const { folder, installed, opened, raw, tree, refusal } = require("./storage-kit
 const TABLES = ["asset_blobs", "asset_refs", "campaign_sources", "campaigns", "content_licenses", "content_sources", "creators", "definition_edges", "definitions",
   "game_bindings", "game_releases", "receipts", "release_dependencies", "releases", "rulesets"];
 const PLAY = ["backup_manifests", "custom_entries", "game_maps", "games", "hero_library", "hero_seen", "import_files", "import_runs", "kept_files", "map_configs", "migration_issues", "snapshots"];
+const DETAILS = ["ability_details", "armor_details", "background_details", "class_details", "class_features", "condition_details", "effect_details", "effect_operations", "feat_details", "item_details", "magic_item_details", "magic_item_rarities",
+  "monster_details", "monster_features", "npc_details", "race_details", "race_traits", "release_details", "spell_classes", "spell_details", "subclass_details", "weapon_details", "weapon_properties"];
+const ROWS = ["game_rows", "actors", "actor_scores", "actor_skills", "actor_classes", "placements", "encounters", "participants", "purses", "held_items", "actor_spells", "slot_pools", "actor_resources", "effect_clocks", "concentrations",
+  "active_effects", "actor_conditions", "hero_sheets", "hero_scores", "hero_skills", "hero_classes", "hero_items", "hero_spells"];
+const ALL = [...TABLES, ...PLAY, ...DETAILS, ...ROWS];
 const RULES = "test-rules", hex = (c, n) => c.repeat(n), rel = c => "rel_" + hex(c, 32), sha = c => "sha256:" + hex(c, 64);
 const tables = db => db.prepare("SELECT name FROM sqlite_schema WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name").all().map(r => r.name);
 const dump = db => JSON.stringify([db.prepare("SELECT * FROM sqlite_schema ORDER BY name").all(), tables(db).map(t => db.prepare(`SELECT * FROM ${t}`).all()), Connection.pragma(db, "user_version")]);
@@ -27,7 +32,7 @@ function database(t, steps) {
   return db;
 }
 // Two published releases, the second needing the first, and a draft, written by hand.
-function filled(t, steps = 3) {
+function filled(t, steps = 4) {
   const db = database(t, steps);
   db.exec(`INSERT INTO rulesets VALUES ('${RULES}', 'Test', 'test-core'), ('other-rules', 'Other', 'other-core');
     ${steps > 2 ? `INSERT INTO games (game_id, ruleset_id, layout, metadata) VALUES ('main', '${RULES}', 'root', '{}');` : ""}
@@ -47,11 +52,11 @@ function filled(t, steps = 3) {
 }
 const broken = (db, sql, why) => { const before = dump(db); assert.throws(() => db.exec(sql), e => (e.errcode & 0xff) === 19 && (!why || why.test(e.message)), sql); assert.equal(dump(db), before, sql); };
 
-test("the second and third step make these tables and no others, all strict, with an index behind every foreign key", t => {
+test("the steps after the first make these tables and no others, all strict, with an index behind every foreign key", t => {
   const db = database(t);
-  assert.deepEqual(tables(db).filter(n => !["installation", "schema_migrations", "storage_jobs"].includes(n)), [...TABLES, ...PLAY].sort());
-  for (const r of db.prepare("PRAGMA table_list").all()) if ([...TABLES, ...PLAY].includes(r.name)) assert.equal(r.strict, 1, r.name);
-  for (const name of [...TABLES, ...PLAY]) {
+  assert.deepEqual(tables(db).filter(n => !["installation", "schema_migrations", "storage_jobs"].includes(n)), ALL.toSorted());
+  for (const r of db.prepare("PRAGMA table_list").all()) if (ALL.includes(r.name)) assert.equal(r.strict, 1, r.name);
+  for (const name of ALL) {
     const indexes = db.prepare(`PRAGMA index_list(${name})`).all().map(i => db.prepare(`PRAGMA index_info(${i.name})`).all().map(c => c.name)), keys = Map.groupBy(db.prepare(`PRAGMA foreign_key_list(${name})`).all(), f => f.id);
     for (const key of keys.values()) assert.ok(indexes.some(i => i[0] === key[0].from || key.some(k => k.from === i[0] && k.from !== "ruleset_id")), name + ": " + key.map(k => k.from));
   }
@@ -165,14 +170,14 @@ test("a database with only the first step: refused until asked, upgraded whole, 
   await assert.rejects(opened(t, dir), refusal("SCHEMA_OUTDATED"));
   assert.deepEqual(tree(dir), before);
   let s = await opened(t, dir, { migrate: true });
-  assert.deepEqual([s.health().applied, s.health().schemaVersion], [[2, 3], 3]);
+  assert.deepEqual([s.health().applied, s.health().schemaVersion], [[2, 3, 4, 5], 5]);
   assert.deepEqual((await s.call("job.list")).map(j => j.id), ["old"]);
   assert.equal((await s.call("database.check")).ok, true);
   await s.close();
   s = await opened(t, dir);
   assert.deepEqual(s.health().applied, []);
   await s.close();
-  assert.ok(raw(file, db => TABLES.every(n => tables(db).includes(n))));
+  assert.ok(raw(file, db => [...TABLES, ...DETAILS].every(n => tables(db).includes(n))));
 });
 
 test("the content step failing at its end leaves the database as it was", t => {

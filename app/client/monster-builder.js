@@ -56,6 +56,7 @@
     }
     if (source) out.source = source;
     if (base && base.xp !== undefined && base.cr === out.cr) out.xp = base.xp; // the form has no box for it: it follows the challenge unless the monster came with its own
+    for (const k of ["class", "classLevel"]) if (base && base[k] !== undefined) out[k] = base[k]; // nor for these: a monster that has a class keeps it
     const checked = S.check(out), findings = [...extra, ...checked.findings];
     return { data: extra.length ? null : checked.data, findings };
   }

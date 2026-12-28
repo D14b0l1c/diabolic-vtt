@@ -10,7 +10,8 @@ What uses it:
   [content](#content) tables, through `app/engine/workshop-library.js`. The database is made at the first such start, beside the saved games.
 - The same start puts the [shipped collections](#the-applications-own-collections) there, so that what the DM installs may depend on them.
 - Two commands run by hand: [one](#the-applications-own-collections) for the shipped collections and [one](#copying-a-data-folder) that copies a data folder.
-- One experimental switch lets a server [play from a copied data folder](#playing-from-the-database). It is for test installations only.
+- One experimental switch lets a server [play from a copied data folder](#playing-from-the-database). It is for test installations only. The Workshop then uses that
+  same database, through the same connection and lock.
 
 ## What there is
 
@@ -22,14 +23,18 @@ What uses it:
 | `play.js` | [Playing from the database](#playing-from-the-database): opens it, or says why not, and gives the server what it plays with |
 | `turns.js`, `outbox.js` | One change after another, and nothing sent before its commit; neither knows of SQL or of the game |
 | `working.js` | The committed games in memory and what the running change does to them, with the functions of `legacy/` |
-| `unsettled.js` | Notes about a game's or campaign's folder that is being made, changed or removed, so that a stop halfway is put right at the next start |
+| `sqlite/collections.js` | The installed collections of one database, and which of them each game uses, for another database |
+| `game-rows.js`, `sqlite/game-rows.js` | How a game becomes [rows](#the-game-in-rows) and rows a game, without SQL; and the SQL that writes, checks, makes again and reads them |
+| `unsettled.js` | Notes about a folder or a file that is being made, changed or removed together with a commit, so that a stop halfway is put right at the next start |
 | `legacy/games-in-database.js` | The note that tells a server playing from files that the games are in the database. It loads nothing of the database |
 | `kept-in-place.js` | Puts the pictures and campaigns that an import kept where the server reads them, once |
 | `sqlite/operations.js`, `sqlite/content.js`, `sqlite/saved-games.js`, `sqlite/play.js` | The SQL behind each operation; the second has those for content, the third those for saved games, the fourth the commit of a change and its receipt |
+| `sqlite/details.js` | Makes, checks and reads the [tables for each kind](#a-table-for-each-kind) |
 | `sqlite/direct.js` | The same operations on the connection of a command that fills or reads a database nobody uses |
 | `sqlite/assets.js` | The stored files, each under its digest |
 | `repositories/content.js` | Collections, releases, campaigns and what a game uses, as the rest of the program will ask for them |
 | `repositories/games.js`, `room-setups.js`, `files.js`, `saved-heroes.js`, `imports.js` | The same for games with their live state, room setups and map names, files and backups, heroes, and what an import found |
+| `repositories/actors.js` | Who is in a game, who holds what and who is in a fight, read from the [rows](#the-game-in-rows), for the DM or for one player |
 | `compat/` | Reads [today's files](#copying-a-data-folder), copies them into a database and writes them again: `discover.js`, `import.js`, `export.js`; `layout.js` knows where each file stands |
 | `built-in.js` | Reads the [application's own collections](#the-applications-own-collections), publishes them and compares the result with the files |
 | `sqlite/connection.js` | Opens a file, sets and reads back the settings, runs a transaction |
@@ -67,14 +72,30 @@ database. See the [dependency policy](../dependency-policy.md#nodesqlite) for ho
   an `outcome`: `not-applied`, or `uncertain` when the worker died or the disk failed at the commit. After an uncertain one,
   look at what is saved before trying again.
 - **It stops when the disk does.** After a full or failing disk it still reads but refuses changes until `reopen()`.
-- **Upgrades are asked for.** A database that needs an upgrade step is refused unless it is opened with `migrate: true`. Each
+- **Upgrades keep the database from before.** The server [upgrades a copy](#upgrading-an-older-database). Each
   step, its row in `schema_migrations` and `user_version` are one transaction. A changed, missing or newer step is refused,
-  and the file is left as it was. There is no automatic backup before an upgrade yet: [make one](../backup-and-restore.md) first.
+  and the file is left as it was.
 - **An empty database is never a fallback.** Only `initialise()` makes one, and only where there is no trace of an earlier one.
 
 `health()` gives the state (`opening`, `open`, `blocked`, `crashed`, `closed`), queue depth and limit, the age of the oldest
 request, the last commit, the size of the write-ahead log, the last error, the number of restarts, the schema version, whether
 the storage could be recognised as local, and who had the lock before if they did not close it.
+
+## Upgrading an older database
+
+A database that an earlier version of the program made is upgraded when the server starts, before anybody can join
+(`Client.open(dataDir, { upgrade: true })`):
+
+1. It is copied with SQLite's own backup into an unfinished generation. This needs free space of twice its size; with less, the start is refused with `STORAGE_FULL`.
+2. The missing steps are applied to the copy, and every page and link in it is checked.
+3. The copy is put in use. The server says in its log which generation is the one from before.
+
+The one from before is not changed. When a step fails, or the server is stopped halfway, it is still the one in use, and the next start tries again.
+It is also the way back to an earlier version of the program: with the server stopped, move `db/active.json` somewhere else and, with that
+version, call `recover(dataDir, id)` with its name. What was played since the upgrade is not in it. Nothing removes old generations yet, so each upgrade takes the size of the database once more. Make a
+[backup of the installation](#backup-of-the-installation) before a new version all the same: a copy on the same disk is lost with the disk.
+
+Opened without `upgrade`, such a database is refused with `SCHEMA_OUTDATED` and left as it was.
 
 ## The lock
 
@@ -162,6 +183,52 @@ drafts; switching a collection off for new games; removing collections, unused f
 it can use a release, but nothing chooses releases for the games that were copied in, and a hero that keeps an older release than its game
 does not yet keep it readable.
 
+### A table for each kind
+
+`definitions` keeps every entry whole, as JSON. That is what exports, digests and the game read. Step 4 puts tables **beside** it, with columns for what a list
+searches, sorts or limits by. This is every table there is for content of a kind:
+
+| Table | One row is | Columns worth knowing |
+|---|---|---|
+| `race_details` | a race or a subrace (`subrace_of` names its race) | size, speed, darkvision |
+| `race_traits` | one trait of it, by name and in order | |
+| `class_details` | a class | hit die, number of skills, how it casts and with which ability |
+| `subclass_details` | a path | its class |
+| `class_features` | one feature of a class or path, in order | level, name |
+| `background_details` | a background | tool and language choices, its feature |
+| `feat_details` | a feat | prerequisite |
+| `ability_details` | a rule or feature that has only a name and a text | |
+| `condition_details` | a condition | number of levels, if it has any |
+| `spell_details` | a spell | level, school, casting time, range, `verbal`, `somatic`, `material`, duration, concentration, ritual, damage type, attack, save |
+| `spell_classes` | one class that has the spell | |
+| `item_details` | an item | price in copper, weight in pounds, group, tool, pack, mount or vehicle |
+| `magic_item_details` | a magic item, or an item with a magic field | type, attunement, charges, bonuses |
+| `magic_item_rarities` | one rarity it comes in | |
+| `weapon_details` | a weapon | category, melee or ranged, damage and its type, range, price, weight |
+| `weapon_properties` | one property of it | |
+| `armor_details` | an armor or shield | category, armor class, Dexterity, Strength, Stealth |
+| `effect_details` | an effect | how long it lasts |
+| `effect_operations` | one thing it changes, in order | kind of change, and of what |
+| `monster_details` | a monster | size, type, tags, class and level if it has one, armor class, hit points, speeds, abilities, challenge, XP, senses |
+| `monster_features` | one trait, action, reaction or legendary action, in order | section, name, and the level it comes at |
+| `npc_details` | somebody with a name of their own | race, class, level, role, armor class, hit points, where their numbers are |
+| `release_details` | that a release has all its rows here | which version of the code made them |
+
+- **One set of tables for all.** Every row begins with `release_id` and `public_id`, so it belongs to one version of one collection. The SRD and each campaign
+  are collections of their own. They share the tables and are never mixed, also when two have an entry of the same name. No campaign has tables of its own.
+- **A game takes what it wants.** The DM of a game with the Halloween collection can also use the SRD or homebrew: a game names several releases.
+- **Made, not written.** `sqlite/details.js` makes the rows from the JSON, in the transaction that publishes the release. Triggers then refuse every change. An upgraded database
+  gets the rows of the releases it already has when it opens, one release in one transaction; a stop in between goes on at the next start.
+- **An empty column** means that the entry does not say it, or says it in a way the column does not take. Nothing is refused for that. A challenge is a fraction, `1/4`
+  as 1 and 4. The numbers of a campaign's monster grow with the party: armor class, hit points and challenge stay in its profile, and the columns are empty.
+  The SRD's spells tell their damage, attack and save only in their text, so those three are empty there.
+- **A new standard field** in `app/engine/import-formats.js` needs a decision: a column, or `null` in `details.js`. A test fails until there is one. When the rows of
+  the same data would change, raise `FORMAT` there: every database then makes its rows again.
+- **Lists.** `findDefinitions({ gameId, role, kind, text, filters })` answers the entries of one kind in the releases that a game uses, by name. Without `role: "dm"` it leaves out
+  what is `dmOnly`. The filters: a spell by `level`, `school`, `class`, `ritual`, `concentration`; a monster by `type`, `size`, `class`, `challenge`, `challengeFrom`, `challengeTo`; a magic item by
+  `rarity`, `attunement`; an NPC by `race`, `class`; a subclass by `class`; a subrace by `race`; a weapon and an armor by `category`. Another name or value is refused.
+- **Check.** `checkDetails()` compares every row with what the JSON says and names what is missing or different. *(Not built: a page that shows these lists.)*
+
 ### The application's own collections
 
 The files stay where they are and stay what is edited; the database gets a copy that can be made again at any time.
@@ -171,21 +238,27 @@ node tools/import_built_in_content.js --dry-run                  # reads, checks
 node tools/import_built_in_content.js --data <folder> --create   # makes a database there if there is none, and fills it
 ```
 
-| Collection | Read from | `data` of an entry | License |
+| Collection | Read from | What it has | License |
 |---|---|---|---|
-| `srd-5-1` | every file of `app/catalogs/srd-5.1/` | the file's row without `id` and `name`, which the entry has | CC BY 4.0 |
-| `winter-wonderland` | `campaigns/winter-wonderland/content/monster-profiles/` | `{ "form": "levels", "profile": ... }` | CC BY-NC 4.0 |
-| `halloween-haunted-mansion` | `app/monster-profiles/` | `{ "form": "formula", "profile": ... }` | CC BY-NC 4.0 |
+| `srd-5-1` | every file of `app/catalogs/srd-5.1/`; the races, classes, subclasses and the background of the engine | the row of the file without `id` and `name`, which the entry has; the rules in the fields of the [standard sheets](../import-formats.md) | CC BY 4.0 |
+| `winter-wonderland` | `campaigns/winter-wonderland/content/` | monsters (`{ "form": "levels", "profile": ... }`), people, magic items, items, and the feat of each manuscript | CC BY-NC 4.0 |
+| `halloween-haunted-mansion` | `app/monster-profiles/`; `campaigns/halloween-haunted-mansion/content/` | monsters (`{ "form": "formula", "profile": ... }`), people and items | CC BY-NC 4.0 |
+
+From a campaign's `content` folder come `rules-catalog.json`, the NPC sheets of `game-start.json`, what lies on the maps (`map-things.json`) with its cards (`room-materials.json`), the feats of `lore-boosts.json`,
+and `collection.json`: entries written by hand from what the notes clearly say. What they do not say, such as the race of an NPC or the rarity of a relic, is left out.
 
 - **Keys** are those the [rules catalog](../rules-catalog.md) gives today. SRD monsters, which it does not offer, are `srd-5-1:monster:<id>`.
-  A campaign monster's id comes from its file's name. The campaigns' monsters are `dmOnly`.
+  A campaign monster's id comes from its file's name. The campaigns' monsters and people are `dmOnly`, and so are a
+  feat that is still in its book and a thing that players have not seen yet.
 - **SRD rows** keep every field as the file writes it, also empty ones. Two things are said in the rules catalog's words: a weapon's `kind` is
-  `weaponKind`, and `tool`, `pack` or `mountOrVehicle` marks an item of those tables. Races, classes and backgrounds are engine code, not
-  entries of a catalog, so they are not in the pack.
-- **Versions** are written by hand in `app/engine/built-in-packs.js`: `5.1-1` is the first extraction of the SRD 5.1. After changing a file,
+  `weaponKind`, and `tool`, `pack` or `mountOrVehicle` marks an item of those tables. Races, classes and backgrounds are engine code; the
+  pack has a copy of them, made from that code. Only what the SRD 5.1 has is in it.
+- **Versions** are written by hand in `app/engine/built-in-packs.js`: `5.1-2` is the second extraction of the SRD 5.1, and a campaign is at `1.1.0`. After changing a file,
   raise the version of its collection before it is published again. Until then a database that has the old contents refuses the new ones
   (`VERSION_REUSED`), keeps what it has, and the report names the entries that differ. The application's own version would not do: it
   stays the same while files change, and changes while they do not.
+- **Earlier versions** stay as they are, in the games that use them. `5.1-2` has every entry of `5.1-1` unchanged, and each `1.1.0` every entry of `1.0.0`. `HOLDS` in the
+  same file says so, and a homebrew file that asks for the earlier version gets the later one.
 - **In the Workshop** the server does this itself when its database opens, for each collection whose version is not there with these contents. One
   that is refused is named in the server's log and holds nothing up. A game gets those its homebrew needs. The game goes on playing them from
   the files, and no list of the Workshop shows them.
@@ -218,7 +291,8 @@ Step 3 makes the tables. They hold a copy of a data folder, made to be compared 
 - `game_releases`, `game_bindings` and `receipts` now point at `games`. A request for an earlier `epoch` is `GAME_CHANGED`. A database that
   already has such rows for a game that does not exist refuses the step and stays as it was.
 - `hero_seen` has the id of a game without a reference, because a game that was deleted leaves its note there.
-- **These stay files:** pictures, each game's copy of its campaign, the campaigns of the library, backups, saves the server had set aside, files
+- **These stay files:** pictures, each game's copy of its campaign, the campaigns of the library, backups with their parts, the drawings of the map builder and their
+  releases (`atlas/`), the region maps and releases of each game, homebrew files that wait and the invited creators, saves the server had set aside, files
   it does not know, and the sign-in records (`auth.json`). Their bytes are copied to `db/assets`, readable only by the owner. So the `db`
   folder has secrets in it, as the data folder does: keep it as private.
 
@@ -231,7 +305,7 @@ node tools/import_saved_games.js --target <folder> --export <new folder> --sourc
 ```
 
 Use a copy of the data folder that was made with the server stopped. The source is only read. No folder is guessed, and these are refused: the
-server's own data folder (as a target it does while it is new, for a volume in a container), one that a running server on this machine has (seen on Linux only, and not in
+server's own data folder (as a target it does while it is new, for a volume in a container: no file, no database in use, and none of the folders a server makes when it starts), one that a running server on this machine has (seen on Linux only, and not in
 another container), and a target with anything besides `db`. Only `--export` also takes a folder that a server has [played on](#playing-from-the-database): it then writes the
 files that stand beside the database, not the ones the import kept. The exit code is 0 only when all of it was read and is the same.
 
@@ -239,7 +313,11 @@ files that stand beside the database, not the ones the import kept. The exit cod
 2. **Copy** (`importFiles`). Into a new database beside those already there; what was there does not change. It is a staging folder until all is
    verified. An import that was killed starts again from the beginning.
 3. **Verify.** All rows and stored files are read back and compared with the digests. Then the source is looked at once more; a file that
-   changed meanwhile stops the import (`SOURCE_CHANGED`).
+   changed meanwhile stops the import (`SOURCE_CHANGED`). The [rows](#the-game-in-rows) of each game are compared with its live game too. What is missing in a character,
+   such as a race, is told and blocks nothing.
+   When the folder has a database of the Workshop, its installed homebrew, which versions each game uses, and the receipts that go with them are copied from it as
+   rows, with their ids and digests, and compared too. The database in the folder is only read, from a copy of its files; one that cannot be read blocks.
+   `--export` writes them into a `db` folder beside the files, so that the Workshop finds them there again.
 4. **Put in use**, only with `--activate`, only when nothing blocks, and only where no database is in use yet.
 
 The same files again are `unchanged`: no second database is made. Changed files make another one.
@@ -263,6 +341,7 @@ What cannot be read becomes an issue, and its file is kept whole. It is never dr
 | `ACTIVE_UNREADABLE`, `ACTIVE_MISSING` | The note of which game runs cannot be read, or names one that is not there |
 | `HERO_UNREADABLE`, `HERO_ID_TWICE`, `HERO_FILE_NAME` | A saved hero cannot be read, is there twice, or is in a file of another name |
 | `SIGN_IN_UNREADABLE` | The sign-in records cannot be read |
+| `COLLECTIONS_UNREADABLE` | The folder's own database, with what the Workshop installed, cannot be read whole |
 | `JSON_AMBIGUOUS` | A file that is kept in parts would not come back the same |
 | `LINK`, `UNREADABLE`, `NAME_UNREADABLE` | A link, a file the disk does not give out, or a name that is not UTF-8 |
 
@@ -313,7 +392,8 @@ and `/api/health` do not wait. Every table waits for every change: one game runs
 | 256 turns wait; the server stops | 503 `TOO_BUSY`, `STOPPING` | Nothing was done |
 | The game was changed for another, or for an older copy, while the request waited | 409 `GAME_CHANGED` | Nothing was done |
 
-After a full disk the database is opened again when somebody changes something, at most every 5 seconds; timers wait until a change was saved.
+After a full disk the database is opened again when somebody changes something, at most every 5 seconds; timers wait until a change was saved. A timer does not stand in line,
+but one that was passed over for 2 seconds at a busy table does, so that a fight goes on. A screen that leaves is taken off the table also after a pause and behind a full line.
 
 **The same action twice.** The hello has `game.at`, where the game stands. A program names an action with `x-command-id` (8 to 80 letters, digits, `.`, `_`, `-`) and sends
 `x-game-at` with it, as last told in the hello or in the `X-Game-At` of an answer. The same name with the same contents gets the first answer again, with
@@ -335,9 +415,65 @@ If a change was not saved, or nobody can say, the person who made it sees one sh
 `app/engine/passing-actions.js` lists, such as chat and moving a token, are removed after 24 hours, a few at a time with a later change. In their place stays one line that says up to where; an
 action of that kind that is older is refused and never repeated. A type that is not in the list is kept.
 
+### The game in rows
+
+Step 5 makes a table for each kind of thing in a game: its characters and creatures, their gear, their spells, the fights. **They are a copy.** The live game in `snapshots` stays the owner,
+nothing is played from the rows yet, and the server has no route that shows them. They are there so that later work can read one creature without reading the whole game.
+
+Every table but those of the saved heroes has the game's id first in its key, so the same creature in two games is two rows.
+
+| Table | One row is |
+|---|---|
+| `game_rows` | a game that has rows: the version of the program's format that made them, and the `epoch` and `rev` of the game they were made from |
+| `actors` | somebody in the game: a sheet, or a token without a sheet. Role, name or label, race, level, hit points, armor class, whose companion |
+| `actor_scores`, `actor_skills` | one ability with its score and saving throw; one skill |
+| `actor_classes` | one class of an actor, with its level and subclass, in order. A monster may have some too |
+| `placements` | a token: map, place, size, height, hidden or not |
+| `encounters`, `participants` | a fight on a map, with its round and whose turn it is; one line of its order with the initiative |
+| `purses` | the coins of an actor, of the party, or set aside by the DM, also counted in copper |
+| `held_items` | a thing, and the one place where it is: with an actor, with the party, or on the ground |
+| `actor_spells` | a spell of an actor: granted, known or prepared |
+| `slot_pools`, `actor_resources` | the spell slots of one level, used and at most; the uses of something else that runs out |
+| `active_effects`, `effect_clocks`, `concentrations` | an effect with its target, source and end; the clock of a map that ends count by; a spell that somebody holds |
+| `actor_conditions` | a condition of a token, or the text about conditions on a sheet |
+| `hero_sheets`, `hero_scores`, `hero_skills`, `hero_classes`, `hero_items`, `hero_spells` | the same for a hero in `hero_library`, without what only means something in a game |
+
+**Names and races.** A hero, a companion and an NPC have a `name` of their own and a `race`. A monster has only a race, which is its kind, and some have a class as well. What a monster's
+token is called stands in `label`. The race of a creature without a sheet is read from its form, or from its token's name without the number at the end; `race_from` says which. An older game may lack a name or a
+race. Then the column is empty, nothing is made up, and the check names it: `NAME_MISSING`, `RACE_MISSING`, `KIND_MISSING`, `ROLE_MISSING`. None of these stops a game or an import.
+
+**Which entry is meant.** An id is tied to the exact entry of a published collection only when the game uses a collection with that key. `resolution` says how it went:
+
+| `resolution` | Meaning |
+|---|---|
+| `pinned` | It is this entry of this release |
+| `custom` | A rules entry added at this table |
+| `inline` | It is described in full on the sheet |
+| `unmatched` | It has an id, and no collection of this game has that. Games use no collection for the shipped rules yet, so today this is the usual case |
+| `free-text` | Somebody typed it. The text is kept as it is and never matched by its name |
+
+The ids are looked up again when the game's collections or its own entries change.
+
+**How they are kept right:**
+
+- A turn works out what it changed in the rows, and `game.commit` writes only that, in the same transaction as the game. Both are saved or neither is.
+- What has no column stands in `rest`, as JSON. So the covered parts can be put together again from the rows, sign for sign (`parts()`).
+- `rows.check` makes the rows anew in memory, compares each one, puts the game together from them and compares that too. The import and the tests use it.
+- Rows are made again when the game is opened if they are missing, older than the game, or made by another version of the format. When that is interrupted, everything stays as it was and the next start does it.
+- A fault in the rows does not cost anybody a turn. The game is saved, all its rows are removed, the log says so once, and it is tried again when the game is opened.
+- Rows that are not those of the saved game are never read: a read answers `ROWS_OUTDATED`.
+
+**Who may read what.** `repositories/actors.js` has two sides, `dm()` and `player(name)`, and there is no reading without one. The DM gets everything, with `dmOnly` on what no player may know. A player gets a short
+list of columns: who is shown on a map, everything of an own hero and its companion, what the party was shown, and the visible ones in a fight. Hidden creatures, secret effects, hidden loot, coins set aside and things on the ground
+are left out, and so is whose turn it is when that one is hidden. The database does not know what fog, walls or stealth hide. A route for players must also ask the server's own sight.
+
+**Not in columns, only in `rest`:** the choices a hero was built with, attacks, features and notes, what an effect does in detail, and what somebody has done this turn.
+**Not in the rows at all:** chat, explored areas, pins, drawings, handouts, books and pictures on the ground, the campaign's own counters, quests and events, the memory of rolls and moves that are under way, and ended effects. For these the saved
+game is the only place. The columns for containers and for the charges that are left stay empty, because the game does not have them yet.
+
 ### What stays files
 
-Pictures, campaigns, backups and the sign-in records. The first start copies those that the import kept from `db/assets` to where the server
+Pictures, campaigns, drawings, region maps, files that wait in the Workshop, backups and the sign-in records. The first start copies those that the import kept from `db/assets` to where the server
 has always read them, so the folder needs that room twice. It can be interrupted and goes on at the next start. From then on the folder has the
 files, and they are served, added and removed there as ever. They are no part of a commit: a file that a change takes away is removed after it, and a new
 game's folder is removed if its record was not saved. A picture that was uploaded or a backup that was made just before a failure can be left over.
@@ -348,6 +484,13 @@ The sign-in records are written at once, so a player who is sent away is signed 
 Making, duplicating and deleting a game, and saving a Create session to the library, change folders as well as the database, and no commit covers both. So a note
 (`games/.unsettled-<id>.json`) is on the disk before the folder is touched, and goes when both are done. The record in the database decides: at the next start, or before an export, a
 folder whose game is not there is removed, and a campaign whose version the game does not name gets its earlier version back. The rules and answers are those with files.
+
+A few files change together with the running game: the picture and the release of a drawn room that is put in the game, the drawing it was made from, the region maps, and all of these
+when rooms come from a file or a backup is restored. What each of them was is first written to one note, `games/.unsettled-files.json`, with the revision of the game. Every commit moves
+that revision on. So when the database has a later one the change was made and the note goes; else each file becomes what it was.
+
+A copied game gets its collections in the same commit. After a restore is saved, the drawings and the collections of the backup follow; a server stopped just then has the restored game with
+the drawings and collections of before, and nobody was told that it is done: restore it again.
 
 ### What does not work yet
 
@@ -370,6 +513,16 @@ With files the answer comes before the save, up to a second of play can be lost,
 nothing that was answered is lost. A name for the action adds nothing that can be measured. A slow disk adds its own time for one confirmed write to every change. The time grows with the size of the game because the whole
 game is one text; a table of its own for what changes most often would be the next step if that is too slow.
 
+The [rows](#the-game-in-rows) add this, measured on the same kind of machine with nothing else running; medians of 100, in milliseconds, without and with them:
+
+| Saved game | A line of chat | A step | A wound |
+|---|---|---|---|
+| Small, 11 KB | 2.2 / 2.4 | 10.2 / 11.4 | 11.5 / 11.6 |
+| Winter Wonderland, 3.3 MB with 4 heroes of level 8 | 40.5 / 48.6 | 57.7 / 63.9 | 50.1 / 58.5 |
+| 3.3 MB with 190 heroes and 480 tokens | 56 / 70 | 151 / 165 | 150 / 163 |
+
+Working out and writing the rows takes less than 1 ms of this for a game of ordinary size, and about 3 ms for the crowd. Making all rows again took 19 ms and 118 ms.
+
 ## Error codes
 
 | Code | What it means | What to do |
@@ -385,7 +538,7 @@ game is one text; a table of its own for what changes most often would be the ne
 | `RECOVERY_NEEDED` | The marker or the database it names is missing or damaged | [Below](#recovery) |
 | `GENERATION_INVALID` | A database is incomplete, or belongs to another installation | [Below](#recovery) |
 | `SCHEMA_TOO_NEW` | A newer version of the program made it | Use that version, or restore a copy from before the upgrade |
-| `SCHEMA_OUTDATED` | It needs an upgrade step | Copy the data folder, then open with `migrate: true` |
+| `SCHEMA_OUTDATED` | It needs an upgrade step | Start the server, or run the import of the built-in content: both [upgrade it](#upgrading-an-older-database). The other tools do not |
 | `SCHEMA_INCONSISTENT` | Its record of steps does not match the program | Do not edit it; restore a copy, and report it |
 | `MIGRATION_INVALID` | A step file of the program is missing or changed | Install the program again |
 | `MIGRATION_FAILED` | A step failed and was undone; earlier steps stay | Report it; the message names the step |
@@ -400,6 +553,7 @@ game is one text; a table of its own for what changes most often would be the ne
 | `SOURCE_CHANGED` | A file changed while a data folder was being copied; nothing was taken over | Stop the server, copy its folder, and import that copy |
 | `IMPORT_BLOCKED` | The database has an import with something that blocks | Solve what the [report](#copying-a-data-folder) names in the source, then import again |
 | `NOT_IMPORTED` | The database was not filled by an import, so there is no game to play | Make one with `tools/import_saved_games.js` |
+| `ROWS_OUTDATED` | The [rows](#the-game-in-rows) of this game are not those of the saved game, so they are not read | Open the game: they are made again. The game itself is not touched |
 | `REVISION_CONFLICT` | The game in the database is not the one the change was made on; nothing was changed | Something else wrote to it: stop it. The server reads the game again |
 | `REQUEST_REUSED` | The id of an earlier request came with other values | Give a new request an id of its own |
 | `UNKNOWN_OPERATION`, `INVALID_ARGUMENT` | The request is not on the list, or has a wrong value | A fault in the caller |
@@ -449,6 +603,7 @@ works on the whole data folder, with or without a database, and does not take th
   The list has its own sum and is written after the copies were flushed, read back and checked. A new place for data in the data folder should get its line in `KINDS`;
   a new name for temporary files, in `TEMPORARY`.
 - **Refused:** links and special files anywhere in the data folder, a name that is not UTF-8, a target in the data folder or that is not there.
+- **Dates.** A copy keeps the date of its file, in the set and restored: the DM's list of earlier moments of a game goes by it.
 - **Restore** checks the set first, copies into `.restoring` in the new folder, compares every file again and only then moves it into place. A folder that has a
   file, or lies in an installation, is refused.
 - **The drill** starts the server on 127.0.0.1 only, with a passphrase of its own, and opens each saved game as the DM.
@@ -472,4 +627,22 @@ runtimes. For content: the rules of the tables, raw SQL against a published rele
 and every example pack out again with its digest. For the application's own collections: the same keys, kinds, names and fields as today's
 catalogs and files, and the command. For saved games: both layouts and saves of several versions, in and out again with every file compared;
 the unchanged server on the original and on the copy, with the same games, heroes, rooms and pictures; damaged files, odd names, a large
-save, and an import killed at each step. For playing: every command of the [way there and back](switching-to-the-database.md) run as the page has it, with play in between. For the backup: files and a database written meanwhile, a kill halfway, spoiled sets, a full disk and odd names. Continuous integration runs it on Node 22, 24 and 26 on Linux. Windows and the Alpine image are not covered yet.
+save, and an import killed at each step. For playing: every command of the [way there and back](switching-to-the-database.md) run as the page has it, with play in between. For the [rows](#the-game-in-rows): what stands in each table, 250 games
+with random damage, a worker that dies while the rows are written or made again, what a player may be told, and an evening in each campaign with a check after every step. For the Workshop and the map builder: all they write there and back, every combination of their switches, and a full disk or a kill
+at the commit of a published room, a room from a file, a region map, a copy and a restore. For the backup: files and a database written meanwhile, a kill halfway, spoiled sets, a full disk and odd names. Continuous integration runs it on Node 22, 24 and 26 on Linux.
+
+`node tools/ci/docker-switch.js` does the Docker part of that page in real containers of the Alpine image, there and back, with the page's own commands, a container killed
+during play, and the mistakes a person can make. It needs Docker and about two minutes, and does nothing when an installation is there. Continuous integration runs it too.
+
+### The ordinary tests on the database
+
+`node app/tests/on-database/run.js` runs every test file that starts a server, with that server playing from the database; `--part 1/3` runs a part, and a
+name one file. No test is changed for it, and without this command everything is as ever. `hook.js` is loaded before each file:
+
+- A server is started through `start.js`, which first imports the files that the test wrote and puts the database in use, as the command does.
+- When the test reads `state.json` or another file that is rows now, it gets what is committed at that moment. When it writes one while no server
+  runs, the folder is exported to files first and imported again at the next start. Under a running server that is an error.
+- After each server has stopped its folder is looked at: no file that belongs in the database, no row that points at nothing, and [rows](#the-game-in-rows) that are those of the saved game. Its output may have no
+  word of a change that was not saved or not undone. Each is a failure.
+
+`listed.json` has the tests that cannot pass, each with its reason. They run too, and one that passes has to be taken off.

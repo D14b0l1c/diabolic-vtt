@@ -9,9 +9,9 @@ const Packs = require("./built-in-packs.js");
 const Rulesets = require("./rulesets.js");
 
 // The collections that come with the application. The monsters of some lie in their campaign's own folder: installed(id) says
-// whether that campaign is there.
+// whether that campaign is there. One that has its monsters without its campaign is there in its first version.
 const builtIn = (installed = () => true) => Object.entries(Packs.COLLECTIONS).filter(([id, c]) => !c.inCampaign || installed(id))
-  .map(([id, { name, version }]) => ({ sourceId: id, type: "built-in", name, ruleset: Rulesets.DEFAULT, releases: [{ version }] }));
+  .map(([id, { name, version, first }]) => ({ sourceId: id, type: "built-in", name, ruleset: Rulesets.DEFAULT, releases: [{ version: first && !installed(id) ? first.version : version }] }));
 
 // What there is of one named collection: { state, name, versions, fit }. fit has a { collection, release } for each collection of that
 // id with an accepted version, the newest such release: more than one when two people chose the same id.

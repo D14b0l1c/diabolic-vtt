@@ -106,10 +106,13 @@ test("from the pier to the reef and back with no DM, through a restart", { timeo
   const map = async who => (await call("/api/play/atlas", undefined, players[who])).body.maps; assert.deepEqual((await map("Ada"))[0].places.map(p => p.name), ["The Coast", "Old Pier"]);
   dm.res.destroy();
 
-  // the disk fails: nobody has moved. Then the dive, and the same request again
+  // the disk fails: nobody has moved. Then the dive, and the same request again. (With the database there is no such file to be in the way:
+  // storage/play-workshop.test.js lets the commit fail.)
   const before = square("Ada"), blocked = f.stateFile; await until("saved", () => saved().atlas); await new Promise(r => setTimeout(r, 1300));
-  const kept = fs.readFileSync(blocked); fs.rmSync(blocked); fs.mkdirSync(blocked); fs.writeFileSync(path.join(blocked, "x"), "");
-  const lost = await travel("Ada", way.travel.id, "dive-0"); assert.deepEqual([lost.status, lost.body.error && lost.body.error.code], [507, "SAVE_FAILED"], JSON.stringify(lost.body)); fs.rmSync(blocked, { recursive: true }); fs.writeFileSync(blocked, kept);
+  if (!process.env.ON_DATABASE_STARTS) {
+    const kept = fs.readFileSync(blocked); fs.rmSync(blocked); fs.mkdirSync(blocked); fs.writeFileSync(path.join(blocked, "x"), "");
+    const lost = await travel("Ada", way.travel.id, "dive-0"); assert.deepEqual([lost.status, lost.body.error && lost.body.error.code], [507, "SAVE_FAILED"], JSON.stringify(lost.body)); fs.rmSync(blocked, { recursive: true }); fs.writeFileSync(blocked, kept);
+  }
   assert.ok(view("Ada").some(x => x.name === "Dive to the reef")); assert.deepEqual(square("Ada"), before);
   const went = await travel("Ada", way.travel.id, "dive-1"); assert.deepEqual(went.body, { went: hero.Ada }); assert.deepEqual([token("Ada").map, square("Ada")], [urls.Reef, [1, 1]], "on the disk when it is answered");
   assert.deepEqual((await travel("Ada", way.travel.id, "dive-1")).body, { went: hero.Ada, repeated: true }); assert.equal((await travel("Ada", "another", "dive-1")).body.error.code, "OPERATION_REUSED");

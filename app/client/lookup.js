@@ -25,7 +25,8 @@ function srdCard(e) {
   if (e._k === "Magic item") return `<p><i>${esc(e.type)}</i></p>${pars(e.description)}${pg}`;
   if (e._k === "Feat") return `<p><i>Prerequisite: ${esc(e.prerequisite)}</i></p>${pars(e.description)}<ul>${e.benefits.map(x => `<li>${esc(x)}</li>`).join("")}</ul>`;
   const own = typeof Scaling !== "undefined" && (catalog.monsters || []).find(x => Scaling.key(x.name) === Scaling.key(e.name));
-  const warn = typeof isDM === "function" && !isDM() ? "" : own ? `<p class="lk-own"><b>This campaign has its own ${esc(own.name)}.</b> Use the campaign version from Map → Monsters; this free-rules stat block is only for comparison.</p>` : `<p class="hint">Free-rules creature, not part of this campaign's monster list.</p>`;
+  const warn = typeof isDM === "function" && !isDM() ? "" : own ? `<p class="lk-own"><b>This campaign has its own ${esc(own.name)}.</b> Use the campaign version from Map → Monsters; this free-rules stat block is only for comparison.</p>` : `<p class="hint">Free-rules creature, not part of this campaign's monster list. What you place belongs to this game only.</p>
+    <p>How many: <select data-srd-count aria-label="How many ${esc(e.name)}">${Array.from({ length: 12 }, (_, i) => `<option>${i + 1}</option>`).join("")}</select> <button type="button" data-srd-place="${esc(e.id)}">Place on this map (hidden)</button></p>`;
   const m = e, mod = v => { const x = Math.floor((v - 10) / 2); return (x >= 0 ? "+" : "") + x; }, row = (k, v) => v ? `<b>${k}</b> ${esc(v)}<br>` : "",
     list = (t, a) => a ? `<h4>${t}</h4>${a.map(x => `<p><b>${esc(x.name)}.</b> ${esc(x.text)}</p>`).join("")}` : "";
   return warn + `<p><i>${esc(m.size)} ${esc(m.type)}${m.tags ? " (" + esc(m.tags) + ")" : ""}, ${esc(m.alignment)}</i></p>
@@ -60,7 +61,11 @@ function srdSearch() {
 }
 // a sheet opens; a map becomes the one the DM views; a token on this map is selected, as a click on it would
 $("#lookupOut").addEventListener("click", e => {
-  const b = e.target.closest("[data-lk-kind]"); if (!b) return;
+  const b = e.target.closest("[data-lk-kind]");
+  if (!b) { // a free-rules monster comes on the map that is on screen, hidden and with its numbers: the server knows them
+    const p = e.target.closest("[data-srd-place]"); if (!p || !isDM()) return;
+    return sendTold({ type: "encounter", brew: "srd-5-1:monster:" + p.dataset.srdPlace, count: Number(p.parentElement.querySelector("[data-srd-count]").value), map: viewMap() });
+  }
   const { lkKind: kind, lkId: id } = b.dataset;
   if (!localHits($("#lookupQ").value).some(h => h.kind === kind && h.id === id)) return; // only what this screen may find
   if (kind === "sheet") return openSheet(id);

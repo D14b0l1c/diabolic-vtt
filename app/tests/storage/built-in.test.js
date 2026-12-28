@@ -39,9 +39,11 @@ function filesFrom(entries) {
 }
 const sorted = files => Object.fromEntries(Object.entries(files).map(([f, rows]) => [f, [...rows].sort((a, b) => (a.id < b.id ? -1 : 1))]));
 
+const RULES = ["race", "subrace", "class", "subclass", "background"]; // these are modules of the engine, not files: content-details.test.js
 test("the SRD pack has the keys, kinds and names of today's catalogs, and nothing in the files is lost", () => {
-  const { pack, problems, entries } = loaded["srd-5-1"], today = RulesCatalog.createRulesCatalog({ srd });
+  const { pack: whole, problems, entries: all } = loaded["srd-5-1"], today = RulesCatalog.createRulesCatalog({ srd });
   assert.deepEqual(problems, []);
+  const pack = { entries: whole.entries.filter(e => !RULES.includes(e.kind)) }, entries = all - whole.entries.filter(e => RULES.includes(e.kind)).length;
   const options = RulesCatalog.KINDS.flatMap(k => today.list(k, { role: "dm" })).map(o => [o.id, o.kind, o.name]);
   const monsters = srd.monsters.map(m => ["srd-5-1:monster:" + m.id, "monster", m.name]); // served as a file today, not an option
   assert.deepEqual(pack.entries.map(e => [keyOf("srd-5-1", e), e.kind, e.name]).sort(byKey), [...options, ...monsters].sort(byKey));
@@ -52,9 +54,9 @@ test("the SRD pack has the keys, kinds and names of today's catalogs, and nothin
 });
 
 for (const [id, [form, files]] of Object.entries(MONSTERS)) test(`${id}: every monster file is an entry, carried as it is`, { skip: absent(id) }, () => {
-  const { pack, problems, kinds } = loaded[id];
+  const { pack: whole, problems, kinds } = loaded[id], pack = { entries: whole.entries.filter(e => e.kind === "monster") };
   assert.deepEqual(problems, []);
-  assert.deepEqual(kinds, { monster: Object.keys(files).length });
+  assert.equal(kinds.monster, Object.keys(files).length);
   const profiles = Object.fromEntries(Object.values(files).map(profile => [profile.name, { form, profile }]));
   assert.deepEqual(Object.fromEntries(pack.entries.map(e => [e.name, e.data])), profiles);
   assert.ok(pack.entries.every(e => e.dmOnly === true));
@@ -147,6 +149,7 @@ function copied(t) {
   const root = folder(t), app = path.join(root, "app"), campaigns = path.join(root, "campaigns"), winter = path.join(campaigns, "winter-wonderland/content/monster-profiles");
   for (const f of Object.keys(srd)) { fs.mkdirSync(path.join(app, "catalogs/srd-5.1"), { recursive: true }); fs.copyFileSync(path.join(SRD, f + ".json"), path.join(app, "catalogs/srd-5.1", f + ".json")); }
   fs.mkdirSync(winter, { recursive: true });
+  fs.writeFileSync(path.join(winter, "../collection.json"), JSON.stringify({ version: 1, entries: [] })); // the monsters alone would be the first version
   fs.writeFileSync(path.join(winter, "Ice Bat.json"), JSON.stringify({ version: 1, name: "Ice Bat", attacks: [{ name: "Bite", kind: "melee", fixedDamage: "1d4" }], statLines: [{ levels: "1-20", hp: 5, ac: 12 }] }));
   return { app, campaigns, winter, load: () => Object.fromEntries(BuiltIn.load({ app, campaigns }).map(c => [c.id, c])) };
 }

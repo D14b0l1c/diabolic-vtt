@@ -60,14 +60,14 @@ async function work(f) {
 }
 const contentOf = dir => Object.fromEntries(Object.keys(listFiles(dir)).map(rel => [rel, /\.json$/.test(rel) ? normalise(JSON.parse(fs.readFileSync(path.join(dir, rel), "utf8")), { build: true }) : fs.readFileSync(path.join(dir, rel)).toString("base64")]));
 const noLeftovers = data => { for (const d of ["games", "campaigns/custom"]) { const l = path.join(data, d); assert.deepEqual(fs.existsSync(l) ? fs.readdirSync(l).filter(n => /^\.|\./.test(n) && n !== "active.json") : [], [], d); } };
-const rowsOf = (data, game) => raw(Generations.databaseFile(data, Generations.inspect(data).generation), db => OF_A_GAME.map(n => db.prepare("SELECT count(*) AS n FROM " + n + " WHERE game_id = ?").get(game).n));
+const rowsOf = (data, game) => raw(Generations.databaseFile(data, Generations.inspect(data).generation), db => Object.fromEntries(OF_A_GAME.map(n => [n, db.prepare("SELECT count(*) AS n FROM " + n + " WHERE game_id = ?").get(game).n])));
 
 test("a game is copied and deleted and a campaign saved to the library with the same answers and files as without the database", TIME, async t => {
   const f = await taken(t), files = path.join(f.root, "files-copy"), ids = f.second;
   fs.cpSync(f.files, files, { recursive: true });
-  const had = rowsOf(f.data, ids.id); assert.ok(had.at(-1) === 1 && had[4] === 1 && had[8] > 1);
+  const had = rowsOf(f.data, ids.id); assert.ok(had.games === 1 && had.snapshots === 1 && had.kept_files > 1 && had.game_rows === 1 && had.actors > 1);
   const with_ = await work(f), content = contentOf(with_.campaign), games = fs.readdirSync(path.join(f.data, "games")).filter(n => n.startsWith("g-"));
-  assert.deepEqual(rowsOf(f.data, ids.id), OF_A_GAME.map(() => 0), "nothing of a deleted game is left in its tables");
+  assert.deepEqual(rowsOf(f.data, ids.id), Object.fromEntries(OF_A_GAME.map(n => [n, 0])), "nothing of a deleted game is left in its tables");
   assert.ok(!games.includes(ids.id)); noLeftovers(f.data);
   await f.restart(); noLeftovers(f.data);
   await f.s.stop();

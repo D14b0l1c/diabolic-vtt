@@ -7,7 +7,13 @@ const SETUP = /^[0-9a-f]{64}\.json$/, HERO = /^[a-f0-9]{32}\.json$/, HERO_PICTUR
 const BACKUPS = [["before-reset", "reset-copy", /^state-before-reset-.+$/], ["before-restore", "backup", /^before-restore-.+$/], ["manual", "backup", /^game-.+$/]];
 
 // What a stopped server leaves of work it had not finished: made again or thrown away by the next one, never read as data.
-const unfinished = parts => parts.some(p => /^\.(import-check|export|map-upload|map-delete)-/.test(p)) || (parts[0] === "games" && /^\.(new|deleted|unsettled)-g-/.test(parts[1] || "")) || /\.tmp$/.test(parts.at(-1));
+const unfinished = parts => parts.some(p => /^\.(import-check|export|map-upload|map-delete)-/.test(p)) || (parts[0] === "games" && /^\.(new|deleted|unsettled)-(g-|files\.json$)/.test(parts[1] || "")) || /\.tmp$/.test(parts.at(-1));
+
+// Files that belong to the server and to no game, below the folder of this name. What is in them is known to the module that writes them.
+const SERVER_FOLDERS = { atlas: "map-drawing", "workshop-imports": "workshop-import", "workshop-creators": "workshop-creators" };
+// What only the owner of the files may read, as the server writes it
+const PRIVATE = new Set(["sign-in", "map-drawing", "workshop-import", "workshop-creators", "backup-part"]);
+const modeOf = kind => (PRIVATE.has(kind) ? 0o600 : 0o666);
 
 // { kind, gameId, ... } for a path with "/". kind is one of the kinds of the inventory, or "other" for what the server does not know.
 // A backup also has id and backup (which of the three kinds of copies).
@@ -24,6 +30,7 @@ function classify(path) {
   if (unfinished(parts)) return { kind: "temporary" };
   if (path === "games/active.json") return { kind: "active-game" };
   if (path === "auth.json") return { kind: "sign-in" };
+  if (Object.hasOwn(SERVER_FOLDERS, top) && parts.length > 1) return { kind: SERVER_FOLDERS[top] };
   if (top === "saved-heroes") return { kind: parts.length === 2 && HERO.test(second) ? "saved-hero" : parts.length === 3 && second === "pictures" && HERO_PICTURE.test(parts[2]) ? "hero-picture" : "other" };
   const game = top === "games" ? { kind: "other" } : ofGame(parts);
   return game.kind === "other" ? game : { ...game, gameId: ROOT_ID };
@@ -34,6 +41,9 @@ function ofGame(parts) {
   if (parts.length === 1) {
     if (top === "state.json") return { kind: "live-state" };
     if (top === "map-names.json") return { kind: "map-names" };
+    if (top === "map-releases.json") return { kind: "map-release" };
+    if (top === "map-atlas.json") return { kind: "region-map" };
+    if (top === "restore-unfinished.json") return { kind: "unfinished-restore" }; // a restore that a stop cut short: whoever opens the game ends it
     if (/^state\.corrupt-.+\.json$/.test(top)) return { kind: "unread-state" };
     return copy(top, "reset-copy");
   }
@@ -43,6 +53,8 @@ function ofGame(parts) {
     if (top === "map-uploads") return { kind: "map-picture" };
     if (top === "backups") return copy(name, "backup");
   }
+  // what a backup holds beside the game, in a folder with its id (engine/backup-parts.js)
+  if (parts.length === 3 && top === "backups" && copy(name + ".json", "backup").id && /^[a-z][a-z0-9-]{0,39}\.json$/.test(parts[2])) return { kind: "backup-part" };
   return { kind: "other" };
 }
 function copy(name, where) {
@@ -71,4 +83,4 @@ function placer(platform = process.platform) {
   };
 }
 
-module.exports = { placer, ROOT_ID, ACTIVE, classify, placesOf, heroFile, heroPicture };
+module.exports = { placer, modeOf, ROOT_ID, ACTIVE, classify, placesOf, heroFile, heroPicture };
