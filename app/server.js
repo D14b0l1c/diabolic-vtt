@@ -6,7 +6,7 @@ const path = require("path");
 const crypto = require("crypto");
 const Scaling = require("./client/scaling.js");
 const RulesCatalog = require("./engine/rules-catalog.js");
-const GameState = require("./storage/legacy/game-state.js"); // where the live game is kept (docs/engineering/storage-inventory.md)
+const RoomSetups = require("./storage/legacy/room-setups.js"); // where a game's room setups are kept (docs/engineering/storage-inventory.md)
 const MapConfiguration = require("./engine/map-configuration.js");
 const MapSetupBundle = require("./engine/map-setup-bundle.js");
 const MapSetupStatus = require("./engine/map-setup-status.js");
@@ -95,11 +95,12 @@ const localAi = LocalAi.create({ env: process.env });
 // deployment's pack read live: a deployment that never uses the DM dashboard runs exactly as before). Everything below that
 // names a game's files or its pack is bound to the running game, and useGame binds them to another one.
 const library = GameLibrary.create({ dataDir: DATA, contentDir: CONTENT_DIR, packsDir: process.env.CONTENT_PACKS_DIR || "", title: DEPLOYMENT_TITLE, warn: m => console.warn(m) });
-// loading and saving a game's state goes through this and nothing else here; it knows a game by its id
-const gameStates = GameState.create({ folder: id => library.gameDir(id === library.ROOT_ID ? { layout: "root" } : { layout: "folder", id }) });
+// loading and saving a game's state, and its room setups and map names, goes through these and nothing else here; they know a
+// game by its id
+const gameStates = library.states, roomSetups = RoomSetups.create({ folder: library.stateFolder });
 let GAME_ID = library.activeId();
 let GAME_RECORD = GAME_ID === library.ROOT_ID ? null : library.game(GAME_ID); // the root game's record is made only when asked for
-let GAME_DIR, CONTENT, TITLE, THEME = null, UPLOADS, MAP_UPLOADS, MAP_CONFIGS, MAP_NAMES, BACKUPS, MANIFEST = null;
+let GAME_DIR, CONTENT, TITLE, THEME = null, UPLOADS, MAP_UPLOADS, BACKUPS, MANIFEST = null;
 let EXTRA_NOTES = [], NAVIGATION_MAPS = new Set(), LIBRARY = null;
 let ROOM_MATERIALS = null; // the pack's content/room-materials.json (engine/room-materials.js); null without the file
 let AREA_EVENTS = null; // the pack's content/area-events.json, checked once (engine/area-events.js); null without the file
@@ -114,8 +115,6 @@ function bindGame(rec) {
   CONTENT = rec ? library.contentDir(rec) : CONTENT_DIR; // campaign pack (read-only)
   UPLOADS = path.join(GAME_DIR, "uploads");
   MAP_UPLOADS = path.join(GAME_DIR, "map-uploads");
-  MAP_CONFIGS = path.join(GAME_DIR, "map-configs");
-  MAP_NAMES = path.join(GAME_DIR, "map-names.json");
   BACKUPS = path.join(GAME_DIR, "backups"); // the DM's saved-game backups (/api/v1/game/backups)
   MANIFEST = (() => { try { return CampaignManifest.loadManifest(CONTENT, m => console.error("campaign.json: " + m)); } catch (e) { console.error("campaign.json was not used: " + e.message); return null; } })();
   EXTRA_NOTES = checkedExtraNotes(MANIFEST ? MANIFEST.extraNotes : []); // campaign.json "extraNotes", checked on the disk once
@@ -131,10 +130,10 @@ function bindGame(rec) {
   THEME = (() => { try { return CampaignTheme.loadTheme(CONTENT); } catch (e) { console.error("content/theme.json was not used: " + e.message); return null; } })();
   TITLE = rec && rec.layout !== "root" ? (MANIFEST && MANIFEST.title) || rec.campaign.title || DEPLOYMENT_TITLE : DEPLOYMENT_TITLE;
   mapNames = {};
-  try { mapNames = JSON.parse(fs.readFileSync(MAP_NAMES, "utf8")); } catch {}
+  try { mapNames = roomSetups.loadNames(GAME_ID); } catch {}
   fs.mkdirSync(UPLOADS, { recursive: true });
   fs.mkdirSync(MAP_UPLOADS, { recursive: true });
-  fs.mkdirSync(MAP_CONFIGS, { recursive: true });
+  roomSetups.prepare(GAME_ID);
   fs.mkdirSync(BACKUPS, { recursive: true });
   CREATURE_FORMS = CreatureForms.checked(MANIFEST ? MANIFEST.creatureForms : [], CONTENT, m => console.error(m));
 }
@@ -722,28 +721,24 @@ function renumberSavedRooms(warn) {
     (dropped.length ? " Kept under the new name only (the old entry was left out): " + dropped.slice(0, 10).join(", ") + "." : ""));
   return plan.size;
 }
-// The DM's own room setups (map-configs/<hash of the map address>.json) of rooms the campaign renumbered: each is moved to the
+// The DM's own room setups (storage/legacy/room-setups.js) of rooms the campaign renumbered: each is moved to the
 // room's address now, with the address inside it changed and nothing else. A room that already has a setup of its own under
-// its new address keeps it, and the old file is left where it is and said. Run when a game is loaded, not on a dry run.
+// its new address keeps it, and the old one is left where it is and said. Run when a game is loaded, not on a dry run.
 function renumberMapConfigs(warn) {
-  let files;
-  try { files = fs.readdirSync(MAP_CONFIGS).filter(f => /^[0-9a-f]{64}\.json$/.test(f)); } catch { return 0; }
+  let setups;
+  try { setups = roomSetups.list(GAME_ID); } catch { return 0; }
   let moved = 0, maps = null;
-  for (const f of files) {
-    const file = path.join(MAP_CONFIGS, f);
+  for (const setup of setups) {
     try {
-      const raw = readMapConfigFile(file); if (!raw) continue;
+      const raw = setup.load(); if (!raw) continue;
       const config = JSON.parse(raw);
-      if (!config || typeof config !== "object" || typeof config.map !== "string" || mapConfigFile(config.map) !== file) continue;
+      if (!config || typeof config !== "object" || typeof config.map !== "string" || !setup.isOf(config.map)) continue;
       const to = MapConfiguration.renumberedRooms(maps = maps || catalog().maps, [config.map]).get(config.map);
       if (!to) continue;
-      const target = mapConfigFile(to), tmp = target + ".tmp";
-      if (fs.existsSync(target)) { warn("The room setup saved for " + config.map + " was not moved: " + to + " has one of its own."); continue; }
-      try { fs.writeFileSync(tmp, JSON.stringify({ ...config, map: to })); fs.renameSync(tmp, target); }
-      finally { try { fs.unlinkSync(tmp); } catch {} }
-      fs.unlinkSync(file); moved++;
+      if (!roomSetups.move(GAME_ID, config.map, to, JSON.stringify({ ...config, map: to }))) { warn("The room setup saved for " + config.map + " was not moved: " + to + " has one of its own."); continue; }
+      moved++;
       warn("The room setup saved for " + config.map + " now belongs to " + to + " (the campaign renumbered the room).");
-    } catch (e) { warn("A saved room setup (" + f + ") could not be looked at for renumbered rooms: " + e.message); }
+    } catch (e) { warn("A saved room setup (" + setup.name + ") could not be looked at for renumbered rooms: " + e.message); }
   }
   if (moved) { catCache = null; try { dropVision(); } catch {} } // (at start-up nothing is prepared yet)
   return moved;
@@ -1748,7 +1743,7 @@ function mapVision(url) {
     const room = catalog().maps.find(m => m.url === url), cols = state.grid[url] || (room && room.cols) || 30;
     const campaign = (() => { try { const n = MapConfiguration.campaignFilename(url); return n ? path.join(CONTENT, "content", "map-configs", n) : ""; } catch { return ""; } })();
     const stamp = f => { try { const st = fs.statSync(f); return st.mtimeMs + ":" + st.size; } catch (e) { return e.code || "?"; } };
-    const sig = JSON.stringify([stamp(mapConfigFile(url)), campaign && stamp(campaign), room ? [room.width, room.height, room.calibration || null] : null, cols,state.roomLightState?.[url]?.extinguished||[],state.darknessDoorState?.[url]||null]);
+    const sig = JSON.stringify([roomSetups.stamp(GAME_ID, url), campaign && stamp(campaign), room ? [room.width, room.height, room.calibration || null] : null, cols,state.roomLightState?.[url]?.extinguished||[],state.darknessDoorState?.[url]||null]);
     const kept = visionEngines.get(url);
     if (kept && kept.sig === sig) return kept.vision;
     visionLogged.delete(url);
@@ -10850,11 +10845,10 @@ function sendFile(res, file, extra = {}) {
 function safeJoin(root, rel) { const p = path.resolve(root, "." + path.sep + rel); return p.startsWith(root + path.sep) ? p : null; }
 
 // Map configuration and the DM's opt-in preference. Runtime vision (mapVision) reads both.
-function mapConfigFile(url) {
-  return path.join(MAP_CONFIGS, crypto.createHash("sha256").update(url).digest("hex") + ".json");
-}
-function readMapConfigFile(file) {
-  if (!file) return null;
+// A game's own setups are kept by storage/legacy/room-setups.js; this reads one the campaign ships.
+function readShippedMapConfig(name) {
+  if (!name) return null;
+  const file=path.join(CONTENT,"content","map-configs",name);
   try {
     if (fs.statSync(file).size > MapConfiguration.MAX_BYTES) throw new Error("Configuration exceeds size limit");
     return fs.readFileSync(file,"utf8");
@@ -10862,8 +10856,8 @@ function readMapConfigFile(file) {
 }
 function resolvedMapConfig(url) {
   return MapConfiguration.resolveConfiguration(url,
-    () => readMapConfigFile(mapConfigFile(url)),
-    () => { const name=MapConfiguration.campaignFilename(url); return name ? readMapConfigFile(path.join(CONTENT,"content","map-configs",name)) : null; });
+    () => roomSetups.load(GAME_ID,url),
+    () => readShippedMapConfig(MapConfiguration.campaignFilename(url)));
 }
 function hasVisionSetup(config) {
   const v=config?.vision;
@@ -10880,13 +10874,12 @@ function mapConfigStatus(url) {
   const applied=state.visionEnabled[url]===true ? mapVision(url) : null;
   return {...r, revision:mapConfigRevision(r), visionSetup, enabled: visionSetup && state.visionEnabled[url]===true, runtimeActive:!!applied && !applied.failed};
 }
-function writeMapConfiguration(url,config) {
+function mapConfigText(url,config) { // what is kept of a setup
   const raw=JSON.stringify(MapConfiguration.validateEnvelope(config,url));
   if(Buffer.byteLength(raw)>MapConfiguration.MAX_BYTES) throw new Error("Configuration exceeds stored size limit");
-  const file=mapConfigFile(url),tmp=file+".tmp";
-  try { fs.writeFileSync(tmp,raw); fs.renameSync(tmp,file); }
-  finally { try { fs.unlinkSync(tmp); } catch(e) { if(e.code!=="ENOENT") console.error("Configuration temporary file cleanup failed",e); } }
+  return raw;
 }
+function writeMapConfiguration(url,config) { roomSetups.save(GAME_ID,url,mapConfigText(url,config)); }
 // The checks of a save, with nothing written. Shared by the save action and a loaded room setup file.
 function checkedMapSave(url,configuration) {
   const config=MapConfiguration.validateEnvelope(configuration,url);
@@ -10954,8 +10947,7 @@ function mapConfigAction(a) {
     if(regions.length) next.regions=regions; else delete next.regions;
     writeMapConfiguration(a.url,next);
   } else if(a.type==="clear") {
-    const file=mapConfigFile(a.url);
-    try { fs.unlinkSync(file); } catch(e) { if(e.code!=="ENOENT") throw e; }
+    try { roomSetups.remove(GAME_ID,a.url); } catch(e) { if(e.code!=="ENOENT") throw e; }
     if (!resolvedMapConfig(a.url).configuration) {
       delete state.visionEnabled[a.url]; save(true);
     }
@@ -10963,12 +10955,12 @@ function mapConfigAction(a) {
     const resolved=resolvedMapConfig(a.url), current=resolved.configuration;
     if(current && resolved.source==="override") {
       const name=MapConfiguration.campaignFilename(a.url);
-      const defaults=MapConfiguration.resolveConfiguration(a.url,()=>null,()=>name?readMapConfigFile(path.join(CONTENT,"content","map-configs",name)):null).configuration;
+      const defaults=MapConfiguration.resolveConfiguration(a.url,()=>null,()=>readShippedMapConfig(name)).configuration;
       const next={...current};
       if(defaults?.grid) next.grid=defaults.grid; else delete next.grid;
       const sameVision=defaults && JSON.stringify([next.vision,next.doorIds,next.lightIds,next.terrain,next.regions])===JSON.stringify([defaults.vision,defaults.doorIds,defaults.lightIds,defaults.terrain,defaults.regions]);
       if(sameVision || (!defaults && !hasVisionSetup(next) && !next.grid && !next.terrain?.length && !next.regions?.length)) {
-        fs.unlinkSync(mapConfigFile(a.url));
+        roomSetups.remove(GAME_ID,a.url);
         if(!resolvedMapConfig(a.url).configuration) { delete state.visionEnabled[a.url]; save(true); }
       } else writeMapConfiguration(a.url,next);
     }
@@ -10987,11 +10979,11 @@ function mapConfigAction(a) {
   return mapConfigChanged(a.url,gridBefore,a.type==="clear");
 }
 // ----- room setups carried from one game to another (engine/map-setup-bundle.js) -----
-// The file holds the saved setup (the override file) of every map of this game that has one, and nothing else.
+// The file holds the saved setup (the DM's own) of every map of this game that has one, and nothing else.
 function mapSetupsExport() {
   const entries=[];
   for(const m of catalog().maps) {
-    const saved=MapConfiguration.resolveConfiguration(m.url,()=>readMapConfigFile(mapConfigFile(m.url)),()=>null).configuration;
+    const saved=MapConfiguration.resolveConfiguration(m.url,()=>roomSetups.load(GAME_ID,m.url),()=>null).configuration;
     if(saved) entries.push({map:m.url,configuration:saved});
   }
   return MapSetupBundle.pack(entries);
@@ -11003,27 +10995,26 @@ function mapSetupsPlan(text) {
   const {applicable,missing}=MapSetupBundle.plan(read.entries,maps.map(m=>m.url));
   const jobs=[], problems=[...read.problems];
   for(const e of applicable) {
-    const name=maps.find(m=>m.url===e.map).name, file=mapConfigFile(e.map);
-    try { jobs.push({url:e.map,name,file,config:checkedMapSave(e.map,e.configuration),replaces:fs.existsSync(file)}); }
+    const name=maps.find(m=>m.url===e.map).name;
+    try { jobs.push({url:e.map,name,config:checkedMapSave(e.map,e.configuration),replaces:roomSetups.exists(GAME_ID,e.map)}); }
     catch(e) { problems.push(e.message==="Grid must contain a complete square inside the map"?"The setup for "+name+" was left out because its grid does not fit this game's picture of that map.":"The setup for "+name+" was left out: "+e.message); }
   }
   return {jobs,answer:{rooms:jobs.map(j=>({map:j.url,name:j.name,replaces:j.replaces})),missing:missing.map(e=>e.map),problems}};
 }
-// All or nothing. Each file is written as a save writes it; when one cannot be written, those already written are put
-// back as they were (or taken away, where there was none) before anything else is told of them.
+// All or nothing. Each setup is written as a save writes it; when one cannot be written, those already written are put
+// back as they were (or taken away, where there was none) before anything else is told of them (roomSetups.together).
 function mapSetupsApply(jobs) {
-  const before=jobs.map(j=>{ try { return fs.readFileSync(j.file); } catch(e) { if(e.code==="ENOENT") return null; throw e; } });
-  const grids=jobs.map(j=>mapGridText(j.url));
-  let done=0;
-  try { for(;done<jobs.length;done++) writeMapConfiguration(jobs[done].url,jobs[done].config); }
-  catch(e) {
+  let grids;
+  try {
+    roomSetups.together(GAME_ID,jobs.map(j=>j.url),save=>{
+      grids=jobs.map(j=>mapGridText(j.url));
+      for(const j of jobs) save(j.url,mapConfigText(j.url,j.config));
+    });
+  } catch(e) {
+    if(!e.notPutBack) throw e; // what is there now could not be read: nothing was written
     console.error("Room setups could not be loaded",e);
-    let lost=0;
-    while(done-->0) {
-      const file=jobs[done].file,tmp=file+".tmp";
-      try { if(before[done]===null) fs.unlinkSync(file); else { fs.writeFileSync(tmp,before[done]); fs.renameSync(tmp,file); } }
-      catch(x) { lost++; console.error("Room setup could not be put back",jobs[done].url,x); }
-    }
+    const lost=e.notPutBack.length;
+    for(const {map,error} of e.notPutBack) console.error("Room setup could not be put back",map,error);
     catCache=null; for(const j of jobs) dropVision(j.url);
     throw new Error("Nothing was loaded: a room setup could not be written. "+(lost
       ? lost+" of the setups written before it could not be put back as "+(lost===1?"it was":"they were")+". Check those rooms."
@@ -11304,11 +11295,6 @@ function retireUploadedMap(full) {
   const dir = fs.mkdtempSync(path.join(GAME_DIR, ".map-delete-"));
   try { fs.renameSync(full, path.join(dir, "image")); }
   finally { cleanupMapStage(dir); }
-}
-function writeMapNames(names) {
-  const tmp = MAP_NAMES + ".tmp";
-  try { fs.writeFileSync(tmp, JSON.stringify(names)); fs.renameSync(tmp, MAP_NAMES); }
-  finally { try { fs.unlinkSync(tmp); } catch (e) { if (e.code !== "ENOENT") console.error("Map name staging cleanup failed", e); } }
 }
 function refreshMapClients(includeState) {
   catCache = null;
@@ -11813,7 +11799,7 @@ function route(req, res, url, p) {
           const name = mapName(action.name);
           if (campaignMapNameTaken(name, catalog().maps)) return fail(res, 409, "NAME_TAKEN", "A campaign room already uses that name.");
           const names = { ...mapNames, [file]: name };
-          writeMapNames(names); mapNames = names;
+          roomSetups.saveNames(GAME_ID, names); mapNames = names;
         } else if (action.type === "delete") {
           const start = catalog().maps.find(m => !m.custom && /^00 Start\b/i.test(m.name)) || catalog().maps.find(m => !m.custom);
           if (!start) return fail(res, 409, "NO_START_MAP", "A campaign start map is required before deletion");
@@ -11851,10 +11837,10 @@ function route(req, res, url, p) {
             refreshMapClients(true);
             return fail(res, 500, "MAP_DELETE_FAILED", "Could not remove map; game state was saved. Retry deletion.");
           }
-          try { fs.unlinkSync(mapConfigFile(map.url)); } catch(e) { if(e.code!=="ENOENT") console.error("Map configuration cleanup failed",e); }
+          try { roomSetups.remove(GAME_ID, map.url); } catch(e) { if(e.code!=="ENOENT") console.error("Map configuration cleanup failed",e); }
           mapDimensionCache.delete(full);
           delete mapNames[file];
-          try { writeMapNames(mapNames); } catch (e) { console.error("Map name cleanup failed", e); }
+          try { roomSetups.saveNames(GAME_ID, mapNames); } catch (e) { console.error("Map name cleanup failed", e); }
         } else return fail(res, 400, "BAD_ACTION", "Unknown map action");
         refreshMapClients(true);
         res.writeHead(204); res.end();

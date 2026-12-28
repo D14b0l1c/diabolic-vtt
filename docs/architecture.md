@@ -11,7 +11,7 @@ the engine modules, the API, the Campaign Creator's round trip, and how it is te
 |---|---|
 | `app/server.js` | The HTTP server: routes, the live event stream, `POST /api/action`, catalogs, game state, saving, the game library binding |
 | `app/engine/` | Pure modules the server (and, for some, the pages) use: rules, maps and sight, terrain and height, campaigns, security ([below](#engine-modules)) |
-| `app/storage/` | Where the live game is saved and loaded, behind one small interface; today files, in `legacy/` ([storage inventory](engineering/storage-inventory.md#the-interface-to-the-live-game)) |
+| `app/storage/` | Where the live game, its room setups and map names, and the records of games are kept, each behind a small interface; today files, in `legacy/` ([storage inventory](engineering/storage-inventory.md#the-interface-to-the-live-game)) |
 | `app/client/` | The browser pages: `index.html`, `style.css`, `app.js` and one script per tool (the DM's modes, map cards, Map Builder, sheets, dashboard, Creator, ...) |
 | `app/monster-profiles/` | The Halloween campaign's level 1 to 20 monster profiles (a pack may bring its own in `content/monster-profiles/`) |
 | `app/catalogs/srd-5.1/` | The SRD 5.1 PDF and the JSON catalogs taken from it, served at `/srd/` |

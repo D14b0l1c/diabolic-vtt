@@ -1,6 +1,6 @@
 "use strict";
 // Where the live game is kept between one run and the next: today's files. The server saves and loads a game only through the
-// three functions create() gives, so that another way of keeping it can take this one's place. What each must do is written
+// functions create() gives, so that another way of keeping it can take this one's place. What each must do is written
 // here and checked by app/tests/storage/game-state-cases.js, which every such way has to pass.
 //
 //   load(gameId)        the game as it was last saved, never changed or repaired:
@@ -14,6 +14,11 @@
 //                       from a power cut. When it throws, the one saved before is still there, whole. The error is the disk's
 //                       own, with its code (ENOSPC, EIO). It makes no backup.
 //   exists(gameId)      whether something is saved for this game.
+//   peek(gameId)        the game as it was last saved, only to look at: null when it was never saved or cannot be read. Unlike
+//                       load it changes nothing, whatever it finds.
+//   copy(gameId, newId) what is saved for the game, readable or not, is saved for another one that has nothing yet, the very
+//                       same. It answers false when nothing is saved.
+//   date(gameId)        when what is saved was made, as an ISO time; null when nothing is saved or nobody can tell.
 //
 // They answer at once and not by a promise, and the server relies on it: a save that failed is an exception where it was asked
 // for. When to save, what a failure means for the players and what is in the game are the server's.
@@ -49,8 +54,14 @@ function create({ folder }) {
   function save(gameId, text) { SafeWrite.replaceFile(fileOf(gameId), text, { retries: 20 }); }
 
   const exists = gameId => fs.existsSync(fileOf(gameId));
+  function peek(gameId) { try { return JSON.parse(fs.readFileSync(fileOf(gameId), "utf8")); } catch { return null; } }
+  function copy(gameId, newId) {
+    try { fs.copyFileSync(fileOf(gameId), fileOf(newId)); return true; } catch (e) { if (e.code === "ENOENT") return false; throw e; }
+  }
+  // the age of the file: each save puts a new one in its place, so that is the last save where the disk keeps such a date
+  function date(gameId) { try { return fs.statSync(fileOf(gameId)).birthtime.toISOString(); } catch { return null; } }
 
-  return { load, save, exists };
+  return { load, save, exists, peek, copy, date };
 }
 
 module.exports = { create };

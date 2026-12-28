@@ -8,11 +8,11 @@ function between(a,b){const i=source.indexOf(a),j=source.indexOf(b,i+a.length);a
 function setup(){
  let current={configuration:C.validateEnvelope(config()),source:"override",warnings:[]},writes=0;
  const state={visionEnabled:{}};
- const api=new Function("crypto","state","resolvedMapConfig","validMap","mapGridText","checkedMapSave","writeMapConfiguration","mapConfigChanged","mapVision","mapConfigFile","fs","MapConfiguration","save",
+ const api=new Function("crypto","state","resolvedMapConfig","validMap","mapGridText","checkedMapSave","writeMapConfiguration","mapConfigChanged","mapVision","roomSetups","GAME_ID","MapConfiguration","save",
  between("function hasVisionSetup(","function writeMapConfiguration(")+between("function mapConfigAction(","// ----- room setups carried")+"\nreturn {mapConfigStatus,mapConfigAction,mapConfigRevision};")(
  crypto,state,()=>current,u=>u===map,()=>"", (u,c)=>C.validateEnvelope(c,u),
- (u,c)=>{writes++;current={configuration:c,source:"override",warnings:[]};},()=>api.mapConfigStatus(map),()=>null,()=>"/room",
- {unlinkSync(){current={configuration:null,source:null,warnings:[]};}},C,()=>{});
+ (u,c)=>{writes++;current={configuration:c,source:"override",warnings:[]};},()=>api.mapConfigStatus(map),()=>null,
+ {remove(){current={configuration:null,source:null,warnings:[]};}},"main",C,()=>{});
  const save=(configuration,extra={})=>api.mapConfigAction({type:"save",url:map,configuration,...extra});
  return {api,save,current:()=>current,writes:()=>writes};
 }

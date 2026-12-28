@@ -89,10 +89,25 @@ test("a file the disk refuses to read is set aside like any other unreadable one
   assert.deepEqual([r.found, r.reason.code, f.kept(r.keptAs)], ["unreadable", "EIO", '{"whole":true}']);
 });
 
+test("the date of a game is the age of its file, which every save makes anew", t => {
+  const f = files(t), seen = [];
+  const at = { birthtime: new Date("2026-01-02T03:04:05.678Z") };
+  return swapped({ statSync: p => { seen.push(p); return at; } }, () => assert.equal(f.store.date("main"), "2026-01-02T03:04:05.678Z")).then(() => assert.deepEqual(seen, [f.file("main")]));
+});
+
+test("a copy that the disk refuses is the disk's own error, and only a missing game is none", async t => {
+  const f = files(t);
+  f.put("main", "{}");
+  await swapped({ copyFileSync: refuse("ENOSPC") }, () => assert.throws(() => f.store.copy("main", "g-0123456789"), e => e.code === "ENOSPC"));
+});
+
 test("the server reaches the live game's file only through the interface, and the image has the interface in it", () => {
   const app = path.join(__dirname, ".."), server = fs.readFileSync(path.join(app, "server.js"), "utf8");
   assert.doesNotMatch(server, /["'`]state\.json(\.tmp)?["'`]/, "no path to state.json is made in server.js");
   assert.deepEqual([...server.matchAll(/gameStates\.(\w+)\(/g)].map(m => m[1]).sort(), ["exists", "load", "save"]);
+  const library = fs.readFileSync(path.join(app, "engine", "game-library.js"), "utf8");
+  assert.doesNotMatch(library, /["'`](state|game|active)\.json["'`]/, "nor to a game's files in the library");
+  assert.deepEqual([...library.matchAll(/\bstates\.(\w+)\(/g)].map(m => m[1]).sort(), ["copy", "date", "peek"]);
   const docker = fs.readFileSync(path.join(app, "Dockerfile"), "utf8");
   for (const m of server.matchAll(/require\("\.\/(\w+)\//g)) assert.match(docker, new RegExp("^COPY " + m[1] + " \\./" + m[1] + "$", "m"));
 });

@@ -21,7 +21,9 @@ const crypto = require("node:crypto");
 const CampaignManifest = require("./campaign-manifest.js");
 const CampaignTheme = require("./campaign-theme.js");
 const Creator = require("./campaign-creator.js");
-const SafeWrite = require("./safe-write.js");
+const GameState = require("../storage/legacy/game-state.js"); // where the live games and the games' records are kept
+const GameRecords = require("../storage/legacy/game-records.js"); // (docs/engineering/storage-inventory.md)
+const { readJson, writeJson } = require("../storage/legacy/json-file.js");
 
 const ROOT_ID = "main";
 const GAME_ID = /^(main|g-[a-z0-9]{10})$/;
@@ -29,7 +31,6 @@ const CAMPAIGN_ID = /^[a-z0-9][a-z0-9-]{0,79}$/;
 const KINDS = ["prebuilt", "custom"];
 const CODE_LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // no 0/O or 1/I: read aloud at the table
 const CODE = /^[A-HJ-NP-Z2-9]{6}$/;
-const RECORD_BYTES = 65536;
 const SCHEMA_VERSION = 1; // the campaign pack layout this server reads (campaign.json schemaVersion; none means 1)
 
 const record = v => v !== null && typeof v === "object" && !Array.isArray(v);
@@ -41,16 +42,6 @@ const slug = v => String(v || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").repl
 const sha256 = v => crypto.createHash("sha256").update(String(v)).digest("hex");
 const isoNow = () => new Date().toISOString();
 
-function writeJson(file, value) {
-  fs.mkdirSync(path.dirname(file), { recursive: true });
-  const tmp = file + "." + crypto.randomBytes(4).toString("hex") + ".tmp";
-  SafeWrite.replaceFile(file, JSON.stringify(value, null, 2) + "\n", { tmp, flag: "wx", retries: 20 });
-}
-function readJson(file) {
-  const raw = fs.readFileSync(file);
-  if (raw.length > RECORD_BYTES) throw new RangeError("file too large");
-  return JSON.parse(raw.toString("utf8"));
-}
 // Every regular file under a folder (dot entries and links left out), as relative paths with "/".
 function walk(root, rel = "", out = []) {
   let entries = [];
@@ -101,13 +92,13 @@ function copyName(name, taken, max) {
   const used = new Set(taken.map(t => String(t).toLowerCase())), base = "Copy of " + String(name).replace(/^Copy of /, "");
   for (let i = 1; ; i++) { const end = i > 1 ? " " + i : "", n = base.slice(0, max - end.length).trim() + end; if (!used.has(n.toLowerCase())) return n; }
 }
-// What a saved game is, beside its record and its pinned campaign: what a duplicate takes with it. Its backups are the
-// original's and stay there.
-const GAME_FILES = ["state.json", "map-names.json"], GAME_FOLDERS = ["uploads", "map-uploads", "map-configs"];
+// What a saved game is, beside its record, its state and its pinned campaign: what a duplicate takes with it. Its backups are
+// the original's and stay there.
+const GAME_FILES = ["map-names.json"], GAME_FOLDERS = ["uploads", "map-uploads", "map-configs"];
 
 function create({ dataDir, contentDir, packsDir = "", title = "Diabolic VTT", warn = () => {} }) {
   const DATA = path.resolve(dataDir), CONTENT = path.resolve(contentDir), PACKS = packsDir ? path.resolve(packsDir) : "";
-  const GAMES = path.join(DATA, "games"), CAMPAIGNS = path.join(DATA, "campaigns"), ACTIVE = path.join(GAMES, "active.json");
+  const GAMES = path.join(DATA, "games"), CAMPAIGNS = path.join(DATA, "campaigns");
   const warned = new Set(), warnOnce = m => { if (!warned.has(m)) { warned.add(m); warn(m); } };
   // What a stopped server left of a game being made or deleted (never a game: a game's folder is only its id) is removed at start.
   const LEFTOVER = /^\.(new-g-[a-z0-9]{10}|deleted-g-[a-z0-9]{10}-[0-9a-f]{8})$/;
@@ -270,7 +261,12 @@ function create({ dataDir, contentDir, packsDir = "", title = "Diabolic VTT", wa
 
   // ---------- games ----------
   const gameFolder = id => path.join(GAMES, id);
-  const recordFile = id => path.join(gameFolder(id), "game.json");
+  // A game being made stands in a folder of its own beside the games until it is whole: inStage(id, fn) has fn save there.
+  const making = new Map(), stageOf = id => path.join(GAMES, ".new-" + id);
+  const inStage = (id, fn) => { making.set(id, stageOf(id)); try { return fn(); } finally { making.delete(id); } };
+  const stateFolder = id => making.get(id) || (id === ROOT_ID ? DATA : gameFolder(id));
+  const records = GameRecords.create({ dir: GAMES, folder: id => making.get(id) || gameFolder(id) });
+  const states = GameState.create({ folder: stateFolder });
   function cleanRecord(raw, id) {
     if (!record(raw) || raw.version !== 1 || raw.id !== id) throw new TypeError("not a game record");
     const c = record(raw.campaign) ? raw.campaign : {};
@@ -281,10 +277,10 @@ function create({ dataDir, contentDir, packsDir = "", title = "Diabolic VTT", wa
   }
   function readRecord(id) {
     if (!GAME_ID.test(id)) return null;
-    try { return cleanRecord(readJson(recordFile(id)), id); }
-    catch (e) { if (e.code !== "ENOENT") warnOnce("The game record " + id + " cannot be read and is left out: " + e.message); return null; }
+    try { const raw = records.load(id); return raw === undefined ? null : cleanRecord(raw, id); }
+    catch (e) { warnOnce("The game record " + id + " cannot be read and is left out: " + e.message); return null; }
   }
-  const saveRecord = r => writeJson(recordFile(r.id), r);
+  const saveRecord = r => records.save(r.id, r);
   const newCode = () => { const taken = new Set(games().map(g => g.joinCode)); for (;;) { let c = ""; for (let i = 0; i < 6; i++) c += CODE_LETTERS[crypto.randomInt(CODE_LETTERS.length)]; if (!taken.has(c)) return c; } };
   const newId = () => { for (;;) { const id = "g-" + crypto.randomBytes(5).toString("hex"); if (!fs.existsSync(gameFolder(id))) return id; } };
   const newKey = () => crypto.randomBytes(18).toString("base64url");
@@ -294,8 +290,7 @@ function create({ dataDir, contentDir, packsDir = "", title = "Diabolic VTT", wa
     const have = readRecord(ROOT_ID);
     if (have) return have;
     const deployment = campaigns().find(c => c.source === "deployment" && c.dir === CONTENT);
-    let started = null;
-    try { started = fs.statSync(path.join(DATA, "state.json")).birthtime.toISOString(); } catch {}
+    const started = states.date(ROOT_ID);
     const r = { version: 1, id: ROOT_ID, name: text(title, 80) || "Game", layout: "root", mode: "play",
       campaign: { ref: deployment ? deployment.ref : "", title: deployment ? deployment.title : text(title, 120), templateVersion: null, fingerprint: "live" },
       joinCode: null, dmKeyHash: null, createdAt: started || isoNow(), lastPlayedAt: null };
@@ -305,7 +300,7 @@ function create({ dataDir, contentDir, packsDir = "", title = "Diabolic VTT", wa
   }
   function games() {
     let names = [];
-    try { names = fs.readdirSync(GAMES, { withFileTypes: true }).filter(d => d.isDirectory() && GAME_ID.test(d.name)).map(d => d.name); } catch {}
+    try { names = records.list().filter(id => GAME_ID.test(id)); } catch {}
     return names.map(readRecord).filter(Boolean).sort((a, b) => String(b.lastPlayedAt || b.createdAt).localeCompare(String(a.lastPlayedAt || a.createdAt)));
   }
   const game = id => (typeof id === "string" && GAME_ID.test(id) ? (id === ROOT_ID ? rootGame() : readRecord(id)) : null);
@@ -315,13 +310,13 @@ function create({ dataDir, contentDir, packsDir = "", title = "Diabolic VTT", wa
   // The game the server runs: the one active.json names, else the root game. Read without writing anything, so a server that
   // never uses the dashboard keeps the data folder exactly as it was.
   function activeId() {
-    try { const a = readJson(ACTIVE); if (record(a) && typeof a.id === "string" && a.id !== ROOT_ID && readRecord(a.id)) return a.id; } catch {}
+    try { const a = records.loadActive(); if (record(a) && typeof a.id === "string" && a.id !== ROOT_ID && readRecord(a.id)) return a.id; } catch {}
     return ROOT_ID;
   }
   // A write that reports a failure although the file names the game now (a network disk can do that) has done its work.
   function setActive(id) {
-    try { writeJson(ACTIVE, { id, at: isoNow() }); }
-    catch (e) { let named = null; try { named = readJson(ACTIVE); } catch {} if (!record(named) || named.id !== id) throw e; }
+    try { records.saveActive({ id, at: isoNow() }); }
+    catch (e) { let named = null; try { named = records.loadActive(); } catch {} if (!record(named) || named.id !== id) throw e; }
   }
   // A copy of a pack that is one version of it: a pack that changed while it was copied is copied again, once. Its fingerprint.
   function pinCopy(from, to) {
@@ -339,14 +334,14 @@ function create({ dataDir, contentDir, packsDir = "", title = "Diabolic VTT", wa
     const c = campaign(campaignRef);
     if (!c) throw new RangeError("There is no campaign " + campaignRef + ".");
     const id = newId(), dir = gameFolder(id), dmKey = newKey();
-    const tmp = path.join(GAMES, ".new-" + id);
+    const tmp = stageOf(id);
     fs.mkdirSync(tmp, { recursive: true });
     try {
       const pinned = pinCopy(c.dir, path.join(tmp, "campaign"));
       const r = { version: 1, id, name: text(name, 80) || c.title, layout: "folder", mode: mode === "authoring" ? "authoring" : "play",
         campaign: { ref: c.ref, title: c.title, schemaVersion: c.schemaVersion, templateVersion: c.templateVersion, fingerprint: pinned },
         joinCode: newCode(), dmKeyHash: sha256(dmKey), createdAt: isoNow(), lastPlayedAt: null, ...(openDm === true && mode !== "authoring" ? { openDm: true } : {}) };
-      writeJson(path.join(tmp, "game.json"), r);
+      inStage(id, () => saveRecord(r));
       fs.renameSync(tmp, dir);
       return { game: readRecord(id), dmKey };
     } catch (e) { fs.rmSync(tmp, { recursive: true, force: true }); throw e; }
@@ -375,23 +370,25 @@ function create({ dataDir, contentDir, packsDir = "", title = "Diabolic VTT", wa
   function contents(id) {
     const r = saved(id), dir = gameDir(r), count = (sub, re) => { try { return fs.readdirSync(path.join(dir, sub)).filter(f => !f.startsWith(".") && re.test(f)).length; } catch { return 0; } };
     let heroes = [];
-    try { const s = JSON.parse(fs.readFileSync(path.join(dir, "state.json"), "utf8")); heroes = s.sheets.filter(h => record(h) && !h.role).map(h => text(h.name, 60) || "A hero without a name"); } catch {}
+    try { heroes = states.peek(r.id).sheets.filter(h => record(h) && !h.role).map(h => text(h.name, 60) || "A hero without a name"); } catch {}
     return { heroes, pictures: count("uploads", /./), maps: count("map-uploads", /./), backups: count("backups", /\.json$/) };
   }
   // An independent copy: its own id, join code and DM key, its own copy of the saved game, the pictures, the maps and their
   // setups, and the campaign (the root game's is pinned as it is now, as Start does). Every file is copied, none is shared; the
   // copy is made beside the games and put in its place in one step.
   function duplicateGame(id, name) {
-    const r = saved(id), from = gameDir(r), nid = newId(), tmp = path.join(GAMES, ".new-" + nid), dmKey = newKey();
+    const r = saved(id), from = gameDir(r), nid = newId(), tmp = stageOf(nid), dmKey = newKey();
     fs.mkdirSync(tmp, { recursive: true });
     try {
       const pinned = pinCopy(packDir(r), path.join(tmp, "campaign"));
+      inStage(nid, () => states.copy(r.id, nid));
       for (const f of GAME_FILES) { try { fs.copyFileSync(path.join(from, f), path.join(tmp, f)); } catch (e) { if (e.code !== "ENOENT") throw e; } }
       for (const d of GAME_FOLDERS) if (fs.existsSync(path.join(from, d))) copyPack(path.join(from, d), path.join(tmp, d));
       const live = r.layout === "root" ? campaigns().find(c => c.source === "deployment" && c.dir === CONTENT) : null;
       const of = live ? { ref: live.ref, title: live.title, schemaVersion: live.schemaVersion, templateVersion: live.templateVersion } : r.campaign;
-      writeJson(path.join(tmp, "game.json"), { version: 1, id: nid, name: text(name, 80) || copyName(r.name, games().map(g => g.name), 80), layout: "folder", mode: r.mode,
-        campaign: { ...of, fingerprint: pinned }, joinCode: newCode(), dmKeyHash: sha256(dmKey), createdAt: isoNow(), lastPlayedAt: null });
+      const copy = { version: 1, id: nid, name: text(name, 80) || copyName(r.name, games().map(g => g.name), 80), layout: "folder", mode: r.mode,
+        campaign: { ...of, fingerprint: pinned }, joinCode: newCode(), dmKeyHash: sha256(dmKey), createdAt: isoNow(), lastPlayedAt: null };
+      inStage(nid, () => saveRecord(copy));
       moveFolder(tmp, gameFolder(nid));
     } catch (e) { discard(tmp); throw e; }
     return { game: readRecord(nid), dmKey };
@@ -409,7 +406,7 @@ function create({ dataDir, contentDir, packsDir = "", title = "Diabolic VTT", wa
   }
   const byCode = code => { const c = String(code || "").toUpperCase().replace(/[^A-Z0-9]/g, ""); return CODE.test(c) ? games().find(g => g.joinCode === c) || null : null; };
 
-  return { ROOT_ID, campaigns, campaign, createCustomCampaign, games, game, rootGame, gameDir, contentDir: packDir, activeId, setActive,
+  return { ROOT_ID, states, stateFolder, campaigns, campaign, createCustomCampaign, games, game, rootGame, gameDir, contentDir: packDir, activeId, setActive,
     createGame, dmKeyMatches, newDmKey, repin, touch, byCode, renameGame, contents, duplicateGame, deleteGame, renameCampaign, duplicateCampaign, deleteCampaign, fingerprint: dir => fingerprint(dir), campaignsDir: CAMPAIGNS, gamesDir: GAMES };
 }
 // What a screen may be told of a game (never the DM key's hash or a folder).

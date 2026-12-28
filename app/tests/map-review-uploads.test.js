@@ -3,7 +3,7 @@
 // deterministic filesystem faults. Authentication and unrelated game actions
 // remain covered by the full-server HTTP integration tests.
 const test=require("node:test"),assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),os=require("node:os"),vm=require("node:vm"),crypto=require("node:crypto");
-const {EventEmitter}=require("node:events"),MapGrid=require("../engine/map-grid");
+const {EventEmitter}=require("node:events"),MapGrid=require("../engine/map-grid"),RoomSetups=require("../storage/legacy/room-setups.js");
 const source=fs.readFileSync(path.join(__dirname,"../server.js"),"utf8");
 const png=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR4nGOsMDrBwMDAxMDAwMDAAAARMgF27jm9cAAAAABJRU5ErkJggg==","base64");
 const jpeg=Buffer.from("/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAAMABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDlqKKK9k8kKKKKAP/Z","base64");
@@ -11,7 +11,7 @@ const copy=x=>JSON.parse(JSON.stringify(x));
 function block(a,b){const i=source.indexOf(a),j=source.indexOf(b,i);assert.ok(i>=0&&j>i,a);return source.slice(i,j);}
 function fail(){throw Object.assign(Error("Injected filesystem failure"),{code:"EIO"});}
 function fixture(t){
- const root=fs.mkdtempSync(path.join(os.tmpdir(),"vtt-map-fault-")),DATA=path.join(root,"data"),CONTENT=path.join(root,"content"),MAP_UPLOADS=path.join(DATA,"map-uploads"),UPLOADS=path.join(DATA,"uploads"),MAP_NAMES=path.join(DATA,"map-names.json"),stateFile=path.join(DATA,"state.json");
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),"vtt-map-fault-")),DATA=path.join(root,"data"),CONTENT=path.join(root,"content"),MAP_UPLOADS=path.join(DATA,"map-uploads"),UPLOADS=path.join(DATA,"uploads"),stateFile=path.join(DATA,"state.json");
  t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
  for(const dir of [MAP_UPLOADS,UPLOADS,path.join(DATA,"map-configs"),path.join(CONTENT,"Lairs/images")])fs.mkdirSync(dir,{recursive:true});
  for(const name of ["00 Start","01 Vampire Lair"])fs.writeFileSync(path.join(CONTENT,"Lairs/images",name+" map.png"),png);
@@ -19,11 +19,10 @@ function fixture(t){
  const io=new Proxy(fs,{get(target,key){const fn=target[key];if(typeof fn!=="function")return fn;return (...args)=>{const i=faults.findIndex(f=>f.key===key&&f.match(...args));if(i>=0){const f=faults.splice(i,1)[0];return f.run(...args);}return fn.apply(target,args);};}});
  const enc=rel=>"/content/"+encodeURI(rel),IMG=/\.(png|jpe?g|webp|gif)$/i;
  const state={map:enc("Lairs/images/00 Start map.png"),tokens:[],sheets:[],grid:{},init:{},progress:{},visionEnabled:{},encounterRolls:[],monsterCombatRolls:[]};
- const ctx=vm.createContext({Buffer,fs:io,path,crypto,MapGrid,DATA,GAME_DIR:DATA,CONTENT,MAP_UPLOADS,UPLOADS,MAP_NAMES,IMG,enc,state,mapNames:{},TITLE:"Test",SRD:path.join(root,"srd"),BOOKS:path.join(root,"books"),MAP_COUNT_LIMIT:100,MAP_BYTES_LIMIT:500e6,
+ const ctx=vm.createContext({Buffer,fs:io,path,crypto,MapGrid,DATA,GAME_DIR:DATA,CONTENT,MAP_UPLOADS,UPLOADS,GAME_ID:"main",roomSetups:RoomSetups.create({folder:()=>DATA}),IMG,enc,state,mapNames:{},TITLE:"Test",SRD:path.join(root,"srd"),BOOKS:path.join(root,"books"),MAP_COUNT_LIMIT:100,MAP_BYTES_LIMIT:500e6,
   console:{error:(...args)=>errors.push(args)},listMd:()=>[],profileOf:()=>null,read:()=>"",resolvedMapConfig:()=>({configuration:null}),
   listImages:dir=>{try{return fs.readdirSync(path.join(CONTENT,dir)).filter(f=>IMG.test(f)).map(file=>({file,url:enc(dir+"/"+file)}));}catch{return[];}},
   mapDM:()=>true,mb:n=>String(Math.round(n/1e5)/10),safeJoin:(base,rel)=>{const f=path.resolve(base,rel);return f.startsWith(base+path.sep)?f:null;},
-  mapConfigFile:url=>path.join(DATA,"map-configs",crypto.createHash("sha256").update(url).digest("hex")+".json"),
   save:()=>io.writeFileSync(stateFile,JSON.stringify(ctx.state)),
   moveHero:(sh,url)=>{sh.room=url;for(const token of ctx.state.tokens)if(token.sheetId===sh.id)token.map=url;},
   dropTokens:tokens=>{ctx.state.tokens=ctx.state.tokens.filter(t=>!tokens.includes(t));},
