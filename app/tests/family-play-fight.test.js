@@ -305,6 +305,7 @@ test("a player who leaves: after a while the hero steps out by itself, is in no 
   assert.equal(saved.away[C].tokens.length, 1, "its token is kept aside with the game");
   assert.ok(!saved.tokens.some(k => k.sheetId === C));
   // the fight is won without it: only the heroes who are there share the experience
+  await sleep(2 * Number(FAST.AUTO_DM_IDLE_MS)); // f.all looked as the DM, and while a DM is there the table gives no experience by itself
   for (const end = Date.now() + 90000; f.fight() && Date.now() < end;) {
     const up = f.up(), m = f.one.state().tokens.find(k => k.name === "Grumble");
     if (up && m) { await f.send(up.screen, { type: "fightDo", targetId: m.id, key: "atk:0" }); await f.send(up.screen, { type: "initDone", map: HALL, sheetId: up.id }); } // (a hero too far away to swing ends its turn)
