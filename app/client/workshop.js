@@ -84,7 +84,8 @@
     async function readPages(from, to) {
       const { Pdf, Reader } = await host.tools(true), pages = []; let lost = 0, letters = 0, pictures = 0; to = Math.min(to, pdf.doc.count);
       for (let n = from; n <= to; n++) { const p = await pdf.doc.page(n); pages.push({ ...p, n }); lost += p.lost; pictures += p.pictures; letters += p.lines.reduce((s, l) => s + l.text.length, 0); if (n % 20 === 0) { say(`Reading page ${n} of ${to}...`); await host.wait(0); } }
-      if (letters < 40) throw Error(pictures ? "This PDF holds pictures of pages and no text, so there is nothing to read. Use a PDF whose text you can mark and copy, or type the text of one thing below." : "There is no text on these pages.");
+      if (letters < 40 && pictures && host.map) c.mapFile = pdf.file;
+      if (letters < 40) throw Error(pictures ? "This PDF holds pictures of pages and no text, so there is nothing to read. If it is a map, bring it in as one. Otherwise use a PDF whose text you can mark and copy, or type the text of one thing below." : "There is no text on these pages.");
       const found = Reader.find(Pdf.tidy(pages).flatMap(p => p.lines.map(l => ({ ...l, page: p.n })))); if (lost > letters * 0.02) found.notes.unshift(`${lost} letters of this PDF do not say what they are, so look closely at the texts.`);
       await begin({ ...found, how: "pdf", name: pdf.name, title: (c.draft && c.draft.name === pdf.name && c.draft.title) || titleOf(pdf.doc.title.length > 3 && !/^(microsoft word|untitled)|\.(docx?|indd|pages)\b/i.test(pdf.doc.title) ? pdf.doc.title : pdf.name) || "My homebrew", author: pdf.doc.author, pages: pdf.doc.count, from, to });
     }
@@ -100,6 +101,7 @@
       const found = Reader.find(lines); if (!found.entries.length) throw Error("This sheet is still empty. Write behind the colons, save it, and choose it again.");
       await begin({ ...found, how: "text", name: file.name, title: titleOf(file.name) || "My homebrew" }); return true;
     }
+    c.asMap = () => { const f = c.mapFile; c.mapFile = null; c.bad = false; c.message = "Check the map below."; host.render(); host.map(f); };
     c.sheet = kind => run("Making the sheet...", async () => { const { Formats } = await host.tools(); host.save(new Blob([Formats.sheet(kind)], { type: "text/plain" }), kind + "-sheet.txt"); c.message = "Saved. Fill it in with any writing program, keep it as text or save it as a PDF, and choose it here."; });
     c.paste = (text, kind) => run("Reading the text...", async () => {
       const { Reader } = await host.tools(); if (!String(text).trim()) throw Error("Paste the text first."); const found = Reader.find(Reader.linesOf(text), { as: kind || "" });
@@ -131,8 +133,9 @@
       Draft.told(d, c.entries); d.open = Draft.next(d, -1); if (d.entries.some(e => Draft.stateOf(e) === "open")) c.draft = d;
     }
     c.send = file => run("Checking the file...", async () => {
-      await drop(); await dropBundle(); c.draft = null; pdf = null; c.pasted = null;
-      if (/\.pdf$/i.test(file.name) || file.type === "application/pdf") { say("Reading the PDF..."); const { Pdf } = await host.tools(true); pdf = { name: file.name, doc: await Pdf.open(new Uint8Array(await file.arrayBuffer())) }; return readPages(1, pdf.doc.count); }
+      await drop(); await dropBundle(); c.draft = null; pdf = null; c.pasted = null; c.mapFile = null;
+      if (/\.pdf$/i.test(file.name) || file.type === "application/pdf") { say("Reading the PDF..."); const { Pdf } = await host.tools(true); pdf = { name: file.name, file, doc: await Pdf.open(new Uint8Array(await file.arrayBuffer())) }; return readPages(1, pdf.doc.count); }
+      if (host.map && host.isMap(file)) { c.message = "This is a map. Check it below."; host.map(file); return; }
       if (await readSheet(file)) return;
       c.file = await (await send("POST", "/imports", { purpose: /\.zip$/i.test(file.name) ? "rooms" : "content", fileName: file.name, declaredBytes: file.size }, { "Idempotency-Key": host.newKey() })).json();
       try { await call(`/imports/${c.file.id}/file`, { method: "PUT", body: file }); } catch (e) { await drop(); throw e; }
@@ -292,10 +295,10 @@
         ${p.fault ? "" : `<button type="button" class="mini" data-w="part" data-n="${p.n}">Look at it</button>`}</li>`).join("")}</ol></section>`;
   }
   const HTML = c => `<p class="hint">Bring in your own spells, monsters, items, classes and more. Choose a file, check what was found, add it. Nothing is added before you have seen it.</p>
-    ${c.draft ? "" : `<h4>1. Choose</h4><label class="upload">Choose a file: a PDF, a filled-in sheet, a homebrew file (JSON), a table (CSV) or rooms (ZIP) <input type="file" data-w="file" accept=".pdf,.txt,.json,.csv,.tsv,.zip,application/pdf,application/json,text/csv,application/zip"></label>
+    ${c.draft ? "" : `<h4>1. Choose</h4><label class="upload">Choose a file: a PDF, a filled-in sheet, a homebrew file (JSON), a table (CSV), a map or rooms (ZIP) <input type="file" data-w="file" accept="image/*,.dd2vtt,.uvtt,.df2vtt,.pdf,.txt,.json,.csv,.tsv,.zip,application/pdf,application/json,text/csv,application/zip"></label>
     <details data-w="paste"${c.pasted ? " open" : ""}><summary>Or paste the text</summary><form data-w="paste"><label>From a web page or a document, the name first <textarea name="text" rows="6"></textarea></label><label>It is <select name="kind">${option("", "see for yourself", "")}${PASTE.map(([k, t]) => option(k, t, "")).join("")}</select></label><button type="submit" class="mini">Read it</button></form></details>
     <details data-w="sheets"><summary>Or fill in a blank sheet</summary><form data-w="sheet"><label>A sheet for <select name="kind">${[...PASTE, ["effect", "an effect"]].map(([k, t]) => option(k, t, "")).join("")}</select></label><button type="submit" class="mini">Save the blank sheet</button><p class="hint">It asks for the standard fields of that kind. Fill it in with any writing program, then choose it above.</p></form></details>`}
-    <p data-w="message" role="status" class="${c.bad ? "bad" : "hint"}">${esc(c.busy || c.message)}</p>
+    <p data-w="message" role="status" class="${c.bad ? "bad" : "hint"}">${esc(c.busy || c.message)}</p>${c.mapFile && !c.busy ? `<button type="button" class="mini" data-w="asMap">This is a map</button>` : ""}
     ${c.bundle && !c.busy ? bundle(c) : ""}${c.draft && c.drawDraft ? c.drawDraft(c.draft, esc) : ""}${c.file && !c.busy && !c.draft ? `<section class="ws-file"><h4>${esc(c.file.fileName)} <button type="button" class="mini" data-w="close">Put it away</button></h4>${c.file.error ? `<p class="bad">${esc(c.file.error.message)}</p>` : ""}${problems(c)}${
       c.file.state === "needs_mapping" ? table(c) : ""}${c.file.state === "ready" ? preview(c) + (c.file.table ? `<details><summary>Change the columns</summary>${table(c)}</details>` : "") : ""}${["queued", "checking"].includes(c.file.state) ? `<button type="button" class="mini" data-w="again">Check again</button>` : ""}</section>` : ""}
     ${people(c)}${installed(c)}${passOn(c)}`;
@@ -310,7 +313,7 @@
 
   function mount(doc) {
     const box = typeof doc.getElementById === "function" ? doc.getElementById("workshop") : null; if (!box || box.dataset.ready) return null;
-    box.dataset.ready = "1"; box.innerHTML = `<summary><b>Homebrew</b></summary><div data-w="body"></div>`;
+    box.dataset.ready = "1"; box.innerHTML = `<summary><b>Homebrew</b></summary><div data-w="body"></div><div data-w="map"></div>`;
     let drawn = "", typed = null, lastOpen; const loaded = new Set();
     const body = box.querySelector('[data-w="body"]');
     const c = controller({
@@ -322,6 +325,7 @@
         for (const f of files) if (!loaded.has(f)) { await new Promise((yes, no) => { const s = doc.createElement("script"); s.src = ContentKey.src(f); s.onload = yes; s.onerror = () => { s.remove(); no(Error("A part of this page could not be loaded. Try again.")); }; doc.head.appendChild(s); }); loaded.add(f); }
         return { Draft: window.HomebrewDraft, Reader: window.HomebrewText, Formats: window.ImportFormats, Pdf: window.PdfText };
       },
+      isMap: file => typeof MapImport === "object" && !!MapImport.panel && MapImport.fits(file), map: file => MapImport.panel.bring(file, box.querySelector('[data-w="map"]')),
       newKey: () => "ws-" + (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2, 14)),
       render() {
         box.hidden = !c.able || !c.able.operations.includes("imports"); if (box.hidden) return;
@@ -338,7 +342,7 @@
       const list = e.target.dataset && e.target.dataset.w === "mine"; if (list && e.target.open && !c.rooms && !c.busy) c.readOwn(); if (list && !e.target.open && !c.busy) c.rooms = null; }, true); // (read again each time it is opened)
     box.addEventListener("click", e => {
       const k = e.target.dataset && e.target.dataset.w;
-      if (["again", "more", "close", "closeBundle", "install"].includes(k)) c[k]();
+      if (["again", "more", "close", "closeBundle", "install", "asMap"].includes(k)) c[k]();
       if (k === "all" || k === "valid") c.choose(k);
       if (k === "choose") c.choose([...body.querySelectorAll('[data-w="entry"]:checked')].map(i => i.value));
       if (k === "take") c.take(e.target.dataset.id); if (k === "revoke" && confirmed("Take this invitation back? Its key stops working at once.")) c.revoke(e.target.dataset.id); if (k === "hideKey") { c.key = null; e.target.parentElement.remove(); }

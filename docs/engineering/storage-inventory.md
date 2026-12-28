@@ -1,6 +1,6 @@
 # Storage inventory
 
-What the server writes to the disk today, operation by operation: 89 operations, and 177 functions in the source that write. It is the list to work from before the game's data moves into a database: an operation that is not here has not been thought about, and must not be moved. A test keeps it complete ([The guard](#the-guard)).
+What the server writes to the disk today, operation by operation: 89 operations, and 176 functions in the source that write. It is the list to work from before the game's data moves into a database: an operation that is not here has not been thought about, and must not be moved. A test keeps it complete ([The guard](#the-guard)).
 
 The game is one object in memory. An action changes it, the sender is answered and every screen is told, and up to a second later the whole game is written as one file. `<game>` below is the game's own folder: the data folder itself for the first ("root") game, `games/<id>/` for the others. "Server" in the column Scope means data that belongs to no single game.
 

@@ -26,7 +26,7 @@ In all of them a spot that is missing is asked for, and you may fill it in or sk
 These are no part of a homebrew file, because they belong to a game and not to a collection.
 
 - **A character** is a hero with its own file. The guided builder and the hero's sheet are where it is made.
-- **A map** is a picture and its [room setup](map-configuration.md): the size of a square, walls, doors, windows, lights and areas. Only the picture is needed. How rooms are brought in is in [the Workshop](workshop.md#rooms).
+- **A map** is a picture and its [room setup](map-configuration.md): the size of a square, walls, doors, windows, lights and areas. Only the picture is needed. It comes from [a picture, a PDF or a Universal VTT file](map-import.md), or as [rooms in a ZIP](workshop.md#rooms).
 
 ## Every kind and its fields
 

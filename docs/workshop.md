@@ -21,7 +21,7 @@ why, installing answers 503, and the rest of the server runs as always.
 
 With the Workshop on, the DM has **Homebrew** on the Characters tab, under **Saved-game backups**.
 
-1. **Choose a file**, or paste text, or [fill in a blank sheet](import-formats.md). [A PDF](homebrew-pdf.md) is read on your screen, and what it does not say you fill in or skip. For a table, say who made it, which version it is, what its rows are and what each column means, then **Check the table**. The columns
+1. **Choose a file**, or paste text, or [fill in a blank sheet](import-formats.md). [A PDF](homebrew-pdf.md) is read on your screen, and what it does not say you fill in or skip. [A map](map-import.md) opens its own check below. For a table, say who made it, which version it is, what its rows are and what each column means, then **Check the table**. The columns
    it knows are filled in.
 2. Read what is to be put right, by row and column or by entry. What a box can put right is asked for on the spot. Anything else you put right in the file and choose it again, or take only the entries without errors.
 3. **Install** adds exactly the ticked entries. It changes no game.

@@ -15,7 +15,7 @@ test("the file is complete, reaches nothing outside itself and is the same each 
   assert.match(name, /^diabolic-vtt-character-builder-\d+\.\d+\.\d+.*\.html$/);
   assert.equal(build().html, html);
   const list = scripts(html), rest = html.replace(/<script>[\s\S]*?<\/script>/g, "");
-  assert.equal(list.length, 17, "the rules lists, then the sixteen scripts of the page");
+  assert.equal(list.length, 19, "the rules lists, then the eighteen scripts of the page");
   for (const s of list) new vm.Script(s);
   assert.doesNotMatch(rest, /<script|<link rel="stylesheet"|@import|url\((?!["']?data:)|Back to the table/);
   assert.match(rest, /default-src 'none'/);
