@@ -183,7 +183,7 @@ The campaign library and the game instances ([DM dashboard](dm-dashboard.md)). E
 | GET, POST | `/api/builder/{kind}` | dashboard | `{"name","data","own"?,"origin"?,"dmOnly"?}`, or `{"things":[...]}` | 200 the list, whole with `?data=1`. 201 what was made. 400 `NOT_USABLE` with `findings`; 404 `UNKNOWN_KIND`; 507 `LIBRARY_FULL`. |
 | GET, PUT, DELETE | `/api/builder/{kind}/{id}` | dashboard | PUT `{"rev","name"?,"data"?,"own"?}`; DELETE `?rev=` | 200. 404 `NOT_FOUND`; 409 `CHANGED_MEANWHILE` when it was saved since that `rev`. |
 | POST | `/api/builder/{kind}/{id}/copy` | dashboard | - | 201 the copy. |
-| POST | `/api/builder/{kind}/{id}/add` | dashboard + the game's DM key, or DM of the running game for a campaign | `{"operationId","campaign" or "game","replace"?}` | 200 `{"status":"added" or "waiting","name","target"}`. 409 `NAME_TAKEN`, `READ_ONLY_CAMPAIGN`, `OPERATION_REUSED`; 403 `DM_KEY_REQUIRED`. |
+| POST | `/api/builder/{kind}/{id}/add` | dashboard + the game's DM key, or DM of the running game for a campaign | `{"operationId","campaign" or "game","replace"?}` | 200 `{"status":"added" or "waiting","name","target","sameName"?}`; `sameName`: the open game's campaign has a monster of that name too. 409 `NAME_TAKEN`, `READ_ONLY_CAMPAIGN`, `OPERATION_REUSED`; 403 `DM_KEY_REQUIRED`. |
 
 With `ONE_CODE=1` ([one code for everybody](dm-dashboard.md#one-code-for-everybody)) a game's join code is accepted wherever its DM key is, and Start, Resume, rename, duplicate and delete answer 409 `DM_SEATED` while another browser is the game's DM (`x-device` says which browser asks; on the event stream, `device=`). A second DM's event stream gets one `refused` message (`DM_SEATED`) and is closed.
 

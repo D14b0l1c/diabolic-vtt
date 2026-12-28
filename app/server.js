@@ -13408,7 +13408,12 @@ function builderRoute(req, res, url, p) {
   }
   if (what && req.method !== "POST") return only("POST");
   if (what === "/copy") return post(async () => json(201, await builderLibrary.copy(kind, id)));
-  if (what === "/add") return post(async input => json(200, await builderLibrary.add(kind, id, input.operationId, builderTarget(req, url, kind, input))));
+  if (what === "/add") return post(async input => {
+    const at = builderTarget(req, url, kind, input), done = await builderLibrary.add(kind, id, input.operationId, at);
+    // a creature of the campaign itself is never replaced: whoever adds one of its name is told that there are two now
+    const two = at.type === "game" && !at.later && at.id === GAME_ID && kind === "monster" && !(GAME_RECORD && GAME_RECORD.mode === "authoring") && catalog().monsters.some(m => m.name.toLowerCase() === done.name.toLowerCase());
+    return json(200, { ...done, ...(two ? { sameName: true } : {}) });
+  });
   if (req.method === "GET") return answer(async () => json(200, await builderLibrary.get(kind, id)));
   if (req.method === "PUT") return post(async input => json(200, await builderLibrary.put({ ...input, kind, id })));
   if (req.method === "DELETE") return answer(async () => json(200, { deleted: await builderLibrary.remove(kind, id, Number(url.searchParams.get("rev"))) }));
