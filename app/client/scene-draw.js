@@ -7,7 +7,7 @@
 })(typeof globalThis === "object" ? globalThis : this, function (Geometry) {
   const T = Geometry.TICKS, WALL = 0.25, PAPER = "#d9ccb0", INK = "#241a14", PLAIN = "#b9ad97"; // a wall is a quarter square thick
   // what lies under what, inside one layer
-  const DEPTH = { floor: 0, terrain: 1, prop: 2, wall: 3, opening: 4, light: 5 };
+  const DEPTH = { floor: 0, terrain: 1, zone: 1, prop: 2, wall: 3, opening: 4, light: 5 };
 
   // Where the board is on the canvas: `square` canvas pixels to a square, the picture's top left corner at 0, 0.
   function view(scene, square) {
@@ -66,6 +66,7 @@
           ctx.fillStyle = e.type === "window" ? "#9cc9d6" : "#94683f"; ctx.strokeStyle = INK; ctx.lineWidth = 1.5; ctx.fillRect(0, -thick * .3, long, thick * .6); ctx.strokeRect(0, -thick * .3, long, thick * .6);
         });
       } else if (editing && e.kind === "terrain") { outline(e.points); ctx.fillStyle = e.hazard ? "rgba(179,18,46,.28)" : "rgba(141,164,255,.28)"; ctx.fill(); ctx.setLineDash([6, 4]); ctx.strokeStyle = INK; ctx.lineWidth = 1; ctx.stroke(); ctx.setLineDash([]); }
+      else if (editing && e.kind === "zone") { outline(e.points); ctx.fillStyle = { dry: "rgba(255,240,190,.3)", surface: "rgba(120,200,230,.3)", water: "rgba(30,110,190,.35)", space: "rgba(40,20,70,.4)" }[e.place]; ctx.fill(); ctx.setLineDash([2, 4]); ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.stroke(); ctx.setLineDash([]); }
       else if (editing && e.kind === "light") { const [x, y] = v.xy(e.at); ctx.beginPath(); ctx.arc(x, y, square * .16, 0, 7); ctx.fillStyle = "#ffe08a"; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 1.5; ctx.stroke(); }
     }
     if (grid) {

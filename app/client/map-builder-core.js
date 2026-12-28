@@ -6,7 +6,7 @@
   else root.MapBuilderCore = factory(root.SceneGeometry, root.SceneDraw);
 })(typeof globalThis === "object" ? globalThis : this, function (Geometry, SceneDraw) {
   const T = Geometry.TICKS;
-  const layerFor = { floor: "ground", prop: "furniture", wall: "structure", opening: "structure", light: "structure", terrain: "ground" };
+  const layerFor = { floor: "ground", prop: "furniture", wall: "structure", opening: "structure", light: "structure", terrain: "ground", zone: "ground" };
   // the board as [columns, rows] of whole squares, in ticks
   const size = scene => [scene.grid.columns * T, scene.grid.rows * T];
   const within = (scene, p) => size(scene).map((max, i) => Math.min(max, Math.max(0, p[i])));
@@ -54,7 +54,7 @@
   }
   // the corners round a thing, for hitting and for marking it. squaresOf(name): a prop's size
   function outline(scene, e, squaresOf) {
-    if (e.kind === "floor" || e.kind === "terrain") return e.points;
+    if (e.kind === "floor" || e.kind === "terrain" || e.kind === "zone") return e.points;
     if (e.kind === "prop" || e.kind === "light") { const [w, h] = e.kind === "light" ? [.5, .5] : SceneDraw.turned(squaresOf(e.asset) || [1, 1], e.turn), [x, y] = e.at, a = w * T / 2, b = h * T / 2; return [[x - a, y - b], [x + a, y - b], [x + a, y + b], [x - a, y + b]]; }
     const wall = e.kind === "wall" ? e : scene.entities.find(w => w.id === e.parentId), at = t => Geometry.along(wall.a, wall.b, t);
     const [a, b] = e.kind === "wall" ? [e.a, e.b] : [at(e.offsetTicks), at(e.offsetTicks + e.widthTicks)], n = SceneDraw.WALL * T / 2 / Geometry.length(a, b), dx = (b[0] - a[0]) * n, dy = (b[1] - a[1]) * n;
@@ -129,6 +129,12 @@
   const placeLight = (scene, p, kind, random) => [add(scene, "light", { at: middle(scene, p), brightFt: LIGHTS[kind][0], dimFt: LIGHTS[kind][1] }, random)];
   // what an area does: { difficultTerrain, obscured, hazard, elevationFt }, at least one of them
   const placeArea = (scene, points, does, random) => [add(scene, "terrain", { points, ...does }, random)];
+  // a part of the room that is otherwise than the rest: over what lies there already, so that the newest counts
+  function placeZone(scene, points, place, random) {
+    const box = pts => [0, 1].map(i => [Math.min(...pts.map(p => p[i])), Math.max(...pts.map(p => p[i]))]), mine = box(points);
+    const under = scene.entities.filter(e => e.kind === "zone" && box(e.points).every(([lo, hi], i) => lo < mine[i][1] && mine[i][0] < hi)), priority = under.length ? Math.min(99, 1 + Math.max(...under.map(e => e.priority || 0))) : 0;
+    return [add(scene, "zone", { points, place, ...(priority ? { priority } : {}) }, random)];
+  }
   // Changes some fields; a value of undefined takes the field away. null: nothing changes.
   function change(e, fields) {
     const names = Object.keys(fields).filter(k => fields[k] !== e[k]); if (!names.length) return null;
@@ -152,5 +158,5 @@
   // with what hangs on it: a wall's doors and windows first
   const remove = (scene, e) => [...scene.entities.filter(o => o.kind === "opening" && o.parentId === e.id), e].map(x => ({ type: "removeEntity", id: x.id }));
 
-  return Object.freeze({ newId, withKit, rectangle, fillFloor, propPlace, placeProp, KINDS_OF_WALL, LIGHTS, uncovered, drawWall, drawRoom, crossing, openingPlace, placeOpening, middle, placeLight, placeArea, starter, change, outline, thingAt, move, turn, remove, within });
+  return Object.freeze({ newId, withKit, rectangle, fillFloor, propPlace, placeProp, KINDS_OF_WALL, LIGHTS, uncovered, drawWall, drawRoom, crossing, openingPlace, placeOpening, middle, placeLight, placeArea, placeZone, starter, change, outline, thingAt, move, turn, remove, within });
 });

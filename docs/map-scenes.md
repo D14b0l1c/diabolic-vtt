@@ -36,6 +36,7 @@ Every entity has an `id`, a `kind` and a `layerId`:
 | `floor` | `points` (3 to 32), `material`. Only for the picture |
 | `prop` | `at` (its middle), `asset`; optionally `turn` (0, 90, 180 or 270, clockwise). Only for the picture |
 | `light` | `at`, `brightFt`, `dimFt`; optionally `heightFt` |
+| `zone` | `points` (3 to 32), `place` (`dry`, `surface`, `water` or `space`); optionally `priority` (0 to 99, the higher counts), `fromFt` and `toFt`. A [part of the room](environment-rules.md#a-part-of-a-room) that is otherwise. Not in the room setup |
 | `terrain` | `points` (3 to 32) and at least one of `difficultTerrain`, `obscured`, `hazard`, `elevationFt`, `slope`; optionally `label`, and `underFt` for a bridge |
 
 **Ids** are 1 to 40 lower-case letters, digits and hyphens, given once and never changed. A door, light or bridge keeps its id in the room setup, so live state can follow it when a room is drawn again. **`initialState`** is how a door starts, not how it stands in a game.
@@ -73,6 +74,7 @@ Nothing is left out to make a room fit. A drawing is refused, with the ids conce
 
 - two walls run over one another (a door in one would stay shut behind the other);
 - a door or window is in a low, one-way, see-through or raised wall, which a room setup cannot hold;
+- two zones say different things of the same spot with the same priority;
 - the game's own checks refuse the result: too many walls, lights or crossings, or an area that crosses itself.
 
 ## Try it

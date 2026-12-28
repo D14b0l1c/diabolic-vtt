@@ -65,7 +65,7 @@ const GameLibrary = require("./engine/game-library.js");
 const CampaignExport = require("./engine/campaign-export.js");
 const Creator = require("./engine/campaign-creator.js"), CampaignPackage = require("./engine/campaign-package.js"); // the Campaign Creator (docs/campaign-creator.md)
 const CampaignTheme = require("./engine/campaign-theme.js");
-const MapDrafts = require("./engine/map-drafts.js"), MapDraftFiles = require("./engine/map-draft-files.js"), MapKits = require("./engine/map-kits.js"), MapAtlasPack = require("./engine/map-atlas-pack.js"), BackupParts = require("./engine/backup-parts.js"), Atlas = require("./engine/atlas.js"), AtlasTravel = require("./engine/atlas-travel.js"), Environment = require("./engine/environment.js"); // rooms being drawn (docs/map-drafts.md)
+const MapDrafts = require("./engine/map-drafts.js"), MapDraftFiles = require("./engine/map-draft-files.js"), MapKits = require("./engine/map-kits.js"), MapAtlasPack = require("./engine/map-atlas-pack.js"), AirRules = require("./engine/environment-rules.js"), BackupParts = require("./engine/backup-parts.js"), Atlas = require("./engine/atlas.js"), AtlasTravel = require("./engine/atlas-travel.js"), Environment = require("./engine/environment.js"); // rooms being drawn (docs/map-drafts.md)
 
 const PORT = Number(process.env.PORT || 3000);
 const CONTENT_DIR = path.resolve(process.env.CONTENT_DIR || "/content"); // the deployment's campaign pack (read-only)
@@ -3052,6 +3052,8 @@ function playerDoorAction(a,who) {
     const visible=state.tokens.filter(t=>t.map===ctx.url&&!t.hidden&&!(sight&&sight.unseen.has(t.id)));
     if(DoorInteraction.occupied(d,visible,ctx.grid))return {message:"The doorway is occupied."};
   }
+  const lock=a.state==="open"&&typeof airlockHolds==="function"?airlockHolds(ctx.url,d):"";
+  if(lock)return {message:lock};
   setDoor(ctx,i,a.state);
 }
 // writes a door's new state; unlocking is part of opening a locked one
@@ -3723,19 +3725,19 @@ function playerTerrainMessage(t,to,who,elev) {
     const advice=areas?.length?Terrain.message(contact):null;
     if(areas?.some(a=>a.hazard))promptHazards(t,contact);
     const cost=TerrainCost.pathCost({areas:areas??[],grid,path:[from,to]});
-    const climb=elev?.climbExtra>0?elev.climbExtra:0,total=cost.costFeet+climb;
+    const climb=elev?.climbExtra>0?elev.climbExtra:0,swim=typeof swimFeet==="function"?swimFeet(t,from,to,cost.distanceFeet):0,total=cost.costFeet+climb+swim;
     const warning=budget?combatMovement.add(state,t,who,companionOwner,total):null;
-    if(!(cost.difficultFeet>0)&&!advice&&!elev?.text)return warning;
+    if(!(cost.difficultFeet>0)&&!advice&&!elev?.text&&!(swim>0&&state.init[t.map]))return warning;
     // with no DM: outside a fight a walk says nothing of feet and heights; in a fight, in a child's words
     if(typeof noDM==="function"&&noDM()){
       if(!state.init[t.map])return warning;
-      const plain=[cost.difficultFeet>0||/difficult/.test(advice||"")?"Slow ground here: you can move less.":"",/hazard/.test(advice||"")?"Careful: this ground can hurt you.":""].filter(Boolean).join(" ");
+      const plain=[cost.difficultFeet>0||/difficult/.test(advice||"")?"Slow ground here: you can move less.":"",swim>0?"Swimming is slow: you can move less.":"",/hazard/.test(advice||"")?"Careful: this ground can hurt you.":""].filter(Boolean).join(" ");
       return [plain,warning].filter(Boolean).join(" ")||null;
     }
     const feet=n=>String(Math.ceil(n-1e-9));
     const detail=climb>0?" ("+feet(total)+" feet of movement"+(cost.difficultFeet>0?" with difficult terrain":"")+", climbing "+Elevation.feetText(elev.climbFeet)+" ft)"
       :cost.difficultFeet>0?" ("+feet(cost.costFeet)+" feet of movement through difficult terrain)":"";
-    const tail=[advice&&advice.slice(0,-1),level].filter(Boolean).map(x=>"; "+x[0].toLowerCase()+x.slice(1)).join("");
+    const tail=[advice&&advice.slice(0,-1),level,swim>0?"swimming took "+feet(swim)+" feet more":""].filter(Boolean).map(x=>"; "+x[0].toLowerCase()+x.slice(1)).join("");
     const message="You moved "+feet(cost.distanceFeet)+" feet"+detail+tail+".";
     return warning?message.slice(0,-1)+"; "+warning[0].toLowerCase()+warning.slice(1):message;
   }catch{return null;}
@@ -4256,6 +4258,7 @@ function effectsTick() {
 // A fight starts (initRoll, initAsk): its first round is round 1 again for the room's counter, and the turn of whoever goes
 // first is a turn that starts (turn null: effectTurnStep fires it).
 function effectsNewFight(map) {
+  if (typeof atlasNewFight === "function") atlasNewFight(map);
   const fx = state.effects; if (!fx) return;
   const c = fx.clocks[effectClockId(map)] || (fx.clocks[effectClockId(map)] = { map, clock: 0 });
   delete c.round; c.turn = null;
@@ -5177,6 +5180,7 @@ function moveRefused(t, to, who) {
     const areas = resolvedMapConfig(t.map).configuration?.terrain, g = areas?.length && placementGrid(catalog().maps.find(m => m.url === t.map), fightGrid(t.map).squaresAcross);
     if (g) cost = TerrainCost.pathCost({ areas, grid: { squaresAcross: fightGrid(t.map).squaresAcross, width: g.width, height: g.height }, path: [{ x: t.x, y: t.y }, to] }).costFeet;
   } catch {}
+  if (typeof swimFeet === "function") cost += swimFeet(t, t, to, HeroOptions.moveFeet(t, to, fightGrid(t.map)));
   if (left !== null && cost > left + 2.5) return left < 5 ? "You have no movement left this turn." : `You can only move ${Math.floor(left / 5) * 5} more feet this turn.`;
   return "";
 }
@@ -6120,6 +6124,7 @@ function drawWeapon(sh, id) {
 }
 // Answers the names of what came back: the counters of the sheet and the ones counted here.
 function restHeroPlay(sh, kind) {
+  if (kind === "short" && typeof atlasRested === "function") atlasRested(sh, 1);
   const derived = spellsOfHero(sh).derived, Build = require("./engine/build-sheet.js"), back = [];
   if (derived) {
     const before = Build.cleanPlay(sh.play, derived).used;
@@ -6144,6 +6149,7 @@ function nightRest(sh) {
   sh.rev = (sh.rev || 0) + 1;
   if (typeof effectEvent === "function") effectEvent("long-rest", ["sheet:" + sh.id], "a long rest"); // and so do effects that end on one
   if (typeof Powers !== "undefined") Powers.longRest(sh);
+  if (typeof atlasRested === "function") atlasRested(sh, 8);
   if (typeof LorePlay !== "undefined") LorePlay.rested(sh); // a night counts toward the next stage of a studied book
 }
 // Who is never talked out of a fight: the story's own foes. A villain, a guardian the campaign lists (in any room), the
@@ -6185,6 +6191,7 @@ function openNear(sh, token, how) {
   const found = ctx.config.vision.doors.map((d, i) => ({ d, i, feet: EncounterPlay.feet(token, { x: (d.a.x + d.b.x) / 2, y: (d.a.y + d.b.y) / 2, size: 1 }, grid) }))
     .filter(x => x.d.state !== "open" && x.feet <= far && doorVisible(ctx, x.d) && (how === "knock" || x.d.locked !== true)).sort((a, b) => a.feet - b.feet)[0];
   if (!found) return "There is no door here that needs opening.";
+  const lock = typeof airlockHolds === "function" ? airlockHolds(ctx.url, found.d) : ""; if (lock) return lock;
   openDoor(ctx, found.i);
   return "A door swings open.";
 }
@@ -6208,7 +6215,7 @@ var Powers = require("./engine/play-powers.js").create({
   monsterSave: (m, abil) => roll(d20Plus(Number((monsterNumbers(m).saves || {})[abil]) || 0)).total,
   packStats: t => { const p = packProfileFor(t); return p ? packShown(t, p) : null; }, profile: name => (profileOf(name) || {}).data || null, scalingDC: data => Scaling.saveDC(data, monsterL()).dc, fitMoves: (t, moves) => groupMoves(t, moves), moveUsed: t => { const it = state.init[t.map]; if (it && t.group && t.kind !== "villain") it.groupPower = true; }, alsoAttacks: t => !!(t.group && t.kind === "villain") || bossAlso(t),
   villainMoves: t => { const kit = villainKit(t), it = state.init[t.map]; return kit ? VillainPowers.rotate(kit.moves, it ? Math.floor(it.round / 2) : 0) : []; },
-  tooSet: t => tooSetToCalm(t), pickUp: sh => pickUpThrown(sh), spellMove, pay: payMove, spellReady, spendSpell, spareWeapons, draw: drawWeapon, restPlay: restHeroPlay, restoreSlot, slotSpent, giveBack, longRest: sh => nightRest(sh), restOff: (sh, kind) => (typeof nightRestOff === "function" ? nightRestOff(sh, kind) : ""), rested: sh => { if (typeof nightSlept === "function") nightSlept(sh); },
+  tooSet: t => tooSetToCalm(t), pickUp: sh => pickUpThrown(sh), spellMove, pay: payMove, spellReady, spendSpell, spareWeapons, draw: drawWeapon, restPlay: restHeroPlay, restoreSlot, slotSpent, giveBack, longRest: sh => nightRest(sh), restOff: (sh, kind) => (typeof nightRestOff === "function" && nightRestOff(sh, kind)) || (typeof atlasNoRest === "function" ? atlasNoRest(sh) : ""), rested: sh => { if (typeof nightSlept === "function") nightSlept(sh); },
   light: sh => { (state.carriedLights = state.carriedLights || {})[sh.id] = "light"; }, reveal: revealNear, openNear, push: pushAway,
   endConcentration: t => concentrationEnd(effectTarget(t), "dispelled", "it was dispelled"),
   lasting: sheetId => essenceBoons(sheetId), granted: sh => [...essenceButtons(sh), ...(typeof LorePlay !== "undefined" ? LorePlay.buttons(sh) : [])], // an absorbed Essence's power (engine/essence-powers.js), and the lore boosts
@@ -7700,6 +7707,7 @@ function doorTry(a, who) {
   const tried = doorTries(sh).find(x => x.key === a.key);
   if (!tried) return { message: "You cannot do that." };
   const mid = DoorInteraction.midpoint(d), held = typeof storyLocked === "function" ? storyLocked(ctx.url, [mid.x, mid.y]) : "";
+  const lock = typeof airlockHolds === "function" ? airlockHolds(ctx.url, d) : ""; if (lock) return { message: lock };
   if (held) return { message: held }; // what the story keeps shut is not picked or forced
   const it = state.init[token.map];
   if (it && state.autoFight !== false) {
@@ -7827,6 +7835,7 @@ function act(a) {
     case "fightReact": { if (dm) return; reply = fightReact(a, who); break; }
     case "fightLost": { if (dm) return; reply = fightLost(a, who); break; }
     case "fightDefend": { reply = fightDefend(a, who, dm); break; }
+    case "atlasSet": { reply = atlasSet(a); break; }
     case "atlasTravel": { reply = atlasTravel(a, sender); break; }
     case "exitAnswer": { if (dm) return; reply = exitAnswer(a, who); break; }
     case "storyGo": { if (dm) return; const c = clientsForDoor(a.connection, who), sh = c && doorHero(c); if (!sh) return; reply = storyGo(sh); break; }
@@ -8341,6 +8350,7 @@ function act(a) {
       if (!sh) throw Error("That character sheet is no longer in the game.");
       // a player's hero does not sleep in the middle of a fight (the DM's own rest is the DM's call)
       if (!dm && state.tokens.some(t => t.sheetId === sh.id && state.init[t.map])) { reply = { message: "You can rest when the fight is over." }; break; }
+      if (typeof atlasNoRest === "function" && atlasNoRest(sh)) { reply = { message: atlasNoRest(sh) }; break; }
       if (!dm && typeof nightRestOff === "function") { const off = nightRestOff(sh, "long"); if (off) { reply = { message: off }; break; } nightSlept(sh); }
       if (typeof nightRest === "function") nightRest(sh);
       else { require("./client/sheet-sync.js").longRest(sh); sh.rev = (sh.rev || 0) + 1; }
@@ -9347,6 +9357,7 @@ function act(a) {
   }
   trackRound();
   if (typeof effectsTick === "function") effectsTick();
+  if (typeof atlasTick === "function") atlasTick();
   if (typeof storyDoors === "function" && typeof CONTENT !== "undefined") storyDoors();
   if (typeof fightWatch === "function" && state.init) fightWatch();
   if (typeof sneakWatch === "function" && state.init) sneakWatch(); // who went out of sight, and who is asked to roll
@@ -10141,11 +10152,11 @@ function atlasDiscover() {
 const atlasAround = (release, board) => (release.around && Object.hasOwn(release.around, board) && release.around[board]) || null; // what is round a room
 const atlasFound = release => new Set((Object.hasOwn((state.atlas || {}).found || {}, release.id) && state.atlas.found[release.id]) || []);
 // why a hero cannot take a way now, in words that do not say where it leads; { hide: true }: nothing is said of it at all
-function atlasStops(release, way, map) {
+function atlasStops(release, way, map, sh) {
   const found = atlasFound(release); let hide = false;
-  const words = AtlasTravel.refusal(release, way.link, { been: id => found.has(id), door: id => {
+  const words = AtlasTravel.refusal(release, way.link, { been: id => found.has(id), can: kind => atlasCan(release, way, sh, kind), vessel: id => AtlasTravel.lies(state.atlas, release, release.atlas.vessels.find(v => v.id === id)).id, door: (id, shut) => {
     const d = Object.hasOwn(release.doors, id) && exitDoor(map, release.doors[id]); if (!d) { hide = true; return null; }
-    if (d.state !== "open" && d.secret) hide = true;
+    if (d.state !== "open" && d.secret && !shut) hide = true;
     return d.state === "open" ? "open" : d.locked ? "locked" : "closed";
   } });
   return { words, hide };
@@ -10159,16 +10170,22 @@ function atlasWaysFor(ctx) {
   const at = atlasRoom(ctx.url), t = at && sheetToken(ctx.hero), squares = t && t.map === ctx.url && atlasSquares(ctx.url); if (!squares) return [];
   const out = [];
   for (const way of AtlasTravel.waysFrom(at.release, ctx.url)) {
-    const stops = atlasStops(at.release, way, ctx.url); if (stops.hide) continue;
+    const stops = atlasStops(at.release, way, ctx.url, ctx.hero); if (stops.hide) continue;
     const here = atlasAt(way, t, squares), x = (way.area[0] + way.area[2]) / 2, y = (way.area[1] + way.area[3]) / 2;
     let seen = here; if (!seen && ctx.grid && !way.link.secret) try { seen = AtlasTravel.squaresIn(squares, way.area).some(([c, r]) => thingSeen(ctx, { x: squares.x0 + (c + 0.5) * squares.dx, y: squares.y0 + (r + 0.5) * squares.dy })); } catch { seen = false; }
     if (!seen) continue;
     const id = atlasWayId(at.release, way.link), place = at.release.atlas.places.find(p => p.boardId === way.to.boardId), told = place && (!way.link.secret || atlasFound(at.release).has(place.id));
     const said = way.link.party === "together" ? atlasReady(way, id, squares) : [];
     // of a place that is named: what it is like there, and first of all whether there is air
-    const there = told ? atlasAround(at.release, way.to.boardId) : null, about = there ? [Environment.change(atlasAround(at.release, at.board), there), Environment.tell(there)].filter(Boolean).join(" ") : "";
+    const there = told ? atlasAround(at.release, way.to.boardId) : null, about = there ? [Environment.change(atlasAround(at.release, at.board), there), Environment.tell(there), atlasAir(at.release, way, ctx.hero)].filter(Boolean).join(" ") : "";
     out.push({ name: way.link.name, to: told ? place.name : "an unknown place", x, y, area: way.area, ...(stops.words ? { shut: stops.words } : {}),
       travel: { id, here, minutes: way.link.minutes, ...(about ? { about } : {}), ...(way.link.party === "together" ? { together: true, ready: said.map(s => s.name), said: said.includes(ctx.hero) } : {}) } });
+  }
+  // the helm of a ship: one marker, with every place it can sail to
+  for (const h of AtlasTravel.helmsOn(at.release, ctx.url)) {
+    const here = atlasAt(h, t, squares), now = AtlasTravel.lies(state.atlas, at.release, h.vessel); let seen = here;
+    if (!seen && ctx.grid) try { seen = AtlasTravel.squaresIn(squares, h.area).some(([c, r]) => thingSeen(ctx, { x: squares.x0 + (c + 0.5) * squares.dx, y: squares.y0 + (r + 0.5) * squares.dy })); } catch {}
+    if (seen) out.push({ name: "Steer the ship", to: "another harbor", x: (h.area[0] + h.area[2]) / 2, y: (h.area[1] + h.area[3]) / 2, area: h.area, travel: { id: atlasHelmId(at.release, h.vessel), here, minutes: 0, lies: now.name, stops: h.vessel.stops.filter(s => s !== now).map(s => ({ id: s.id, name: s.name, minutes: s.minutes })) } });
   }
   return out;
 }
@@ -10180,14 +10197,15 @@ const atlasReady = (way, id, squares) => (((state.atlas || {}).ready || {})[id] 
 // that changes is on the disk before anybody is told, and the same request again gets the same answer.
 function atlasTravel(a, sender) {
   const sh = state.sheets.find(s => s.id === a.heroId && !s.role), text = (v, max) => typeof v === "string" && v.length > 0 && v.length <= max;
-  if (!text(a.id, 64) || !text(a.requestId, 64) || (a.key !== undefined && !["now", "stay"].includes(a.key))) throw refusal(400, "BAD_REQUEST", "That way could not be read.");
+  if (!text(a.id, 64) || !text(a.requestId, 64) || (a.key !== undefined && !["now", "stay"].includes(a.key)) || (a.stop !== undefined && !text(a.stop, 40))) throw refusal(400, "BAD_REQUEST", "That way could not be read.");
   if (!sh || !(sender.dm || (sender.connection ? ownHero(sender.connection, sh) : sh.owner === sender.who))) throw refusal(403, "NOT_YOUR_CHARACTER", "That is another player's character.");
-  const before = AtlasTravel.receiptOf(state.atlas, sh.id, a.requestId, a.id);
+  const before = AtlasTravel.receiptOf(state.atlas, sh.id, a.requestId, a.stop === undefined ? a.id : a.id + "/" + a.stop);
   if (before && before.other) throw refusal(409, "OPERATION_REUSED", "That requestId was used for another way.");
   if (before) return { ...before.receipt.answer, repeated: true };
+  if (a.stop !== undefined) return atlasSail(a, sh);
   const t = sheetToken(sh), at = t && atlasRoom(t.map), way = at && AtlasTravel.waysFrom(at.release, t.map).find(w => atlasWayId(at.release, w.link) === a.id), squares = way && atlasSquares(t.map);
   if (!squares) return { message: "That way is not open from here." };
-  const stops = atlasStops(at.release, way, t.map);
+  const stops = atlasStops(at.release, way, t.map, sh);
   if (stops.hide || !atlasAt(way, t, squares)) return { message: "Walk closer first." };
   const waiting = ids => { const all = { ...((state.atlas || {}).ready || {}) }; if (ids.length) all[a.id] = ids; else delete all[a.id]; state.atlas = { ...state.atlas, ready: all }; };
   const said = way.link.party === "together" ? atlasReady(way, a.id, squares) : [];
@@ -10208,18 +10226,26 @@ function atlasTravel(a, sender) {
   }
   if (going.some(s => inAFight(sheetToken(s))) || fightHolds(sh, t.map)) return { message: "Finish the fight first." };
   if (typeof sealedDepartures === "function" && sealedDepartures(going, way.map)) return { message: LairExitSeal.MESSAGE };
+  for (const s of going) if (s !== sh) { const w = atlasStops(at.release, way, t.map, s).words; if (w) return { message: s.name + " cannot come. " + w }; }
+  const level = at.release.atlas.rules || "", seconds = way.link.minutes * 60, holding = new Set(going.filter(s => !atlasBreathes(s, atlasThere(at.release, way).medium, way.link.gives) && !atlasBreathes(s, atlasStands(s).medium)));
+  const short = level === "apply" && [...holding].find(s => !AirRules.lasts(atlasHero(s), seconds, atlasCon(s)));
+  if (short) return { message: `${short.name} cannot hold their breath for so long. Find something to breathe with first.` };
   // everybody's place on the other side, companions beside their hero, before anybody moves
   const target = atlasSquares(way.map), companions = s => state.sheets.filter(c => companionHero(c) === s).map(c => state.tokens.find(o => o.sheetId === c.id)).filter(Boolean);
   const tokens = going.flatMap(s => [sheetToken(s), ...companions(s)]), ids = new Set(tokens.map(o => o.id));
   const spots = target && AtlasTravel.arrivals(target, at.release.areas[way.to.id], tokens.map(o => ({ id: o.id, size: o.size })), state.tokens.filter(o => o.map === way.map && !ids.has(o.id) && !(o.hp <= 0 && !o.sheetId)), moveBlocker({ map: way.map, size: 1 }));
   if (!spots) return { message: "There is no room on the other side. Try again when someone there has moved." };
-  const names = going.map(s => s.name), who = names.length > 1 ? names.slice(0, -1).join(", ") + " and " + names.at(-1) : names[0], long = atlasTime(way.link.minutes), was = JSON.stringify(state), ledger = combatMovement.snapshot(state);
+  const names = going.map(s => s.name), who = names.length > 1 ? names.slice(0, -1).join(", ") + " and " + names.at(-1) : names[0], long = atlasTime(way.link.minutes), was = JSON.stringify(state), ledger = combatMovement.snapshot(state), news = [];
   try {
     for (const s of going) { moveHero(s, way.map); if (state.leaveAsks) delete state.leaveAsks[s.id]; }
     for (const o of tokens) Object.assign(state.tokens.find(k => k.id === o.id), { map: way.map }, spots.get(o.id));
     const { [a.id]: _done, ...ready } = (state.atlas || {}).ready || {};
     state.atlas = { ...state.atlas, ready };
     for (const s of going) state.atlas = AtlasTravel.withReceipt(state.atlas, { hero: s.id, request: s === sh ? a.requestId : "with:" + sh.id + ":" + a.requestId.slice(0, 40), way: a.id, minutes: way.link.minutes, answer: { went: s.id } });
+    for (const s of going) {
+      const kept = atlasHero(s), gear = way.link.gives ? { gear: { ...kept.gear, [way.link.gives]: { name: way.link.name, board: at.board } } } : {};
+      news.push(...atlasPass({ ...kept, ...gear }, s, seconds, holding.has(s)), ...atlasArrives(s));
+    }
     atlasDiscover();
     save(true);
   } catch (e) { // nobody has been told anything yet: the game is as it was
@@ -10228,16 +10254,147 @@ function atlasTravel(a, sender) {
     throw refusal(507, "SAVE_FAILED", "The server could not save that, so nobody has moved. Try again.");
   }
   chat({ sys: true, text: `${who} ${names.length > 1 ? "go" : "goes"} to ${publicRoomLabel(way.map, "another room")}${long ? ". It takes " + long : ""}.` });
+  atlasSay(news);
   if (guiding()) { const there = state.sheets.filter(o => !o.role && !going.includes(o) && sheetToken(o) && mapOfHero(o) === way.map); if (there.length || going.length > 1) setBand(sh.id, [...going.filter(s => s !== sh), ...there].map(o => o.id)); }
   return { went: sh.id };
 }
 const atlasTime = n => { const parts = [[1440, "day"], [60, "hour"], [1, "minute"]].map(([size, word]) => { const k = Math.floor(n / size); n -= k * size; return k ? k + " " + word + (k > 1 ? "s" : "") : ""; }).filter(Boolean); return parts.join(" and "); };
+// ----- what water and empty space do, ships and time (engine/environment-rules.js; docs/environment-rules.md) -----
+// Each hero has a time of its own, since the party can be split: a way taken, a round of a fight, a rest and what the DM lets pass
+// move it on, once each. Nothing here goes by the clock on the wall.
+const atlasHelmId = (release, vessel) => doorHandle(release.id, "helm:" + release.releaseId + ":" + vessel.id);
+const atlasHero = sh => { const all = (state.atlas || {}).heroes || {}; return (Object.hasOwn(all, sh.id) && AirRules.readHero(all[sh.id])) || { seconds: Math.max(0, ...Object.values(all).map(h => Number(h && h.seconds) || 0)) }; };
+const atlasKeep = (sh, hero) => { state.atlas = { ...state.atlas, heroes: { ...((state.atlas || {}).heroes || {}), [sh.id]: hero } }; };
+const atlasCon = sh => (sh.abil || {}).con;
+// where a hero stands, and what is round it there: { release, board, medium, support, zone }, or null outside every region map
+function atlasStands(sh) {
+  const t = sheetToken(sh), at = t && atlasRoom(t.map); if (!at) return null;
+  let height = 0; try { height = tokenHeight(t); } catch {}
+  return { ...at, ...Environment.at(atlasAround(at.release, at.board), [t.x, t.y], height) };
+}
+// and what is round the spot a way leads to
+const atlasThere = (release, way) => { const a = release.areas[way.to.id]; return Environment.at(atlasAround(release, way.to.boardId), [(a[0] + a[2]) / 2, (a[1] + a[3]) / 2]); };
+const atlasBreathes = (sh, medium, given) => AirRules.breathes(atlasHero(sh), medium, [...(given ? [given] : []), ...(typeof Powers !== "undefined" ? Powers.all(sh, "breathe") : [])]);
+const atlasSwims = sh => { const d = fightDerived(sh); return !!(d && d.speeds && d.speeds.swim > 0); };
+function atlasCan(release, way, sh, kind) {
+  if (kind === "canBreathe") return atlasBreathes(sh, atlasThere(release, way).medium, way.link.gives);
+  if (kind === "canSwim") return atlasSwims(sh);
+  const t = sheetToken(sh); return !!t && (Number.isInteger(t.fly) || movementModes(t).fly > 0 || (typeof Powers !== "undefined" && Powers.sum(sh, "fly") > 0));
+}
+// what a player reads of the air before going: how long a breath lasts, where the rules count it
+function atlasAir(release, way, sh) {
+  const { medium } = atlasThere(release, way); if (medium === "air") return "";
+  if (way.link.gives === medium) return medium === "water" ? "You get something to breathe under water with." : "You get a suit with air to breathe.";
+  return !release.atlas.rules || atlasBreathes(sh, medium) ? "" : `You can hold your breath for ${AirRules.time(Math.max(0, (atlasHero(sh).air || { left: AirRules.holds(atlasCon(sh)) }).left))}.`;
+}
+const atlasSay = news => { for (const [sh, text] of news) chat({ sys: true, ...(sh.owner ? { to: [sh.owner] } : { secret: true }), text }); };
+// Time passes for one hero. Answers what there is to say of it; a hero whose breath is gone falls, where the rules act.
+function atlasPass(hero, sh, seconds, holding) {
+  const at = atlasStands(sh), level = (at && at.release.atlas.rules) || "", done = AirRules.pass(hero, seconds, { level, con: atlasCon(sh), breathing: !holding }), out = [];
+  atlasKeep(sh, done.hero);
+  if (done.news.includes("low")) out.push([sh, `${sh.name} has air for ${AirRules.time(done.hero.air.left)} more.`]);
+  if (done.news.includes("out")) out.push([sh, `${sh.name} is out of breath and needs air now!`]);
+  if (done.news.includes("down") && sh.hp > 0) {
+    const had = sh.hp; sh.hp = 0; sh.death = { s: 0, f: 0 }; sh.rev = (sh.rev || 0) + 1; tellOwner(sh, "damage", had);
+    out.push([sh, `${sh.name} has no air left and is knocked out.`]);
+  }
+  return out;
+}
+// A hero is where it is now: its breath starts to count, or it can breathe again.
+function atlasArrives(sh) {
+  const at = atlasStands(sh); if (!at) return [];
+  const kept = atlasHero(sh), level = at.release.atlas.rules || "", { hero, news } = AirRules.arrive(kept, { medium: at.medium, board: at.board }, { level, con: atlasCon(sh), more: typeof Powers !== "undefined" ? Powers.all(sh, "breathe") : [] });
+  if (JSON.stringify(hero) !== JSON.stringify(kept) || (at.release.atlas.rules && !((state.atlas || {}).heroes || {})[sh.id])) atlasKeep(sh, hero);
+  return news.map(n => [sh, n === "holds" ? `${sh.name} cannot breathe here and holds their breath: ${AirRules.time(hero.air.left)} at most.` : n === "breathes" ? `${sh.name} can breathe again.` : `${sh.name} gives back what they breathed with.`]);
+}
+// After every action: rounds of a fight that have passed, and where everybody is now.
+function atlasTick() {
+  if (!gameAtlases().length) return;
+  const seen = { ...((state.atlas || {}).rounds || {}) }, before = JSON.stringify(seen), heroes = state.sheets.filter(s => !s.role && sheetToken(s)), news = [];
+  for (const map of Object.keys(seen)) if (!state.init[map]) delete seen[map];
+  for (const [map, it] of Object.entries(state.init || {})) {
+    if (it.waiting || !Number.isSafeInteger(it.round) || !atlasRoom(map)) continue;
+    const more = Object.hasOwn(seen, map) ? it.round - seen[map] : 0; // the DM stepping back and forward again does not count a round twice
+    if (more > 0) for (const sh of heroes) if (sheetToken(sh).map === map) news.push(...atlasPass(atlasHero(sh), sh, more * AirRules.ROUND, !atlasBreathes(sh, atlasStands(sh).medium)));
+    seen[map] = Math.max(it.round, seen[map] || 0);
+  }
+  if (JSON.stringify(seen) !== before) state.atlas = { ...state.atlas, rounds: seen };
+  for (const sh of heroes) if (!elevationDrags.has(sheetToken(sh).id)) news.push(...atlasArrives(sh));
+  const all = (state.atlas || {}).heroes; if (all && Object.keys(all).some(id => !state.sheets.some(s => s.id === id))) state.atlas = { ...state.atlas, heroes: Object.fromEntries(Object.entries(all).filter(([id]) => state.sheets.some(s => s.id === id))) };
+  atlasSay(news);
+}
+const atlasNewFight = map => { if (((state.atlas || {}).rounds || {})[map] !== undefined) { const { [map]: _was, ...rounds } = state.atlas.rounds; state.atlas = { ...state.atlas, rounds }; } };
+// why a hero cannot rest where it is, or ""; and the time a rest takes
+const atlasNoRest = sh => { const at = gameAtlases().length ? atlasStands(sh) : null; return at && at.release.atlas.rules && !atlasBreathes(sh, at.medium) ? "There is no air to breathe here. Find a place to rest first." : ""; };
+const atlasRested = (sh, hours) => { if (gameAtlases().length && atlasStands(sh)) atlasPass(atlasHero(sh), sh, hours * 3600, false); };
+// The extra feet swimming takes: one for each foot in the water, unless the hero swims like a fish or walks on water. Only where the rules act.
+function swimFeet(t, from, to, feet) {
+  const at = gameAtlases().length && feet > 0 ? atlasRoom(t.map) : null, around = at && at.release.atlas.rules === "apply" ? atlasAround(at.release, at.board) : null, sh = around && state.sheets.find(s => s.id === t.sheetId);
+  if (!sh || sh.role || atlasSwims(sh)) return 0;
+  const walks = typeof Powers !== "undefined" && Powers.all(sh, "waterWalk").length > 0, steps = Math.min(200, Math.ceil(feet)); let height = 0, wet = 0; try { height = tokenHeight(t); } catch {}
+  for (let i = 0; i < steps; i++) { const k = (i + 0.5) / steps, e = Environment.at(around, [from.x + (to.x - from.x) * k, from.y + (to.y - from.y) * k], height); if (e.medium === "water" || (e.support === "water" && !walks && !Number.isInteger(t.fly))) wet++; }
+  return feet * wet / steps;
+}
+// Only one door of an airlock stands open. Answers why a door will not open now, or "".
+function airlockHolds(map, door) {
+  const at = gameAtlases().length ? atlasRoom(map) : null, other = at && AtlasTravel.otherDoor(at.release, map, [(door.a.x + door.b.x) / 2, (door.a.y + door.b.y) / 2]), d = other && exitDoor(map, other);
+  return d && d.state === "open" ? "The other door of the airlock is open. Close it first." : "";
+}
+// A hero at the helm takes a ship to another harbor. Its rooms stay what they are and nobody aboard moves: only the ways that wait for the
+// ship at one place or another open and close. Everybody aboard spends the time; who stayed ashore does not.
+function atlasSail(a, sh) {
+  const t = sheetToken(sh), at = t && atlasRoom(t.map), helm = at && AtlasTravel.helmsOn(at.release, t.map).find(h => atlasHelmId(at.release, h.vessel) === a.id), squares = helm && atlasSquares(t.map);
+  if (!squares) return { message: "There is no helm here." };
+  if (!atlasAt(helm, t, squares)) return { message: "Walk closer first." };
+  if (state.autoTravel === false) return { message: "The DM has switched off going to other maps for now." };
+  if (!atlasGoes(sh)) return { message: "Your hero cannot go anywhere now." };
+  const { release } = at, { vessel } = helm, now = AtlasTravel.lies(state.atlas, release, vessel), stop = vessel.stops.find(s => s.id === a.stop); if (!stop) return { message: "The ship cannot sail there." };
+  if (stop === now) return { message: "The ship is there already." };
+  const rooms = new Set(AtlasTravel.aboard(release, vessel).map(b => release.maps[b])), crew = state.sheets.filter(s => !s.role && sheetToken(s) && rooms.has(sheetToken(s).map)), seconds = stop.minutes * 60;
+  if ([...rooms].some(m => state.init[m])) return { message: "Finish the fight first." };
+  const holding = new Set(crew.filter(s => !atlasBreathes(s, atlasStands(s).medium))), short = release.atlas.rules === "apply" && [...holding].find(s => !AirRules.lasts(atlasHero(s), seconds, atlasCon(s)));
+  if (short) return { message: `${short.name} cannot hold their breath for so long.` };
+  const was = JSON.stringify(state), news = [];
+  try {
+    // who had said yes to a way that opens or closes by this has said yes to nothing now
+    const moved = new Set(release.atlas.links.filter(l => (l.needs || []).some(n => n.kind === "vesselAt" && n.vesselId === vessel.id)).map(l => atlasWayId(release, l)));
+    state.atlas = { ...state.atlas, vessels: { ...((state.atlas || {}).vessels || {}), [release.id + "/" + vessel.id]: stop.id }, ready: Object.fromEntries(Object.entries((state.atlas || {}).ready || {}).filter(([id]) => !moved.has(id))) };
+    state.atlas = AtlasTravel.withReceipt(state.atlas, { hero: sh.id, request: a.requestId, way: a.id + "/" + a.stop, minutes: stop.minutes, answer: { sailed: stop.name } });
+    for (const s of crew) news.push(...atlasPass(atlasHero(s), s, seconds, holding.has(s)));
+    save(true);
+  } catch (e) { state = JSON.parse(was); console.error("A ship's journey was not saved, so it stayed", e); throw refusal(507, "SAVE_FAILED", "The server could not save that, so the ship has not moved. Try again."); }
+  const name = release.atlas.places.find(p => p.id === vessel.placeId).name, owners = [...new Set(crew.map(s => s.owner).filter(Boolean))];
+  chat({ sys: true, ...(owners.length ? { to: owners } : { secret: true }), text: `${name} sails to ${stop.name}.${stop.minutes ? " It takes " + atlasTime(stop.minutes) + "." : ""}` });
+  atlasSay(news);
+  return { sailed: stop.name };
+}
+// The DM's (action atlasSet): { op: "time", minutes } lets time pass for every hero in a drawn room; { op: "gear", heroId, medium, on }
+// says that a hero can breathe under water or in empty space, or no longer.
+DM_ACTIONS.add("atlasSet");
+function atlasSet(a) {
+  const heroes = state.sheets.filter(s => !s.role && atlasStands(s));
+  if (a.op === "time" && Number.isInteger(a.minutes) && a.minutes >= 1 && a.minutes <= 525600) {
+    if (!heroes.length) return { message: "No hero is in a room of a region map." };
+    if (heroes.some(s => inAFight(sheetToken(s)))) return { message: "Finish the fight first." };
+    const news = heroes.flatMap(s => atlasPass(atlasHero(s), s, a.minutes * 60, !atlasBreathes(s, atlasStands(s).medium)));
+    chat({ sys: true, text: `Time passes: ${atlasTime(a.minutes)}.` }); atlasSay(news); return {};
+  }
+  const sh = heroes.find(s => s.id === a.heroId);
+  if (a.op !== "gear" || !sh || !["water", "vacuum"].includes(a.medium) || typeof a.on !== "boolean") throw refusal(400, "BAD_REQUEST", "That could not be read.");
+  const kept = atlasHero(sh), { [a.medium]: _was, ...gear } = kept.gear || {}; if (a.on) gear[a.medium] = { name: "The DM", board: null };
+  atlasKeep(sh, { ...kept, gear }); return {};
+}
+// what a screen is told of its heroes: the time that has passed, the air, and for the DM which part of the room says so
+const atlasHeroes = (release, list, dm) => list.map(s => [s, atlasStands(s)]).filter(([, at]) => at && at.release === release).map(([s, at]) => {
+  const h = atlasHero(s), place = release.atlas.places.find(p => p.boardId === at.board);
+  return { id: s.id, name: s.name, ...(place ? { place: place.name } : {}), round: at.medium, support: at.support, ...(dm && at.zone ? { zone: at.zone } : {}), seconds: h.seconds, ...(h.air ? { air: Math.max(0, h.air.left) } : {}), gear: Object.keys(h.gear || {}) };
+});
 // GET /api/play/atlas: the region maps as this screen may know them. Places nobody has found are not there, and nothing counts them.
 function atlasView(c) {
   const hero = c.dm ? null : doorHero(c), mine = state.sheets.filter(s => !s.role && sheetToken(s) && (c.dm || s === hero || ownHero(c, s)));
   return { maps: gameAtlases().map(r => {
     const here = new Set(mine.flatMap(s => { const board = AtlasTravel.boardOn(r, mapOfHero(s)); return board ? Atlas.placesOf(r.atlas, board) : []; }));
-    return { name: r.name, ...Atlas.known(r.atlas, c.dm ? new Set(r.atlas.places.map(p => p.id)) : atlasFound(r), here, board => Environment.tell(atlasAround(r, board))) };
+    return { name: r.name, ...(r.atlas.rules ? { rules: r.atlas.rules } : {}), heroes: atlasHeroes(r, mine, c.dm), ...Atlas.known(r.atlas, c.dm ? new Set(r.atlas.places.map(p => p.id)) : atlasFound(r), here, (board, place) => { const v = (r.atlas.vessels || []).find(x => x.placeId === place); return [board && Environment.tell(atlasAround(r, board)), v && "It lies at " + AtlasTravel.lies(state.atlas, r, v).name + "."].filter(Boolean).join(" "); }) };
   }).filter(m => m.places.length) };
 }
 // ----- creatures with forms (engine/creature-forms.js, engine/map-regions.js) -----
@@ -13033,6 +13190,7 @@ const restWords = (sh, ask) => (ask.offered ? "A long rest is offered." : "The f
 function wakeAnswer(sh, key) {
   // (pressed as a fight began: the question stays, and comes back when the fight is over)
   if (key === "rest" && state.init[mapOfHero(sh)]) return { message: "Not in the middle of a fight. You can rest when it is over." };
+  if (key === "rest" && typeof atlasNoRest === "function" && atlasNoRest(sh)) return { message: atlasNoRest(sh) };
   const ask = state.wakeAsks[sh.id] || {};
   delete state.wakeAsks[sh.id];
   if (key !== "rest") { if (ask.offered) chat({ sys: true, secret: true, text: `${sh.name} keeps going: no rest.` }); return { message: "You can rest later, under My hero." }; }
@@ -13046,7 +13204,7 @@ function wakeAnswer(sh, key) {
 function partyRest(how) {
   const heroes = state.sheets.filter(s => !s.role && sheetToken(s) && !(typeof isAway === "function" && isAway(s)));
   if (!heroes.length) return { message: "No hero is on a map yet." };
-  const free = heroes.filter(s => !state.init[mapOfHero(s)]), names = list => list.map(s => s.name).join(", ");
+  const free = heroes.filter(s => !state.init[mapOfHero(s)] && !(typeof atlasNoRest === "function" && atlasNoRest(s))), names = list => list.map(s => s.name).join(", ");
   if (!free.length) return { message: "Not in the middle of a fight. They can rest when it is over." };
   if (how === "rest") {
     for (const sh of free) { nightRest(sh); if (state.wakeAsks) delete state.wakeAsks[sh.id]; }

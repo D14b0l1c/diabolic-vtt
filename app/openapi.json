@@ -11522,7 +11522,8 @@
                         "required": [
                           "name",
                           "places",
-                          "outlines"
+                          "outlines",
+                          "heroes"
                         ],
                         "properties": {
                           "name": {
@@ -11587,6 +11588,75 @@
                                       "minimum": 0,
                                       "maximum": 1000
                                     }
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          "rules": {
+                            "enum": [
+                              "warn",
+                              "apply"
+                            ],
+                            "description": "What water and empty space do; not there where they are only described."
+                          },
+                          "heroes": {
+                            "type": "array",
+                            "description": "This screen's heroes in its rooms; all of them for the DM.",
+                            "items": {
+                              "type": "object",
+                              "required": [
+                                "id",
+                                "name",
+                                "round",
+                                "support",
+                                "seconds",
+                                "gear"
+                              ],
+                              "properties": {
+                                "id": {
+                                  "type": "string"
+                                },
+                                "name": {
+                                  "type": "string"
+                                },
+                                "place": {
+                                  "type": "string"
+                                },
+                                "round": {
+                                  "enum": [
+                                    "air",
+                                    "water",
+                                    "vacuum"
+                                  ]
+                                },
+                                "support": {
+                                  "enum": [
+                                    "solid",
+                                    "deck",
+                                    "water",
+                                    "none"
+                                  ]
+                                },
+                                "zone": {
+                                  "type": "string",
+                                  "description": "For the DM: the part of the room that says so."
+                                },
+                                "seconds": {
+                                  "type": "integer",
+                                  "description": "The time that has passed for this hero."
+                                },
+                                "air": {
+                                  "type": "integer",
+                                  "description": "Seconds of held breath left."
+                                },
+                                "gear": {
+                                  "type": "array",
+                                  "items": {
+                                    "enum": [
+                                      "water",
+                                      "vacuum"
+                                    ]
                                   }
                                 }
                               }
@@ -12352,6 +12422,9 @@
             "$ref": "#/components/schemas/Action_farewell"
           },
           {
+            "$ref": "#/components/schemas/Action_atlasSet"
+          },
+          {
             "$ref": "#/components/schemas/Action_atlasTravel"
           },
           {
@@ -12537,7 +12610,8 @@
             "joinAnswer": "#/components/schemas/Action_joinAnswer",
             "levelMine": "#/components/schemas/Action_levelMine",
             "sheetAdd": "#/components/schemas/Action_sheetAdd",
-            "atlasTravel": "#/components/schemas/Action_atlasTravel"
+            "atlasTravel": "#/components/schemas/Action_atlasTravel",
+            "atlasSet": "#/components/schemas/Action_atlasSet"
           }
         }
       },
@@ -17758,6 +17832,11 @@
               "now",
               "stay"
             ]
+          },
+          "stop": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "At a ship's helm: the harbor to sail to, from `playerExits.exits[].travel.stops`. `id` is then the helm's."
           }
         },
         "required": [
@@ -18298,6 +18377,50 @@
             }
           }
         }
+      },
+      "Action_atlasSet": {
+        "title": "atlasSet",
+        "description": "The DM lets time pass for every hero in a drawn room (`time`), or says that a hero can breathe under water or in empty space (`gear`; docs/environment-rules.md).\n\nWho: DM.\n\nReply: 204; 200 `{message}`; non-DM 403 `DM_REQUIRED`.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "atlasSet"
+          },
+          "op": {
+            "enum": [
+              "time",
+              "gear"
+            ]
+          },
+          "minutes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 525600
+          },
+          "heroId": {
+            "type": "string"
+          },
+          "medium": {
+            "enum": [
+              "water",
+              "vacuum"
+            ]
+          },
+          "on": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "type",
+          "op"
+        ],
+        "x-who": "DM",
+        "x-dm-only": true
       }
     },
     "responses": {

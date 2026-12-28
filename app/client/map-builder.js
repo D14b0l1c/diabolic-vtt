@@ -155,7 +155,7 @@ const MapBuilder = (() => {
     const style = () => { const w = picked(wall, ["wall"]); return { kit: w.kit, wall: w.a.id, kind: wallKind }; };
     if (was.line) { const [a, b] = was.line; if ((a[0] !== b[0] || a[1] !== b[1]) && !edit(Core.drawWall(scene, a, b, style())) && !$("#mbSay").textContent) say("There is a wall there already."); }
     else if (was.rectangle && tool === "room") edit(Core.drawRoom(scene, was.rectangle, { ...style(), floor: picked(floor, ["ground", "floor"]) }));
-    else if (was.rectangle && tool === "area") edit(Core.placeArea(scene, was.rectangle, area === "elevationFt" ? { elevationFt: feet } : { [area]: true }));
+    else if (was.rectangle && tool === "area") edit(area.startsWith("zone:") ? Core.placeZone(scene, was.rectangle, area.slice(5)) : Core.placeArea(scene, was.rectangle, area === "elevationFt" ? { elevationFt: feet } : { [area]: true }));
     else if (was.rectangle) { const x = picked(floor, ["ground", "floor"]); if (x) edit(Core.fillFloor(scene, x.kit, x.a.id, was.rectangle)); }
     if (was.move) { const e = scene.entities.find(x => x.id === chosen); if (e) edit(Core.move(scene, e, was.move)); }
     paint();
@@ -208,10 +208,10 @@ const MapBuilder = (() => {
 
   // ----- what is round the board -----
   function thing(e) {
-    const names = { wall: "Wall", opening: e.type === "window" ? "Window" : "Door", light: "Light", terrain: "Terrain area" }, a = known(e.material || e.asset || e.style || "");
+    const names = { wall: "Wall", opening: e.type === "window" ? "Window" : "Door", light: "Light", terrain: "Terrain area", zone: "Part of the room" }, a = known(e.material || e.asset || e.style || "");
     return a ? a.name : names[e.kind] || "Floor";
   }
-  const WALLS = { wall: "Full wall", low: "Low wall, 3 feet (seen over)", railing: "Railing (seen through)" }, AREAS = { difficultTerrain: "Difficult to walk on", obscured: "Hard to see into", hazard: "Dangerous", elevationFt: "Higher or lower" };
+  const WALLS = { wall: "Full wall", low: "Low wall, 3 feet (seen over)", railing: "Railing (seen through)" }, AREAS = { difficultTerrain: "Difficult to walk on", obscured: "Hard to see into", hazard: "Dangerous", elevationFt: "Higher or lower" }, PARTS = Object.fromEntries(Object.entries(Environment.PLACES).map(([id, p]) => [id, p.name]));
   const pick = (label, name, choices, on) => `<label>${esc(label)} <select data-set="${name}">${Object.entries(choices).map(([v, t]) => `<option value="${v}" ${v === on ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></label>`;
   // what can be changed of the thing that is chosen
   function details(e) {
@@ -219,6 +219,8 @@ const MapBuilder = (() => {
     if (e.kind === "opening" && e.type === "door") return pick("At the start it is", "of:door", { closed: "Closed", open: "Open", locked: "Locked", secret: "Secret (players see a wall)" }, e.secret ? "secret" : e.locked ? "locked" : e.initialState);
     if (e.kind === "light") return `<label>Bright light, feet <input data-set="of:brightFt" type="number" min="0" max="500" value="${e.brightFt}"></label><label>Dim light, feet <input data-set="of:dimFt" type="number" min="0" max="500" value="${e.dimFt}"></label>`;
     if (e.kind === "terrain" && e.elevationFt !== undefined) return `<label>Height in feet <input data-set="of:elevationFt" type="number" min="-500" max="500" value="${e.elevationFt}"></label>`;
+    if (e.kind === "zone") return pick("What it is there", "of:place", PARTS, e.place) + `<label>Order, where two overlap (the higher counts) <input data-set="of:priority" type="number" min="0" max="99" value="${e.priority || 0}"></label>`
+      + ["fromFt", "toFt"].map(k => `<label>${k === "fromFt" ? "From this height up, feet" : "Up to below this height, feet"} (empty: any) <input data-set="of:${k}" type="number" min="-500" max="500" value="${e[k] ?? ""}"></label>`).join("");
     return "";
   }
   const own = () => { const p = scene.background && projects.find(x => x.id === at.project); return p && p.assets.find(a => a.digest === scene.background.digest); };
@@ -236,6 +238,8 @@ const MapBuilder = (() => {
     else if (e && name === "of:kind") edit(Core.change(e, { heightFt: undefined, blocksSight: undefined, ...Core.KINDS_OF_WALL[value] }));
     else if (e && name === "of:door") edit(Core.change(e, { initialState: value === "open" ? "open" : "closed", locked: value === "locked" || undefined, secret: value === "secret" || undefined }));
     else if (e && name === "of:brightFt") edit(Core.change(e, { brightFt: n, dimFt: Math.max(n, e.dimFt) }));
+    else if (e && name === "of:place") edit(Core.change(e, { place: value }));
+    else if (e && /^of:(fromFt|toFt)$/.test(name)) edit(Core.change(e, { [name.slice(3)]: value === "" ? undefined : n }));
     else if (e) edit(Core.change(e, { [name.slice(3)]: n }));
     refresh();
   }
@@ -250,7 +254,7 @@ const MapBuilder = (() => {
       + (tool === "room" ? "<h3>Floor</h3>" + list(["ground", "floor"], floor, "floor") : "")
       + (tool === "door" ? list(["door", "window"], opening, "opening") : "")
       + (tool === "light" ? pick("Light", "light", { candle: "Candle (5 ft bright, 10 ft dim)", torch: "Torch (20 ft bright, 40 ft dim)", lantern: "Lantern (30 ft bright, 60 ft dim)" }, light) : "")
-      + (tool === "area" ? pick("The ground is", "area", AREAS, area) + (area === "elevationFt" ? `<label>Height in feet <input data-set="feet" type="number" min="-500" max="500" value="${feet}"></label>` : "") : "")
+      + (tool === "area" ? pick("What it is there", "area", { ...AREAS, ...Object.fromEntries(Object.entries(PARTS).map(([id, name]) => ["zone:" + id, name])) }, area) + (area === "elevationFt" ? `<label>Height in feet <input data-set="feet" type="number" min="-500" max="500" value="${feet}"></label>` : "") : "")
       + (tool === "eyes" ? pick("The hero sees in the dark", "darkvision", { 0: "No", 60: "60 feet", 120: "120 feet" }, String(darkvision)) : "")
       + (tool === "choose" && e ? `<h3>${esc(thing(e))}</h3><p>${e.kind === "prop" ? '<button type="button" data-do="turn">Turn (R)</button> ' : ""}<button type="button" data-do="remove">Remove (Delete)</button></p>${details(e)}${e.kind === "opening" ? "" : '<p class="hint">The arrow keys move it one square.</p>'}` : "")
       + (scene.background && !scene.entities.length ? `<form id="mbGrid"><h3>Line up the squares</h3><p class="hint">In the picture's own pixels. Do this first: it is fixed once something is drawn.</p>
@@ -266,7 +270,7 @@ const MapBuilder = (() => {
   function about() {
     const p = around(); if (!p) return scene.environmentId ? '<p class="hint">Its surroundings were named by another version of Diabolic VTT.</p>' : "";
     return (p.datum === "space" ? "" : `<label>Height in feet (below is less than 0) <input data-set="height" type="number" step="1" min="-1000000000" max="1000000000" value="${scene.frame.originElevationFt}"></label>`)
-      + `<p>Players read: “${esc(Environment.tell({ environment: p.id, frame: scene.frame }))}”</p><details><summary>For the DM</summary><dl class="mb-facts">${Environment.facts(p).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl><p class="hint">This describes the place. What it does to a hero is for you to decide: the game applies no rule for it.</p></details>`
+      + `<p>Players read: “${esc(Environment.tell({ environment: p.id, frame: scene.frame }))}”</p><details><summary>For the DM</summary><dl class="mb-facts">${Environment.facts(p).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl><p class="hint">This describes the place. What it does to a hero is for you to decide. The region map can count breath and swimming, if you choose that there.</p></details>`
       + (!scene.entities.length && !scene.background ? '<p><button type="button" data-do="starter">Lay the ground and a few things</button></p>' : "");
   }
   function form() {

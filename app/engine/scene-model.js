@@ -119,6 +119,16 @@
     prop: { required: ["at", "asset"], optional: ["turn"], read(e, c) {
       return { at: c.point(e.at, "at"), asset: c.asset(e.asset, "asset"), turn: own(e, "turn") ? oneOf(e.turn, [0, 90, 180, 270], "turn", e.id) : 0 };
     } },
+    // a part of the room that is not like the rest of it (engine/environment.js PLACES). fromFt, toFt: only from this height up to below that
+    zone: { required: ["points", "place"], optional: ["priority", "fromFt", "toFt"], read(e, c) {
+      if (!Array.isArray(e.points) || e.points.length < 3 || e.points.length > LIMITS.points) fail("BAD_SHAPE", "A part of a room needs 3 to " + LIMITS.points + " corners.", e.id);
+      const out = { points: Array.from(e.points, p => c.point(p, "points")), place: oneOf(e.place, ["dry", "surface", "water", "space"], "place", e.id) };
+      if (Math.abs(out.points.reduce((n, [x, y], i) => { const [a, b] = out.points[(i + 1) % out.points.length]; return n + x * b - a * y; }, 0)) < 2) fail("BAD_SHAPE", "A part of a room has to enclose something.", e.id);
+      if (own(e, "priority") && whole(e.priority, 0, 99, "priority", e.id)) out.priority = e.priority;
+      for (const k of ["fromFt", "toFt"]) if (own(e, k)) out[k] = whole(e[k], -500, 500, k, e.id);
+      if (own(out, "fromFt") && own(out, "toFt") && out.fromFt >= out.toFt) fail("BAD_NUMBER", "fromFt must be below toFt.", e.id);
+      return out;
+    } },
     // ground that matters in play: engine/terrain.js checks its outline and heights when the room is made into a setup
     terrain: { required: ["points"], optional: ["label", "difficultTerrain", "obscured", "hazard", "elevationFt", "slope", "underFt"], read(e, c) {
       if (!Array.isArray(e.points) || e.points.length < 3 || e.points.length > LIMITS.points) fail("BAD_SHAPE", "A terrain area needs 3 to " + LIMITS.points + " points.", e.id);

@@ -93,7 +93,7 @@ function create({ store, kits = [], now = Date.now, alive = () => true, warn = (
   // away by themselves already.
   function atlasRelease(project, exitsOn) {
     const { atlas } = atlasOf(project), nameOfBoard = id => boardOf(project, id).name, sceneOf = id => opened(project.id, id).draft.scene, T = Geometry.TICKS;
-    const at = new Map(atlas.anchors.map(a => [a.id, a])), ends = new Set([...atlas.links.flatMap(l => [l.from, l.to]), ...(atlas.start ? [atlas.start] : [])]), used = new Set([...ends].map(id => at.get(id).boardId));
+    const at = new Map(atlas.anchors.map(a => [a.id, a])), ends = new Set([...atlas.links.flatMap(l => [l.from, l.to]), ...(atlas.vessels || []).map(v => v.helm), ...(atlas.start ? [atlas.start] : [])]), used = new Set([...ends].map(id => at.get(id).boardId));
     const doorsOf = id => new Map(sceneOf(id).entities.filter(e => e.kind === "opening" && e.type === "door").map(e => [e.id, e])), doors = new Map([...used].flatMap(id => [...doorsOf(id)].map(([door, e]) => [door, { board: id, e }])));
     const findings = Atlas.findings(atlas, nameOfBoard, new Set([...doors].filter(([, d]) => d.e.locked).map(([id]) => id))), say = (code, message, ids) => findings.push({ severity: "error", code, message, ids });
     const maps = {}, areas = {}, points = {}, spaces = new Map();
@@ -108,14 +108,17 @@ function create({ store, kits = [], now = Date.now, alive = () => true, warn = (
       const p = space.toPicture(a.at.map(v => v * T)), q = space.toPicture(a.at.map((v, i) => (v + a.size[i]) * T)); areas[id] = [p.x, p.y, q.x, q.y].map(v => Math.max(0, Math.min(1, v)));
       if (exitsOn(maps[a.boardId]).some(e => e[0] < areas[id][2] && areas[id][0] < e[2] && e[1] < areas[id][3] && areas[id][1] < e[3])) say("OVERLAPS_EXIT", "“" + a.name + "” lies on a way out that map has already.", [id]);
     }
-    for (const l of atlas.links) for (const n of l.needs || []) if (n.kind === "doorOpen") {
-      const d = doors.get(n.doorId); if (!d || d.board !== at.get(l.from).boardId) { say("NO_DOOR", "The door that “" + l.name + "” needs is not in the room it leaves from.", [l.id]); continue; }
+    const named = [...atlas.links.flatMap(l => (l.needs || []).filter(n => n.doorId).map(n => ({ doorId: n.doorId, board: at.get(l.from).boardId, id: l.id, says: "The door that “" + l.name + "” needs is not in the room it leaves from." }))),
+      ...(atlas.airlocks || []).flatMap(a => a.doors.map(doorId => ({ doorId, board: a.boardId, id: a.id, says: "An airlock names a door that is not in “" + nameOfBoard(a.boardId) + "”, or no way leads there." })))];
+    for (const n of named) {
+      const d = doors.get(n.doorId); if (!d || d.board !== n.board) { say("NO_DOOR", n.says, [n.id]); continue; }
       const space = spaces.get(d.board); if (!space) continue;
       const w = sceneOf(d.board).entities.find(e => e.id === d.e.parentId), part = (d.e.offsetTicks + d.e.widthTicks / 2) / Geometry.length(w.a, w.b), m = space.toPicture(w.a.map((v, i) => v + (w.b[i] - v) * part)); points[n.doorId] = [m.x, m.y];
     }
     if (findings.some(f => f.severity === "error")) return { findings, release: null };
     // what is round each room (engine/environment.js), for those that say so
-    const around = Object.fromEntries([...used].map(id => [id, sceneOf(id)]).filter(([, s]) => s.environmentId).map(([id, s]) => [id, { environment: s.environmentId, frame: s.frame }]));
+    const around = Object.fromEntries([...used].map(id => [id, sceneOf(id)]).map(([id, s]) => [id, s, s.entities.filter(e => e.kind === "zone")]).filter(([, s, zones]) => s.environmentId || zones.length).map(([id, s, zones]) => [id, { ...(s.environmentId ? { environment: s.environmentId } : {}), frame: s.frame,
+      ...(zones.length ? { zones: zones.map(z => ({ id: z.id, place: z.place, priority: z.priority || 0, points: z.points.map(p => { const q = spaces.get(id).toPicture(p); return [q.x, q.y].map(v => Math.max(0, Math.min(1, v))); }), ...(z.fromFt !== undefined ? { fromFt: z.fromFt } : {}), ...(z.toFt !== undefined ? { toFt: z.toFt } : {}) })) } : {}) }]));
     const keep = a => ends.has(a.id), body = { id: sourceOf(project), name: project.name, atlas: { ...atlas, anchors: atlas.anchors.filter(keep), places: atlas.places.map(({ boardId, ...p }) => used.has(boardId) ? { ...p, boardId } : p) }, maps, areas, doors: points, ...(Object.keys(around).length ? { around } : {}) };
     return { findings, release: { ...body, releaseId: "atl_" + fingerprint(body).slice(0, 32) } };
   }
