@@ -28,6 +28,8 @@
       : x.type === "abilities" ? Object.fromEntries(ABILITIES.map(a => [a, String(f["r:" + x.key + "." + a] ?? "").trim()])) : f["r:" + x.key] || "";
     return out;
   }
+  // how many squares wide a creature is, by the size its type begins with (as the monster list puts it down)
+  const squares = type => ({ large: 2, huge: 3, gargantuan: 4 })[(/^\s*(large|huge|gargantuan)\b/i.exec(String(type || "")) || ["", ""])[1].toLowerCase()] || 1;
   // where to put n tokens of an encounter: a tidy block near the middle of the map
   function spread(n) { return Array.from({ length: n }, (_, i) => ({ x: Math.min(0.9, 0.35 + (i % 5) * 0.08), y: Math.min(0.9, 0.4 + Math.floor(i / 5) * 0.1) })); }
   // The boxes of the Map materials tab: each kind the campaign has something of, ticked where this map lists it, and locked
@@ -49,6 +51,7 @@
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   const TABS = [["campaign", "Campaign"], ["maps", "Maps"], ["materials", "Map materials"], ["creatures", "Monsters and NPCs"], ["encounter", "Encounter"], ["handouts", "Handouts"], ["events", "Events"], ["goals", "Goals"], ["rules", "Rules"], ["check", "Check and export"]];
   let materials = null, matMap = "", data = null, tab = "campaign", note = "", bad = false, editing = null, goal = null, house = null, rule = null, ruleKind = "", report = null;
+  let build = null, bring = null, srd = null; // the monster builder and the monster import, when one is open (monster-builder.js), and the SRD's monsters
   const headers = (extra = {}) => ({ "X-Connection": connection, ...extra });
   async function api(method, path, body, raw) {
     const r = await fetch(path, { method, headers: headers(raw ? { "Content-Type": raw } : body === undefined ? {} : { "Content-Type": "application/json" }), body: raw ? body : body === undefined ? undefined : JSON.stringify(body) });
@@ -106,7 +109,11 @@
       <button>${editing ? "Save changes" : "Add creature"}</button> ${editing ? `<button type="button" class="ghost" data-act="creatureNew">New creature</button>` : ""}</form>`;
   }
   function creaturesTab() {
-    return `${creatureForm()}<h4>Made so far</h4><ul class="creator-list">${data.creatures.map(c => `<li><span>${c.token ? `<img class="creator-token" src="${esc(typeof ContentKey === "object" ? ContentKey.src(c.token) : c.token)}" alt="">` : ""}${esc(c.name)} <small>${c.role === "npc" ? "NPC" : "monster"}${c.ac != null ? ", AC " + c.ac + ", " + c.hp + " HP" : ""}${c.profile ? ", " + c.attacks.length + " attack(s)" : ""}</small></span>
+    if (build) return MonsterBuilder.builderHtml(build, srd);
+    if (bring) return MonsterBuilder.importHtml(bring, data.creatures);
+    const whole = data.creatures.filter(c => c.statBlock || c.profile).length;
+    return `<p><button data-act="mbNew">Build a full monster</button> <button data-act="monsterBring">Import monsters</button>${whole ? ` <button class="ghost" data-act="monsterExport">Export ${whole === 1 ? "the monster" : "the " + whole + " monsters"}</button>` : ""}</p>
+      <h4>${editing ? "Change " + esc(editing.name) : "Quick creature"}</h4>${creatureForm()}<h4>Made so far</h4><ul class="creator-list">${data.creatures.map(c => `<li><span>${c.token ? `<img class="creator-token" src="${esc(typeof ContentKey === "object" ? ContentKey.src(c.token) : c.token)}" alt="">` : ""}${esc(c.name)} <small>${c.role === "npc" ? "NPC" : "monster"}${c.ac != null ? ", AC " + c.ac + ", " + c.hp + " HP" : ""}${c.profile ? ", " + c.attacks.length + " attack(s)" : ""}</small></span>
       <button class="mini" data-act="creatureEdit" data-role="${c.role}" data-name="${esc(c.name)}">Edit</button> <label class="mini creator-pick">Token picture <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" data-act="tokenFile" data-role="${c.role}" data-name="${esc(c.name)}"></label>
       <button class="mini danger" data-act="creatureDelete" data-role="${c.role}" data-name="${esc(c.name)}">Remove</button></li>`).join("") || `<li class="hint">None yet.</li>`}</ul>`;
   }
@@ -189,6 +196,11 @@
   const formValues = form => Object.fromEntries([...new FormData(form).entries()].map(([k, v]) => [k, typeof v === "string" ? v : ""]));
   async function run(fn, done, after) { try { await fn(); if (after) after(); if (done) say(done); await refresh(); } catch (e) { say(e.message, true); } } // after: only when it worked, so a refused form keeps what is being changed
 
+  function saveFile(blob, name) { const url = URL.createObjectURL(blob), a = document.createElement("a"); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 5000); }
+  // what the builder's form holds, kept before the panel is drawn again
+  function keepForm(form) { const v = formValues(form), { out, rows } = MonsterBuilder.readForm(v); build = { ...build, data: out, rows, role: v.role, description: v.description }; }
+  let previewSoon = 0;
+  function preview(form) { clearTimeout(previewSoon); previewSoon = setTimeout(() => { const at = $("#monsterPreview"); if (at && build && form.isConnected) at.innerHTML = MonsterBuilder.previewHtml(MonsterBuilder.dataFromForm(formValues(form), build.source, build.base)); }, 250); }
   async function submit(form) {
     const kind = form.dataset.form, v = formValues(form);
     if (kind === "settings") {
@@ -202,6 +214,18 @@
       return run(() => api("POST", "/api/creator/materials", { map: matMap, lists }), "Materials of " + matMap + " saved.");
     }
     if (kind === "creature") { const body = creatureFromForm(v, editing); return run(() => api("POST", "/api/creator/creature", body), body.name + " saved.", () => { editing = null; }); }
+    if (kind === "statblock") {
+      const r = MonsterBuilder.dataFromForm(v, build.source, build.base); keepForm(form);
+      if (!r.data) return say(r.findings.find(f => f.severity === "error").message, true);
+      const d = MonsterBuilder.creditFor(r.data, build.base), same = build.editing.toLowerCase() === d.name.toLowerCase();
+      return run(() => api("POST", "/api/creator/monsters", { monsters: [{ role: v.role, data: d, description: v.description }], ...(same ? { replace: true } : {}) }), d.name + " saved.", () => { build = null; });
+    }
+    if (kind === "monsterRead") { bring = { ...bring, text: v.text, result: MonsterStatblock.readFile(v.text) }; note = ""; return render(); }
+    if (kind === "monsterImport") {
+      const picked = [...form.querySelectorAll('input[name="pick"]:checked')].map(i => bring.result.monsters[Number(i.value)].data); bring.replace = form.elements.replace.checked;
+      if (!picked.length) return say("Tick at least one monster.", true);
+      return run(() => api("POST", "/api/creator/monsters", { monsters: picked.map(d => ({ role: "monster", data: d })), replace: bring.replace }), picked.length === 1 ? picked[0].name + " added." : picked.length + " monsters added.", () => { bring = null; });
+    }
     if (kind === "goal") return run(() => api("POST", "/api/creator/goal", goalFromForm(v, goal && goal.id)), "Goal saved.", () => { goal = null; });
     if (kind === "house") return run(() => api("POST", "/api/creator/handout", { name: v.name, text: v.text, houseRule: true }), "House rule saved.", () => { house = null; });
     if (kind === "rule") { const f = data.ruleForm.find(x => x.kind === (rule ? rule.kind : v.kind)); return run(() => api("POST", "/api/creator/rule", ruleFromForm(v, f, rule && rule.key)), v.name + " saved.", () => { rule = null; }); }
@@ -213,7 +237,7 @@
     }
     if (kind === "encounter") {
       const [role, name] = v.creature.split("/"), c = data.creatures.find(x => x.role === role && x.name === name), n = Math.max(1, Math.min(20, num(v.count) || 1));
-      for (const at of spread(n)) await sendTold({ type: "add", name: c.name, kind: role === "npc" ? "npc" : "monster", map: v.map, x: at.x, y: at.y, hidden: !!form.elements.hidden.checked, ...(c.hp ? { hpMax: c.hp } : {}), url: c.token || "" });
+      for (const at of spread(n)) await sendTold({ type: "add", name: c.name, kind: role === "npc" ? "npc" : "monster", map: v.map, x: at.x, y: at.y, hidden: !!form.elements.hidden.checked, ...(c.hp ? { hpMax: c.hp } : {}), ...(squares(c.type) > 1 ? { size: squares(c.type) } : {}), url: c.token || "" });
       say(n + " x " + c.name + " put on the map. Save to library to keep the encounter.");
     }
   }
@@ -230,7 +254,32 @@
     }
     if (act === "mapBuilder") { close(); if (typeof jumpTo === "function") jumpTo(d.url); const t = document.querySelector('button[data-tab="map"]'); if (t) t.click(); return; }
     if (act === "mapDelete") { if (!confirm("Remove the map " + d.name + "? Tokens on it go with it.")) return; return run(async () => { const r = await fetch("/api/map-manage", { method: "POST", headers: headers({ "Content-Type": "application/json" }), body: JSON.stringify({ type: "delete", url: d.url }) }); if (!r.ok) throw new Error((await (typeof refusalText==="function"?refusalText:x=>x.text())(r)) || "The map could not be removed."); }, "Map removed."); }
-    if (act === "creatureEdit") { editing = data.creatures.find(c => c.role === d.role && c.name === d.name) || null; return render(); }
+    if (act === "creatureEdit") {
+      const c = data.creatures.find(c => c.role === d.role && c.name === d.name) || null;
+      if (c && c.statBlock) { editing = null; build = MonsterBuilder.openWith(c.statBlock, { role: c.role, description: c.description, editing: c.name }); } else editing = c;
+      return render();
+    }
+    if (act === "mbNew") { build = MonsterBuilder.openWith(MonsterBuilder.blank()); note = ""; render(); if (!srd) { srd = await (await fetch("/srd/monsters.json")).json(); if (build) { const f = $('#creatorPanel form[data-form="statblock"]'); if (f) keepForm(f); render(); } } return; }
+    if (act === "monsterBring") { bring = { text: "", result: null, replace: false }; note = ""; return render(); }
+    if (act === "mbClose") { build = bring = null; note = ""; return render(); }
+    if (act === "monsterOpen") { build = MonsterBuilder.openWith(bring.result.monsters[Number(d.index)].data); bring = null; return render(); }
+    if (act === "mbSrd") {
+      const want = $("#mbSrd").value.trim().toLowerCase(), m = want && (srd || []).find(x => x.name.toLowerCase() === want); if (!m) return say("Choose a monster from the list.", true);
+      build = MonsterBuilder.openWith({ ...MonsterStatblock.check(m).data, source: { ...MonsterBuilder.SRD } }, { role: build.role }); say(m.name + " filled in. Change what you like, then add it."); return render();
+    }
+    if (act === "mbAdd" || act === "mbRemove") {
+      keepForm(b.form); const rows = build.rows[d.section];
+      if (act === "mbRemove") rows.splice(Number(d.index), 1); else rows.push(d.section === "actions" ? MonsterBuilder.blank().actions[0] : { name: "", text: "" });
+      render(); const added = act === "mbAdd" && $(`#creatorPanel [name="${d.section}:${rows.length - 1}:name"]`); if (added) added.focus(); return;
+    }
+    if (act === "monsterExport") {
+      // a full monster as its stat block; any other with a profile (quick, or growing with the party's level) as that profile, read from the campaign
+      const source = u => fetch(typeof ContentKey === "object" ? ContentKey.src(u) : u), profileOf = async c => { try { const r = await source("/content/content/monster-profiles/" + encodeURIComponent(c.name) + ".json"); return r.ok ? MonsterStatblock.check(MonsterStatblock.leveled(await r.json())).data : null; } catch (e) { return null; } };
+      const list = (await Promise.all(data.creatures.map(c => c.statBlock || (c.profile ? profileOf(c) : null)))).filter(Boolean), left = data.creatures.length - list.length;
+      if (!list.length) return say("No creature here has statistics to export.", true);
+      saveFile(new Blob([JSON.stringify(MonsterStatblock.pack(list, { id: data.campaign.id }), null, 2) + "\n"], { type: "application/json" }), data.campaign.id + "-monsters.json");
+      return say("Exported " + list.length + " monster(s)." + (left ? " " + left + " creature(s) have no attacks or powers, or a profile that could not be read, and are not in the file." : "") + " Pictures and your notes stay in the campaign.");
+    }
     if (act === "creatureNew") { editing = null; return render(); }
     if (act === "creatureDelete") { if (!confirm("Remove " + d.name + "?")) return; return run(() => api("POST", "/api/creator/creature/remove", { role: d.role, name: d.name }), d.name + " removed."); }
     if (act === "goalEdit") { goal = data.goals.find(g => g.id === d.id) || null; return render(); }
@@ -255,7 +304,7 @@
     if (act === "export") {
       const r = await fetch("/api/library/export?ref=" + encodeURIComponent("custom/" + data.campaign.id), { headers: { ...(sessionStorage.getItem("dvtt-dm-key") ? { "x-dm-key": sessionStorage.getItem("dvtt-dm-key") } : {}) } });
       if (!r.ok) { let m = "Save to the library first, then export."; try { m = (await r.json()).error.message; } catch {} return say(m, true); }
-      const url = URL.createObjectURL(await r.blob()), a = document.createElement("a"); a.href = url; a.download = data.campaign.id + ".zip"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 5000);
+      saveFile(await r.blob(), data.campaign.id + ".zip");
       return say("Exported " + data.campaign.id + ".zip (the saved version).");
     }
   }
@@ -264,7 +313,7 @@
     return run(() => api("POST", "/api/creator/picture?kind=" + inputEl.dataset.role + "&name=" + encodeURIComponent(inputEl.dataset.name), f, f.type), "Picture saved for " + inputEl.dataset.name + ".");
   }
   const start = () => refresh().catch(e => { say(e.message, true); if (!data) render(); });
-  function open(to, map) { tab = typeof to === "string" ? to : "campaign"; matMap = map || matMap; report = editing = goal = house = rule = null; note = ""; bad = false; $("#creatorPanel").hidden = false; render(); start(); }
+  function open(to, map) { tab = typeof to === "string" ? to : "campaign"; matMap = map || matMap; report = editing = goal = house = rule = build = bring = null; note = ""; bad = false; $("#creatorPanel").hidden = false; render(); start(); }
   function close() { $("#creatorPanel").hidden = true; }
   function wire() {
     const p = $("#creatorPanel");
@@ -272,9 +321,13 @@
       const t = e.target.closest("[data-tab-to]"); if (t) { tab = t.dataset.tabTo; return render(); }
       const b = e.target.closest("button[data-act]"); if (b) click(b).catch(x => say(x.message, true));
     });
-    p.addEventListener("change", e => { if (e.target.matches('input[data-act="tokenFile"]')) upload(e.target).catch(x => say(x.message, true)); else if (e.target.matches('select[data-act="matMap"]')) { matMap = e.target.value; render(); }
+    p.addEventListener("change", e => { if (e.target.matches('input[data-act="tokenFile"]')) upload(e.target).catch(x => say(x.message, true));
+      else if (e.target.matches('input[data-act="monsterFile"]')) { const f = e.target.files[0]; if (f && f.size > 2e6) say("A monster file may be at most 2 MB.", true); else if (f) f.text().then(t => { const r = MonsterStatblock.readFile(t); bring = { ...bring, text: /^\s*[[{\ufeff]/.test(t) ? "" : t, result: r }; note = ""; render(); }).catch(x => say(x.message, true)); }
+      else if (e.target.matches('select[data-act="mbKind"]')) { const at = e.target.name; keepForm(e.target.form); render(); const again = $(`#creatorPanel [name="${at}"]`); if (again) again.focus(); }
+      else if (e.target.matches('select[data-act="matMap"]')) { matMap = e.target.value; render(); }
       else if (e.target.matches('select[data-act="ruleKind"]')) { // the fields of another kind; what is typed already stays
       const v = formValues(e.target.form); ruleKind = e.target.value; render(); const f = document.querySelector('#creatorPanel form[data-form="rule"]'); f.elements.name.value = v.name; f.elements.text.value = v.text; f.elements.dmOnly.checked = v.dmOnly === "on"; } });
+    p.addEventListener("input", e => { const f = e.target.form; if (f && f.dataset.form === "statblock") preview(f); });
     p.addEventListener("submit", e => { e.preventDefault(); submit(e.target).catch(x => say(x.message, true)); });
     document.addEventListener("keydown", e => { if (e.key === "Escape" && !p.hidden) close(); });
     $("#openCreator").addEventListener("click", () => open());

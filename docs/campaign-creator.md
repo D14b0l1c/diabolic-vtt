@@ -8,7 +8,7 @@ The Campaign Creator makes a campaign inside the running Diabolic VTT: no files 
 2. In the session the DM's menu shows **Creator** and **Save to library**. The Creator panel has nine tabs:
    - **Campaign:** title, description, rules, colours, features, vision at the start.
    - **Maps:** upload a map picture (20 MB at most), open it in the Map Builder to set the grid, walls, doors, lights and vision, or remove it.
-   - **Monsters and NPCs:** a form for armor class, hit points, attack bonus, save DC, abilities, up to three attacks and a power; a token picture. A creature with an attack gets a creature profile, so its attack buttons roll in the tabletop with its numbers at levels 1 to 20.
+   - **Monsters and NPCs:** a form for armor class, hit points, attack bonus, save DC, abilities, up to three attacks and a power; a token picture. A creature with an attack gets a creature profile, so its attack buttons roll in the tabletop with its numbers at levels 1 to 20. **Build a full monster** and **Import monsters** make one from a whole stat block instead: see the [monster builder](monster-builder.md).
    - **Encounter:** put a group of one creature, hidden, on a map. A new game of the campaign starts with it there.
    - **Handouts:** text handouts and picture handouts, shown to players by the DM.
    - **Events:** the area events the DM's Events panel offers in play: when it happens, read aloud, what to do, **Won when** (for a fight that need not end with every monster down; the DM sees it while the fight runs and after it, players never), a check, a reward.
