@@ -101,8 +101,8 @@ In trusted mode (the default) `/api/auth/session` answers `{"mode":"trusted","si
 
 Every `/api/<path>` route in this document also answers as `/api/v1/<path>`: `route()` rewrites the name once, before any
 handler, so both names reach the same handler and give the same status, headers and body (`/api/v1/map-configuration`,
-`/api/v1/action`, `/api/v1/events`, ...). The old names keep working unchanged. `/api/v1/game/...` are v1's own routes and
-have no other name. Only `/api` routes get the alias; the files under [Files](#files) do not.
+`/api/v1/action`, `/api/v1/events`, ...). The old names keep working unchanged. `/api/v1/game/...` and
+`/api/v1/workshop/...` are v1's own routes and have no other name. Only `/api` routes get the alias; the files under [Files](#files) do not.
 
 `app/openapi.json` is a hand-written OpenAPI 3.1 description of every route here, with its auth (`dmConnection`: the
 `x-connection` header), request body and answers, including the JSON error shape `{"error":{"code","message"}}`.
@@ -112,9 +112,27 @@ is a route, and every route and action type `api-doc.test.js` finds is in the fi
 
 | Method | Path | Auth | Request | Response |
 |---|---|---|---|---|
-| any | `/api/v1/{path}` | as `/api/{path}` | as `/api/{path}` | exactly what `/api/{path}` answers (not for `/api/v1/game/...`) |
+| any | `/api/v1/{path}` | as `/api/{path}` | as `/api/{path}` | exactly what `/api/{path}` answers (not for `/api/v1/game/...` and `/api/v1/workshop/...`) |
 | GET | `/api/openapi.json` | none | - | 200 `app/openapi.json` (`application/json`) |
 | GET | `/api/docs` | none | - | 200 a plain page (`app/client/api-docs.html` with `api-docs.js`) that reads `/api/openapi.json` and lists the routes and action types, with a filter. It loads nothing from another site. |
+
+### The Workshop (`/api/v1`, off unless `WORKSHOP=1`)
+
+For homebrew files; see [the Workshop](workshop.md). While it is off its addresses are 404 `NOT_FOUND`. Every answer carries `X-Request-Id`.
+
+| Method | Path | Auth | Request | Response |
+|---|---|---|---|---|
+| GET | `/api/v1/workshop/capabilities` | a connected screen (`x-connection`); protected mode: a signed-in session | - | 200 `{version, role, game, operations, kinds, formats}`: what this server can check today. 403 `JOIN_REQUIRED`, 405 `METHOD_NOT_ALLOWED`, 409 `STALE_CONNECTION` |
+| POST | `/api/v1/workshop/imports` | DM connection | JSON `{purpose:"content", fileName, declaredBytes}`, 4096 bytes, and an `Idempotency-Key` header | 201 the import `{id, state, game, fileName, declaredBytes, createdAt, expiresAt}` with `Location`. 400 `BAD_JSON`, `BAD_REQUEST`, `BAD_PURPOSE`, `KEY_REQUIRED`; 409 `KEY_REUSED`, `GAME_CHANGED`; 413 `LIMIT_EXCEEDED`, `TOO_LARGE`; 507 `SPACE_REQUIRED` |
+| PUT | `/api/v1/workshop/imports/{id}/file` | DM connection | the file, 10 MB | 202 the import, its file waiting to be looked at. 400 `SIZE_MISMATCH`, 404, 409 `FILE_FIXED`, `GAME_CHANGED`, 413 `LIMIT_EXCEEDED`, 429 `QUEUE_FULL` with `Retry-After`, 507 `SPACE_REQUIRED` |
+| GET | `/api/v1/workshop/imports/{id}` | DM connection | - | 200 the import, with `family`, `findings` (the first 100) and `findingCount` once it was looked at, `table` for a CSV file and `preview` once it is `ready`, or `error`; its `ETag` names this revision. 404 `NOT_FOUND`, also for another game's |
+| PUT | `/api/v1/workshop/imports/{id}/mapping` | DM connection | JSON, 256 KB, and `If-Match`: for a CSV file `{source, packVersion, columns, kind, units, license, ruleset, select}`, for a JSON file `{select}` | 202 the import, to be checked again. 400 `BAD_JSON`, `BAD_MAPPING`; 404; 409 `BUSY`, `NOTHING_TO_CHOOSE`, `GAME_CHANGED`; 412 `REVISION_CHANGED`; 413 `TOO_LARGE`; 428 `REVISION_REQUIRED`; 429 `QUEUE_FULL`; 507 `SPACE_REQUIRED` |
+| GET | `/api/v1/workshop/imports/{id}/entries?from=&limit=` | DM connection | - | 200 `{id, revision, total, from, entries}`, at most 100 at a time: what the file would add. 400 `BAD_REQUEST`, 404, 409 `NOT_READY` |
+| POST | `/api/v1/workshop/imports/{id}/install` | DM connection; `WORKSHOP_STORE=1` | JSON `{digest}`, 4096 bytes, `If-Match` and `Idempotency-Key` | 201 `{status, releaseId, sourceKey, digest, findings}`; 200 when it is installed already. 400 `BAD_JSON`, `KEY_REQUIRED`; 404; 409 `NOT_USABLE`, `NOT_COMPARED`, `PLAN_STALE`, `KEY_REUSED`, `GAME_CHANGED`; 412 `REVISION_CHANGED`; 422 `INSTALL_REFUSED` with `detail`; 428 `REVISION_REQUIRED`; 503 `STORAGE_BUSY`, `OUTCOME_UNKNOWN` (both with `Retry-After`), `STORAGE_UNAVAILABLE`; 507 `SPACE_REQUIRED` |
+| GET | `/api/v1/workshop/sources` | DM connection; `WORKSHOP_STORE=1` | - | 200 `{sources}`: every installed collection with its `releases`, the newest first, and `inGame`. 503 as above |
+| GET | `/api/v1/workshop/games/{game}/sources` | DM connection; `WORKSHOP_STORE=1` | - | 200 `{game, releases, entries}` of the running game, with its `ETag`. 404 for any other game; 503 as above |
+| PUT | `/api/v1/workshop/games/{game}/sources` | DM connection; `WORKSHOP_STORE=1` | JSON `{releases, choose, evenIfUsed}`, 256 KB, `If-Match` and `Idempotency-Key` | 200 the new list, in place of the old one. 400 `BAD_JSON`, `BAD_REQUEST`, `KEY_REQUIRED`; 404; 409 `IN_USE` with the heroes in `detail`, `KEY_REUSED`, `GAME_CHANGED`; 412 `REVISION_CHANGED`; 422 `USE_REFUSED` with `detail`; 428 `REVISION_REQUIRED`; 503 and 507 as above |
+| DELETE | `/api/v1/workshop/imports/{id}` | DM connection | - | 204: the import and its file are gone. 404 |
 
 ### Game state and backups (`/api/v1`, DM connection)
 
@@ -264,6 +282,7 @@ Off unless the server has `OLLAMA_URL`; see [the local AI walkthrough](local-ai-
 | `mapConfiguration` | DM screens | - | a room setup changed: reload it |
 | `playerDoorMarkers` | one player's screen | the doors that screen may click | a player's door markers changed without a full state |
 | `rulesCatalog` | every screen | `kind` | a custom rules entry changed: fetch that kind again |
+| `homebrewEffects` | the DM's screens | `effects`: effect definitions, each with a `hint` | only with the Workshop's installed collections: after `hello` when the game has any, and whenever what the game uses changes |
 | `presence` | every screen | `users`: who is connected | a screen connects or leaves |
 | `kicked` | the kicked player's screens | - | the DM's `kick` action; the stream ends (protected mode: their sessions end too) |
 | `signedOut` | the screens of a session that ended | - | protected mode: signed out, revoked by the DM, a join code reset or removed, or the session expired; the stream ends |

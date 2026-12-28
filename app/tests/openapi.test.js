@@ -71,7 +71,7 @@ test("every path in openapi.json is a route server.js answers", () => {
     return !prefixes.some(p => p !== ALIAS && head.startsWith(p)) && !patterns.some(p => head.startsWith(p));
   });
   assert.deepEqual(unknown, [], "paths in openapi.json that server.js does not answer");
-  assert.ok(!Object.keys(spec.paths).some(x => x.startsWith(ALIAS) && !x.startsWith("/api/v1/game/")), "aliases are not listed as paths");
+  assert.ok(!Object.keys(spec.paths).some(x => x.startsWith(ALIAS) && !x.startsWith("/api/v1/game/") && !x.startsWith("/api/v1/workshop/")), "aliases are not listed as paths");
 });
 
 test("every operation says its auth and answers, and DM routes answer 403", () => {

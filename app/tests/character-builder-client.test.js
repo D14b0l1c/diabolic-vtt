@@ -604,3 +604,18 @@ test("Save with steps left open: the list of what the hero still needs, and Fini
   assert.match(page, /<button type="button" id="bdFinish" class="go">Finish for me<\/button>\$\{isDM\(\) \? /);
   assert.match(page, /if \(t\.id === "bdFinish"\) B\.build = C\.finishBuild\(B\.build, data\.ctx, finishers\(\)\);/);
 });
+
+test("a tool the table or the campaign made is one to be trained in, and stops no hero from being worked out", () => {
+  const mine = Rules.cleanStored([{ id: "tide-harp-x1y2z3", kind: "item", name: "Tide Harp", tool: true, creator: "DM" }]);
+  const campaign = { version: 1, entries: [{ kind: "item", id: "l".repeat(60), name: "Long Tool", tool: true }] };
+  const cat = Rules.createRulesCatalog({ srd, custom: mine, campaign }), options = Object.fromEntries(KINDS.map(k => [k, cat.list(k)]));
+  const c = { catalogs: BuildSheet.catalogsFor(srd, BuildSheet.EXTRA_KINDS.flatMap(k => options[k].filter(o => o.source !== "srd"))), lists: options, options };
+  assert.deepEqual(cat.warnings, []);
+  assert.deepEqual(derived(C.newBuild(), c).warnings.filter(w => /background/.test(w.code)), []);
+  const tools = ["custom:item:tide-harp-x1y2z3", "campaign:item:" + "l".repeat(60)];
+  const dockhand = { id: "dockhand", name: "Dockhand", skills: ["Athletics", "Perception"], tools: [], toolChoices: 2, languageChoices: 0, feature: { id: "docks", name: "Docks" }, equipment: [], gold: 0 };
+  const b = BuildSheet.cleanBuild({ ...C.newBuild(), custom: { backgrounds: [dockhand] }, backgroundId: "dockhand", background: { tools } });
+  assert.deepEqual(b.background.tools, tools, "a full id is not cut short");
+  assert.ok(C.backgroundOptions(b, c).some(o => o.id === "dockhand"));
+  for (const id of tools) assert.ok(JSON.stringify(derived(b, c).proficiencies.tools).includes(id), id);
+});

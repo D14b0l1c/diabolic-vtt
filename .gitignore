@@ -9,6 +9,7 @@ books/
 # a server's own data (DATA_DIR), when it is put inside the checkout: the games, and the saved heroes with their token pictures
 /vtt-data/
 saved-heroes/
+workshop-imports/
 __pycache__/
 /Reference Materials/Rulebooks/
 # the campaigns a host unpacks for the ready-made image (docs/selected-campaigns.md)

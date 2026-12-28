@@ -39,7 +39,7 @@ function plain(v, depth = 0) {
 // or whose value is of the wrong kind or out of range, is left out. Every number is a whole number with a range, every text and
 // list has a length, so nothing a client sends reaches the derived sheet unchecked. The ranges are those the rules catalog
 // gives the same fields (rules-catalog.js FIELDS).
-const ENTRY_ID = /^[A-Za-z0-9][A-Za-z0-9:_-]{0,119}$/;
+const ENTRY_ID = /^[A-Za-z0-9][A-Za-z0-9:_-]{0,159}$/; // the longest is an installed entry's: 80 for its collection, its kind and 60 of its own
 const isObj = v => !!v && typeof v === "object" && !Array.isArray(v);
 const int = (lo, hi) => v => (Number.isInteger(v) && v >= lo && v <= hi ? v : undefined);
 const bool = v => (typeof v === "boolean" ? v : undefined);
@@ -96,8 +96,8 @@ function cleanAsi(v) {
   return total === 1 || total === 2 ? out : undefined;
 }
 const PARTS = {
-  choices: shape({ skills: table(classKey, names(20, 30), 12), tools: table(classKey, names(20, 60), 12), languages: names(40, 40), options: table(classKey, table(word(40), names(30, 60), 30), 12) }),
-  background: shape({ skillReplacements: names(4, 30), toolReplacements: names(4, 60), tools: names(4, 60), languages: names(4, 40) }),
+  choices: shape({ skills: table(classKey, names(20, 30), 12), tools: table(classKey, names(20, 200), 12), languages: names(40, 40), options: table(classKey, table(word(40), names(30, 60), 30), 12) }),
+  background: shape({ skillReplacements: names(4, 30), toolReplacements: names(4, 200), tools: names(4, 200), languages: names(4, 40) }),
   equipment: list(400, ref(ITEM)), spells: list(400, ref(SPELL)), feats: list(40, ref(FEAT)), features: list(40, ref(FEATURE)), conditions: list(20, condition), effects: list(32, effect),
   // campaign entries looked up before the catalogs. Subclasses and backgrounds are checked in full by the engine's own
   // catalogs (subclasses-2014.js, backgrounds-2014.js) each time the sheet is derived; here they are only counted.
@@ -152,7 +152,7 @@ function catalogsFor(srd, extras) {
     magicItems: [...f("magic-items")], spells: [...f("spells")], feats: [...f("feats")], conditions: f("conditions"), subclasses: EXTRA_SUBCLASSES.map(x => ({ ...x })) };
   for (const o of Array.isArray(extras) ? extras : []) {
     if (!o || typeof o !== "object" || o.source === "srd" || typeof o.id !== "string") continue;
-    const { kind, source, creator, dmOnly, text, weaponKind, ...rest } = o;
+    const { kind, source, creator, collection, dmOnly, text, weaponKind, ...rest } = o;
     if (kind === "weapon") out.weapons.push({ ...rest, kind: weaponKind === "ranged" ? "ranged" : "melee" });
     else if (kind === "armor") out.armor.push(rest);
     // a plain campaign item goes with the magic items: that is where the engine reads an item's numbers from

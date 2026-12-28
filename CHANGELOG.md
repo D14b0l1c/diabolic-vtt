@@ -34,6 +34,7 @@ Campaign packs have their own versions and notes in their folders under `campaig
 
 - A saved hero of the guided builder keeps the table's own weapons, armor, items, spells and feats when it is loaded into another game; before, they became plain things without numbers. A hero saved earlier gains this at its next change.
 - A player who picks a hero sees what it carries, and the attacks that come with it, at once, also in a game without map vision; before, they were missing until something else in the game changed.
+- An item added at the table or by a campaign and marked as a tool no longer stops every built hero of that game from being worked out and saved.
 - A power cut can no longer leave a saved game, a game record or a saved hero cut short: each is flushed to the disk before it takes the old one's place. A save that fails leaves no temporary file behind.
 - On a table with a DM passphrase, and in a game with its own DM key, the DM's own tools (map setup, backups and the rest) and the rules entries kept for the DM answer only the DM's screen or the key. A table with neither works as before.
 - A switch to another game that the disk refuses leaves the running game open for everyone, and trying again makes the whole switch. A new game that could not be started is not left in the list, and a last-played date that cannot be saved no longer stops a switch.
@@ -54,6 +55,7 @@ Campaign packs have their own versions and notes in their folders under `campaig
 - A request from a player's screen can no longer import a campaign, as it already could not rename, duplicate or delete one.
 - An exported or duplicated campaign that had no `campaign.json` (the Halloween campaign) starts new games with vision on, as the original does.
 - Exporting the same campaign gives the same ZIP in every time zone.
+- The start of the Workshop, for homebrew files: `GET /api/v1/workshop/capabilities` says what this server can check, which is items, magic items, weapons, armor, spells, feats, backgrounds, races, abilities, subclasses and effects. The DM can send it a JSON or CSV file, which waits apart from every game, and is told every problem by entry or by row and column, and what the file would add. With a second setting, `WORKSHOP_STORE=1`, the DM can install exactly what was shown, once however often it is asked, and say which versions a game uses. That game then has the entries in its rules lists and hero builder, marked as homebrew, with a note of what the app does not work out, and its effects in the Effects list on the DM's token card. There is no screen for the Workshop yet. It is off unless the server is started with `WORKSHOP=1` ([the Workshop](docs/workshop.md)).
 
 ### Changed
 

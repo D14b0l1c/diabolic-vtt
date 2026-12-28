@@ -1,0 +1,161 @@
+# The Workshop
+
+The Workshop is where homebrew files (items, spells, monsters and more, made by you or sent by somebody) will be checked,
+reviewed and added to a game. It is still being built. **Today it can read a file of what characters are made of, tell every problem in
+it, show what it would add, and with a second switch install it. A game that uses it then has its entries in the lists heroes are
+built from.** There is no screen for the Workshop itself yet. It is off unless you switch it on.
+
+## Switching it on
+
+Set `DVTT_WORKSHOP=1` in `.env` and run `docker compose up -d` again (the server's own setting is `WORKSHOP=1`). Take the line
+out and start again to switch it off. Switching it on or off changes no game, hero or campaign.
+
+**Installing** needs `DVTT_WORKSHOP_STORE=1` as well (`WORKSHOP_STORE=1`). The server then makes a [database](engineering/sqlite-foundation.md)
+in `<DATA_DIR>/db/`. Without this setting none is made or opened. No backup of a game or campaign holds the database yet, so keep the files you
+installed. With the setting taken out again, what is installed stays on the disk and is not used. If the database cannot be opened, the log says
+why, installing answers 503, and the rest of the server runs as always.
+
+## What happens to a file
+
+A file somebody sends waits in a place of its own, `<DATA_DIR>/workshop-imports/`. No game reads it, no browser can fetch it, and
+it is in no campaign or saved-game backup. Only the DM of the game it was sent in can see or delete it. Each file is looked at in a
+separate worker, one at a time, so a large one does not hold up the table.
+
+| Limit | |
+|---|---|
+| One file | 10 MB, JSON at most 32 levels deep, 20 seconds and 256 MB of memory to look at it |
+| Waiting to be checked | 2 for a game, 10 in all |
+| Kept | 20 for a game, 60 in all; each for a day after it was last sent, and never longer than a week |
+
+Files past their time are deleted when the server starts and every hour, also while the Workshop is off. A check that was cut short,
+because the server stopped or the table changed game, says so, and the same file can be sent again. You may delete the folder
+while the server is stopped: only files nobody has used yet are lost.
+
+## What a file may hold
+
+| Kind | Must have | |
+|---|---|---|
+| `item`, `magic-item` | | an `item` may have the fields of a magic item too. How many charges are left is counted at the table |
+| `weapon` | `category`, `weaponKind`, `damage`, `damageType` | |
+| `armor` | `category`, `baseAc` | a shield too: `category` `shield`, `baseAc` 2 |
+| `spell` | `level` | |
+| `feat` | | its bonuses count; `prerequisite` is shown, nobody checks it |
+| `background` | `skills`, two of them | `toolChoices` and `languageChoices` add up to two. `tools` named in it are shown, not given |
+| `race` | | its numbers, languages, skills and resistances count; `traits` are names, and what they do is read in `text` |
+| `ability` | | a name and a text in the rules lists; the hero builder does not offer it |
+| `subclass` | `subclassOf`, `featuresByLevel` | a path of one of the game's twelve classes: a list of `{ "level": 3, "name": "Shadow Step", "text": "..." }`, beginning at the level that class chooses its path. The hero gets each feature's name at its level; what it does is read at the table |
+| `effect` | `operations` | what the DM's Effects list puts on a creature: `operations`, `duration`, `stack`, `group`, `removeOn` and `resource`, as in [the effects engine](effects-engine.md). Only in a JSON file. The preview says when the tabletop cannot run it |
+
+New classes and monsters are not read yet.
+
+## Files of entries
+
+**A JSON file** is a content pack ([its format](engineering/content-contract.md)):
+
+```json
+{ "format": "diabolic-vtt-homebrew", "schemaVersion": 1, "source": { "id": "harbor-lab", "author": "Harbor Lab" },
+  "packVersion": "1.0.0", "ruleset": "5e-2014", "license": { "id": "CC0-1.0", "redistribution": "allowed" },
+  "entries": [
+    { "kind": "item", "id": "signal-lens", "name": "Signal Lens", "data": { "weight": 1, "charges": 3, "text": "Flash a signal." } },
+    { "kind": "spell", "id": "lantern-call", "name": "Lantern Call", "data": { "level": 1, "school": "evocation", "text": "A lamp flares." } } ] }
+```
+
+`data` has the fields of [the rules catalog](rules-catalog.md) for its kind. A weight is in pounds. A field the game does not use is kept and told of. An item may hold others (`contents`): of the same file as
+`hb-harbor-lab:item:signal-lens`, or the app's own such as `srd-5-1:item:torch`.
+
+**A CSV file** is one table with its column names in the first row, at most 2,000 rows and 100 columns, with commas, semicolons or tabs, in UTF-8. A table
+does not say who made it or what a column means, so the DM says so once, in the mapping:
+
+```json
+{ "source": { "id": "harbor-lab", "author": "Harbor Lab" }, "packVersion": "1.0.0", "kind": "item", "units": { "weight": "lb" },
+  "columns": [ { "column": "Item Name", "field": "name" }, { "column": "Wt.", "field": "weight" }, { "column": "Creator Notes", "field": null } ] }
+```
+
+- The import proposes a mapping from the column names. It never guesses pounds or kilograms: say it in `units`, in the column's name or in the cells.
+- Leave `kind` out when a column says for each row what it is.
+- A price is written `5 gp`, a cantrip `0` or `cantrip`, components `V, S, M (a feather)`, several classes `wizard, bard`, a weapon's range `20/60`, ability
+  bonuses `dex +2, wis +1`, how much Dexterity armor lets count `full`, `max2` or `none`,
+  and a path's features `3: Shadow Step; 9: Night Eyes`. An empty cell or a dash means
+  nobody said, not zero. A formula is taken as the text it is.
+- An entry without an id gets one from its name. Give ids of your own: a changed name would otherwise be another entry.
+- The mapping is remembered for the game and proposed for its next table with the same columns, without the `packVersion`. It is kept in the same
+  folder, for the last 50 tables.
+
+**What it would add.** Each entry is `new`, `changed` (with every field before and after), `unchanged` or `blocked` by an error. It is compared with the
+newest installed version of the same collection, which `against` names; `absent` lists entries that version has and this file has not. `select` chooses entries: `"all"`, `"valid"` for those without an error, or
+a list such as `["item:signal-lens"]`. When a chosen entry needs another one that is not chosen, `needs` names it; nothing is added to the choice by itself.
+
+## Installing, and the games that use it
+
+- **You approve what you saw.** The preview has a `digest`, the name of exactly the chosen entries. Installing takes that digest and nothing else: after
+  another choice, or when another version was installed meanwhile, it is refused and you look again. Whoever is the DM approves; there is no second person.
+- **A version never changes.** Another content needs another `packVersion`. Older versions stay installed beside it. Installing gives a version to no game.
+- **A collection is its id and its author.** The same id from another author is another collection, never a new version of the first. The author is only
+  what the file says: nobody checks who made it.
+- **Each game uses its own list of versions**, at most one of each collection, with the collections they need. To go back, choose the earlier version. To
+  stop using a collection, leave it out. When two collections have the same entry, say which one counts in `choose`.
+- **At the table** its entries are in the rules lists and the hero builder beside the others, marked "homebrew", and their numbers count
+  on a hero. An entry marked `dmOnly` is in the DM's lists only. What an entry says and the app does not work out, such as a field it does not
+  know, is in `manual` and stands beside the entry in the hero builder as "not worked out by the app".
+- An `effect` is in the DM's Effects list on the token card, under Homebrew, and in no list a player sees. One that is already on a creature stays as it
+  was put on, whatever version the game uses later.
+- **Another version counts for every hero of that game** the next time the hero is saved or changed. When heroes have an entry the game would lose, the
+  change is refused with their names, unless you say `evenIfUsed`; the hero keeps the entry's id, and it counts again when the collection is back.
+  A race, a background and a subclass are different: the hero has a copy of them from the day they were chosen, and keeps it.
+- A copy of a game uses the same versions. A hero taken to another game takes only the ids along.
+- An installed version cannot be deleted yet. No saved game, hero, map or campaign file is written by any of this.
+
+## For programs
+
+The routes are under `/api/v1/workshop/`, and that is their only name. `/api/workshop/...` and `/api/v1/v1/workshop/...` are
+404, and so is every one of these addresses while the Workshop is off.
+
+`GET /api/v1/workshop/capabilities` answers a connected screen (`x-connection`) or, in protected mode, a signed-in session:
+
+```json
+{ "version": 1, "role": "dm", "game": "g-1a2b3c4d5e", "operations": ["capabilities", "imports"], "kinds": ["item", "spell", "weapon", "armor", "magic-item", "feat", "background", "race", "ability", "subclass", "effect"], "formats": ["homebrew-json", "csv"] }
+```
+
+`kinds` and `formats` list what this server can really check. Read them instead of guessing from the app's version.
+
+- Who asks, and for which game, comes from the open screen or the session, never from the request's own words. A screen of a
+  game that is no longer running is refused with 409 `STALE_CONNECTION`.
+- In protected mode a player may ask what the Workshop can do; every other Workshop address is the DM's.
+- Every answer, a refusal included, carries `X-Request-Id`, made by the server for that request. Refusals have the shape every
+  other route has (see [the API](api.md)).
+
+To send a file, as the DM:
+
+1. `POST /api/v1/workshop/imports` with `{"purpose":"content","fileName":"harbor.json","declaredBytes":4096}` and an `Idempotency-Key`
+   header, new for every file: 201 with the import and its `Location`. The same key and request again gives the same import.
+2. `PUT /api/v1/workshop/imports/{id}/file` with the bytes: 202. 429 `QUEUE_FULL` says in `Retry-After` when to try again.
+3. `GET /api/v1/workshop/imports/{id}` until `state` is `needs_mapping`, `ready`, `inspected` or `failed`.
+4. For `needs_mapping`, and to choose entries: `PUT /api/v1/workshop/imports/{id}/mapping` with the import's `ETag` as `If-Match`: 202, and back
+   to step 3. Without `If-Match` it is 428, and 412 when the import was changed meanwhile.
+5. `GET /api/v1/workshop/imports/{id}/entries?from=0&limit=100` for what each entry would add.
+6. `DELETE /api/v1/workshop/imports/{id}` when it is no longer needed: 204.
+
+With `WORKSHOP_STORE=1` (`operations` then has `install` and `sources`). Both changes take an `Idempotency-Key`; after a lost answer or a 503 send the same
+request with the same key, and it is still done once.
+
+1. `POST /api/v1/workshop/imports/{id}/install` with `{"digest": preview.digest}` and the import's `ETag` as `If-Match`: 201, or 200 when exactly this is
+   installed already, with `{status, releaseId, sourceKey, digest, findings}`.
+2. `GET /api/v1/workshop/sources` for every collection with its versions; `inGame` is the version the running game uses.
+3. `GET /api/v1/workshop/games/{game}/sources` for the list of the running game (`game` of the capabilities), and `PUT` with its `ETag` as `If-Match` and
+   `{"releases": ["rel_..."], "choose": {}, "evenIfUsed": false}` to replace the whole list. Any other game is 404.
+
+| `state` | |
+|---|---|
+| `needs_mapping` | a CSV table; `table` has its columns and a proposal |
+| `ready` | it was read; `preview.usable` says whether the chosen entries could be used as they are |
+| `inspected` | it cannot be used at all |
+| `failed` | the look did not finish |
+
+`family` says what it is (`homebrew-json`, `csv`, or something
+that belongs elsewhere: `zip`, `map-setup`, `saved-game`, `campaign-rules`, `unknown`), and an `error` among its `findings` says why it cannot
+be used. A finding is `{severity, code, path, message}`; `path` is a JSON Pointer, empty for the whole file. One about an entry has its
+`index`, counted from 0, and `path` is then inside the entry; one about a table has the `row` and `column` a spreadsheet shows. `failed` has an `error` with
+`retryable`: when it is true, send the same bytes again.
+
+The existing ways to bring something in stay as they are: a campaign ZIP, a saved game and a file of room setups each keep
+their own import.

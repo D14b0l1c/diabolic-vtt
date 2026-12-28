@@ -1,8 +1,9 @@
 // Diabolic VTT - the rules catalog: one merged list of the options a character can be built and equipped from.
-// Three sources, kept apart by namespace in the content catalog (content-catalog.js):
+// Four sources, kept apart by namespace in the content catalog (content-catalog.js):
 //   srd       the System Reference Document 5.1 files in app/catalogs/srd-5.1 (namespace "srd-5-1")
 //   campaign  the optional campaign pack file content/rules-catalog.json     (namespace "campaign")
 //   custom    entries people add at the table, stored in the game state      (namespace "custom")
+//   homebrew  the installed collections this game uses (workshop-library.js)   (a namespace "hb-..." for each)
 // Every option has the id "<namespace>:<kind>:<id>", for example "srd-5-1:weapon:longsword".
 // Pure: no files, no network, no DOM. Shared by the server, the tests and (later) the browser. See docs/rules-catalog.md.
 (function (root) {
@@ -225,6 +226,9 @@
     });
     return pack("campaign", NAMESPACES.campaign, entries, { campaignId: NAMESPACES.campaign, ...(raw.license != null ? { license: raw.license } : {}) });
   }
+  // homebrew: installed entries in the shape this list has, by namespace (homebrew-kinds.js has already checked every value).
+  const homebrewPacks = groups => Object.entries(groups || {}).map(([namespace, entries]) => pack("local", namespace,
+    entries.map(({ id, collection, ...e }) => packEntry(e, id, { collection }))));
   const customPack = list => pack("local", NAMESPACES.custom, list.map(({ id, creator, ...e }) => packEntry(e, id, { creator })));
 
   // ---------- custom entries ----------
@@ -302,26 +306,30 @@
 
   // ---------- the merged catalog ----------
   // srd: the SRD files (see srdPack). campaign: the campaign pack, parsed or as text, or nothing. custom: the stored custom list.
+  // homebrew: { "hb-...": [entries] }. Left out whole, and named in `warnings`, when it does not fit.
   // A campaign pack that is malformed, or that does not fit with the rest (a duplicate id, a reference to nothing, a
   // player-visible entry that references a DM-only one), is left out whole and named in `warnings`; the catalog is still built.
-  function createRulesCatalog({ srd, campaign = null, custom = [] } = {}) {
+  function createRulesCatalog({ srd, campaign = null, custom = [], homebrew = null } = {}) {
     const warnings = [], core = srdPack(srd), local = customPack(cleanStored(custom));
-    let camp = null;
+    let camp = null, brews = homebrewPacks(homebrew);
+    if (brews.length) try { ContentCatalog.createCatalog([core, ...brews], { includeLocal: true }); }
+    catch (e) { brews = []; warnings.push("Installed homebrew left out: " + e.message); }
     try { camp = campaignPack(campaign); } catch (e) { warnings.push("Campaign rules catalog rejected: " + e.message); }
     const make = packs => ContentCatalog.createCatalog(packs.filter(Boolean), { campaignId: NAMESPACES.campaign, includeLocal: true });
     let catalog, campaignLoaded = !!camp;
-    try { catalog = make([core, camp, local]); }
+    try { catalog = make([core, camp, local, ...brews]); }
     catch (e) {
       if (!camp) throw e;
       campaignLoaded = false;
-      catalog = make([core, local]); // throws only if the fault was not the campaign pack's
+      catalog = make([core, local, ...brews]); // throws only if the fault was not the campaign pack's
       warnings.push("Campaign rules catalog rejected: " + e.message);
     }
     const role = r => r === "dm" ? "dm" : "player";
     function show(e, text) {
-      const out = { id: publicId(e), kind: e.data.kind, name: e.name, source: SOURCES[e.source], ...e.data.fields };
+      const out = { id: publicId(e), kind: e.data.kind, name: e.name, source: e.namespace.startsWith("hb-") ? "homebrew" : SOURCES[e.source], ...e.data.fields };
       if (e.visibility === "dm") out.dmOnly = true;
       if (e.data.creator) out.creator = e.data.creator;
+      if (e.data.collection) out.collection = { ...e.data.collection };
       if (text) out.text = e.data.text;
       return out;
     }
@@ -345,7 +353,7 @@
     return { list, get, kinds, warnings, campaignLoaded };
   }
 
-  const api = { KINDS, CUSTOM_KINDS, LABELS, NAMESPACES, LIMITS, srdPack, campaignPack, createRulesCatalog, parseId,
+  const api = { KINDS, CUSTOM_KINDS, LABELS, NAMESPACES, LIMITS, FIELDS, srdPack, campaignPack, createRulesCatalog, parseId,
     mayChangeCustom, customAdd, customEdit, customRemove, cleanStored };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.RulesCatalog = api;
 })(this);

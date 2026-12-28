@@ -48,7 +48,11 @@
   // A rules-catalog option is named in a build by the SRD file's own id ("longsword"), or in full when it is the campaign's or
   // the table's own ("custom:weapon:moon-blade-k3x9q1").
   const refOf = option => (option.source === "srd" || /^srd-5-1:/.test(option.id) ? String(option.id).split(":").pop() : option.id);
-  const localId = id => String(id).split(":").pop();
+  // An installed entry's own id has its collection in it, so that two collections may both have a "sailor".
+  const localId = id => { const [space, , own] = String(id).split(":"); return own === undefined ? String(id) : /^hb-/.test(space) && (space + "-" + own).length <= 80 ? space + "-" + own : own; };
+  // what an entry says and the app does not work out, for the hint beside it
+  const manualHint = o => (arr(o.manual).length ? "not worked out by the app: " + o.manual.join("; ") : "");
+  const withManual = (hint, o) => [hint, manualHint(o)].filter(Boolean).join(" · ");
 
   // ---------- a new build, and deriving ----------
   function suggestAbilities(classId) {
@@ -90,7 +94,7 @@
     const srd = E().races.listRaces().map(r => ({ id: r.id, name: r.name, source: "srd", hint: raceHint(r.id, r.subraces[0] && r.subraces[0].id), subraces: r.subraces }));
     const extra = arr(obj(ctx.lists).race).filter(o => o.source !== "srd").map(o => {
       let hint = ""; try { hint = raceFacts({ id: localId(o.id), custom: raceCustomFrom(o) }); } catch {}
-      return { id: o.id, name: o.name, source: o.source, hint, entry: o };
+      return { id: o.id, name: o.name, source: o.source, hint: withManual(hint, o), entry: o };
     });
     return [...srd, ...extra];
   }
@@ -172,7 +176,7 @@
     try { list = E().subclasses.createCatalog(own).list(classId); } catch { list = E().subclasses.createCatalog().list(classId); }
     const out = list.map(s => ({ id: s.id, name: s.name, source: s.source === "srd-5.1" ? "srd" : "custom", hint: featureHint(s.features) }));
     for (const o of arr(obj(ctx.lists).class)) if (o.source !== "srd" && o.subclassOf === classId && !out.some(x => x.id === localId(o.id)))
-      out.push({ id: o.id, name: o.name, source: o.source, hint: featureHint(subclassDef(o, classId).features), entry: o });
+      out.push({ id: o.id, name: o.name, source: o.source, hint: withManual(featureHint(subclassDef(o, classId).features), o), entry: o });
     return out;
   }
   function setSubclass(b, classId, id, ctx) {
@@ -207,7 +211,7 @@
     for (const o of arr(obj(ctx.lists).background)) {
       if (o.source === "srd" || out.some(x => x.id === localId(o.id))) continue;
       const def = backgroundDef(o);
-      if (def) out.push({ id: o.id, name: o.name, source: o.source, hint: backgroundHint(def), entry: o });
+      if (def) out.push({ id: o.id, name: o.name, source: o.source, hint: withManual(backgroundHint(def), o), entry: o });
     }
     return out;
   }
@@ -409,8 +413,8 @@
     return b;
   }
   function featOptions(ctx) {
-    return arr(obj(ctx.catalogs).feats).map(f => ({ id: f.id, name: f.name, source: /:/.test(f.id) ? "custom" : "srd",
-      hint: [f.prerequisite ? "needs " + f.prerequisite : "", ...arr(f.benefits).slice(0, 2), f.abilityBonus ? Object.entries(f.abilityBonus).map(([k, n]) => signed(n) + " " + ABIL_NAME[k]).join(", ") : ""].filter(Boolean).join(" · ") }));
+    return arr(obj(ctx.catalogs).feats).map(f => ({ id: f.id, name: f.name, source: /^hb-/.test(f.id) ? "homebrew" : /:/.test(f.id) ? "custom" : "srd",
+      hint: [f.prerequisite ? "needs " + f.prerequisite : "", ...arr(f.benefits).slice(0, 2), f.abilityBonus ? Object.entries(f.abilityBonus).map(([k, n]) => signed(n) + " " + ABIL_NAME[k]).join(", ") : "", manualHint(f)].filter(Boolean).join(" · ") }));
   }
   function hpRows(build, derived) {
     const counts = {};
@@ -584,7 +588,7 @@
   const CUSTOM = "__custom__";
   function groupHtml(g) {
     const pick = g.options.find(o => g.chosen.includes(o.id)), counter = g.count == null ? "" : g.count === 1 ? "" : `<span class="bd-count${g.missing ? " todo" : ""}">${esc(g.chosen.length)} of ${esc(g.count)} chosen</span>`;
-    const src = o => (o.source && o.source !== "srd" ? " (" + (o.source === "campaign" ? "campaign" : "your table") + ")" : "");
+    const src = o => (o.source && o.source !== "srd" ? " (" + (o.source === "campaign" ? "campaign" : o.source === "homebrew" ? "homebrew" : "your table") + ")" : "");
     let body;
     if (g.count === 1) {
       body = `<select data-group="${esc(g.key)}" class="bd-select">${pick ? "" : `<option value="">Choose...</option>`}` +
@@ -618,7 +622,7 @@
     return sheet;
   }
 
-  const api = { unfinished, finishBuild, saveSheet, ABILS, KEYS, STANDARD, POINTS, POINT_COST, STEPS, CUSTOM, LANGUAGES: LANGUAGES(), newBuild, suggestAbilities, derive, refOf, localId, title, esc, mod, signed,
+  const api = { unfinished, finishBuild, saveSheet, ABILS, KEYS, STANDARD, POINTS, POINT_COST, STEPS, CUSTOM, LANGUAGES: LANGUAGES(), newBuild, suggestAbilities, derive, refOf, localId, withManual, title, esc, mod, signed,
     raceOptions, raceHint, raceCustomFrom, classOptions, classRows, classHint, multiclassNeeds, addLevel, removeLevel, changeClass, subclassOptions, subclassDef, backgroundOptions, backgroundDef,
     groups, setChoice, toggle, pointCost, abilityIssues, abilityRows, setAbilityMethod, setAbility, improvementSlots, setImprovement, featOptions, hpRows, setHpRoll, setOverride,
     rebuildNotes, steps, formFields, customEntry, groupHtml };

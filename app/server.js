@@ -25,6 +25,10 @@ const BuildSheet = require("./engine/build-sheet.js");
 const PictureUrl = require("./engine/picture-url.js");
 const SavedHeroes = require("./engine/saved-heroes.js");
 const HeroFile = require("./engine/hero-file.js"); // a hero as a file for another server (docs/hero-files.md)
+const Workshop = require("./engine/workshop.js");
+const WorkshopLibrary = require("./engine/workshop-library.js");
+const HomebrewKinds = require("./engine/homebrew-kinds.js");
+const ImportStaging = require("./engine/import-staging.js");
 const VisionRuntime = require("./engine/vision-runtime.js");
 const VisionElevation = require("./engine/vision-elevation.js"); // Phase 16D: sight, light and cover with height
 const Flight = require("./engine/flight.js"), Area3d = require("./engine/area-3d.js"); // Phase 16E: flying, climbing and areas in 3D
@@ -1305,11 +1309,25 @@ function flushSave() {
   try { writeState(); } catch (e) { console.error("THE GAME WAS NOT SAVED (" + e.message + ")."); }
 }
 
+// ---------- the Workshop's switches ----------
+const WORKSHOP = process.env.WORKSHOP === "1"; // the Workshop for homebrew files (docs/workshop.md); its routes are further down
+// What is installed, in the server's database. Off unless WORKSHOP_STORE=1 as well: without it no database is loaded or made.
+const homebrewLibrary = WORKSHOP && process.env.WORKSHOP_STORE === "1" ? WorkshopLibrary.create({ dataDir: DATA, warn: m => console.warn(m), games: () => [...new Set([GAME_ID, ...library.games().map(g => g.id)])],
+  changed: id => { if (id !== GAME_ID) return; rulesCache.cat = null; for (const kind of HomebrewKinds.KINDS) if (kind !== "effect") broadcast({ type: "rulesCatalog", kind }); for (const c of clients) tellHomebrewEffects(c, true); } }) : null;
+// The effects of the collections this game uses, for the list on the DM's token card. Nobody else is sent them.
+function tellHomebrewEffects(c, changed = false) {
+  const effects = homebrewLibrary && c.dm ? homebrewLibrary.effectsOf(GAME_ID) : [];
+  if (c.dm && (changed || effects.length)) send(c, { type: "homebrewEffects", effects });
+}
+// Heroes may wear what is installed, so requests wait until that is read (handleRequest); a database that does not answer keeps nobody waiting for long.
+let installedRead = homebrewLibrary && Promise.race([homebrewLibrary.opened, new Promise(r => setTimeout(r, 10000).unref())]).then(() => { installedRead = null; });
+
 // ---------- rules catalog: the option lists for building and equipping characters ----------
 // One merged catalog (engine/rules-catalog.js) of the SRD 5.1 files, the campaign's optional content/rules-catalog.json and the
 // custom entries people add at the table. Custom entries live in the game state under customContent, so they are saved with it
 // and a campaign reset keeps them.
 state.customContent = RulesCatalog.cleanStored(state.customContent);
+let homebrewOfGame = () => null; // the installed entries the running game uses; the Workshop's routes below set it
 let rulesCache = { at: 0, pack: "", cat: null, warned: "" }, srdFiles = null;
 function rulesCatalog() { // rebuilt when a custom entry changes or the campaign file does (looked at no more than every 5 s)
   if (!rulesCache.cat || Date.now() - rulesCache.at > 5000) {
@@ -1323,7 +1341,7 @@ function rulesCatalog() { // rebuilt when a custom entry changes or the campaign
       for (const f of ["weapons", "armor", "gear", "tools", "packs", "mounts-vehicles", "magic-items", "spells", "feats", "conditions"])
         try { srdFiles[f] = JSON.parse(fs.readFileSync(path.join(SRD, f + ".json"), "utf8")); } catch (e) { console.error("bad SRD catalog", f, e.message); }
     }
-    const cat = rulesCache.cat = RulesCatalog.createRulesCatalog({ srd: srdFiles, campaign: rulesCache.pack, custom: state.customContent });
+    const cat = rulesCache.cat = RulesCatalog.createRulesCatalog({ srd: srdFiles, campaign: rulesCache.pack, custom: state.customContent, homebrew: homebrewOfGame() });
     // a campaign pack that is rejected is reported once, not on every rebuild
     const warning = cat.warnings.join("; ");
     if (warning && warning !== rulesCache.warned) console.warn(warning + " (content/rules-catalog.json is ignored until it is fixed)");
@@ -4146,11 +4164,9 @@ function effectsMade() {
   return state.effects;
 }
 const EFFECT_LIMIT = 300, EFFECT_ENDED = 50, EFFECT_SEEN = 2000, EFFECT_ID = /^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,119}$/;
-// What the tabletop applies in play. Anything else is refused when the effect is put on, so nothing sits on a token doing nothing.
-const EFFECT_LIVE = { add: ["attack", "saves", "abilityChecks", "initiative", "ac", "speed"], bound: ["ac", "speed"],
-  events: ["short-rest", "long-rest", "encounter-end", "death", "campaign-end", "dismiss", "concentration-end"] };
-const EFFECT_EVENT_WORDS = { "short-rest": "a short rest", "long-rest": "a long rest", "encounter-end": "the end of the fight", death: "death",
-  "campaign-end": "the end of the campaign", dismiss: "the DM takes it off", "concentration-end": "the end of its source's concentration", unequip: "unequipping" };
+// What the tabletop applies in play (engine/effects-live.js). Anything else is refused when the effect is put on, so nothing sits on a token doing nothing.
+function effectNotLive(d) { return require("./engine/effects-live.js").notLive(d); }
+function effectEventWords(event) { return require("./engine/effects-live.js").EVENT_WORDS[event]; }
 function effectTarget(t) { return !t ? null : typeof t.sheetId === "string" && t.sheetId ? "sheet:" + t.sheetId : "token:" + t.id; }
 function effectToken(target) {
   if (target.startsWith("sheet:")) return sheetToken(state.sheets.find(s => s.id === target.slice(6)));
@@ -4194,7 +4210,7 @@ function effectRoundsLeft(e) { const c = state.effects && state.effects.clocks[e
 function effectDuration(e) {
   const d = e.definition.duration;
   if (d.kind === "rounds") return d.rounds + (d.rounds === 1 ? " round" : " rounds");
-  if (d.kind === "event") return "until " + EFFECT_EVENT_WORDS[d.event];
+  if (d.kind === "event") return "until " + effectEventWords(d.event);
   // never the creature's name: a player may be sent this for a source it cannot see
   if (d.kind === "turn") return "until the " + d.at + " of " + (d.of === "source" ? "its source's" : "its") + " next turn";
   return "until taken off";
@@ -4339,28 +4355,6 @@ function effectDeaths() {
   const fx = state.effects, now = effectDeadNow(), before = new Set(fx.dead || []);
   for (const k of now) if (!before.has(k)) effectEvent("death", [k], "death");
   if (now.length) fx.dead = now; else delete fx.dead;
-}
-// The words that refuse a definition the tabletop cannot run in play, or null.
-function effectNotLive(d) {
-  for (const ev of [...d.removeOn, ...(d.duration.kind === "event" ? [d.duration.event] : [])])
-    if (!EFFECT_LIVE.events.includes(ev)) return `The tabletop does not end effects on ${EFFECT_EVENT_WORDS[ev]} yet.`;
-  // limited uses (effectSpend): a bonus die for one roll, or a use that gives a spell or ability the DM rules on. Never a
-  // passive number: that would count on every roll while uses are left, or never while none are.
-  if (d.resource) {
-    for (const o of d.operations) {
-      if (o.kind === "bonus-die" || (o.kind === "grant" && ["spell", "ability"].includes(o.category))) continue;
-      return `An effect with limited uses holds bonus dice ("bonus-die") and uses that give a spell or ability ("grant") only: "${o.kind}${o.stat ? " " + o.stat : o.category ? " " + o.category : ""}" would be a lasting modifier. Put that on as an effect without uses.`;
-    }
-    return null;
-  }
-  for (const o of d.operations) {
-    if (o.kind === "roll-mode") continue;
-    if (o.kind === "add" && EFFECT_LIVE.add.includes(o.stat)) continue;
-    if (["set", "minimum", "maximum"].includes(o.kind) && EFFECT_LIVE.bound.includes(o.stat)) continue;
-    return `The tabletop does not apply "${o.kind}${o.stat ? " " + o.stat : o.damage ? " " + o.damage : o.category ? " " + o.category : ""}" in play yet. ` +
-      "It applies advantage and disadvantage, additions to attack rolls, saving throws, ability checks and initiative, and AC and speed.";
-  }
-  return null;
 }
 // effectApply: a token, a definition, an optional source token, an optional instance id (a repeated request with the same id
 // changes nothing) and secret. concentration: "new" (a new casting by the source token: any concentration it held ends, with
@@ -9279,10 +9273,10 @@ function act(a) {
       const t = state.tokens.find(t => t.id === a.tokenId);
       if (!t) throw Error("That token is no longer on the map.");
       if (!["short-rest", "long-rest", "death", "encounter-end"].includes(a.event)) throw Error("The event is one of short-rest, long-rest, death or encounter-end.");
-      const { ended: n, regained: back } = effectEventCounts(a.event, [effectTarget(t)], EFFECT_EVENT_WORDS[a.event]);
+      const { ended: n, regained: back } = effectEventCounts(a.event, [effectTarget(t)], effectEventWords(a.event));
       if (a.event === "death" && typeof concentrationEnd === "function") concentrationEnd(effectTarget(t), "it died"); // the DM rules it dead
       const said = [n ? `${n} ${n === 1 ? "effect" : "effects"} on ${t.name} ended.` : "", back ? `${back} ${back === 1 ? "effect" : "effects"} on ${t.name} regained ${back === 1 ? "its" : "their"} uses.` : ""].filter(Boolean).join(" ");
-      reply = { message: said || `No effect on ${t.name} ends on ${EFFECT_EVENT_WORDS[a.event]}.` }; break;
+      reply = { message: said || `No effect on ${t.name} ends on ${effectEventWords(a.event)}.` }; break;
     }
     // effectSecret { instanceId, secret }: the DM marks an active effect secret (DM only) or public
     case "effectSecret": {
@@ -11537,6 +11531,7 @@ function securityHeaders(res) { for (const [k, v] of Object.entries(SECURITY_HEA
 // may stop the server: whatever goes wrong inside is answered 500 and logged.
 // A request that asks for "100 Continue" is answered as any other: body() sends the 100 only to a body it will read.
 const handleRequest = (req, res) => {
+  if (installedRead) return void installedRead.then(() => handleRequest(req, res));
   securityHeaders(res);
   let url, p;
   try {
@@ -11595,7 +11590,10 @@ function route(req, res, url, p) {
   if (p.startsWith("/api/")) res.setHeader("API-Version", API_VERSION);
   // Versioned names: every /api/<path> also answers as /api/v1/<path>, by the very same handler below, so the answer is the same.
   // /api/v1/game/... are v1's own routes and keep their names; /api/v1/v1/... is not a second alias.
-  if (p.startsWith("/api/v1/") && !/^\/api\/v1\/(game|v1)(\/|$)/.test(p)) p = "/api/" + p.slice(8);
+  // The Workshop has this one name too, and is taken before the alias so that no other spelling reaches it.
+  const workshop = Workshop.owns(p);
+  if (workshop && WORKSHOP) res.setHeader("X-Request-Id", crypto.randomUUID()); // on every answer, a refusal by the gate below included
+  if (!workshop && p.startsWith("/api/v1/") && !/^\/api\/v1\/(game|v1)(\/|$)/.test(p)) p = "/api/" + p.slice(8);
   // Protected mode: what the route needs (engine/authorization.js), decided here for every request before any route runs, the
   // event stream included. Trusted mode skips this: the routes keep their own checks, as before.
   if (PROTECTED) {
@@ -11604,6 +11602,7 @@ function route(req, res, url, p) {
     if (!sameSite(req)) return fail(res, 403, "CROSS_SITE", "That request came from another site.");
   }
   { const off = toolRefused(req, url, p); if (off) return fail(res, off.status, off.code, off.message); } // a tool this server has switched off
+  if (workshop) return workshopRoute(req, res, p, url.searchParams);
   if (p.startsWith("/api/auth/")) return authRoute(req, res, p);
   if (p === "/api/events") {
     const c = { res, id: crypto.randomUUID(), since: Date.now(), heroId: null, dm: url.searchParams.get("role") === "dm" && dmKeyAccepted(req, url), name: clean(url.searchParams.get("name")), device: clean(url.searchParams.get("device"), 40) };
@@ -11643,6 +11642,7 @@ function route(req, res, url, p) {
     recordDiscoveries(); const maps = visionMaps(); explore(maps);
     const sight = sightFor(c, maps);
     send(c, { type: "hello", you: { name: c.name, connection: c.id, dm: c.dm, ...(req.dmKeyWait ? { dmKeyWait: req.dmKeyWait } : {}), ...(c.dm && !PROTECTED ? { contentKey: dmContentKey } : {}) }, game: helloGame(c), catalog: catalogFor(c), state: { ...viewFor(c, sight), chat: chatHistory(c, sight) } });
+    tellHomebrewEffects(c);
     clients.add(c); presence(); veilMoved(); req.on("close", () => { clients.delete(c); if (c.heroId && !c.dm) hadPlayer.add(c.heroId); /* a player's screen played this hero: it may step out when they stay away (awayWatch) */ presence(); veilMoved(); }); return;
   }
   const lt = p.match(/^\/letter\/([A-Z0-9_])-(\d{1,3})\.svg$/);
@@ -12085,6 +12085,98 @@ function route(req, res, url, p) {
   const f = safeJoin(CLIENT, p === "/" ? "index.html" : p.slice(1));
   return f ? sendFile(res, f) : (res.writeHead(403), res.end());
 }
+// ----- the Workshop: /api/v1/workshop/... (docs/workshop.md) -----
+// Off unless WORKSHOP=1: every address of it is 404 then. Who asks is the open screen (x-connection) or, in
+// protected mode, the signed-in session; a screen named by its connection must be one of the running game.
+if (homebrewLibrary) homebrewOfGame = () => homebrewLibrary.contentOf(GAME_ID);
+// Files waiting for review are the server's, outside every game's folder. They are opened, and the old ones deleted, also while the
+// Workshop is off, so that switching it off leaves nobody's file lying about.
+let gameSwitches = 0; // moved on by useGame: a check begun before a change of game is not kept
+// (the keys of the rules that come with the app, for what a homebrew entry refers to; they never change while the server runs)
+let shippedKeys = null;
+const shippedRules = () => shippedKeys || (shippedKeys = RulesCatalog.KINDS.flatMap(kind => rulesCatalog().list(kind, { role: "dm" })).filter(o => o.id.startsWith(RulesCatalog.NAMESPACES.srd + ":")).map(o => o.id));
+const imports = ImportStaging.create({ dir: path.join(DATA, "workshop-imports"), known: shippedRules, compare: async preview => homebrewLibrary && homebrewLibrary.context(preview), current: () => ({ game: GAME_ID, generation: gameSwitches }), warn: m => console.warn(m) });
+setInterval(() => imports.sweep(), 3600e3).unref();
+function workshopActor(req, res) {
+  const c = senderConnection(req), signedIn = principalOf(req);
+  const who = signedIn ? (req.headers["x-connection"] && !c ? null : { dm: signedIn.role === "dm", name: signedIn.name }) : c;
+  return Workshop.actorFor(who, GAME_ID, res.getHeader("X-Request-Id"));
+}
+function workshopRoute(req, res, p, query) {
+  if (!WORKSHOP) return fail(res, 404, "NOT_FOUND", "There is no such API address.");
+  if (retiredConnections.has(req.headers["x-connection"])) return fail(res, ...staleAction(req));
+  const actor = workshopActor(req, res);
+  if (!actor) return fail(res, 403, "JOIN_REQUIRED", "Join the game first.");
+  const only = (...methods) => { res.setHeader("Allow", methods.join(", ")); return fail(res, 405, "METHOD_NOT_ALLOWED", "Use " + methods.join(" or ") + "."); };
+  if (p === "/api/v1/workshop/capabilities") return req.method === "GET" ? v1Json(res, 200, Workshop.capabilities(actor, { store: !!homebrewLibrary })) : only("GET");
+  if (actor.role !== "dm") return fail(res, 403, "DM_REQUIRED", "Only the DM can do that.");
+  const answer = async act => {
+    try {
+      // the body took time to arrive: the game may have changed or the session ended since the request began
+      const now = workshopActor(req, res);
+      if (!now || now.gameId !== actor.gameId || now.role !== actor.role) return fail(res, 409, "GAME_CHANGED", "The table changed game meanwhile. Nothing was kept.");
+      return await act();
+    } catch (e) {
+      if (e instanceof ImportStaging.ImportError || e instanceof WorkshopLibrary.LibraryError) { if (e.retryAfter) res.setHeader("Retry-After", e.retryAfter); return v1Json(res, e.status, { error: { code: e.code, message: e.message, ...(e.detail ? { detail: e.detail } : {}) } }); }
+      console.error("Workshop request failed", e);
+      return e && e.code === "ENOSPC" ? fail(res, 507, "SPACE_REQUIRED", "The server's disk is full.") : fail(res, 500, "SERVER", "The server could not do that.");
+    }
+  };
+  if (p === "/api/v1/workshop/imports") {
+    if (req.method !== "POST") return only("POST");
+    return body(req, res, 4096, b => answer(() => {
+      let input; try { input = JSON.parse(b.toString("utf8")); } catch { return fail(res, 400, "BAD_JSON", "The request could not be read."); }
+      const job = imports.start(actor, input, req.headers["idempotency-key"]);
+      return v1Json(res, 201, job, { Location: "/api/v1/workshop/imports/" + job.id });
+    }));
+  }
+  const one = p.match(/^\/api\/v1\/workshop\/imports\/([^/]+)(\/file|\/mapping|\/entries|\/install)?$/);
+  if (one && one[2] === "/file") {
+    if (req.method !== "PUT") return only("PUT");
+    return body(req, res, ImportStaging.LIMITS.bytes, b => answer(() => v1Json(res, 202, imports.receive(actor, one[1], b))),
+      r => fail(r, 413, "LIMIT_EXCEEDED", "A homebrew file may be 10 MB at most."));
+  }
+  if (one && one[2] === "/mapping") {
+    if (req.method !== "PUT") return only("PUT");
+    return body(req, res, 256 * 1024, b => answer(() => {
+      let input; try { input = JSON.parse(b.toString("utf8")); } catch { return fail(res, 400, "BAD_JSON", "The request could not be read."); }
+      const job = imports.remap(actor, one[1], input, req.headers["if-match"]);
+      return v1Json(res, 202, job, { ETag: imports.tag(actor, one[1]) });
+    }));
+  }
+  const readJson = b => { try { const v = JSON.parse(b.toString("utf8")); if (v && typeof v === "object" && !Array.isArray(v)) return v; } catch {} throw new WorkshopLibrary.LibraryError(400, "BAD_JSON", "The request must be a JSON object."); };
+  if (homebrewLibrary && one && one[2] === "/install") {
+    if (req.method !== "POST") return only("POST");
+    return body(req, res, 4096, b => answer(async () => {
+      const plan = imports.plan(actor, one[1], readJson(b).digest, req.headers["if-match"]), done = await homebrewLibrary.install(plan, req.headers["idempotency-key"]);
+      imports.installed(actor, one[1], done);
+      return v1Json(res, done.status === "published" ? 201 : 200, done);
+    }));
+  }
+  if (homebrewLibrary && p === "/api/v1/workshop/sources") return req.method === "GET" ? answer(async () => v1Json(res, 200, { sources: await homebrewLibrary.sources({ ruleset: Rulesets.DEFAULT, gameId: actor.gameId }) })) : only("GET");
+  // only the running game's: another one is not there, whoever asks
+  const at = homebrewLibrary && p.match(/^\/api\/v1\/workshop\/games\/([^/]+)\/sources$/);
+  if (at && at[1] === actor.gameId) {
+    const show = ({ tag, ...out }) => v1Json(res, 200, out, { ETag: tag });
+    if (req.method === "GET") return answer(async () => show(await homebrewLibrary.game(actor.gameId)));
+    if (req.method !== "PUT") return only("GET", "PUT");
+    return body(req, res, 256 * 1024, b => answer(async () => { const { releases, choose, evenIfUsed } = readJson(b);
+      const usedBy = key => GAME_ID !== actor.gameId ? [] : state.sheets.filter(s => JSON.stringify(s).includes(JSON.stringify(key))).map(s => s.name);
+      return show(await homebrewLibrary.use({ gameId: actor.gameId, releases, choose, evenIfUsed: evenIfUsed === true }, req.headers["if-match"], req.headers["idempotency-key"], usedBy)); }));
+  }
+  if (one && one[2] === "/install") return fail(res, 404, "NOT_FOUND", "There is no such API address.");
+  if (one && one[2] === "/entries") {
+    if (req.method !== "GET") return only("GET");
+    const number = k => query.has(k) ? (/^\d{1,6}$/.test(query.get(k)) ? Number(query.get(k)) : NaN) : undefined;
+    return answer(() => v1Json(res, 200, imports.entries(actor, one[1], number("from"), number("limit"))));
+  }
+  if (one) {
+    if (req.method === "GET") return answer(() => v1Json(res, 200, imports.get(actor, one[1]), { ETag: imports.tag(actor, one[1]) }));
+    if (req.method === "DELETE") return answer(() => { imports.cancel(actor, one[1]); res.writeHead(204, { "Cache-Control": "no-store" }); res.end(); });
+    return only("GET", "DELETE");
+  }
+  return fail(res, 404, "NOT_FOUND", "There is no such API address.");
+}
 // ----- saved-game backups: /api/v1/game/backups (DM only) -----
 // Three kinds, all whole games as stateText() writes them: "manual" (data/backups/game-<time>.json: Back up now, or a file the DM
 // imported; newest 20 kept), "before-restore" (data/backups/before-restore-<time>.json, written before every restore; newest 10
@@ -12186,6 +12278,7 @@ function restoreBackup(id) {
   for (const c of clients) {
     const sight = sightFor(c, maps);
     send(c, { type: "hello", you: { name: c.name, connection: c.id, ...(c.dm && !PROTECTED ? { contentKey: dmContentKey } : {}) }, game: helloGame(c), catalog: catalogFor(c), state: { ...viewFor(c, sight), chat: chatHistory(c, sight) } });
+    tellHomebrewEffects(c);
   }
   console.log("Game restored from backup " + id + " (the game before it: " + safety.id + ").");
   return [200, { restored: id, before: safety.id, warnings }];
@@ -12391,6 +12484,7 @@ function useGame(rec) {
     console.error("The game was not switched: " + e.message);
     throw Object.assign(new Error("The other game could not be opened because the server could not write to its disk" + (e.code ? " (" + e.code + ")" : "") + ", so the running game was not left."), { code: "SAVE_FAILED" });
   }
+  gameSwitches++;
   dropVision(); exploredAt.clear(); carriedTold.clear(); newDmContentKey(); // the DM's content key is the game's own
   playedNow(GAME_ID);
   keepHeroes();
@@ -12646,7 +12740,8 @@ function manageRoute(req, res, url, p, post) {
     }
     const { game, dmKey } = library.duplicateGame(g.id, input.name);
     console.log("Game " + game.id + " made as a copy of " + g.id + ".");
-    return json(201, { game: GameLibrary.publicGame(game, { withCode: true }), ...(PROTECTED ? {} : { dmKey }) }); // Phase 10: no key to keep in protected mode
+    const done = () => json(201, { game: GameLibrary.publicGame(game, { withCode: true }), ...(PROTECTED ? {} : { dmKey }) }); // Phase 10: no key to keep in protected mode
+    return homebrewLibrary ? homebrewLibrary.copy(g.id, game.id).catch(e => console.warn("Game " + game.id + " has no homebrew: " + e.message)).then(done) : done();
   });
 }
 
@@ -13203,4 +13298,10 @@ setInterval(() => { try { autoTick(); } catch (e) { console.error("playing by it
 setInterval(() => { try { followWatch(); } catch (e) { console.error("monsters that follow: " + e.stack); } }, Math.max(50, FOLLOW_MS)).unref();
 setInterval(() => { try { if (awayWatch()) { save(); broadcastState(); } } catch (e) { console.error("a player who left: " + e.stack); } }, Math.max(50, Math.min(1000, AWAY_MS / 4))).unref();
 // Told to stop (docker stop, Ctrl+C): write a save that is still waiting, then go.
-for (const sig of ["SIGTERM", "SIGINT"]) process.on(sig, () => { flushSave(); process.exit(0); });
+for (const sig of ["SIGTERM", "SIGINT"]) process.on(sig, () => {
+  const go = () => { flushSave(); process.exit(0); };
+  if (!homebrewLibrary) go();
+  flushSave();
+  setTimeout(go, 2000); // what was installed is safe either way: closing only tidies up
+  homebrewLibrary.close().finally(go);
+});
