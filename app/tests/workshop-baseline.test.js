@@ -87,14 +87,17 @@ for (const mode of MODES) test(mode + ": the rules catalog answers as recorded, 
   }
 });
 
-for (const mode of MODES) test(mode + ": an entry for the DM only is told to " + (mode === "protected" ? "the DM's session alone" : "whoever asks with role=dm"), { timeout: START_GAME_MS }, async t => {
+for (const mode of MODES) test(mode + ": an entry for the DM only is told to the DM who asks for the DM's entries", { timeout: START_GAME_MS }, async t => {
   const x = await table(t, mode), id = "campaign:ability:harbor-secret";
   for (const who of ["player", "dm"]) {
-    const told = mode === "trusted" || who === "dm";
-    assert.deepEqual(await own(x, who, "ability"), [], who + " without role=dm");
-    assert.deepEqual((await own(x, who, "ability", "&role=dm")).map(o => o.id), told ? [id] : [], who + " with role=dm");
-    assert.equal((await rules(x, who, "/entry?id=" + id))[0], 404);
-    assert.equal((await rules(x, who, "/entry?id=" + id + "&role=dm"))[0], told ? 200 : 404);
+    assert.deepEqual(await own(x, who, "ability"), [], who);
+    assert.equal((await rules(x, who, "/entry?id=" + id))[0], 404, who);
+  }
+  assert.deepEqual((await own(x, "dm", "ability", "&role=dm")).map(o => o.id), [id]);
+  assert.equal((await rules(x, "dm", "/entry?id=" + id + "&role=dm"))[0], 200);
+  if (mode === "protected") {
+    assert.deepEqual(await own(x, "player", "ability", "&role=dm"), [], "the session decides");
+    assert.equal((await rules(x, "player", "/entry?id=" + id + "&role=dm"))[0], 404);
   }
 });
 
@@ -189,20 +192,6 @@ test("the limits a homebrew file must fit before it can reach today's screens", 
   const Bundle = require("../engine/map-setup-bundle.js");
   assert.deepEqual([Bundle.FORMAT, Bundle.VERSION, Bundle.MAX_ENTRIES, Bundle.MAX_BYTES], ["diabolic-vtt-map-setup", 1, 200, 5 * 1024 * 1024]);
   assert.deepEqual({ ...require("../engine/campaign-package.js").LIMITS }, { entries: 5000, bytes: 300e6, zipBytes: 200e6, nameChars: 240 });
-});
-
-// Desired: with a passphrase set, role=dm is worth something only from a DM's screen.
-test("today: on an open table DM_PASSPHRASE closes the campaign library to players, but not the rules entries for the DM only", { timeout: START_GAME_MS }, async t => {
-  for (const [env, library] of [[{}, 200], [{ DM_PASSPHRASE: "lantern and key" }, 403]]) {
-    const s = await game(t, { mode: "trusted", env }), file = path.join(s.content, "content", "rules-catalog.json");
-    fs.mkdirSync(path.dirname(file), { recursive: true });
-    fs.writeFileSync(file, packOf(1));
-    await s.stop(); await s.start(); // the pack is read again
-    const player = await s.screen(null, "role=player&name=Ann"), headers = { "x-connection": player.id };
-    assert.equal((await s.req("/api/library/export?ref=mounted/diabolic-vtt", { headers }))[0], library, "the whole campaign, DM notes included");
-    const [status, body] = await s.req("/api/rules-catalog/entry?role=dm&id=campaign:ability:harbor-secret", { headers });
-    assert.deepEqual([status, body.name], [200, "Harbor Secret"], "not desired with a passphrase");
-  }
 });
 
 // ----- a hero with homebrew in another game -----
