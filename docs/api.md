@@ -88,7 +88,7 @@ In trusted mode (the default) `/api/auth/session` answers `{"mode":"trusted","si
 
 | Method | Path | Auth | Request | Response |
 |---|---|---|---|---|
-| GET | `/api/health` | none | - | 200 `{"ok":true,"uptimeS":n,"clients":n,"dmConnected":bool,"lastSaveOk":bool,"lastSaveAt":"<ISO>"\|null}`. **503** with `ok:false` while the last save failed or the data folder is not writable (then also `"dataWritable":false`). The Docker image's `HEALTHCHECK` asks this. |
+| GET | `/api/health` | none | - | 200 `{"ok":true,"uptimeS":n,"clients":n,"dmConnected":bool,"lastSaveOk":bool,"lastSaveAt":"<ISO>"\|null}`. **503** with `ok:false` while the last save failed or the data folder is not writable (then also `"dataWritable":false`). The Docker image's `HEALTHCHECK` asks this. While the server moves its games into or out of its database at its start (`GAME_STORAGE`), it is 200 `{"ok":true,"uptimeS":n,"preparing":{"step","text","sinceS"}}`, and every other route answers 503 `PREPARING`. |
 | GET | `/api/version` | none | - | 200 (header `API-Version: 1`) `{"app":"diabolic-vtt","version":"<app/package.json version>","build":"<commit>" or null,"api":"1","node":"<process.version>","campaign":"<GAME_TITLE>"}`. `version` never comes from anywhere else; `build` is the image's `APP_BUILD` (its commit) or the `+metadata` of a matching `APP_VERSION`. See [versioning](versioning.md) |
 
 ### Versioned names, OpenAPI file and docs page

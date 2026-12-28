@@ -6,37 +6,10 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
-const { W, ALL, sample, key, png, host, region, imported, files, until, tool, Contract } = require("./play-workshop-kit.js");
+const { W, ALL, sample, png, host, region, imported, files, until, tool, lamps, releaseIn, crab, filled, same, has } = require("./play-workshop-kit.js");
 
 const TIME = { timeout: 300000 }, DB = { ...ALL, EXPERIMENTAL_DATABASE: "1" }, B = "/api/v1/game/backups";
-const lamps = (version = "1.0.0", hp) => { const p = JSON.parse(sample("lamp-keepers.json")); p.packVersion = version; if (hp) p.entries.find(e => e.kind === "monster").data.hp = hp; return p; };
-const releaseIn = async (h, version) => (await h.good(W + "/sources")).sources.flatMap(s => s.releases).find(r => r.version === version).releaseId;
-const crab = h => h.dm.messages.filter(m => m.catalog).at(-1).catalog.homebrew.find(m => m.name === "Wick Crab");
 const MOVED = ["atlas", "workshop-imports", "workshop-creators", "map-atlas.json", "map-releases.json", "map-uploads", "backups"];
-
-// An installation that uses all of it. Answers what every server on it must answer the same.
-async function filled(t, protect) {
-  const h = await host(t, { protect, env: { ...ALL, ...(protect ? { WORKSHOP_CREATORS: "1" } : {}) } });
-  await h.install(lamps()); await h.install(lamps("2.0.0", 40));
-  const first = await releaseIn(h, "1.0.0"), second = await releaseIn(h, "2.0.0"); assert.equal((await h.use([first])).status, 200);
-  await h.install(sample("lamp-room.zip"), "a.zip");
-  const p = await h.project("Coast"); await h.board(p, "Pier"); await h.board(p, "Reef"); await h.wall(p, "Pier", 2);
-  for (const b of ["Pier", "Reef"]) { const r = await h.publish(p, b); assert.equal(r.status, 200, JSON.stringify(r.body)); }
-  await h.good(p.base + "/atlas", { operationId: "a1", expectedRevision: 0, atlas: region(p) }); await h.good(p.base + "/atlas/publish", { operationId: "g1", expectedRevision: 1 });
-  const { game: copy, dmKey } = await h.good("/api/games/main/duplicate", { name: "The other game" });
-  const backup = await h.good(B, {}); assert.deepEqual(backup.parts, ["collections", "drawings", "region-maps"]);
-  assert.equal((await h.use([second])).status, 200);
-  const waiting = await h.check(Buffer.from(JSON.stringify(lamps("3.0.0"))), "c.json");
-  if (protect) h.ann = (await h.good(W + "/creators", { name: "Ann", days: 5 })).key;
-  await until("saved", () => fs.existsSync(path.join(h.data, "state.json")));
-  Object.assign(h, { p, copy, copyKey: dmKey, backup, waiting, first, second }); return h;
-}
-async function same(h, had) {
-  assert.deepEqual(await h.using("main"), had.using); assert.deepEqual(await h.maps(), had.maps); assert.equal(await h.walls(had.maps.find(u => u.includes("Pier"))), had.walls);
-  assert.deepEqual((await h.projects()).map(p => [p.id, p.boards.length]), had.projects); assert.equal((await h.ask(W + "/imports/" + h.waiting.id)).body.preview.digest, h.waiting.digest);
-  assert.equal(crab(h).hpMax ?? (await h.good(W + "/creatures/" + crab(h).brew)).profile.hp, had.crab);
-}
-const has = async h => { const maps = await h.maps(); return { using: await h.using("main"), maps, walls: await h.walls(maps.find(u => u.includes("Pier"))), projects: (await h.projects()).map(p => [p.id, p.boards.length]), crab: crab(h).hpMax ?? (await h.good(W + "/creatures/" + crab(h).brew)).profile.hp }; };
 
 test("collections, each game's choice, drawings, region maps, waiting files, invited creators and whole backups go to the database and back", TIME, async t => {
   const h = await filled(t, true), had = await has(h), folder = h.data, other = "games/" + h.copy.id; await h.stop();

@@ -10,6 +10,7 @@ What uses it:
   [content](#content) tables, through `app/engine/workshop-library.js`. The database is made at the first such start, beside the saved games.
 - The same start puts the [shipped collections](#the-applications-own-collections) there, so that what the DM installs may depend on them.
 - Two commands run by hand: [one](#the-applications-own-collections) for the shipped collections and [one](#copying-a-data-folder) that copies a data folder.
+- With `GAME_STORAGE=auto` a server [moves its games into the database by itself](#the-switch-that-the-server-makes-by-itself) and plays from it.
 - One experimental switch lets a server [play from a copied data folder](#playing-from-the-database). It is for test installations only. The Workshop then uses that
   same database, through the same connection and lock.
 
@@ -26,7 +27,10 @@ What uses it:
 | `sqlite/collections.js` | The installed collections of one database, and which of them each game uses, for another database |
 | `game-rows.js`, `sqlite/game-rows.js` | How a game becomes [rows](#the-game-in-rows) and rows a game, without SQL; and the SQL that writes, checks, makes again and reads them |
 | `unsettled.js` | Notes about a folder or a file that is being made, changed or removed together with a commit, so that a stop halfway is put right at the next start |
+| `legacy/chosen.js` | What the settings and the folder together mean: play from files, from the database, or move the games first. It loads nothing of the database |
 | `legacy/games-in-database.js` | The note that tells a server playing from files that the games are in the database. It loads nothing of the database |
+| `switch/` | [The switch that the server makes by itself](#the-switch-that-the-server-makes-by-itself): `at-start.js` leads it, `work.js` is its thread, `to-database.js` and `to-files.js` do it, `aside.js` puts the old files away, `last-try.js` remembers a failure, `waiting.js` answers meanwhile, `notices.js` has the DM's words |
+| `installation-backup.js` | [Backup of the installation](#backup-of-the-installation) |
 | `kept-in-place.js` | Puts the pictures and campaigns that an import kept where the server reads them, once |
 | `sqlite/operations.js`, `sqlite/content.js`, `sqlite/saved-games.js`, `sqlite/play.js` | The SQL behind each operation; the second has those for content, the third those for saved games, the fourth the commit of a change and its receipt |
 | `sqlite/details.js` | Makes, checks and reads the [tables for each kind](#a-table-for-each-kind) |
@@ -357,8 +361,8 @@ campaign; removing old databases and the files only they had.
 
 ## Playing from the database
 
-**Experimental, and off.** Only with `EXPERIMENTAL_DATABASE=1` does the server play from the database in its data folder. Without it, or with `0`,
-none of this is loaded. Any other value, and a database that is missing, not in use, damaged, or not a whole verified import, stops the
+**Experimental, and off.** Only with `GAME_STORAGE=auto` ([below](#the-switch-that-the-server-makes-by-itself)) or `EXPERIMENTAL_DATABASE=1` does the server play from the database in its data folder. Without them, or with `0`,
+none of this is loaded, unless the server has moved the games there before. Any other value, and a database that is missing, not in use, damaged, or not a whole verified import, stops the
 start with the reason. It never falls back to files or to an empty game. For test installations only.
 **[Switching to the database, and back](switching-to-the-database.md)** has every step, also for Docker; in short:
 
@@ -371,6 +375,23 @@ node tools/import_saved_games.js --target <new folder> --export <another folder>
 **The ordinary server does not start on the new folder.** It has no `state.json`, so from files it would look empty. A note, `db/games-in-database.json`, is
 on the disk before the database is put in use, and again before the first game is opened. A server without the switch finds it, says what to do, exits with 1 and changes nothing. A
 folder without the note starts as ever. An export does not take the note away: the games of that folder are still in its database. The exported folder has none.
+
+### The switch that the server makes by itself
+
+`GAME_STORAGE=auto` ([for hosts](switching-to-the-database.md#the-server-does-it-by-itself)). To make it the default for everybody, change `WHEN_NOT_SET` in `legacy/chosen.js` to `"auto"`; nothing else depends on it.
+
+- **One step decides.** The note is written first and names the database that is about to be used (`pending`). It counts only when `active.json` names the same one. So the rename of `active.json` changes both at once: before it
+  a server plays from the files, after it from the database, with or without the setting. Everything before is beside the files, and everything after can be done again.
+- **In place.** The import is the one of the command, with one difference: files that stay files are not kept in `db/assets`, because they are where the server reads them. Their digests are compared all the same.
+- **The backup** is an ordinary set in `database-switch/backups`. Files that the program never writes again under the same name (uploads, map pictures, pictures of heroes and of campaigns, stored files) get a second name there; the rest is copied. Whether
+  the disk can do that is tried with one file. The older set goes only when the newer one was read back.
+- **Files of before.** After the change over, and at every later start, whatever stands where a server playing from files has its saves is moved into `database-switch`: to `old-files` when it is byte for byte what the import took, else to `found-<time>`, and the DM is told
+  for 30 days. A file named `map-configs` takes the place of the folder that every version without this page makes at its start, before it writes anything: it ends with `EEXIST`.
+- **The way back** writes the files into `database-switch/back-to-files` and reads them back. The rename of `back-to-files.json` decides. Then they go to their places, a database with only the installed collections is put in use, and the note goes. A start that finds `back-to-files.json` ends this first, whatever the setting.
+- **Failure.** `last-try.json` has the version, a digest of the names, sizes and dates of all files, the step, the code, and for `STORAGE_FULL` the room it needs. "trying" is written before the work, so three starts that die over it are seen. The runtime and the kind of disk are looked at anew each time.
+- **Meanwhile** the server's own thread answers on its port: `/api/health` with 200 and a part `preparing`, a page that waits, 503 `PREPARING` for the rest. A container is neither unhealthy nor restarted by it. The port is taken before anything is copied, so a second server on the same port does nothing.
+
+A database that was made by hand is not taken up without a setting, as before. `GAME_STORAGE=auto` plays from it, and `files` brings it back too.
 
 ### One turn after another
 
@@ -562,7 +583,7 @@ const library = require("./storage/repositories/library.js").create(storage);
 
 | Code | What it means | What to do |
 |---|---|---|
-| `RUNTIME_UNSUPPORTED` | This Node.js cannot run the database safely; the message says why | Use a newer Node.js |
+| `RUNTIME_UNSUPPORTED` | This Node.js cannot run the database safely; the message says why. A disk that is full or refuses during that look is `STORAGE_FULL` or `STORAGE_IO` instead | Use a newer Node.js |
 | `FILESYSTEM_UNSUPPORTED` | The data folder is on network storage | Move it to a local disk |
 | `INSTALLATION_LOCKED` | Another running server has the data folder | Stop that server. Do not delete the lock file |
 | `LOCK_UNUSABLE` | The lock could not be taken: no permission, or the lock file is not empty | [Below](#the-lock-cannot-be-taken) |
@@ -585,6 +606,8 @@ const library = require("./storage/repositories/library.js").create(storage);
 | `CONSTRAINT` | The change breaks a rule of the database; it was undone | A fault in the request |
 | `NOT_FOUND` | The creator is not there, or belongs to someone else | A fault in the request |
 | `GAME_CHANGED` | An older copy was put in the place of the game since | Read the game again, then decide |
+| `BACKUP_FAILED` | The backup before the server's own switch could not be made, or did not match | The message says why; the games stay in files |
+| `SWITCH_INTERRUPTED` | The server ended three times during its own switch | [What to do](switching-to-the-database.md#when-it-is-not-possible); the games stay in files |
 | `SOURCE_CHANGED` | A file changed while a data folder was being copied; nothing was taken over | Stop the server, copy its folder, and import that copy |
 | `IMPORT_BLOCKED` | The database has an import with something that blocks | Solve what the [report](#copying-a-data-folder) names in the source, then import again |
 | `NOT_IMPORTED` | The database was not filled by an import, so there is no game to play | Make one with `tools/import_saved_games.js` |
@@ -622,7 +645,7 @@ start makes a new one.
 
 ## Backup of the installation
 
-`tools/installation_backup.js` has `backup`, `verify`, `drill` and `restore`; [the guide for hosts](../backup-and-restore.md) has the commands. It
+`app/storage/installation-backup.js`, which `tools/installation_backup.js` calls and the image has as `node storage/installation-backup.js`, has `backup`, `verify`, `drill` and `restore`; [the guide for hosts](../backup-and-restore.md) has the commands. It
 works on the whole data folder, with or without a database, and does not take the lock, because a server may hold it.
 
 - **One moment.** A file is known by its size and its times of change. The folder is looked at, copied and looked at again; only what changed is
@@ -637,6 +660,7 @@ works on the whole data folder, with or without a database, and does not take th
   kinds of the [storage inventory](storage-inventory.md#what-each-kind-of-data-becomes). A file in no known place has the kind `unknown`, is copied and is reported.
   The list has its own sum and is written after the copies were flushed, read back and checked. A new place for data in the data folder should get its line in `KINDS`;
   a new name for temporary files, in `TEMPORARY`.
+- **Left out** are temporary files, and the backup from before the database and the note of a failed try that the [server's own switch](#the-switch-that-the-server-makes-by-itself) keeps; the files of before are in the set.
 - **Refused:** links and special files anywhere in the data folder, a name that is not UTF-8, a target in the data folder or that is not there.
 - **Dates.** A copy keeps the date of its file, in the set and restored: the DM's list of earlier moments of a game goes by it.
 - **Restore** checks the set first, copies into `.restoring` in the new folder, compares every file again and only then moves it into place. A folder that has a
@@ -668,6 +692,8 @@ at the commit of a published room, a room from a file, a region map, a copy and 
 
 `node tools/ci/docker-switch.js` does the Docker part of that page in real containers of the Alpine image, there and back, with the page's own commands, a container killed
 during play, and the mistakes a person can make. It needs Docker and about two minutes, and does nothing when an installation is there. Continuous integration runs it too.
+
+`node tools/ci/docker-switch-by-itself.js` does the same for the switch that the server makes by itself: a new image on the volume of a running installation, kills at random moments, a full disk, and back. `switch-by-itself.test.js` kills the work before every single change of the disk, both ways, and `switch-server.test.js` compares what every screen is sent.
 
 ### The ordinary tests on the database
 

@@ -28,7 +28,7 @@ async function open(dataDir, { migrate = false, upgrade = false, queueLimit = QU
   };
   ready(); // before the lock makes any file
   const runtime = await probe({ load, dir: path.join(dataDir, "db") });
-  if (!runtime.ok) throw new StorageError("RUNTIME_UNSUPPORTED", runtime.reason);
+  if (!runtime.ok) throw new StorageError(runtime.code || "RUNTIME_UNSUPPORTED", runtime.reason);
   const lock = Lock.acquire(dataDir, { sqlite: load() }); // held by this thread, so that it outlives a worker that crashes
   try {
     const made = upgrade ? await Generations.upgrade(lock, dataDir, load()) : null;

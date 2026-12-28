@@ -8,6 +8,7 @@ Campaign packs have their own versions and notes in their folders under `campaig
 
 ### Added
 
+- A server can move its games from files into its database by itself (`GAME_STORAGE=auto`, for Docker `DVTT_GAME_STORAGE=auto` in `.env`; off by default and still experimental). It does so at its next start, in the same data folder: it makes a backup, copies the games, compares every one, and only then changes over. The table looks and plays as before. When it is not possible, for example on a full disk, it plays from the files as before, the log says why, and the DM's screen shows a short notice. `GAME_STORAGE=files` brings everything back into files. Older versions stop on such a data folder instead of playing older files ([how](docs/engineering/switching-to-the-database.md#the-server-does-it-by-itself)).
 - Experimental, off by default and for test installations only: a server can play from a database that `tools/import_saved_games.js` made of a copy of its data (`EXPERIMENTAL_DATABASE=1`). Every change is saved before anybody is told of it, and the games can be written back as files. An action whose answer was lost is sent again by the page and done once. Backups, their check and their trial run know such games. Without the switch nothing is different, except that a server refuses to start from files on a folder whose games are in the database ([Switching to the database, and back](docs/engineering/switching-to-the-database.md)).
 - The DM puts any monster of the free rules on the map from **Find**, with its numbers and hidden, in a game of any campaign and in the middle of a fight ([adding to a running game](docs/workshop.md#adding-to-a-game-that-is-being-played)).
 - The same experimental database also has tables of the characters, creatures, gear, spells, fights and effects of each game ([what is in them](docs/engineering/sqlite-foundation.md#the-game-in-rows)). They are a copy that is saved together with the game; nothing is played from them yet, and an import says which characters lack a name or a race.
@@ -31,6 +32,7 @@ Campaign packs have their own versions and notes in their folders under `campaig
 
 ### Fixed
 
+- A server that plays from the database, and the database commands, say `STORAGE_FULL` on a full disk. They said that the Node.js was not supported.
 - The DM's monster list left out homebrew monsters in rooms of a campaign that does not say what belongs to each map.
 - A server that plays from the database works together with the Workshop, invited creators and the map builder, on one database. The way to the database and back takes along the installed homebrew, which versions each game uses, drawings, region maps, waiting files and creators. A room, region map, copied or restored game that cannot be saved leaves nothing half done; restoring a backup puts its drawings back when asked to; an invited creator's file is accepted.
 - From the database, a copied game keeps its region maps and knows which drawings its rooms were made from.

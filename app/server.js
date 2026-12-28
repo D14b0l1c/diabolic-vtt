@@ -74,14 +74,18 @@ const Creator = require("./engine/campaign-creator.js"), CampaignPackage = requi
 const CampaignTheme = require("./engine/campaign-theme.js");
 const MapDrafts = require("./engine/map-drafts.js"), MapDraftFiles = require("./engine/map-draft-files.js"), MapKits = require("./engine/map-kits.js"), MapAtlasPack = require("./engine/map-atlas-pack.js"), BackupParts = require("./engine/backup-parts.js"), Atlas = require("./engine/atlas.js"), AtlasTravel = require("./engine/atlas-travel.js"), Environment = require("./engine/environment.js"); // rooms being drawn (docs/map-drafts.md)
 
-// EXPERIMENTAL, off unless EXPERIMENTAL_DATABASE=1: play from the database (docs/engineering/sqlite-foundation.md). The database is opened
-// first and this file is then loaded once more, with PLAY. Everything else about it is under "playing from the database" below.
-const DATABASE_SWITCH = process.env.EXPERIMENTAL_DATABASE || "0", PLAY = DATABASE_SWITCH === "0" ? null : require("./storage/play.js").ready();
-if (DATABASE_SWITCH !== "0" && !PLAY)
-  return require("./storage/play.js").begin(DATABASE_SWITCH, path.resolve(process.env.DATA_DIR || "/data"), () => { delete require.cache[__filename]; require(__filename); });
-// Without it a folder whose games are in its database is left alone: from files it would look empty.
-const ELSEWHERE = PLAY ? "" : require("./storage/legacy/games-in-database.js").objection(path.resolve(process.env.DATA_DIR || "/data"));
-if (ELSEWHERE) { console.error(ELSEWHERE); process.exitCode = 1; return; }
+// Where the games are kept (storage/legacy/chosen.js): in files; or, off unless GAME_STORAGE or EXPERIMENTAL_DATABASE asks for it, in the
+// database (docs/engineering/sqlite-foundation.md). The games are moved there first when they have to be, the database is opened, and this
+// file is then loaded once more, with PLAY. Everything else about it is under "playing from the database" below.
+const STORAGE = require("./storage/legacy/chosen.js").how(process.env, path.resolve(process.env.DATA_DIR || "/data")), PLAY = STORAGE.start === "database" ? require("./storage/play.js").ready() : null;
+{
+  const dataDir = path.resolve(process.env.DATA_DIR || "/data"), again = () => { delete require.cache[__filename]; require(__filename); };
+  if (["switch", "back"].includes(STORAGE.start)) return void require("./storage/switch/at-start.js").begin(STORAGE, dataDir, Number(process.env.PORT || 3000), again);
+  if (STORAGE.start === "database" && !PLAY) return void require("./storage/play.js").begin(STORAGE.value, dataDir, again, STORAGE);
+  // a folder whose games are in its database is left alone by a server that plays from files, which would show it empty
+  if (STORAGE.start === "refuse") { console.error(STORAGE.objection); process.exitCode = 1; return; }
+}
+const STORAGE_NOTICE = STORAGE.notice || PLAY?.notice || null; // told to the DM's screens: the games could not be moved, or files from elsewhere were found
 
 const PORT = Number(process.env.PORT || 3000);
 const CONTENT_DIR = path.resolve(process.env.CONTENT_DIR || "/content"); // the deployment's campaign pack (read-only)
@@ -106,8 +110,8 @@ const SRD = path.join(__dirname, "catalogs", "srd-5.1"); // System Reference Doc
 const BOOKS = path.resolve(process.env.BOOKS_DIR || "/books"); // optional read-only rulebook PDFs (never in the repo)
 // Optional DM-only local AI (Ollama). Off unless OLLAMA_URL is set; see docs/local-ai-walkthrough.md.
 const localAi = LocalAi.create({ env: process.env });
-// ---------- playing from the database (EXPERIMENTAL_DATABASE=1; docs/engineering/sqlite-foundation.md) ----------
-// Without the switch PLAY is null and nothing here does anything. With it every request, timer and closing screen is a turn of
+// ---------- playing from the database (docs/engineering/sqlite-foundation.md) ----------
+// Otherwise PLAY is null and nothing here does anything. With it every request, timer and closing screen is a turn of
 // storage/turns.js: it runs as ever, on the game in memory, while what it sends is held back; at its end the whole game is written
 // down (writeTurn) and committed with everything else that changed, and only then is anything sent. When that fails, undoTurn puts
 // the last committed game back. The functions below that save, read a request or remove a file are replaced by ones that do so.
@@ -13142,7 +13146,7 @@ function playedNow(id) { try { library.touch(id); } catch (e) { console.error("T
 // only. Read only: the root game's record is not made here.
 function helloGame(c) {
   const rec = GAME_RECORD || library.games().find(g => g.id === library.ROOT_ID) || null;
-  return { id: GAME_ID, name: rec ? rec.name : TITLE, mode: rec ? rec.mode : "play", ...(c.dm && rec && rec.joinCode ? { joinCode: rec.joinCode } : {}), ...(c.dm && MAP_BUILDER ? { mapBuilder: true } : {}) };
+  return { id: GAME_ID, name: rec ? rec.name : TITLE, mode: rec ? rec.mode : "play", ...(c.dm && rec && rec.joinCode ? { joinCode: rec.joinCode } : {}), ...(c.dm && MAP_BUILDER ? { mapBuilder: true } : {}), ...(c.dm && STORAGE_NOTICE ? { storageNotice: STORAGE_NOTICE } : {}) };
 }
 // Leaving the running game for another needs DM authority over it, whether or not anybody is connected: a table that has
 // stepped away does not lose its game. (The root game is on the deployment's rule: the passphrase, or the honor system.)

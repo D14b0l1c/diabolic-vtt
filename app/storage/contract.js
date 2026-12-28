@@ -32,6 +32,8 @@ const CODES = {
   NOT_IMPORTED: "This database was not made from saved games, so there is nothing to play in it.",
   GAME_CHANGED: "An older copy was put in the place of this game since. Look at it again first.",
   SOURCE_CHANGED: "The files changed while they were being read, so nothing was taken over.",
+  BACKUP_FAILED: "The backup of the data folder could not be made, so nothing was moved.",
+  SWITCH_INTERRUPTED: "The server was stopped again and again while it moved the games into the database.",
   IMPORT_BLOCKED: "Something that was brought into this database could not be read, or does not fit together. Until that is solved it is not put in use.",
   REQUEST_REUSED: "This request id was already used for something else.",
   UNKNOWN_OPERATION: "There is no such database operation.",

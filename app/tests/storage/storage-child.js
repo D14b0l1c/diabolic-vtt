@@ -18,6 +18,13 @@ function killAtRename() {
   const real = fs.renameSync;
   fs.renameSync = (a, b) => { const hit = path.basename(b).startsWith(name); if (hit && when === "before") process.kill(process.pid, "SIGKILL"); real(a, b); if (hit) process.kill(process.pid, "SIGKILL"); };
 }
+function killAtChange() {
+  const { DatabaseSync } = loadSqlite(), { exec } = DatabaseSync.prototype, all = { count: 0 }, at = Number(name || 0);
+  const tick = () => { if (++all.count === at) process.kill(process.pid, "SIGKILL"); };
+  for (const fn of ["renameSync", "linkSync", "unlinkSync", "rmSync", "rmdirSync", "mkdirSync"]) { const real = fs[fn]; fs[fn] = (...a) => { tick(); return real(...a); }; }
+  DatabaseSync.prototype.exec = function (sql) { if (sql === "COMMIT") tick(); return exec.call(this, sql); };
+  return all;
+}
 const TASKS = {
   // opens the database and answers lines: "write <id>", "close"
   async hold() {
@@ -51,6 +58,10 @@ const TASKS = {
     const { status } = await importFiles(process.env.SOURCE, dir, { activate: true });
     say({ status });
   },
+  // Killed just before the change of the disk of that number: a name, a folder, a second name, a removal, or a commit. Without a number it
+  // says how many there are. "switch" is what a start with GAME_STORAGE=auto does, "back" what one with GAME_STORAGE=files does
+  async switch() { console.log = () => {}; const all = killAtChange(); const Play = require("../../storage/play.js"); await require("../../storage/switch/to-database.js").toDatabase(dir); const s = await Play.open(dir); await s.close(); say({ changes: all.count }); },
+  async back() { const all = killAtChange(); await require("../../storage/switch/to-files.js").toFiles(dir); say({ changes: all.count }); },
   // opens a database that needs an upgrade step
   async upgrade() { killAtRename(); const s = await Client.open(dir, { upgrade: true }); say({ from: s.upgradedFrom }); await s.close(); },
   async activate() {

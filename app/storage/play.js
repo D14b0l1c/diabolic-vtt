@@ -1,6 +1,6 @@
 "use strict";
 // EXPERIMENTAL. Playing from the database (docs/engineering/sqlite-foundation.md, "Playing from the database"). server.js loads this only
-// when EXPERIMENTAL_DATABASE=1. It opens the database of the data folder, or says why not; reads what the server needs into memory
+// when legacy/chosen.js says so (GAME_STORAGE, EXPERIMENTAL_DATABASE). It opens the database of the data folder, or says why not; reads what the server needs into memory
 // (storage/working.js); and makes every change of the running game a turn (storage/turns.js) and one commit.
 const crypto = require("node:crypto");
 const { StorageError } = require("./contract.js");
@@ -12,7 +12,10 @@ const Heroes = require("./repositories/saved-heroes.js");
 const Imports = require("./repositories/imports.js");
 const Layout = require("./compat/layout.js");
 const { place } = require("./kept-in-place.js");
-const { note } = require("./legacy/games-in-database.js");
+const { note, noted, byServer } = require("./legacy/games-in-database.js");
+const { putAside } = require("./switch/aside.js");
+const Notices = require("./switch/notices.js");
+const { free } = require("./switch/to-database.js");
 const { OWN } = require("./sqlite/play.js");
 const Outbox = require("./outbox.js");
 const Turns = require("./turns.js");
@@ -59,16 +62,24 @@ async function readAll(storage) {
 
 // options are those of sqlite/client.js, for tests.
 async function open(dataDir, options = {}) {
+  if (noted(dataDir)) note(dataDir); // one that the server stopped over names the database in use, and an upgrade changes which that is
   const storage = await Client.open(dataDir, { upgrade: true, ...options });
   if (storage.upgradedFrom) console.log("The database was made ready for this version of the program. The one from before is kept in db/generations/" + storage.upgradedFrom + ".");
   try {
     await verified(storage);
     note(dataDir); // from here on no server that plays from files opens this folder
     const placed = await place(storage, dataDir);
+    let notice = null;
+    if (byServer(dataDir)) { // the files of before are still there after the switch, or an older version has written new ones
+      const { old, found, folder } = await putAside(storage, dataDir);
+      if (old) console.log("The files whose games are in the database now were put away: " + old + ".");
+      if (found) console.warn("\n*** FILES FROM ELSEWHERE ***\n" + found + " saved files were written beside the database, by an older version of the program or by another server. They are kept in " + folder + ".\nThe games are those of the database: nothing of these files is in them.\n");
+      notice = Notices.found(dataDir);
+    }
     const working = await readAll(storage);
     const settled = Unsettled.settleAll(dataDir, id => working.records.load(id), id => working.at(id)); // what a stopped server had begun with a folder
     if (settled) console.log("What was not finished when the server stopped was put in order: " + settled + ".");
-    return play(storage, working, { placed }, dataDir);
+    return play(storage, working, { placed, notice }, dataDir);
   } catch (e) { await storage.close(); throw e; }
 }
 
@@ -173,19 +184,27 @@ function wanted(value) {
 }
 // The opened database, once begin() is done; null before.
 const ready = () => opened;
-// Opens the database and then loads the server's module again. Nothing starts when there is no database to play from.
-function begin(value, dataDir, again) {
+// Opens the database and then loads the server's module again. Nothing starts when there is no database to play from. by: "setting" or
+// "folder" when the server itself moved the games there, and not somebody with a command.
+function begin(value, dataDir, again, { by = "" } = {}) {
   (async () => {
-    wanted(value);
+    if (!by) wanted(value);
     const place_ = Generations.inspect(dataDir);
     if (place_.state === "uninitialised") throw new StorageError("NOT_INITIALISED", "There is none in " + dataDir + ".");
-    console.warn("EXPERIMENTAL: this server plays from the database in " + dataDir + ". Use it on a test installation only.");
+    if (!by) console.warn("EXPERIMENTAL: this server plays from the database in " + dataDir + ". Use it on a test installation only.");
+    else console.log("DATABASE  The games are in the database in " + dataDir + ", and the server plays from it." + (by === "folder" ? " GAME_STORAGE is not set, and that changes nothing: files from before would be older. To go back to files, set GAME_STORAGE=files." : ""));
     opened = await open(dataDir);
     if (opened.placed) console.log("The " + opened.placed + " files that the database had kept were put in their places.");
   })().then(again, e => {
+    if (["ENOSPC", "EDQUOT"].includes(e.code) || (e.code === "STORAGE_IO" && free(dataDir) !== null && free(dataDir) < 1e6)) e = new StorageError("STORAGE_FULL", (e.code === "STORAGE_IO" ? e.message : "(" + e.code + ")"), { cause: e });
+    if (by) {
+      console.error("\n*** THE SERVER DID NOT START ***\nThe games are in the database in " + dataDir + ", and it could not be opened.\n" + (e.code ? e.code + ": " : "") + e.message + "\nThe older files were not used in its place: what was played since would be missing. No game was changed. " +
+        (e.code === "INSTALLATION_LOCKED" ? "Stop the other server or command first, and never delete the lock.\n" : e.code === "STORAGE_FULL" ? "Make room on the disk, then start the server again.\n" : "docs/engineering/switching-to-the-database.md, \"When something goes wrong\", has the ways to go on.\n"));
+      return process.exit(1);
+    }
     console.error("\n*** THE SERVER DID NOT START ***\nIt was asked to play from the database (EXPERIMENTAL_DATABASE), and that is not possible.\n" + (e.code ? e.code + ": " : "") + e.message +
       "\nNo game was changed. " + (e.code === "INSTALLATION_LOCKED" ? "Stop the other server or command first, and never delete the lock.\n" :
-        "Make a database with tools/import_saved_games.js --activate, or start without EXPERIMENTAL_DATABASE to play from the files.\n"));
+        e.code === "STORAGE_FULL" ? "Make room on the disk, then start the server again.\n" : "Make a database with tools/import_saved_games.js --activate, or start without EXPERIMENTAL_DATABASE to play from the files.\n"));
     process.exit(1);
   });
 }

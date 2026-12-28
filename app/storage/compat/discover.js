@@ -15,6 +15,7 @@ const Layout = require("./layout.js");
 const { StorageError } = require("../contract.js");
 const { measure } = require("../sqlite/assets.js");
 const Collections = require("../sqlite/collections.js");
+const { SWITCH } = require("../legacy/games-in-database.js");
 
 const RECORD_BYTES = 65536; // the server reads no larger record (storage/legacy/json-file.js)
 const TEXT_BYTES = 400000000; // a longer text does not fit in one row
@@ -22,7 +23,8 @@ const digestOf = v => "sha256:" + Documents.sha256(v);
 const byPath = (a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0);
 
 // Every file under a folder: { root, files: [{ path, from, odd, bytes, modifiedAt }], refused: [{ path, why }] }. path is written with "/"; from is
-// where it is read, a Buffer when the name is not UTF-8 (odd). Links are not followed. The database itself is not looked into.
+// where it is read, a Buffer when the name is not UTF-8 (odd). Links are not followed. The database itself is not looked into, nor
+// is what the server kept of the files from before it (SWITCH).
 function look(root) {
   const files = [], refused = [];
   const walk = (dir, rel, odd) => {
@@ -33,7 +35,7 @@ function look(root) {
       const text = e.name.toString("utf8"), plain = Buffer.from(text).equals(e.name);
       const name = plain ? text : [...e.name].map(b => (b > 32 && b < 127 && b !== 37 ? String.fromCharCode(b) : "%" + b.toString(16).padStart(2, "0"))).join("");
       const from = plain && typeof dir === "string" ? path.join(dir, text) : Buffer.concat([Buffer.from(dir), Buffer.from(path.sep), e.name]), at = rel ? rel + "/" + name : name;
-      if (e.isDirectory()) { if (at !== "db") walk(from, at, odd || !plain); else files.push({ path: at, database: true }); continue; }
+      if (e.isDirectory()) { if (at === "db") files.push({ path: at, database: true }); else if (at !== SWITCH) walk(from, at, odd || !plain); continue; }
       if (!e.isFile()) { refused.push({ path: at, why: e.isSymbolicLink() ? "link" : "special" }); continue; }
       try { const s = fs.statSync(from); files.push({ path: at, from, odd: odd || !plain, bytes: s.size, modifiedAt: s.mtime.getTime() }); }
       catch (err) { refused.push({ path: at, why: err.code }); }
@@ -222,7 +224,7 @@ function discover(folder) {
   // ---------- what the Workshop has installed ----------
   let collections = null;
   if (seen.files.some(f => f.database)) try { collections = Collections.look(root, games.map(g => g.gameId)); }
-  catch (e) { if (e.code === "SOURCE_CHANGED") throw e; issue("COLLECTIONS_UNREADABLE", true, "db", "The database of installed collections cannot be read. " + e.message); }
+  catch (e) { if (["SOURCE_CHANGED", "STORAGE_FULL"].includes(e.code)) throw e; issue("COLLECTIONS_UNREADABLE", true, "db", "The database of installed collections cannot be read. " + e.message); }
 
   const digest = digestOf(JSON.stringify([files.filter(f => f.kind !== "temporary").map(f => [f.path, f.bytes, f.digest]), seen.refused, ...(collections ? [collections.digest] : [])]));
   for (const f of files) f.usable = !unusable.has(f.gameId); // false: the file belongs to no game that is in the list
