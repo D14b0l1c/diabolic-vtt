@@ -5,9 +5,12 @@
 const crypto = require("node:crypto");
 const Contract = require("./content-contract.js");
 const Kinds = require("./homebrew-kinds.js");
+const Rulesets = require("./rulesets.js");
 
 // Whoever is the DM of this server looks after what is installed. Players are never asked for here.
 const KEEPER = "dm";
+// The id of a server's first game, as in game-library.js: its files are the data folder itself.
+const ROOT_GAME = "main";
 const NO_AUTHOR = "Unknown author";
 
 class LibraryError extends Error { constructor(status, code, message, more = {}) { super(message); this.status = status; this.code = code; Object.assign(this, more); } }
@@ -38,10 +41,10 @@ async function openDatabase(dataDir) {
 // games(): the ids of the games there are, whose content is read at the start. changed(gameId): what a game uses is another now.
 // open(): an open database. Replaced by tests.
 function create({ dataDir, games = () => [], changed = () => {}, open = () => openDatabase(dataDir), warn = () => {} }) {
-  let storage = null, repo = null, last = Promise.resolve();
+  let storage = null, repo = null, saved = null, last = Promise.resolve();
   const effects = new Map(); // game id -> [effect definitions for the DM's list]
   const content = new Map(); // game id -> { "hb-...": [options] }
-  const opening = open().then(s => { storage = s; repo = require("../storage/repositories/content.js").create(s); }).catch(e => { warn("The Workshop's database could not be opened: " + e.message); return e; });
+  const opening = open().then(s => { storage = s; repo = require("../storage/repositories/content.js").create(s); saved = require("../storage/repositories/games.js").create(s); }).catch(e => { warn("The Workshop's database could not be opened: " + e.message); return e; });
   const started = opening.then(async () => { if (repo) for (const id of games()) await load(id); }).catch(e => warn("The Workshop's installed content could not be read: " + e.message));
   const ready = async () => {
     const e = await opening; if (!repo) throw e;
@@ -115,6 +118,12 @@ function create({ dataDir, games = () => [], changed = () => {}, open = () => op
   const view = (gameId, { releases, bindings }) => ({ game: gameId, releases, entries: bindings.length, tag: `"${sha(JSON.stringify([gameId, releases.map(r => r.releaseId), bindings])).slice(0, 32)}"` });
   const game = told(async (repo, gameId) => view(gameId, await repo.readGameContent(gameId)));
 
+  // The database gives content only to a game it knows. Until the saved games themselves are kept there, a game is known by its id and its
+  // rules alone: no name, code or state is written.
+  async function register(gameId) {
+    if (!await saved.readGame(gameId)) await saved.addGame({ gameId, ruleset: Rulesets.DEFAULT, layout: gameId === ROOT_GAME ? "root" : "folder" });
+  }
+
   // The versions a game uses, in place of those it had; an empty list takes them all out. match: the tag of what the asker saw. choose:
   // { "<key>": releaseId } for a key two collections have. usedBy(key): the names of the heroes who have that entry; when one would lose it, it is
   // refused unless evenIfUsed is true.
@@ -134,6 +143,7 @@ function create({ dataDir, games = () => [], changed = () => {}, open = () => op
       const lost = keysIn(await load(gameId)).filter(e => !kept.has(e.key)).map(e => ({ ...e, heroes: usedBy(e.key) })).filter(e => e.heroes.length);
       if (lost.length) refuse(409, "IN_USE", "Heroes of this game have entries it would no longer have. Take them off first, or send evenIfUsed.", { detail: lost });
     }
+    await register(gameId);
     const done = await repo.setGameReleases({ gameId, principal: KEEPER, releases, choose, request: requestOf("use", key + " " + match) });
     if (done.status === "refused") refuse(422, "USE_REFUSED", "The game cannot use these collections together.", { detail: done.findings });
     await load(gameId);
@@ -143,6 +153,7 @@ function create({ dataDir, games = () => [], changed = () => {}, open = () => op
   // A copied game uses what the game it was copied from uses.
   const copy = alone(told(async (repo, from, to) => {
     const { releases, bindings } = await repo.readGameContent(from); if (!releases.length) return;
+    await register(to);
     const done = await repo.setGameReleases({ gameId: to, principal: KEEPER, releases: releases.map(r => r.releaseId), choose: Object.fromEntries(bindings.map(b => [b.key, b.releaseId])), request: requestOf("copy", from + " " + to) });
     if (done.status === "refused") refuse(422, "USE_REFUSED", "The copy could not be given the same collections.", { detail: done.findings });
     await load(to);
