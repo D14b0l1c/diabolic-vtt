@@ -3370,7 +3370,7 @@ function viewFor(c, sight = sightFor(c)) {
 function send(c, msg) { c.res.write(`data: ${JSON.stringify(msg)}\n\n`); }
 function broadcast(msg, dmOnly) { for (const c of clients) if (!dmOnly || c.dm) send(c, msg); }
 // each screen gets its own view; the maps with vision are looked up once for all of them
-function broadcastState() { if(typeof combatMovement!=="undefined")combatMovement.reconcile(state); if (typeof recordVisits === "function") recordVisits(); if (typeof recordDiscoveries === "function" && recordDiscoveries()) broadcastCatalog(); if (typeof atlasDiscover === "function" && atlasDiscover()) save(); if (typeof runGoalRules === "function") runGoalRules(); if (typeof storyRun === "function") storyRun(); if (typeof guidedRun === "function") guidedRun(); const maps = visionMaps(); explore(maps); const veiled = typeof veiledTokens === "function" ? veiledTokens() : new Set(); veilSent = [...veiled].join(); for (const c of clients) send(c, { type: "state", state: viewFor(c, sightFor(c, maps, veiled)) }); }
+function broadcastState() { if (typeof dropDeathAsks === "function") dropDeathAsks(); if(typeof combatMovement!=="undefined")combatMovement.reconcile(state); if (typeof recordVisits === "function") recordVisits(); if (typeof recordDiscoveries === "function" && recordDiscoveries()) broadcastCatalog(); if (typeof atlasDiscover === "function" && atlasDiscover()) save(); if (typeof runGoalRules === "function") runGoalRules(); if (typeof storyRun === "function") storyRun(); if (typeof guidedRun === "function") guidedRun(); const maps = visionMaps(); explore(maps); const veiled = typeof veiledTokens === "function" ? veiledTokens() : new Set(); veilSent = [...veiled].join(); for (const c of clients) send(c, { type: "state", state: viewFor(c, sightFor(c, maps, veiled)) }); }
 
 // who may see a chat entry: public, DM-only (secret rolls), to the DM, private to people, or a group
 function canSee(e, c) {
@@ -7357,8 +7357,14 @@ function deathTurn(map) {
   const it = state.init[map], o = it && !it.waiting && it.order[it.turn], token = o && state.tokens.find(t => t.id === o.tokenId), sh = token && heroSheetOf(token);
   if (state.autoFight === false || noDM() || !dying(sh) || o.deathAsked === it.round) return;
   o.deathAsked = it.round;
+  dropDeathAsks(sh.id); // a save nobody rolled on an earlier turn is not asked for twice
   dmPrompt(map, `${sh.name} is down and must roll a death save. Press to roll it for them.`, "");
   state.dmAsks[state.dmAsks.length - 1].death = sh.id;
+}
+// The DM's "roll it for them" goes when its hero is no longer dying, and when the player has rolled it on their own screen:
+// else one more press would roll a second save for the same turn.
+function dropDeathAsks(rolled) {
+  if ((state.dmAsks || []).some(x => x.death)) state.dmAsks = state.dmAsks.filter(x => !x.death || (x.death !== rolled && dying(state.sheets.find(s => s.id === x.death))));
 }
 // 10 or more is a success; a 1 is two failures and a 20 gets the hero up with 1 health
 function deathSave(sh) {
@@ -7369,7 +7375,7 @@ function deathSave(sh) {
   else if (r.total >= 10) { sh.death = { s: d.s + 1, f: d.f }; text = sh.death.s >= 3 ? `${sh.name} is safe for now.` : `${sh.name} hangs on (${sh.death.s} of 3).`; }
   else { sh.death = { s: d.s, f: Math.min(3, d.f + (r.nat === 1 ? 2 : 1)) }; text = sh.death.f >= 3 ? HeroOptions.fallenLine(sh.name, typeof neverOut === "function" && neverOut()) : `${sh.name} is slipping (${sh.death.f} of 3).`; }
   sh.rev = (sh.rev || 0) + 1;
-  state.dmAsks = (state.dmAsks || []).filter(x => x.death !== sh.id);
+  dropDeathAsks(sh.id);
   chat({ who: sh.owner, roll: r, label: `${sh.name}: death save` });
   fightSay(text, sh.room || state.map);
   return text;
@@ -8533,6 +8539,7 @@ function act(a) {
       if (!stored && !old) s = quickGrown(raw, s); // a quick-made hero that starts above level 1 gains those levels one by one
       if (s.token !== (old ? old.token : "") && !playerPicture(s.token, dm)) s.token = old ? old.token || "" : ""; // (the picture it already has is kept)
       putSheet(s, dm, dm ? clean(a.owner) : "", who);
+      if (old && JSON.stringify(old.death) !== JSON.stringify(s.death) && typeof dropDeathAsks === "function") dropDeathAsks(s.id);
       // a built sheet whose level changed in the builder: the same note a level up gives
       if (old && s.build && old.level !== s.level) tellLevel([{ sheet: s, text: levelNote(s.name, { to: s.level, hpMaxFrom: old.hpMax, hpMaxTo: s.hpMax, proficiency: 2 + Math.floor((s.level - 1) / 4) }) }]);
       if (stale) reply = { stale: true, id: s.id, rev: s.rev, kept: Sync.PLAY_FIELDS };
@@ -8549,6 +8556,7 @@ function act(a) {
       const next = cleanSheet(!dm && !old.role && typeof ownHero === "function" && !ownHero(sender.connection || { name: who }, old) ? keepBelongings(raw, old) : raw);
       if (next.token !== old.token && !playerPicture(next.token, dm)) next.token = old.token || "";
       putSheet(next, dm, dm ? clean(a.owner) : "", who);
+      if (Object.keys(a.patch).some(k => /^death\b/.test(k)) && typeof dropDeathAsks === "function") dropDeathAsks(next.id); // the player's own death save
       break;
     }
     // sheetHp { id, mode: "damage" | "heal", amount }: hit points by amount, worked out here from the sheet as it is now, so
@@ -12046,7 +12054,7 @@ function installDrawnMap({ key, name, ext, bytes, configurationFor, sight, relea
     if (had === undefined) delete state.visionEnabled[url]; undo(() => save());
     throw e;
   }
-  dropVision(url); refreshMapClients(false);
+  dropVision(url); refreshMapClients(state.visionEnabled[url] === true); // the DM's status line says whether vision is on
   return url;
 }
 function refreshMapClients(includeState) {
