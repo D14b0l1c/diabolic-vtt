@@ -104,7 +104,7 @@ test("a copy that the disk refuses is the disk's own error, and only a missing g
 test("the server reaches the live game's file only through the interface, and the image has the interface in it", () => {
   const app = path.join(__dirname, ".."), server = fs.readFileSync(path.join(app, "server.js"), "utf8");
   assert.doesNotMatch(server, /["'`]state\.json(\.tmp)?["'`]/, "no path to state.json is made in server.js");
-  assert.deepEqual([...server.matchAll(/gameStates\.(\w+)\(/g)].map(m => m[1]).sort(), ["exists", "load", "peek", "save", "save"], "peek and the second save are those of a server that plays from the database");
+  assert.deepEqual([...server.matchAll(/gameStates\.(\w+)\(/g)].map(m => m[1]).sort(), ["exists", "load", "peek", "peek", "save", "save"], "one peek and the second save are those of a server that plays from the database, the other peek marks an unfinished restore");
   const library = fs.readFileSync(path.join(app, "engine", "game-library.js"), "utf8");
   assert.doesNotMatch(library, /["'`](state|game|active)\.json["'`]/, "nor to a game's files in the library");
   assert.deepEqual([...library.matchAll(/\bstates\.(\w+)\(/g)].map(m => m[1]).sort(), ["copy", "date", "peek"]);
