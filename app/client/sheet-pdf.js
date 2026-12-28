@@ -182,7 +182,7 @@
     const coins = ["PP", "GP", "EP", "SP", "CP"].filter(k => number(text(k))).map(k => `${text(k)} ${k.toLowerCase()}`).join(", ");
     const carried = beyond ? things.map(t => t.line).join("\n") : text("Equipment");
     sheet.inventory = [carried || ask("/inventory", "Equipment", { box: "long", read: READ.words(5000), bad: "That is too long.", help: "One thing on each line.", used: NOTHING, optional: true }), coins && "Coins on the sheet: " + coins].filter(Boolean).join("\n");
-    for (const [k, label, max] of [["background", "Background", 60], ["alignment", "Alignment", 40]]) if (!sheet[k]) { const v = ask("/" + k, label, { read: READ.words(max), bad: `Use at most ${max} letters.`, used: NOTHING, optional: true }); if (v) sheet[k] = v; }
+    for (const [k, label, max] of [["background", "Background", 40], ["alignment", "Alignment", 40]]) if (!sheet[k]) { const v = ask("/" + k, label, { read: READ.words(max), bad: `Use at most ${max} letters.`, used: NOTHING, optional: true }); if (v) sheet[k] = v; }
 
     const ability = ABILS.find(k => key(text(beyond ? "spellCastingAbility0" : "SpellcastingAbility 2")).startsWith(k)); if (ability) sheet.spellAbil = ability;
     const levels = beyond ? listed(fields, text) : SPELL_FROM.map((from, level) => {

@@ -27,6 +27,35 @@ Not in the file: the player's name, the game's name, damage, used slots, coins a
 
 The page that takes a file in shows each collection and its credit. When your game has another version of the same collection, it says so, and the hero keeps the numbers it came with.
 
+## What a character has
+
+One standard for every way in: a hero file holds these fields, and a [character sheet PDF](sheet-pdf.md) is read into them. This is the fifth edition (2014) sheet.
+
+**Needed.** A hero file without it is refused.
+
+- Name, up to 40 letters. From a PDF it is asked for; skipped, the hero is called "New hero".
+
+**Asked for.** When a PDF leaves one empty or unclear, you fill it in or skip it, and what is used instead is said.
+
+| What | Example | Used when skipped |
+| --- | --- | --- |
+| Class and level | Rogue 3, or Fighter 2 / Wizard 3 | the words on the sheet, without spell buttons |
+| Strength, Dexterity, Constitution, Intelligence, Wisdom, Charisma | 14 (the score, not the bonus) | 10, or the likely reading of an unclear one |
+| Armor Class | 15 | worked out from the armor on the sheet, else 10 |
+| Hit points, the highest number | 24 | the average of the class and level, else 10 |
+| Speed in feet | 30 | 30 |
+| Bonus to hit and damage of a known weapon | 5 and 1d8+3 slashing | worked out from the hero's numbers |
+| A weapon or spell whose name is nearly one the game knows | Daggr: is it Dagger? | the name as it is written |
+
+**Optional.** A hero can do without these. From a PDF, the first four can be filled in under "Not found, and not needed" when they are empty; so can the numbers of an attack the game does not know.
+
+- Race, background, alignment, equipment.
+- Trained saves and skills, attacks, spells, hit dice, experience points.
+- Proficiencies and languages, features, personality, looks, allies, backstory, treasure, notes.
+- A picture (hero files only).
+
+A hero file is not asked about: what it leaves out has the plain numbers above (10, 10 and 30, level 1).
+
 ## When something is missing
 
 A hero may use an item, spell or feat that is neither in the file nor on the server. Each is named before anything is saved. **Bring in without it** leaves it out, and you choose something else in the guided builder; **Cancel** keeps nothing. Something with the same name is never put in its place.
@@ -42,6 +71,20 @@ These are refused, with the reason: a file that is not a hero file, one made by 
   "hero": { "id": "...", "name": "...", "build": { } },
   "picture": { "type": "image/png", "data": "<base64>" } }
 ```
+
+A hero filled in by hand has its numbers on the sheet and no `build`. This is a whole file; only `kind`, `formatVersion`, `ruleset` and the hero's `name` are needed:
+
+```json
+{ "kind": "diabolic-vtt-hero", "formatVersion": 1, "ruleset": "5e-2014",
+  "hero": { "name": "Odo Fenn", "cls": "Cleric 3", "classes": [{ "classId": "cleric", "level": 3 }], "race": "Dwarf", "background": "Acolyte", "alignment": "Neutral Good",
+    "abil": { "str": 14, "dex": 12, "con": 14, "int": 10, "wis": 16, "cha": 8 }, "saves": { "wis": true, "cha": true }, "skills": { "Medicine": 1, "Religion": 1 },
+    "ac": 18, "hpMax": 24, "speed": 25, "hitDice": "3d8", "xp": 900,
+    "attacks": [{ "name": "Mace", "hit": 4, "dmg": "1d6+2 bludgeoning" }, { "name": "Sacred Flame", "hit": 0, "dmg": "1d8 radiant", "save": { "dc": 13, "abil": "dex" } }],
+    "casting": { "spells": [{ "id": "sacred-flame", "classId": "cleric" }, { "id": "bless", "classId": "cleric", "prepared": true }] },
+    "inventory": "Chain mail\nShield\nMace", "notes": "" } }
+```
+
+In `skills`, 1 is trained and 2 is doubled.
 
 - `GET /api/saved-heroes/{id}/file` and `POST /api/saved-heroes/import?step=check|apply[&without=1]` ([API](api.md)).
 - `attribution` is the SRD 5.1 credit, for the names and short rules a sheet repeats; it is not read back.

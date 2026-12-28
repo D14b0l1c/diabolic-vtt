@@ -193,3 +193,19 @@ test("the PDF goes into a server's saved heroes and a game; twice is one hero; a
   // and one with made-up spells is not told that they are missing
   const own = await f.post("/api/saved-heroes/import?step=check", SheetPdf.heroFileOf({ fields: GAPPY, answers: {} }, HeroFile, LISTS).text, h); assert.deepEqual((await own.json()).missing, []);
 });
+
+test("the example files in docs/hero-files.md: a hand-filled hero comes in as it is written, and a name is enough", { timeout: 120000 }, async t => {
+  const doc = require("node:fs").readFileSync(require("node:path").join(__dirname, "../../docs/hero-files.md"), "utf8");
+  const example = JSON.parse([...doc.matchAll(/```json\n([\s\S]*?)```/g)].map(m => m[1]).find(j => j.includes("Odo Fenn")));
+  const f = await apiFixture(t), one = await f.screen("player", "Player One"), h = { "x-connection": one.id };
+  const bring = async file => {
+    const said = await (await f.post("/api/saved-heroes/import?step=check", JSON.stringify(file), h)).json(); assert.deepEqual(said.missing, []);
+    const r = await f.post("/api/saved-heroes/import?step=apply", JSON.stringify(file), h), { id } = await r.json(); assert.equal(r.status, 200);
+    assert.equal((await f.post("/api/action", { type: "heroLoad", id }, h)).status, 200);
+    return (await f.screen("dm", "Test DM")).hello.state.sheets.find(s => s.name === file.hero.name);
+  };
+  const s = await bring(example), want = example.hero;
+  for (const k of ["cls", "race", "background", "alignment", "abil", "ac", "hpMax", "speed", "hitDice", "xp", "attacks", "inventory"]) assert.deepEqual(s[k], want[k], k);
+  assert.deepEqual([s.level, s.skills.Medicine, s.saves.wis, s.saves.str, s.casting.spells.length], [3, 1, true, false, 2]);
+  const bare = await bring({ ...example, hero: { name: "Only Name" } }); assert.deepEqual([bare.level, bare.ac, bare.hpMax, bare.speed, bare.abil.str], [1, 10, 10, 30, 10]);
+});
