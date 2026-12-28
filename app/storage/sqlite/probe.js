@@ -38,8 +38,15 @@ function checkFilesystem(dir, { platform = process.platform, statfs = fs.statfsS
   return { ok: true, verified: true, detail: "Local storage." };
 }
 
+// A disk with no room makes the test fail at any of its steps, and SQLite does not always say so (a write-ahead log that cannot be
+// made is an error of its own): the room that is left is asked for too.
+function full(e, dir, statfs = fs.statfsSync) {
+  if (["ENOSPC", "EDQUOT"].includes(e?.code) || e?.errcode === 13) return true; // 13: SQLITE_FULL
+  try { const s = statfs(dir); return s.bavail * s.bsize < 256 * 1024; } catch { return false; }
+}
+
 // dir: where the temporary folder is made (the database's own disk, once there is one). load: gives the node:sqlite module.
-// Gives { ok, reason, node, sqlite, checks: [{ name, ok, detail }] }; it never throws.
+// Gives { ok, reason, code, node, sqlite, checks: [{ name, ok, detail }] }; it never throws. code: STORAGE_FULL when that is why.
 async function probe({ dir = os.tmpdir(), load = loadSqlite } = {}) {
   const out = { ok: false, reason: "", node: process.version, sqlite: "", checks: [] };
   const fail = (name, detail) => {
@@ -89,7 +96,10 @@ async function probe({ dir = os.tmpdir(), load = loadSqlite } = {}) {
     step("", "");
     out.ok = true;
     return out;
-  } catch (e) { return fail(name, why + " (" + String(e?.code || e?.message || e) + ")"); }
+  } catch (e) {
+    if (full(e, dir)) { fail(name, why); out.code = "STORAGE_FULL"; out.reason = "The disk of " + dir + " is full."; return out; }
+    return fail(name, why + " (" + String(e?.code || e?.message || e) + ")");
+  }
   finally {
     for (const d of open) try { d.close(); } catch {}
     if (folder) try { fs.rmSync(folder, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 }); } catch {}

@@ -172,7 +172,7 @@ function room(dir, bytes) {
 async function sqliteFor(databases) {
   if (!databases) return null; // an installation with no database needs no SQLite, and works on an older Node.js
   const runtime = await probe();
-  if (!runtime.ok) refuse("There is a database, and this Node.js cannot open it. " + runtime.reason);
+  if (!runtime.ok) refuse((runtime.code ? "The database could not be opened. " : "There is a database, and this Node.js cannot open it. ") + runtime.reason);
   return Connection.loadSqlite();
 }
 

@@ -228,7 +228,7 @@ async function upgrade(lock, dataDir, sqlite) {
 async function maintain(dataDir, { load = Connection.loadSqlite, probe = probeRuntime }, step) {
   if (!fs.existsSync(dataDir)) throw new StorageError("STORAGE_IO", "The data folder " + dataDir + " is not there.");
   const runtime = await probe({ load });
-  if (!runtime.ok) throw new StorageError("RUNTIME_UNSUPPORTED", runtime.reason);
+  if (!runtime.ok) throw new StorageError(runtime.code || "RUNTIME_UNSUPPORTED", runtime.reason);
   const sqlite = load(), lock = Lock.acquire(dataDir, { sqlite });
   try { return await step(lock, sqlite); } finally { lock.release(); }
 }
