@@ -12469,10 +12469,12 @@ function route(req, res, url, p) {
 // ----- the Workshop: /api/v1/workshop/... (docs/workshop.md) -----
 // Off unless WORKSHOP=1: every address of it is 404 then. Who asks is the open screen (x-connection) or, in
 // protected mode, the signed-in session; a screen named by its connection must be one of the running game.
+const builderRead = new WeakMap(); // builderEntries, each checked once
 homebrewOfGame = () => {
   const own = builderEntries().map(e => e.option).filter(Boolean); // what was added from the Homebrew Builder is in the saved game itself
   return homebrewLibrary || own.length ? { ...(homebrewLibrary ? homebrewLibrary.contentOf(GAME_ID) : {}), ...(own.length ? { [HomebrewBuilder.NAMESPACE]: own } : {}) } : null;
 };
+rulesCache.cat = null; // it was built while the saved game was read, before this was there
 // Files waiting for review are the server's, outside every game's folder. They are opened, and the old ones deleted, also while the
 // Workshop is off, so that switching it off leaves nobody's file lying about.
 let gameSwitches = 0; // moved on by useGame: a check begun before a change of game is not kept
@@ -13356,7 +13358,6 @@ function placeInGame(copy, { gameId, replace = false, another = false }) {
 }
 // What a game has from the Homebrew Builder (state.builderEntries), as the rules lists and the DM's list of effects have it. Checked once each,
 // since a saved game may come from anywhere.
-const builderRead = new WeakMap();
 function builderEntries() {
   return (Array.isArray(state.builderEntries) ? state.builderEntries : []).filter(e => e && typeof e === "object").map(e => {
     if (!builderRead.has(e)) { let out = null; try { const { data, name } = Object.hasOwn(BuilderKinds.KINDS, e.kind) && typeof e.id === "string" ? BuilderKinds.KINDS[e.kind].check(e) : {}; if (data) out = HomebrewBuilder.inGame({ ...HomebrewBuilder.entryOf(e), name, data }); } catch (x) { console.error("A thing added to the game cannot be used: " + x.message); } builderRead.set(e, out); }

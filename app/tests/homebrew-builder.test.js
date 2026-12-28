@@ -99,6 +99,10 @@ test("a game keeps its copy: in the rules lists at once, with what it needs, hid
   assert.equal((await add(named("Night Watch"), { game }, both))[1].status, "waiting"); assert.equal((await ask("POST", "/api/games/" + game + "/resume", {}, both))[0], 200);
   const saved = () => JSON.parse(fs.readFileSync(path.join(f.data, "games", game, "state.json"), "utf8")).builderEntries.map(e => e.name); await until("what waited arrives", () => saved().includes("Night Watch"));
   assert.equal(saved().filter(x => /Call/.test(x)).length, 1);
+  // (a server without the Workshop reads the rules once before it knows of the game's own things)
+  await f.s.stop(); process.env.BUILDERS = "1"; try { await f.s.start(); } finally { delete process.env.BUILDERS; }
+  const again = async kind => (await (await f.get("/api/rules-catalog?kind=" + kind)).json()).options.map(e => e.name);
+  for (const [kind, name] of [["spell", "Lamp Call"], ["item", "Keeper's Satchel"], ["class", "Lamplighter"], ["feat", "Night Watch"]]) assert.ok((await again(kind)).includes(name), name + " after a restart");
 });
 
 test("a campaign of the DM's own gets a copy among its rules; a class, an effect or a set of things says why not", async t => {
