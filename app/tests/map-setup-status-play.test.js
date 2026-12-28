@@ -182,7 +182,7 @@ test("the words: the columns, a cell, a row's last cell and the line under the t
 test("the block has the button, the table in a box that scrolls sideways and the line, and nothing is put on the page as markup", () => {
   const block = html.indexOf('<div id="mapSetups"><b>Room setups</b>'), button = html.indexOf('<button id="mapSetupsCheck" class="mini" type="button">Check room setups</button>');
   const table = html.indexOf('<div id="mapSetupsCheckBox"><table id="mapSetupsTable"></table></div>'), line = html.indexOf('<small id="mapSetupsTotal" role="status"></small></div>');
-  assert.ok(block > 0 && button > html.indexOf('id="mapSetupsStatus"') && table > button && line > table && html.indexOf("<h3>Upload battle map</h3>") > line);
+  assert.ok(block > 0 && button > html.indexOf('id="mapSetupsStatus"') && table > button && line > table && html.indexOf("<h3>Bring in a map</h3>") > line);
   assert.equal(html.slice(block, line).includes("</section>"), false, "inside the Room setups block");
   for (const id of ["mapSetupsCheck", "mapSetupsCheckBox", "mapSetupsTable", "mapSetupsTotal"]) assert.equal(html.split('id="' + id + '"').length, 2, id);
   assert.match(css, /#mapSetupsCheckBox \{ width: 0; min-width: 100%; overflow-x: auto; \}/);

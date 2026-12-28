@@ -766,13 +766,15 @@
       <section id="mapDraw" hidden><h3>Draw a room</h3><button id="mapDrawOpen" type="button">Open the drawing page</button> <small id="mapDrawNote" role="status"></small>
         <p class="hint">Draw a room of your own from floors and furniture. Rooms you draw stay private and cannot be played yet.</p></section>
       <section id="mapUploadBox">
-        <h3>Upload battle map</h3>
+        <h3>Bring in a map</h3>
+        <p class="hint">A picture, a page of a PDF, or a map file with its walls and lights (.dd2vtt, .uvtt, .df2vtt).</p>
         <form id="mapUploadForm">
-          <label>Map name <input id="mapUploadName" maxlength="80" placeholder="Custom map"></label>
-          <label class="upload">Choose map image <input type="file" id="mapUploadFile" accept="image/png,image/jpeg,image/webp"></label>
-          <button id="mapUploadSubmit" type="submit" class="mini">Upload map</button>
-          <small id="mapUploadStatus" role="status" aria-live="polite">PNG, JPEG or WebP, up to 20 MB. Original artwork is preserved.</small>
+          <label data-old>Map name <input id="mapUploadName" maxlength="80" placeholder="Custom map"></label>
+          <label class="upload">1. Choose the file <input type="file" id="mapUploadFile" accept="image/*,application/pdf,.pdf,.dd2vtt,.uvtt,.df2vtt,.json"></label>
+          <button id="mapUploadSubmit" type="submit" class="mini" data-old>Upload map</button>
+          <small id="mapUploadStatus" role="status" aria-live="polite">Nothing is saved before you press Add.</small>
         </form>
+        <div id="mapImport" hidden></div>
       </section>
     </div>
 
@@ -963,6 +965,7 @@
 <script src="creature-forms.js"></script>
 <script src="map-pins-view.js"></script>
 <script src="map-setups.js"></script>
+<script src="map-import.js"></script>
 <script src="region-map.js"></script>
 <script src="map-builder-load.js"></script>
 <script src="/engine/exploration.js"></script>

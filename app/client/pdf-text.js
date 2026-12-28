@@ -1,14 +1,15 @@
 // Diabolic VTT - the words on the pages of a PDF, line by line in the order a person reads them (docs/homebrew-pdf.md).
-//   open(data)   answers { count, title, author, page(n) }; page(n) answers { lines: [{ text, cells, size, bold, x, y }], lost, pictures }
+//   open(data)   answers { count, title, author, page(n), pictures(n) }; page(n) answers { lines: [{ text, cells, size, bold, x, y }], lost, pictures }
+//                pictures(n) answers [{ width, height, read() -> { type, bytes } as a PNG or JPEG file, or null }], the largest first
 //   tidy(pages)  takes out what every page repeats: headers, footers and page numbers
 // lost counts the letters whose font does not say what they are. Only drawn text is read: no script, link, form or attachment, and no
-// picture, so a scan without a text layer has no lines. The file stays in the browser. Reads the parts of the file with pdf-form.js.
+// words in pictures, so a scan without a text layer has no lines. The file stays in the browser. Reads the parts of the file with pdf-form.js.
 (function (root, factory) {
   if (typeof module === "object" && module.exports) module.exports = factory(require("./pdf-form.js"));
   else root.PdfText = factory(root.PdfForm);
 })(typeof globalThis === "object" ? globalThis : this, function (Pdf) {
   const { Name, Text, Word, PdfError, parser, latin } = Pdf;
-  const LIMITS = { file: 250e6, stream: 30e6, pages: 2000, glyphs: 60000, steps: 1500000, depth: 8 };
+  const LIMITS = { file: 250e6, stream: 30e6, pages: 2000, glyphs: 60000, steps: 1500000, depth: 8, pixels: 64e6 };
   const nameOf = v => v instanceof Name ? v.name : "", num = v => typeof v === "number" ? v : 0;
   const bytesOf = s => Uint8Array.from(s, c => c.charCodeAt(0));
 
@@ -183,7 +184,51 @@
       const inside = g => box.length !== 4 || turn || g.x > Math.min(box[0], box[2]) - 2 && g.x < Math.max(box[0], box[2]) + 2 && g.y > Math.min(box[1], box[3]) - 2 && g.y < Math.max(box[1], box[3]) + 2;
       return { lines: lines(out.glyphs.filter(inside), usual), lost: out.lost, pictures: out.pictures };
     }
-    return { count: pageList.length, title: said("Title"), author: said("Author"), page };
+    // ---------- the pictures on a page, largest first: { width, height, read() -> { type, bytes } as a picture file, or null } ----------
+    function pictures(n) {
+      const out = [], done = new Set(); if (!pageList[n - 1]) throw new PdfError("BAD_PAGE", "There is no page " + n + ".");
+      (function look(resources, depth) {
+        const res = map(resources), all = res && map(res.get("XObject")); if (!all || depth > LIMITS.depth) return;
+        for (const ref of all.values()) {
+          const x = map(ref); if (!x || done.has(x)) continue; done.add(x); const kind = nameOf(at(x.get("Subtype")));
+          if (kind === "Form") look(x.get("Resources"), depth + 1);
+          if (kind === "Image" && x.stream) { const width = num(at(x.get("Width"))), height = num(at(x.get("Height"))); if (width > 0 && height > 0 && width * height <= LIMITS.pixels) out.push({ width, height, read: () => picture(x, width, height) }); }
+        }
+      })(pageList[n - 1].Resources, 0);
+      return out.sort((a, b) => b.width * b.height - a.width * a.height);
+    }
+    async function picture(x, width, height) {
+      let b = bytes.subarray(...x.stream); const filters = [at(x.get("Filter"))].flat().map(at).map(nameOf).filter(Boolean), parms = [at(x.get("DecodeParms"))].flat().map(map), most = width * height * 8 + height + 1000;
+      for (let i = 0; i < filters.length; i++) {
+        const f = filters[i], p = parms[i];
+        if (f === "DCTDecode" || f === "DCT") return { type: "image/jpeg", bytes: b };
+        if (f === "FlateDecode" || f === "Fl") b = await Pdf.inflate(b, most); else if (f === "ASCII85Decode" || f === "A85") b = bytesOf(ascii85(latin(b))); else if (f === "ASCIIHexDecode" || f === "AHx") b = bytesOf(hex(latin(b)));
+        else if (f === "LZWDecode" || f === "LZW") b = lzw(b, p && at(p.get("EarlyChange")) === 0 ? 0 : 1); else return null;
+        if (p && num(at(p.get("Predictor"))) > 1) b = undo(b, new Map([...p].map(([k, v]) => [k, at(v)])));
+      }
+      const space = at(x.get("ColorSpace")), parts = Array.isArray(space) ? space.map(at) : [space], bits = num(at(x.get("BitsPerComponent"))) || 8, kinds = { DeviceGray: 1, CalGray: 1, G: 1, DeviceRGB: 3, CalRGB: 3, RGB: 3, DeviceCMYK: 4, CMYK: 4 };
+      const depthOf = s => { s = at(s); const l = Array.isArray(s) ? s.map(at) : [s], k = nameOf(l[0]); return k === "ICCBased" ? num(at((map(l[1]) || new Map()).get("N"))) : kinds[k] || 0; };
+      let table = null, n = depthOf(space), base = n;
+      if (nameOf(parts[0]) === "Indexed" || nameOf(parts[0]) === "I") { base = depthOf(parts[1]); const t = parts[3]; table = t instanceof Text ? bytesOf(t.bytes) : bytesOf(await unpack(map(t))); n = 1; }
+      if (![1, 3, 4].includes(base) || ![1, 2, 4, 8].includes(bits) || bits < 8 && n !== 1) return null;
+      const row = Math.ceil(width * n * bits / 8), rgb = new Uint8Array(width * height * 3); if (b.length < row * height) return null;
+      const dot = (from, i, o) => { if (base === 1) rgb[o] = rgb[o + 1] = rgb[o + 2] = from[i]; else if (base === 3) { rgb[o] = from[i]; rgb[o + 1] = from[i + 1]; rgb[o + 2] = from[i + 2]; } else for (let k = 0; k < 3; k++) rgb[o + k] = (255 - from[i + k]) * (255 - from[i + 3]) / 255; };
+      const one = new Uint8Array(1), full = (1 << bits) - 1;
+      for (let y = 0, o = 0; y < height; y++) for (let k = 0; k < width; k++, o += 3) {
+        if (bits === 8 && !table) { dot(b, y * row + k * n, o); continue; }
+        const v = b[y * row + (k * bits >> 3)] >> 8 - bits - (k * bits & 7) & full; if (table) dot(table, v * base, o); else { one[0] = v * 255 / full; dot(one, 0, o); }
+      }
+      return { type: "image/png", bytes: await png(rgb, width, height) };
+    }
+    return { count: pageList.length, title: said("Title"), author: said("Author"), page, pictures };
+  }
+
+  // three bytes for each point, as a PNG file
+  async function png(rgb, width, height) {
+    const rows = new Uint8Array(height * (width * 3 + 1)); for (let y = 0; y < height; y++) rows.set(rgb.subarray(y * width * 3, (y + 1) * width * 3), y * (width * 3 + 1) + 1);
+    const packed = new Uint8Array(await new Response(new Blob([rows]).stream().pipeThrough(new CompressionStream("deflate"))).arrayBuffer()), table = Uint32Array.from({ length: 256 }, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xedb88320 ^ n >>> 1 : n >>> 1; return n; });
+    const four = n => [n >>> 24, n >>> 16 & 255, n >>> 8 & 255, n & 255], part = (kind, data) => { const all = new Uint8Array(data.length + 4); all.set(bytesOf(kind)); all.set(data, 4); let c = 0xffffffff; for (const v of all) c = table[(c ^ v) & 255] ^ c >>> 8; return [Uint8Array.from(four(data.length)), all, Uint8Array.from(four((c ^ 0xffffffff) >>> 0))]; };
+    return new Uint8Array(await new Blob([Uint8Array.from([137, 80, 78, 71, 13, 10, 26, 10]), ...part("IHDR", Uint8Array.from([...four(width), ...four(height), 8, 2, 0, 0, 0])), ...part("IDAT", packed), ...part("IEND", new Uint8Array(0))]).arrayBuffer());
   }
 
   // "S p e l l s" set wide is one word, and so is "W izard" with a little room after its first letter.
