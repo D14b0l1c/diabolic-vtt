@@ -8,6 +8,7 @@ What uses it:
 
 - With both `WORKSHOP=1` and `WORKSHOP_STORE=1` the [Workshop](../workshop.md#installing-and-the-games-that-use-it) keeps what the DM installs in the
   [content](#content) tables, through `app/engine/workshop-library.js`. The database is made at the first such start, beside the saved games.
+- The same start puts the [shipped collections](#the-applications-own-collections) there, so that what the DM installs may depend on them.
 - Two commands run by hand: [one](#the-applications-own-collections) for the shipped collections and [one](#copying-a-data-folder) that copies a data folder.
 
 ## What there is
@@ -178,6 +179,9 @@ node tools/import_built_in_content.js --data <folder> --create   # makes a datab
   raise the version of its collection before it is published again. Until then a database that has the old contents refuses the new ones
   (`VERSION_REUSED`), keeps what it has, and the report names the entries that differ. The application's own version would not do: it
   stays the same while files change, and changes while they do not.
+- **In the Workshop** the server does this itself when its database opens, for each collection whose version is not there with these contents. One
+  that is refused is named in the server's log and holds nothing up. A game gets those its homebrew needs. The game goes on playing them from
+  the files, and no list of the Workshop shows them.
 - **Whole or not at all**, for each collection. A file that cannot be read, a table that is missing or not known, or a campaign profile the
   tabletop would not play refuses its collection and no other. A campaign that is not installed is left out.
 - **Again** is safe: what is there is `unchanged`. After a crash or `COMMIT_UNCERTAIN`, run the same command again.

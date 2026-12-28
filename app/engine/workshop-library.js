@@ -37,8 +37,11 @@ async function openDatabase(dataDir) {
 }
 
 // games(): the ids of the games there are, whose content is read at the start. changed(gameId): what a game uses is another now.
+// shipped(): the collections that come with the application, as storage/built-in.js reads them; they are put in the database when it opens, so
+// that a homebrew file can depend on them. The app plays them from its own files: they are in no list here, and a game gets those that
+// its homebrew needs without anybody being asked.
 // layoutOf(gameId): "root" for the game that lives in the data folder itself, else "folder". open(): an open database. Replaced by tests.
-function create({ dataDir, games = () => [], layoutOf = () => "folder", changed = () => {}, open = () => openDatabase(dataDir), warn = () => {} }) {
+function create({ dataDir, games = () => [], layoutOf = () => "folder", changed = () => {}, open = () => openDatabase(dataDir), shipped = () => [], warn = () => {} }) {
   let storage = null, repo = null, rows = null, last = Promise.resolve();
   const creatures = new Map(); // game id -> [monsters for the DM's list, by name]
   const effects = new Map(); // game id -> [effect definitions for the DM's list]
@@ -46,8 +49,14 @@ function create({ dataDir, games = () => [], layoutOf = () => "folder", changed 
   const content = new Map(); // game id -> { "hb-...": [options] }
   const opening = open().then(s => { storage = s; repo = require("../storage/repositories/content.js").create(s); rows = require("../storage/repositories/games.js").create(s); }).catch(e => { warn("The Workshop's database could not be opened: " + e.message); return e; });
   const started = opening.then(async () => { if (repo) for (const id of games()) await load(id); }).catch(e => warn("The Workshop's installed content could not be read: " + e.message));
+  const stocked = started.then(async () => {
+    const all = repo ? shipped() : []; if (!all.length) return;
+    const there = (await repo.listCollections({ ruleset: Rulesets.DEFAULT, principal: KEEPER, limit: 100 })).filter(own), missing = all.filter(c => c.problems.length || (c.pack && !there.some(t => t.sourceId === c.id && t.releases.some(r => r.version === c.version && r.digest === c.digest))));
+    if (missing.length) for (const r of await require("../storage/built-in.js").publishAll(storage, missing)) if (r.problems.length) warn(`The collection ${r.id} ${r.version} was not put in the Workshop's database: ` + r.problems.slice(0, 3).join(" "));
+  }).catch(e => warn("The application's own collections could not be put in the Workshop's database: " + e.message));
   const ready = async () => {
     const e = await opening; if (!repo) throw e;
+    await stocked;
     if (["crashed", "blocked"].includes(storage.health().state)) await storage.reopen();
     return repo;
   };
@@ -55,6 +64,18 @@ function create({ dataDir, games = () => [], layoutOf = () => "folder", changed 
   // What is looked at before a change must still be so when it is made: one change at a time.
   const alone = act => (...a) => { const run = last.then(() => act(...a)); last = run.catch(() => {}); return run; };
 
+  const own = c => Contract.BUILT_IN.includes(c.sourceId);
+  // What a game uses, without the application's own collections.
+  async function usedBy(gameId) {
+    const { releases, bindings } = await repo.readGameContent(gameId), needed = releases.filter(own).map(r => r.releaseId);
+    return { releases: releases.filter(r => !own(r)), bindings: bindings.filter(b => !needed.includes(b.releaseId)) };
+  }
+  // These releases, and the application's own ones they were matched with when they were installed: one of each, since a game uses one.
+  async function withNeeded(ids) {
+    const more = new Map();
+    for (const id of ids) for (const d of (await repo.readRelease(id, { principal: KEEPER }) || { dependencies: [] }).dependencies) if (own({ sourceId: d.source }) && d.required !== false && d.releaseId && !more.has(d.source)) more.set(d.source, d.releaseId);
+    return [...ids, ...more.values()];
+  }
   // The database knows a game from the first time it is given a collection. Its record and its state stay in its files.
   async function known(gameId) {
     if (await rows.readGame(gameId)) return;
@@ -67,14 +88,15 @@ function create({ dataDir, games = () => [], layoutOf = () => "folder", changed 
   // A collection is known again by its id and its author: the same id from somebody else is another collection.
   const mine = (all, { id, author = NO_AUTHOR }) => all.find(c => c.type === "homebrew" && c.sourceId === id && c.creator === author);
 
-  // What a checked pack is to be compared with: { installed, against, known }. against: the newest release of its own collection. known: the
+  // What a checked pack is to be compared with: { installed, against, known, matched }. against: the newest release of its own collection. known: the
   // keys of the collections it needs, in a version it accepts.
   const context = told(async (repo, { source, ruleset, dependencies = [] }) => {
-    const all = await collections(repo, { ruleset }), own = mine(all, source), newest = own && own.releases[0], known = [];
+    const all = await collections(repo, { ruleset }), own = mine(all, source), newest = own && own.releases[0], known = [], matched = [];
     for (const d of dependencies) for (const c of all.filter(c => c.sourceId === d.source)) {
-      const r = c.releases.find(r => d.versions.includes(r.version)); if (r) known.push(...(await repo.readRelease(r.releaseId, { principal: KEEPER })).definitions.map(x => x.key));
+      const r = c.releases.find(r => d.versions.includes(r.version)); if (!r) continue;
+      matched.push(c.sourceId); known.push(...(await repo.readRelease(r.releaseId, { principal: KEEPER })).definitions.map(x => x.key));
     }
-    return { installed: newest ? (await repo.exportRelease(newest.releaseId, { principal: KEEPER })).pack.entries : [], against: newest ? { sourceKey: own.sourceKey, releaseId: newest.releaseId, version: newest.version } : null, known };
+    return { installed: newest ? (await repo.exportRelease(newest.releaseId, { principal: KEEPER })).pack.entries : [], against: newest ? { sourceKey: own.sourceKey, releaseId: newest.releaseId, version: newest.version } : null, known, matched };
   });
 
   // Installs exactly what was approved: digest is what the DM was shown, against what it was compared with then. The same key again gives the
@@ -94,7 +116,7 @@ function create({ dataDir, games = () => [], layoutOf = () => "folder", changed 
 
   // What a game's versions hold, as the rules catalog lists it. Of a key two collections have, the one the game chose counts.
   async function load(gameId) {
-    const { releases, bindings } = await repo.readGameContent(gameId), from = new Map(bindings.map(b => [b.key, b.releaseId])), out = {}, put = [], monsters = [], uses = [], origins = new Map(), times = new Map();
+    const { releases, bindings } = await usedBy(gameId), from = new Map(bindings.map(b => [b.key, b.releaseId])), out = {}, put = [], monsters = [], uses = [], origins = new Map(), times = new Map();
     for (const { releaseId, digest } of releases) {
       const { pack } = await repo.exportRelease(releaseId, { principal: KEEPER }), namespace = Contract.namespaceOf(pack.source.id), collection = { id: pack.source.id, author: pack.source.author || NO_AUTHOR, version: pack.packVersion };
       const origin = Object.freeze({ releaseId, digest, source: { id: pack.source.id, author: collection.author }, version: pack.packVersion, ruleset: pack.ruleset, license: pack.license });
@@ -136,43 +158,43 @@ function create({ dataDir, games = () => [], layoutOf = () => "folder", changed 
 
   // Every installed collection with its versions, the newest first. inGame: the version the game uses.
   const sources = told(async (repo, { ruleset, gameId }) => {
-    const used = new Map((await repo.readGameContent(gameId)).releases.map(r => [r.sourceKey, r.releaseId]));
-    return (await collections(repo, { ruleset, gameId })).map(c => ({ ...c, inGame: used.get(c.sourceKey) || null }));
+    const used = new Map((await usedBy(gameId)).releases.map(r => [r.sourceKey, r.releaseId]));
+    return (await collections(repo, { ruleset, gameId })).filter(c => !own(c)).map(c => ({ ...c, inGame: used.get(c.sourceKey) || null }));
   });
   const view = (gameId, { releases, bindings }) => ({ game: gameId, releases, entries: bindings.length, tag: `"${sha(JSON.stringify([gameId, releases.map(r => r.releaseId), bindings])).slice(0, 32)}"` });
-  const game = told(async (repo, gameId) => view(gameId, await repo.readGameContent(gameId)));
+  const game = told(async (repo, gameId) => view(gameId, await usedBy(gameId)));
 
   // The versions a game uses, in place of those it had; an empty list takes them all out. match: the tag of what the asker saw. choose:
-  // { "<key>": releaseId } for a key two collections have. usedBy(key): the names of the heroes who have that entry; when one would lose it, it is
+  // { "<key>": releaseId } for a key two collections have. wornBy(key): the names of the heroes who have that entry; when one would lose it, it is
   // refused unless evenIfUsed is true.
-  const use = alone(told(async (repo, { gameId, releases, choose = {}, evenIfUsed = false }, match, key, usedBy = () => []) => {
+  const use = alone(told(async (repo, { gameId, releases, choose = {}, evenIfUsed = false }, match, key, wornBy = () => []) => {
     if (!keyOk(key)) refuse(400, "KEY_REQUIRED", "Send an Idempotency-Key of 8 to 100 letters, digits or . : _ -");
     if (typeof match !== "string" || !match) refuse(428, "REVISION_REQUIRED", "Send the ETag of the game's collections as If-Match.");
     const text = v => typeof v === "string" && /^rel_[0-9a-f]{32}$/.test(v);
     if (!Array.isArray(releases) || releases.length > 100 || !releases.every(text) || !choose || typeof choose !== "object" || Array.isArray(choose) || Object.keys(choose).length > 2000 || !Object.entries(choose).every(([k, v]) => Contract.parseKey(k) && text(v)))
       refuse(400, "BAD_REQUEST", "Send { releases: [ids], choose: { key: id } }.");
-    const there = await repo.readGameContent(gameId), now = view(gameId, there), means = new Map(there.bindings.map(b => [b.key, b.releaseId]));
+    const there = await usedBy(gameId), now = view(gameId, there), means = new Map(there.bindings.map(b => [b.key, b.releaseId]));
     const same = JSON.stringify(there.releases.map(r => r.releaseId).sort()) === JSON.stringify([...releases].sort()) && Object.entries(choose).every(([k, v]) => means.get(k) === v);
     // (a repeated request finds its own change there)
     if (match !== now.tag && !same) refuse(412, "REVISION_CHANGED", "The game's collections were changed meanwhile. Read them again first.");
     if (!evenIfUsed && !same) {
       const kept = new Set();
       for (const id of releases) for (const { key } of (await repo.readRelease(id, { principal: KEEPER }) || { definitions: [] }).definitions) kept.add(key);
-      const lost = keysIn(await load(gameId)).filter(e => !kept.has(e.key)).map(e => ({ ...e, heroes: usedBy(e.key) })).filter(e => e.heroes.length);
+      const lost = keysIn(await load(gameId)).filter(e => !kept.has(e.key)).map(e => ({ ...e, heroes: wornBy(e.key) })).filter(e => e.heroes.length);
       if (lost.length) refuse(409, "IN_USE", "Heroes of this game have entries it would no longer have. Take them off first, or send evenIfUsed.", { detail: lost });
     }
     await known(gameId);
-    const done = await repo.setGameReleases({ gameId, principal: KEEPER, releases, choose, request: requestOf("use", key + " " + match) });
+    const done = await repo.setGameReleases({ gameId, principal: KEEPER, releases: await withNeeded(releases), choose, request: requestOf("use", key + " " + match) });
     if (done.status === "refused") refuse(422, "USE_REFUSED", "The game cannot use these collections together.", { detail: done.findings });
     await load(gameId);
-    return view(gameId, await repo.readGameContent(gameId));
+    return view(gameId, await usedBy(gameId));
   }));
 
   // A copied game uses what the game it was copied from uses.
   const copy = alone(told(async (repo, from, to) => {
-    const { releases, bindings } = await repo.readGameContent(from); if (!releases.length) return;
+    const { releases, bindings } = await usedBy(from); if (!releases.length) return;
     await known(to);
-    const done = await repo.setGameReleases({ gameId: to, principal: KEEPER, releases: releases.map(r => r.releaseId), choose: Object.fromEntries(bindings.map(b => [b.key, b.releaseId])), request: requestOf("copy", from + " " + to) });
+    const done = await repo.setGameReleases({ gameId: to, principal: KEEPER, releases: await withNeeded(releases.map(r => r.releaseId)), choose: Object.fromEntries(bindings.map(b => [b.key, b.releaseId])), request: requestOf("copy", from + " " + to) });
     if (done.status === "refused") refuse(422, "USE_REFUSED", "The copy could not be given the same collections.", { detail: done.findings });
     await load(to);
   }));
@@ -180,7 +202,7 @@ function create({ dataDir, games = () => [], layoutOf = () => "folder", changed 
   // A restored game uses the versions it used when the backup was made (readUses). They are found again by what is in them, so also in the
   // database of another installation that has the same collections. What is not there is left out and named: { changed, warnings }.
   const putBack = alone(told(async (repo, gameId, { releases, choose }) => {
-    const all = await collections(repo, { ruleset: Rulesets.DEFAULT, gameId }), now = await repo.readGameContent(gameId), to = new Map(), warnings = [];
+    const all = await collections(repo, { ruleset: Rulesets.DEFAULT, gameId }), now = await usedBy(gameId), to = new Map(), warnings = [];
     for (const r of releases) {
       const same = all.flatMap(c => c.releases.map(x => ({ c, x }))).filter(({ c, x }) => x.digest === r.digest && c.sourceId === r.source.id && c.creator === r.source.author);
       const at = same.find(({ x }) => x.releaseId === r.releaseId) || same[0];
@@ -189,13 +211,13 @@ function create({ dataDir, games = () => [], layoutOf = () => "folder", changed 
     const wanted = [...to.values()], chosen = Object.fromEntries(Object.entries(choose).filter(([, id]) => to.has(id)).map(([k, id]) => [k, to.get(id)])), means = new Map(now.bindings.map(b => [b.key, b.releaseId]));
     if (JSON.stringify(now.releases.map(r => r.releaseId).sort()) === JSON.stringify([...wanted].sort()) && Object.entries(chosen).every(([k, id]) => means.get(k) === id)) return { changed: false, warnings };
     await known(gameId);
-    const done = await repo.setGameReleases({ gameId, principal: KEEPER, releases: wanted, choose: chosen, request: requestOf("restore", crypto.randomUUID()) });
+    const done = await repo.setGameReleases({ gameId, principal: KEEPER, releases: await withNeeded(wanted), choose: chosen, request: requestOf("restore", crypto.randomUUID()) });
     if (done.status === "refused") return { changed: false, warnings: [...warnings, "The game keeps the collections it uses now, since those of the backup do not work together: " + done.findings.map(f => f.message).slice(0, 3).join(" ")] };
     await load(gameId);
     return { changed: true, warnings };
   }));
 
-  const close = async () => { await opening; if (storage) await storage.close(); };
+  const close = async () => { await stocked; if (storage) await storage.close(); };
   return { context, install, sources, game, use, copy, contentOf, effectsOf, creaturesOf, originOf, usesOf, readUses, putBack, close, opened: started };
 }
 

@@ -7,11 +7,11 @@ const { inspect } = require("./import-inspect.js");
 const Table = require("./homebrew-csv.js");
 const { preview, LIMITS } = require("./homebrew-preview.js");
 
-function look(bytes, { mapping = null, known = [], installed = [] } = {}) {
+function look(bytes, { mapping = null, known = [], installed = [], matched = null } = {}) {
   const { family, findings } = inspect(bytes);
   if (findings.some(f => f.severity === "error")) return done("inspected", family, findings);
   if (family === "zip") { const r = require("./homebrew-rooms.js").look(bytes, (mapping && mapping.select) || "all"); return r.preview ? withPreview("rooms-zip", { findings: r.findings, ...r.preview }) : done("inspected", family, r.findings); }
-  const text = new TextDecoder("utf-8").decode(bytes), options = { known: new Set(known), installed, select: (mapping && mapping.select) || "all" };
+  const text = new TextDecoder("utf-8").decode(bytes), options = { known: new Set(known), installed, matched, select: (mapping && mapping.select) || "all" };
   if (family === "homebrew-json") return withPreview(family, preview(JSON.parse(text), options));
   const read = Table.read(text); if (!read.headers) return done("inspected", family, read.findings);
   const table = { headers: read.headers, rows: read.rows.length, fingerprint: read.fingerprint, proposal: Table.propose(read), choices: Table.choices() };

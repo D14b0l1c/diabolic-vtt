@@ -1267,6 +1267,7 @@ function flushSave() {
 const WORKSHOP = process.env.WORKSHOP === "1"; // the Workshop for homebrew files (docs/workshop.md); its routes are further down
 // What is installed, in the server's database. Off unless WORKSHOP_STORE=1 as well: without it no database is loaded or made.
 const homebrewLibrary = WORKSHOP && process.env.WORKSHOP_STORE === "1" ? WorkshopLibrary.create({ dataDir: DATA, warn: m => console.warn(m), games: () => [...new Set([GAME_ID, ...library.games().map(g => g.id)])], layoutOf: id => id === GameLibrary.ROOT_ID ? "root" : "folder",
+  shipped: () => require("./storage/built-in.js").load(process.env.CONTENT_PACKS_DIR ? { campaigns: process.env.CONTENT_PACKS_DIR } : {}),
   changed: id => { if (id !== GAME_ID) return; rulesCache.cat = null; for (const kind of HomebrewKinds.KINDS) if (kind !== "effect") broadcast({ type: "rulesCatalog", kind }); for (const c of clients) tellHomebrewEffects(c, true); if (typeof broadcastCatalog === "function") broadcastCatalog(); } }) : null;
 // The effects of the collections this game uses, for the list on the DM's token card. Nobody else is sent them.
 function tellHomebrewEffects(c, changed = false) {

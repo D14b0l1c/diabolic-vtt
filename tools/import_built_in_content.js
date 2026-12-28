@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Puts the collections that come with the application (the SRD 5.1 and the monsters of the two campaigns) in a SQLite database,
-// and compares what is then in it with the files. The game does not use that database yet (docs/engineering/sqlite-foundation.md).
+// and compares what is then in it with the files. The Workshop does the same by itself with its own database (docs/engineering/sqlite-foundation.md).
 //
 //   node tools/import_built_in_content.js --dry-run
 //       reads and checks the files and reports; with --data it also looks whether that folder would do. Writes nothing

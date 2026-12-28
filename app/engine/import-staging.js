@@ -203,7 +203,7 @@ function create({ dir, current, known = () => [], compare = async () => null, ro
         let beside = null;
         try { beside = await compare(done.preview); } catch (e) { done.findings = [...done.findings, { severity: "warning", code: "NOT_COMPARED", path: "", message: "What is installed could not be read, so nothing was compared." }]; done.findingCount = (done.findingCount || 0) + 1; }
         if (!jobs.has(job.id)) return;
-        if (beside) { against = beside.against; if (beside.installed.length || beside.known.length) done = await look({ installed: beside.installed, known: [...options.known, ...beside.known] }); }
+        if (beside) { against = beside.against; if (beside.installed.length || beside.known.length || (done.preview.dependencies || []).length) done = await look({ installed: beside.installed, matched: beside.matched, known: [...options.known, ...beside.known] }); }
       }
       if (done.preview && done.preview.rooms) { against = null; settleRooms(done, bytes, j.select); }
       const { state = "inspected", family, findings, findingCount, table, preview } = done;

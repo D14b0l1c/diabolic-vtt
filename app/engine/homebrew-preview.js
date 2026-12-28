@@ -21,10 +21,11 @@ function changesBetween(before, after) {
   return out;
 }
 
-// value: a parsed pack. known: Set of the keys that come with the application. installed: the entries of this collection that are there now,
+// value: a parsed pack. known: Set of the keys that come with the application. matched: the collections it needs that are installed in a
+// version it accepts, by id; null when nobody has looked. installed: the entries of this collection that are there now,
 // in the contract's normal form. select: "all", "valid" (whatever has no error) or a list of "<kind>:<id>".
 // already: findings made before, each with the index of its entry (a table's bad cells). nameOf(index): how to call an entry's place.
-function preview(value, { known = new Set(), installed = [], select = "all", already = [], table = false, nameOf = i => `Entry ${i + 1}` } = {}) {
+function preview(value, { known = new Set(), matched = null, installed = [], select = "all", already = [], table = false, nameOf = i => `Entry ${i + 1}` } = {}) {
   const findings = [], told = new Set(), blocked = new Set();
   const note = f => {
     const mark = JSON.stringify([f.index, f.path, f.code, f.message]); if (told.has(mark)) return;
@@ -82,7 +83,7 @@ function preview(value, { known = new Set(), installed = [], select = "all", alr
     }
   }
   (Array.isArray(own(value, "dependencies")) ? value.dependencies : []).forEach((d, i) => {
-    const id = own(d, "source"); if (!pack || [...known].some(k => k.startsWith(Contract.namespaceOf(id) + ":"))) return;
+    const id = own(d, "source"); if (!pack || (matched ? matched.includes(id) : [...known].some(k => k.startsWith(Contract.namespaceOf(id) + ":")))) return;
     const need = own(d, "required") !== false; if (need) packErrors = true;
     note({ severity: need ? "error" : "warning", code: "DEPENDENCY_MISSING", path: `/dependencies/${i}/source`, message: `The collection "${id}" is not installed in a version this one accepts.` + (need ? "" : " The pack works without it.") });
   });

@@ -461,3 +461,29 @@ test("a hero of an installed homebrew class is stored, takes a level, and stays 
   const none = await s.uses([], { evenIfUsed: true }); assert.equal(none[0], 200, JSON.stringify(none[1])); await s.stop(); await s.start(); await s.join();
   assert.deepEqual(await hero(), second);
 });
+
+test("a file may depend on the collections that come with the application: they are in the database from the start, and nobody has to choose them", async t => {
+  const s = await table(t), srd = (source, versions) => ({ dependencies: [{ source, versions }] }), before = await s.options("spell"), list = async () => (await s.req(W + "/sources", s.dm))[1].sources.map(c => c.sourceId);
+  const one = await s.install({ ...packOf("1.0.0", [cloak(1)]), ...srd("srd-5-1", ["5.1-1"]) });
+  assert.deepEqual(await list(), ["harbor-lab"], "the app's own are in no list");
+  const [status, used] = await s.uses([one]); assert.deepEqual([status, used.releases.map(r => r.sourceId), used.entries], [200, ["harbor-lab"], 1], JSON.stringify(used));
+  assert.deepEqual([(await s.brew("item")).length, await s.options("spell")], [1, before]);
+  assert.equal((await s.uses([one]))[0], 200, "the same again");
+  await s.stop(); await s.start(); await s.join();
+  assert.deepEqual([await list(), (await s.brew("item")).length, await s.options("spell")], [["harbor-lab"], 1, before]);
+  // a version there never was is told before anything is installed
+  const file = Buffer.from(JSON.stringify({ ...packOf("2.0.0", [cloak(2)]), ...srd("srd-5-1", ["9.9"]) })), [, { id }] = await s.send("POST", W + "/imports", { purpose: "content", fileName: "a.json", declaredBytes: file.length }, { "idempotency-key": key() });
+  await fetch(s.base + W + "/imports/" + id + "/file", { method: "PUT", body: file, headers: s.dm.headers });
+  const job = await until("checked", async () => { const [, j] = await s.req(W + "/imports/" + id, s.dm); return j.state === "ready" && j; });
+  assert.deepEqual([job.preview.usable, job.findings.map(f => f.code)], [false, ["DEPENDENCY_MISSING"]]);
+  assert.equal((await s.uses([], { evenIfUsed: true }))[0], 200); assert.deepEqual(await s.brew("item"), []);
+});
+
+test("the application's own collections are published once, and one that cannot be is named and holds nothing up", async t => {
+  const BuiltIn = require("../storage/built-in.js"), dir = folder(t), said = [], real = BuiltIn.publishAll, runs = []; BuiltIn.publishAll = (st, all) => { runs.push(all.map(c => c.id)); return real(st, all); }; t.after(() => { BuiltIn.publishAll = real; });
+  const all = BuiltIn.load(), open = shipped => Library.create({ dataDir: dir, shipped, warn: m => said.push(m) }), sources = async l => { try { return await l.sources({ ruleset: "5e-2014", gameId: "g-a" }); } finally { await l.close(); } };
+  assert.deepEqual(await sources(open(() => all)), []); assert.deepEqual(await sources(open(() => all)), []);
+  assert.deepEqual(runs, [all.map(c => c.id)], "nothing is written the second time"); assert.deepEqual(said, []);
+  await sources(open(() => [{ ...all[0], pack: null, digest: null, problems: ["spells.json could not be read"] }])); assert.match(said.pop(), /srd-5-1.*spells\.json could not be read/);
+  await sources(open(() => { throw new Error("no disk"); })); assert.match(said.pop(), /no disk/);
+});
