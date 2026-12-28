@@ -79,8 +79,64 @@
     return [{ type: "changeEntity", id: e.id, set: e.points ? { points: e.points.map(to) } : e.at ? { at: to(e.at) } : { a: to(e.a), b: to(e.b) } }];
   }
   const turn = e => e.kind === "prop" ? [{ type: "changeEntity", id: e.id, set: { turn: (e.turn + 90) % 360 } }] : null;
+  // ----- walls, doors, windows, lights and areas -----
+  const KINDS_OF_WALL = Object.freeze({ wall: {}, low: { heightFt: 3 }, railing: { blocksSight: false } });
+  const LIGHTS = Object.freeze({ candle: [5, 10], torch: [20, 40], lantern: [30, 60] }); // bright and dim light in feet, as the 5e rules have them
+  // The parts of a line from a to b where no wall runs yet, so that two rooms share the wall between them.
+  function uncovered(scene, a, b) {
+    const dx = b[0] - a[0], dy = b[1] - a[1], k = Math.abs(dx) >= Math.abs(dy) ? 0 : 1, d = b[k] - a[k]; if (!d) return [];
+    const on = p => dx * (p[1] - a[1]) === dy * (p[0] - a[0]), part = p => (p[k] - a[k]) / d;
+    const taken = scene.entities.filter(e => e.kind === "wall" && on(e.a) && on(e.b)).map(e => ({ from: part(e.a) < part(e.b) ? e.a : e.b, to: part(e.a) < part(e.b) ? e.b : e.a })).filter(t => part(t.to) > 0 && part(t.from) < 1).sort((x, y) => part(x.from) - part(y.from));
+    const out = []; let at = a;
+    for (const t of taken) { if (part(t.from) > part(at)) out.push([at, t.from]); if (part(t.to) > part(at)) at = t.to; }
+    if (part(at) < 1) out.push([at, b]);
+    return out;
+  }
+  // style: { kit, wall: an asset's id, kind: one of KINDS_OF_WALL }. null: there is a wall along all of it already.
+  function wallLines(scene, lines, { kit, wall, kind = "wall" }, random) {
+    const commands = []; let s = scene; // each new wall counts for the next
+    for (const [a, b] of lines) for (const [from, to] of uncovered(s, a, b)) {
+      const c = add(s, "wall", { a: from, b: to, ...(kit ? { material: kit.id + "/" + wall } : {}), ...KINDS_OF_WALL[kind] }, random);
+      commands.push(c); s = { ...s, entities: [...s.entities, c.entity] };
+    }
+    return commands.length ? (kit ? withKit(scene, kit, commands) : commands) : null;
+  }
+  const drawWall = (scene, a, b, style, random) => wallLines(scene, [[a, b]], style, random);
+  // Four walls round a rectangle of squares, with a floor in it when style.floor is one.
+  function drawRoom(scene, points, style, random) {
+    const walls = wallLines(scene, points.map((p, i) => [p, points[(i + 1) % 4]]), style, random) || [], floor = style.floor ? fillFloor(scene, style.kit, style.floor, points, random) : [];
+    const all = [...floor, ...walls].filter((c, i, list) => c.type !== "setPacks" || list.findIndex(x => x.type === "setPacks") === i);
+    return all.length ? all : null;
+  }
+  // The crossing nearest to a point, on the board
+  const crossing = (scene, p) => within(scene, Geometry.snap(p));
+  // Where a door or window goes for a press near a wall: { wall, offsetTicks, widthTicks } or null. One square wide, counted
+  // along the wall in whole squares, and not over another.
+  function openingPlace(scene, point, reach = T / 2) {
+    let best = null;
+    for (const e of scene.entities) if (e.kind === "wall") { const d = nearLine(point, e.a, e.b); if (d <= reach && (!best || d < best.d)) best = { e, d }; }
+    if (!best) return null;
+    const { e } = best, long = Geometry.length(e.a, e.b), widthTicks = Math.min(T, Math.floor(long)), t = ((point[0] - e.a[0]) * (e.b[0] - e.a[0]) + (point[1] - e.a[1]) * (e.b[1] - e.a[1])) / long;
+    const offsetTicks = Math.max(0, Math.min(Math.floor(long) - widthTicks, Math.floor(t / T) * T));
+    const free = !scene.entities.some(o => o.kind === "opening" && o.parentId === e.id && o.offsetTicks < offsetTicks + widthTicks && offsetTicks < o.offsetTicks + o.widthTicks);
+    return free ? { wall: e, offsetTicks, widthTicks } : null;
+  }
+  function placeOpening(scene, place, type, kit, style, random) {
+    const c = [add(scene, "opening", { parentId: place.wall.id, offsetTicks: place.offsetTicks, widthTicks: place.widthTicks, type, ...(kit ? { style: kit.id + "/" + style } : {}) }, random)];
+    return kit ? withKit(scene, kit, c) : c;
+  }
+  const middle = (scene, p) => within(scene, p.map(v => (Math.floor(v / T) + 0.5) * T)).map((v, i) => Math.min(v, size(scene)[i] - T / 2));
+  const placeLight = (scene, p, kind, random) => [add(scene, "light", { at: middle(scene, p), brightFt: LIGHTS[kind][0], dimFt: LIGHTS[kind][1] }, random)];
+  // what an area does: { difficultTerrain, obscured, hazard, elevationFt }, at least one of them
+  const placeArea = (scene, points, does, random) => [add(scene, "terrain", { points, ...does }, random)];
+  // Changes some fields; a value of undefined takes the field away. null: nothing changes.
+  function change(e, fields) {
+    const names = Object.keys(fields).filter(k => fields[k] !== e[k]); if (!names.length) return null;
+    const set = Object.fromEntries(names.filter(k => fields[k] !== undefined).map(k => [k, fields[k]])), unset = names.filter(k => fields[k] === undefined);
+    return [{ type: "changeEntity", id: e.id, ...(Object.keys(set).length ? { set } : {}), ...(unset.length ? { unset } : {}) }];
+  }
   // with what hangs on it: a wall's doors and windows first
   const remove = (scene, e) => [...scene.entities.filter(o => o.kind === "opening" && o.parentId === e.id), e].map(x => ({ type: "removeEntity", id: x.id }));
 
-  return Object.freeze({ newId, withKit, rectangle, fillFloor, propPlace, placeProp, outline, thingAt, move, turn, remove, within });
+  return Object.freeze({ newId, withKit, rectangle, fillFloor, propPlace, placeProp, KINDS_OF_WALL, LIGHTS, uncovered, drawWall, drawRoom, crossing, openingPlace, placeOpening, middle, placeLight, placeArea, change, outline, thingAt, move, turn, remove, within });
 });

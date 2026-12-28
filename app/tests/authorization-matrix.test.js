@@ -55,6 +55,7 @@ const MATRIX = [
   ["/api/map-upload", 401, 403, 200],
   ["/api/map-projects", 401, 403, 200],
   ["/api/v1/map-projects/map-1/commands", 401, 403, 200],
+  ["/api/map-projects/map-1/validate", 401, 403, 200],
   ["/api/darkness-door", 401, 403, 200],
   ["/api/exit-seal", 401, 403, 200],
   ["/api/room-light-state", 401, 403, 200],

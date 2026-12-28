@@ -7,6 +7,7 @@ const SceneModel = require("./scene-model.js");
 const SceneCommands = require("./scene-commands.js");
 const Geometry = require("./scene-geometry.js");
 const MapKits = require("./map-kits.js");
+const SceneCompile = require("./scene-compile.js");
 
 const LIMITS = Object.freeze({ projects: 100, boards: 100, undo: 100, undoBytes: 4 * 1024 * 1024, receipts: 256, edits: 64, editBytes: 1024 * 1024, open: 8, leaseMs: 60000,
   assets: 100, assetBytes: 20e6, allAssetBytes: 500e6 });
@@ -204,6 +205,22 @@ function create({ store, kits = [], now = Date.now, alive = () => true, warn = (
       const project = projectOf(gameId, projectId), board = boardOf(project, boardId), { draft } = opened(project.id, board.id), lease = leaseOf(project.id + "/" + board.id);
       return { projectId: project.id, boardId: board.id, name: board.name, revision: draft.revision, scene: draft.scene, canUndo: !!draft.undo.length, canRedo: !!draft.redo.length,
         editing: lease ? { here: lease.holder === holder, name: lease.name } : null };
+    },
+
+    // Can the game play the board as it is drawn now? { playable, revision, findings, uses }. Nothing is changed or made.
+    check(gameId, projectId, input) {
+      const project = projectOf(gameId, projectId);
+      if (!isRecord(input) || Object.keys(input).some(k => k !== "boardId")) refuse(400, "BAD_REQUEST", "Send the boardId.");
+      const board = boardOf(project, input.boardId), { draft } = opened(project.id, board.id), { scene } = draft, findings = [];
+      const found = (severity, code, message, ids = []) => { const i = scene.entities.findIndex(e => e.id === ids[0]); findings.push({ severity, code, path: i < 0 ? "" : "/entities/" + i, message, ids }); };
+      let uses = null;
+      try {
+        const { configuration: c } = SceneCompile.compile(scene, { map: "/map-uploads/check.png" });
+        uses = { walls: c.vision.walls.length, doors: c.vision.doors.length, windows: c.vision.windows.length, lights: c.vision.lights.length, bytes: Buffer.byteLength(JSON.stringify(c)) };
+      } catch (e) { if (!(e instanceof SceneModel.SceneError)) throw e; found("error", e.code, e.message, e.ids); }
+      for (const m of MapKits.missing(kits, scene, null).filter(m => m.id)) found("warning", "NO_SUCH_ART", "This server has no " + m.name + ", so a plain shape stands in for it.", [m.id]);
+      if (scene.ambient === "dark" && !scene.entities.some(e => e.kind === "light")) found("warning", "NO_LIGHT", "The room is dark and has no light in it.");
+      return { playable: !findings.some(f => f.severity === "error"), revision: draft.revision, findings: findings.slice(0, 100), uses };
     },
 
     // One batch: { operationId, expectedRevision, boardId, commands, takeOver }. commands is a list for engine/scene-commands.js, or

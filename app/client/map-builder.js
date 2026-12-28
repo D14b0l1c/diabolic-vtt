@@ -4,13 +4,14 @@
 // alike. Players are sent nothing of it. Loaded by map-builder-load.js.
 const MapBuilder = (() => {
   const T = SceneGeometry.TICKS, Core = MapBuilderCore;
-  const TOOLS = [["choose", "Choose", "Press a thing to choose it. Drag it to move it."], ["floor", "Floor", "Pick a floor, then drag over the squares it covers."], ["place", "Place", "Pick a thing, then press where it goes."], ["look", "Look around", "Drag to move the view."]];
+  const TOOLS = [["choose", "Choose", "Press a thing to choose it. Drag it to move it."], ["floor", "Floor", "Pick a floor, then drag over the squares it covers."], ["place", "Place", "Pick a thing, then press where it goes."],
+    ["room", "Room", "Drag over the squares of a room: four walls and a floor. Rooms side by side share a wall."], ["wall", "Wall", "Drag from one crossing to another."], ["door", "Door or window", "Press on a wall."], ["light", "Light", "Pick a light, then press where it stands."], ["area", "Area", "Pick what the ground does, then drag over the squares."], ["look", "Look around", "Drag to move the view."]];
   const MIN = 12, MAX = 128; // screen pixels to a square
   const el = document.createElement("div"); el.id = "mapBuilder"; el.hidden = true; document.body.append(el);
   const $ = s => el.querySelector(s), esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   let projects = [], kits = [], arts = new Map(), at = null; // at: { project, board }
   let scene = null, revision = 0, canUndo = false, canRedo = false, picture = null, square = 40;
-  let tool = "choose", floor = "planks", prop = "barrel", facing = 0, chosen = null, press = null, hover = null, forming = false;
+  let tool = "choose", floor = "planks", prop = "barrel", facing = 0, wall = "stone-wall", wallKind = "wall", opening = "oak-door", light = "torch", area = "difficultTerrain", feet = 5, verdict = null, chosen = null, press = null, hover = null, forming = false;
   let queue = [], pumping = null, halted = false, turning = false, opened = 0, drawing = false;
 
   // ----- the server -----
@@ -31,7 +32,7 @@ const MapBuilder = (() => {
     if (!commands || !scene || turning) return false;
     if (halted) { say("This board is being edited on another screen.", true); return false; }
     let done; try { done = SceneCommands.apply(scene, commands); } catch (e) { say(e.message, true); return false; }
-    scene = done.scene; canUndo = true; canRedo = false; say("");
+    scene = done.scene; verdict = null; canUndo = true; canRedo = false; say("");
     queue.push({ operationId: crypto.getRandomValues(new Uint32Array(4)).join("-"), commands }); pump(); refresh(); return true;
   }
   function pump() { return pumping = pumping || (async () => {
@@ -59,7 +60,7 @@ const MapBuilder = (() => {
     try {
       await idle(); if (queue.length) return;
       const r = await ask("POST", "/" + at.project + "/commands", { operationId: crypto.getRandomValues(new Uint32Array(4)).join("-"), expectedRevision: revision, boardId: at.board, commands: [{ type }] });
-      if (r.commands) { scene = SceneCommands.apply(scene, r.commands).scene; revision = r.revision; canRedo = type === "undo" || canRedo; canUndo = type === "redo" || canUndo; } else await openBoard(at.project, at.board);
+      if (r.commands) { verdict = null; scene = SceneCommands.apply(scene, r.commands).scene; revision = r.revision; canRedo = type === "undo" || canRedo; canUndo = type === "redo" || canUndo; } else await openBoard(at.project, at.board);
       say("");
     } catch (e) {
       if (e.code === "NOTHING_TO_UNDO") canUndo = false; else if (e.code === "NOTHING_TO_REDO") canRedo = false;
@@ -95,6 +96,10 @@ const MapBuilder = (() => {
       const e = chosen && scene.entities.find(x => x.id === chosen);
       if (e) { const by = press && press.move, moved = by && Core.move(scene, e, by); mark(Core.outline(scene, moved ? { ...e, ...moved[0].set } : e, squaresOf)); }
       if (press && press.rectangle) mark(press.rectangle, true);
+      if (press && press.line) { const [a, b] = press.line; if (a[0] !== b[0] || a[1] !== b[1]) mark([a, b, b]); }
+      if (tool === "door" && hover) { const o = Core.openingPlace(scene, hover); if (o) mark(Core.outline(scene, { kind: "opening", parentId: o.wall.id, offsetTicks: o.offsetTicks, widthTicks: o.widthTicks }, squaresOf), true); }
+      if (tool === "light" && hover) { const [x, y] = v.xy(Core.middle(scene, hover)), [bright, dim] = Core.LIGHTS[light]; for (const [r, f] of [[dim, "rgba(255,224,138,.18)"], [bright, "rgba(255,224,138,.25)"]]) { ctx.beginPath(); ctx.arc(x, y, r / 5 * square, 0, 7); ctx.fillStyle = f; ctx.fill(); } }
+      if (e && e.kind === "light") { const [x, y] = v.xy(e.at); for (const r of [e.brightFt, e.dimFt]) { ctx.beginPath(); ctx.arc(x, y, r / 5 * square, 0, 7); ctx.strokeStyle = "rgba(255,224,138,.9)"; ctx.lineWidth = 1.5; ctx.stroke(); } }
       if (tool === "place" && hover && !press) {
         const p = picked(prop, ["prop"]); if (p) { const spot = Core.propPlace(scene, hover, p.a.squares, facing), [x, y] = v.xy(spot), entry = art(p.kit.id + "/" + p.a.id);
           if (entry) { ctx.save(); ctx.globalAlpha = .65; ctx.translate(x, y); ctx.rotate(facing * Math.PI / 180); ctx.drawImage(entry.image, -p.a.squares[0] * square / 2, -p.a.squares[1] * square / 2, p.a.squares[0] * square, p.a.squares[1] * square); ctx.restore(); }
@@ -118,7 +123,10 @@ const MapBuilder = (() => {
     if (tool === "look") { const box = $("#mbView"); press = { look: [ev.clientX, ev.clientY, box.scrollLeft, box.scrollTop] }; }
     else if (tool === "choose") { const e = Core.thingAt(scene, p, squaresOf); chosen = e ? e.id : null; press = e ? { from: p } : null; refresh(); }
     else if (!onBoard(p)) return;
-    else if (tool === "floor") press = { from: p, rectangle: Core.rectangle(scene, p, p) };
+    else if (["floor", "room", "area"].includes(tool)) press = { from: p, rectangle: Core.rectangle(scene, p, p) };
+    else if (tool === "wall") { const a = Core.crossing(scene, p); press = { line: [a, a] }; }
+    else if (tool === "door") { const o = Core.openingPlace(scene, p), x = picked(opening, ["door", "window"]); if (!o) say("Press on a wall, where there is no door or window yet.", true); else if (edit(Core.placeOpening(scene, o, x.a.kind, x.kit, x.a.id))) chosen = null; }
+    else if (tool === "light") edit(Core.placeLight(scene, p, light));
     else if (tool === "place") { const x = picked(prop, ["prop"]); if (x && edit(Core.placeProp(scene, x.kit, x.a, Core.propPlace(scene, p, x.a.squares, facing), facing))) chosen = scene.entities[scene.entities.length - 1].id; }
     if (press) { try { ev.target.setPointerCapture(ev.pointerId); } catch (e) {} }
     ev.preventDefault(); paint();
@@ -126,13 +134,18 @@ const MapBuilder = (() => {
   function moved(ev) {
     if (!scene) return; const p = point(ev); hover = onBoard(p) ? p : null;
     if (press && press.look) { const box = $("#mbView"), [x, y, l, t] = press.look; box.scrollLeft = l + x - ev.clientX; box.scrollTop = t + y - ev.clientY; }
-    else if (press && tool === "floor") press.rectangle = Core.rectangle(scene, press.from, p);
+    else if (press && press.rectangle) press.rectangle = Core.rectangle(scene, press.from, p);
     else if (press && tool === "choose") press.move = whole([p[0] - press.from[0], p[1] - press.from[1]]);
-    if (press || tool === "place") paint();
+    if (press && press.line) press.line[1] = Core.crossing(scene, p);
+    if (press || ["place", "door", "light"].includes(tool)) paint();
   }
   function up() {
     const was = press; press = null; if (!was) return;
-    if (was.rectangle) { const x = picked(floor, ["ground", "floor"]); if (x) edit(Core.fillFloor(scene, x.kit, x.a.id, was.rectangle)); }
+    const style = () => { const w = picked(wall, ["wall"]); return { kit: w.kit, wall: w.a.id, kind: wallKind }; };
+    if (was.line) { const [a, b] = was.line; if ((a[0] !== b[0] || a[1] !== b[1]) && !edit(Core.drawWall(scene, a, b, style())) && !$("#mbSay").textContent) say("There is a wall there already."); }
+    else if (was.rectangle && tool === "room") edit(Core.drawRoom(scene, was.rectangle, { ...style(), floor: picked(floor, ["ground", "floor"]).a.id }));
+    else if (was.rectangle && tool === "area") edit(Core.placeArea(scene, was.rectangle, area === "elevationFt" ? { elevationFt: feet } : { [area]: true }));
+    else if (was.rectangle) { const x = picked(floor, ["ground", "floor"]); if (x) edit(Core.fillFloor(scene, x.kit, x.a.id, was.rectangle)); }
     if (was.move) { const e = scene.entities.find(x => x.id === chosen); if (e) edit(Core.move(scene, e, was.move)); }
     paint();
   }
@@ -157,16 +170,44 @@ const MapBuilder = (() => {
     const names = { wall: "Wall", opening: e.type === "window" ? "Window" : "Door", light: "Light", terrain: "Terrain area" }, a = known(e.material || e.asset || e.style || "");
     return a ? a.name : names[e.kind] || "Floor";
   }
+  const WALLS = { wall: "Full wall", low: "Low wall, 3 feet (seen over)", railing: "Railing (seen through)" }, AREAS = { difficultTerrain: "Difficult to walk on", obscured: "Hard to see into", hazard: "Dangerous", elevationFt: "Higher or lower" };
+  const pick = (label, name, choices, on) => `<label>${esc(label)} <select data-set="${name}">${Object.entries(choices).map(([v, t]) => `<option value="${v}" ${v === on ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></label>`;
+  // what can be changed of the thing that is chosen
+  function details(e) {
+    if (e.kind === "wall" && !e.blocks && !e.onLevel) return pick("Kind of wall", "of:kind", WALLS, e.blocksSight === false ? "railing" : e.heightFt ? "low" : "wall");
+    if (e.kind === "opening" && e.type === "door") return pick("At the start it is", "of:door", { closed: "Closed", open: "Open", locked: "Locked", secret: "Secret (players see a wall)" }, e.secret ? "secret" : e.locked ? "locked" : e.initialState);
+    if (e.kind === "light") return `<label>Bright light, feet <input data-set="of:brightFt" type="number" min="0" max="500" value="${e.brightFt}"></label><label>Dim light, feet <input data-set="of:dimFt" type="number" min="0" max="500" value="${e.dimFt}"></label>`;
+    if (e.kind === "terrain" && e.elevationFt !== undefined) return `<label>Height in feet <input data-set="of:elevationFt" type="number" min="-500" max="500" value="${e.elevationFt}"></label>`;
+    return "";
+  }
+  // a choice made round the board: about the next thing drawn, the whole room, or (of:) the thing that is chosen
+  function setting(name, value) {
+    const n = Number(value), e = scene.entities.find(x => x.id === chosen);
+    if (name === "wallKind") wallKind = value; else if (name === "light") light = value; else if (name === "area") area = value; else if (name === "feet") feet = Number.isInteger(n) ? n : 5;
+    else if (name === "ambient") edit([{ type: "changeRoom", set: { ambient: value } }]);
+    else if (e && name === "of:kind") edit(Core.change(e, { heightFt: undefined, blocksSight: undefined, ...Core.KINDS_OF_WALL[value] }));
+    else if (e && name === "of:door") edit(Core.change(e, { initialState: value === "open" ? "open" : "closed", locked: value === "locked" || undefined, secret: value === "secret" || undefined }));
+    else if (e && name === "of:brightFt") edit(Core.change(e, { brightFt: n, dimFt: Math.max(n, e.dimFt) }));
+    else if (e) edit(Core.change(e, { [name.slice(3)]: n }));
+    refresh();
+  }
   function side() {
     if (!scene) return '<p class="hint">Make a room, or open one from the list above.</p>';
-    const list = (kinds, on, act) => `<div class="mb-pal" role="group" aria-label="${act === "floor" ? "Floors" : "Things"}">${kindOf(kinds).map(({ a }) => `<button type="button" data-${act}="${esc(a.id)}" aria-pressed="${a.id === on}"><img src="${esc(ContentKey.src(a.url))}" alt=""><span>${esc(a.name)}</span></button>`).join("")}</div>`;
+    const list = (kinds, on, act) => `<div class="mb-pal" role="group" aria-label="${{ floor: "Floors", prop: "Things", wall: "Walls", opening: "Doors and windows" }[act]}">${kindOf(kinds).map(({ a }) => `<button type="button" data-${act}="${esc(a.id)}" aria-pressed="${a.id === on}"><img src="${esc(ContentKey.src(a.url))}" alt=""><span>${esc(a.name)}</span></button>`).join("")}</div>`;
     const e = scene.entities.find(x => x.id === chosen), g = scene.grid;
     return `<p class="hint">${esc(TOOLS.find(t => t[0] === tool)[2])}</p>`
       + (tool === "floor" ? list(["ground", "floor"], floor, "floor") + '<button type="button" data-do="fill">Cover the whole board</button>' : "")
       + (tool === "place" ? '<p><button type="button" data-do="turn">Turn (R)</button></p>' + list(["prop"], prop, "prop") : "")
-      + (tool === "choose" && e ? `<h3>${esc(thing(e))}</h3><p>${e.kind === "prop" ? '<button type="button" data-do="turn">Turn (R)</button> ' : ""}<button type="button" data-do="remove">Remove (Delete)</button></p><p class="hint">The arrow keys move it one square.</p>` : "")
+      + (tool === "room" || tool === "wall" ? list(["wall"], wall, "wall") + pick("Kind of wall", "wallKind", WALLS, wallKind) : "")
+      + (tool === "room" ? "<h3>Floor</h3>" + list(["ground", "floor"], floor, "floor") : "")
+      + (tool === "door" ? list(["door", "window"], opening, "opening") : "")
+      + (tool === "light" ? pick("Light", "light", { candle: "Candle (5 ft bright, 10 ft dim)", torch: "Torch (20 ft bright, 40 ft dim)", lantern: "Lantern (30 ft bright, 60 ft dim)" }, light) : "")
+      + (tool === "area" ? pick("The ground is", "area", AREAS, area) + (area === "elevationFt" ? `<label>Height in feet <input data-set="feet" type="number" min="-500" max="500" value="${feet}"></label>` : "") : "")
+      + (tool === "choose" && e ? `<h3>${esc(thing(e))}</h3><p>${e.kind === "prop" ? '<button type="button" data-do="turn">Turn (R)</button> ' : ""}<button type="button" data-do="remove">Remove (Delete)</button></p>${details(e)}${e.kind === "opening" ? "" : '<p class="hint">The arrow keys move it one square.</p>'}` : "")
       + (scene.background && !scene.entities.length ? `<form id="mbGrid"><h3>Line up the squares</h3><p class="hint">In the picture's own pixels. Do this first: it is fixed once something is drawn.</p>
         <label>Square size <input name="squareSizePx" type="number" min="1" step="any" value="${+g.squareSizePx.toFixed(3)}" required></label><label>From the left <input name="offsetXPx" type="number" min="0" step="any" value="${g.offsetXPx}" required></label><label>From the top <input name="offsetYPx" type="number" min="0" step="any" value="${g.offsetYPx}" required></label><button>Set the squares</button></form>` : "")
+      + `<h3>The whole room</h3>` + pick("Without lamps it is", "ambient", { bright: "Bright", dim: "Dim", dark: "Dark" }, scene.ambient)
+      + '<p><button type="button" data-do="check">Can it be played?</button></p>' + (verdict ? `<div role="status">${verdict.findings.map(f => `<p class="${f.severity === "error" ? "bad" : "hint"}">${esc(f.message)}${f.ids.length ? ` <button type="button" class="mini" data-show="${esc(f.ids[0])}">Show</button>` : ""}</p>`).join("")}${verdict.playable ? `<p>Yes: ${verdict.uses.walls} walls, ${verdict.uses.doors} doors, ${verdict.uses.windows} windows and ${verdict.uses.lights} lights.</p>` : ""}</div>` : "")
       + `<details><summary>Layers</summary>${[...scene.layers].sort((a, b) => b.order - a.order).map(l => `<label><input type="checkbox" data-lock="${esc(l.id)}" ${l.locked ? "checked" : ""}> Lock ${esc(({ ground: "floors", furniture: "things", structure: "walls and doors" })[l.id] || l.id)}</label>`).join("")}</details>`;
   }
   function form() {
@@ -227,7 +268,9 @@ const MapBuilder = (() => {
     const b = ev.target.closest("button"); if (!b || b.type === "submit") return; const d = b.dataset;
     try {
       if (d.tool) { tool = d.tool; if (tool !== "choose") chosen = null; forming = false; refresh(); }
-      else if (d.floor) { floor = d.floor; refresh(); } else if (d.prop) { prop = d.prop; refresh(); }
+      else if (d.floor) { floor = d.floor; refresh(); } else if (d.prop) { prop = d.prop; refresh(); } else if (d.wall) { wall = d.wall; refresh(); } else if (d.opening) { opening = d.opening; refresh(); }
+      else if (d.show) { tool = "choose"; chosen = d.show; refresh(); }
+      else if (d.do === "check") { await idle(); if (!queue.length) { verdict = await ask("POST", "/" + at.project + "/validate", { boardId: at.board }); refresh(); } }
       else if (d.do === "new" || d.do === "cancel") { forming = d.do === "new"; making = null; refresh(); if (forming) $("#mbNew input").focus(); }
       else if (d.do === "undo" || d.do === "redo") await back(d.do);
       else if (d.do === "in") zoom(square * 1.25); else if (d.do === "out") zoom(square / 1.25); else if (d.do === "fit") { if (scene) fit(); }
@@ -249,6 +292,7 @@ const MapBuilder = (() => {
     const t = ev.target;
     if (t.id === "mbBoards" && t.value) { const [p, b] = t.value.split("/"); try { await idle(); if (queue.length) { refresh(); return say("Your last change is not saved yet.", true); } forming = false; await openBoard(p, b); } catch (e) { failed(e); refresh(); } }
     else if (t.dataset.lock) { if (!edit([{ type: "changeLayer", id: t.dataset.lock, set: { locked: t.checked } }])) t.checked = !t.checked; else if (chosen) { chosen = null; refresh(); } }
+    else if (t.dataset.set) setting(t.dataset.set, t.value);
     else if (t.name === "project") $("#mbNewProject").hidden = !!t.value;
     else if (t.name === "from") { $("#mbBlank").hidden = t.value !== "blank"; $("#mbPicture").hidden = t.value !== "picture"; }
   });

@@ -14,12 +14,14 @@
 .mb-pal { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin: 8px 0; }
 .mb-pal button { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 2px; font-size: var(--fs-small); line-height: 1.2; }
 .mb-pal img { width: 52px; height: 52px; object-fit: contain; }
+.mb-pal [data-wall] img, .mb-pal [data-opening] img { height: 20px; }
+#mbSide label:has(> [data-set]) { display: block; margin: 8px 0; } #mbSide [data-set] { width: 100%; } #mbSide .bad { color: var(--bad); }
 #mbSide form label { display: block; margin: 8px 0; } #mbSide form input:not([type="radio"]), #mbSide form select { width: 100%; }
 #mbSide fieldset { border: 1px solid var(--line); border-radius: var(--radius); } #mbSide details { margin-top: 16px; } #mbSide details label { display: block; margin: 8px 0; }
 #mbView { flex: 1; min-width: 0; overflow: auto; position: relative; background: var(--bg); }
 #mbView:focus-visible { outline-offset: -2px; }
 #mbCanvas { position: sticky; top: 0; left: 0; display: block; } #mbRoom { position: absolute; top: 0; left: 0; pointer-events: none; }
-#mbView[data-tool="floor"], #mbView[data-tool="place"] { cursor: crosshair; } #mbView[data-tool="look"] { cursor: grab; }
+#mbView { cursor: crosshair; } #mbView[data-tool="choose"] { cursor: default; } #mbView[data-tool="look"] { cursor: grab; }
 #mbView:not([data-tool="look"]) { touch-action: none; }
 @media (pointer: coarse) { #mapBuilder button, #mapBuilder select, #mapBuilder input { min-height: var(--target-touch); } }
 @media (max-width: 700px) { .mb-body { flex-direction: column-reverse; } .mb-tray { flex: 0 0 40%; border-right: 0; border-top: 1px solid var(--line); } }

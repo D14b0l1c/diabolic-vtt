@@ -226,6 +226,7 @@ Rooms being drawn; see [map drafts](map-drafts.md). While the map builder is off
 | GET | `/api/map-projects/{id}/assets/{digest}` | DM connection | the digest's 64 hex digits | 200 the file, `no-store`. 404 `NO_PICTURE` |
 | GET | `/api/map-projects/{id}/boards/{board}/draft` | DM connection | - | 200 `{projectId,boardId,name,revision,scene,canUndo,canRedo,editing}`. 404 `NO_BOARD`, 500 `DRAFT_DAMAGED` |
 | POST | `/api/map-projects/{id}/commands` | DM connection | `{operationId,expectedRevision,boardId,commands,takeOver?}` | 200 `{operationId,revision,changedIds,published:false}`, with `repeated:true` for a request already done and `commands` for an undo or redo. 409 `STALE_REVISION` (with `revision`), `DRAFT_IN_USE`, `OPERATION_REUSED`, `NOTHING_TO_UNDO`, `NOTHING_TO_REDO`; 400 `BAD_COMMAND`; 422 (with `ids`) when the drawing would not be right or names art that is not there (`NO_SUCH_ART`); 507 `STORAGE_FULL`. After any refusal the board is as it was |
+| POST | `/api/map-projects/{id}/validate` | DM connection | `{boardId}` | 200 `{playable,revision,findings:[{severity,code,path,message,ids}],uses}`: whether the game can play the board as drawn. `uses` is `{walls,doors,windows,lights,bytes}`, or null when it cannot. Nothing is changed. 404 `NO_BOARD`, 500 `DRAFT_DAMAGED` |
 
 ### Local AI (optional, DM connection, JSON answers)
 

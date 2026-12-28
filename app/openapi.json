@@ -4281,6 +4281,193 @@
         "x-auth-need": "dm"
       }
     },
+    "/api/map-projects/{id}/validate": {
+      "post": {
+        "tags": [
+          "DM map tools"
+        ],
+        "summary": "Can a board be played?",
+        "security": [
+          {
+            "dmConnection": []
+          }
+        ],
+        "description": "Whether the game can play the board as it is drawn now, and what stands in the way. Nothing is changed. Only on a server started with `MAP_BUILDER=1`; otherwise 404. In every mode the DM's own open screen is needed (`x-connection`).",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The project's id.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "boardId"
+                ],
+                "properties": {
+                  "boardId": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "`uses`: what the room would use, or null when it cannot be played.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "playable",
+                    "revision",
+                    "findings",
+                    "uses"
+                  ],
+                  "properties": {
+                    "playable": {
+                      "type": "boolean"
+                    },
+                    "revision": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "findings": {
+                      "type": "array",
+                      "maxItems": 100,
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "severity",
+                          "code",
+                          "path",
+                          "message",
+                          "ids"
+                        ],
+                        "properties": {
+                          "severity": {
+                            "enum": [
+                              "error",
+                              "warning"
+                            ]
+                          },
+                          "code": {
+                            "type": "string"
+                          },
+                          "path": {
+                            "type": "string",
+                            "description": "Where in the drawing, as a JSON pointer; empty for the whole of it."
+                          },
+                          "message": {
+                            "type": "string"
+                          },
+                          "ids": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "uses": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "properties": {
+                        "walls": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "doors": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "windows": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "lights": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "bytes": {
+                          "type": "integer",
+                          "minimum": 0
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "BAD_REQUEST.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/DmRequired"
+          },
+          "404": {
+            "description": "NO_PROJECT or NO_BOARD, or NOT_FOUND while the map builder is off.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "409": {
+            "description": "STALE_CONNECTION.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "$ref": "#/components/responses/TooLarge"
+          },
+          "500": {
+            "description": "DRAFT_DAMAGED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-auth-need": "dm"
+      }
+    },
     "/api/local-ai/status": {
       "get": {
         "tags": [

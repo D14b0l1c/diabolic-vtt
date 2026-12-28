@@ -11999,7 +11999,7 @@ function mapProjectRoute(req, res, url, p) {
     if (req.method === "GET") return answer(200, () => ({ projects: mapDrafts.projects(GAME_ID), kits: mapKits }));
     return req.method === "POST" ? post(201, (c, input) => mapDrafts.createProject(GAME_ID, input)) : wrongMethod("GET, POST");
   }
-  const boards = p.match(/^\/api\/map-projects\/([^/]+)\/boards$/), draft = p.match(/^\/api\/map-projects\/([^/]+)\/boards\/([^/]+)\/draft$/), commands = p.match(/^\/api\/map-projects\/([^/]+)\/commands$/);
+  const boards = p.match(/^\/api\/map-projects\/([^/]+)\/boards$/), draft = p.match(/^\/api\/map-projects\/([^/]+)\/boards\/([^/]+)\/draft$/), commands = p.match(/^\/api\/map-projects\/([^/]+)\/commands$/), check = p.match(/^\/api\/map-projects\/([^/]+)\/validate$/);
   // a picture of the DM's own: the body is the file, the address says what it is called and who made it
   const assets = p.match(/^\/api\/map-projects\/([^/]+)\/assets$/), asset = p.match(/^\/api\/map-projects\/([^/]+)\/assets\/([0-9a-f]{64})$/);
   if (assets) {
@@ -12025,6 +12025,7 @@ function mapProjectRoute(req, res, url, p) {
   }
   if (boards) return req.method === "POST" ? post(201, (c, input) => mapDrafts.createBoard(GAME_ID, boards[1], input)) : wrongMethod("POST");
   if (draft) return req.method === "GET" ? answer(200, c => mapDrafts.draft(GAME_ID, draft[1], draft[2], c.id)) : wrongMethod("GET");
+  if (check) return req.method === "POST" ? post(200, (c, input) => mapDrafts.check(GAME_ID, check[1], input)) : wrongMethod("POST");
   if (commands) return req.method === "POST" ? post(200, (c, input) => mapDrafts.run(GAME_ID, commands[1], { holder: c.id, name: c.name }, input)) : wrongMethod("POST");
   return fail(res, 404, "NOT_FOUND", "There is no such API address.");
 }

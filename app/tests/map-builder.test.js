@@ -14,6 +14,7 @@ const Scene = require("../engine/scene-model.js");
 const { apply } = require("../engine/scene-commands.js");
 const { compile } = require("../engine/scene-compile.js");
 const { apiFixture } = require("./api-test-kit.js");
+const { HALL, fixture, until } = require("./darkness-kit.js");
 
 const T = 1024, ROOT = path.join(__dirname, "..", "client", "map-kits"), KIT_DIR = path.join(ROOT, "harbor-kit", "1.0.0");
 const size = b => ({ width: b.readUInt32BE(16), height: b.readUInt32BE(20) }); // PNG
@@ -71,6 +72,49 @@ test("a wall goes with its doors, and floors and things change nothing in play",
   assert.deepEqual(run(bare, Core.remove(bare, bare.entities[0])).entities, []);
 });
 
+const STONE = { kit, wall: "stone-wall" }, square = (x0, y0, x1, y1) => [[x0 * T, y0 * T], [x1 * T, y0 * T], [x1 * T, y1 * T], [x0 * T, y1 * T]];
+const of = (s, kind) => s.entities.filter(e => e.kind === kind);
+
+test("rooms side by side share a wall, and a wall is only drawn where none runs yet", () => {
+  const one = run(blank(), Core.drawRoom(blank(), square(1, 1, 5, 5), { ...STONE, floor: "planks" }));
+  assert.deepEqual([of(one, "wall").length, of(one, "floor").length, one.packRefs.length], [4, 1, 1]);
+  assert.equal(Core.drawRoom(one, square(1, 1, 5, 5), STONE), null, "the same walls again");
+  const two = run(one, Core.drawRoom(one, square(5, 3, 9, 7), STONE)); // its left side is half the first room's right side
+  assert.deepEqual(of(two, "wall").slice(4).map(e => [e.a, e.b]), [[[5 * T, 3 * T], [9 * T, 3 * T]], [[9 * T, 3 * T], [9 * T, 7 * T]], [[9 * T, 7 * T], [5 * T, 7 * T]], [[5 * T, 7 * T], [5 * T, 5 * T]]]);
+  compile(two, { map: "/map-uploads/a.png" }); // refuses walls that run over one another
+  const gaps = Core.uncovered(two, [0, T], [12 * T, T]); assert.deepEqual(gaps, [[[0, T], [T, T]], [[5 * T, T], [12 * T, T]]], "on both sides of a wall");
+  assert.equal(Core.uncovered(two, [T, 0], [5 * T, 4 * T]).length, 1, "a slanting line shares nothing with them");
+});
+
+test("a door goes in the wall nearest the press, one square wide, and not over another", () => {
+  let s = run(blank(), Core.drawRoom(blank(), square(1, 1, 5, 5), STONE)); const place = p => Core.openingPlace(s, p.map(v => v * T));
+  const o = place([3.4, 1.2]); assert.deepEqual([o.wall.a, o.offsetTicks, o.widthTicks], [[T, T], 2 * T, T]);
+  s = run(s, Core.placeOpening(s, o, "door", kit, "oak-door")); assert.equal(place([3.9, 0.9]), null); assert.equal(place([4.1, 0.9]).offsetTicks, 3 * T); assert.equal(place([3, 3]), null, "far from every wall");
+  const door = of(s, "opening")[0]; s = run(s, Core.change(door, { initialState: "closed", locked: true, secret: undefined }));
+  assert.equal(of(s, "opening")[0].locked, true); assert.equal(Core.change(of(s, "opening")[0], { locked: true }), null);
+  s = run(s, Core.change(of(s, "opening")[0], { initialState: "open", locked: undefined })); assert.equal("locked" in of(s, "opening")[0], false);
+});
+
+test("two harbor rooms drawn with the page's tools are played: the door holds, and the candle shows who is near it", { timeout: 120000 }, async t => {
+  let s = { ...blank(), ambient: "dark", grid: { columns: 20, rows: 20, feetPerSquare: 5, pixelsPerSquare: 50 } };
+  const draw = make => { s = run(s, make(s)); };
+  draw(s => Core.drawRoom(s, square(2, 7, 10, 14), { ...STONE, floor: "planks" }));
+  draw(s => Core.drawRoom(s, square(10, 7, 18, 14), { ...STONE, floor: "flagstones" }));
+  draw(s => Core.placeOpening(s, Core.openingPlace(s, [10 * T, 10.5 * T]), "door", kit, "oak-door"));
+  draw(s => Core.placeLight(s, [13.2 * T, 10.9 * T], "candle"));
+  draw(s => Core.placeLight(s, [8.5 * T, 10.5 * T], "candle")); // by the hero: a door in the dark is not offered
+  const { configuration } = compile(s, { map: HALL }), f = await fixture(t, { configuration }), { one } = await f.players();
+  const hero = () => f.token("Hero A"), seen = () => one.state().tokens.some(k => k.name === "Hero B"), step = () => f.action({ type: "move", id: hero().id, x: 0.525, y: 0.525 }, "Player One", "player");
+  await f.move("Hero A", 0.475, 0.525); await f.move("Hero B", 0.625, 0.525); await f.sync(one, f.watcher);
+  assert.equal(seen(), false); assert.match((await step())[1], /A wall is in the way/);
+  const marker = () => one.messages.map(m => m.playerDoors || m.state?.playerDoors).filter(Boolean).at(-1)?.markers.find(m => m.tokenId);
+  await until("the door is offered", marker);
+  assert.deepEqual(await f.action({ type: "playerDoor", connection: one.id, map: HALL, handle: marker().handle, tokenId: hero().id, state: "open" }, "Player One", "player"), [204, ""]);
+  await until("Hero B is seen beside the candle", seen);
+  await f.move("Hero B", 0.825, 0.425); await f.sync(one, f.watcher); assert.equal(seen(), false, "in line with the door, but beyond the candle's light");
+  const [status, said] = await step(); assert.ok([200, 204].includes(status) && !/wall/.test(said), said); await f.sync(f.watcher); assert.equal(hero().x, 0.525);
+});
+
 test("art that is not there: refused for a new thing, let be where it was drawn before", () => {
   const s = put(blank(), "barrel", [T, T]), miss = (now, was, kits = [kit]) => Kits.missing(kits, now, was).map(m => m.name);
   assert.deepEqual(miss(s, null), []); assert.deepEqual(miss(s, null, []), ["harbor-kit 1.0.0", "harbor-kit/barrel"]); assert.deepEqual(miss(s, s, []), []);
@@ -104,6 +148,12 @@ test("a picture of the DM's own: kept once, drawn on, and given to nobody else",
   assert.equal((await edit("c2", 0, [{ type: "changeRoom", set: { background: { digest: "sha256:" + "0".repeat(64) } } }])).body.error.code, "NO_PICTURE");
   assert.equal((await edit("c3", 0, Core.placeProp(scene, kit, asset("barrel"), [T, T], 0))).body.revision, 1);
   assert.equal((await edit("c4", 1, [{ type: "changeRoom", unset: ["background"] }])).body.error.code, "GRID_IN_USE");
+  const check = async (h, b = { boardId: board }) => post("/" + project + "/validate", b, h);
+  assert.equal((await check(as(player))).status, 403); assert.equal((await check(as(dm), { boardId: board, map: "x" })).status, 400); assert.equal((await check(as(dm), { boardId: "none" })).status, 404);
+  assert.deepEqual((await check()).body, { playable: true, revision: 1, findings: [], uses: { walls: 0, doors: 0, windows: 0, lights: 0, bytes: (await check()).body.uses.bytes } });
+  const wall = (id, x) => ({ type: "addEntity", entity: { id, kind: "wall", layerId: "structure", a: [0, 0], b: [x * T, 0] } });
+  assert.equal((await edit("c5", 1, [wall("w1", 3), wall("w2", 2), { type: "changeRoom", set: { ambient: "dark" } }])).status, 200);
+  const bad = (await check()).body; assert.deepEqual([bad.playable, bad.revision, bad.uses, bad.findings.map(x => [x.severity, x.code, x.ids])], [false, 2, null, [["error", "WALLS_OVERLAP", ["w1", "w2"]], ["warning", "NO_LIGHT", []]]]);
   const before = (await draft()).scene; await f.s.stop(); await f.s.start(); const back = await f.screen("dm", "Test DM");
   assert.deepEqual((await (await f.get("/api/map-projects/" + project + "/boards/" + board + "/draft", as(back))).json()).scene, before, "opened again, everything is where it was");
 });
