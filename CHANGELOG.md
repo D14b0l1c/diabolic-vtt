@@ -24,6 +24,7 @@ Campaign packs have their own versions and notes in their folders under `campaig
 ### Fixed
 
 - A saved hero of the guided builder keeps the table's own weapons, armor, items, spells and feats when it is loaded into another game; before, they became plain things without numbers. A hero saved earlier gains this at its next change.
+- A player who picks a hero sees what it carries, and the attacks that come with it, at once, also in a game without map vision; before, they were missing until something else in the game changed.
 - A power cut can no longer leave a saved game, a game record or a saved hero cut short: each is flushed to the disk before it takes the old one's place. A save that fails leaves no temporary file behind.
 - A fight worth more than 7,200 experience gives its full amount.
 - Constitution raised at a level-up counts for the levels already gained on a hand-filled sheet.

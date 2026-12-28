@@ -8000,6 +8000,7 @@ function act(a) {
       const sh = state.sheets.find(s => s.id === id && !s.role);
       c.remembered = a.remembered === true && sh ? sh.id : null;
       c.played = sh ? sh.id : null; // this screen is now playing it: another's memory does not take it
+      const before = c.heroId || null;
       c.heroId = sh ? sh.id : null; // viewFor(c) reads c.heroId for what this screen's hero can see
       c.heroPick = ++heroPicks;
       if (typeof holdHero === "function" && (sh || a.remembered !== true)) holdHero(c, sh);
@@ -8011,8 +8012,8 @@ function act(a) {
       // the screen's own view follows its hero: what that hero sees, carries, was told and is asked
       const maps = visionMaps();
       if (maps.size) { explore(maps); send(c, { type: "state", state: viewFor(c, sightFor(c, maps)) }); }
-      // with vision off the game looks the same to every hero, but what this one was told is its own
-      else if (sh && typeof grantedFor === "function" && (grantedFor(c).granted || []).length) send(c, { type: "state", state: viewFor(c, sightFor(c, maps)) });
+      // with vision off the map looks the same to every hero, but what this one carries and was told is its own
+      else if (sh && ((before !== sh.id && JSON.stringify(withoutBelongings(sh)) !== JSON.stringify(sh)) || (typeof grantedFor === "function" && (grantedFor(c).granted || []).length))) send(c, { type: "state", state: viewFor(c, sightFor(c, maps)) });
       return reply;
     }
     // ----- expedition groups: the DM gives each hero a group number (1-6); it is stored with the game -----

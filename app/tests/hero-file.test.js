@@ -166,6 +166,17 @@ test("from one server to another: a first-level hero and a level 5 rogue arrive 
   assert.equal(bad.out.error.code, "BAD_HERO");
 });
 
+test("a hero brought into a game without map vision shows what it carries as soon as its player picks it", { timeout: 120000 }, async t => {
+  const f = await apiFixture(t), one = await f.screen("player", "Player One"), h = { "x-connection": one.id }, id = "hero-file-01";
+  const hero = { id, name: "Quill", hpMax: 20, build: rogue("dagger") };
+  assert.equal((await f.post("/api/saved-heroes/import?step=apply", file(hero), h)).status, 200);
+  assert.equal((await f.post("/api/action", { type: "heroLoad", id, who: "Player One", role: "player" }, h)).status, 200);
+  assert.ok((await f.post("/api/action", { type: "playing", id, connection: one.id, who: "Player One", role: "player" }, h)).status < 300);
+  const seen = await until("the hero with its things", () => { const m = one.last("state"), s = m && m.state.sheets.find(x => x.id === id); return s && s.build.equipment.length ? s : null; });
+  assert.deepEqual(seen.build.equipment.map(e => e.id), ["dagger", "leather"]);
+  assert.ok(seen.attacks.some(x => x.name === "Dagger"));
+});
+
 test("a saved hero of other rules is not turned into plain numbers when it is loaded", { timeout: 120000 }, async t => {
   const f = await apiFixture(t), dir = path.join(f.data, "saved-heroes"), id = "hero-other-1";
   const name = require("node:crypto").createHash("sha256").update(id).digest("hex").slice(0, 32) + ".json";
