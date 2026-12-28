@@ -62,3 +62,24 @@ test("dismissing a hidden monster card does not remember a different room", asyn
   assert.equal(p.ctx.monsterPanelClosedIn("/other"), false);
   assert.equal(p.ctx.monsterPanelClosedIn("/lair"), true);
 });
+
+test("a homebrew monster opens with its numbers and page, is placed by its id, and a token keeps its own when the list has another", async () => {
+  const profile = hp => ({ version: 1, name: "Bog Lurker", type: "Large monstrosity", speed: "20 ft.", abilities: { str: 17, dex: 10, con: 14, int: 3, wis: 12, cha: 5 },
+    attacks: [{ name: "Bite", kind: "melee", reach: 5, damageType: "piercing", fixedDamage: "2d8+3" }], statLines: [{ levels: "1-20", pb: 2, hp, ac: 13, attack: 5, attacksPerAction: 1 }] });
+  const p = page(), sent = [], asked = [], served = { aa: { profile: profile(45), note: "The old page" }, bb: { profile: profile(60), note: "The new page" } };
+  Object.assign(p.ctx, { connection: "screen-1", isDM: () => true, sendTold: a => sent.push(a), md: s => s, section: () => "", CreatureProfiles: require("../engine/creature-profiles.js"),
+    fetch: async (url, o) => { const id = url.split("/").pop(); asked.push([id, o.headers["X-Connection"]]); return { ok: true, json: async () => served[id] }; } });
+  p.ctx.catalog.homebrew = [{ name: "Bog Lurker", brew: "bb", pack: true, villain: false, token: "/letter/B-1.svg", collection: { id: "harbor-lab", author: "Harbor Lab", version: "2.0.0" } }];
+  vm.runInContext(fs.readFileSync(path.join(__dirname, "../client/creature-profile-view.js"), "utf8"), p.ctx);
+  const open = async (value, creature) => { p.$("#monsters").value = value; await p.$("#monsters").onchange({ target: p.$("#monsters"), creature }); await new Promise(r => setImmediate(r)); return p.$("#mpanel").innerHTML; };
+  const html = await open("brew:bb");
+  for (const s of ["Bog Lurker", "harbor-lab 2.0.0, by Harbor Lab", "<td>60</td>", "The new page", "Bite"]) assert.ok(html.includes(s), s);
+  assert.ok(!html.includes('id="mEnc"'), "an encounter is built from the campaign's own monsters");
+  p.$("#mpanel").listeners.click({ target: { id: "mPlace", dataset: {} } });
+  assert.deepEqual([sent.length, sent[0].type, sent[0].brew, sent[0].hidden], [1, "add", "bb", true]);
+  const token = { id: "t1", name: "Bog Lurker", kind: "monster", brew: "aa" }, View = p.ctx.CreatureProfileView;
+  assert.ok((await open("brew:aa", View.monsterOf(token))).includes("<td>45</td>"));
+  assert.equal(View.tokenStats(token).hp, 45);
+  assert.equal(View.monsterOf({ name: "Bog Lurker Queen" }), null, "a campaign's creature is never taken for a homebrew one");
+  assert.deepEqual(asked, [["bb", "screen-1"], ["aa", "screen-1"]], "each is asked for once");
+});

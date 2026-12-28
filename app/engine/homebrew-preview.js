@@ -24,7 +24,7 @@ function changesBetween(before, after) {
 // value: a parsed pack. known: Set of the keys that come with the application. installed: the entries of this collection that are there now,
 // in the contract's normal form. select: "all", "valid" (whatever has no error) or a list of "<kind>:<id>".
 // already: findings made before, each with the index of its entry (a table's bad cells). nameOf(index): how to call an entry's place.
-function preview(value, { known = new Set(), installed = [], select = "all", already = [], nameOf = i => `Entry ${i + 1}` } = {}) {
+function preview(value, { known = new Set(), installed = [], select = "all", already = [], table = false, nameOf = i => `Entry ${i + 1}` } = {}) {
   const findings = [], told = new Set(), blocked = new Set();
   const note = f => {
     const mark = JSON.stringify([f.index, f.path, f.code, f.message]); if (told.has(mark)) return;
@@ -39,7 +39,10 @@ function preview(value, { known = new Set(), installed = [], select = "all", alr
   const places = new Map();
   input.forEach((e, i) => { if (typeof own(e, "id") === "string" && typeof own(e, "kind") === "string") places.set(placeOf(e), [...(places.get(placeOf(e)) || []), i]); });
   for (const [, at] of places) if (at.length > 1) for (const i of at) { const other = at.find(x => x !== i); about(i, "error", "DUPLICATE_ENTRY", "/id", `${nameOf(other)} has the same kind and id. Give one of them another id.`); }
-  input.forEach((e, i) => { const kind = own(e, "kind"); if ((Contract.KINDS.includes(kind) || kind === "creature") && !Kinds.KINDS.includes(kind)) about(i, "error", "KIND_UNSUPPORTED", "/kind", `This server cannot check a ${kind} yet. It reads: ${Kinds.KINDS.join(", ")}.`); });
+  input.forEach((e, i) => { const kind = own(e, "kind"); if (Contract.KINDS.includes(kind) && !Kinds.KINDS.includes(kind)) about(i, "error", "KIND_UNSUPPORTED", "/kind", `This server cannot check a ${kind} yet. It reads: ${Kinds.KINDS.join(", ")}.`); });
+
+  // a stat block and an effect have parts of their own, which a row of cells cannot hold
+  if (table) input.forEach((e, i) => { const kind = own(e, "kind"); if (["monster", "creature", "effect"].includes(kind)) about(i, "error", "KIND_UNSUPPORTED", "/kind", `A table cannot hold ${kind === "effect" ? "an effect" : "a monster"}. Send it in a JSON file.`); });
 
   // The contract gives no pack while anything is wrong, so the entries with errors are taken out until the rest passes.
   const aside = new Set([...blocked].filter(i => findings.some(f => f.index === i && ["DUPLICATE_ENTRY", "KIND_UNSUPPORTED"].includes(f.code))));

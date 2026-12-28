@@ -28,11 +28,13 @@ function dismissMonsterPanel() {
   $("#mpanel").hidden = true; $("#monsters").value = ""; monster = null; panelClosed.add(viewMap());
 }
 $("#monsters").onchange = async e => {
-  const m = catalog.monsters.find(m => m.name === e.target.value);
+  // creature: a token's homebrew monster, which the game's collections may no longer have
+  const m = e.creature || catalog.monsters.find(m => m.name === e.target.value) || (catalog.homebrew || []).find(m => "brew:" + m.brew === e.target.value);
   if (!m) { monster = null; $("#mpanel").hidden = true; return; }
   panelClosed.delete(viewMap());
   monster = m; monsterMd = ""; lairMd = "";
   $("#mpanel").hidden = false; preloadProfiles(); renderMonster();
+  if (m.brew) return; // its page comes with its numbers (creature-profile-view.js)
   monsterMd = await fetch(m.note).then(r => r.text()).catch(() => "");
   if (m.lair) lairMd = await fetch(m.lair).then(r => r.text()).catch(() => "");
   renderMonster();
@@ -75,6 +77,7 @@ function renderMonster() {
   const built = !u && encounterBuilt(m);
   const lvl = c.lockL ? `<b>L ${L}</b> <span class="lock" title="${esc(lockTip(L))}">locked for this round</span>` :
     heroes ? `Scaled to the average hero level: <b>L ${L}</b>` : `<b>L 1</b> (no heroes yet)`;
+  if (m.brew && typeof CreatureProfileView === "object") monsterMd = (CreatureProfileView.brew(m.brew) || {}).note || "";
   let html = `
   <div class="mp-head">
     ${m.token ? `<img src="${esc((typeof ContentKey === "object" ? ContentKey.src(m.token) : m.token))}" alt="">` : ""}<div><h2>${esc(who)}</h2>
@@ -83,7 +86,7 @@ function renderMonster() {
   </div>
   <div class="mp-tools">
     <button id="mPlace">Place one (hidden)</button>
-    ${u ? `<button id="mEnc" class="enc">Place ${esc(who)} here</button>` : dest ?
+    ${m.brew ? `<small>Homebrew${m.collection ? ": " + esc(m.collection.id) + " " + esc(m.collection.version) + ", by " + esc(m.collection.author) : ""}</small>` : u ? `<button id="mEnc" class="enc">Place ${esc(who)} here</button>` : dest ?
       `<button id="mEncDie" class="enc">Build from the Devil's Die: ${dest.groups.map(g => g.d4).join(" + ")} = ${dest.groups.reduce((a, g) => a + g.d4, 0)}</button>` :
       built ? `<small>This round's encounter for this lair is built.</small>` :
       `Groups entering: <select id="mGroups">${[1, 2, 3, 4].map(n => `<option ${n === groupsIn ? "selected" : ""}>${n}</option>`).join("")}</select>
@@ -137,7 +140,8 @@ $("#mpanel").addEventListener("click", e => {
   const t = e.target;
   if (t.dataset.expr) return roll(t.dataset.expr, t.dataset.label);
   if (t.id === "mClose") dismissMonsterPanel();
-  if (t.id === "mPlace" && monster && monster.token) sendTold({ type: "add", map: viewMap(), url: monster.token, name: monster.tokenName || monster.name, kind: monster.villain ? "villain" : "monster", x: 0.5, y: 0.5, hidden: true,
+  if (t.id === "mPlace" && monster && monster.brew) sendTold({ type: "add", map: viewMap(), brew: monster.brew, name: monster.name, kind: "monster", url: monster.token, x: 0.5, y: 0.5, hidden: true }); // the server knows its numbers
+  else if (t.id === "mPlace" && monster && monster.token) sendTold({ type: "add", map: viewMap(), url: monster.token, name: monster.tokenName || monster.name, kind: monster.villain ? "villain" : "monster", x: 0.5, y: 0.5, hidden: true,
     hpMax: monsterStats(monster, monsterLevel()).hp, size: monster.size || (monster.villain ? 2 : 1) }); // a pack creature its profile calls Large comes down two squares wide
   if (t.id === "mEnc" && monster && !(!monster.villain && encounterBuilt(monster))) buildEncounter(monster.name, groupsIn, true);
   if (t.id === "mEncDie" && monster) buildEncounter(monster.name);

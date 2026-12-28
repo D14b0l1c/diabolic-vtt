@@ -17,7 +17,7 @@ function look(bytes, { mapping = null, known = [], installed = [] } = {}) {
   if (!mapping || !mapping.columns) return { ...done("needs_mapping", family, []), table };
   const made = Table.toPack(read, mapping), general = made.findings.filter(f => f.index === undefined);
   if (made.unitMissing) return { ...done("needs_mapping", family, made.findings), table };
-  const p = preview(made.value, { ...options, already: made.findings.filter(f => f.index !== undefined), nameOf: i => "Row " + made.places[i] });
+  const p = preview(made.value, { ...options, already: made.findings.filter(f => f.index !== undefined), table: true, nameOf: i => "Row " + made.places[i] });
   p.entries.forEach(e => { e.row = made.places[e.index]; });
   p.findings = [...general, ...p.findings.map(f => {
     if (f.index === undefined || f.row !== undefined) return f;

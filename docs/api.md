@@ -126,6 +126,7 @@ For homebrew files; see [the Workshop](workshop.md). While it is off its address
 | GET | `/api/v1/workshop/sources` | DM connection; `WORKSHOP_STORE=1` | - | 200 `{sources}`: every installed collection with its `releases`, the newest first, and `inGame`. 503 as above |
 | GET | `/api/v1/workshop/games/{game}/sources` | DM connection; `WORKSHOP_STORE=1` | - | 200 `{game, releases, entries}` of the running game, with its `ETag`. 404 for any other game; 503 as above |
 | PUT | `/api/v1/workshop/games/{game}/sources` | DM connection; `WORKSHOP_STORE=1` | JSON `{releases, choose, evenIfUsed}`, 256 KB, `If-Match` and `Idempotency-Key` | 200 the new list, in place of the old one. 400 `BAD_JSON`, `BAD_REQUEST`, `KEY_REQUIRED`; 404; 409 `IN_USE` with the heroes in `detail`, `KEY_REUSED`, `GAME_CHANGED`; 412 `REVISION_CHANGED`; 422 `USE_REFUSED` with `detail`; 428 `REVISION_REQUIRED`; 503 and 507 as above |
+| GET | `/api/v1/workshop/creatures/{id}` | DM connection; `WORKSHOP_STORE=1` | - | 200 `{id, name, profile, note}`: a monster of the running game's collections (`homebrew[].brew` in the DM's catalog), or one still on its maps (`brew` of a token). 404 |
 | DELETE | `/api/v1/workshop/imports/{id}` | DM connection | - | 204: the import and its file are gone. 404 |
 
 ### Game state and backups (`/api/v1`, DM connection)

@@ -39,6 +39,7 @@ async function openDatabase(dataDir) {
 // open(): an open database. Replaced by tests.
 function create({ dataDir, games = () => [], changed = () => {}, open = () => openDatabase(dataDir), warn = () => {} }) {
   let storage = null, repo = null, last = Promise.resolve();
+  const creatures = new Map(); // game id -> [monsters for the DM's list, by name]
   const effects = new Map(); // game id -> [effect definitions for the DM's list]
   const content = new Map(); // game id -> { "hb-...": [options] }
   const opening = open().then(s => { storage = s; repo = require("../storage/repositories/content.js").create(s); }).catch(e => { warn("The Workshop's database could not be opened: " + e.message); return e; });
@@ -86,16 +87,18 @@ function create({ dataDir, games = () => [], changed = () => {}, open = () => op
 
   // What a game's versions hold, as the rules catalog lists it. Of a key two collections have, the one the game chose counts.
   async function load(gameId) {
-    const { releases, bindings } = await repo.readGameContent(gameId), from = new Map(bindings.map(b => [b.key, b.releaseId])), out = {}, put = [];
+    const { releases, bindings } = await repo.readGameContent(gameId), from = new Map(bindings.map(b => [b.key, b.releaseId])), out = {}, put = [], monsters = [];
     for (const { releaseId } of releases) {
       const { pack } = await repo.exportRelease(releaseId, { principal: KEEPER }), namespace = Contract.namespaceOf(pack.source.id), collection = { id: pack.source.id, author: pack.source.author || NO_AUTHOR, version: pack.packVersion };
       for (const e of pack.entries) {
         const key = Contract.formatKey({ namespace, kind: e.kind, id: e.id }); if (from.get(key) !== releaseId) continue;
         if (e.kind === "effect") put.push(Kinds.presetOf(e, key));
+        if (e.kind === "monster") { const made = Kinds.creatureOf(e); if (made) monsters.push({ ...made, collection }); }
         const option = Kinds.optionOf(e);
         if (option) (out[namespace] = out[namespace] || []).push({ ...option, collection });
       }
     }
+    creatures.set(gameId, monsters.sort((a, b) => a.name.localeCompare(b.name)));
     effects.set(gameId, put.sort((a, b) => a.name.localeCompare(b.name))); content.set(gameId, out); changed(gameId);
     return out;
   }
@@ -105,6 +108,7 @@ function create({ dataDir, games = () => [], changed = () => {}, open = () => op
     return content.get(gameId);
   }
   const effectsOf = gameId => { contentOf(gameId); return effects.get(gameId) || []; };
+  const creaturesOf = gameId => { contentOf(gameId); return creatures.get(gameId) || []; };
   const keysIn = groups => Object.entries(groups).flatMap(([namespace, list]) => list.map(e => ({ key: namespace + ":" + e.kind + ":" + e.id, name: e.name })));
 
   // Every installed collection with its versions, the newest first. inGame: the version the game uses.
@@ -149,7 +153,7 @@ function create({ dataDir, games = () => [], changed = () => {}, open = () => op
   }));
 
   const close = async () => { await opening; if (storage) await storage.close(); };
-  return { context, install, sources, game, use, copy, contentOf, effectsOf, close, opened: started };
+  return { context, install, sources, game, use, copy, contentOf, effectsOf, creaturesOf, close, opened: started };
 }
 
 module.exports = { create, LibraryError };

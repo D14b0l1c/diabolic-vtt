@@ -1,11 +1,13 @@
 "use strict";
 // What the Workshop knows about each kind of homebrew it can check: the fields of an entry's `data`, and the entries it refers to. The
 // fields are the rules catalog's own (rules-catalog.js), so what passes here is what the game already reads. Pure.
+const crypto = require("node:crypto");
 const RulesCatalog = require("./rules-catalog.js");
 const Rulesets = require("./rulesets.js");
 const Classes = require("./classes-2014.js");
 const Effects = require("./effects.js");
 const Live = require("./effects-live.js");
+const Statblock = require("./monster-statblock.js");
 
 const F = RulesCatalog.FIELDS, TEXT = RulesCatalog.LIMITS.packText, NAME = RulesCatalog.LIMITS.name;
 const SCHOOLS = ["abjuration", "conjuration", "divination", "enchantment", "evocation", "illusion", "necromancy", "transmutation"];
@@ -41,6 +43,7 @@ const KINDS = Object.freeze({
   // a path of one of the game's own classes. The rules catalog lists it as a "class" with subclassOf
   subclass: Object.freeze({ fields: Object.freeze({ subclassOf: F.class.subclassOf, featuresByLevel: features }), required: ["subclassOf", "featuresByLevel"] }),
   effect: Object.freeze({ fields: EFFECT, required: ["operations"] }),
+  monster: Object.freeze({ fields: Object.freeze({}), required: [] }), // read whole by monster-statblock.js (docs/monster-builder.md)
 });
 const HINTS = { weightLb: 'Write "weight", in pounds.', description: 'Write "text".', damageDice: 'Write "damage".', dc: 'Write "save", with the ability.' };
 const EXPECTED = {
@@ -55,6 +58,7 @@ const MANUAL = { background: ["tools"], "magic-item": ["charges"], item: ["charg
 const pointer = parts => parts.map(p => "/" + p.replace(/~/g, "~0").replace(/\//g, "~1")).join("");
 
 function check(kind, { name, data }) {
+  if (kind === "monster") return Statblock.validate({ name, data });
   const { fields, required } = KINDS[kind], out = [];
   const say = (severity, code, path, message) => out.push({ severity, code, path, message });
   if (name.length > NAME) say("error", "TOO_LARGE", "/name", `The name has ${name.length} characters; ${NAME} is the most.`);
@@ -118,7 +122,7 @@ const references = Object.freeze({ item: e => refsOf("item", e.data).filter(r =>
 // An installed entry as the rules catalog lists it, or null for a kind it does not have here. What the game does not work out is
 // listed in `manual`, in words, so that somebody at the table can.
 function optionOf({ kind, id, name, dmOnly, data }) {
-  if (!Object.hasOwn(KINDS, kind) || kind === "effect") return null; // effects are in no rules list (presetOf)
+  if (!Object.hasOwn(KINDS, kind) || kind === "effect" || kind === "monster") return null; // these are in no rules list (presetOf, creatureOf)
   const out = { kind, id, name: name.replace(/[<>]/g, "").trim().slice(0, NAME) || id, text: typeof data.text === "string" ? data.text : "" };
   if (dmOnly) out.dmOnly = true;
   for (const [k, read] of Object.entries(KINDS[kind].fields)) { if (data[k] == null) continue; const v = read(data[k], false, k); if (v !== undefined) out[k] = v; }
@@ -137,5 +141,14 @@ function presetOf({ id, name, data }, key) {
   const d = effectOf(key.length <= 120 ? key : id, name, data);
   return { ...d, hint: [typeof data.text === "string" ? data.text.slice(0, 600) : "", Live.notLive(d)].filter(Boolean).join(" ") };
 }
+// An installed monster as the table plays it: its profile (engine/creature-profiles.js), its page, and what stays with the DM.
+// The id is a digest of what it plays, so a creature on the map can keep it when the game takes another version.
+function creatureOf({ name, data }) {
+  const read = Statblock.check({ ...data, name }); if (!read.data) return null;
+  const { profile: made, byHand } = Statblock.compile(read.data), { token, tokenNames, powersNote, note: _file, ...profile } = made; // these name files of a campaign
+  const note = [read.data.form === "levels" ? "" : Statblock.markdown(read.data), byHand.length ? "## The DM's part\n\n" + byHand.map(x => "- " + x).join("\n") : ""].filter(Boolean).join("\n\n");
+  profile.name = read.data.name;
+  return { id: crypto.createHash("sha256").update(JSON.stringify([profile, note])).digest("hex").slice(0, 32), name: read.data.name, profile, note };
+}
 const validators = Object.freeze(Object.fromEntries(Object.keys(KINDS).map(k => [k, entry => check(k, entry)])));
-module.exports = { KINDS: Object.freeze(Object.keys(KINDS)), validators, refsOf, references, optionOf, presetOf, fieldsOf: kind => Object.keys(KINDS[kind].fields) };
+module.exports = { KINDS: Object.freeze(Object.keys(KINDS)), validators, refsOf, references, optionOf, presetOf, creatureOf, fieldsOf: kind => Object.keys(KINDS[kind].fields) };

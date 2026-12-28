@@ -44,9 +44,10 @@ while the server is stopped: only files nobody has used yet are lost.
 | `race` | | its numbers, languages, skills and resistances count; `traits` are names, and what they do is read in `text` |
 | `ability` | | a name and a text in the rules lists; the hero builder does not offer it |
 | `subclass` | `subclassOf`, `featuresByLevel` | a path of one of the game's twelve classes: a list of `{ "level": 3, "name": "Shadow Step", "text": "..." }`, beginning at the level that class chooses its path. The hero gets each feature's name at its level; what it does is read at the table |
+| `monster` | a whole stat block | the fields of [the monster builder](monster-builder.md), which also writes such files. Only in a JSON file |
 | `effect` | `operations` | what the DM's Effects list puts on a creature: `operations`, `duration`, `stack`, `group`, `removeOn` and `resource`, as in [the effects engine](effects-engine.md). Only in a JSON file. The preview says when the tabletop cannot run it |
 
-New classes and monsters are not read yet.
+New classes are not read yet.
 
 ## Files of entries
 
@@ -99,6 +100,8 @@ a list such as `["item:signal-lens"]`. When a chosen entry needs another one tha
   know, is in `manual` and stands beside the entry in the hero builder as "not worked out by the app".
 - An `effect` is in the DM's Effects list on the token card, under Homebrew, and in no list a player sees. One that is already on a creature stays as it
   was put on, whatever version the game uses later.
+- A `monster` is in the DM's monster list, under Homebrew, with its numbers, its page and what stays with the DM. **Place one** puts it on the map, hidden. It
+  keeps the numbers it had then, its damage and its used powers, whatever version the game uses later: the saved game holds them, so a backup does too.
 - **Another version counts for every hero of that game** the next time the hero is saved or changed. When heroes have an entry the game would lose, the
   change is refused with their names, unless you say `evenIfUsed`; the hero keeps the entry's id, and it counts again when the collection is back.
   A race, a background and a subclass are different: the hero has a copy of them from the day they were chosen, and keeps it.
@@ -113,7 +116,7 @@ The routes are under `/api/v1/workshop/`, and that is their only name. `/api/wor
 `GET /api/v1/workshop/capabilities` answers a connected screen (`x-connection`) or, in protected mode, a signed-in session:
 
 ```json
-{ "version": 1, "role": "dm", "game": "g-1a2b3c4d5e", "operations": ["capabilities", "imports"], "kinds": ["item", "spell", "weapon", "armor", "magic-item", "feat", "background", "race", "ability", "subclass", "effect"], "formats": ["homebrew-json", "csv"] }
+{ "version": 1, "role": "dm", "game": "g-1a2b3c4d5e", "operations": ["capabilities", "imports"], "kinds": ["item", "spell", "weapon", "armor", "magic-item", "feat", "background", "race", "ability", "subclass", "effect", "monster"], "formats": ["homebrew-json", "csv"] }
 ```
 
 `kinds` and `formats` list what this server can really check. Read them instead of guessing from the app's version.

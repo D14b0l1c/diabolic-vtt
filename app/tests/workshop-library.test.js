@@ -351,3 +351,49 @@ test("a game's homebrew effects are told to its DM alone, work on a creature, an
   assert.ok(dm.state().effects.active.some(e => e.id === effect.id));
   assert.equal(told(player), undefined);
 });
+
+const lurker = (hp, more = {}) => ({ kind: "monster", id: "bog-lurker", name: "Bog Lurker", data: { size: "Large", type: "monstrosity", alignment: "unaligned", ac: 13, hp, hitDice: "6d10 + 12", speed: "20 ft.", abilities: { str: 17, dex: 10, con: 14, int: 3, wis: 12, cha: 5 }, cr: "2",
+  actions: [{ name: "Bite", text: "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 12 (2d8 + 3) piercing damage." },
+    { name: "Mud Spray (Recharge 5-6)", text: "The lurker sprays mud in a 15-foot cone. Each creature in that area must make a DC 12 Dexterity saving throw, taking 10 (3d6) bludgeoning damage on a failed save." }], ...more } });
+
+test("a homebrew monster is the DM's to place; each one on the map keeps its own numbers, damage and used powers through another version, a restart and a backup", async t => {
+  const s = await table(t); let dm, player;
+  const screens = async () => { dm = await s.screen(null, "role=dm&name=DM"); player = await s.screen(null, "role=player&name=Ann"); };
+  const list = () => (dm.messages.filter(m => m.catalog).at(-1).catalog.homebrew || []), act = (a, by = dm) => s.act(null, a, by.id), did = async a => { const [status, why] = await act(a); assert.ok(status < 300, JSON.stringify(why)); };
+  const tokens = () => dm.state().tokens.filter(x => x.name === "Bog Lurker"), creature = (id, by = dm) => s.req(W + "/creatures/" + id, { headers: { "x-connection": by.id } });
+  await screens();
+  const one = await s.install(packOf("1.0.0", [lurker(45)])), two = await s.install(packOf("2.0.0", [lurker(60)]));
+  assert.deepEqual(list(), []);
+  assert.equal((await s.uses([one]))[0], 200);
+  const [first] = await until("listed", async () => list().length && list());
+  assert.deepEqual([first.name, first.size, first.collection], ["Bog Lurker", 2, { id: "harbor-lab", author: "Harbor Lab", version: "1.0.0" }]);
+  assert.ok(!player.raw.includes("Bog Lurker"));
+  const [status, page] = await creature(first.brew);
+  assert.deepEqual([status, page.profile.statLines[0].hp], [200, 45]); assert.match(page.note, /Mud Spray/);
+  assert.equal((await creature(first.brew, player))[0], 403);
+  assert.equal((await creature("0".repeat(32)))[0], 404);
+
+  const place = brew => ({ type: "add", brew, name: "x", kind: "monster", map: "/maps/hall.png", x: 0.5, y: 0.5, url: "", hpMax: 999 });
+  await did(place(first.brew)); await did(place(first.brew));
+  await until("both", async () => tokens().length === 2);
+  const [a, b] = tokens(); assert.deepEqual([a.hp, a.hpMax, a.size, a.kind], [45, 45, 2, "monster"]);
+  await did({ type: "monsterLevel", tokenId: a.id, level: 3 }); await did({ type: "monsterPower", tokenId: a.id, power: "Mud Spray (Recharge 5-6)" }); await did({ type: "update", id: a.id, hp: 30 });
+
+  // the game takes the stronger version: what is on the map stays as it is, the next one is new
+  assert.equal((await s.uses([two]))[0], 200);
+  const [next] = await until("the new version", async () => list()[0] && list()[0].brew !== first.brew && list());
+  assert.equal((await act(place(first.brew)))[0], 400, "the old one can no longer be placed");
+  await did(place(next.brew)); await did({ type: "monsterLevel", tokenId: b.id, level: 3 });
+  const seen = () => tokens().map(x => [x.hp, x.hpMax, Object.keys((x.stat || {}).used || {}).length]);
+  const now = [[30, 45, 1], [45, 45, 0], [60, 60, 0]];
+  await until("three", async () => tokens().length === 3 && tokens()[1].stat); assert.deepEqual(seen(), now);
+  assert.equal((await creature(first.brew))[0], 200, "still told: one is on the map");
+  assert.ok(!JSON.stringify(player.messages).includes(first.brew));
+
+  // no version at all, and a restart
+  assert.equal((await s.uses([]))[0], 200);
+  await s.stop(); await s.start(); await screens();
+  assert.deepEqual([list(), seen()], [[], now]);
+  await did({ type: "monsterPower", tokenId: b.id, power: "Mud Spray (Recharge 5-6)" });
+  await until("its own power", async () => seen()[1][2] === 1); assert.equal(seen()[0][2], 1);
+});

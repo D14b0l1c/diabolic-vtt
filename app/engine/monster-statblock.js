@@ -11,9 +11,9 @@
 //   attackRow, attackText   an attack's text as the builder's fields, and back
 // Pure: no file, no network, no dice. The server checks with it and the Creator's page previews with the same code.
 (function (root, factory) {
-  if (typeof module !== "undefined" && module.exports) module.exports = factory(() => require("./creature-profiles.js")); else root.MonsterStatblock = factory(() => root.CreatureProfiles);
-})(typeof globalThis !== "undefined" ? globalThis : this, function (profiles) {
-  const FORMAT = "diabolic-vtt-homebrew", RULESET = "5e-2014";
+  if (typeof module !== "undefined" && module.exports) module.exports = factory(() => require("./creature-profiles.js"), require("./rulesets.js")); else root.MonsterStatblock = factory(() => root.CreatureProfiles, root.Rulesets);
+})(typeof globalThis !== "undefined" ? globalThis : this, function (profiles, rulesets) {
+  const FORMAT = "diabolic-vtt-homebrew", RULESET = rulesets.DEFAULT;
   const ABIL = ["str", "dex", "con", "int", "wis", "cha"];
   const ABILITY = { strength: "str", dexterity: "dex", constitution: "con", intelligence: "int", wisdom: "wis", charisma: "cha" };
   const SIZES = ["Tiny", "Small", "Medium", "Large", "Huge", "Gargantuan"];

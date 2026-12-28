@@ -10255,6 +10255,102 @@
         "x-auth-need": "dm"
       }
     },
+    "/api/v1/workshop/creatures/{id}": {
+      "get": {
+        "tags": [
+          "Workshop"
+        ],
+        "summary": "A homebrew monster as the table plays it",
+        "security": [
+          {
+            "dmConnection": []
+          }
+        ],
+        "description": "Only on a server started with `WORKSHOP=1` and `WORKSHOP_STORE=1`; otherwise 404. The DM's. A monster of the collections the running game uses, or one that is still on its maps.",
+        "responses": {
+          "200": {
+            "description": "The monster.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "name",
+                    "profile",
+                    "note"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "profile": {
+                      "type": "object",
+                      "description": "A creature profile."
+                    },
+                    "note": {
+                      "type": "string",
+                      "description": "Its page, as Markdown."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/DmRequired"
+          },
+          "404": {
+            "description": "`NOT_FOUND`: installing is off.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "409": {
+            "description": "`STALE_CONNECTION`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "`STORAGE_BUSY` or `OUTCOME_UNKNOWN`, with `Retry-After`: send the same request again. `STORAGE_UNAVAILABLE`: the database cannot be used.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-auth-need": "dm",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The `brew` of a monster in the DM's catalog, or of a token.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
     "/api/v1/workshop/games/{game}/sources": {
       "get": {
         "tags": [

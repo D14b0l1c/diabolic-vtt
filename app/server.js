@@ -1278,7 +1278,7 @@ function flushSave() {
 const WORKSHOP = process.env.WORKSHOP === "1"; // the Workshop for homebrew files (docs/workshop.md); its routes are further down
 // What is installed, in the server's database. Off unless WORKSHOP_STORE=1 as well: without it no database is loaded or made.
 const homebrewLibrary = WORKSHOP && process.env.WORKSHOP_STORE === "1" ? WorkshopLibrary.create({ dataDir: DATA, warn: m => console.warn(m), games: () => [...new Set([GAME_ID, ...library.games().map(g => g.id)])],
-  changed: id => { if (id !== GAME_ID) return; rulesCache.cat = null; for (const kind of HomebrewKinds.KINDS) if (kind !== "effect") broadcast({ type: "rulesCatalog", kind }); for (const c of clients) tellHomebrewEffects(c, true); } }) : null;
+  changed: id => { if (id !== GAME_ID) return; rulesCache.cat = null; for (const kind of HomebrewKinds.KINDS) if (kind !== "effect") broadcast({ type: "rulesCatalog", kind }); for (const c of clients) tellHomebrewEffects(c, true); if (typeof broadcastCatalog === "function") broadcastCatalog(); } }) : null;
 // The effects of the collections this game uses, for the list on the DM's token card. Nobody else is sent them.
 function tellHomebrewEffects(c, changed = false) {
   const effects = homebrewLibrary && c.dm ? homebrewLibrary.effectsOf(GAME_ID) : [];
@@ -1483,7 +1483,8 @@ function catalogFor(c) {
   const cat = catalog();
   if (c && c.dm) { // keptPictures: the pictures the campaign keeps for the DM (content/dm-only-pictures.json), which the DM may show by hand
     const kept = typeof dmOnlyList === "function" && typeof Authorization !== "undefined" ? dmOnlyList() : [];
-    return kept.length ? { ...cat, keptPictures: kept } : cat;
+    const homebrew = typeof homebrewCreatures === "function" ? homebrewCreatures() : [];
+    return kept.length || homebrew.length ? { ...cat, ...(kept.length ? { keptPictures: kept } : {}), ...(homebrew.length ? { homebrew } : {}) } : cat;
   }
   const { doors, library: _dmLibrary, forms, pictures: _dmPictures, areaEvents: _dmEvents, roomMaterials: _dmRooms, exits: _dmExits, guide: _dmGuide, ...rest } = cat, lairs = new Set(doors.map(d => d.lair)), isLair = m => !m.custom && lairs.has(m.name);
   const hidden = typeof hiddenRooms === "function" ? hiddenRooms() : new Set(); // (tests run this function on its own)
@@ -3148,7 +3149,7 @@ function viewFor(c, sight = sightFor(c)) {
   // the vision setting; a screen with no hero chosen (the table view) is sent every revealed room, as before (docs/security-model.md)
   const playing = typeof doorHero === "function" ? doorHero(c) : null;
   const rooms = playing ? new Set(state.sheets.filter(s => !s.role && ownHero(c, s)).map(s => typeof s.room === "string" ? s.room : state.map)) : null;
-  const tokens = state.tokens.filter(t => !t.hidden && (!rooms || rooms.has(t.map)) && !hidden.has(t.map) && !(sight && sight.unseen.has(t.id))).map(t => isMonster(t) ? { ...t, ...foeHp(t), ac: undefined, form: undefined, stat: undefined, temp: undefined, group: undefined, copies: undefined, returned: undefined, summoned: undefined, healed: undefined, raisedBy: undefined, ...(t.hpMax && t.hp <= 0 ? { down: true } : {}) } : t.form ? { ...t, form: undefined } : t).map(t => typeof withGround === "function" ? withGround(t, c) : t);
+  const tokens = state.tokens.filter(t => !t.hidden && (!rooms || rooms.has(t.map)) && !hidden.has(t.map) && !(sight && sight.unseen.has(t.id))).map(t => isMonster(t) ? { ...t, ...foeHp(t), ac: undefined, form: undefined, stat: undefined, brew: undefined, temp: undefined, group: undefined, copies: undefined, returned: undefined, summoned: undefined, healed: undefined, raisedBy: undefined, ...(t.hpMax && t.hp <= 0 ? { down: true } : {}) } : t.form ? { ...t, form: undefined } : t).map(t => typeof withGround === "function" ? withGround(t, c) : t);
   if (typeof sneakMarkers === "function") tokens.push(...sneakMarkers(c)); // "someone is here": an invisible hero this screen has only located
   const init = {};
   for (const [m, it] of Object.entries(state.init)) if ((!rooms || rooms.has(m)) && !hidden.has(m)) init[m] = playerInit(it, sight ? sight.seen.get(m) : undefined);
@@ -7750,7 +7751,8 @@ function act(a) {
         sheetId: clean(a.sheetId), map: validMap(a.map) ? a.map : state.map, x: within(a.x, 0, 1, 0.5), y: within(a.y, 0, 1, 0.5),
         size: within(a.size, 0.5, 6, 1), hidden: !!a.hidden, conds: [] };
       roomFor("tokens", state.tokens.length);
-      if (dm && a.hpMax) { t.hpMax = num(a.hpMax, 1, 9999, 10); t.hp = t.hpMax; }
+      if (dm && a.brew !== undefined) placeHomebrew(t, a.brew); // a monster of a homebrew collection
+      else if (dm && a.hpMax) { t.hpMax = num(a.hpMax, 1, 9999, 10); t.hp = t.hpMax; }
       // the DM placing an NPC or monster sheet: the token takes the sheet's name and picture, as a hero's token does
       const sh = dm && t.sheetId && state.sheets.find(s => s.id === t.sheetId && s.role);
       // and it stands on the free square nearest the spot asked for, not on top of a token that is already there
@@ -10155,6 +10157,33 @@ function packProfiles() {
   }
   return packProfiles.cache = { content: CONTENT, by, list };
 }
+// ----- monsters of homebrew collections (docs/workshop.md) -----
+// The DM's list has those of the collections this game uses. A creature put on the map keeps what it was then: its token names
+// it (t.brew) and the saved game holds its profile and page (state.homebrewCreatures), so another version, or none, changes
+// nothing for it, and a backup needs no database.
+function homebrewCreatures() {
+  return typeof homebrewLibrary === "undefined" || !homebrewLibrary ? [] : homebrewLibrary.creaturesOf(GAME_ID).map(c => ({ name: c.name, brew: c.id, pack: true, villain: false, essence: null, note: null, lair: null,
+    token: PictureUrl.letterUrl(c.name), collection: c.collection, ...packSize(c.profile) }));
+}
+function homebrewKept(id) {
+  const kept = state.homebrewCreatures, c = kept && typeof kept === "object" && typeof id === "string" && Object.hasOwn(kept, id) ? kept[id] : null;
+  return c && typeof c === "object" ? c : null;
+}
+const homebrewChecked = new WeakMap(); // a kept creature -> its checked profile: a saved game may come from anywhere
+function homebrewProfile(id) {
+  const c = homebrewKept(id); if (!c) return null;
+  if (!homebrewChecked.has(c)) homebrewChecked.set(c, CreatureProfiles.check(c.profile, m => console.error("A homebrew creature of the saved game: " + m)) || null);
+  return homebrewChecked.get(c);
+}
+function placeHomebrew(t, id) {
+  const c = (homebrewLibrary ? homebrewLibrary.creaturesOf(GAME_ID) : []).find(c => c.id === id);
+  if (!c) throw Error("This game does not use that monster now. Choose it from the list again.");
+  // the ones no token is left of are forgotten here
+  const used = new Set(state.tokens.map(o => o.brew)), kept = state.homebrewCreatures;
+  state.homebrewCreatures = { ...Object.fromEntries(Object.entries(kept && typeof kept === "object" ? kept : {}).filter(([k]) => used.has(k))), [c.id]: { name: c.name, profile: c.profile, note: c.note } };
+  const s = CreatureProfiles.stats(homebrewProfile(c.id), fightLevel(t.map).L, { heroes: fightLevel(t.map).heroes });
+  Object.assign(t, { brew: c.id, name: c.name, kind: "monster", sheetId: "", size: packSize(c.profile).size || 1, hpMax: s.hp, hp: s.hp });
+}
 // how wide the monster list puts a pack creature down: a profile whose type starts Large, Huge or Gargantuan gives { size: 2, 3 or 4 }
 function packSize(p) {
   const m = /^\s*(large|huge|gargantuan)\b/i.exec(String((p && p.type) || ""));
@@ -10172,6 +10201,7 @@ function packListed(monsters) {
 // the longest creature name its own name begins with ("Corrupted Elf - Spirit Form" under a picture that is not a form's).
 function packProfileFor(t) {
   if (!t || !isFoeToken(t)) return null;
+  if (t.brew) return homebrewProfile(t.brew);
   const { by, list } = packProfiles(); if (!list.length) return null;
   const who = typeof CREATURE_FORMS !== "undefined" && CREATURE_FORMS.length ? CreatureForms.identify(t, CREATURE_FORMS) : null;
   let e = (who && by[CreatureProfiles.key(who.creature.creature)]) || by[CreatureProfiles.key(t.name)];
@@ -12031,6 +12061,13 @@ function workshopRoute(req, res, p, query) {
     }));
   }
   if (homebrewLibrary && p === "/api/v1/workshop/sources") return req.method === "GET" ? answer(async () => v1Json(res, 200, { sources: await homebrewLibrary.sources({ ruleset: Rulesets.DEFAULT, gameId: actor.gameId }) })) : only("GET");
+  // a monster of the running game's collections, or one that is still on its maps
+  const creature = homebrewLibrary && p.match(/^\/api\/v1\/workshop\/creatures\/([0-9a-f]{32})$/);
+  if (creature) {
+    if (req.method !== "GET") return only("GET");
+    const c = homebrewLibrary.creaturesOf(actor.gameId).find(c => c.id === creature[1]) || homebrewKept(creature[1]);
+    return c ? v1Json(res, 200, { id: creature[1], name: c.name, profile: c.profile, note: c.note }) : fail(res, 404, "NOT_FOUND", "This game has no such monster.");
+  }
   // only the running game's: another one is not there, whoever asks
   const at = homebrewLibrary && p.match(/^\/api\/v1\/workshop\/games\/([^/]+)\/sources$/);
   if (at && at[1] === actor.gameId) {

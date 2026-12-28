@@ -12,14 +12,27 @@
   // The catalog monster a token is: by its name, by the name its tokens carry, or by the creature whose form it is.
   function monsterOf(t) {
     const list = (typeof catalog === "object" && catalog && catalog.monsters) || [], e = E(); if (!t || !e) return null;
+    if (t.brew) return ((catalog && catalog.homebrew) || []).find(m => m.brew === t.brew) || { name: t.name, brew: t.brew, pack: true, villain: false, note: null };
     const k = e.key(t.name), form = t.form && t.form.creature ? e.key(t.form.creature) : "";
     return list.find(m => m.pack && (e.key(m.name) === k || (m.tokenName && e.key(m.tokenName) === k) || e.key(m.name) === form)) ||
       list.filter(m => m.pack && k.startsWith(e.key(m.name))).sort((a, b) => b.name.length - a.name.length)[0] || null;
   }
   // The checked profile of a catalog monster, once its file has been read (monsters.js profCache): null until then.
   const checked = new Map();
+  // A monster of a homebrew collection, as the server has it ({ profile, note }): asked for once, null until it is here.
+  const brewed = new Map();
+  function brew(id) {
+    if (!brewed.has(id)) {
+      brewed.set(id, null);
+      fetch("/api/v1/workshop/creatures/" + encodeURIComponent(id), { cache: "no-store", headers: { "X-Connection": connection } }).then(r => r.ok ? r.json() : Promise.reject(Error())).then(c => {
+        brewed.set(id, c);
+        for (const draw of [typeof renderMonster === "function" && renderMonster, typeof renderMonsterCombat === "function" && renderMonsterCombat, typeof renderTokCard === "function" && renderTokCard]) if (draw) draw();
+      }).catch(() => brewed.delete(id)); // asked again when it is next needed
+    }
+    return brewed.get(id) || null;
+  }
   function profileOf(m) {
-    const raw = m && m.pack && typeof profCache === "object" ? profCache[m.name] : null, e = E(); if (!raw || !e) return null;
+    const raw = m && m.brew ? (brew(m.brew) || {}).profile : m && m.pack && typeof profCache === "object" ? profCache[m.name] : null, e = E(); if (!raw || !e) return null;
     if (!checked.has(raw)) checked.set(raw, e.check(raw) || null);
     return checked.get(raw);
   }
@@ -115,5 +128,5 @@
       }
     });
   }
-  globalThis.CreatureProfileView = { monsterOf, profileOf, listStats, tokenStats, roomLevel, attackText, powerLine, panel, absorb, decorate };
+  globalThis.CreatureProfileView = { brew, monsterOf, profileOf, listStats, tokenStats, roomLevel, attackText, powerLine, panel, absorb, decorate };
 })();

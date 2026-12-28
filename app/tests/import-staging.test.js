@@ -210,6 +210,7 @@ for (const mode of ["trusted", "protected"]) test(mode + ": the DM sends, follow
   const dm = { cookie, headers: { "x-connection": (await s.screen(cookie, "role=dm&name=DM")).id } }, player = { cookie: ann, headers: { "x-connection": (await s.screen(ann, "role=player&name=Ann")).id } };
   await s.act(cookie, { type: "sheet", sheet: s.sheet("hero-000001", "Marin") }, dm.headers["x-connection"]);
   await until("the hero is saved", () => fs.readdirSync(path.join(s.data, "saved-heroes")).length > 0);
+  await until("the hero is kept", async () => !Object.keys(hashes(s.data)).some(f => f.endsWith(".tmp"))); // written beside the game, a moment later
   const before = hashes(s.data), content = hashes(s.content);
 
   const [status, job, made] = await announce(s, dm, HOMEBREW);
