@@ -12604,7 +12604,7 @@ function route(req, res, url, p) {
   if (p === "/api/v1/game/backups" || p.startsWith("/api/v1/game/backups/")) return backupRoute(req, res, p);
   // The DM dashboard (docs/dm-dashboard.md): the campaign library, the games, Start, Resume; and a player's join code.
   if (p === "/api/games" || p.startsWith("/api/games/") || p === "/api/library/campaigns" || p === "/api/join") return dashboardRoute(req, res, url, p);
-  if (p === "/api/builder" || p.startsWith("/api/builder/")) return builderRoute(req, res, url, p);
+  if (p === "/api/builder" || (p.startsWith("/api/builder/") && !/^\/api\/builder\/map(\/|$)/.test(p))) return builderRoute(req, res, url, p);
   if (p.startsWith("/api/homebrew-builder/")) return homebrewBuilderRoute(req, res, url, p);
   if (LIBRARY_CHANGES.has(p)) return dashboardRoute(req, res, url, p); // rename, duplicate or delete a campaign
   // The Campaign Creator (docs/campaign-creator.md): the draft being edited, and campaign packages (check, export, import).

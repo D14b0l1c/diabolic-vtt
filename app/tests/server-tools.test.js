@@ -77,7 +77,12 @@ const PLAY_ROUTES = [
   "GET /api/library/campaigns", "GET /api/games", "GET /api/games/{id}", "POST /api/games/{id}/rename",
   "POST /api/games/{id}/duplicate", "POST /api/games/{id}/delete", "POST /api/games/{id}/dm-key", "GET /api/library/validate",
   "GET /api/library/export", "POST /api/library/import", "GET /api/saved-heroes",
-  "POST /api/saved-heroes/import", "GET /api/saved-heroes/{id}/file",
+  "POST /api/saved-heroes/import", "GET /api/saved-heroes/{id}/file", "PUT+DELETE /api/saved-heroes/{id}", "POST /api/saved-heroes/{id}/add",
+  // the builders have a switch of their own too (BUILDERS); the maps among them are the tool "maps"
+  "GET /api/builder", "GET+POST /api/builder/{kind}", "GET+PUT+DELETE /api/builder/{kind}/{id}", "POST /api/builder/{kind}/{id}/copy",
+  "POST /api/builder/{kind}/{id}/add", "GET /api/homebrew-builder/originals/{kind}", "GET /api/homebrew-builder/originals/{kind}/{id}",
+  "POST /api/homebrew-builder/check", "POST /api/homebrew-builder/open", "POST /api/homebrew-builder/table",
+  "POST /api/homebrew-builder/bring", "POST /api/homebrew-builder/file",
   // the Workshop has a switch of its own (WORKSHOP), and is off without it
   "GET /api/v1/workshop/capabilities", "POST /api/v1/workshop/imports", "GET+DELETE /api/v1/workshop/imports/{id}",
   "PUT /api/v1/workshop/imports/{id}/file", "PUT /api/v1/workshop/imports/{id}/mapping", "GET /api/v1/workshop/imports/{id}/entries",
