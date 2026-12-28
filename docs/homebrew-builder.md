@@ -1,9 +1,9 @@
 # The Homebrew Builder
 
 Make and change your own spells, magic items, items, weapons, armor, feats, backgrounds, races, classes, paths of classes, rules and features, and
-effects. You need no game and no campaign. Open **Homebrew Builder** on the DM dashboard, or `/homebrew.html`.
+effects. You need no game and no campaign. Open **Homebrew Builder** on the first page, or `/homebrew.html`.
 
-It is for the DM: on a server with a passphrase, open the DM dashboard in the same tab first.
+It is for the DM: a server with a passphrase asks for it.
 
 ## Make something
 
@@ -49,7 +49,7 @@ and the Workshop does not have to be on. They are part of the saved game, so the
 
 ## For developers
 
-The library itself is shared with the other builders (`engine/builder-library.js`, `/api/builder`). `engine/homebrew-builder.js` checks, copies the
+The library itself is shared with the other builders ([the builders' library](builder-library.md), `/api/builder`). `engine/homebrew-builder.js` checks, copies the
 originals, and reads and makes files; its routes are in [the API](api.md#the-homebrew-builder). `client/homebrew-page.js` is the page. The import
 is the Homebrew panel's (`client/workshop.js`) with a `library` in place of the Workshop's routes. A game keeps what was added in
 `builderEntries` of its saved state, and every entry is checked again when it is read.

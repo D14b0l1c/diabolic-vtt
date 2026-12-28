@@ -35,7 +35,7 @@
   async function call(method, path, body) {
     let r; try { r = await fetch(path, { method, cache: "no-store", headers: { ...AddTo.headers(), ...(body ? { "Content-Type": "application/json" } : {}) }, ...(body ? { body: JSON.stringify(body) } : {}) }); } catch { throw Error("The server did not answer. Is it still running?"); }
     const out = await r.json().catch(() => null), e = out && out.error;
-    if (!r.ok) throw Object.assign(Error(r.status === 403 && e && e.code === "DM_REQUIRED" ? "The library is the DM's. Open the DM dashboard in this tab first, then come back here." : e ? e.message : "The server answered " + r.status + "."), { status: r.status, code: e && e.code, findings: e && e.findings });
+    if (!r.ok) throw Object.assign(Error(r.status === 403 && e && e.code === "DM_REQUIRED" ? "This is for the DM. Type the DM passphrase, or sign in as the DM first." : e ? e.message : "The server answered " + r.status + "."), { status: r.status, code: e && e.code, findings: e && e.findings });
     return out;
   }
   const post = (path, body = {}) => call("POST", path, body), at = t => "/api/builder/" + t.kind + "/" + t.id;
@@ -45,7 +45,7 @@
   function row(t) {
     const n = esc(t.name), b = (what, text, cls = "ghost") => `<button type="button" class="${cls}" data-do="${what}" aria-label="${text}: ${n}">${text}</button>`;
     return `<li class="ch-row" data-thing="${esc(keyOf(t))}"><input type="checkbox" data-tick aria-label="Tick ${n}"${ticked.has(keyOf(t)) ? " checked" : ""}><div class="ch-who"><b>${n}</b><small>${esc(about(t))}</small></div>
-      <div class="ch-do">${t.kind === "monster" ? "" : b("open", "Open", "go")}${b("rename", "Rename")}${b("copy", "Copy")}${b("file", "Save as file")}${b("add", "Add to a campaign or game")}${b("remove", "Delete", "danger")}</div></li>`;
+      <div class="ch-do">${b("open", "Open", "go")}${b("rename", "Rename")}${b("copy", "Copy")}${b("file", "Save as file")}${b("add", "Add to a campaign or game")}${b("remove", "Delete", "danger")}</div></li>`;
   }
   const shown = () => { const q = $("#hbSearch").value.trim().toLowerCase(), k = $("#hbKind").value; return things.filter(t => (!k || t.kind === k) && (!q || t.name.toLowerCase().includes(q))); };
   const chosen = () => things.filter(t => ticked.has(keyOf(t)));
@@ -60,7 +60,7 @@
     $("#hbTicked").innerHTML = !things.length ? "" : `<button type="button" class="ghost" data-all="${list.length && list.every(t => ticked.has(keyOf(t))) ? "none" : "all"}">${list.length && list.every(t => ticked.has(keyOf(t))) ? "Tick none" : "Tick all"}</button>${n ? `<button type="button" class="ghost" data-all="file">Save ${n} as one file</button><button type="button" class="ghost" data-all="add">Add ${n} to a campaign or game</button><button type="button" class="danger" data-all="remove">Delete ${n}</button>` : ""}`;
   }
   async function refresh() {
-    const kinds = KINDS.map(([k]) => k).join(","); const got = await call("GET", "/api/builder?kinds=" + kinds); $("#hbLost").hidden = got.keeps !== false; things = got.things.sort((a, b) => a.name.localeCompare(b.name));
+    const kinds = KINDS.map(([k]) => k).join(","); const got = await call("GET", "/api/builder?kinds=" + kinds); $("#hbKey").hidden = true; $("#hbLost").hidden = got.keeps !== false; things = got.things.sort((a, b) => a.name.localeCompare(b.name));
     const there = new Set(things.map(keyOf)); ticked = new Set([...ticked].filter(k => there.has(k))); $("#hbAll").hidden = !!open; draw();
   }
 
@@ -126,7 +126,7 @@
     try { for (const t of list) await call("DELETE", at(t) + "?rev=" + t.rev); } finally { await refresh(); } toast("Deleted.");
   }
   const DO = {
-    open: async t => edit(await call("GET", at(t))), copy: async t => { const c = await post(at(t) + "/copy"); await refresh(); toast(c.name + " is here."); },
+    open: async t => t.kind === "monster" ? void (location.href = "monsters.html#" + t.id) : edit(await call("GET", at(t))), copy: async t => { const c = await post(at(t) + "/copy"); await refresh(); toast(c.name + " is here."); },
     rename: async t => { const name = window.prompt("The new name", t.name); if (name === null || name.trim() === t.name) return; if (!name.trim()) throw Error("It needs a name."); await call("PUT", at(t), { name: name.trim().slice(0, 80), rev: t.rev }); await refresh(); },
     file: t => fileForm([t]), add: t => addTo([t]), remove: t => remove([t])
   };
@@ -159,7 +159,9 @@
       check: async pack => (await post(HB + "check", { entries: pack.entries, source: pack.source })).things, open: file => post(HB + "open", { file }), table: (text, answers) => post(HB + "table", { text, ...answers }),
       bring: async (entries, head) => { const r = await post(HB + "bring", { entries, head }); await refresh(); return r; }
     } });
-    guard(async () => { await refresh(); await originals(); })();
+    const begin = guard(async () => { try { await refresh(); } catch (e) { $("#hbKey").hidden = e.code !== "DM_REQUIRED"; throw e; } say(""); await originals(); });
+    $("#hbKey").addEventListener("submit", e => { e.preventDefault(); try { sessionStorage.setItem("dvtt-dm-key", $("#hbKey input").value); } catch {} begin(); });
+    begin();
   }
   return { ...pure, start };
 });
