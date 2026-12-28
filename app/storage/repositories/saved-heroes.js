@@ -1,6 +1,6 @@
 "use strict";
 // The saved heroes of the whole server (docs/engineering/sqlite-foundation.md). They belong to no game and to no campaign, and are never
-// part of what is exported of one. Not loaded by the server yet.
+// part of what is exported of one. Loaded by the server only when it plays from the database (storage/play.js).
 const { given } = require("./common.js");
 
 function create(storage) {

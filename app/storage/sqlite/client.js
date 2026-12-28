@@ -1,7 +1,7 @@
 "use strict";
 // The database as the rest of the program sees it: open(), then call(operation, values), health() and close(). It takes the
-// lock on the data folder, starts the worker that owns the connection, and keeps the queue. Nothing here is loaded or started
-// by the server yet (docs/engineering/sqlite-foundation.md).
+// lock on the data folder, starts the worker that owns the connection, and keeps the queue. The server loads
+// this only when it plays from the database (storage/play.js; docs/engineering/sqlite-foundation.md).
 const fs = require("node:fs");
 const path = require("node:path");
 const { Worker } = require("node:worker_threads");

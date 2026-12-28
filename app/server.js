@@ -67,6 +67,12 @@ const CampaignExport = require("./engine/campaign-export.js");
 const Creator = require("./engine/campaign-creator.js"), CampaignPackage = require("./engine/campaign-package.js"); // the Campaign Creator (docs/campaign-creator.md)
 const CampaignTheme = require("./engine/campaign-theme.js");
 
+// EXPERIMENTAL, off unless EXPERIMENTAL_DATABASE=1: play from the database (docs/engineering/sqlite-foundation.md). The database is opened
+// first and this file is then loaded once more, with PLAY. Everything else about it is under "playing from the database" below.
+const DATABASE_SWITCH = process.env.EXPERIMENTAL_DATABASE || "0", PLAY = DATABASE_SWITCH === "0" ? null : require("./storage/play.js").ready();
+if (DATABASE_SWITCH !== "0" && !PLAY)
+  return require("./storage/play.js").begin(DATABASE_SWITCH, path.resolve(process.env.DATA_DIR || "/data"), () => { delete require.cache[__filename]; require(__filename); });
+
 const PORT = Number(process.env.PORT || 3000);
 const CONTENT_DIR = path.resolve(process.env.CONTENT_DIR || "/content"); // the deployment's campaign pack (read-only)
 // CONTENT_PACKS_DIR (optional): a folder of campaign packs, one subfolder each, all listed in the library (docs/dm-dashboard.md)
@@ -90,15 +96,121 @@ const SRD = path.join(__dirname, "catalogs", "srd-5.1"); // System Reference Doc
 const BOOKS = path.resolve(process.env.BOOKS_DIR || "/books"); // optional read-only rulebook PDFs (never in the repo)
 // Optional DM-only local AI (Ollama). Off unless OLLAMA_URL is set; see docs/local-ai-walkthrough.md.
 const localAi = LocalAi.create({ env: process.env });
+// ---------- playing from the database (EXPERIMENTAL_DATABASE=1; docs/engineering/sqlite-foundation.md) ----------
+// Without the switch PLAY is null and nothing here does anything. With it every request, timer and closing screen is a turn of
+// storage/turns.js: it runs as ever, on the game in memory, while what it sends is held back; at its end the whole game is written
+// down (writeTurn) and committed with everything else that changed, and only then is anything sent. When that fails, undoTurn puts
+// the last committed game back. The functions below that save, read a request or remove a file are replaced by ones that do so.
+const ticking = fn => PLAY ? PLAY.timer(fn) : fn; // a timer that may change the game
+if (PLAY) {
+  save = () => PLAY.changed(); // kept at the end of the turn, whole or not at all
+  const files = { route, body, helloGame, restoreBackup, retireUploadedMap, appearedTell };
+  // What is the same whatever happens in the game is answered at once, also while a change is being saved or cannot be.
+  const APART = p => !/^\/(api|content|granted|uploads|map-uploads|saved-heroes)\//.test(p) || /^\/api\/(version|openapi\.json|docs|guest-name)$/.test(p);
+  route = (req, res, url, p) => {
+    const at = p.startsWith("/api/v1/") && !/^\/api\/v1\/(game|v1)(\/|$)/.test(p) ? "/api/" + p.slice(8) : p;
+    if (p.startsWith("/api/")) res.setHeader("API-Version", API_VERSION); // also when it is refused before the route sees it
+    if (at === "/api/health") return databaseHealth(res);
+    if (APART(at)) return files.route(req, res, url, p);
+    if (/^\/api\/games\/[^/]+\/(delete|duplicate|save-to-library)$/.test(at)) return fail(res, 409, "NOT_WITH_DATABASE", "Deleting, copying and publishing a game do not work yet while the server plays from the database.");
+    inTurn(req, res, at, undefined, () => {
+      req.asked = { path: at, game: GAME_ID, epoch: PLAY.at().epoch, dm: req.method === "POST" && mapDM(req) };
+      try { files.route(req, res, url, p); } catch (e) { console.error("Request failed", req.method, req.url, e); answerError(res, 500, "The server could not do that."); }
+    });
+  };
+  body = (req, res, limit, cb, tooBig) => files.body(req, res, limit, b => inTurn(req, res, req.asked.path, b, () => {
+    try { cb(b); } catch (e) { console.error("Request failed", e); answerError(res, 500, "The server could not do that."); }
+  }), tooBig);
+  helloGame = c => ({ ...files.helloGame(c), epoch: PLAY.at().epoch });
+  restoreBackup = id => { PLAY.replaced(GAME_ID); return files.restoreBackup(id); }; // first, so that the screens are told the new epoch; a refused one changes nothing
+  appearedTell = () => void PLAY.turn({ work: files.appearedTell }); // said a moment later, so in a turn of its own
+  retireUploadedMap = full => PLAY.afterwards(() => files.retireUploadedMap(full)); // the picture goes when the game without it is saved
+}
+// One request, or its body when that has arrived (sent), as a turn. What was asked and answered while it waited in line is asked again
+// when its turn comes: who sent it, and which game it was for.
+function inTurn(req, res, p, sent, work) {
+  PLAY.watch(res);
+  // a page's event stream that is told 503 never comes back; one that breaks off is tried again by the browser
+  const refuse = e => { if (p === "/api/events" && !e.status) return res.destroy(); if (!res.headersSent && !res.destroyed) fail(res, e.status || (["REQUEST_REUSED", "GAME_CHANGED", "STALE_REVISION"].includes(e.code) ? 409 : 503), e.code, e.message); };
+  const no = (status, code, message) => Object.assign(new Error(message), { name: "TurnRefused", status, code });
+  const check = () => {
+    if (sent === undefined) return res.destroyed ? no(503, "GONE", "Nobody is waiting for this any more.") : null;
+    if (PROTECTED) {
+      req.principal = undefined;
+      const d = Authorization.decide({ mode: AUTH_MODE, need: Authorization.requirement(req.method, p, AUTH_OPTIONS), principal: principalOf(req) });
+      if (!d.ok) return no(d.status, d.code, d.message);
+    }
+    if (!/^\/api\/(join|games|library|auth)(\/|$)/.test(p) && (GAME_ID !== req.asked.game || PLAY.at().epoch !== req.asked.epoch)) return no(409, "GAME_CHANGED", "The game was changed for another one, or for an older copy, since this was sent. Nothing was done.");
+    return req.asked.dm && !mapDM(req) ? no(403, "DM_REQUIRED", "DM connection required") : null;
+  };
+  // the documents of a game that does not run are read before the turn that looks at them or opens it
+  const other = () => {
+    let id = (p.match(/^\/api\/games\/([^/]+)/) || [])[1];
+    if (p === "/api/join" && sent) try { id = (library.byCode(JSON.parse(sent).code) || {}).id; } catch {}
+    return id && id !== GAME_ID && GameLibrary.GAME_ID.test(id) ? id : "";
+  };
+  const id = req.headers["x-command-id"], named = p === "/api/action" && sent && id !== undefined;
+  PLAY.turn({ res, work, check, refuse, still: sent === undefined && !p.startsWith("/api/"),
+    ...(other() && { prepare: async () => { const g = other(); if (g) await PLAY.read(g); } }),
+    // An action may name itself (x-command-id) and say of which game it was (x-game-epoch) and what it had seen (x-game-revision, if
+    // it matters). Sent again under the same name it is answered again, and not done again.
+    ...(named && { command: () => {
+      const whole = h => /^\d{1,15}$/.test(req.headers[h] || "") ? Number(req.headers[h]) : NaN, epoch = whole("x-game-epoch"), revision = req.headers["x-game-revision"] === undefined ? undefined : whole("x-game-revision");
+      if (!/^[A-Za-z0-9][A-Za-z0-9._-]{7,79}$/.test(id) || !epoch || Number.isNaN(revision)) throw no(400, "BAD_COMMAND", "A named action needs an x-command-id of 8 to 80 letters and digits and the x-game-epoch it was made in.");
+      let a = null; try { a = JSON.parse(sent); } catch {}
+      const by = actionSender(req, a && typeof a === "object" ? a : {});
+      return { id, epoch, revision, digest: "sha256:" + crypto.createHash("sha256").update(JSON.stringify(a)).digest("hex"), principal: ((by.dm ? "dm:" : "player:") + String(by.who || "").replace(/[\u0000-\u001f\u007f]/g, "")).slice(0, 200) };
+    }, repeat(result) {
+      const { status, body } = JSON.parse(result);
+      revisionTold(res); res.writeHead(status, { ...(body ? { "Content-Type": "application/json" } : {}), "Cache-Control": "no-store", "X-Command-Repeated": "1" }); res.end(body || undefined);
+    } }),
+    ...((p === "/api/action" && sent) || p === "/api/events" ? { leaving: () => revisionTold(res) } : {}) });
+}
+function revisionTold(res) { const { epoch, rev } = PLAY.at(); res.setHeader("X-Game-Epoch", String(epoch)); res.setHeader("X-Game-Revision", String(rev)); }
+function databaseHealth(res) {
+  let writable = true;
+  try { fs.accessSync(DATA, fs.constants.W_OK); } catch { writable = false; }
+  const h = PLAY.health(), ok = h.state === "open" && h.database === "open" && writable;
+  res.writeHead(ok ? 200 : 503, { "Content-Type": "application/json", "Cache-Control": "no-store" });
+  res.end(JSON.stringify({ ok, uptimeS: Math.round(process.uptime()), clients: clients.size, dmConnected: [...clients].some(c => c.dm), lastSaveOk: h.state === "open", lastSaveAt: h.lastCommitAt, ...(writable ? {} : { dataWritable: false }), database: h }));
+}
+// what of a moment is not in the saved game: which screens there are, and what each is
+function turnMark() { return { clients: [...clients].map(c => [c, { ...c }]), key: dmContentKey }; }
+// The running game as it is now, for the commit; its heroes go to the saved heroes in the same one.
+function writeTurn() {
+  const text = stateText(), changed = text !== PLAY.textNow(GAME_ID);
+  gameStates.save(GAME_ID, text);
+  if (!changed) return;
+  PLAY.custom(GAME_ID, state.customContent);
+  keepHeroes();
+}
+// The last committed game takes the place of one that is not kept, with everything that was worked out from that one. tell: the
+// screens are sent it, for one that has already drawn what did not happen.
+function undoTurn(mark, { tell }) {
+  const id = PLAY.activeId() || library.ROOT_ID;
+  bindGame(id === library.ROOT_ID ? null : library.game(id));
+  dmContentKey = mark.key;
+  clients.clear();
+  for (const [c, was] of mark.clients) if (!c.res.destroyed) { clients.add(Object.assign(c, was)); retiredConnections.delete(c.id); }
+  savedHeroes.reload();
+  catCache = null; clueTitleCache = null; sceneCache = { at: 0, rooms: {} }; rulesCache = { at: 0, pack: "", cat: null, warned: "" }; mapDimensionCache.clear();
+  appearedTell.due = []; elevationSeen = null;
+  adoptGame(gameStates.peek(GAME_ID));
+  dropVision(); exploredAt.clear(); carriedTold.clear(); veilSent = "";
+  if (!tell) return;
+  const maps = visionMaps(), veiled = veiledTokens();
+  for (const c of clients) send(c, { type: "state", state: viewFor(c, sightFor(c, maps, veiled)) });
+}
+
 // ---------- the game the server runs (docs/dm-dashboard.md) ----------
 // The campaign library and the game instances (engine/game-library.js). The server runs one game at a time: the one
 // data/games/active.json names, else the root game (state.json and its folders at the root of the data folder, on the
 // deployment's pack read live: a deployment that never uses the DM dashboard runs exactly as before). Everything below that
 // names a game's files or its pack is bound to the running game, and useGame binds them to another one.
-const library = GameLibrary.create({ dataDir: DATA, contentDir: CONTENT_DIR, packsDir: process.env.CONTENT_PACKS_DIR || "", title: DEPLOYMENT_TITLE, warn: m => console.warn(m) });
+const library = GameLibrary.create({ dataDir: DATA, contentDir: CONTENT_DIR, packsDir: process.env.CONTENT_PACKS_DIR || "", title: DEPLOYMENT_TITLE, warn: m => console.warn(m), storage: PLAY });
 // loading and saving a game's state, and its room setups and map names, goes through these and nothing else here; they know a
 // game by its id
-const gameStates = library.states, roomSetups = RoomSetups.create({ folder: library.stateFolder });
+const gameStates = library.states, roomSetups = PLAY ? PLAY.setups : RoomSetups.create({ folder: library.stateFolder });
 let GAME_ID = library.activeId();
 let GAME_RECORD = GAME_ID === library.ROOT_ID ? null : library.game(GAME_ID); // the root game's record is made only when asked for
 let GAME_DIR, CONTENT, TITLE, THEME = null, UPLOADS, MAP_UPLOADS, BACKUPS, MANIFEST = null;
@@ -140,7 +252,7 @@ function bindGame(rec) {
 }
 bindGame(GAME_RECORD);
 // The saved heroes (engine/saved-heroes.js, docs/saved-heroes.md): one folder for the whole server, whichever game is running.
-const savedHeroes = SavedHeroes.create({ dir: path.join(DATA, "saved-heroes"), warn: m => console.warn(m) });
+const savedHeroes = SavedHeroes.create({ dir: path.join(DATA, "saved-heroes"), warn: m => console.warn(m), keptIn: PLAY ? PLAY.heroes : null });
 
 // ---------- who is asking (docs/security-model.md) ----------
 // AUTH_MODE: trusted (the default, for a home table: everything works exactly as it always has) or protected (everybody signs
@@ -11196,7 +11308,7 @@ function endStreams(sessionIds) {
 }
 // A screen whose session has ended (idle too long, at its full age, or ended in another way) is closed. Each minute. An open
 // screen does not keep its session alive by itself: only requests do (an action, a picture, a reconnect).
-if (auth) setInterval(() => { endStreams([...clients].filter(c => c.sessionId && !auth.sessionAlive(c.sessionId)).map(c => c.sessionId)); }, 60e3).unref();
+if (auth) setInterval(ticking(() => { endStreams([...clients].filter(c => c.sessionId && !auth.sessionAlive(c.sessionId)).map(c => c.sessionId)); }), 60e3).unref();
 // /api/auth/...: the sign-in routes. The route gate has already let only the DM through to players and sessions.
 function authRoute(req, res, p) {
   const json = (status, out, headers = {}) => { res.writeHead(status, { "Content-Type": "application/json", "Cache-Control": "no-store", ...headers }); res.end(JSON.stringify(out)); };
@@ -11523,7 +11635,8 @@ function route(req, res, url, p) {
     recordDiscoveries(); const maps = visionMaps(); explore(maps);
     const sight = sightFor(c, maps);
     send(c, { type: "hello", you: { name: c.name, connection: c.id, dm: c.dm, ...(req.dmKeyWait ? { dmKeyWait: req.dmKeyWait } : {}), ...(c.dm && !PROTECTED ? { contentKey: dmContentKey } : {}) }, game: helloGame(c), catalog: catalogFor(c), state: { ...viewFor(c, sight), chat: chatHistory(c, sight) } });
-    clients.add(c); presence(); veilMoved(); req.on("close", () => { clients.delete(c); if (c.heroId && !c.dm) hadPlayer.add(c.heroId); /* a player's screen played this hero: it may step out when they stay away (awayWatch) */ presence(); veilMoved(); }); return;
+    clients.add(c); presence(); veilMoved(); const left = () => { clients.delete(c); if (c.heroId && !c.dm) hadPlayer.add(c.heroId); /* a player's screen played this hero: it may step out when they stay away (awayWatch) */ presence(); veilMoved(); };
+    req.on("close", typeof PLAY !== "undefined" && PLAY ? () => PLAY.turn({ work: left }) : left); return;
   }
   const lt = p.match(/^\/letter\/([A-Z0-9_])-(\d{1,3})\.svg$/);
   if (lt) { // lettered hero token, drawn on request
@@ -13041,9 +13154,10 @@ function autoTick() {
   for (const key of [...warned]) if (!waits.has(key)) warned.delete(key);
   if (changed) done();
 }
-setInterval(() => { try { if (!paused() && ((state.noticeAsks || []).length || Object.keys(state.cloaks || {}).length) && sneakWatch()) { save(); broadcastState(); } } catch (e) { console.error("rolls to notice: " + e.stack); } }, 500).unref(); // a roll to notice nobody pressed is made by the table, with or without a DM; and whoever walks in on a hider is judged
-setInterval(() => { try { autoTick(); } catch (e) { console.error("playing by itself: " + e.stack); } }, Math.max(50, Math.min(500, AUTO.step / 3))).unref();
-setInterval(() => { try { followWatch(); } catch (e) { console.error("monsters that follow: " + e.stack); } }, Math.max(50, FOLLOW_MS)).unref();
-setInterval(() => { try { if (awayWatch()) { save(); broadcastState(); } } catch (e) { console.error("a player who left: " + e.stack); } }, Math.max(50, Math.min(1000, AWAY_MS / 4))).unref();
+setInterval(ticking(() => { try { if (!paused() && ((state.noticeAsks || []).length || Object.keys(state.cloaks || {}).length) && sneakWatch()) { save(); broadcastState(); } } catch (e) { console.error("rolls to notice: " + e.stack); } }), 500).unref(); // a roll to notice nobody pressed is made by the table, with or without a DM; and whoever walks in on a hider is judged
+setInterval(ticking(() => { try { autoTick(); } catch (e) { console.error("playing by itself: " + e.stack); } }), Math.max(50, Math.min(500, AUTO.step / 3))).unref();
+setInterval(ticking(() => { try { followWatch(); } catch (e) { console.error("monsters that follow: " + e.stack); } }), Math.max(50, FOLLOW_MS)).unref();
+setInterval(ticking(() => { try { if (awayWatch()) { save(); broadcastState(); } } catch (e) { console.error("a player who left: " + e.stack); } }), Math.max(50, Math.min(1000, AWAY_MS / 4))).unref();
 // Told to stop (docker stop, Ctrl+C): write a save that is still waiting, then go.
-for (const sig of ["SIGTERM", "SIGINT"]) process.on(sig, () => { flushSave(); process.exit(0); });
+for (const sig of ["SIGTERM", "SIGINT"]) process.on(sig, () => { if (PLAY) return void PLAY.close().finally(() => setTimeout(() => process.exit(0), 50)); flushSave(); process.exit(0); });
+if (PLAY) PLAY.start({ running: () => GAME_ID, mark: turnMark, write: writeTurn, undo: undoTurn });

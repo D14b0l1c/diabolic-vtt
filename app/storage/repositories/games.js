@@ -1,7 +1,7 @@
 "use strict";
 // Games, their live state, which one runs, and the rules entries of a table, as the rest of the program asks for them
-// (docs/engineering/sqlite-foundation.md). Every function is one operation of the database and so one transaction. Not loaded by the
-// server yet. The caller says which game, after it has let the person into it; nothing here asks who that is.
+// (docs/engineering/sqlite-foundation.md). Every function is one operation of the database and so one transaction. Loaded by the
+// server only when it plays from the database (storage/play.js). The caller says which game, after it has let the person into it; nothing here asks who that is.
 const { given, inParts } = require("./common.js");
 
 // storage: an open database, from sqlite/client.js or sqlite/direct.js

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Copies the saved games of a data folder into a new SQLite database in another folder, and writes such a database back as today's
-// files. The game does not use that database yet (docs/engineering/sqlite-foundation.md).
+// files. The game uses that database only with the experimental switch (docs/engineering/sqlite-foundation.md).
 //
 //   node tools/import_saved_games.js --source <data folder> --dry-run
 //       reads the folder and reports what is in it and what cannot be read. Writes nothing. With --target it also looks whether
@@ -69,8 +69,11 @@ function objection({ source, target, export: out }, { env = process.env } = {}) 
     if (pid) return `A server is using ${source} (process ${pid}). Stop it, or give a copy that was made while it was stopped.`;
   }
   if (target) {
-    const no = folderObjection(target, { create: !out, env });
+    // a folder that a server has played on from its database (EXPERIMENTAL_DATABASE) holds the pictures and campaigns too, but no state.json
+    const played = out && !live(target, env) && fs.existsSync(path.join(target, "db", "active.json")) && !fs.existsSync(path.join(target, "state.json"));
+    const no = played ? "" : folderObjection(target, { create: !out, env });
     if (no) return no;
+    if (played && runningServer(target)) return `A server is using ${target} (process ${runningServer(target)}). Stop it first.`;
     if (out && Generations.inspect(realPath(target)).state === "uninitialised") return `There is no database in ${target}.`;
   }
   if (out && live(out, env)) return live(out, env);

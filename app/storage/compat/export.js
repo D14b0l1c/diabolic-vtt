@@ -18,6 +18,7 @@ const Documents = require("./documents.js");
 const Json = require("./json-text.js");
 const Layout = require("./layout.js");
 const { look } = require("./discover.js");
+const { inPlace } = require("../kept-in-place.js");
 
 // Every file that is made from rows: { path, kind, text, modifiedAt }. modifiedAt is null where the database does not know it.
 async function* rowFiles(storage) {
@@ -62,7 +63,14 @@ async function exportFiles(dataDir, out, { generation, ...runtime } = {}) {
       const imports = Imports.create(storage), run = await imports.readRun(), dates = new Map();
       if (run) for await (const f of imports.listFiles(run.id)) dates.set(f.path, f.modifiedAt);
       for await (const f of rowFiles(storage)) put({ ...f, modifiedAt: f.modifiedAt ?? dates.get(f.path) ?? null, bytes: Buffer.byteLength(f.text) }, (file, how) => fs.writeFileSync(file, f.text, how));
-      for await (const f of Files.create(storage).listFiles()) {
+      // After a server has played from it, the folder beside the database has the files, with what was added and removed since.
+      const played = await inPlace(storage), beside = played ? look(path.resolve(dataDir)) : null;
+      if (beside?.refused.length) throw new StorageError("STORAGE_IO", JSON.stringify(beside.refused[0].path) + " cannot be read (" + beside.refused[0].why + ").");
+      for (const f of beside?.files.filter(f => !f.database) ?? []) {
+        const { kind } = Layout.classify(f.path);
+        if (kind !== "temporary") put({ ...f, kind }, (file, how) => { fs.writeFileSync(file, "", how); fs.copyFileSync(f.from, file); });
+      }
+      if (!played) for await (const f of Files.create(storage).listFiles()) {
         if (f.digest && !assets.sound(f.digest, f.bytes)) throw new StorageError("DATABASE_DAMAGED", "The stored file of " + JSON.stringify(f.path) + " is missing or changed.");
         put(f, (file, how) => { fs.writeFileSync(file, "", how); if (f.digest) fs.copyFileSync(assets.pathOf(f.digest), file); });
       }

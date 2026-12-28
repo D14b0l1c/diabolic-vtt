@@ -8,7 +8,6 @@ const fs = require("node:fs");
 const path = require("node:path");
 const GameLibrary = require("../../engine/game-library.js");
 const MapConfiguration = require("../../engine/map-configuration.js");
-const RulesCatalog = require("../../engine/rules-catalog.js");
 const Rulesets = require("../../engine/rulesets.js");
 const Json = require("./json-text.js");
 const Documents = require("./documents.js");
@@ -166,15 +165,9 @@ function discover(folder) {
     if (record.mode !== "authoring" && about.fingerprint && about.fingerprint !== GameLibrary.fingerprint(path.join(root, ...where.split("/")))) issue("CAMPAIGN_CHANGED", false, where, "The game's copy of its campaign is not the one it started with. It is kept as it is.", gameId);
     return true;
   }
-  // The rules entries of the table, as the server reads them, with every field they have.
   function customOf(game, file, state) {
     const raw = Array.isArray(state.customContent) ? state.customContent : [];
-    let from = 0;
-    for (const e of RulesCatalog.cleanStored(raw)) {
-      const position = raw.findIndex((x, i) => i >= from && x && x.id === e.id && x.kind === e.kind);
-      from = position + 1;
-      game.custom.push({ key: ["custom", e.kind, e.id].join(":"), position, kind: e.kind, name: e.name.toWellFormed(), body: JSON.stringify(raw[position]) });
-    }
+    game.custom = Documents.customEntries(raw);
     if (game.custom.length < raw.length) issue("CUSTOM_ENTRIES_LEFT", false, file.path, (raw.length - game.custom.length) + " custom entries are not in order, and the server leaves them out. They stay in the saved game.", game.gameId);
   }
   function picturesOf(places, file, text) {

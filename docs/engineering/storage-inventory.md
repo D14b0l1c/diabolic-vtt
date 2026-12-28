@@ -1,6 +1,6 @@
 # Storage inventory
 
-What the server writes to the disk today, operation by operation: 69 operations, and 98 functions in the source that write. It is the list to work from before the game's data moves into a database: an operation that is not here has not been thought about, and must not be moved. A test keeps it complete ([The guard](#the-guard)).
+What the server writes to the disk today, operation by operation: 70 operations, and 100 functions in the source that write. It is the list to work from before the game's data moves into a database: an operation that is not here has not been thought about, and must not be moved. A test keeps it complete ([The guard](#the-guard)).
 
 The game is one object in memory. An action changes it, the sender is answered and every screen is told, and up to a second later the whole game is written as one file. `<game>` below is the game's own folder: the data folder itself for the first ("root") game, `games/<id>/` for the others. "Server" in the column Scope means data that belongs to no single game.
 
@@ -111,13 +111,14 @@ The game is one object in memory. An action changes it, the sender is answered a
 | `creator-picture` | POST /api/creator/picture and /remove | `creatorRoute` in server.js; `putPicture`, `removePicture` in engine/campaign-creator.js | a picture of the campaign | running game | after | every screen: the catalog (rules: also that the lists changed) | as creator-settings; a picture, its size | replaced through a temporary file and a rename, not flushed | no | campaign-creator |
 | `creator-materials` | POST /api/creator/materials | `creatorRoute` in server.js; `save` in engine/room-materials.js | what the DM is shown for a room | running game | after | every screen: the catalog (rules: also that the lists changed) | as creator-settings; the lists are valid | replaced through a temporary file and a rename, not flushed, always the same temporary name | no | room-materials, campaign-creator |
 
-### The database (switched off)
+### The database (switched off, or experimental)
 
 | Id | Entry point | Function and file | Reads and writes | Scope | Answered, relative to the write | Told to others | Checks before | How written | In a game backup | Test |
 |---|---|---|---|---|---|---|---|---|---|---|
 | `database` | none in the server: tools/import_built_in_content.js and tools/import_saved_games.js, and tools/installation_backup.js, which only copies it, run by hand | `begin`, `activate`, `sweep` in storage/sqlite/generations.js; `acquire` in storage/sqlite/lock.js; `probe` in storage/sqlite/probe.js; `loadSqlite` in storage/sqlite/connection.js | the `db` folder: which database is in use, its lock and the database itself ([SQLite foundation](sqlite-foundation.md)) | server | after | none | the runtime, the lock and the version of the tables | by SQLite in one transaction; the small files are replaced through a temporary file and a rename, flushed | no | storage/built-in |
 | `database-import` | none in the server: tools/import_saved_games.js, run by hand | `importFiles` in storage/compat/import.js; `keep`, `sweep` in storage/sqlite/assets.js | reads a whole data folder and never writes there; a new database and its stored files in another folder | server | after | none | the target has nothing but `db`; every row and file is read back; the source did not change meanwhile | into a database that nothing uses until all is verified; stored files through a temporary file and a rename, flushed | no | storage/saved-games, storage/saved-games-command |
 | `database-export` | none in the server: tools/import_saved_games.js, run by hand | `exportFiles` in storage/compat/export.js | today's files, from a database, in a folder that is new | server | after | none | the folder is not there yet or is empty; every digest | into a folder beside it, then one rename | no | storage/saved-games, storage/saved-games-command |
+| `database-play` | Only with EXPERIMENTAL_DATABASE=1 ([playing from the database](sqlite-foundation.md#playing-from-the-database)): every request, timer and closing screen that changed something; the first start | `writeTurn`, `inTurn`, `undoTurn` in server.js; `gather`, `commit` in storage/play.js; `putGame`, `putHero` in storage/sqlite/play.js; `place` in storage/kept-in-place.js | all that a turn changed, instead of `autosave`, `hero-sync` and the files of setups, names, records and the running game; once, the kept files to their places | running game and server | after | every screen, after the commit | epoch and revision of each game | one transaction with its receipt; the files through a temporary file and a rename, flushed | no | storage/play, storage/play-server |
 
 ### No write of the game
 
@@ -178,7 +179,7 @@ Kept in memory only, and lost at a restart: when the DM last did something (`dmA
 | `map-picture` | Uploaded maps | `<game>/map-uploads/` | files stay, named by their contents; rows say which game uses them |
 | `saved-hero` | Saved heroes and their pictures | `saved-heroes/` | server-wide rows with a revision; pictures as the other files |
 | `backup` | Backups of a game | `<game>/backups/` | an exported package of the whole game with its files; the old JSON files stay readable |
-| `database` | The database: published collections, or a copy of a data folder; no game is played from it | `db/`, only where one of the import commands made it | what the other rows move into |
+| `database` | The database: published collections, or a copy of a data folder; played from only with the experimental switch | `db/`, only where one of the import commands made it | what the other rows move into |
 | `reset-copy` | Copies made before a reset | `<game>/state-before-reset-<time>.json` | a backup like any other |
 | `unread-state` | Files that could not be read | `<game>/state.corrupt-<time>.json` | stay files, never imported silently |
 | `sign-in` | Sign-in records | `auth.json` | server-wide rows, never in a backup or export of a game; "last used" may stay delayed |

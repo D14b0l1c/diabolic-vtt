@@ -1,6 +1,6 @@
 "use strict";
 // The files that stay files, and the backups among them (docs/engineering/sqlite-foundation.md). The bytes are kept by
-// sqlite/assets.js, which must have them before their row is made. Not loaded by the server yet.
+// sqlite/assets.js, which must have them before their row is made. Loaded by the server only when it plays from the database (storage/play.js).
 const { given, inParts, pages } = require("./common.js");
 
 function create(storage) {

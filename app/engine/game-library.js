@@ -97,7 +97,7 @@ function copyName(name, taken, max) {
 // the original's and stay there.
 const GAME_FILES = ["map-names.json"], GAME_FOLDERS = ["uploads", "map-uploads", "map-configs"];
 
-function create({ dataDir, contentDir, packsDir = "", title = "Diabolic VTT", warn = () => {} }) {
+function create({ dataDir, contentDir, packsDir = "", title = "Diabolic VTT", warn = () => {}, storage = null }) {
   const DATA = path.resolve(dataDir), CONTENT = path.resolve(contentDir), PACKS = packsDir ? path.resolve(packsDir) : "";
   const GAMES = path.join(DATA, "games"), CAMPAIGNS = path.join(DATA, "campaigns");
   const warned = new Set(), warnOnce = m => { if (!warned.has(m)) { warned.add(m); warn(m); } };
@@ -266,8 +266,9 @@ function create({ dataDir, contentDir, packsDir = "", title = "Diabolic VTT", wa
   const making = new Map(), stageOf = id => path.join(GAMES, ".new-" + id);
   const inStage = (id, fn) => { making.set(id, stageOf(id)); try { return fn(); } finally { making.delete(id); } };
   const stateFolder = id => making.get(id) || (id === ROOT_ID ? DATA : gameFolder(id));
-  const records = GameRecords.create({ dir: GAMES, folder: id => making.get(id) || gameFolder(id) });
-  const states = GameState.create({ folder: stateFolder });
+  // storage: another way of keeping the records and the live games, with the same functions (storage/play.js); without it, today's files
+  const records = storage ? storage.records : GameRecords.create({ dir: GAMES, folder: id => making.get(id) || gameFolder(id) });
+  const states = storage ? storage.states : GameState.create({ folder: stateFolder });
   function cleanRecord(raw, id) {
     if (!record(raw) || raw.version !== 1 || raw.id !== id) throw new TypeError("not a game record");
     const c = record(raw.campaign) ? raw.campaign : {};
@@ -344,6 +345,7 @@ function create({ dataDir, contentDir, packsDir = "", title = "Diabolic VTT", wa
         joinCode: newCode(), dmKeyHash: sha256(dmKey), createdAt: isoNow(), lastPlayedAt: null, ...(openDm === true && mode !== "authoring" ? { openDm: true } : {}) };
       inStage(id, () => saveRecord(r));
       fs.renameSync(tmp, dir);
+      if (storage) storage.ifDropped(() => discard(dir)); // its record may still not be saved
       return { game: readRecord(id), dmKey };
     } catch (e) { fs.rmSync(tmp, { recursive: true, force: true }); throw e; }
   }

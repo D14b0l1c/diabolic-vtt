@@ -1,0 +1,141 @@
+"use strict";
+// EXPERIMENTAL. Playing from the database (docs/engineering/sqlite-foundation.md, "Playing from the database"). server.js loads this only
+// when EXPERIMENTAL_DATABASE=1. It opens the database of the data folder, or says why not; reads what the server needs into memory
+// (storage/working.js); and makes every change of the running game a turn (storage/turns.js) and one commit.
+const crypto = require("node:crypto");
+const { StorageError } = require("./contract.js");
+const Client = require("./sqlite/client.js");
+const Generations = require("./sqlite/generations.js");
+const Games = require("./repositories/games.js");
+const Setups = require("./repositories/room-setups.js");
+const Heroes = require("./repositories/saved-heroes.js");
+const Imports = require("./repositories/imports.js");
+const Layout = require("./compat/layout.js");
+const { place } = require("./kept-in-place.js");
+const { OWN } = require("./sqlite/play.js");
+const Outbox = require("./outbox.js");
+const Turns = require("./turns.js");
+const Working = require("./working.js");
+
+const REOPEN_MS = 5000; // how often a disk that refused is tried again, and only when somebody wants to change something
+let opened = null;
+
+// Only a database that an import filled, read back whole, and put in use.
+async function verified(storage) {
+  const run = await Imports.create(storage).readRun();
+  if (!run) throw new StorageError("NOT_IMPORTED", "Make one with tools/import_saved_games.js.");
+  const open = run.state === "verified" ? (await Imports.create(storage).listIssues(run.id)).filter(i => i.blocking && !i.resolvedAt) : null;
+  if (!open || open.length) throw new StorageError("IMPORT_BLOCKED", open ? "Problems left: " + open.length + "." : "The import did not end.");
+  const check = await storage.call("database.check");
+  if (!check.ok) throw new StorageError("DATABASE_DAMAGED", [...check.problems, check.orphans ? "Rows are left that point at nothing." : ""].filter(Boolean).join("; ").slice(0, 300));
+}
+async function readGame(storage, gameId) {
+  const state = await Games.create(storage).readState(gameId), setups = Setups.create(storage), list = [];
+  for (const { key } of await setups.listSetups(gameId)) list.push(await setups.readSetup(gameId, key));
+  return { text: state ? state.text : null, setups: list, names: await setups.listNames(gameId) };
+}
+async function readAll(storage) {
+  const games = Games.create(storage), heroes = Heroes.create(storage), rows = [], library = [];
+  for (const g of await games.listGames()) { const state = await games.readState(g.gameId); rows.push({ gameId: g.gameId, epoch: g.epoch, rev: g.rev, record: g.record, ...await games.readAccess(g.gameId), savedAt: state ? state.savedAt : null }); }
+  for (const { heroId } of await heroes.listHeroes()) library.push(await heroes.readHero(heroId));
+  const working = Working.create({ games: rows, active: await games.readActive(), heroes: library });
+  const running = working.activeId() ?? Layout.ROOT_ID;
+  if (!working.isOpen(running)) working.put(running, await readGame(storage, running));
+  return working;
+}
+
+// options are those of sqlite/client.js, for tests.
+async function open(dataDir, options = {}) {
+  const storage = await Client.open(dataDir, options);
+  try {
+    await verified(storage);
+    const placed = await place(storage, dataDir);
+    return play(storage, await readAll(storage), { placed });
+  } catch (e) { await storage.close(); throw e; }
+}
+
+function play(storage, working, about) {
+  const outbox = Outbox.create();
+  let hooks = null, triedAt = 0, turns = null;
+
+  // A worker that died is started again. A disk that refused is tried again now and then.
+  async function wellAgain() {
+    const { state } = storage.health();
+    if (state === "crashed" || (state === "blocked" && Date.now() - triedAt > REOPEN_MS)) { triedAt = Date.now(); await storage.reopen(); }
+  }
+  const commandOf = plan => ({ gameId: plan.receipt.gameId, epoch: plan.games.reduce((n, g) => (g.gameId === plan.receipt.gameId ? g.epoch + (g.replaced ? 1 : 0) : n), 1), principal: plan.receipt.principal, command: plan.receipt.command });
+  const running = () => hooks.running();
+  const wire = {
+    mark: () => hooks.mark(),
+    gather({ all, receipt }) {
+      hooks.write();
+      if (!all && !working.hasChanges()) return null;
+      const plan = working.take(running());
+      return { ...plan, receipt: { gameId: running(), principal: OWN, digest: "sha256:" + crypto.createHash("sha256").update(receipt.command).digest("hex"), result: "{}", ...receipt } };
+    },
+    async commit(plan) { await wellAgain(); return storage.call("game.commit", plan); },
+    settle(plan, { games }) { working.settle(plan, games); working.keepOnly(running()); },
+    undo(mark, how) { working.drop(); hooks.undo(mark, how); working.drop(); },
+    // Answers what the commit made, or null when it was not made. The receipt decides; the numbers of the games only confirm it.
+    async find(plan) {
+      if (["crashed", "blocked"].includes(storage.health().state)) await storage.reopen();
+      const kept = await storage.call("receipt.read", commandOf(plan)), games = Games.create(storage), at = [];
+      for (const g of plan.games) { const r = await games.readGame(g.gameId); if (r) at.push({ gameId: g.gameId, epoch: r.epoch, rev: r.rev }); }
+      if (kept && kept.digest === plan.receipt.digest) return { games: at };
+      if (plan.games.some(g => (at.find(a => a.gameId === g.gameId)?.rev ?? 0) !== g.rev)) throw new StorageError("REVISION_CONFLICT", "Something else changed the game.");
+      return null;
+    },
+    async reload() {
+      await wellAgain();
+      const fresh = await readAll(storage);
+      Object.assign(working, fresh); // the very functions that were handed out go on: see below
+    },
+    receipt: c => storage.call("receipt.read", { gameId: running(), epoch: working.at(running())?.epoch ?? 1, principal: c.principal, command: c.id }),
+    now: () => working.at(running()) ?? { epoch: 1, rev: 0 }
+  };
+  turns = Turns.create({ outbox, hooks: wire });
+  // the interfaces look their functions up each time, so that reload() can put a new working copy under them
+  const through = name => new Proxy({}, { get: (_, fn) => (...args) => working[name][fn](...args) });
+  const forGame = { ...about, states: through("states"), records: through("records"), setups: through("setups"),
+    heroes: { load: () => working.heroes.load(), save: e => working.heroes.save(e), afterwards: fn => working.afterwards(fn) },
+    // hooks: running() the running game's id; mark(); write() puts the running game into states and heroes; undo(mark, { tell })
+    start(h) { hooks = h; return turns.run({ work: () => turns.changed() }); },
+    turn: turns.run, timer: work => () => { turns.runNow(work); }, changed: turns.changed, watch: outbox.watch,
+    read: async gameId => { if (!working.isOpen(gameId)) working.put(gameId, await readGame(storage, gameId)); },
+    custom: (gameId, raw) => working.custom(gameId, raw), replaced: gameId => working.replaced(gameId), activeId: () => working.activeId(),
+    afterwards: fn => working.afterwards(fn), ifDropped: fn => working.ifDropped(fn),
+    at: () => wire.now(), textNow: gameId => working.textNow(gameId),
+    health() {
+      const t = turns.health(), s = storage.health();
+      return { experimental: true, ...t, database: s.state, schemaVersion: s.schemaVersion, restarts: s.restarts, walBytes: s.walBytes, ...wire.now() };
+    },
+    async close() { await turns.close(); await storage.close(); }
+  };
+  return forGame;
+}
+
+// ---------- for server.js ----------
+// The switch: on only for "1". Anything else that is not plainly off is a mistake, and a mistake never starts another game.
+function wanted(value) {
+  if (value === "1") return true;
+  throw new Error("EXPERIMENTAL_DATABASE is \"" + String(value).slice(0, 20) + "\". It is 1 to play from the database (experimental), and is left out otherwise.");
+}
+// The opened database, once begin() is done; null before.
+const ready = () => opened;
+// Opens the database and then loads the server's module again. Nothing starts when there is no database to play from.
+function begin(value, dataDir, again) {
+  (async () => {
+    wanted(value);
+    const place_ = Generations.inspect(dataDir);
+    if (place_.state === "uninitialised") throw new StorageError("NOT_INITIALISED", "There is none in " + dataDir + ".");
+    console.warn("EXPERIMENTAL: this server plays from the database in " + dataDir + ". Use it on a test installation only.");
+    opened = await open(dataDir);
+    if (opened.placed) console.log("The " + opened.placed + " files that the database had kept were put in their places.");
+  })().then(again, e => {
+    console.error("\n*** THE SERVER DID NOT START ***\nIt was asked to play from the database (EXPERIMENTAL_DATABASE), and that is not possible.\n" + (e.code ? e.code + ": " : "") + e.message +
+      "\nNo game was changed. Make a database with tools/import_saved_games.js --activate, or start without EXPERIMENTAL_DATABASE to play from the files.\n");
+    process.exit(1);
+  });
+}
+
+module.exports = { open, begin, ready };
