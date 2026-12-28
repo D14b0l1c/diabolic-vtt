@@ -4,6 +4,7 @@
 //   check(data)       reads one monster's fields and says what is wrong with each, by its path
 //   readText(text)    reads stat blocks pasted as text (the layout of the SRD 5.1)
 //   readFile(text)    reads a monster file (JSON) or, when it is no JSON, pasted stat blocks
+//   gaps(raw, findings)   what could not be read, as boxes a person can fill in or skip; fill(raw, findings, answers) puts the answers in
 //   pack(list)        writes monsters as such a file
 //   validate(entry)   the findings for one entry of such a file ({ name, data }), for whoever reads the file's envelope
 //   compile(data)     makes the creature profile (engine/creature-profiles.js) the tabletop rolls from, and says what stays with the DM
@@ -213,12 +214,72 @@
     return out;
   }
 
+  // ---------- what could not be read ----------
+  // One box for each spot a person can put right: { path, label, help, box: "text" | "long" | "number" | "choice", options?, value, skip, optional? }.
+  // path is the finding's own, value what was read there, and skip the sentence that says what happens when the box is left empty. After those come,
+  // marked optional, the other standard fields of a 2014 stat block that are empty: many monsters have no use for them.
+  const TITLES = { traits: "trait", actions: "action", reactions: "reaction", legendaryActions: "legendary action" };
+  const ABILITY_NAMES = { str: "Strength", dex: "Dexterity", con: "Constitution", int: "Intelligence", wis: "Wisdom", cha: "Charisma" };
+  // path of a plain field -> [label, help, box, stand-in ("" leaves it out), options]
+  const SPOTS = {
+    name: ["Name", "What is it called?", "text", "Unnamed monster"], size: ["Size", "", "choice", "Medium", SIZES], type: ["Kind of creature", "For example: beast, undead, dragon", "text", "creature"],
+    ac: ["Armor class", "A number from 1 to 40", "number", "10"], hp: ["Hit points", "A number from 1 to 9999", "number", "10"], speed: ["Speed", "For example: 30 ft., fly 60 ft.", "text", "30 ft."],
+    cr: ["Challenge rating", "How hard it is to beat", "choice", "", CRS], xp: ["Experience points", "A number", "number", ""], hitDice: ["Hit dice", "For example: 2d6 or 19d12 + 133", "text", ""], saves: ["Saving throws", "For example: Dex +6, Con +13", "text", ""],
+    tags: ["Tags", "For example: goblinoid", "text", ""], alignment: ["Alignment", "For example: neutral evil", "text", ""], acNote: ["Armor", "For example: natural armor", "text", ""], skills: ["Skills", "For example: Stealth +6", "text", ""],
+    senses: ["Senses", "For example: darkvision 60 ft.", "text", ""], languages: ["Languages", "For example: Common", "text", ""], vulnerabilities: ["Vulnerable to", "For example: fire", "text", ""], resistances: ["Resists", "For example: cold", "text", ""],
+    immunities: ["Immune to damage", "For example: poison", "text", ""], conditionImmunities: ["Immune to conditions", "For example: charmed", "text", ""], legendaryIntro: ["Legendary actions, the first lines", "", "long", ""] };
+  const STANDARD = ["alignment", "tags", "acNote", "hitDice", "saves", "skills", "vulnerabilities", "resistances", "immunities", "conditionImmunities", "senses", "languages"];
+  const segments = path => path.split("/").slice(path.startsWith("/data/") ? 2 : 1);
+  function gaps(raw, findings) {
+    if (!record(raw) || raw.form !== undefined) return [];
+    const out = [], shown = v => (typeof v === "string" || typeof v === "number" ? clean(v) : "");
+    const plain = (path, k) => { const [label, help, box, stand, options] = SPOTS[k]; out.push({ path, label, help, box, ...(options ? { options: options.slice() } : {}), value: shown(raw[k]), skip: k === "cr" ? "it is left open, and the bonus for skills and saves is +2" : stand ? stand + " is used" : "it is left out" }); };
+    const score = k => out.push({ path: "/data/abilities/" + k, label: ABILITY_NAMES[k], help: "A number from 1 to 30", box: "number", value: record(raw.abilities) ? shown(raw.abilities[k]) : "", skip: "10 is used" });
+    for (const f of findings) {
+      const [k, i, part] = segments(f.path || "");
+      if (k === "abilities") { if (i) score(i); else ABIL.forEach(score); }
+      else if (SECTIONS.includes(k) && part) {
+        const e = Array.isArray(raw[k]) && record(raw[k][i]) ? raw[k][i] : {}, name = shown(e.name), text = shown(e.text), what = TITLES[k];
+        if (part === "name") out.push({ path: f.path, label: "Name of the " + what, help: text ? "It says: " + text.slice(0, 120) : "", box: "text", value: name, skip: "this " + what + " is left out" });
+        else out.push({ path: f.path, label: "What “" + name.slice(0, 80) + "” does", help: "", box: "long", value: text, skip: "this " + what + " is left out" });
+      } else if (Object.hasOwn(SPOTS, k) && i === undefined) plain(f.path, k);
+    }
+    const asked = new Set(out.map(g => g.path)), add = path => { if (!asked.has(path)) out[out.length - 1].optional = true; };
+    for (const k of STANDARD) if (!asked.has("/data/" + k) && !shown(raw[k]) && (raw[k] ?? "") === "") { plain("/data/" + k, k); add("/data/" + k); }
+    if (!asked.has("/data/actions") && !(Array.isArray(raw.actions) && raw.actions.length)) { out.push({ path: "/data/actions", label: "What it can do on its turn", help: "One line for each, with its name first. For example: Bite. Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 5 (1d6 + 2) piercing damage.", box: "long", value: "", skip: "it has no actions" }); add("/data/actions"); }
+    return out;
+  }
+  // lines as a person types them, "Bite. What it does." -> entries; a line that does not begin with a name carries on the one before
+  function entriesOf(text) {
+    const out = [];
+    for (const l of String(text || "").split(/\n/).map(clean).filter(Boolean)) { const name = entryName(l); if (name) out.push({ name, text: l.slice(name.length + 1).trim() || name }); else if (out.length) out[out.length - 1].text += " " + l; else out.push({ name: "Action", text: l }); }
+    return out;
+  }
+  // The monster with the answers in it: answers is { path: text }, an empty or missing one is a spot that was skipped. Answers { raw, skipped }: the
+  // fields, to be checked again, and one sentence for each skipped spot, for the person and the DM's notes.
+  function fill(raw, findings, answers) {
+    const out = structuredClone(raw), skipped = [], drop = new Set();
+    for (const g of gaps(raw, findings)) {
+      if (g.path === "/data/actions") { const list = entriesOf(record(answers) ? answers[g.path] : ""); if (list.length) out.actions = list; continue; }
+      const given = clean(record(answers) && Object.hasOwn(answers, g.path) ? answers[g.path] : ""), [k, i, part] = segments(g.path);
+      if (!given && g.optional) continue;
+      if (!given) skipped.push(g.label + ": " + g.skip + ".");
+      if (k === "abilities") { if (!record(out.abilities)) out.abilities = {}; out.abilities[i] = given || 10; }
+      else if (part) { if (!given) drop.add(k + "/" + i); else { if (!record(out[k][i])) out[k][i] = {}; out[k][i][part] = given; } }
+      else if (given || SPOTS[k][3]) out[k] = given || SPOTS[k][3];
+      else delete out[k];
+    }
+    for (const s of SECTIONS) if (Array.isArray(out[s])) out[s] = out[s].filter((_, i) => !drop.has(s + "/" + i));
+    return { raw: out, skipped };
+  }
+
   // ---------- files ----------
   // A monster file: this app's homebrew file ({ format, schemaVersion: 1, ruleset, entries: [{ kind: "monster", id, name, data }] }), one monster's
   // fields, or a list of them. Anything that is no JSON is read as pasted stat blocks. Answers { monsters: [{ data, findings, name }], skipped, findings }.
   function readFile(text) {
     const s = String(text || "").replace(/^\ufeff/, "").trim(), stop = m => ({ monsters: [], skipped: [], findings: [finding("error", "FORMAT_UNSUPPORTED", "", m)] });
     if (!s) return stop("There is nothing to read.");
+    if (s.startsWith("%PDF-")) return stop("This is a PDF, which cannot be read here. Open it, select the monster's text, copy it, and paste it in the box.");
     if (s.length > LIMIT.fileChars) return stop("The file is over " + LIMIT.fileChars / 1e6 + " MB.");
     let list = [], skipped = [], findings = [];
     if (/^[[{]/.test(s)) {
@@ -236,7 +297,7 @@
     } else { const r = readText(s); list = r.monsters; findings = r.findings; }
     if (list.length > LIMIT.monsters) return stop("A file may hold up to " + LIMIT.monsters + " monsters; this one has " + list.length + ".");
     if (!list.length && !findings.length) findings.push(finding("error", "NO_MONSTER", "", "The file holds no monster."));
-    return { monsters: list.map((x, i) => ({ name: (record(x) && clean(x.name).slice(0, 80)) || "Monster " + (i + 1), ...check(x) })), skipped, findings };
+    return { monsters: list.map((x, i) => ({ name: (record(x) && clean(x.name).slice(0, 80)) || "Monster " + (i + 1), raw: x, ...check(x) })), skipped, findings };
   }
   const validate = entry => check(record(entry) && record(entry.data) ? { ...entry.data, name: entry.name } : null).findings;
   // Ids that belong to the application or name no collection: a campaign called "Winter Wonderland" exports as "my-winter-wonderland".
@@ -343,5 +404,5 @@
     if (d.source) out.push("", "*" + (d.source.attribution || ["Source: " + (d.source.name || "not named"), d.source.license].filter(Boolean).join(", ") + ".") + "*");
     return out.join("\n");
   }
-  return Object.freeze({ FORMAT, RULESET, ABIL, SIZES, CRS, XP, SECTIONS, LIMIT, clean, slug, pointer, proficiency, check, savesOf, attackRow, attackText, average, readText, readFile, pack, validate, leveled, compile, markdown, typeLine });
+  return Object.freeze({ FORMAT, RULESET, ABIL, SIZES, CRS, XP, SECTIONS, LIMIT, clean, slug, pointer, proficiency, check, savesOf, attackRow, attackText, average, readText, readFile, gaps, fill, pack, validate, leveled, compile, markdown, typeLine });
 });

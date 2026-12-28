@@ -117,6 +117,35 @@ test("a monster that grows with the party's level is carried as its whole profil
   put(lurker()); const grown = put(S.leveled({ ...p, name: "Bog Lurker" }), true); assert.deepEqual([grown.scales, grown.statBlock], [true, undefined]); assert.equal(readProfile(here, "Bog Lurker").statBlock, undefined);
 });
 
+test("a spot that was not read is a box in plain words: filled in, skipped with a stand-in the notes name, or asked again", () => {
+  const r = S.readFile("Mud Thing\nLarge beast, unaligned\nArmor Class tall\nHit Points 7\nSpeed 30 ft.\nChallenge 1 (200 XP)\nActions\nBite. Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 5 (1d6 + 2) piercing damage."), m = r.monsters[0];
+  assert.equal(m.data, null);
+  const every = S.gaps(m.raw, m.findings), open = every.filter(g => !g.optional); assert.deepEqual(open.map(g => g.path), ["/data/ac", ...S.ABIL.map(k => "/data/abilities/" + k)]);
+  // every other standard field of a stat block that is empty, as one it can do without
+  assert.deepEqual(every.filter(g => g.optional).map(g => g.path.slice(6)), ["tags", "acNote", "hitDice", "saves", "skills", "vulnerabilities", "resistances", "immunities", "conditionImmunities", "senses", "languages"]);
+  assert.ok(every.every(g => g.label && g.skip && ["text", "long", "number", "choice"].includes(g.box) && !/data|JSON|\bac\b/.test(g.label + g.help + g.skip)), "no field names");
+  const before = JSON.stringify(m.raw), part = S.fill(m.raw, m.findings, { "/data/ac": "14", "/data/abilities/str": "18" }); assert.equal(JSON.stringify(m.raw), before, "what was read is not changed");
+  const done = S.check(part.raw); assert.deepEqual(done.findings, []); assert.deepEqual([done.data.ac, done.data.abilities.str, done.data.abilities.dex], [14, 18, 10]);
+  assert.equal(part.skipped.length, 5); assert.equal(part.skipped[0], "Dexterity: 10 is used.");
+  const more = S.fill({ ...lurker(), actions: [] }, [], { "/data/senses": "darkvision 60 ft.", "/data/actions": "Bite. Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 5 (1d6 + 2) piercing damage.\nMud Spray. It sprays mud\nat everybody." });
+  assert.deepEqual([more.skipped, more.raw.senses, more.raw.actions.map(a => a.name), more.raw.actions[1].text], [[], "darkvision 60 ft.", ["Bite", "Mud Spray"], "It sprays mud at everybody."]);
+  // every spot of a hopeless entry can be skipped, whatever is wrong with it
+  const wreck = { name: "", size: "big", type: 5, ac: 0, hp: "many", hitDice: "lots", saves: "all of them", cr: "1/3", xp: -1, senses: "x".repeat(900), abilities: { str: 99 }, traits: [{ name: "Odd" }, { text: "Nameless." }, { name: "Good", text: "Stays." }] };
+  const all = S.fill(wreck, S.validate({ name: "", data: wreck }), {}), ok = S.check(all.raw); assert.ok(ok.data, JSON.stringify(ok.findings)); assert.deepEqual([ok.data.name, ok.data.size, ok.data.type, ok.data.hp, ok.data.traits], ["Unnamed monster", "Medium", "creature", 10, [{ name: "Good", text: "Stays." }]]);
+  assert.deepEqual(S.gaps({ name: "X", form: "levels" }, S.validate({ name: "X", data: { form: "levels" } })), [], "a profile is not put right box by box"); assert.deepEqual(S.gaps(null, []), []);
+  assert.ok(S.compile(ok.data).profile);
+
+  // on the page: a bad answer stays in its box and says why, a skipped one is not asked again, two without a name do not share one
+  const list = S.readFile(JSON.stringify([{ ...lurker(), name: "", ac: "x" }, { ...lurker(), name: "", cr: "" }])).monsters;
+  list[0] = Builder.answered(list, 0, { "/data/ac": "99" }); assert.equal(list[0].data, null); assert.deepEqual(Builder.openGaps(list[0]).filter(g => !g.optional).map(g => g.path), ["/data/ac"]);
+  let html = Builder.importHtml({ text: "", result: { monsters: list, skipped: [], findings: [] } }, []); assert.match(html, /data-gap="\/data\/ac" value="99"/); assert.match(html, /1 spot to fill in or skip/); assert.match(html, /whole number from 1 to 40/);
+  list[0] = Builder.answered(list, 0, { "/data/ac": "9" }); list[1] = Builder.answered(list, 1, {}); assert.deepEqual(list.map(m => m.data.name), ["Unnamed monster", "Unnamed monster 2"]);
+  assert.deepEqual(Builder.openGaps(list[1]).filter(g => !g.optional), [], "skipped: the open challenge rating is not asked again"); assert.match(Builder.skippedNote(list[1]), /Name: .*Challenge rating: /);
+  html = Builder.importHtml({ text: "", result: { monsters: list, skipped: [], findings: [] } }, []); assert.doesNotMatch(html, /Leave it empty|class="bad"/); assert.equal(html.match(/<b class="">Ready<\/b>/g).length, 2);
+  const evil = S.readFile(JSON.stringify([{ ...lurker(), ac: '"><img src=x onerror=1>', name: "<b>Z" }])); assert.doesNotMatch(Builder.importHtml({ text: "", result: evil }, []), /<img|<b>Z/);
+  assert.match(S.readFile("%PDF-1.6 x").findings[0].message, /copy it, and paste/);
+});
+
 test("the profile: multiattack, thrown weapons, own save DCs, recharge, legendary numbers, and defenses the table must not guess", () => {
   const d = S.compile(S.check(srd("Adult Red Dragon")).data), s = Profiles.stats(Profiles.check(d.profile), 5), w = n => s.powers.find(p => p.name.startsWith(n));
   assert.deepEqual([s.attacks, s.legendaryActions, s.legendaryResistance, s.saves.con, s.saves.str], [3, 3, 3, 13, 8]);
