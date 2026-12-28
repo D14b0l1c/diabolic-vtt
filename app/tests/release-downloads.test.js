@@ -69,6 +69,20 @@ test("the check finds a changed, missing, extra or rebuilt file", t => {
   assert.deepEqual(check(), []);
 });
 
+test("a campaign's monsters are a file of the release, checked against this checkout", t => {
+  const { root, out } = repo(t), folder = "campaigns/winter-wonderland/content/monster-profiles", git = (...a) => execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@example.com", "-c", "commit.gpgsign=false", ...a], { cwd: root, stdio: "pipe" });
+  put(root, "docker-compose.yml", "      - ./campaigns/winter-wonderland:/packs/winter-wonderland:ro\n"); put(root, "campaigns/winter-wonderland/campaign.json", { version: 1, ruleset: "5e-2014", id: "winter-wonderland", title: "Winter", features: {} });
+  put(root, folder + "/Ember Imp.json", fs.readFileSync(path.join(ROOT, folder, "Ember Imp.json"), "utf8")); git("add", "-A"); git("commit", "-qm", "winter");
+  const { catalog } = Release.buildRelease({ root, out, image: IMAGE }), [c] = catalog.collections, file = path.join(out, "winter-wonderland-monsters.json"), check = () => Release.verifyRelease({ root, dir: out }).join("; ");
+  assert.deepEqual([catalog.collections.length, c.asset, c.contents, c.installable, c.sha256], [1, "winter-wonderland-monsters.json", { monster: 1 }, false, sha(fs.readFileSync(file))]);
+  assert.equal(check(), "");
+  const was = fs.readFileSync(file), sums = path.join(out, "SHA256SUMS"), old = fs.readFileSync(sums, "utf8"), changed = Buffer.from(was.toString("utf8").replace("Ember Imp", "Ember Amp"));
+  fs.writeFileSync(file, changed); assert.match(check(), /monsters\.json does not match SHA256SUMS/);
+  fs.writeFileSync(sums, old.replace(sha(was), sha(changed))); assert.match(check(), /does not hold the monsters of this checkout/);
+  fs.writeFileSync(file, was); fs.writeFileSync(sums, old); assert.equal(check(), "");
+  put(root, "app/monster-profiles/new.json", {}); assert.throws(() => Release.buildRelease({ root, out: path.join(root, "..", "second"), image: IMAGE }), /not committed \(app\/monster-profiles\/new\.json/);
+});
+
 test("arguments", () => {
   assert.equal(Release.parseArgs(["--verify", "x"]).verify, "x");
   for (const bad of [[], ["--out", "x"], ["--verify", "x", "--out", "y"], ["--publish", "x"]]) assert.throws(() => Release.parseArgs(bad));

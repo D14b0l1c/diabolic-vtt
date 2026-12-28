@@ -17,7 +17,7 @@ the engine modules, the API, the Campaign Creator's round trip, and how it is te
 | `app/installer/` | Changes the campaigns of a ready-made server; not part of the running server ([installer](installer.md)) |
 | `app/openapi.json` | The OpenAPI 3.1 description of every route and action |
 | `app/tests/` | The regression suite (`*.test.js`), the security and performance suites in `security/` and `performance/`, test kits and save fixtures |
-| `tools/` | Publication tools (Python), the DM walkthrough and stat block generators, release tools, the CI helpers in `tools/ci/`, the [distribution inventory](distribution-inventory.md) [campaign downloads](campaign-downloads.md) and [release downloads](release-downloads.md) in `tools/distribution/` |
+| `tools/` | Publication tools (Python), the DM walkthrough and stat block generators, release tools, the CI helpers in `tools/ci/`, the [distribution inventory](distribution-inventory.md) [campaign downloads](campaign-downloads.md), [monster downloads](monster-downloads.md) and [release downloads](release-downloads.md) in `tools/distribution/` |
 | `distribution/` | The Compose file, settings, installer launchers and packs folder of a server that runs a ready-made image ([selected campaigns](selected-campaigns.md)) |
 | `campaigns/` | The shipped campaign packs: Halloween Haunted Mansion and Winter Wonderland |
 | `VTT Engine/Starter Campaign/` | A small generic campaign that shows the pack format |

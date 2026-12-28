@@ -2,7 +2,8 @@
 // The files of one release, for a maintainer to look at and publish by hand (docs/release-downloads.md):
 //
 //   <id>.zip                          each official campaign (build-packs.js)
-//   catalog-<version>.json            what the release holds: the image, and each campaign's version, size and checksum
+//   <id>-monsters.json                the monsters of a campaign as a collection of their own (monster-collections.js)
+//   catalog-<version>.json            what the release holds: the image, and each campaign's and collection's version, size and checksum
 //   diabolic-vtt-setup-<version>.zip  the Compose file, settings, installer, catalog and an empty packs folder
 //   diabolic-vtt-full-<version>.zip   the same with every campaign already unpacked in packs/
 //   diabolic-vtt-campaigns-<version>.zip  every campaign ZIP, the catalog and the licence notices
@@ -20,6 +21,7 @@ const os = require("node:os");
 const path = require("node:path");
 const crypto = require("node:crypto");
 const Build = require("./build-packs.js");
+const Monsters = require("./monster-collections.js");
 
 const ROOT = path.resolve(__dirname, "..", "..");
 const ENGINE = path.join(ROOT, "app", "engine");
@@ -31,9 +33,9 @@ const shaFile = f => { const h = crypto.createHash("sha256"), fd = fs.openSync(f
 const json = v => JSON.stringify(v, null, 2) + "\n";
 const names = v => ({ catalog: "catalog-" + v + ".json", setup: "diabolic-vtt-setup-" + v + ".zip", full: "diabolic-vtt-full-" + v + ".zip", campaigns: "diabolic-vtt-campaigns-" + v + ".zip" });
 
-function catalogOf(list, version, image) {
+function catalogOf(list, version, image, collections) {
   return { catalogFormat: CATALOG_FORMAT, release: version, draft: /-dev\b/.test(version) || !image.includes("@sha256:") || list.uncommittedChanges, commit: list.commit, image,
-    packs: list.packs.map(p => ({ id: p.id, title: p.title, revision: p.fingerprint, schemaVersion: p.schemaVersion, ruleset: p.ruleset, asset: p.file, downloadBytes: p.downloadBytes, expandedBytes: p.expandedBytes, files: p.files, sha256: p.sha256, requires: ["play"], noticeFiles: p.notices })) };
+    packs: list.packs.map(p => ({ id: p.id, title: p.title, revision: p.fingerprint, schemaVersion: p.schemaVersion, ruleset: p.ruleset, asset: p.file, downloadBytes: p.downloadBytes, expandedBytes: p.expandedBytes, files: p.files, sha256: p.sha256, requires: ["play"], noticeFiles: p.notices })), collections };
 }
 
 // The three bundles, made in `to` from the campaign ZIPs in `from`, the catalog and the repository's distribution folder.
@@ -59,11 +61,16 @@ function buildRelease({ root = ROOT, out, image, allowChanges = false }) {
   if (!IMAGE.test(image || "")) throw new Error("--image must name an image, for example registry/name@sha256:<digest>");
   if (fs.existsSync(out) && fs.readdirSync(out).length) throw new Error("the output folder is not empty");
   const version = JSON.parse(fs.readFileSync(path.join(root, "app", "package.json"), "utf8")).version;
-  const list = Build.buildPacks({ root, out, allowChanges }), catalog = catalogOf(list, version, image);
+  const list = Build.buildPacks({ root, out, allowChanges });
   try {
+    // a campaign's own folder was looked at with the campaign; a collection's may lie in the application
+    const monsters = Monsters.buildCollections(root, list.packs.map(p => p.id)), loose = Build.uncommitted(root, Monsters.COLLECTIONS.map(c => c.folder));
+    if (loose.length && !allowChanges) throw new Error("the repository has files that are not committed (" + loose.slice(0, 5).join(", ") + ")");
+    const catalog = catalogOf({ ...list, uncommittedChanges: list.uncommittedChanges || loose.length > 0 }, version, image, monsters.map(m => m.entry));
+    for (const m of monsters) fs.writeFileSync(path.join(out, m.entry.asset), m.bytes);
     fs.rmSync(path.join(out, "packs.json")); // the catalog says it all
     fs.writeFileSync(path.join(out, names(version).catalog), json(catalog));
-    const made = [...catalog.packs.map(p => p.asset), names(version).catalog, ...bundles(root, out, out, catalog)].sort();
+    const made = [...catalog.packs.map(p => p.asset), ...catalog.collections.map(c => c.asset), names(version).catalog, ...bundles(root, out, out, catalog)].sort();
     fs.writeFileSync(path.join(out, "SHA256SUMS"), made.map(f => shaFile(path.join(out, f)) + "  " + f + "\n").join(""));
     return { catalog, files: made.map(f => ({ name: f, bytes: fs.statSync(path.join(out, f)).size })) };
   } catch (e) { for (const f of fs.readdirSync(out)) fs.rmSync(path.join(out, f), { recursive: true, force: true }); throw e; } // it was empty before
@@ -89,7 +96,8 @@ function verifyRelease({ root = ROOT, dir }) {
   let catalog; try { catalog = JSON.parse(fs.readFileSync(path.join(dir, found[0]), "utf8")); } catch (e) { return [found[0] + " cannot be read: " + e.message]; }
   if (catalog.catalogFormat !== CATALOG_FORMAT || !Array.isArray(catalog.packs) || !IMAGE.test(catalog.image || "") || found[0] !== names(catalog.release).catalog) return [found[0] + " is not a catalog this tool reads"];
   if (catalog.packs.some(p => !/^[a-z0-9][a-z0-9-]*$/.test(p.id) || p.asset !== p.id + ".zip")) return ["the catalog names a file that is not a campaign's"];
-  const n = names(catalog.release), want = [...catalog.packs.map(p => p.asset), ...Object.values(n)].sort();
+  if (!Array.isArray(catalog.collections) || catalog.collections.some(c => !/^[a-z0-9][a-z0-9-]*$/.test(c.id) || c.asset !== c.id + ".json")) return ["the catalog names a file that is not a collection's"];
+  const n = names(catalog.release), want = [...catalog.packs.map(p => p.asset), ...catalog.collections.map(c => c.asset), ...Object.values(n)].sort();
   for (const f of want) if (!here.includes(f)) problems.push(f + " is missing");
   for (const f of here) if (f !== "SHA256SUMS" && !want.includes(f)) problems.push(f + " is not part of the release");
   let sums = ""; try { sums = fs.readFileSync(path.join(dir, "SHA256SUMS"), "utf8"); } catch { problems.push("SHA256SUMS is missing"); }
@@ -99,6 +107,9 @@ function verifyRelease({ root = ROOT, dir }) {
   const actual = new Map(want.map(f => [f, shaFile(path.join(dir, f))]));
   for (const f of want) if (actual.get(f) !== listed.get(f)) problems.push(f + " does not match SHA256SUMS");
   for (const p of catalog.packs) if (actual.get(p.asset) !== p.sha256 || fs.statSync(path.join(dir, p.asset)).size !== p.downloadBytes) problems.push(p.asset + " does not match the catalog");
+  let collections; try { collections = Monsters.buildCollections(root, catalog.packs.map(p => p.id)); } catch (e) { return ["the monsters of this checkout cannot be made into collections: " + e.message]; }
+  if (json(collections.map(c => c.entry)) !== json(catalog.collections)) problems.push("the catalog's collections are not the monsters of this checkout");
+  for (const c of collections) if (actual.has(c.entry.asset) && actual.get(c.entry.asset) !== c.entry.sha256) problems.push(c.entry.asset + " does not hold the monsters of this checkout");
   if (problems.length) return problems;
   const scratch = fs.mkdtempSync(path.join(os.tmpdir(), "dvtt-release-check-"));
   try {
@@ -138,7 +149,7 @@ if (require.main === module) {
     if (o.verify) {
       const problems = verifyRelease({ dir: o.verify });
       for (const p of problems) console.error("FAIL " + p);
-      if (problems.length) process.exitCode = 1; else console.log("ok   every file is the one the catalog names, and every choice of campaigns works");
+      if (problems.length) process.exitCode = 1; else console.log("ok   every file is the one the catalog names, every choice of campaigns works, and the monsters are the ones of this checkout");
     } else {
       const r = buildRelease(o);
       for (const f of r.files) console.log(String(f.bytes).padStart(12) + " bytes  " + f.name);
