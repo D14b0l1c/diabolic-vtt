@@ -3548,6 +3548,11 @@
                       }
                     },
                     "description": "A picture of the project to draw on."
+                  },
+                  "environmentId": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9][a-z0-9-]{0,39}$",
+                    "description": "What is round the room, one of `app/engine/environment.js`. It describes the place and has no rules."
                   }
                 }
               }
@@ -6045,6 +6050,32 @@
       }
     },
     "/engine/scene-commands.js": {
+      "get": {
+        "tags": [
+          "Files"
+        ],
+        "summary": "Engine module",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "The file.",
+            "content": {
+              "text/javascript": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFoundText"
+          }
+        },
+        "x-auth-need": "public"
+      }
+    },
+    "/engine/environment.js": {
       "get": {
         "tags": [
           "Files"
@@ -11487,6 +11518,10 @@
                                 },
                                 "here": {
                                   "const": true
+                                },
+                                "about": {
+                                  "type": "string",
+                                  "description": "What it is like there, when the DM has said so."
                                 }
                               }
                             }

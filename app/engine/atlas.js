@@ -13,7 +13,7 @@
 })(typeof self !== "undefined" ? self : this, function () {
   const SCHEMA_VERSION = 1, SPAN = 1000;
   const LIMITS = Object.freeze({ places: 200, regions: 400, points: 100, anchors: 400, links: 800, needs: 4, depth: 12 });
-  const KINDS = Object.freeze(["world", "region", "settlement", "ocean", "island", "vessel", "building", "room", "other"]);
+  const KINDS = Object.freeze(["world", "region", "settlement", "ocean", "island", "vessel", "building", "room", "other", "system", "station", "sky", "cave"]);
   const DISCOVERY = Object.freeze(["known", "visit"]); // on the players' map from the start, or once a hero has been there
   const PARTY = Object.freeze(["one", "together"]);    // each for itself, or everybody who stands there when all have agreed
   const ID = /^[a-z0-9][a-z0-9-]{0,39}$/;
@@ -125,10 +125,11 @@
   }
   // What players may see: the places known from the start or found (a Set of ids), and the outlines of those on a map of one of
   // those. Nothing says that there is more. here: Set of place ids the asking player's heroes are in.
-  function known(atlas, found, here = new Set()) {
+  // about(boardId): what is told of a room, or "".
+  function known(atlas, found, here = new Set(), about = () => "") {
     const open = new Set(atlas.places.filter(p => p.discovery === "known" || found.has(p.id)).map(p => p.id)), names = new Map([...open].map((id, i) => [id, i]));
     const upTo = p => { let up = p.parentId, n = 0; while (up !== undefined && !open.has(up) && n++ < LIMITS.depth) up = atlas.places.find(x => x.id === up).parentId; return up; };
-    return { places: atlas.places.filter(p => open.has(p.id)).map(p => { const up = upTo(p); return { id: names.get(p.id), name: p.name, kind: p.kind, ...(up !== undefined ? { inside: names.get(up) } : {}), ...(here.has(p.id) ? { here: true } : {}) }; }),
+    return { places: atlas.places.filter(p => open.has(p.id)).map(p => { const up = upTo(p), said = p.boardId ? about(p.boardId) : ""; return { id: names.get(p.id), name: p.name, kind: p.kind, ...(up !== undefined ? { inside: names.get(up) } : {}), ...(said ? { about: said } : {}), ...(here.has(p.id) ? { here: true } : {}) }; }),
       outlines: atlas.regions.filter(r => open.has(r.overviewId) && open.has(r.placeId)).map(r => ({ on: names.get(r.overviewId), place: names.get(r.placeId), points: r.points })) };
   }
 

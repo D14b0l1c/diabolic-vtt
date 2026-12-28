@@ -245,7 +245,7 @@ const Interact = (() => {
   }
   // ---------- a way out: where it leads, and one button that walks the hero there ----------
   let leaving = null;
-  const exitText = x => `${x.name}. This is the way to ${x.to}.` + (x.travel && x.travel.minutes ? " It takes " + lasting(x.travel.minutes) + "." : "") + (x.travel && x.travel.together ? " Everybody who stands here goes together, once all have said yes." + (x.travel.ready.length ? " Ready: " + x.travel.ready.join(", ") + "." : "") : "") + (x.shut ? " " + x.shut : "");
+  const exitText = x => `${x.name}. This is the way to ${x.to}.` + (x.travel && x.travel.minutes ? " It takes " + lasting(x.travel.minutes) + "." : "") + (x.travel && x.travel.about ? " " + x.travel.about : "") + (x.travel && x.travel.together ? " Everybody who stands here goes together, once all have said yes." + (x.travel.ready.length ? " Ready: " + x.travel.ready.join(", ") + "." : "") : "") + (x.shut ? " " + x.shut : "");
   const lasting = n => [[1440, "day"], [60, "hour"], [1, "minute"]].map(([size, word]) => { const k = Math.floor(n / size); n -= k * size; return k ? k + " " + word + (k > 1 ? "s" : "") : ""; }).filter(Boolean).join(" and ");
   function closeExit() { leaving = null; const el = $("#exitCard"); if (el) { el.hidden = true; el.innerHTML = ""; } }
   // one card at a time: a way out's card takes the place of "What to do next"

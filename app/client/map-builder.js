@@ -80,6 +80,12 @@ const MapBuilder = (() => {
   const art = name => { const a = known(name); return a && a.ready ? a : null; };
   const squaresOf = name => { const a = known(name); return a && a.squares; };
   const kindOf = kinds => kits.flatMap(k => k.assets.filter(a => kinds.includes(a.kind)).map(a => ({ kit: k, a })));
+  // the surroundings of the room on the board, and what it is told apart by: { environment, frame } as engine/environment.js wants it
+  const around = () => scene && scene.environmentId ? Environment.of(scene.environmentId) : null;
+  const surroundings = on => ["", ...Environment.GROUPS].map(g => g ? `<optgroup label="${esc(g)}">${Environment.PRESETS.filter(p => p.group === g).map(p => `<option value="${p.id}" ${p.id === on ? "selected" : ""}>${esc(p.name)}</option>`).join("")}</optgroup>` : `<option value="">Nothing special</option>`).join("");
+  // the art that belongs to the surroundings is offered first, and is what the next thing is drawn with
+  const suits = name => { const p = around(); return !!p && [p.ground, p.floor, p.wall, p.door, ...p.props, ...p.shapes.map(s => s[0])].includes(name); };
+  function takeUp() { const p = around(), own = n => n.split("/")[1]; if (!p) return; floor = own(p.ground); wall = own(p.wall); opening = own(p.door); if (p.props.length) prop = own(p.props[0]); }
   const picked = (id, kinds) => { const all = kindOf(kinds); return all.find(x => x.a.id === id) || all[0]; };
 
   // ----- the board on the screen: the canvas is as large as the window onto it, however large the board is -----
@@ -148,7 +154,7 @@ const MapBuilder = (() => {
     const was = press; press = null; if (!was) return;
     const style = () => { const w = picked(wall, ["wall"]); return { kit: w.kit, wall: w.a.id, kind: wallKind }; };
     if (was.line) { const [a, b] = was.line; if ((a[0] !== b[0] || a[1] !== b[1]) && !edit(Core.drawWall(scene, a, b, style())) && !$("#mbSay").textContent) say("There is a wall there already."); }
-    else if (was.rectangle && tool === "room") edit(Core.drawRoom(scene, was.rectangle, { ...style(), floor: picked(floor, ["ground", "floor"]).a.id }));
+    else if (was.rectangle && tool === "room") edit(Core.drawRoom(scene, was.rectangle, { ...style(), floor: picked(floor, ["ground", "floor"]) }));
     else if (was.rectangle && tool === "area") edit(Core.placeArea(scene, was.rectangle, area === "elevationFt" ? { elevationFt: feet } : { [area]: true }));
     else if (was.rectangle) { const x = picked(floor, ["ground", "floor"]); if (x) edit(Core.fillFloor(scene, x.kit, x.a.id, was.rectangle)); }
     if (was.move) { const e = scene.entities.find(x => x.id === chosen); if (e) edit(Core.move(scene, e, was.move)); }
@@ -224,6 +230,8 @@ const MapBuilder = (() => {
   function setting(name, value) {
     const n = Number(value), e = scene.entities.find(x => x.id === chosen);
     if (name === "wallKind") wallKind = value; else if (name === "light") light = value; else if (name === "darkvision") { darkvision = n; if (seen) look(seen.at).catch(failed); } else if (name === "area") area = value; else if (name === "feet") feet = Number.isInteger(n) ? n : 5;
+    else if (name === "environment") { const p = Environment.of(value); if (edit([{ type: "changeRoom", ...(p ? { set: { environmentId: p.id, ambient: p.light, frame: Environment.frameOf(p) } } : { unset: ["environmentId"] }) }])) takeUp(); }
+    else if (name === "height") edit([{ type: "changeRoom", set: { frame: { ...scene.frame, originElevationFt: n } } }]);
     else if (name === "ambient") edit([{ type: "changeRoom", set: { ambient: value } }]);
     else if (e && name === "of:kind") edit(Core.change(e, { heightFt: undefined, blocksSight: undefined, ...Core.KINDS_OF_WALL[value] }));
     else if (e && name === "of:door") edit(Core.change(e, { initialState: value === "open" ? "open" : "closed", locked: value === "locked" || undefined, secret: value === "secret" || undefined }));
@@ -233,7 +241,7 @@ const MapBuilder = (() => {
   }
   function side() {
     if (!scene) return '<p class="hint">Make a room, or open one from the list above.</p>';
-    const list = (kinds, on, act) => `<div class="mb-pal" role="group" aria-label="${{ floor: "Floors", prop: "Things", wall: "Walls", opening: "Doors and windows" }[act]}">${kindOf(kinds).map(({ a }) => `<button type="button" data-${act}="${esc(a.id)}" aria-pressed="${a.id === on}"><img src="${esc(ContentKey.src(a.url))}" alt=""><span>${esc(a.name)}</span></button>`).join("")}</div>`;
+    const list = (kinds, on, act) => `<div class="mb-pal" role="group" aria-label="${{ floor: "Floors", prop: "Things", wall: "Walls", opening: "Doors and windows" }[act]}">${kindOf(kinds).sort((x, y) => suits(y.kit.id + "/" + y.a.id) - suits(x.kit.id + "/" + x.a.id)).map(({ a }) => `<button type="button" data-${act}="${esc(a.id)}" aria-pressed="${a.id === on}"><img src="${esc(ContentKey.src(a.url))}" alt=""><span>${esc(a.name)}</span></button>`).join("")}</div>`;
     const e = scene.entities.find(x => x.id === chosen), g = scene.grid;
     return `<p class="hint">${esc(TOOLS.find(t => t[0] === tool)[2])}</p>`
       + (tool === "floor" ? list(["ground", "floor"], floor, "floor") + '<button type="button" data-do="fill">Cover the whole board</button>' : "")
@@ -247,17 +255,25 @@ const MapBuilder = (() => {
       + (tool === "choose" && e ? `<h3>${esc(thing(e))}</h3><p>${e.kind === "prop" ? '<button type="button" data-do="turn">Turn (R)</button> ' : ""}<button type="button" data-do="remove">Remove (Delete)</button></p>${details(e)}${e.kind === "opening" ? "" : '<p class="hint">The arrow keys move it one square.</p>'}` : "")
       + (scene.background && !scene.entities.length ? `<form id="mbGrid"><h3>Line up the squares</h3><p class="hint">In the picture's own pixels. Do this first: it is fixed once something is drawn.</p>
         <label>Square size <input name="squareSizePx" type="number" min="1" step="any" value="${+g.squareSizePx.toFixed(3)}" required></label><label>From the left <input name="offsetXPx" type="number" min="0" step="any" value="${g.offsetXPx}" required></label><label>From the top <input name="offsetYPx" type="number" min="0" step="any" value="${g.offsetYPx}" required></label><button>Set the squares</button></form>` : "")
-      + `<h3>The whole room</h3>` + pick("Without lamps it is", "ambient", { bright: "Bright", dim: "Dim", dark: "Dark" }, scene.ambient)
+      + `<h3>The whole room</h3><label>Surroundings <select data-set="environment">${surroundings(scene.environmentId)}</select></label>` + about() + pick("Without lamps it is", "ambient", { bright: "Bright", dim: "Dim", dark: "Dark" }, scene.ambient)
       + '<p><button type="button" data-do="check">Can it be played?</button></p>' + (verdict ? `<div role="status">${verdict.findings.map(f => `<p class="${f.severity === "error" ? "bad" : "hint"}">${esc(f.message)}${f.ids.length ? ` <button type="button" class="mini" data-show="${esc(f.ids[0])}">Show</button>` : ""}</p>`).join("")}${verdict.playable ? `<p>Yes: ${verdict.uses.walls} walls, ${verdict.uses.doors} doors, ${verdict.uses.windows} windows and ${verdict.uses.lights} lights.</p>` : ""}</div>` : "")
       + (own() ? `<h3>Your picture</h3><label>Who made it <input data-own="creator" maxlength="80" value="${esc(own().creator || "")}"></label><label>May it be shared with others? <select data-own="redistribution">${Object.entries({ unknown: "I don't know", allowed: "Yes", "with-attribution": "Yes, naming who made it", "not-allowed": "No" }).map(([v, t]) => `<option value="${v}" ${own().license.redistribution === v ? "selected" : ""}>${t}</option>`).join("")}</select></label><p class="hint">A campaign with a picture that may not be shared, or that nobody knows of, cannot be exported.</p>` : "")
       + `<h3>Into the game</h3><label><input type="checkbox" data-sight ${sight ? "checked" : ""}> Players see only what their heroes see</label><p><button type="button" data-do="put">Put it in the game</button></p>`
       + (published ? `<p class="hint">${published.revision === revision ? "The game has the room as it is here" : "The game has an older drawing of it"}: “${esc(published.name)}”. Putting it in again makes a new map and leaves that one alone.</p>` : "")
       + `<details><summary>Layers</summary>${[...scene.layers].sort((a, b) => b.order - a.order).map(l => `<label><input type="checkbox" data-lock="${esc(l.id)}" ${l.locked ? "checked" : ""}> Lock ${esc(({ ground: "floors", furniture: "things", structure: "walls and doors" })[l.id] || l.id)}</label>`).join("")}</details>`;
   }
+  // the surroundings in words. They have no rules, and the page says so.
+  function about() {
+    const p = around(); if (!p) return scene.environmentId ? '<p class="hint">Its surroundings were named by another version of Diabolic VTT.</p>' : "";
+    return (p.datum === "space" ? "" : `<label>Height in feet (below is less than 0) <input data-set="height" type="number" step="1" min="-1000000000" max="1000000000" value="${scene.frame.originElevationFt}"></label>`)
+      + `<p>Players read: “${esc(Environment.tell({ environment: p.id, frame: scene.frame }))}”</p><details><summary>For the DM</summary><dl class="mb-facts">${Environment.facts(p).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl><p class="hint">This describes the place. What it does to a hero is for you to decide: the game applies no rule for it.</p></details>`
+      + (!scene.entities.length && !scene.background ? '<p><button type="button" data-do="starter">Lay the ground and a few things</button></p>' : "");
+  }
   function form() {
     return `<form id="mbNew"><h3>New room</h3><label>Name <input name="name" maxlength="80" required></label>
       <label>Map project <select name="project">${projects.map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join("")}<option value="">A new project</option></select></label>
       <label id="mbNewProject" ${projects.length ? "hidden" : ""}>Project name <input name="projectName" maxlength="80"></label>
+      <label>Surroundings <select name="environment">${surroundings("")}</select></label>
       <fieldset><legend>Start with</legend><label><input type="radio" name="from" value="blank" checked> An empty board</label> <label><input type="radio" name="from" value="picture"> A picture of mine</label></fieldset>
       <div id="mbBlank"><label>Squares across <input name="columns" type="number" min="5" max="120" value="24"></label><label>Squares down <input name="rows" type="number" min="5" max="120" value="16"></label><p class="hint">A square is 5 feet.</p></div>
       <div id="mbPicture" hidden><label>Picture <input name="file" type="file" accept="image/png,image/jpeg,image/webp"></label><label>Squares across <input name="across" type="number" min="1" max="500" value="24"></label>
@@ -277,7 +293,7 @@ const MapBuilder = (() => {
   }
   async function openBoard(project, board) {
     const mine = ++opened, d = await ask("GET", "/" + project + "/boards/" + board + "/draft"); if (mine !== opened) return;
-    const other = !at || at.board !== board; at = { project, board }; scene = d.scene; revision = d.revision; canUndo = d.canUndo; canRedo = d.canRedo; published = d.published; seen = verdict = null; queue = []; halted = false; press = null; if (other) { chosen = null; picture = null; }
+    const other = !at || at.board !== board; at = { project, board }; scene = d.scene; revision = d.revision; canUndo = d.canUndo; canRedo = d.canRedo; published = d.published; seen = verdict = null; queue = []; halted = false; press = null; if (other) { chosen = null; picture = null; takeUp(); }
     if (d.editing && !d.editing.here) say("Another screen" + (d.editing.name ? " (" + d.editing.name + ")" : "") + " is editing this board.");
     refresh(); if (other) fit();
     if (scene.background && !picture) { const b = await createImageBitmap(await ask("GET", "/" + project + "/assets/" + scene.background.digest.slice(7), undefined, "blob")); if (mine === opened) { picture = b; paint(); } }
@@ -295,8 +311,10 @@ const MapBuilder = (() => {
       const a = await ask("POST", "/" + project + "/assets?" + q, v.file, true);
       what = { background: { digest: a.digest }, grid: { squareSizePx: a.width / Math.max(1, Number(v.across) || 1), offsetXPx: 0, offsetYPx: 0 } };
     } else { const columns = Number(v.columns), rows = Number(v.rows); what = { grid: { columns, rows, feetPerSquare: 5, pixelsPerSquare: Math.min(96, Math.floor(Math.min(8000 / columns, 8000 / rows))) } }; }
+    const place = Environment.of(v.environment); if (place) Object.assign(what, { environmentId: place.id, ambient: place.light, frame: Environment.frameOf(place) });
     const b = await ask("POST", "/" + project + "/boards", { operationId: making.board, name: v.name, ...what });
     making = null; forming = false; await list(); tool = what.background ? "look" : "floor"; await openBoard(project, b.id); $(".mb-tray").scrollTop = 0;
+    if (place) { takeUp(); if (!what.background && !scene.entities.length) edit(Core.starter(scene, place, kits)); refresh(); }
     say(what.background ? "Your room is ready. First check that the squares line up with the picture." : "Your room is ready. Pick a floor and drag over the board.");
   }
   const failed = e => say(e.message || "That could not be done.", true);
@@ -321,6 +339,7 @@ const MapBuilder = (() => {
       else if (d.do === "undo" || d.do === "redo") await back(d.do);
       else if (d.do === "in") zoom(square * 1.25); else if (d.do === "out") zoom(square / 1.25); else if (d.do === "fit") { if (scene) fit(); }
       else if (d.do === "turn") spin(); else if (d.do === "remove") remove();
+      else if (d.do === "starter") edit(Core.starter(scene, around(), kits));
       else if (d.do === "fill") { const x = picked(floor, ["ground", "floor"]); edit(Core.fillFloor(scene, x.kit, x.a.id, Core.rectangle(scene, [0, 0], [scene.grid.columns * T - 1, scene.grid.rows * T - 1]))); }
       else if (d.do === "take") { halted = false; if (queue[0]) queue[0].takeOver = true; refresh(); pump(); }
       else if (d.do === "close") { if (queue.length && !confirmClose) { confirmClose = true; say("Your last change is not saved yet. Press Close again to leave without it.", true); return; } el.hidden = true; confirmClose = false; document.body.classList.remove("mb-open"); }

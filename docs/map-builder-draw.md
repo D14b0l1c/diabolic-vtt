@@ -5,7 +5,7 @@ For the DM. The drawing page makes a room from nothing, or on a picture of your 
 It is off unless the server is started with `MAP_BUILDER=1` (`DVTT_MAP_BUILDER=1` in `.env` with Docker Compose).
 
 1. In a Create session, open the **Map** tab, press **Build**, and press **Open the drawing page**.
-2. Name the room. Choose **An empty board** and its size (a square is 5 feet), or **A picture of mine** and how many squares it is across.
+2. Name the room. Choose **An empty board** and its size (a square is 5 feet), or **A picture of mine** and how many squares it is across. **Surroundings** says what the place is like, from a forest to the floor of the sea, and lays the ground for it. [More](map-surroundings.md).
 3. On a picture, check that the squares line up and change the numbers under **Line up the squares** if they do not. Do this first: the squares are fixed once something is drawn.
 4. **Floor:** pick one and drag over the squares it covers, or press **Cover the whole board**.
 5. **Place:** pick a thing and press where it goes. **R** turns it.
@@ -16,7 +16,7 @@ It is off unless the server is started with `MAP_BUILDER=1` (`DVTT_MAP_BUILDER=1
 10. **Area:** say what the ground does (difficult to walk on, hard to see into, dangerous, higher or lower), then drag over the squares.
 11. **Choose:** press a thing to choose it, then drag it, move it with the arrow keys, turn it with **R** or remove it with **Delete**. What can be changed of it is listed beside the board: whether a door starts closed, open, locked or secret, the kind of a wall, how far a light reaches. Removing a wall removes its doors and windows.
 
-**The whole room** says how light it is without lamps. **Can it be played?** checks the drawing against what the game can play: it names what is wrong, and **Show** chooses the thing concerned.
+**The whole room** says what is round it, how high it lies and how light it is without lamps. **Can it be played?** checks the drawing against what the game can play: it names what is wrong, and **Show** chooses the thing concerned.
 
 12. **See as a hero:** press where a hero stands. What the hero cannot see from there turns dark.
 13. **Put it in the game:** the room becomes one of the game's maps. Choose it in the Map tab to play on it. [What players get of it](map-publishing.md).

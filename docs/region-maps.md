@@ -27,6 +27,7 @@ Changing a room and putting it in the game again makes a new map. Put the region
 ## At the table
 
 - A way is a round arrow with its name, as other [ways out](map-exits.md) are. A press says where it leads and how long it takes. **Go here** walks the hero there and takes it. Nobody is taken anywhere by walking over a spot.
+- When the rooms have [surroundings](map-surroundings.md), the way also says what it is like there, and first of all when a hero comes into water, out of the air, or back to it. A secret way says nothing of that.
 - Heroes can go one by one, so the party may be in several rooms at once. Each player's screen follows its own hero. Companions go with their hero.
 - On a way taken together, the first to press waits for the others who stand there. **Go without waiting** leaves with those who said yes, **Stay here** takes the yes back, and whoever steps away is not waited for.
 - Those who go arrive on the squares of the spot or up to two squares round it, never through a wall and never on one another. When there is no room for all of them, nobody goes.

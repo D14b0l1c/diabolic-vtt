@@ -18,6 +18,7 @@
 #mbSide label:has(> [data-set], > [data-own]) { display: block; margin: 8px 0; } #mbSide :is([data-set], [data-own]) { width: 100%; } #mbSide label:has(> [data-sight]) { display: flex; gap: 8px; align-items: center; } #mbSide .bad { color: var(--bad); }
 #mbSide form label { display: block; margin: 8px 0; } #mbSide form input:not([type="radio"]), #mbSide form select { width: 100%; }
 #mbSide fieldset { border: 1px solid var(--line); border-radius: var(--radius); } #mbSide details { margin-top: 16px; } #mbSide details label { display: block; margin: 8px 0; }
+.mb-facts { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; } .mb-facts dd { margin: 0; }
 #mbView { flex: 1; min-width: 0; overflow: auto; position: relative; background: var(--bg); }
 #mbView:focus-visible { outline-offset: -2px; }
 #mbCanvas { position: sticky; top: 0; left: 0; display: block; } #mbRoom { position: absolute; top: 0; left: 0; pointer-events: none; }

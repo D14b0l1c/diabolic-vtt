@@ -65,7 +65,7 @@ const GameLibrary = require("./engine/game-library.js");
 const CampaignExport = require("./engine/campaign-export.js");
 const Creator = require("./engine/campaign-creator.js"), CampaignPackage = require("./engine/campaign-package.js"); // the Campaign Creator (docs/campaign-creator.md)
 const CampaignTheme = require("./engine/campaign-theme.js");
-const MapDrafts = require("./engine/map-drafts.js"), MapDraftFiles = require("./engine/map-draft-files.js"), MapKits = require("./engine/map-kits.js"), MapAtlasPack = require("./engine/map-atlas-pack.js"), Atlas = require("./engine/atlas.js"), AtlasTravel = require("./engine/atlas-travel.js"); // rooms being drawn (docs/map-drafts.md)
+const MapDrafts = require("./engine/map-drafts.js"), MapDraftFiles = require("./engine/map-draft-files.js"), MapKits = require("./engine/map-kits.js"), MapAtlasPack = require("./engine/map-atlas-pack.js"), Atlas = require("./engine/atlas.js"), AtlasTravel = require("./engine/atlas-travel.js"), Environment = require("./engine/environment.js"); // rooms being drawn (docs/map-drafts.md)
 
 const PORT = Number(process.env.PORT || 3000);
 const CONTENT_DIR = path.resolve(process.env.CONTENT_DIR || "/content"); // the deployment's campaign pack (read-only)
@@ -10138,6 +10138,7 @@ function atlasDiscover() {
   if (news) state.atlas = kept;
   return news;
 }
+const atlasAround = (release, board) => (release.around && Object.hasOwn(release.around, board) && release.around[board]) || null; // what is round a room
 const atlasFound = release => new Set((Object.hasOwn((state.atlas || {}).found || {}, release.id) && state.atlas.found[release.id]) || []);
 // why a hero cannot take a way now, in words that do not say where it leads; { hide: true }: nothing is said of it at all
 function atlasStops(release, way, map) {
@@ -10164,8 +10165,10 @@ function atlasWaysFor(ctx) {
     if (!seen) continue;
     const id = atlasWayId(at.release, way.link), place = at.release.atlas.places.find(p => p.boardId === way.to.boardId), told = place && (!way.link.secret || atlasFound(at.release).has(place.id));
     const said = way.link.party === "together" ? atlasReady(way, id, squares) : [];
+    // of a place that is named: what it is like there, and first of all whether there is air
+    const there = told ? atlasAround(at.release, way.to.boardId) : null, about = there ? [Environment.change(atlasAround(at.release, at.board), there), Environment.tell(there)].filter(Boolean).join(" ") : "";
     out.push({ name: way.link.name, to: told ? place.name : "an unknown place", x, y, area: way.area, ...(stops.words ? { shut: stops.words } : {}),
-      travel: { id, here, minutes: way.link.minutes, ...(way.link.party === "together" ? { together: true, ready: said.map(s => s.name), said: said.includes(ctx.hero) } : {}) } });
+      travel: { id, here, minutes: way.link.minutes, ...(about ? { about } : {}), ...(way.link.party === "together" ? { together: true, ready: said.map(s => s.name), said: said.includes(ctx.hero) } : {}) } });
   }
   return out;
 }
@@ -10234,7 +10237,7 @@ function atlasView(c) {
   const hero = c.dm ? null : doorHero(c), mine = state.sheets.filter(s => !s.role && sheetToken(s) && (c.dm || s === hero || ownHero(c, s)));
   return { maps: gameAtlases().map(r => {
     const here = new Set(mine.flatMap(s => { const board = AtlasTravel.boardOn(r, mapOfHero(s)); return board ? Atlas.placesOf(r.atlas, board) : []; }));
-    return { name: r.name, ...Atlas.known(r.atlas, c.dm ? new Set(r.atlas.places.map(p => p.id)) : atlasFound(r), here) };
+    return { name: r.name, ...Atlas.known(r.atlas, c.dm ? new Set(r.atlas.places.map(p => p.id)) : atlasFound(r), here, board => Environment.tell(atlasAround(r, board))) };
   }).filter(m => m.places.length) };
 }
 // ----- creatures with forms (engine/creature-forms.js, engine/map-regions.js) -----
@@ -11794,6 +11797,7 @@ function route(req, res, url, p) {
   if (p === "/engine/atlas.js") return sendFile(res,path.join(__dirname,"engine","atlas.js")); // the region map page checks it with the server's own code
   if (p === "/engine/scene-geometry.js") return sendFile(res,path.join(__dirname,"engine","scene-geometry.js")); // the drawing page checks and makes an edit with the server's own code
   if (p === "/engine/scene-model.js") return sendFile(res,path.join(__dirname,"engine","scene-model.js"));
+  if (p === "/engine/environment.js") return sendFile(res,path.join(__dirname,"engine","environment.js"));
   if (p === "/engine/scene-commands.js") return sendFile(res,path.join(__dirname,"engine","scene-commands.js"));
   if (p === "/engine/vision-check.js") {
     let script;

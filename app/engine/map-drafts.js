@@ -114,7 +114,9 @@ function create({ store, kits = [], now = Date.now, alive = () => true, warn = (
       const w = sceneOf(d.board).entities.find(e => e.id === d.e.parentId), part = (d.e.offsetTicks + d.e.widthTicks / 2) / Geometry.length(w.a, w.b), m = space.toPicture(w.a.map((v, i) => v + (w.b[i] - v) * part)); points[n.doorId] = [m.x, m.y];
     }
     if (findings.some(f => f.severity === "error")) return { findings, release: null };
-    const keep = a => ends.has(a.id), body = { id: sourceOf(project), name: project.name, atlas: { ...atlas, anchors: atlas.anchors.filter(keep), places: atlas.places.map(({ boardId, ...p }) => used.has(boardId) ? { ...p, boardId } : p) }, maps, areas, doors: points };
+    // what is round each room (engine/environment.js), for those that say so
+    const around = Object.fromEntries([...used].map(id => [id, sceneOf(id)]).filter(([, s]) => s.environmentId).map(([id, s]) => [id, { environment: s.environmentId, frame: s.frame }]));
+    const keep = a => ends.has(a.id), body = { id: sourceOf(project), name: project.name, atlas: { ...atlas, anchors: atlas.anchors.filter(keep), places: atlas.places.map(({ boardId, ...p }) => used.has(boardId) ? { ...p, boardId } : p) }, maps, areas, doors: points, ...(Object.keys(around).length ? { around } : {}) };
     return { findings, release: { ...body, releaseId: "atl_" + fingerprint(body).slice(0, 32) } };
   }
   function atlasShown(project, table) {
@@ -236,7 +238,7 @@ function create({ store, kits = [], now = Date.now, alive = () => true, warn = (
     // An empty tactical board, or one on a picture of the project (background, and where its squares are). The draft is written first: a crash in between leaves a folder nobody is told about.
     createBoard(gameId, projectId, input) {
       const project = projectOf(gameId, projectId);
-      fields(input, ["operationId", "name", "grid"], ["frame", "ambient", "background"]);
+      fields(input, ["operationId", "name", "grid"], ["frame", "ambient", "background", "environmentId"]);
       const name = nameOf(input.name), request = fingerprint(input), before = project.boards.find(b => b.operationId === input.operationId);
       if (before && before.request !== request) refuse(409, "OPERATION_REUSED", "That operationId was used for another change.");
       if (before) return { id: before.id, name: before.name, projectRevision: project.revision, revision: 0 };
@@ -251,7 +253,7 @@ function create({ store, kits = [], now = Date.now, alive = () => true, warn = (
       } else if (isRecord(grid) && "squareSizePx" in grid) refuse(422, "BAD_GRID", "A board without a picture needs columns, rows, feetPerSquare and pixelsPerSquare.");
       const id = newId("board");
       const scene = drawn(() => SceneModel.validateScene({ schemaVersion: SceneModel.SCHEMA_VERSION, boardId: id, role: "tactical", grid,
-        frame: input.frame === undefined ? { datumId: "ground", originElevationFt: 0, axisSign: 1 } : input.frame, ambient: input.ambient === undefined ? "bright" : input.ambient, ...(input.background ? { background: input.background } : {}),
+        frame: input.frame === undefined ? { datumId: "ground", originElevationFt: 0, axisSign: 1 } : input.frame, ambient: input.ambient === undefined ? "bright" : input.ambient, ...(input.background ? { background: input.background } : {}), ...(input.environmentId !== undefined ? { environmentId: input.environmentId } : {}),
         packRefs: [], layers: [{ id: "ground", order: 0, locked: false }, { id: "furniture", order: 10, locked: false }, { id: "structure", order: 20, locked: false }], entities: [] }));
       saving(() => {
         store.saveCopy(project.id, id, copyOf(newDraft(scene)));

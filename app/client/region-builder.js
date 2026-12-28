@@ -7,7 +7,7 @@ const RegionBuilder = (() => {
   const el = document.createElement("div"); el.id = "regionBuilder"; el.hidden = true; document.body.append(el);
   const $ = s => el.querySelector(s), newId = p => p + "-" + [...crypto.getRandomValues(new Uint8Array(6))].map(n => n.toString(16).padStart(2, "0")).join("");
   let project = null, data = null, atlas = null, revision = 0, waiting = null, saving = null, on = null, place = null, link = null, corners = null, scenes = new Map(), drag = null, stale = false, asked = null;
-  const KIND = { world: "World", region: "Region", settlement: "Town or village", ocean: "Sea", island: "Island", vessel: "Ship", building: "Building", room: "Room", other: "Other" };
+  const KIND = { world: "World", region: "Region", settlement: "Town or village", ocean: "Sea", island: "Island", vessel: "Ship", building: "Building", room: "Room", cave: "Cave or mine", sky: "Sky", station: "Ship or station in space", system: "Stars and planets", other: "Other" };
   const say = (text, bad) => { const n = $("#rbSay"); n.textContent = text; n.classList.toggle("bad", !!bad); };
   async function ask(method, path, body) {
     const r = await fetch("/api/v1/map-projects/" + project + path, { method, cache: "no-store", headers: { "x-connection": connection, ...(body ? { "Content-Type": "application/json" } : {}) }, body: body && JSON.stringify(body) }), out = await r.json().catch(() => null);

@@ -2,7 +2,8 @@
 // Going from one drawn room to another (docs/region-maps.md): what a put-in-the-game region map holds, whether a hero may take a
 // way, and where everybody who goes arrives. Pure: server.js knows the heroes, moves them and saves.
 // A released region map: { id, releaseId, name, atlas (engine/atlas.js), maps: { boardId: a map's address }, areas: { anchorId: [left,
-// top, right, bottom], fractions of that map } , doors: { doorId: [x, y], the middle of the door } }
+// top, right, bottom], fractions of that map } , doors: { doorId: [x, y], the middle of the door }, around?: { boardId: { environment,
+// frame }, what is round that room (engine/environment.js) } }
 const Atlas = require("./atlas.js");
 const FILE = "map-atlas.json", FORMAT = "diabolic-vtt-atlas-release", NEAR = 1, SEARCH = 2, RECEIPTS = 200;
 const isRecord = o => !!o && typeof o === "object" && !Array.isArray(o);
@@ -21,8 +22,11 @@ function read(raw) {
     const boards = new Map(Object.keys(r.maps).map(id => [id, { columns: 500, rows: 500 }])), atlas = Atlas.validate(r.atlas, boards), maps = Object.entries(r.maps), doors = Object.entries(r.doors);
     if (maps.some(([, url]) => typeof url !== "string" || url.length > 1000 || !/^\/(content|map-uploads)\//.test(url)) || new Set(maps.map(m => m[1])).size !== maps.length) no("a room of " + r.name + " has no map");
     const area = a => { const v = Object.hasOwn(r.areas, a.id) ? r.areas[a.id] : null; return Array.isArray(v) && v.length === 4 && v.every(fraction) && v[0] < v[2] && v[1] < v[3] ? [a.id, [...v]] : no("the spot " + a.name + " is not on its map"); };
+    const around = r.around === undefined ? [] : isRecord(r.around) ? Object.entries(r.around) : no("the surroundings in " + r.name + " cannot be read");
+    if (around.some(([id, a]) => !Object.hasOwn(r.maps, id) || !isRecord(a) || !isRecord(a.frame) || typeof a.environment !== "string" || !/^[a-z0-9][a-z0-9-]{0,39}$/.test(a.environment) || typeof a.frame.datumId !== "string" || a.frame.datumId.length > 40 || !Number.isSafeInteger(a.frame.originElevationFt))) no("the surroundings in " + r.name + " cannot be read");
     if (doors.some(([, p]) => !Array.isArray(p) || p.length !== 2 || !p.every(fraction))) no("a door of " + r.name + " is not on its map");
-    return { id: r.id, releaseId: r.releaseId, name: r.name, atlas, maps: Object.fromEntries(maps), areas: Object.fromEntries(atlas.anchors.map(area)), doors: Object.fromEntries(doors.map(([id, p]) => [id, [...p]])) };
+    return { id: r.id, releaseId: r.releaseId, name: r.name, atlas, maps: Object.fromEntries(maps), areas: Object.fromEntries(atlas.anchors.map(area)), doors: Object.fromEntries(doors.map(([id, p]) => [id, [...p]])),
+      ...(around.length ? { around: Object.fromEntries(around.map(([id, a]) => [id, { environment: a.environment, frame: { datumId: a.frame.datumId, originElevationFt: a.frame.originElevationFt, axisSign: a.frame.axisSign === -1 ? -1 : 1 } }])) } : {}) };
   });
 }
 // Without the rooms that have no map any more, and what led there. addressOf(url): the map's address now, or null.

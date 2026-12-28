@@ -2,7 +2,7 @@
 // Brings in the room drawing page (map-builder.js) for the DM of a server that has it switched on (MAP_BUILDER=1; the hello's
 // game.mapBuilder says so). Everybody else's page loads this file and nothing more.
 const MapBuilderLoad = (() => {
-  const FILES = ["/engine/scene-geometry.js", "/engine/scene-model.js", "/engine/scene-commands.js", "scene-draw.js", "map-builder-core.js", "map-builder.js", "/engine/atlas.js", "region-builder.js"];
+  const FILES = ["/engine/scene-geometry.js", "/engine/scene-model.js", "/engine/scene-commands.js", "/engine/environment.js", "scene-draw.js", "map-builder-core.js", "map-builder.js", "/engine/atlas.js", "region-builder.js"];
   let loading = null;
   const script = src => new Promise((done, failed) => { const s = document.createElement("script"); s.src = ContentKey.src(src); s.onload = done; s.onerror = () => failed(new Error(src)); document.head.append(s); });
   function load() {

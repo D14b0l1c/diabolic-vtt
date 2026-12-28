@@ -20,7 +20,7 @@ The DM draws on [the drawing page](map-builder-draw.md). This is the format and 
 | `role` | `tactical`: a board of five-foot squares |
 | `grid` | Drawn from nothing: `columns` and `rows` (5 to 120), `feetPerSquare` (5), `pixelsPerSquare` (16 to 256). Over an imported picture: `columns`, `rows`, `feetPerSquare`, `widthPx`, `heightPx`, `squareSizePx`, `offsetXPx`, `offsetYPx`; the columns and rows must be the whole squares the picture holds |
 | `frame` | `datumId`, `originElevationFt`, `axisSign`: where the room's own 0 ft is |
-| `environmentId` | Optional: a name for the surroundings. It has no effect yet |
+| `environmentId` | Optional: the room's [surroundings](map-surroundings.md). They describe the place and have no rules. A name this version does not know is kept |
 | `ambient` | Optional: `bright` (the default), `dim` or `dark` |
 | `background` | Optional, over an imported grid: `{ digest }` of the picture drawn on |
 | `packRefs` | The [art kits](map-kits.md) used, each `{ id, version }` with one exact version |
