@@ -1,0 +1,4 @@
+/* the boxes for what an import could not read (import-gaps.js) */
+.import-gaps label { display: block; margin: 10px 0; } .import-gaps label > small { display: block; }
+.import-gaps input, .import-gaps select, .import-gaps textarea { width: 100%; box-sizing: border-box; }
+.import-gaps summary { cursor: pointer; margin: 6px 0; }

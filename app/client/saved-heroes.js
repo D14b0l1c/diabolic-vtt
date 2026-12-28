@@ -35,7 +35,7 @@
       <div class="tm-row"><span></span><button type="button" id="shClose" class="ghost">Close</button></div></div>`;
     document.body.appendChild(box);
     const list = box.querySelector("#shList"), error = box.querySelector("#shError");
-    let heroes = [], fileText = "", missing = false;
+    let heroes = [], fileText = "", missing = false, chosen = null; // chosen: the file being looked at, as sheet-pdf.js answers it
     const fill = async () => {
       const r = await fetch("/api/saved-heroes", { cache: "no-store", headers: { "x-connection": connection } });
       if (!r.ok) { list.innerHTML = ""; error.textContent = await refusalText(r); return; }
@@ -58,20 +58,22 @@
     };
     const card = box.querySelector("#shFile"), pick = box.querySelector("#shPick");
     const post = query => fetch("/api/saved-heroes/import?" + query, { method: "POST", headers: { "x-connection": connection, "Content-Type": "application/json" }, body: fileText });
-    const forget = () => { fileText = ""; card.innerHTML = ""; };
+    const forget = () => { fileText = ""; chosen = null; card.innerHTML = ""; };
+    // the lists of this game, in which a sheet's spells and weapons are found
+    const lists = async () => ({ catalogs: (await Builder.load()).ctx.catalogs, engine: DiabolicEngine });
     // what a file holds, or a hero of the Character Builder: checked by the server first, and shown
     const look = async text => {
-      error.textContent = ""; forget();
+      error.textContent = "";
       try {
-        const chosen = await text(); fileText = chosen.text;
+        const next = await text(); forget(); chosen = next; fileText = chosen.text;
         if (fileText.length > 8e6) { forget(); error.textContent = "A hero file may be 8 MB at most."; return; }
         const r = await post("step=check");
         if (!r.ok) { const said = await refusalText(r); forget(); error.textContent = said; return; }
-        const f = await r.json(); f.notes = [...f.notes, ...(chosen.notes || [])]; missing = f.missing.length > 0;
-        card.innerHTML = HeroFileCard.html(f, esc, "Add to the saved heroes"); card.querySelector('[data-in="apply"]').focus();
+        const said = await r.json(), f = { ...chosen, ...said, notes: [...said.notes, ...(chosen.notes || [])] }; missing = f.missing.length > 0;
+        card.innerHTML = HeroFileCard.html(f, esc, "Add to the saved heroes"); HeroFileCard.focus(card);
       } catch (e) { forget(); error.textContent = e instanceof PdfForm.PdfError ? e.message : "The hero could not be read. Try again."; }
     };
-    pick.onchange = () => { const file = pick.files[0]; pick.value = ""; if (file) look(() => SheetPdf.asHeroFile(file, DiabolicEngine.heroFile)); };
+    pick.onchange = () => { const file = pick.files[0]; pick.value = ""; if (file) look(async () => SheetPdf.asHeroFile(file, DiabolicEngine.heroFile, await lists())); };
     // the heroes made on the Character Builder page in this browser (hero-shelf.js)
     let shelf = [];
     HeroShelf.all().then(all => { shelf = all; box.querySelector("#shShelf").innerHTML = api.shelf(all, esc); }).catch(() => {}); // a browser that keeps nothing has none
@@ -98,7 +100,13 @@
       const b = e.target.closest("button"); if (!b) return;
       if (b.id === "shClose") return box.remove();
       if (b.id === "shImport") return pick.click();
-      if (b.dataset.in) { error.textContent = ""; return b.dataset.in === "apply" ? bringIn(b) : forget(); }
+      if (b.dataset.in) {
+        const what = b.dataset.in, said = HeroFileCard.said(card); error.textContent = "";
+        if (what === "cancel" || !chosen) return forget();
+        // what is typed in the boxes counts, also when the hero is added straight away
+        if (what !== "apply" || said) await look(async () => SheetPdf.answer(chosen, what === "apply" ? "save" : what, said, DiabolicEngine.heroFile, await lists()));
+        return what === "apply" && chosen && !HeroFileCard.openSpots(chosen) ? bringIn(card.querySelector('[data-in="apply"]')) : undefined;
+      }
       const made = b.dataset.shelf && shelf.find(x => x.id === b.dataset.shelf);
       if (made) return look(async () => ({ text: JSON.stringify(await HeroShelf.file(made, DiabolicEngine)) }));
       const wanted = b.dataset.file && heroes.find(x => x.id === b.dataset.file);

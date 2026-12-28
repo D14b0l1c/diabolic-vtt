@@ -8,7 +8,7 @@ Campaign packs have their own versions and notes in their folders under `campaig
 
 ### Added
 
-- **A character sheet PDF as a hero:** **Bring in a hero file or sheet PDF** reads the fillable 5e character sheet and a character exported from D&D Beyond, in a game and on the Character Builder page. The hero comes in with the numbers on the sheet, and what should be checked is named first.
+- **A character sheet PDF as a hero:** **Bring in a hero file or sheet PDF** reads the fillable 5e character sheet and a character exported from D&D Beyond, in a game and on the Character Builder page. The hero comes in with the numbers on the sheet. What is missing or unclear is shown as spots to fill in or skip, and what is used for a skipped one is said. Spells become ones the hero can cast, and weapons in the equipment become attacks ([sheet PDFs](docs/sheet-pdf.md)).
 - **Character Builder without a game:** a page of its own, linked from the first screen, with the guided builder, pictures, copies and hero files. Heroes are kept in the browser; **Load a saved hero** in a game brings them in under **From the Character Builder**.
 - **Where homebrew comes from, in hero files:** a hero file says which collection and version each homebrew entry is from, with its license and credit, and which campaign or game made the others. The page shows it when a hero is brought in, and names what you may not pass on when you save a file.
 - **Hero files:** in **Load a saved hero**, **Save as file** downloads a hero with its picture and **Bring in a hero file** adds it on another server. The numbers are worked out again there, nothing saved is replaced, and an item, spell or feat that server does not know is named before anything is kept ([hero files](docs/hero-files.md)).
