@@ -37,4 +37,4 @@ function replaceFile(file, data, { tmp = file + ".tmp", flag = "w", mode, retrie
   flushFolder(path.dirname(file));
 }
 
-module.exports = { replaceFile };
+module.exports = { replaceFile, flushFolder };

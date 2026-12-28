@@ -65,6 +65,7 @@ const GameLibrary = require("./engine/game-library.js");
 const CampaignExport = require("./engine/campaign-export.js");
 const Creator = require("./engine/campaign-creator.js"), CampaignPackage = require("./engine/campaign-package.js"); // the Campaign Creator (docs/campaign-creator.md)
 const CampaignTheme = require("./engine/campaign-theme.js");
+const MapDrafts = require("./engine/map-drafts.js"), MapDraftFiles = require("./engine/map-draft-files.js"); // rooms being drawn (docs/map-drafts.md)
 
 const PORT = Number(process.env.PORT || 3000);
 const CONTENT_DIR = path.resolve(process.env.CONTENT_DIR || "/content"); // the deployment's campaign pack (read-only)
@@ -11583,6 +11584,8 @@ function route(req, res, url, p) {
   // The Campaign Creator (docs/campaign-creator.md): the draft being edited, and campaign packages (check, export, import).
   if (p === "/api/creator" || p.startsWith("/api/creator/")) return creatorRoute(req, res, url, p);
   if (p === "/api/library/validate" || p === "/api/library/export" || p === "/api/library/import") return libraryPackageRoute(req, res, url, p);
+  // Map projects (docs/map-drafts.md): rooms being drawn, off unless MAP_BUILDER=1.
+  if (p === "/api/map-projects" || p.startsWith("/api/map-projects/")) return mapProjectRoute(req, res, p);
   // The game as it is now, read only (DM connection only): view=dm the whole game with exploration; view=player exactly the
   // state message a player's screen is sent, for the hero given (none: the table's view). Nothing is recorded or saved.
   if (p === "/api/v1/game/state") {
@@ -11958,6 +11961,45 @@ function route(req, res, url, p) {
   }
   const f = safeJoin(CLIENT, p === "/" ? "index.html" : p.slice(1));
   return f ? sendFile(res, f) : (res.writeHead(403), res.end());
+}
+// ----- map projects: /api/map-projects... (docs/map-drafts.md) -----
+// Off unless MAP_BUILDER=1: every address is 404 then. The DM's only, from the DM's own open screen (x-connection): that screen is
+// also what holds a board while it is edited. A project belongs to the game it was made in.
+const MAP_BUILDER = process.env.MAP_BUILDER === "1";
+const MAP_COMMAND_BYTES = 256 * 1024;
+const mapDrafts = MAP_BUILDER ? MapDrafts.create({ store: MapDraftFiles.create({ root: path.join(DATA, "atlas"), warn: m => console.warn(m) }),
+  alive: id => [...clients].some(c => c.id === id), warn: m => console.warn(m) }) : null;
+function mapProjectRoute(req, res, p) {
+  if (!MAP_BUILDER) return fail(res, 404, "NOT_FOUND", "There is no such API address.");
+  const answer = (status, make) => {
+    // asked again once the request has been read: by then the screen may be gone or another game running
+    if (retiredConnections.has(req.headers["x-connection"])) return fail(res, ...staleAction(req));
+    const c = senderConnection(req);
+    if (!c || !c.dm) return fail(res, 403, "DM_REQUIRED", "DM connection required");
+    try { return v1Json(res, status, make(c)); }
+    catch (e) {
+      if (!(e instanceof MapDrafts.DraftError)) throw e;
+      return v1Json(res, e.status, { error: { code: e.code, message: e.message, ...e.details } });
+    }
+  };
+  const wrongMethod = allow => { res.setHeader("Allow", allow); return fail(res, 405, "METHOD_NOT_ALLOWED", "Use " + allow.replace(", ", " or ") + "."); };
+  const post = (status, make) => {
+    const c = senderConnection(req);
+    if (!c || !c.dm) return answer(status, null); // refused before anything is read
+    return body(req, res, MAP_COMMAND_BYTES, b => {
+      let input; try { input = JSON.parse(b.toString("utf8")); } catch { return fail(res, 400, "BAD_REQUEST", "The request could not be read."); }
+      return answer(status, c => make(c, input));
+    });
+  };
+  if (p === "/api/map-projects") {
+    if (req.method === "GET") return answer(200, () => ({ projects: mapDrafts.projects(GAME_ID) }));
+    return req.method === "POST" ? post(201, (c, input) => mapDrafts.createProject(GAME_ID, input)) : wrongMethod("GET, POST");
+  }
+  const boards = p.match(/^\/api\/map-projects\/([^/]+)\/boards$/), draft = p.match(/^\/api\/map-projects\/([^/]+)\/boards\/([^/]+)\/draft$/), commands = p.match(/^\/api\/map-projects\/([^/]+)\/commands$/);
+  if (boards) return req.method === "POST" ? post(201, (c, input) => mapDrafts.createBoard(GAME_ID, boards[1], input)) : wrongMethod("POST");
+  if (draft) return req.method === "GET" ? answer(200, c => mapDrafts.draft(GAME_ID, draft[1], draft[2], c.id)) : wrongMethod("GET");
+  if (commands) return req.method === "POST" ? post(200, (c, input) => mapDrafts.run(GAME_ID, commands[1], { holder: c.id, name: c.name }, input)) : wrongMethod("POST");
+  return fail(res, 404, "NOT_FOUND", "There is no such API address.");
 }
 // ----- saved-game backups: /api/v1/game/backups (DM only) -----
 // Three kinds, all whole games as stateText() writes them: "manual" (data/backups/game-<time>.json: Back up now, or a file the DM

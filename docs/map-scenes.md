@@ -2,12 +2,13 @@
 
 A drawn room is what the DM edits. The game does not play it: it plays the [room setup](map-configuration.md) made from it. Keeping the two apart means a drawing can hold materials, layers and unfinished work, while the setup, its version 1 format and every existing map stay as they are. The setup refuses unknown fields and holds 128 KiB, so a drawing could not live inside it.
 
-There is no page, route or saved file for drawings yet. This is the format and the code that checks and converts it.
+There is no page for drawing yet. This is the format and the code that checks, changes and converts it; [map drafts](map-drafts.md) says how drawings are saved.
 
 | Module in `app/engine/` | What it does | Used by |
 |---|---|---|
 | `scene-model.js` | `validateScene(drawing)` gives back a checked copy or throws a `SceneError` with a `code`, a sentence and the `ids` of what is wrong. `sceneText(drawing)` is the text to keep: the same drawing always gives the same text | page and server |
 | `scene-geometry.js` | Ticks to picture points and back, snapping, lengths, heights against the outside | page and server |
+| `scene-commands.js` | `apply(drawing, commands)` gives `{ scene, inverse, changedIds }`: the changed drawing, the commands that take it back, and what changed | page and server |
 | `scene-compile.js` | `compile(drawing, { map })` gives `{ configuration, sources }`: the room setup, and which drawn thing each wall, window and area came from | server |
 
 ## Fields, version 1
@@ -37,6 +38,23 @@ Every entity has an `id`, a `kind` and a `layerId`:
 **Ids** are 1 to 40 lower-case letters, digits and hyphens, given once and never changed. A door, light or bridge keeps its id in the room setup, so live state can follow it when a room is drawn again. **`initialState`** is how a door starts, not how it stands in a game.
 
 **The order of entities matters** where areas overlap: the later one decides, as in a room setup. The order of layers never does.
+
+## Commands
+
+A drawing is changed by a list of 1 to 128 commands, done in order. Only the drawing they end with has to be right, and if it is not, none of them is done.
+
+| Command | What it does |
+|---|---|
+| `addEntity` `{ entity, index? }` | Adds a thing, last unless `index` says where |
+| `changeEntity` `{ id, set?, unset? }` | Sets or removes fields, but not `id` or `kind` |
+| `moveOpening` `{ id, offsetTicks }` | Moves a door or window along its wall |
+| `removeEntity` `{ id }` | Removes one thing. A wall's doors must go in the same list, or it is refused |
+| `orderEntity` `{ id, index }` | Changes its place in the order |
+| `addLayer` `{ layer, index? }`, `changeLayer` `{ id, set?, unset? }`, `removeLayer` `{ id }` | The same for layers. A layer with things on it cannot go |
+| `changeRoom` `{ set?, unset? }` | `ambient`, `frame`, `environmentId`, and `grid` while nothing is drawn |
+| `setPacks` `{ packRefs }` | The art packs used |
+
+Things on a locked layer cannot be added, changed, moved or removed.
 
 ## Places and heights
 

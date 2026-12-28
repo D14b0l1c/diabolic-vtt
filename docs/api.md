@@ -213,6 +213,18 @@ unless the row names a code.
 | POST | `/api/map-manage` | DM connection | JSON `{type:"rename", url, name}` or `{type:"delete", url}` (uploaded maps only), 10000 bytes | 204; 404 `NO_MAP`; 409 `NAME_TAKEN` / `NO_START_MAP`; 400 `BAD_ACTION` / `MAP_MANAGE_FAILED`; 500 `MAP_DELETE_FAILED` |
 | POST | `/api/map-upload` | DM connection | body: PNG, JPEG or WebP, 20 MB cap, at most 16000 px a side and 64 megapixels; header `x-map-name` | 200 the new catalog map entry; 400 `BAD_MAP` type, damaged or too large; 409 `NAME_TAKEN`; 413 `TOO_LARGE`; 507 map storage full (`MAP_COUNT_LIMIT`, `MAP_BYTES_LIMIT`); 500 `STORE_FAILED` |
 
+#### Map projects (off unless `MAP_BUILDER=1`)
+
+Rooms being drawn; see [map drafts](map-drafts.md). While the map builder is off these addresses are 404 `NOT_FOUND`. They need the DM's own open screen (`x-connection`); the older `x-role` headers are not taken. Another game's project is 404 `NO_PROJECT`. Bodies: 256 KB cap.
+
+| Method | Path | Auth | Request | Response |
+|---|---|---|---|---|
+| GET | `/api/map-projects` | DM connection | - | 200 `{projects:[{id,name,revision,createdAt,boards:[{id,name}]}]}`: those of the running game |
+| POST | `/api/map-projects` | DM connection | `{operationId,name}` | 201 the project. 400 `BAD_NAME`, 409 `OPERATION_REUSED`, 507 `TOO_MANY_PROJECTS` / `STORAGE_FULL` |
+| POST | `/api/map-projects/{id}/boards` | DM connection | `{operationId,name,grid,frame?,ambient?}` | 201 `{id,name,projectRevision,revision:0}`: an empty board. 422 when the grid or frame cannot be used, 507 `TOO_MANY_BOARDS` / `STORAGE_FULL` |
+| GET | `/api/map-projects/{id}/boards/{board}/draft` | DM connection | - | 200 `{projectId,boardId,name,revision,scene,canUndo,canRedo,editing}`. 404 `NO_BOARD`, 500 `DRAFT_DAMAGED` |
+| POST | `/api/map-projects/{id}/commands` | DM connection | `{operationId,expectedRevision,boardId,commands,takeOver?}` | 200 `{operationId,revision,changedIds,published:false}`, with `repeated:true` for a request already done and `commands` for an undo or redo. 409 `STALE_REVISION` (with `revision`), `DRAFT_IN_USE`, `OPERATION_REUSED`, `NOTHING_TO_UNDO`, `NOTHING_TO_REDO`; 400 `BAD_COMMAND`; 422 (with `ids`) when the drawing would not be right; 507 `STORAGE_FULL`. After any refusal the board is as it was |
+
 ### Local AI (optional, DM connection, JSON answers)
 
 Off unless the server has `OLLAMA_URL`; see [the local AI walkthrough](local-ai-walkthrough.md). Every path under `/api/local-ai/...` needs a DM connection (403 `DM_REQUIRED` otherwise); another path there is 404 `NOT_FOUND`. A result (200, 202) is the panel's own `{ok, ...}`, `ok:false` when the model could not answer; a refusal is the one error shape with the panel's code in upper case (`BAD_MODEL`, `BAD_PROMPT`, `BUSY`, `TOO_LARGE`, `SERVER`; a busy download adds `pull`).

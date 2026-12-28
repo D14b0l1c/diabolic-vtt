@@ -37,6 +37,8 @@ services:
       DM_PASSPHRASE: ${DVTT_PASSPHRASE:-}
       # 1: one code per game for players and the DM, one DM at a time (docs/dm-dashboard.md, One code for everybody)
       ONE_CODE: ${DVTT_ONE_CODE:-}
+      # 1: the map builder being made, reached only through the API so far (docs/map-drafts.md)
+      MAP_BUILDER: ${DVTT_MAP_BUILDER:-}
       # empty (the default) = local AI off; set in .env only when the local-ai profile is used
       OLLAMA_URL: ${OLLAMA_URL:-}
     volumes:
