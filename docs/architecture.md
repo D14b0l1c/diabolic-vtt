@@ -11,6 +11,7 @@ the engine modules, the API, the Campaign Creator's round trip, and how it is te
 |---|---|
 | `app/server.js` | The HTTP server: routes, the live event stream, `POST /api/action`, catalogs, game state, saving, the game library binding |
 | `app/engine/` | Pure modules the server (and, for some, the pages) use: rules, maps and sight, terrain and height, campaigns, security ([below](#engine-modules)) |
+| `app/storage/` | The groundwork for a SQLite database: not connected, and loaded by nothing yet ([SQLite foundation](engineering/sqlite-foundation.md)) |
 | `app/client/` | The browser pages: `index.html`, `style.css`, `app.js` and one script per tool (the DM's modes, map cards, Map Builder, sheets, dashboard, Creator, ...) |
 | `app/monster-profiles/` | The Halloween campaign's level 1 to 20 monster profiles (a pack may bring its own in `content/monster-profiles/`) |
 | `app/catalogs/srd-5.1/` | The SRD 5.1 PDF and the JSON catalogs taken from it, served at `/srd/` |
@@ -111,6 +112,7 @@ re-saved through the Creator. Every campaign the library exports imports again (
 |---|---|---|
 | Regression | `node --test app/tests/*.test.js` | Engine modules, every route and action, the pages' scripts, both campaigns' content, the docs the tests read (API, walkthrough control names, changelog shape), upgrades from every earlier save |
 | Security | `node --test --test-concurrency=1 app/tests/security/*.test.js` | Every `/api` route swept signed out, as a player and as the DM; every action swept by role; malformed requests, uploads, headers, a long session |
+| Storage | `node --test --test-concurrency=1 app/tests/storage/*.test.js` | The unconnected SQLite groundwork: worker, upgrade steps, lock, recovery, crashes, and that a normal start loads none of it |
 | Performance | `node --test --test-concurrency=1 app/tests/performance/*.test.js` | Many requests at once, multiplayer sync, map drawing, rooms with heights, memory, save reliability |
 | Publication tools | `python -I -m pytest -q tools/tests/` | Export, validation, packaging, the DM walkthrough generator, release versioning |
 
@@ -122,7 +124,7 @@ internet), `pack-compare.js` (two campaign folders compared by meaning), `perfor
 are in `app/tests/fixtures/saves/`. Tests use a free port of their own and a temporary data folder, never the game's.
 
 `.github/workflows/ci.yml` runs, for every pull request, every push to `main` and every night: the regression suite on Node
-22, 24 and 26 with a startup smoke test; the publication tools on Python 3.11 to 3.14 (and 3.14 on Windows); the security
+22, 24 and 26 with the storage suite and a startup smoke test; the publication tools on Python 3.11 to 3.14 (and 3.14 on Windows); the security
 and performance suites; the assurance gate (`tools/ci/assurance-gate.js`: no skipped test, every todo test names an open
 finding of the [system acceptance plan](system-acceptance-plan.md)); the Halloween campaign integrity checks; and a container
 build with its health check. The nightly endurance job repeats the long session, the performance suite and the Halloween

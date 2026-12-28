@@ -42,6 +42,8 @@ jobs:
         run: echo "Node ${{ matrix.node }} tests for commit $GITHUB_SHA" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Regression suite
         run: node --test app/tests/*.test.js
+      - name: Storage suite, one file at a time
+        run: node --test --test-concurrency=1 app/tests/storage/*.test.js
       - name: Startup smoke test (no container)
         run: node tools/ci/smoke-health.js --server --timeout 60
 
