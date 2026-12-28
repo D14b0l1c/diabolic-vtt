@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Diabolic VTT HTTP API",
-    "version": "1.4.0",
+    "version": "1.5.0",
     "description": "The HTTP API of a self-hosted Diabolic VTT server, as docs/api.md describes it.\n\n**Versioned names.** Every `/api/<path>` below also answers as `/api/v1/<path>` with the same handler, so the same status, headers and body (for example `/api/v1/map-configuration`, `/api/v1/events`, `/api/v1/action`, `/api/v1/openapi.json`). `/api/v1/game/...` and `/api/v1/workshop/...` are v1's own routes and have no other name.\n\n**DM requests** carry `x-connection: <id>`, the id the DM's screen was given in its event-stream `hello` (`hello.you.connection`); without it a DM-only route answers 403.\n\n**Errors.** Every refusal of every `/api` route is JSON `{\"error\":{\"code\",\"message\"}}` (`components/schemas/Error`): `code` is a fixed upper-case word a program tests (`DM_REQUIRED`, `ACTION_REFUSED`, `TOO_LARGE`...), `message` the sentence a person is shown; a few add `details`. The status says the kind: 400 the request cannot be used, 401 nobody is signed in (protected mode), 403 not allowed, 404 no such thing, 405 the route takes another method (with `Allow`), 409 a conflict with the game as it is, 413 too large, 415 wrong media type, 422 a package that fails its checks, 429 too many tries, 500 the server failed, 503 not healthy, 507 storage full. An `/api` address no route answers is 404 `NOT_FOUND`. An address that cannot be read is 400 `BAD_ADDRESS`; a handler that fails unexpectedly is 500 `SERVER`. The files outside `/api` (pages, campaign files, pictures) answer an empty or plain-text 403 or 404.\n\n**Protected mode.** A server started with `AUTH_MODE=protected` (and `DM_PASSPHRASE`) asks everybody to sign in (`/api/auth/...`). Every route is then checked on the server before it runs: the sign-in routes, health, version, this description and the page's own files are open; everything else needs a session (`sessionCookie` or `bearerSession`), and the DM's routes, marked `dmConnection` here, need the DM's session. Nobody signed in is 401 `AUTH_REQUIRED`; a player on a DM route is 403 `DM_REQUIRED`; a player acting on another player's character is 403 `NOT_YOUR_CHARACTER`; a changing request from another site is 403 `CROSS_SITE`. In trusted mode (the default) none of this applies. See docs/security-model.md.\n\n**Versions.** `info.version` is the revision of this description, in SemVer: its major is the HTTP API generation (the `1` of `/api/v1/` and `\"api\":\"1\"` in `GET /api/version`), and its minor and patch count revisions of the description within that generation. It is not the application version (`version` in `GET /api/version`). Every `/api` answer carries the header `API-Version: 1`. Within v1 nothing is removed or changed in a way an existing client would notice; a deprecated feature (marked `deprecated: true` here) keeps working, and a request that uses one is answered with `Deprecation: true` and a `Warning` that says what to send instead. A change that breaks clients comes only with `/api/v2/`, served beside v1 for at least one minor application release. See docs/versioning.md.\n\n**Who may call an operation.** `x-auth-need` on every operation is what it needs in protected mode, as `app/engine/authorization.js` decides it: `public`, `player` (any signed-in person) or `dm`. In trusted mode (the default) the `security` of the operation says what the route checks itself."
   },
   "servers": [
@@ -908,7 +908,7 @@
         ],
         "summary": "What this server's Workshop can do for this screen",
         "security": [],
-        "description": "Only on a server started with `WORKSHOP=1`; otherwise 404. A connected screen (`x-connection`), or in protected mode the signed-in session. `kinds` and `formats` name what homebrew files can be checked today: both are empty until that is built. Every Workshop answer carries `X-Request-Id`. The path has no other name: `/api/workshop/...` is 404.",
+        "description": "Only on a server started with `WORKSHOP=1`; otherwise 404. A connected screen (`x-connection`), or in protected mode the signed-in session. `kinds` and `formats` name what homebrew files can be checked today. Every Workshop answer carries `X-Request-Id`. The path has no other name: `/api/workshop/...` is 404.",
         "parameters": [
           {
             "name": "x-connection",
@@ -1156,6 +1156,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/WorkshopImport"
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "description": "This revision of the import, for `If-Match`.",
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -9392,6 +9400,348 @@
         },
         "x-auth-need": "player"
       }
+    },
+    "/api/v1/workshop/imports/{id}/mapping": {
+      "put": {
+        "tags": [
+          "Workshop"
+        ],
+        "summary": "Explain a table's columns, or choose entries",
+        "security": [
+          {
+            "dmConnection": []
+          }
+        ],
+        "description": "Only on a server started with `WORKSHOP=1`; otherwise 404. The DM's. The whole mapping every time; the file is then checked again in the background. For a JSON file only `select` may be sent. Nothing is added to a game.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The import's id.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "if-match",
+            "in": "header",
+            "required": true,
+            "description": "The import's `ETag`.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "A `WorkshopMapping` for a table, and `select`.",
+                "properties": {
+                  "source": {
+                    "type": "object",
+                    "description": "Who made it: `{id, author, sharing, name, url}`."
+                  },
+                  "packVersion": {
+                    "type": "string"
+                  },
+                  "ruleset": {
+                    "type": "string"
+                  },
+                  "license": {
+                    "type": "object"
+                  },
+                  "kind": {
+                    "enum": [
+                      "item",
+                      "spell"
+                    ],
+                    "description": "What the whole table holds; left out when a column says it."
+                  },
+                  "columns": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "column",
+                        "field"
+                      ],
+                      "properties": {
+                        "column": {
+                          "type": "string"
+                        },
+                        "field": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  "units": {
+                    "type": "object",
+                    "properties": {
+                      "weight": {
+                        "enum": [
+                          "lb",
+                          "kg"
+                        ]
+                      }
+                    }
+                  },
+                  "select": {
+                    "description": "`all`, `valid` (every entry without an error) or a list of `<kind>:<id>`.",
+                    "oneOf": [
+                      {
+                        "enum": [
+                          "all",
+                          "valid"
+                        ]
+                      },
+                      {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Waiting to be checked, as a new revision.",
+            "headers": {
+              "ETag": {
+                "description": "This revision of the import, for `If-Match`.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkshopImport"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`BAD_JSON`, or `BAD_MAPPING` with what does not fit.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/DmRequired"
+          },
+          "404": {
+            "description": "`NOT_FOUND`: the Workshop is off, or no such import in this game.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "409": {
+            "description": "`BUSY`: it is still being checked. `NOTHING_TO_CHOOSE`: the file cannot be used. `STALE_CONNECTION` or `GAME_CHANGED`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "`REVISION_CHANGED`: read the import again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "`TOO_LARGE`: over 256 KB.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "`REVISION_REQUIRED`: no `If-Match`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`QUEUE_FULL`, with `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "507": {
+            "description": "`SPACE_REQUIRED`: the disk is full.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-auth-need": "dm"
+      }
+    },
+    "/api/v1/workshop/imports/{id}/entries": {
+      "get": {
+        "tags": [
+          "Workshop"
+        ],
+        "summary": "What a checked file would add, entry by entry",
+        "security": [
+          {
+            "dmConnection": []
+          }
+        ],
+        "description": "Only on a server started with `WORKSHOP=1`; otherwise 404. The DM's. In the order of the file. An entry with an error has no `data`; its findings are in the import.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The import's id.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "description": "The first one, from 0.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "At most 100.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Part of the entries.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "revision",
+                    "total",
+                    "from",
+                    "entries"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "revision": {
+                      "type": "integer"
+                    },
+                    "total": {
+                      "type": "integer"
+                    },
+                    "from": {
+                      "type": "integer"
+                    },
+                    "entries": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/WorkshopEntry"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`BAD_REQUEST`: from or limit.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/DmRequired"
+          },
+          "404": {
+            "description": "`NOT_FOUND`: the Workshop is off, or no such import in this game.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "409": {
+            "description": "`NOT_READY`: the file is not checked yet, or cannot be used. `STALE_CONNECTION` or `GAME_CHANGED`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-auth-need": "dm"
+      }
     }
   },
   "components": {
@@ -15610,7 +15960,8 @@
           "fileName",
           "declaredBytes",
           "createdAt",
-          "expiresAt"
+          "expiresAt",
+          "revision"
         ],
         "properties": {
           "id": {
@@ -15622,6 +15973,8 @@
               "queued",
               "checking",
               "inspected",
+              "needs_mapping",
+              "ready",
               "failed"
             ]
           },
@@ -15685,6 +16038,146 @@
                 "type": "boolean"
               }
             }
+          },
+          "revision": {
+            "type": "integer",
+            "description": "1, and one more after every mapping."
+          },
+          "mapping": {
+            "$ref": "#/components/schemas/WorkshopMapping"
+          },
+          "select": {
+            "description": "`all`, `valid` (every entry without an error) or a list of `<kind>:<id>`.",
+            "oneOf": [
+              {
+                "enum": [
+                  "all",
+                  "valid"
+                ]
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            ]
+          },
+          "table": {
+            "type": "object",
+            "description": "A CSV table's columns, with a proposal of what they mean. `remembered`: the proposal is how this game explained such a table before.",
+            "required": [
+              "headers",
+              "rows",
+              "fingerprint",
+              "proposal"
+            ],
+            "properties": {
+              "headers": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "rows": {
+                "type": "integer"
+              },
+              "fingerprint": {
+                "type": "string"
+              },
+              "remembered": {
+                "const": true
+              },
+              "proposal": {
+                "type": "object",
+                "description": "A mapping without `packVersion`, and `samples`: the first cell of each column."
+              }
+            }
+          },
+          "preview": {
+            "type": "object",
+            "description": "What the chosen entries would add. Nothing is added.",
+            "required": [
+              "usable",
+              "summary",
+              "needs",
+              "absent"
+            ],
+            "properties": {
+              "usable": {
+                "type": "boolean",
+                "description": "No chosen entry has an error and none needs another that is not chosen."
+              },
+              "summary": {
+                "type": "object",
+                "required": [
+                  "new",
+                  "changed",
+                  "unchanged",
+                  "blocked",
+                  "unchecked",
+                  "notChosen"
+                ],
+                "properties": {
+                  "new": {
+                    "type": "integer"
+                  },
+                  "changed": {
+                    "type": "integer"
+                  },
+                  "unchanged": {
+                    "type": "integer"
+                  },
+                  "blocked": {
+                    "type": "integer"
+                  },
+                  "unchecked": {
+                    "type": "integer"
+                  },
+                  "notChosen": {
+                    "type": "integer"
+                  }
+                }
+              },
+              "needs": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "entry",
+                    "neededBy"
+                  ],
+                  "properties": {
+                    "entry": {
+                      "type": "string"
+                    },
+                    "neededBy": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "absent": {
+                "type": "array",
+                "description": "Installed entries the file does not have. They stay.",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "digest": {
+                "type": "string",
+                "description": "Names exactly this content; only when it is usable."
+              },
+              "source": {
+                "type": "object"
+              },
+              "packVersion": {
+                "type": "string"
+              },
+              "ruleset": {
+                "type": "string"
+              }
+            }
           }
         }
       },
@@ -15712,6 +16205,155 @@
           },
           "message": {
             "type": "string"
+          },
+          "index": {
+            "type": "integer",
+            "description": "The entry's place in the file, from 0."
+          },
+          "row": {
+            "type": "integer",
+            "description": "In a table: the row, as a spreadsheet counts."
+          },
+          "column": {
+            "type": "string",
+            "description": "In a table: the column's name."
+          }
+        }
+      },
+      "WorkshopMapping": {
+        "type": "object",
+        "description": "What a CSV table's columns mean.",
+        "required": [
+          "source",
+          "packVersion",
+          "columns"
+        ],
+        "properties": {
+          "source": {
+            "type": "object",
+            "description": "Who made it: `{id, author, sharing, name, url}`."
+          },
+          "packVersion": {
+            "type": "string"
+          },
+          "ruleset": {
+            "type": "string"
+          },
+          "license": {
+            "type": "object"
+          },
+          "kind": {
+            "enum": [
+              "item",
+              "spell"
+            ],
+            "description": "What the whole table holds; left out when a column says it."
+          },
+          "columns": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "column",
+                "field"
+              ],
+              "properties": {
+                "column": {
+                  "type": "string"
+                },
+                "field": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              }
+            }
+          },
+          "units": {
+            "type": "object",
+            "properties": {
+              "weight": {
+                "enum": [
+                  "lb",
+                  "kg"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "WorkshopEntry": {
+        "type": "object",
+        "required": [
+          "index",
+          "kind",
+          "id",
+          "name",
+          "status",
+          "selected"
+        ],
+        "properties": {
+          "index": {
+            "type": "integer"
+          },
+          "row": {
+            "type": "integer"
+          },
+          "kind": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "enum": [
+              "new",
+              "changed",
+              "unchanged",
+              "blocked",
+              "unchecked"
+            ]
+          },
+          "selected": {
+            "type": "boolean"
+          },
+          "dmOnly": {
+            "const": true
+          },
+          "data": {
+            "type": "object"
+          },
+          "changeCount": {
+            "type": "integer"
+          },
+          "changes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "path"
+              ],
+              "properties": {
+                "path": {
+                  "type": "string"
+                },
+                "before": {},
+                "after": {}
+              }
+            }
           }
         }
       }

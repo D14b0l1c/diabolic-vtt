@@ -33,7 +33,7 @@ Campaign packs have their own versions and notes in their folders under `campaig
 - A player's own level-up names that hero; a campaign without Essences no longer mentions them.
 - A story object such as a panel offers only its own choices: no social skills and no attack.
 - Several things found by one search read as separate sentences.
-- The start of the Workshop, for homebrew files: `GET /api/v1/workshop/capabilities` says what this server can check, which is nothing yet. The DM can send it a file, which waits apart from every game and is told what kind of file it is; its entries cannot be read yet. It is off unless the server is started with `WORKSHOP=1` ([the Workshop](docs/workshop.md)).
+- The start of the Workshop, for homebrew files: `GET /api/v1/workshop/capabilities` says what this server can check, which is items and spells. The DM can send it a JSON or CSV file, which waits apart from every game, and is told every problem by entry or by row and column, and what the file would add. Nothing can be added yet, and there is no screen for it. It is off unless the server is started with `WORKSHOP=1` ([the Workshop](docs/workshop.md)).
 
 ### Changed
 

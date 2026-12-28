@@ -1,8 +1,8 @@
 # The Workshop
 
 The Workshop is where homebrew files (items, spells, monsters and more, made by you or sent by somebody) will be checked,
-reviewed and added to a game. It is still being built. **Today it can take a file and tell what kind of file it is, but it
-cannot read the entries or add them to a game**, and there is no screen for it yet. It is off unless you switch it on.
+reviewed and added to a game. It is still being built. **Today it can read a file of items and spells, tell every problem in
+it and show what it would add. It cannot add anything to a game yet**, and there is no screen for it. It is off unless you switch it on.
 
 ## Switching it on
 
@@ -25,6 +25,42 @@ Files past their time are deleted when the server starts and every hour, also wh
 because the server stopped or the table changed game, says so, and the same file can be sent again. You may delete the folder
 while the server is stopped: only files nobody has used yet are lost.
 
+## Files of items and spells
+
+**A JSON file** is a content pack ([its format](engineering/content-contract.md)):
+
+```json
+{ "format": "diabolic-vtt-homebrew", "schemaVersion": 1, "source": { "id": "harbor-lab", "author": "Harbor Lab" },
+  "packVersion": "1.0.0", "ruleset": "5e-2014", "license": { "id": "CC0-1.0", "redistribution": "allowed" },
+  "entries": [
+    { "kind": "item", "id": "signal-lens", "name": "Signal Lens", "data": { "weight": 1, "charges": 3, "text": "Flash a signal." } },
+    { "kind": "spell", "id": "lantern-call", "name": "Lantern Call", "data": { "level": 1, "school": "evocation", "text": "A lamp flares." } } ] }
+```
+
+`data` has the fields of [the rules catalog](rules-catalog.md) for an item, a magic item or a spell. A weight is in pounds. A spell needs its
+`level`. A field the game does not use is kept and told of. An item may hold others (`contents`): of the same file as
+`hb-harbor-lab:item:signal-lens`, or the app's own such as `srd-5-1:item:torch`.
+
+**A CSV file** is one table with its column names in the first row, at most 2,000 rows and 100 columns, with commas, semicolons or tabs, in UTF-8. A table
+does not say who made it or what a column means, so the DM says so once, in the mapping:
+
+```json
+{ "source": { "id": "harbor-lab", "author": "Harbor Lab" }, "packVersion": "1.0.0", "kind": "item", "units": { "weight": "lb" },
+  "columns": [ { "column": "Item Name", "field": "name" }, { "column": "Wt.", "field": "weight" }, { "column": "Creator Notes", "field": null } ] }
+```
+
+- The import proposes a mapping from the column names. It never guesses pounds or kilograms: say it in `units`, in the column's name or in the cells.
+- Leave `kind` out when a column says for each row whether it is an item or a spell.
+- A price is written `5 gp`, a cantrip `0` or `cantrip`, components `V, S, M (a feather)`, several classes `wizard, bard`. An empty cell or a dash means
+  nobody said, not zero. A formula is taken as the text it is.
+- An entry without an id gets one from its name. Give ids of your own: a changed name would otherwise be another entry.
+- The mapping is remembered for the game and proposed for its next table with the same columns, without the `packVersion`. It is kept in the same
+  folder, for the last 50 tables.
+
+**What it would add.** Each entry is `new`, `changed` (with every field before and after), `unchanged` or `blocked` by an error. Until something can be
+installed there is nothing to compare with, so every good entry is `new`. `select` chooses entries: `"all"`, `"valid"` for those without an error, or
+a list such as `["item:signal-lens"]`. When a chosen entry needs another one that is not chosen, `needs` names it; nothing is added to the choice by itself.
+
 ## For programs
 
 The routes are under `/api/v1/workshop/`, and that is their only name. `/api/workshop/...` and `/api/v1/v1/workshop/...` are
@@ -33,11 +69,10 @@ The routes are under `/api/v1/workshop/`, and that is their only name. `/api/wor
 `GET /api/v1/workshop/capabilities` answers a connected screen (`x-connection`) or, in protected mode, a signed-in session:
 
 ```json
-{ "version": 1, "role": "dm", "game": "g-1a2b3c4d5e", "operations": ["capabilities", "imports"], "kinds": [], "formats": [] }
+{ "version": 1, "role": "dm", "game": "g-1a2b3c4d5e", "operations": ["capabilities", "imports"], "kinds": ["item", "spell"], "formats": ["homebrew-json", "csv"] }
 ```
 
-`kinds` and `formats` list what files can really be checked by this server, so both are empty for now. Read them instead of
-guessing from the app's version.
+`kinds` and `formats` list what this server can really check. Read them instead of guessing from the app's version.
 
 - Who asks, and for which game, comes from the open screen or the session, never from the request's own words. A screen of a
   game that is no longer running is refused with 409 `STALE_CONNECTION`.
@@ -50,12 +85,23 @@ To send a file, as the DM:
 1. `POST /api/v1/workshop/imports` with `{"purpose":"content","fileName":"harbor.json","declaredBytes":4096}` and an `Idempotency-Key`
    header, new for every file: 201 with the import and its `Location`. The same key and request again gives the same import.
 2. `PUT /api/v1/workshop/imports/{id}/file` with the bytes: 202. 429 `QUEUE_FULL` says in `Retry-After` when to try again.
-3. `GET /api/v1/workshop/imports/{id}` until `state` is `inspected` or `failed`.
-4. `DELETE /api/v1/workshop/imports/{id}` when it is no longer needed: 204.
+3. `GET /api/v1/workshop/imports/{id}` until `state` is `needs_mapping`, `ready`, `inspected` or `failed`.
+4. For `needs_mapping`, and to choose entries: `PUT /api/v1/workshop/imports/{id}/mapping` with the import's `ETag` as `If-Match`: 202, and back
+   to step 3. Without `If-Match` it is 428, and 412 when the import was changed meanwhile.
+5. `GET /api/v1/workshop/imports/{id}/entries?from=0&limit=100` for what each entry would add.
+6. `DELETE /api/v1/workshop/imports/{id}` when it is no longer needed: 204.
 
-`inspected` means the look at the file finished, not that the file is good. `family` says what it is (`homebrew-json`, `csv`, or something
+| `state` | |
+|---|---|
+| `needs_mapping` | a CSV table; `table` has its columns and a proposal |
+| `ready` | it was read; `preview.usable` says whether the chosen entries could be used as they are |
+| `inspected` | it cannot be used at all |
+| `failed` | the look did not finish |
+
+`family` says what it is (`homebrew-json`, `csv`, or something
 that belongs elsewhere: `zip`, `map-setup`, `saved-game`, `campaign-rules`, `unknown`), and an `error` among its `findings` says why it cannot
-be used. A finding is `{severity, code, path, message}`; `path` is a JSON Pointer, empty for the whole file. `failed` has an `error` with
+be used. A finding is `{severity, code, path, message}`; `path` is a JSON Pointer, empty for the whole file. One about an entry has its
+`index`, counted from 0, and `path` is then inside the entry; one about a table has the `row` and `column` a spreadsheet shows. `failed` has an `error` with
 `retryable`: when it is true, send the same bytes again.
 
 The existing ways to bring something in stay as they are: a campaign ZIP, a saved game and a file of room setups each keep

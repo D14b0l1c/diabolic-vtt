@@ -15,7 +15,7 @@ const { game, until } = require("./auth-kit.js");
 const { server } = require("./server-test-kit.js");
 
 const PACK = { format: "diabolic-vtt-homebrew", schemaVersion: 1, source: { id: "harbor-lab", author: "Harbor Lab", sharing: "private" }, packVersion: "1.0.0", ruleset: "5e-2014",
-  entries: [{ kind: "item", id: "signal-lens", name: "Signal Lens", data: { weightLb: 1 } }] };
+  license: { id: "CC0-1.0", redistribution: "allowed" }, entries: [{ kind: "item", id: "signal-lens", name: "Signal Lens", data: { weight: 1, text: "A lens." } }] };
 const bytes = v => Buffer.from(typeof v === "string" ? v : JSON.stringify(v));
 const HOMEBREW = bytes(PACK), CSV = bytes("kind,id,name,weightLb\r\nitem,signal-lens,Signal Lens,1\r\n");
 const DM = { gameId: "g-a", role: "dm", name: "DM" }, OTHER = { ...DM, gameId: "g-b" };
@@ -66,8 +66,8 @@ test("a file goes from announced to looked at, in a worker of its own", async t 
   assert.equal(r.staging.receive(DM, j.id, HOMEBREW).digest, "sha256:" + crypto.createHash("sha256").update(HOMEBREW).digest("hex"));
   await r.settled();
   const done = r.staging.get(DM, j.id);
-  assert.deepEqual([done.state, done.family, done.findingCount, done.findings], ["inspected", "homebrew-json", 0, []]);
-  assert.deepEqual(r.files(), [j.id + ".bin", j.id + ".json"]);
+  assert.deepEqual([done.state, done.family, done.findingCount, done.findings], ["ready", "homebrew-json", 0, []]);
+  assert.deepEqual(r.files(), [j.id + ".bin", j.id + ".json", j.id + ".preview.json"]);
   if (process.platform !== "win32") for (const f of r.files()) assert.equal(fs.statSync(path.join(r.dir, f)).mode & 0o077, 0, "for the server's own user only");
   assert.equal(JSON.stringify(done).includes(r.dir), false);
 });
@@ -161,7 +161,7 @@ test("the worker is held to its time", async t => {
 test("a file is deleted a day after it was last sent, and after a week whatever happens", async t => {
   const r = room(t, { held: false }), HOUR = 3600e3, a = r.send(); await r.settled();
   r.now += 23 * HOUR;
-  assert.equal(r.staging.get(DM, a.id).state, "inspected");
+  assert.equal(r.staging.get(DM, a.id).state, "ready");
   r.now += 2 * HOUR;
   assert.throws(() => r.staging.get(DM, a.id), refusal(404, "NOT_FOUND"));
   assert.deepEqual(r.files(), []);
@@ -216,7 +216,7 @@ for (const mode of ["trusted", "protected"]) test(mode + ": the DM sends, follow
   assert.deepEqual([status, job.state, made.headers.get("location")], [201, "created", AT + "/" + job.id]);
   const [sent, queued] = await put(s, dm, job.id, HOMEBREW);
   assert.deepEqual([sent, queued.state === "queued" || queued.state === "checking"], [202, true]);
-  const done = await until("the file is looked at", async () => { const [, j] = await s.req(AT + "/" + job.id, dm); return j.state === "inspected" && j; });
+  const done = await until("the file is looked at", async () => { const [, j] = await s.req(AT + "/" + job.id, dm); return j.state === "ready" && j; });
   assert.deepEqual([done.family, done.findings], ["homebrew-json", []]);
 
   for (const [who, o, want] of [["player", player, [403, "DM_REQUIRED"]], ["nobody", {}, protectedMode ? [401, "AUTH_REQUIRED"] : [403, "JOIN_REQUIRED"]]]) {
@@ -249,12 +249,12 @@ test("a change of game hides the import, coming back shows it; a killed server l
   const s = await game(t, { mode: "protected", env: { WORKSHOP: "1" } }), dm = { cookie: await s.dmLogin() };
   const [, job] = await announce(s, dm, HOMEBREW);
   await put(s, dm, job.id, HOMEBREW);
-  await until("the file is looked at", async () => (await s.req(AT + "/" + job.id, dm))[1].state === "inspected");
+  await until("the file is looked at", async () => (await s.req(AT + "/" + job.id, dm))[1].state === "ready");
   const [, [campaign]] = await s.req("/api/library/campaigns", dm);
   assert.equal((await s.req("/api/games", { ...dm, method: "POST", body: { campaign: campaign.ref } }))[0], 201);
   assert.equal((await s.req(AT + "/" + job.id, dm))[0], 404, "the new game has no such import");
   assert.equal((await s.req("/api/games/main/resume", { ...dm, method: "POST" }))[0], 200);
-  assert.equal((await s.req(AT + "/" + job.id, dm))[1].state, "inspected");
+  assert.equal((await s.req(AT + "/" + job.id, dm))[1].state, "ready");
 
   // a server killed during a check: the job on the disk still says checking
   s.child.kill("SIGKILL"); await s.stop();
@@ -263,7 +263,7 @@ test("a change of game hides the import, coming back shows it; a killed server l
   await s.start();
   assert.equal((await s.req(AT + "/" + job.id, dm))[1].error.code, "INTERRUPTED");
   assert.equal((await put(s, dm, job.id, HOMEBREW))[0], 202);
-  await until("it is looked at again", async () => (await s.req(AT + "/" + job.id, dm))[1].state === "inspected");
+  await until("it is looked at again", async () => (await s.req(AT + "/" + job.id, dm))[1].state === "ready");
   await s.stop();
   fs.writeFileSync(file, JSON.stringify({ ...JSON.parse(fs.readFileSync(file, "utf8")), touchedAt: 0 }));
   const off = server(t, { root: s.root, data: s.data, content: s.content, env: { AUTH_MODE: "", WORKSHOP: "" } });

@@ -11513,7 +11513,7 @@ function route(req, res, url, p) {
     if (!d.ok) return fail(res, d.status, d.code, d.message);
     if (!sameSite(req)) return fail(res, 403, "CROSS_SITE", "That request came from another site.");
   }
-  if (workshop) return workshopRoute(req, res, p);
+  if (workshop) return workshopRoute(req, res, p, url.searchParams);
   if (p.startsWith("/api/auth/")) return authRoute(req, res, p);
   if (p === "/api/events") {
     const c = { res, id: crypto.randomUUID(), since: Date.now(), heroId: null, dm: url.searchParams.get("role") === "dm" && dmKeyAccepted(req, url), name: clean(url.searchParams.get("name")), device: clean(url.searchParams.get("device"), 40) };
@@ -11974,14 +11974,17 @@ const WORKSHOP = process.env.WORKSHOP === "1";
 // Files waiting for review are the server's, outside every game's folder. They are opened, and the old ones deleted, also while the
 // Workshop is off, so that switching it off leaves nobody's file lying about.
 let gameSwitches = 0; // moved on by useGame: a check begun before a change of game is not kept
-const imports = ImportStaging.create({ dir: path.join(DATA, "workshop-imports"), current: () => ({ game: GAME_ID, generation: gameSwitches }), warn: m => console.warn(m) });
+// (the keys of the rules that come with the app, for what a homebrew entry refers to; they never change while the server runs)
+let shippedKeys = null;
+const shippedRules = () => shippedKeys || (shippedKeys = RulesCatalog.KINDS.flatMap(kind => rulesCatalog().list(kind, { role: "dm" })).filter(o => o.id.startsWith(RulesCatalog.NAMESPACES.srd + ":")).map(o => o.id));
+const imports = ImportStaging.create({ dir: path.join(DATA, "workshop-imports"), known: shippedRules, current: () => ({ game: GAME_ID, generation: gameSwitches }), warn: m => console.warn(m) });
 setInterval(() => imports.sweep(), 3600e3).unref();
 function workshopActor(req, res) {
   const c = senderConnection(req), signedIn = principalOf(req);
   const who = signedIn ? (req.headers["x-connection"] && !c ? null : { dm: signedIn.role === "dm", name: signedIn.name }) : c;
   return Workshop.actorFor(who, GAME_ID, res.getHeader("X-Request-Id"));
 }
-function workshopRoute(req, res, p) {
+function workshopRoute(req, res, p, query) {
   if (!WORKSHOP) return fail(res, 404, "NOT_FOUND", "There is no such API address.");
   if (retiredConnections.has(req.headers["x-connection"])) return fail(res, ...staleAction(req));
   const actor = workshopActor(req, res);
@@ -12009,14 +12012,27 @@ function workshopRoute(req, res, p) {
       return v1Json(res, 201, job, { Location: "/api/v1/workshop/imports/" + job.id });
     }));
   }
-  const one = p.match(/^\/api\/v1\/workshop\/imports\/([^/]+)(\/file)?$/);
-  if (one && one[2]) {
+  const one = p.match(/^\/api\/v1\/workshop\/imports\/([^/]+)(\/file|\/mapping|\/entries)?$/);
+  if (one && one[2] === "/file") {
     if (req.method !== "PUT") return only("PUT");
     return body(req, res, ImportStaging.LIMITS.bytes, b => answer(() => v1Json(res, 202, imports.receive(actor, one[1], b))),
       r => fail(r, 413, "LIMIT_EXCEEDED", "A homebrew file may be 10 MB at most."));
   }
+  if (one && one[2] === "/mapping") {
+    if (req.method !== "PUT") return only("PUT");
+    return body(req, res, 256 * 1024, b => answer(() => {
+      let input; try { input = JSON.parse(b.toString("utf8")); } catch { return fail(res, 400, "BAD_JSON", "The request could not be read."); }
+      const job = imports.remap(actor, one[1], input, req.headers["if-match"]);
+      return v1Json(res, 202, job, { ETag: imports.tag(actor, one[1]) });
+    }));
+  }
+  if (one && one[2] === "/entries") {
+    if (req.method !== "GET") return only("GET");
+    const number = k => query.has(k) ? (/^\d{1,6}$/.test(query.get(k)) ? Number(query.get(k)) : NaN) : undefined;
+    return answer(() => v1Json(res, 200, imports.entries(actor, one[1], number("from"), number("limit"))));
+  }
   if (one) {
-    if (req.method === "GET") return answer(() => v1Json(res, 200, imports.get(actor, one[1])));
+    if (req.method === "GET") return answer(() => v1Json(res, 200, imports.get(actor, one[1]), { ETag: imports.tag(actor, one[1]) }));
     if (req.method === "DELETE") return answer(() => { imports.cancel(actor, one[1]); res.writeHead(204, { "Cache-Control": "no-store" }); res.end(); });
     return only("GET", "DELETE");
   }

@@ -49,7 +49,7 @@ function inspect(bytes) {
   if (text.includes("\0")) return answer("unknown", finding("error", "BAD_TEXT", "The file holds characters no text file has."));
   if (/^\s*[{[]/.test(text)) return inspectJson(text);
   const start = text.trimStart().slice(0, LIMITS.headerChars), header = start.split(/\r?\n/, 1)[0];
-  if (/[,;\t]/.test(header) && /(^|[,;\t"\s])name($|[,;\t"\s])/i.test(header)) return answer("csv");
+  if (/[,;\t]/.test(header) && /(^|[,;\t"\s])(name|label|title|item|spell)($|[,;\t"\s])/i.test(header)) return answer("csv");
   return answer("unknown", finding("error", "FORMAT_UNSUPPORTED", "This is neither a JSON homebrew file nor a CSV table whose first row names its columns, one of them \"name\"."));
 }
 

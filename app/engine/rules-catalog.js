@@ -345,7 +345,7 @@
     return { list, get, kinds, warnings, campaignLoaded };
   }
 
-  const api = { KINDS, CUSTOM_KINDS, LABELS, NAMESPACES, LIMITS, srdPack, campaignPack, createRulesCatalog, parseId,
+  const api = { KINDS, CUSTOM_KINDS, LABELS, NAMESPACES, LIMITS, FIELDS, srdPack, campaignPack, createRulesCatalog, parseId,
     mayChangeCustom, customAdd, customEdit, customRemove, cleanStored };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.RulesCatalog = api;
 })(this);
