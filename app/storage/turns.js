@@ -15,7 +15,8 @@
 //                           memory, and with tell the screens are sent it again
 //   find(plan)              after an uncertain commit: opens the database again and answers the result, or null when it was not made
 //   reload()                reads the committed game again, when the one in memory is not the one in the database
-//   receipt(command)        what is kept of an earlier command: { digest, result }, or null; now() gives { epoch, rev }
+//   look(command)           { receipt, forgotten }: what is kept of an earlier command, { digest, result } or null; and up to which
+//                           revision receipts were thrown away. now() gives { epoch, rev }
 const { performance } = require("node:perf_hooks");
 const crypto = require("node:crypto");
 const { StorageError } = require("./contract.js");
@@ -31,6 +32,7 @@ const WORDS = {
   STOPPING: "The server is stopping. Nothing was done.",
   REQUEST_REUSED: "This command's id was used for something else before. Nothing was done.",
   GAME_CHANGED: "The game was changed for another one, or for an older copy, since this was sent. Nothing was done.",
+  COMMAND_EXPIRED: "This was sent too long ago to know whether it was done then, so it was not done now. Look at the game before you do it again.",
   STALE_REVISION: "The game has moved on since this was sent. Nothing was done."
 };
 const refused = code => refusal(code, WORDS[code]);
@@ -44,7 +46,8 @@ function create({ outbox, hooks, log = m => console.error(m), againMs = AGAIN_MS
   //   work     does it, at once. What it throws undoes it. An answer of 400 or more is a refusal and undoes it too
   //   still    it cannot change anything (a picture): nothing is looked for afterwards
   //   prepare  a promise to wait for before; check  gives a refusal at the head of the queue, or null
-  //   command  () => { principal, id, digest, epoch, revision }: a change that is made once however often it is sent
+  //   command  () => { principal, id, digest, epoch, seen, passing, revision }: a change that is made once however often it is sent.
+  //            seen: the revision its sender had last been told when it was named; passing: its receipt is kept for a time only
   // Answers a promise of { ok, error }. It never fails.
   function run(turn) {
     return new Promise(done => {
@@ -71,10 +74,11 @@ function create({ outbox, hooks, log = m => console.error(m), againMs = AGAIN_MS
       await t.prepare?.();
       const no = t.check?.(); if (no) throw no; // who sent it may do it still, also when it is only told again
       const c = t.command?.(); if (!c) return;
-      const had = await hooks.receipt(c), at = hooks.now();
+      const { receipt: had, forgotten } = await hooks.look(c), at = hooks.now();
       if (had && had.digest !== c.digest) throw refused("REQUEST_REUSED");
       if (had) return void (t.done_ = had);
-      if (c.epoch !== at.epoch) throw refused("GAME_CHANGED");
+      if (c.epoch !== at.epoch || c.seen > at.rev) throw refused("GAME_CHANGED");
+      if (c.passing && c.seen < forgotten) throw refused("COMMAND_EXPIRED"); // it may have been done, and nobody can say it any more
       if (c.revision !== undefined && c.revision !== at.rev) throw refused("STALE_REVISION");
       t.as = c;
     })().then(() => (t.done_ ? (t.repeat(t.done_.result), next(t, null)) : step(t)), e => next(t, e.name === "TurnRefused" ? e : failed(e)));
@@ -98,7 +102,7 @@ function create({ outbox, hooks, log = m => console.error(m), againMs = AGAIN_MS
     if (!plan) { release(t); return next(t, null); }
     commit(t, plan, 0);
   }
-  const receiptFor = t => (t.as ? { principal: t.as.principal, command: t.as.id, digest: t.as.digest, result: JSON.stringify(outbox.answer(t)) } : { command: "commit-" + crypto.randomUUID() });
+  const receiptFor = t => (t.as ? { principal: t.as.principal, command: t.as.id, digest: t.as.digest, result: JSON.stringify(outbox.answer(t)), ...(t.as.passing && { passing: true }) } : { command: "commit-" + crypto.randomUUID() });
 
   function commit(t, plan, tries) {
     const began = performance.now();

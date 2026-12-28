@@ -30,7 +30,9 @@ const yaml = v => JSON.stringify(String(v)); // a double-quoted scalar is valid 
 // base: the game's pinned copy; gameDir: its folder (map-uploads/, map-configs/, map-names.json, uploads/); target: the
 // campaign folder in the library; expectVersion: the templateVersion the game was pinned to (a later save from another
 // authoring game is not overwritten).
-function exportCampaign({ base, gameDir, target, state, expectVersion, startedAs }) {
+// names and setup(url): the map names and the text of a room setup, when they are not files of gameDir. aside(staging, version): where the
+// earlier version is put while it is not sure that this one stays; whoever gives it takes it away.
+function exportCampaign({ base, gameDir, target, state, expectVersion, startedAs, names: given, setup, aside }) {
   const current = readManifest(target);
   if (current.templateVersion !== expectVersion)
     throw Object.assign(new Error("The campaign was saved from another session since this one started (version " + current.templateVersion + "). Start a new Create session from it to edit it again."), { code: "TEMPLATE_CHANGED" });
@@ -39,8 +41,8 @@ function exportCampaign({ base, gameDir, target, state, expectVersion, startedAs
   try {
     const urls = new Map(); // a game address -> its address in the campaign
     // maps
-    let names = {};
-    try { names = JSON.parse(fs.readFileSync(path.join(gameDir, "map-names.json"), "utf8")) || {}; } catch {}
+    let names = given || {};
+    if (!given) try { names = JSON.parse(fs.readFileSync(path.join(gameDir, "map-names.json"), "utf8")) || {}; } catch {}
     const lairs = path.join(staging, "Lairs", "images");
     fs.mkdirSync(lairs, { recursive: true });
     const taken = new Set(fs.readdirSync(lairs).map(f => f.replace(/ map\.\w+$/i, "").toLowerCase()));
@@ -61,7 +63,8 @@ function exportCampaign({ base, gameDir, target, state, expectVersion, startedAs
     const baseMaps = listFiles(path.join(base, "Lairs", "images")).filter(f => / map\.(png|jpe?g|webp|gif)$/i.test(f)).map(f => enc("Lairs/images/" + f));
     for (const url of [...baseMaps, ...urls.keys()]) {
       let raw;
-      try { raw = fs.readFileSync(configFile(path.join(gameDir, "map-configs"), url), "utf8"); } catch { continue; }
+      try { raw = setup ? setup(url) : fs.readFileSync(configFile(path.join(gameDir, "map-configs"), url), "utf8"); } catch { continue; }
+      if (raw === null) continue;
       const to = urls.get(url) || url, env = JSON.parse(raw);
       env.map = to;
       const checked = MapConfiguration.validateEnvelope(env, to);
@@ -147,10 +150,10 @@ function exportCampaign({ base, gameDir, target, state, expectVersion, startedAs
     CampaignManifest.normalizeManifest(manifest);
     fs.writeFileSync(path.join(staging, "campaign.json"), JSON.stringify(manifest, null, 2) + "\n");
     // in its place in one step; the previous version is removed (games keep their own pinned copies)
-    const old = target + ".old-" + crypto.randomBytes(4).toString("hex");
+    const old = aside ? aside(staging, manifest.templateVersion) : target + ".old-" + crypto.randomBytes(4).toString("hex");
     fs.renameSync(target, old);
     try { fs.renameSync(staging, target); } catch (e) { fs.renameSync(old, target); throw e; }
-    fs.rmSync(old, { recursive: true, force: true });
+    if (!aside) fs.rmSync(old, { recursive: true, force: true });
     return { templateVersion: manifest.templateVersion, maps, sheets: sheets.length, tokens: tokens.length };
   } catch (e) { fs.rmSync(staging, { recursive: true, force: true }); throw e; }
 }

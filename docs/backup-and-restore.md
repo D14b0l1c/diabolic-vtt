@@ -42,6 +42,8 @@ docker compose run --rm --no-deps --name diabolic-vtt-backup -v "${PWD}:/repo:ro
 
 With `verify` in the place of `drill` it only checks that every file is still as it was backed up, that the database is whole and that every saved game can be read. Do that after copying a backup to another disk.
 
+If your games live in the database (the experimental switch, [Switching to the database](engineering/switching-to-the-database.md)), all commands here are the same: `verify` reads the games from the database, `drill` starts its server with the switch on, and `restore` brings them back as they were. The restored folder needs the switch too: a server without it says so and does not start.
+
 ### Get it back
 
 A backup is only ever restored into a **new, empty** volume. The old volume stays as it is, so you can go back to it.

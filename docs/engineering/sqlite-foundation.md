@@ -16,6 +16,8 @@ shipped collections and [one](#copying-a-data-folder) that copies a data folder.
 | `play.js` | [Playing from the database](#playing-from-the-database): opens it, or says why not, and gives the server what it plays with |
 | `turns.js`, `outbox.js` | One change after another, and nothing sent before its commit; neither knows of SQL or of the game |
 | `working.js` | The committed games in memory and what the running change does to them, with the functions of `legacy/` |
+| `unsettled.js` | Notes about a game's or campaign's folder that is being made, changed or removed, so that a stop halfway is put right at the next start |
+| `legacy/games-in-database.js` | The note that tells a server playing from files that the games are in the database. It loads nothing of the database |
 | `kept-in-place.js` | Puts the pictures and campaigns that an import kept where the server reads them, once |
 | `sqlite/operations.js`, `sqlite/content.js`, `sqlite/saved-games.js`, `sqlite/play.js` | The SQL behind each operation; the second has those for content, the third those for saved games, the fourth the commit of a change and its receipt |
 | `sqlite/direct.js` | The same operations on the connection of a command that fills or reads a database nobody uses |
@@ -220,8 +222,8 @@ node tools/import_saved_games.js --target <folder> --export <new folder> --sourc
 ```
 
 Use a copy of the data folder that was made with the server stopped. The source is only read. No folder is guessed, and these are refused: the
-server's own data folder, one that a running server on this machine has (seen on Linux only, and not in another container), and a target
-with anything besides `db`. Only `--export` also takes a folder that a server has [played on](#playing-from-the-database): it then writes the
+server's own data folder (as a target it does while it is new, for a volume in a container), one that a running server on this machine has (seen on Linux only, and not in
+another container), and a target with anything besides `db`. Only `--export` also takes a folder that a server has [played on](#playing-from-the-database): it then writes the
 files that stand beside the database, not the ones the import kept. The exit code is 0 only when all of it was read and is the same.
 
 1. **Look** (`discover`). Both layouts: the first game at the root, and `games/<id>/`. Every file gets a size and a digest.
@@ -266,7 +268,8 @@ campaign; removing old databases and the files only they had.
 
 **Experimental, and off.** Only with `EXPERIMENTAL_DATABASE=1` does the server play from the database in its data folder. Without it, or with `0`,
 none of this is loaded. Any other value, and a database that is missing, not in use, damaged, or not a whole verified import, stops the
-start with the reason. It never falls back to files or to an empty game. On a copy, and on a test installation only:
+start with the reason. It never falls back to files or to an empty game. For test installations only.
+**[Switching to the database, and back](switching-to-the-database.md)** has every step, also for Docker; in short:
 
 ```sh
 node tools/import_saved_games.js --source <copy of the data> --target <new folder> --activate
@@ -274,8 +277,9 @@ EXPERIMENTAL_DATABASE=1 DATA_DIR=<new folder> node app/server.js
 node tools/import_saved_games.js --target <new folder> --export <another folder>    # the way back, with the server stopped
 ```
 
-**Do not start the ordinary server on the new folder.** It has no `state.json`, so that server would open an empty first game beside the
-database. Export first, and start it on the export.
+**The ordinary server does not start on the new folder.** It has no `state.json`, so from files it would look empty. A note, `db/games-in-database.json`, is
+on the disk before the database is put in use, and again before the first game is opened. A server without the switch finds it, says what to do, exits with 1 and changes nothing. A
+folder without the note starts as ever. An export does not take the note away: the games of that folder are still in its database. The exported folder has none.
 
 ### One turn after another
 
@@ -302,10 +306,25 @@ and `/api/health` do not wait. Every table waits for every change: one game runs
 
 After a full disk the database is opened again when somebody changes something, at most every 5 seconds; timers wait until a change was saved.
 
-**The same action twice.** A program may send `x-command-id` (8 to 80 letters, digits, `.`, `_`, `-`) and `x-game-epoch` with POST /api/action, and
-`x-game-revision` if the action is only right for what it had seen. The hello has the game's `epoch`; each answer has `X-Game-Epoch` and `X-Game-Revision`. The
-same id with the same contents gets the first answer again, with `X-Command-Repeated: 1`, also after a restart. With other contents it is
-`REQUEST_REUSED`; at another revision, `STALE_REVISION`. The page does not send ids yet. Receipts of commands are kept; of the server's own only the newest.
+**The same action twice.** The hello has `game.at`, where the game stands. A program names an action with `x-command-id` (8 to 80 letters, digits, `.`, `_`, `-`) and sends
+`x-game-at` with it, as last told in the hello or in the `X-Game-At` of an answer. The same name with the same contents gets the first answer again, with
+`X-Command-Repeated: 1`, also after a restart. An action that is sent again keeps its first `x-game-at`. Without these headers an action is done as ever, so an older page still works.
+
+| Answer 409 | When |
+|---|---|
+| `REQUEST_REUSED` | The name came with other contents |
+| `GAME_CHANGED` | It was named in another game, or before an older copy was put in its place |
+| `STALE_CONNECTION` | The `x-connection` is one the server does not know, for example after a restart. Connect again, then send the same name again |
+| `COMMAND_EXPIRED` | It is a passing action, named before receipts were removed. Nobody can say any more whether it was done, so it is not done |
+| `STALE_REVISION` | `x-game-revision` was sent too, and the game has moved on. Only for an action that is right for exactly what was seen |
+
+**What the page does** (`app/client/named-actions.js`), only when the hello has `game.at`: each action gets one name. When its answer is lost it is sent again under that name, at once when the
+screen is connected again, for up to 45 seconds. Until then no other action is sent, so that impatient presses do not add up. What the screen sends by itself, such as "is typing", has no name.
+If a change was not saved, or nobody can say, the person who made it sees one short message and has it in the log.
+
+**How long a receipt stays.** Those of rewards, purchases, items, levels, fights and everything else that must not happen twice stay as long as the game does. Only the actions that
+`app/engine/passing-actions.js` lists, such as chat and moving a token, are removed after 24 hours, a few at a time with a later change. In their place stays one line that says up to where; an
+action of that kind that is older is refused and never repeated. A type that is not in the list is kept.
 
 ### What stays files
 
@@ -315,11 +334,15 @@ files, and they are served, added and removed there as ever. They are no part of
 game's folder is removed if its record was not saved. A picture that was uploaded or a backup that was made just before a failure can be left over.
 The sign-in records are written at once, so a player who is sent away is signed out even if the rest of that action could not be saved.
 
+### Folders and the database together
+
+Making, duplicating and deleting a game, and saving a Create session to the library, change folders as well as the database, and no commit covers both. So a note
+(`games/.unsettled-<id>.json`) is on the disk before the folder is touched, and goes when both are done. The record in the database decides: at the next start, or before an export, a
+folder whose game is not there is removed, and a campaign whose version the game does not name gets its earlier version back. The rules and answers are those with files.
+
 ### What does not work yet
 
-- Deleting or duplicating a game, and saving a Create session to the library: 409 `NOT_WITH_DATABASE`.
-- `tools/installation_backup.js` copies such a folder whole, but its check does not look into the games in the database, and its drill does not find them.
-- The page does not name its actions, so whoever sends an action again after a lost connection does it again, as with files.
+- The files that an import kept in `db/assets` stay there when their game is deleted, as do the lists of that import. There is no clean-up yet.
 - Something in memory that is not part of a saved game, such as who was asked for a roll by a screen, is not put back after a failure.
 - When another program wrote to the game during an uncertain commit, the game stays paused until the server is started again.
 
@@ -335,7 +358,7 @@ One line of chat from a DM, with two players watching, on a 4-core virtual machi
 | Large, 3.3 MB | 1.3 / 1.9 | 53 / 64 |
 
 With files the answer comes before the save, up to a second of play can be lost, and the time to write is not in the table. With the database it is, and
-nothing that was answered is lost. A slow disk adds its own time for one confirmed write to every change. The time grows with the size of the game because the whole
+nothing that was answered is lost. A name for the action adds nothing that can be measured. A slow disk adds its own time for one confirmed write to every change. The time grows with the size of the game because the whole
 game is one text; a table of its own for what changes most often would be the next step if that is too slow.
 
 ## Error codes
@@ -420,8 +443,7 @@ works on the whole data folder, with or without a database, and does not take th
 - **Restore** checks the set first, copies into `.restoring` in the new folder, compares every file again and only then moves it into place. A folder that has a
   file, or lies in an installation, is refused.
 - **The drill** starts the server on 127.0.0.1 only, with a passphrase of its own, and opens each saved game as the DM.
-
-When games move into the database, `check()` has to read them there too, and the drill has to find them there.
+- **Games in the database.** `check()` reads them there, from the copy and without writing; the drill starts its server with the switch when the set was made of such a folder.
 
 ## Adding to it
 
@@ -441,4 +463,4 @@ runtimes. For content: the rules of the tables, raw SQL against a published rele
 and every example pack out again with its digest. For the application's own collections: the same keys, kinds, names and fields as today's
 catalogs and files, and the command. For saved games: both layouts and saves of several versions, in and out again with every file compared;
 the unchanged server on the original and on the copy, with the same games, heroes, rooms and pictures; damaged files, odd names, a large
-save, and an import killed at each step. For the backup: files and a database written meanwhile, a kill halfway, spoiled sets, a full disk and odd names. Continuous integration runs it on Node 22, 24 and 26 on Linux. Windows and the Alpine image are not covered yet.
+save, and an import killed at each step. For playing: every command of the [way there and back](switching-to-the-database.md) run as the page has it, with play in between. For the backup: files and a database written meanwhile, a kill halfway, spoiled sets, a full disk and odd names. Continuous integration runs it on Node 22, 24 and 26 on Linux. Windows and the Alpine image are not covered yet.

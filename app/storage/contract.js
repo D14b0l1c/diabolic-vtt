@@ -129,15 +129,18 @@ const OPERATIONS = {
   "hero.list": { kind: "read", args: {} },
   "hero.read": { kind: "read", args: { heroId: v => typeof v === "string" } },
   // The running game: asked for through play.js. One commit is everything that one turn changed, with its receipt. Of each game: what
-  // it was made on (epoch, rev), and only the parts that changed. A setup without a text is taken away.
+  // it was made on (epoch, rev), and only the parts that changed. A setup without a text is taken away. removed: games that are deleted. passing: the receipt is kept for a time only.
   "game.commit": { kind: "write", args: {
     games: v => v.length > 0 && list(20, record({ gameId: SLUG, epoch: COUNT, rev: whole(0, Number.MAX_SAFE_INTEGER), replaced: optional(flag), create: optional(record({ ruleset: RULESET, layout: oneOf("root", "folder") })),
       record: optional(record({ record: text(1000000), joinCode: optional(WORD), dmKeyHash: optional(WORD) })), state: optional(record({ savedAt: MOMENT, text: FILE_TEXT })),
       setups: optional(list(100000, record({ key: HEX, map: optional(text(100000)), savedAt: MOMENT, text: optional(FILE_TEXT) }))), names: optional(list(100000, record({ file: ANY, name: ANY }))),
       custom: optional(list(100000, record(CUSTOM))) }))(v),
+    removed: optional(list(20, record({ gameId: SLUG, epoch: COUNT, rev: whole(0, Number.MAX_SAFE_INTEGER) }))),
     active: optional(record({ gameId: SLUG, note: text(1000000) })), heroes: optional(list(1000, record(HERO))),
-    receipt: record({ gameId: SLUG, principal: PRINCIPAL, command: JOB_ID, digest: DIGEST, result: text(1000000) }) } },
+    receipt: record({ gameId: SLUG, principal: PRINCIPAL, command: JOB_ID, digest: DIGEST, result: text(1000000), passing: optional(flag) }) } },
   "receipt.read": { kind: "read", args: { gameId: SLUG, epoch: COUNT, principal: PRINCIPAL, command: JOB_ID } },
+  // the same, with the revision up to which receipts of this game were thrown away: { receipt, forgotten }
+  "command.look": { kind: "read", args: { gameId: SLUG, epoch: COUNT, principal: PRINCIPAL, command: JOB_ID } },
   "import.begin": { kind: "write", args: { id: JOB_ID, source: DIGEST } },
   "import.files": { kind: "write", args: { id: JOB_ID, files: list(1000, record({ ...FILE, digest: DIGEST, place: oneOf("rows", "file", "left-out"), same: optional(oneOf("bytes", "json")) })) } },
   "import.issues": { kind: "write", args: { id: JOB_ID, issues: list(1000, record({ code: CODE, blocking: flag, path: v => typeof v === "string", gameId: optional(SLUG), detail: text(1000), digest: optional(DIGEST), bytes: optional(whole(1, Number.MAX_SAFE_INTEGER)) })) } },

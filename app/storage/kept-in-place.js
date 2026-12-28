@@ -18,7 +18,9 @@ async function place(storage, dataDir) {
   const was = await state(storage);
   if (was === "done") return 0;
   if (was === "none") {
-    const other = fs.readdirSync(dataDir).filter(n => n !== "db" && n !== "lost+found");
+    // empty folders do no harm: a new volume in a container has some
+    const holds = at => { const e = fs.lstatSync(at); return !e.isDirectory() || fs.readdirSync(at).some(n => holds(path.join(at, n))); };
+    const other = fs.readdirSync(dataDir).filter(n => n !== "db" && n !== "lost+found" && holds(path.join(dataDir, n)));
     if (other.length) throw new StorageError("PRIOR_DATA", "Before its first start the folder of the database holds nothing else, and there is: " + other.slice(0, 5).join(", ") + ".");
     await storage.call("job.start", { id: JOB, job: JOB });
   }

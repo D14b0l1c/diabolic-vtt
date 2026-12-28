@@ -52,7 +52,7 @@ async function table(t, dir, { fault } = {}) {
     const res = new Answer(), r = await play.turn({
       res, work() { f.state.n = (f.state.n ?? 0) + by; f.tell(); play.changed(); then?.(); res.writeHead(status); res.end("n is " + f.state.n); },
       refuse(e) { res.writeHead(503); res.end(e.code); },
-      ...(named && { command: () => ({ principal: "player:One", epoch: play.at().epoch, digest: sha(by), ...named }), repeat(result) { const a = JSON.parse(result); res.writeHead(a.status, { "X-Again": "1" }); res.end(a.body); } })
+      ...(named && { command: () => ({ principal: "player:One", epoch: play.at().epoch, seen: play.at().rev, digest: sha(by), ...named }), repeat(result) { const a = JSON.parse(result); res.writeHead(a.status, { "X-Again": "1" }); res.end(a.body); } })
     });
     return { ...r, res, text: res.text, code: r.error?.code };
   };
@@ -106,6 +106,27 @@ test("a command: once under its id, never with other contents, only in its game 
   assert.deepEqual(g.saved(), { n: 6, rev: 2 });
 });
 
+test("what was answered to a passing command is kept for a day, to any other for the game's life; one that may have been thrown away is refused, never done", async t => {
+  const dir = await made(t), open_ = async () => { const f = await table(t, dir); return f; }, file = Generations.databaseFile(dir, Generations.inspect(dir).generation);
+  const older = hours => raw(file, db => { const rule = db.prepare("SELECT sql FROM sqlite_schema WHERE name = 'receipts_update'").get().sql; db.exec("DROP TRIGGER receipts_update"); db.prepare("UPDATE receipts SET created_at = ? WHERE principal LIKE 'player:%'").run(new Date(Date.now() - hours * 3600000).toISOString()); db.exec(rule); });
+  const list = () => raw(file, db => db.prepare("SELECT command_id AS id, committed_rev AS rev FROM receipts ORDER BY committed_rev").all().map(r => r.id.replace(/^commit-.*/, "own") + " " + r.rev));
+  let f = await open_();
+  await f.add(1, { named: { id: "a-step-1", passing: true } }); await f.add(10, { named: { id: "a-reward-1" } }); await f.add(1, { named: { id: "a-step-2", passing: true } });
+  await f.play.close(); older(23); f = await open_();
+  await f.add(1); // a commit looks for what is too old
+  assert.equal((await f.add(1, { named: { id: "a-step-1", seen: 0, passing: true } })).res.sent[0], "head 200 again", "a day is not over");
+  await f.play.close(); older(25); f = await open_();
+  await f.add(1);
+  assert.deepEqual([f.state.n, list()], [14, ["a-reward-1 2", "system:forgotten 3", "own 5"]]);
+  for (const [id, seen] of [["a-step-1", 0], ["a-step-2", 2], ["a-new-one", 2]]) assert.equal((await f.add(1, { named: { id, seen, passing: true } })).code, "COMMAND_EXPIRED", id);
+  assert.equal((await f.add(10, { named: { id: "a-reward-1", seen: 0 } })).text, "n is 11", "a reward is answered again as long as the game lives");
+  assert.equal((await f.add(10, { named: { id: "a-reward-2", seen: 0 } })).text, "n is 24", "and one that has no receipt was never given");
+  assert.equal((await f.add(1, { named: { id: "a-step-3", seen: 3, passing: true } })).text, "n is 25", "named after all that was thrown away");
+  await f.play.close(); older(25); f = await open_(); await f.add(1);
+  assert.deepEqual([f.state.n, list()], [26, ["a-reward-1 2", "a-reward-2 6", "system:forgotten 7", "own 8"]]);
+  assert.equal((await f.add(1, { named: { id: "a-step-3", seen: 3, passing: true } })).code, "COMMAND_EXPIRED");
+});
+
 test("two changes at once are made one after the other, and the same command sent twice at once is done once", async t => {
   const f = await table(t, await made(t)), s = await f.screen();
   const all = await Promise.all([...Array.from({ length: 20 }, () => f.add(1)), f.add(100, { named: { id: "command-c" } }), f.add(100, { named: { id: "command-c" } })]);
@@ -138,7 +159,7 @@ test("a game changed by something else is not written over: the change is refuse
 // A database that answers as it is told, for what cannot be made to happen with a real one.
 function acted(t, { commit, find }) {
   const log = [], res = () => new Answer(), outbox = Outbox.create();
-  const turns = Turns.create({ outbox, log: () => {}, againMs: 5, waiting: 3, hooks: { mark: () => null, gather: ({ receipt }) => ({ receipt }), commit, find, settle: () => log.push("settled"), undo: (m, { tell }) => log.push("undone" + (tell ? " and told" : "")), reload: async () => {}, receipt: async () => null, now: () => ({ epoch: 1, rev: 0 }) } });
+  const turns = Turns.create({ outbox, log: () => {}, againMs: 5, waiting: 3, hooks: { mark: () => null, gather: ({ receipt }) => ({ receipt }), commit, find, settle: () => log.push("settled"), undo: (m, { tell }) => log.push("undone" + (tell ? " and told" : "")), reload: async () => {}, look: async () => ({ receipt: null, forgotten: 0 }), now: () => ({ epoch: 1, rev: 0 }) } });
   const go = name => { const r = res(); return turns.run({ res: r, work: () => { log.push(name); turns.changed(); r.writeHead(200); r.end(name); }, refuse: e => { r.writeHead(503); r.end(e.code); } }).then(() => r.text); };
   return { turns, log, go };
 }

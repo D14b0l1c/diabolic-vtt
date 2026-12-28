@@ -72,6 +72,9 @@ const CampaignTheme = require("./engine/campaign-theme.js");
 const DATABASE_SWITCH = process.env.EXPERIMENTAL_DATABASE || "0", PLAY = DATABASE_SWITCH === "0" ? null : require("./storage/play.js").ready();
 if (DATABASE_SWITCH !== "0" && !PLAY)
   return require("./storage/play.js").begin(DATABASE_SWITCH, path.resolve(process.env.DATA_DIR || "/data"), () => { delete require.cache[__filename]; require(__filename); });
+// Without it a folder whose games are in its database is left alone: from files it would look empty.
+const ELSEWHERE = PLAY ? "" : require("./storage/legacy/games-in-database.js").objection(path.resolve(process.env.DATA_DIR || "/data"));
+if (ELSEWHERE) { console.error(ELSEWHERE); process.exitCode = 1; return; }
 
 const PORT = Number(process.env.PORT || 3000);
 const CONTENT_DIR = path.resolve(process.env.CONTENT_DIR || "/content"); // the deployment's campaign pack (read-only)
@@ -101,6 +104,7 @@ const localAi = LocalAi.create({ env: process.env });
 // storage/turns.js: it runs as ever, on the game in memory, while what it sends is held back; at its end the whole game is written
 // down (writeTurn) and committed with everything else that changed, and only then is anything sent. When that fails, undoTurn puts
 // the last committed game back. The functions below that save, read a request or remove a file are replaced by ones that do so.
+const PASSING = PLAY ? require("./engine/passing-actions.js").PASSING : null;
 const ticking = fn => PLAY ? PLAY.timer(fn) : fn; // a timer that may change the game
 if (PLAY) {
   save = () => PLAY.changed(); // kept at the end of the turn, whole or not at all
@@ -112,7 +116,6 @@ if (PLAY) {
     if (p.startsWith("/api/")) res.setHeader("API-Version", API_VERSION); // also when it is refused before the route sees it
     if (at === "/api/health") return databaseHealth(res);
     if (APART(at)) return files.route(req, res, url, p);
-    if (/^\/api\/games\/[^/]+\/(delete|duplicate|save-to-library)$/.test(at)) return fail(res, 409, "NOT_WITH_DATABASE", "Deleting, copying and publishing a game do not work yet while the server plays from the database.");
     inTurn(req, res, at, undefined, () => {
       req.asked = { path: at, game: GAME_ID, epoch: PLAY.at().epoch, dm: req.method === "POST" && mapDM(req) };
       try { files.route(req, res, url, p); } catch (e) { console.error("Request failed", req.method, req.url, e); answerError(res, 500, "The server could not do that."); }
@@ -121,7 +124,7 @@ if (PLAY) {
   body = (req, res, limit, cb, tooBig) => files.body(req, res, limit, b => inTurn(req, res, req.asked.path, b, () => {
     try { cb(b); } catch (e) { console.error("Request failed", e); answerError(res, 500, "The server could not do that."); }
   }), tooBig);
-  helloGame = c => ({ ...files.helloGame(c), epoch: PLAY.at().epoch });
+  helloGame = c => ({ ...files.helloGame(c), epoch: PLAY.at().epoch, at: gameAt() });
   restoreBackup = id => { PLAY.replaced(GAME_ID); return files.restoreBackup(id); }; // first, so that the screens are told the new epoch; a refused one changes nothing
   appearedTell = () => void PLAY.turn({ work: files.appearedTell }); // said a moment later, so in a turn of its own
   retireUploadedMap = full => PLAY.afterwards(() => files.retireUploadedMap(full)); // the picture goes when the game without it is saved
@@ -131,7 +134,7 @@ if (PLAY) {
 function inTurn(req, res, p, sent, work) {
   PLAY.watch(res);
   // a page's event stream that is told 503 never comes back; one that breaks off is tried again by the browser
-  const refuse = e => { if (p === "/api/events" && !e.status) return res.destroy(); if (!res.headersSent && !res.destroyed) fail(res, e.status || (["REQUEST_REUSED", "GAME_CHANGED", "STALE_REVISION"].includes(e.code) ? 409 : 503), e.code, e.message); };
+  const refuse = e => { if (p === "/api/events" && !e.status) return res.destroy(); if (res.headersSent || res.destroyed) return; p === "/api/action" && revisionTold(res); fail(res, e.status || (["REQUEST_REUSED", "GAME_CHANGED", "COMMAND_EXPIRED", "STALE_REVISION"].includes(e.code) ? 409 : 503), e.code, e.message); };
   const no = (status, code, message) => Object.assign(new Error(message), { name: "TurnRefused", status, code });
   const check = () => {
     if (sent === undefined) return res.destroyed ? no(503, "GONE", "Nobody is waiting for this any more.") : null;
@@ -147,26 +150,30 @@ function inTurn(req, res, p, sent, work) {
   const other = () => {
     let id = (p.match(/^\/api\/games\/([^/]+)/) || [])[1];
     if (p === "/api/join" && sent) try { id = (library.byCode(JSON.parse(sent).code) || {}).id; } catch {}
+    if (id === GAME_ID && /\/delete$/.test(p)) id = library.ROOT_ID; // the open game is closed first, and the first one opens
     return id && id !== GAME_ID && GameLibrary.GAME_ID.test(id) ? id : "";
   };
   const id = req.headers["x-command-id"], named = p === "/api/action" && sent && id !== undefined;
   PLAY.turn({ res, work, check, refuse, still: sent === undefined && !p.startsWith("/api/"),
     ...(other() && { prepare: async () => { const g = other(); if (g) await PLAY.read(g); } }),
-    // An action may name itself (x-command-id) and say of which game it was (x-game-epoch) and what it had seen (x-game-revision, if
-    // it matters). Sent again under the same name it is answered again, and not done again.
+    // An action may name itself (x-command-id) and say when that was, in the server's own words (x-game-at: what the hello or the last
+    // answer said). Sent again under the same name it is answered again, and not done again. x-game-revision: only if the game is still there.
     ...(named && { command: () => {
-      const whole = h => /^\d{1,15}$/.test(req.headers[h] || "") ? Number(req.headers[h]) : NaN, epoch = whole("x-game-epoch"), revision = req.headers["x-game-revision"] === undefined ? undefined : whole("x-game-revision");
-      if (!/^[A-Za-z0-9][A-Za-z0-9._-]{7,79}$/.test(id) || !epoch || Number.isNaN(revision)) throw no(400, "BAD_COMMAND", "A named action needs an x-command-id of 8 to 80 letters and digits and the x-game-epoch it was made in.");
+      const [, game, epoch, seen] = /^(main|g-[a-z0-9]{10})\.([1-9]\d{0,14})\.(\d{1,15})$/.exec(req.headers["x-game-at"] || "") || [], revision = req.headers["x-game-revision"];
+      if (!/^[A-Za-z0-9][A-Za-z0-9._-]{7,79}$/.test(id) || !game || (revision !== undefined && !/^\d{1,15}$/.test(revision))) throw no(400, "BAD_COMMAND", "A named action needs an x-command-id of 8 to 80 letters and digits, and the x-game-at that the server said last.");
+      if (game !== GAME_ID) throw no(409, "GAME_CHANGED", "Another game is open now. Nothing was done in it.");
+      if (req.headers["x-connection"] && !senderConnection(req)) throw no(409, "STALE_CONNECTION", "This screen is not connected to the game being played. Reload the page and join again."); // or the DM would be taken for a player
       let a = null; try { a = JSON.parse(sent); } catch {}
       const by = actionSender(req, a && typeof a === "object" ? a : {});
-      return { id, epoch, revision, digest: "sha256:" + crypto.createHash("sha256").update(JSON.stringify(a)).digest("hex"), principal: ((by.dm ? "dm:" : "player:") + String(by.who || "").replace(/[\u0000-\u001f\u007f]/g, "")).slice(0, 200) };
+      return { id, epoch: Number(epoch), seen: Number(seen), revision: revision === undefined ? undefined : Number(revision), passing: PASSING.has(a?.type), digest: "sha256:" + crypto.createHash("sha256").update(JSON.stringify(a)).digest("hex"), principal: ((by.dm ? "dm:" : "player:") + String(by.who || "").replace(/[\u0000-\u001f\u007f]/g, "")).slice(0, 200) };
     }, repeat(result) {
       const { status, body } = JSON.parse(result);
       revisionTold(res); res.writeHead(status, { ...(body ? { "Content-Type": "application/json" } : {}), "Cache-Control": "no-store", "X-Command-Repeated": "1" }); res.end(body || undefined);
     } }),
     ...((p === "/api/action" && sent) || p === "/api/events" ? { leaving: () => revisionTold(res) } : {}) });
 }
-function revisionTold(res) { const { epoch, rev } = PLAY.at(); res.setHeader("X-Game-Epoch", String(epoch)); res.setHeader("X-Game-Revision", String(rev)); }
+const gameAt = () => { const { epoch, rev } = PLAY.at(); return GAME_ID + "." + epoch + "." + rev; };
+function revisionTold(res) { const { epoch, rev } = PLAY.at(); res.setHeader("X-Game-Epoch", String(epoch)); res.setHeader("X-Game-Revision", String(rev)); res.setHeader("X-Game-At", gameAt()); }
 function databaseHealth(res) {
   let writable = true;
   try { fs.accessSync(DATA, fs.constants.W_OK); } catch { writable = false; }
@@ -183,6 +190,15 @@ function writeTurn() {
   if (!changed) return;
   PLAY.custom(GAME_ID, state.customContent);
   keepHeroes();
+}
+// Save to library while playing from the database: the setups and names are there, and the campaign's earlier version stays beside the new
+// one until the game's record, which names the version, is committed (storage/unsettled.js).
+function publishTurn(game, campaign) {
+  return { names: roomSetups.loadNames(game), setup: url => roomSetups.load(game, url), aside: (staging, version) => {
+    const before = PLAY.beforeOf(campaign);
+    PLAY.flushTree(staging); PLAY.unsettled({ game, publish: { campaign, before, version } }, true);
+    return path.join(library.campaignsDir, "custom", before);
+  } };
 }
 // The last committed game takes the place of one that is not kept, with everything that was worked out from that one. tell: the
 // screens are sent it, for one that has already drawn what did not happen.
@@ -12499,7 +12515,7 @@ function dashboardRoute(req, res, url, p) {
     const c = library.campaign(g.campaign.ref);
     if (!c || c.kind !== "custom") return refuse(409, "READ_ONLY_CAMPAIGN", "Only a custom campaign can be saved to the library.");
     let out;
-    try { out = CampaignExport.exportCampaign({ base: CONTENT, gameDir: GAME_DIR, target: c.dir, state, expectVersion: g.campaign.templateVersion ?? 0, startedAs: g.campaign.title }); }
+    try { out = CampaignExport.exportCampaign({ base: CONTENT, gameDir: GAME_DIR, target: c.dir, state, expectVersion: g.campaign.templateVersion ?? 0, startedAs: g.campaign.title, ...(PLAY && publishTurn(g.id, c.id)) }); }
     catch (e) {
       if (e.code === "TEMPLATE_CHANGED") return refuse(409, "TEMPLATE_CHANGED", e.message);
       console.error("Save to library failed", e); return refuse(500, "SAVE_FAILED", "The campaign could not be saved (" + e.message + "). The library is as it was.");
@@ -12588,7 +12604,7 @@ function manageRoute(req, res, url, p, post) {
       let gone;
       try { gone = library.deleteGame(g.id, GAME_ID); }
       catch (e) {
-        if (!closing || e.refused) throw e;
+        if (!closing || e.refused || PLAY) throw e; // from the database: neither closed nor deleted
         console.error("The closed game could not be deleted", e);
         return refuse(500, "LIBRARY_FAILED", g.name + " was closed but could not be deleted. It is still in the list. The server's log says why.");
       }
@@ -12602,7 +12618,7 @@ function manageRoute(req, res, url, p, post) {
       return json(200, { game: GameLibrary.publicGame(library.game(g.id), { withCode: true }) });
     }
     if (g.id === GAME_ID) { // the open game is copied as it is now, not as it was last saved
-      try { save(true); } catch (e) { console.error("The game was not saved", e); return refuse(507, "SAVE_FAILED", "The open game could not be saved, so it was not duplicated."); }
+      try { save(true); if (PLAY) writeTurn(); } catch (e) { console.error("The game was not saved", e); return refuse(507, "SAVE_FAILED", "The open game could not be saved, so it was not duplicated."); }
     }
     const { game, dmKey } = library.duplicateGame(g.id, input.name);
     console.log("Game " + game.id + " made as a copy of " + g.id + ".");

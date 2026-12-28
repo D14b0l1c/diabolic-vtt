@@ -18,7 +18,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 function create({ games, active, heroes }) {
   const rows = new Map(games.map(g => [g.gameId, g])), docs = new Map(), library = new Map(heroes.map(h => [h.heroId, h]));
   let note = active.note, stamps = 0, change = null, after = [], undone = [];
-  const fresh = () => ({ games: new Map(), note: undefined, heroes: new Map() });
+  const fresh = () => ({ games: new Map(), removed: new Set(), note: undefined, heroes: new Map() });
   change = fresh();
 
   // ---------- the documents of a game ----------
@@ -56,11 +56,13 @@ function create({ games, active, heroes }) {
   }
 
   // ---------- the records (storage/legacy/game-records.js) ----------
-  const partsOf = gameId => edited(gameId)?.record ?? (rows.has(gameId) ? rows.get(gameId) : null);
+  const partsOf = gameId => (change.removed.has(gameId) ? null : edited(gameId)?.record ?? (rows.has(gameId) ? rows.get(gameId) : null));
   const readRecord = parts => { const text = parts && Documents.joinRecord(parts); return text === null ? undefined : JSON.parse(text); };
   const records = {
     list: () => [...new Set([...rows.keys(), ...change.games.keys()])].filter(id => readRecord(partsOf(id)) !== undefined),
     load: gameId => readRecord(partsOf(gameId)),
+    // The game and everything of it in the database; what it left in the saved heroes stays, as with files.
+    remove(gameId) { change.games.delete(gameId); change.removed.add(gameId); },
     save(gameId, record) { if (!same(record, readRecord(partsOf(gameId)))) edit(gameId).record = Documents.splitRecord(record); },
     loadActive() { const text = change.note ?? note; return text === null ? undefined : JSON.parse(text); },
     saveActive(v) { change.note = JSON.stringify(v, null, 2) + "\n"; }
@@ -94,6 +96,14 @@ function create({ games, active, heroes }) {
     saveNames(gameId, names) { const list = Documents.splitNames(names); if (!same(list, edited(gameId)?.names ?? committed(gameId).names)) edit(gameId).names = list; }
   };
 
+  // Everything of a game but its record, for another one: the live game, its rules entries, the room setups and the map names.
+  function copyGame(from, to) {
+    const was = committed(from), e = edited(from), next = edit(to);
+    if (states.copy(from, to)) custom(to, JSON.parse(next.text).customContent);
+    for (const key of keysOf(from)) next.setups.set(key, setupAt(from, key));
+    const names = e?.names ?? was.names; if (names.length) next.names = names;
+  }
+
   // ---------- the saved heroes (engine/saved-heroes.js) ----------
   const heroStore = {
     load: () => [...new Map([...library, ...change.heroes]).values()].map(h => JSON.parse(Documents.joinHero(h))),
@@ -101,7 +111,8 @@ function create({ games, active, heroes }) {
   };
 
   // ---------- a turn's changes as one plan ----------
-  const hasChanges = () => change.note !== undefined || change.heroes.size > 0 || [...change.games.values()].some(e => e.text !== undefined || e.record || e.names || e.setups.size > 0 || e.replaced);
+  // what waits for the end of the turn (a file to remove, a folder to put back) needs one too
+  const hasChanges = () => after.length > 0 || undone.length > 0 || change.removed.size > 0 || change.note !== undefined || change.heroes.size > 0 || [...change.games.values()].some(e => e.text !== undefined || e.record || e.names || e.setups.size > 0 || e.replaced);
   // Everything that changed, for the operation "game.commit" without its receipt; the running game is always in it, because the receipt
   // is its. running: that game. The changes stay here until settle() or drop().
   function take(running) {
@@ -116,8 +127,9 @@ function create({ games, active, heroes }) {
         ...(e.custom !== undefined && { custom: Documents.customEntries(JSON.parse(e.custom)) })
       };
     };
+    const removed = [...change.removed].filter(id => rows.has(id)).map(id => ({ gameId: id, epoch: rows.get(id).epoch, rev: rows.get(id).rev }));
     return {
-      games: [...ids].map(game), ...(change.note !== undefined && { active: { gameId: JSON.parse(change.note).id, note: change.note } }),
+      games: [...ids].map(game), ...(removed.length && { removed }), ...(change.note !== undefined && { active: { gameId: JSON.parse(change.note).id, note: change.note } }),
       ...(change.heroes.size && { heroes: [...change.heroes.values()].map(({ picture, ...h }) => ({ ...h, savedAt: at, ...(picture && { picturePath: Layout.heroPicture(picture) }) })) })
     };
   }
@@ -137,6 +149,7 @@ function create({ games, active, heroes }) {
       }
       if (known) docs.set(g.gameId, next); // of a game that was not opened only the record can have changed
     }
+    for (const id of change.removed) { rows.delete(id); docs.delete(id); }
     if (change.note !== undefined) note = change.note;
     for (const [id, h] of change.heroes) library.set(id, h);
     const then = after;
@@ -150,7 +163,7 @@ function create({ games, active, heroes }) {
   }
 
   return {
-    states, records, setups, heroes: heroStore, custom, put, isOpen, hasChanges, take, settle, drop,
+    states, records, setups, heroes: heroStore, custom, copyGame, put, isOpen, hasChanges, take, settle, drop,
     // An older copy was put in the place of this game: commands of before count no more.
     replaced(gameId) { edit(gameId).replaced = true; },
     // Files are no part of a commit. What takes one away waits until the commit is made; what made one is undone when it is not.

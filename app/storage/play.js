@@ -12,9 +12,11 @@ const Heroes = require("./repositories/saved-heroes.js");
 const Imports = require("./repositories/imports.js");
 const Layout = require("./compat/layout.js");
 const { place } = require("./kept-in-place.js");
+const { note } = require("./legacy/games-in-database.js");
 const { OWN } = require("./sqlite/play.js");
 const Outbox = require("./outbox.js");
 const Turns = require("./turns.js");
+const Unsettled = require("./unsettled.js");
 const Working = require("./working.js");
 
 const REOPEN_MS = 5000; // how often a disk that refused is tried again, and only when somebody wants to change something
@@ -49,12 +51,16 @@ async function open(dataDir, options = {}) {
   const storage = await Client.open(dataDir, options);
   try {
     await verified(storage);
+    note(dataDir); // from here on no server that plays from files opens this folder
     const placed = await place(storage, dataDir);
-    return play(storage, await readAll(storage), { placed });
+    const working = await readAll(storage);
+    const settled = Unsettled.settleAll(dataDir, id => working.records.load(id)); // what a stopped server had begun with a folder
+    if (settled) console.log("What was not finished when the server stopped was put in order: " + settled + ".");
+    return play(storage, working, { placed }, dataDir);
   } catch (e) { await storage.close(); throw e; }
 }
 
-function play(storage, working, about) {
+function play(storage, working, about, dataDir) {
   const outbox = Outbox.create();
   let hooks = null, triedAt = 0, turns = null;
 
@@ -88,9 +94,10 @@ function play(storage, working, about) {
     async reload() {
       await wellAgain();
       const fresh = await readAll(storage);
+      working.drop(); // what the change that was not made had begun
       Object.assign(working, fresh); // the very functions that were handed out go on: see below
     },
-    receipt: c => storage.call("receipt.read", { gameId: running(), epoch: working.at(running())?.epoch ?? 1, principal: c.principal, command: c.id }),
+    look: c => storage.call("command.look", { gameId: running(), epoch: c.epoch, principal: c.principal, command: c.id }),
     now: () => working.at(running()) ?? { epoch: 1, rev: 0 }
   };
   turns = Turns.create({ outbox, hooks: wire });
@@ -102,6 +109,12 @@ function play(storage, working, about) {
     start(h) { hooks = h; return turns.run({ work: () => turns.changed() }); },
     turn: turns.run, timer: work => () => { turns.runNow(work); }, changed: turns.changed, watch: outbox.watch,
     read: async gameId => { if (!working.isOpen(gameId)) working.put(gameId, await readGame(storage, gameId)); },
+    copyGame: (from, to) => working.copyGame(from, to), flushTree: Unsettled.flushTree, beforeOf: Unsettled.beforeOf,
+    // The turn is about to change a folder with it (storage/unsettled.js). stands: what is so when it is committed; else the opposite.
+    unsettled(what, stands) {
+      Unsettled.note(dataDir, what);
+      working.afterwards(() => Unsettled.settle(dataDir, what, stands)); working.ifDropped(() => Unsettled.settle(dataDir, what, !stands));
+    },
     custom: (gameId, raw) => working.custom(gameId, raw), replaced: gameId => working.replaced(gameId), activeId: () => working.activeId(),
     afterwards: fn => working.afterwards(fn), ifDropped: fn => working.ifDropped(fn),
     at: () => wire.now(), textNow: gameId => working.textNow(gameId),

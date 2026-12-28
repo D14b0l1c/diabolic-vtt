@@ -7,7 +7,7 @@ const SETUP = /^[0-9a-f]{64}\.json$/, HERO = /^[a-f0-9]{32}\.json$/, HERO_PICTUR
 const BACKUPS = [["before-reset", "reset-copy", /^state-before-reset-.+$/], ["before-restore", "backup", /^before-restore-.+$/], ["manual", "backup", /^game-.+$/]];
 
 // What a stopped server leaves of work it had not finished: made again or thrown away by the next one, never read as data.
-const unfinished = parts => parts.some(p => /^\.(import-check|export|map-upload|map-delete)-/.test(p)) || (parts[0] === "games" && /^\.(new|deleted)-g-/.test(parts[1] || "")) || /\.tmp$/.test(parts.at(-1));
+const unfinished = parts => parts.some(p => /^\.(import-check|export|map-upload|map-delete)-/.test(p)) || (parts[0] === "games" && /^\.(new|deleted|unsettled)-g-/.test(parts[1] || "")) || /\.tmp$/.test(parts.at(-1));
 
 // { kind, gameId, ... } for a path with "/". kind is one of the kinds of the inventory, or "other" for what the server does not know.
 // A backup also has id and backup (which of the three kinds of copies).

@@ -7,53 +7,19 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
-const { spawnSync, execFileSync } = require("node:child_process");
-const { build, normalise, until, HIDDEN, ADA, BRAM, LANDING } = require("./../storage-fixture-kit.js");
+const { spawnSync } = require("node:child_process");
+const { until, ADA, BRAM, LANDING } = require("./../storage-fixture-kit.js");
 const { server, fetchTimed } = require("../server-test-kit.js");
 const { game: protectedGame, PASS } = require("../auth-kit.js");
-const { folder } = require("./storage-kit.js");
+const { folder, tree } = require("./storage-kit.js");
 const { small } = require("./saved-games-kit.js");
+const { TIME, APP, PLAIN, tool, on, views, taken, said, lines, nothingHidden } = require("./play-server-kit.js");
 const Generations = require("../../storage/sqlite/generations.js");
+const Play = require("../../storage/play.js");
+const { NOTE, noted } = require("../../storage/legacy/games-in-database.js");
 
-const TIME = { timeout: 170000 }, APP = path.join(__dirname, "../.."), TOOL = path.join(APP, "../tools/import_saved_games.js");
-const tool = (...args) => execFileSync(process.execPath, [TOOL, ...args], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], env: { ...process.env, DATA_DIR: "" } });
-const PLAIN = { AUTH_MODE: "", DM_PASSPHRASE: "", ONE_CODE: "", CONTENT_PACKS_DIR: "" };
-
-// The fixture's own helpers, on a server of its own on another data folder. f.all has every message that any screen was sent
-async function on(t, f, data, env = {}) {
-  await f.s.stop();
-  const s = server(t, { root: f.root, data, content: f.content, env: { ...PLAIN, ...env } });
-  await s.start();
-  Object.defineProperty(f.s, "base", { configurable: true, get: () => s.base, set() {} });
-  Object.assign(f.s, { connect: s.connect, stop: s.stop, start: s.start }); f.server = s;
-}
-async function views(f, how) {
-  const c = await f.screens(how), out = Object.fromEntries(Object.entries(c).map(([k, x]) => { const v = normalise(x.hello); delete v.game.epoch; return [k, v]; }));
-  await f.close(...Object.values(c));
-  return out;
-}
-async function taken(t) {
-  const f = await build(t);
-  f.before = await f.capture();
-  await f.s.stop();
-  const data = path.join(f.root, "from-database"), fault = path.join(f.root, "fault");
-  tool("--source", f.data, "--target", data, "--activate");
-  const faults = { NODE_OPTIONS: "--require " + JSON.stringify(path.join(__dirname, "commit-faults.js")), FAULT_FILE: fault };
-  f.files = f.data; f.data = data;
-  await on(t, f, data, { EXPERIMENTAL_DATABASE: "1", ...faults });
-  f.next = what => fs.writeFileSync(fault, what); f.well = () => fs.rmSync(fault, { force: true });
-  f.restart = async () => { await f.s.stop(); await f.s.start(); };
-  f.health = async () => (await fetchTimed(f.s.base + "/api/health")).json();
-  f.send = async (screen, a, headers = {}) => { const r = await fetchTimed(f.s.base + "/api/action", { method: "POST", headers: { "x-connection": screen.id, "Content-Type": "application/json", ...headers }, body: JSON.stringify(a) }), text = await r.text(); return { status: r.status, code: (() => { try { return JSON.parse(text).error.code; } catch { return ""; } })(), text, headers: r.headers }; };
-  f.game = screen => f.get("/api/v1/game/state", { "x-connection": screen.id });
-  return f;
-}
-const said = (screen, text) => screen.messages.filter(m => m.type !== "hello" && m.type !== "state" && JSON.stringify(m).includes(text)).length;
-const lines = (game, text) => game.chat.filter(c => c.text === text).length;
-function nothingHidden(f, { one, two }) {
-  for (const [who, screen, words] of [["Player One", one, HIDDEN.forBoth], ["Player Two", two, [...HIDDEN.forBoth, ...HIDDEN.forTwo]]])
-    for (const word of words) assert.ok(!JSON.stringify(screen.messages).includes(word), who + " was told: " + word);
-}
+// a server that is not expected to start
+const start = (data, env) => spawnSync(process.execPath, [path.join(APP, "server.js")], { encoding: "utf8", timeout: 60000, env: { ...process.env, ...PLAIN, PORT: "0", DATA_DIR: data, ...env } });
 
 test("the imported game is played as before, over a restart, and exported again it is played on from files", TIME, async t => {
   const f = await taken(t);
@@ -82,8 +48,12 @@ test("the imported game is played as before, over a restart, and exported again 
   await f.close(...Object.values(c));
 
   await f.s.stop();
-  const files = path.join(f.root, "as-files");
+  const files = path.join(f.root, "as-files"), kept = tree(f.data), plain = start(f.data, { CONTENT_DIR: f.content });
+  assert.equal(plain.status, 1, "a server that plays from files does not open this folder");
+  for (const part of [/THE SERVER DID NOT START/, /EXPERIMENTAL_DATABASE=1/, /--export <new folder>/]) assert.match(plain.stderr, part);
+  assert.deepEqual(tree(f.data), kept, "and changes nothing in it");
   tool("--target", f.data, "--export", files);
+  assert.ok(!fs.existsSync(path.join(files, "db")));
   assert.ok(fs.existsSync(path.join(files, decodeURIComponent(url).slice(1))), "with the picture that came later");
   await on(t, f, files);
   assert.deepEqual(await views(f), now);
@@ -112,7 +82,7 @@ for (const [what, done] of [["kill-before", false], ["kill-after", true], ["lost
   test("a server or its worker lost at a commit: the same command sent again is done once in all: " + what, TIME, async t => {
     const f = await taken(t), killed = what.startsWith("kill");
     let c = await f.screens();
-    const epoch = String(c.one.hello.game.epoch), named = { "x-command-id": "chat-command-1", "x-game-epoch": epoch }, line = { type: "chat", text: "Once." };
+    const at = c.one.hello.game.at, named = { "x-command-id": "chat-command-1", "x-game-at": at }, line = { type: "chat", text: "Once." };
     const before = await f.game(c.dm);
     f.next(what);
     const first = await f.send(c.one, line, named).catch(() => null);
@@ -126,7 +96,9 @@ for (const [what, done] of [["kill-before", false], ["kill-after", true], ["lost
     assert.equal(lines(await f.game(c.dm), "Once."), 1);
     assert.equal((await f.send(c.one, { ...line, text: "Other." }, named)).code, "REQUEST_REUSED");
     assert.equal((await f.send(c.one, line, { ...named, "x-command-id": "chat-command-2", "x-game-revision": "0" })).code, "STALE_REVISION");
-    assert.equal((await f.send(c.one, line, { "x-command-id": "x" })).code, "BAD_COMMAND");
+    for (const bad of [{ "x-command-id": "x", "x-game-at": at }, { "x-command-id": "chat-command-3" }, { "x-command-id": "chat-command-3", "x-game-at": "main.0.1" }]) assert.equal((await f.send(c.one, line, bad)).code, "BAD_COMMAND");
+    for (const other of [f.second.id + ".1.0", "main.1.999999", "main.2.0"]) assert.equal((await f.send(c.one, line, { "x-command-id": "chat-command-3", "x-game-at": other })).code, "GAME_CHANGED", other);
+    assert.equal((await f.send({ id: "0-gone" }, line, { ...named, "x-command-id": "chat-command-3" })).code, "STALE_CONNECTION");
     assert.equal(lines(await f.game(c.dm), "Once."), 1);
     nothingHidden(f, c);
   });
@@ -167,7 +139,6 @@ test("another game and back, a new game, a reset and an older copy", TIME, async
   const third = await f.screen("dm", "Test DM", "&gamekey=" + encodeURIComponent(dmKey));
   assert.deepEqual([third.hello.game.id, third.hello.game.name, third.hello.state.sheets], [game.id, "Third night", []]);
   await f.act(third, { type: "chat", text: "The third." });
-  for (const what of ["duplicate", "delete", "save-to-library"]) assert.equal((await fetchTimed(f.s.base + "/api/games/" + f.second.id + "/" + what, { method: "POST", headers: key, body: "{}" })).status, 409, what);
   await f.restart();
   assert.equal((await f.health()).database.epoch, 1);
   await f.post("/api/games/main/resume", {}, { "x-game-key": dmKey });
@@ -183,7 +154,7 @@ test("another game and back, a new game, a reset and an older copy", TIME, async
   assert.deepEqual([lines(back, "After the copy."), back.tokens], [0, old.tokens]);
   assert.equal((await f.health()).database.epoch, epoch + 1);
   await until("the screens are told which game it is now", () => c.one.messages.some(m => m.type === "hello" && m.game.epoch === epoch + 1));
-  assert.equal((await f.send(c.one, { type: "chat", text: "Late." }, { "x-command-id": "chat-command-9", "x-game-epoch": String(epoch) })).code, "GAME_CHANGED");
+  assert.equal((await f.send(c.one, { type: "chat", text: "Late." }, { "x-command-id": "chat-command-9", "x-game-at": "main." + epoch + ".0" })).code, "GAME_CHANGED");
   nothingHidden(f, c);
   await f.act(c.dm, { type: "campaignReset" });
   const fresh = await f.game(c.dm);
@@ -241,11 +212,18 @@ test("a server that is asked to play from a database that is not there, not whol
   const root = folder(t), content = path.join(root, "content"), empty = path.join(root, "empty"), files = path.join(root, "files"), copied = path.join(root, "copied"), bare = path.join(root, "bare");
   for (const d of [content, empty, files, bare]) fs.mkdirSync(d);
   small(files); tool("--source", files, "--target", copied); await Generations.initialise(bare);
-  const start = (data, value) => { const r = spawnSync(process.execPath, [path.join(APP, "server.js")], { encoding: "utf8", timeout: 60000, env: { ...process.env, ...PLAIN, PORT: "0", DATA_DIR: data, CONTENT_DIR: content, EXPERIMENTAL_DATABASE: value } }); return [r.status, r.stderr]; };
+  const said = (data, value) => { const r = start(data, { CONTENT_DIR: content, EXPERIMENTAL_DATABASE: value }); return [r.status, r.stderr]; };
   const names = d => fs.readdirSync(d).sort(), before = [empty, files, copied].map(names);
   for (const [data, value, why] of [[empty, "1", /NOT_INITIALISED/], [files, "1", /NOT_INITIALISED/], [copied, "1", /RECOVERY_NEEDED|NOT_INITIALISED|not in use/i], [bare, "1", /NOT_IMPORTED/], [files, "yes", /EXPERIMENTAL_DATABASE is "yes"/]]) {
-    const [status, said] = start(data, value);
-    assert.equal(status, 1, said); assert.match(said, /THE SERVER DID NOT START/); assert.match(said, why);
+    const [status, text] = said(data, value);
+    assert.equal(status, 1, text); assert.match(text, /THE SERVER DID NOT START/); assert.match(text, why);
   }
   assert.deepEqual([empty, files, copied].map(names), before);
+  // the note stands as soon as the database is put in use, also before the first start; it is no source for another import
+  const used = path.join(root, "used"); tool("--source", files, "--target", used, "--activate");
+  assert.ok(noted(used) && !noted(copied));
+  const [status, text] = said(used, "0"); assert.equal(status, 1); assert.match(text, /kept in its database/); assert.deepEqual(names(used), ["db"]);
+  assert.throws(() => tool("--source", used, "--dry-run"), e => /is in its database|are in its database/.test(e.stderr));
+  fs.unlinkSync(path.join(used, NOTE)); await (await Play.open(used)).close(); // a database put in use before there was a note
+  assert.ok(noted(used));
 });

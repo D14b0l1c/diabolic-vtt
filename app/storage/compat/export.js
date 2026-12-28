@@ -19,6 +19,7 @@ const Json = require("./json-text.js");
 const Layout = require("./layout.js");
 const { look } = require("./discover.js");
 const { inPlace } = require("../kept-in-place.js");
+const Unsettled = require("../unsettled.js");
 
 // Every file that is made from rows: { path, kind, text, modifiedAt }. modifiedAt is null where the database does not know it.
 async function* rowFiles(storage) {
@@ -64,7 +65,12 @@ async function exportFiles(dataDir, out, { generation, ...runtime } = {}) {
       if (run) for await (const f of imports.listFiles(run.id)) dates.set(f.path, f.modifiedAt);
       for await (const f of rowFiles(storage)) put({ ...f, modifiedAt: f.modifiedAt ?? dates.get(f.path) ?? null, bytes: Buffer.byteLength(f.text) }, (file, how) => fs.writeFileSync(file, f.text, how));
       // After a server has played from it, the folder beside the database has the files, with what was added and removed since.
-      const played = await inPlace(storage), beside = played ? look(path.resolve(dataDir)) : null;
+      const played = await inPlace(storage);
+      if (played && id === place.generation) { // what a stopped server had begun with a folder is ended first, as its next start would
+        const records = new Map((await Games.create(storage).listGames()).map(g => [g.gameId, JSON.parse(g.record)]));
+        Unsettled.settleAll(path.resolve(dataDir), gameId => records.get(gameId));
+      }
+      const beside = played ? look(path.resolve(dataDir)) : null;
       if (beside?.refused.length) throw new StorageError("STORAGE_IO", JSON.stringify(beside.refused[0].path) + " cannot be read (" + beside.refused[0].why + ").");
       for (const f of beside?.files.filter(f => !f.database) ?? []) {
         const { kind } = Layout.classify(f.path);

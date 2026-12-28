@@ -11,18 +11,26 @@ let connection = ""; // this screen's connection id from the server's hello: a n
 const send = a => {
   if ((a.type === "chat" || a.type === "roll") && !a.channel) a.channel = $("#chan").value || "public"; // every roll follows the chat channel
   // x-connection: the server takes who is sending (and whether it is the DM) from this screen's connection, not from the body
-  const sent = fetch("/api/action", { method: "POST", headers: { "Content-Type": "application/json", "X-Connection": connection }, body: JSON.stringify({ ...a, who: me.name, role: me.role }) });
+  const body = JSON.stringify({ ...a, who: me.name, role: me.role });
+  // a server that plays from its database: the action gets a name, so it can be sent again when the answer was lost (named-actions.js)
+  const sent = typeof NamedActions === "object" && NamedActions.wants(a.type) ? NamedActions.send(body)
+    : fetch("/api/action", { method: "POST", headers: { "Content-Type": "application/json", "X-Connection": connection }, body });
   // a player never presses something and sees nothing: any refusal pops up in plain words (what asked may say more after it)
   // (one message: whoever asked usually says why in its own words a moment later, and then this plain line is not shown)
   const asked = Date.now(), plain = () => setTimeout(() => { if (typeof toast === "function" && (toast.at || 0) < asked) toast("That did not work. Try again.", "bad"); }, 300);
-  if (me.role !== "dm" && !QUIET_SENDS.includes(a.type)) sent.then(r => { if (!r.ok) plain(); }, plain);
+  if (me.role !== "dm" && !QUIET_SENDS.includes(a.type)) sent.then(r => { if (!r.ok && !r.saveTold) plain(); }, e => { if (!e || !e.saveTold) plain(); });
   return sent;
 };
+if (typeof NamedActions === "object") NamedActions.use({
+  post: (headers, body) => fetch("/api/action", { method: "POST", headers: { "Content-Type": "application/json", ...headers }, body }),
+  connection: () => connection, name: () => me.name + "/" + me.role,
+  tell: text => { if (typeof toast === "function") toast(text, "bad"); alertLog(text); }
+});
 const QUIET_SENDS = ["typing", "storyRead", "playing", "fightSeen"]; // sent by the screen itself, not by a press
 // An action the server may refuse in words (a limit was reached, there is nothing to do it with): the refusal is shown to
 // the person who asked, as a pop-up and in their own log.
 const sendTold = a => send(a).then(async r => {
-  if (!r.ok) { const text = (await refusalText(r)).trim() || "That could not be done."; if (typeof toast === "function") toast(text, "bad"); alertLog(text); }
+  if (!r.ok && !r.saveTold) { const text = (await refusalText(r)).trim() || "That could not be done."; if (typeof toast === "function") toast(text, "bad"); alertLog(text); }
   return r;
 });
 // What a refused request says: the message of a {"error":{"code","message"}} answer, or the plain text of an older one
@@ -262,7 +270,7 @@ function connect() {
       if (typed) { sessionStorage.setItem("dvtt-dm-key", typed); return connect(); }
       sessionStorage.removeItem("dvtt-dm-key"); location.href = location.pathname; return;
     }
-    if (m.type === "hello") { toldPlaying = null; connection = (m.you && m.you.connection) || ""; state = m.state; if (typeof followGroup === "function") followGroup(); if (typeof ContentKey === "object") ContentKey.set(m.you && m.you.contentKey); /* the DM's content key: this tab only */ catalog = m.catalog; state = m.state; CampaignTheme.apply(document.body, catalog); $("#gtitle").textContent = catalog.title; document.title = catalog.title; /* the start page keeps the app's own name */ renderCatalog(); renderMap(true); renderSheets(); renderMonster(); $("#log").innerHTML = ""; m.state.chat.forEach(e => addLog(e, true)); renderAll(); }
+    if (m.type === "hello") { toldPlaying = null; connection = (m.you && m.you.connection) || ""; if (typeof NamedActions === "object") NamedActions.hello(m.game); state = m.state; if (typeof followGroup === "function") followGroup(); if (typeof ContentKey === "object") ContentKey.set(m.you && m.you.contentKey); /* the DM's content key: this tab only */ catalog = m.catalog; state = m.state; CampaignTheme.apply(document.body, catalog); $("#gtitle").textContent = catalog.title; document.title = catalog.title; /* the start page keeps the app's own name */ renderCatalog(); renderMap(true); renderSheets(); renderMonster(); $("#log").innerHTML = ""; m.state.chat.forEach(e => addLog(e, true)); renderAll(); }
     if (m.type === "state") { const changed = m.state.map !== state.map; state = m.state; renderState(changed); }
     if (m.type === "playerDoorMarkers") {
       delete state.playerDoors;

@@ -6,9 +6,10 @@
 //       makes a new set in that folder and checks it. --keep removes this command's own older complete sets of the same data
 //       folder, so that only the newest <number> stay
 //   node tools/installation_backup.js verify --set <set>
-//       compares every file with the set's list, checks the database, reads every saved game. Changes nothing
+//       compares every file with the set's list, checks the database, reads every saved game, also those that live in the database. Changes nothing
 //   node tools/installation_backup.js drill --set <set>
-//       restores into a temporary folder, starts the server on it, opens every game, and removes it all again
+//       restores into a temporary folder, starts the server on it (playing from the database if the games live there), opens every
+//       game, and removes it all again
 //   node tools/installation_backup.js restore --set <set> --to <new or empty folder>
 //
 // No folder is guessed. Exits 0 when it is done, 1 when not, 2 on bad usage. Node built-ins only.
@@ -30,6 +31,11 @@ const GameState = require("../app/storage/legacy/game-state.js");
 const Generations = require("../app/storage/sqlite/generations.js");
 const Connection = require("../app/storage/sqlite/connection.js");
 const { probe } = require("../app/storage/sqlite/probe.js");
+const Direct = require("../app/storage/sqlite/direct.js");
+const Assets = require("../app/storage/sqlite/assets.js");
+const Repositories = { games: require("../app/storage/repositories/games.js"), files: require("../app/storage/repositories/files.js") };
+const { inPlace } = require("../app/storage/kept-in-place.js");
+const { NOTE } = require("../app/storage/legacy/games-in-database.js"); // in a set that has it, the games are in its database
 const { SEMVER } = require("../app/version.js");
 
 const FORMAT = 1, MADE_BY = "Diabolic VTT installation backup", MANIFEST = "manifest.json", DATA = "data", STAGE = ".restoring";
@@ -62,7 +68,7 @@ const databaseOf = rel => { const m = /^db\/generations\/([^/]+)\/diabolic\.sqli
 const KINDS = [
   ["sign-in", /^auth\.json$/], ["active-game", /^games\/active\.json$/], ["game-record", /^games\/[^/]+\/game\.json$/],
   ["library-campaign", /^campaigns\/(custom|prebuilt)\//], ["saved-hero", /^saved-heroes\//], ["database", /^db\//],
-  ["pinned-campaign", /^games\/[^/]+\/campaign\//],
+  ["temporary", /^games\/\.unsettled-/], ["pinned-campaign", /^games\/[^/]+\/campaign\//],
   ...[["live-state", "state\\.json$"], ["map-names", "map-names\\.json$"], ["room-setup", "map-configs/"], ["token-picture", "uploads/"], ["map-picture", "map-uploads/"], ["backup", "backups/"],
     ["reset-copy", "state-before-reset-[^/]*\\.json$"], ["unread-state", "state\\.corrupt-[^/]*\\.json$"]].map(([kind, place]) => [kind, new RegExp("^(games/[^/]+/)?" + place)]),
 ];
@@ -250,7 +256,7 @@ async function backup({ data, to, keep }, say = console.log) {
 
     const total = files.reduce((n, f) => n + f.bytes, 0), unknown = files.filter(f => f.kind === "unknown").map(f => f.path);
     say(`DONE  ${path.join(to, name)}`);
-    say(`      ${count(files.length, "file")}, ${size(total)}, ${count(checked.games.length, "saved game")}, ${checked.databases ? "with the database" : "no database"}; made and checked in ${seconds(began)}`);
+    say(`      ${count(files.length, "file")}, ${size(total)}, ${count(checked.games.size, "saved game")}, ${databaseWords(checked)}; made and checked in ${seconds(began)}`);
     if (left.length) say(`      left out, only temporary: ${few(left)}`);
     if (unknown.length) say(`NOTE  ${count(unknown.length, "file")} of a kind this version does not know, copied all the same: ${few(unknown)}`);
     for (const id of checked.unreadable) say(`WARNING  The saved game "${shown(id)}" was already damaged in the data folder. It is in the set as it is.`);
@@ -299,12 +305,34 @@ function manifestOf(set) {
   if (sha256 !== sumOf(body)) refuse(`${MANIFEST} is damaged: it was changed after it was written. Use another set.`);
   return body;
 }
-// Compares a set with its list and looks into it: { problems, unreadable: ids of games, games: ids, databases }.
+const databaseWords = ({ databases, played }) => (played ? "in the database" : databases ? "with the database" : "no database");
+const playsFromDatabase = manifest => manifest.files.some(f => f.path === NOTE);
+const heroesOf = game => (Array.isArray(game.sheets) ? game.sheets : []).map(s => s.id);
+// The games of a folder that keeps them in its database: { games: id -> the ids of its heroes and creatures, problems }. Only reads.
+async function gamesInDatabase(root, generation, sqlite) {
+  const db = Connection.openDatabase(sqlite, Generations.databaseFile(root, generation), { readOnly: true }), games = new Map(), problems = [];
+  try {
+    const storage = Direct.over(db), rows = Repositories.games.create(storage);
+    for (const { gameId } of await rows.listGames()) {
+      const state = await rows.readState(gameId);
+      if (state) try { games.set(gameId, heroesOf(JSON.parse(state.text))); } catch { problems.push(`The saved game "${shown(gameId)}" in the database cannot be read.`); }
+    }
+    // before the first start the pictures and campaigns are only among the database's stored files
+    if (!await inPlace(storage)) {
+      const stored = Assets.create(root);
+      for await (const f of Repositories.files.create(storage).listFiles()) if (f.digest && !stored.sound(f.digest, f.bytes)) problems.push(`The stored file of ${shown(f.path)} is missing or damaged.`);
+    }
+  } catch (e) { problems.push(`The games in the database cannot be read. ${e.message}`); }
+  finally { db.close(); }
+  return { games, problems };
+}
+// Compares a set with its list and looks into it: { problems, unreadable: ids of games, games: id -> the ids of its heroes and
+// creatures, wherever the set keeps it, databases, played: the games are in the database }.
 async function check(set, manifest) {
   const problems = [], unreadable = [], root = path.join(set, DATA);
   const extra = fs.readdirSync(set).filter(n => ![DATA, MANIFEST].includes(n));
   let there;
-  try { there = look(root, { whole: true }); } catch (e) { return { problems: [e instanceof Refusal ? e.message : `The set cannot be read (${e.code}).`], unreadable, games: [], databases: 0 }; }
+  try { there = look(root, { whole: true }); } catch (e) { return { problems: [e instanceof Refusal ? e.message : `The set cannot be read (${e.code}).`], unreadable, games: new Map(), databases: 0, played: false }; }
   const listed = new Set(manifest.files.map(f => f.path));
   for (const rel of [...extra, ...[...there.files.keys()].filter(rel => !listed.has(rel))]) problems.push(`${shown(rel)} is in the set and not in its list.`);
   for (const f of manifest.files) {
@@ -316,22 +344,25 @@ async function check(set, manifest) {
   }
   for (const rel of manifest.emptyFolders) if (pathProblem(rel)) problems.push(`${shown(String(rel))} ${pathProblem(rel)}.`);
 
+  const played = playsFromDatabase(manifest), games = new Map();
   const databases = manifest.files.map(f => databaseOf(f.path)).filter(d => d?.main).map(d => d.id);
   if (databases.length && !problems.length) {
     const sqlite = await sqliteFor(databases.length), place = Generations.inspect(root);
     if (place.state !== "ready") problems.push("The database is not whole. " + place.reason);
     for (const id of databases) try { Generations.verify(root, id, sqlite, { readOnly: true }); } catch (e) { problems.push(`The database ${id} did not pass its check. ${e.message}`); }
+    if (played && !problems.length) { const found = await gamesInDatabase(root, place.generation, sqlite); for (const [id, heroes] of found.games) games.set(id, heroes); problems.push(...found.problems); }
   }
-  const games = manifest.files.map(f => gameOf(f.path)).filter(Boolean), states = GameState.create({ folder: id => (id === "main" ? root : path.join(root, "games", id)) });
-  for (const id of games) { const g = states.peek(id); if (!g || typeof g !== "object" || Array.isArray(g)) unreadable.push(id); }
-  return { problems, unreadable, games, databases: databases.length };
+  if (played && !databases.length) problems.push("The games are in a database, and the set has none.");
+  const ids = played ? [] : manifest.files.map(f => gameOf(f.path)).filter(Boolean), states = GameState.create({ folder: id => (id === "main" ? root : path.join(root, "games", id)) });
+  for (const id of ids) { const g = states.peek(id), good = g && typeof g === "object" && !Array.isArray(g); if (!good) unreadable.push(id); games.set(id, good ? heroesOf(g) : []); }
+  return { problems, unreadable, games, databases: databases.length, played };
 }
 // Refuses a set that is not whole. A game that was damaged before the backup is no fault of the set: it is only said.
 async function verified(set, say) {
   const dir = folder(set, "the backup set"), manifest = manifestOf(dir), r = await check(dir, manifest);
   if (r.problems.length) { for (const p of r.problems.slice(0, 20)) say("FAIL  " + p); refuse(`The set is not whole: ${count(r.problems.length, "problem")}. Do not rely on it; use another one.`); }
   say(`GOOD  ${set}`);
-  say(`      made ${manifest.createdAt} with Diabolic VTT ${manifest.application}: ${count(manifest.files.length, "file")}, ${count(r.games.length, "saved game")}, ${r.databases ? "with the database" : "no database"}`);
+  say(`      made ${manifest.createdAt} with Diabolic VTT ${manifest.application}: ${count(manifest.files.length, "file")}, ${count(r.games.size, "saved game")}, ${databaseWords(r)}`);
   for (const id of r.unreadable) say(`WARNING  The saved game "${shown(id)}" was already damaged when the backup was made. An older set may have it whole.`);
   return { dir, manifest, ...r };
 }
@@ -347,7 +378,7 @@ async function restore({ set, to }, say = console.log) {
   }
   const existed = fs.existsSync(target);
   if (existed) { folder(target, "where to restore"); if (holdsFile(target)) refuse(`${to} is not empty${fs.existsSync(path.join(target, STAGE)) ? ": a restore into it was never finished" : ""}. Name a new folder, or empty this one yourself if nothing in it is needed.`); }
-  const { manifest } = await verified(set, say);
+  const { manifest, games, played } = await verified(set, say);
   try { fs.mkdirSync(target, { recursive: true, mode: 0o700 }); } catch (e) { refuse(`${to} cannot be made (${e.code}).`); }
   room(target, manifest.files.reduce((n, f) => n + f.bytes, 0));
   // Everything is copied into a folder beside its places first, so that half a copy never looks like an installation.
@@ -367,7 +398,7 @@ async function restore({ set, to }, say = console.log) {
   }
   fs.rmdirSync(stage);
   SafeWrite.flushFolder(target);
-  return { target, manifest };
+  return { target, manifest, games, played };
 }
 
 // ---------- drill ----------
@@ -381,16 +412,14 @@ async function drill({ set }, say = console.log) {
   const stopped = signal => { child?.kill("SIGKILL"); try { discard(scratch); } catch {} process.exit(signal === "SIGINT" ? 130 : 143); };
   for (const s of ["SIGINT", "SIGTERM"]) process.on(s, stopped);
   try {
-    const { target, manifest } = await restore({ set, to: path.join(scratch, "data") }, say);
-    const env = { ...process.env, PORT: "0", DATA_DIR: target, DM_PASSPHRASE: key, AUTH_MODE: "", ONE_CODE: "", OLLAMA_URL: "" };
+    const { target, manifest, games, played } = await restore({ set, to: path.join(scratch, "data") }, say);
+    const env = { ...process.env, PORT: "0", DATA_DIR: target, DM_PASSPHRASE: key, AUTH_MODE: "", ONE_CODE: "", OLLAMA_URL: "", EXPERIMENTAL_DATABASE: played ? "1" : "" };
     const server = await start(env, c => { child = c; }), headers = { "x-dm-key": key, "Content-Type": "application/json" };
     const get = async (p, options = {}) => { const r = await fetch(server.base + p, { headers, signal: AbortSignal.timeout(ANSWER_MS), ...options }), text = await r.text(); if (!r.ok) refuse(`${p} was answered ${r.status}: ${text.slice(0, 200)}`); return JSON.parse(text); };
     if ((await get("/api/health")).ok !== true) refuse("The server says that it is not healthy.");
-    say("      the server runs on the copy and is healthy");
-    for (const f of manifest.files.filter(f => gameOf(f.path))) {
-      const id = gameOf(f.path);
+    say("      the server runs on the copy and is healthy" + (played ? ", and plays from its database" : ""));
+    for (const [id, heroes] of games) {
       if (manifest.unreadableGames.includes(id)) { say(`WARNING  "${shown(id)}" was not tried: it was already damaged when the backup was made`); continue; }
-      const saved = JSON.parse(fs.readFileSync(at(path.join(set, DATA), f.path), "utf8")), heroes = (saved.sheets || []).map(s => s.id);
       await get("/api/games/" + encodeURIComponent(id) + "/resume", { method: "POST", body: "{}" });
       const hello = await screen(server.base + "/api/events?role=dm&name=Drill", headers);
       if (hello.game?.id !== id) refuse(`The game "${shown(id)}" did not open.`);
@@ -465,11 +494,12 @@ async function main(argv) {
     else if (opts.command === "verify") await verified(opts.set, console.log);
     else if (opts.command === "drill") await drill(opts);
     else {
-      const { manifest } = await restore(opts);
+      const { manifest, played } = await restore(opts);
       console.log(`DONE  Restored into ${opts.to}`);
       console.log("      Start the server with this folder as its data folder, and with Diabolic VTT " + manifest.application + " or newer:");
       console.log("        without Docker: set DATA_DIR to this folder, then start it as always (node app/server.js)");
       console.log("        with Docker: the volume this folder is in must be the one mounted at /data (docs/backup-and-restore.md)");
+      if (played) console.log("      Its games are in its database: start the server with EXPERIMENTAL_DATABASE=1, as the one that was backed up.");
       console.log("      Not in the set: your settings (.env), rulebooks, and campaigns that are mounted from outside the data folder.");
     }
     return 0;
