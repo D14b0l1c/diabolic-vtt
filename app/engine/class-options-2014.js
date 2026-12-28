@@ -2,13 +2,13 @@
 // SRD 5.1 class resource numbers, option lists and starting equipment, as
 // structured data; see LICENSE-SRD.md. Names and numbers only, no rules text.
 // Cantrips known, spells known and spell slots live in spellcasting-2014.js.
-const {classProgress}=require("./classes-2014");
+const {classProgress,local}=require("./classes-2014");
 const classIds=["barbarian","bard","cleric","druid","fighter","monk","paladin","ranger","rogue","sorcerer","warlock","wizard"];
 const srdSubclass={barbarian:"berserker",bard:"lore",cleric:"life",druid:"land",fighter:"champion",monk:"open-hand",paladin:"devotion",ranger:"hunter",rogue:"thief",sorcerer:"draconic-bloodline",warlock:"fiend",wizard:"evocation"};
 const slug=s=>s.toLowerCase().replace(/'/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 // step([[level,value],...],otherwise) -> value of the last entry at or below level.
 const step=(pairs,otherwise=0)=>level=>{let v=otherwise;for(const [n,x] of pairs)if(level>=n)v=x;return v;};
-function checkClass(id){if(!classIds.includes(id))throw new RangeError("Unknown class");}
+function checkClass(id){if(!classIds.includes(id)&&!local(id))throw new RangeError("Unknown class");}
 function checkLevel(level){if(!Number.isInteger(level)||level<1||level>20)throw new RangeError("Invalid class level");}
 
 // ---- Per-level resource numbers (class tables and the features they cite).
@@ -39,7 +39,7 @@ const subclassResources={
 function classResources(classId,level,subclassId=null){
  checkClass(classId);checkLevel(level);
  const extra=subclassResources[classId+":"+subclassId];
- return structuredClone({classId,level,...resources[classId](level),...(extra?extra(level):{})});
+ return structuredClone({classId,level,...(local(classId)?{}:resources[classId](level)),...(extra?extra(level):{})});
 }
 
 // ---- Option lists. Every entry: id, name, level (class level it opens at).
@@ -206,7 +206,8 @@ function parseItems(text){
 // startingGold is null: the SRD 5.1 gives no gold alternative for classes.
 function startingEquipment(classId){
  checkClass(classId);
- const choices=[],fixed=[];
+ const choices=[],fixed=[],own=local(classId);
+ if(own)return {classId,choices,fixed:(own.gear||[]).map(g=>({id:g.id.split(":").pop(),qty:g.quantity})),startingGold:null};
  for(const line of equipment[classId]){
   if(line[0]==="=")fixed.push(...parseItems(line.slice(1)));
   else choices.push({options:line.split("|").map((o,i)=>{const p=o.endsWith("?");return {key:"abc"[i],items:parseItems(p?o.slice(0,-1):o),ifProficient:p};})});

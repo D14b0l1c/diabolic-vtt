@@ -95,7 +95,7 @@ function copyName(name, taken, max) {
 }
 // What a saved game is, beside its record, its state and its pinned campaign: what a duplicate takes with it. Its backups are
 // the original's and stay there.
-const GAME_FILES = ["map-names.json"], GAME_FOLDERS = ["uploads", "map-uploads", "map-configs"];
+const GAME_FILES = ["map-names.json", "map-releases.json", "map-atlas.json"], GAME_FOLDERS = ["uploads", "map-uploads", "map-configs"];
 
 function create({ dataDir, contentDir, packsDir = "", title = "Diabolic VTT", warn = () => {}, storage = null }) {
   const DATA = path.resolve(dataDir), CONTENT = path.resolve(contentDir), PACKS = packsDir ? path.resolve(packsDir) : "";

@@ -57,6 +57,14 @@ test("list, back up now, import, download and restore go to /api/v1/game/backups
   assert.equal(h.sent[3].headers["Content-Type"], "application/json");
 });
 
+test("drawings are put back only when the DM asks for it and the backup holds them", async () => {
+  const url = "/api/v1/game/backups/" + B1.id + "/restore", with_ = { ...B1, parts: ["drawings"] }, sent = h => h.sent.filter(r => r.method === "POST").map(r => r.url);
+  const h = harness({ answers: { "GET /api/v1/game/backups": [200, [with_]], ["POST " + url + "?drawings=yes"]: [200, { restored: B1.id, before: "x", warnings: [], drawings: 2 }], "POST /api/v1/game/backups": [201, { id: "n", parts: ["drawings"], warnings: ["The drawing “Pier” cannot be read."] }] } });
+  await h.c.refresh(); assert.equal(h.c.holdsDrawings(B1.id), true); await h.c.restore(B1.id); await h.c.restore(B1.id, true); assert.deepEqual(sent(h), [url, url + "?drawings=yes"]); assert.equal(h.c.message(), "Restored " + B1.id + ", with 2 drawings. The game before it was kept as x.");
+  await h.c.backupNow(); assert.equal(h.c.message(), "Backed up as n, with your drawings. The drawing “Pier” cannot be read.");
+  const old = harness(); await old.c.refresh(); await old.c.restore(B1.id, true); assert.deepEqual(sent(old), [url], "a backup without drawings is restored as before");
+});
+
 test("a restore the DM does not confirm, or of a backup not in the list, sends nothing", async () => {
   const h = harness({ confirm: false });
   await h.c.refresh();

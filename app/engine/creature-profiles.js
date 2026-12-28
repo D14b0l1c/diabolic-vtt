@@ -8,7 +8,7 @@
 //   { version: 1, name, tokenNames?, token?, note?, powersNote?, type?, speed?, senses?, abilities?, defenses?, initiative?,
 //     attacks: [{ name, kind: "melee" | "ranged", reach?, range?, damageType?, damage? | fixedDamage?, extraDamage? |
 //                 extraFixed?, extraType?, bonus?, multiattack?, note? }],
-//     powers?: [{ name, level?, kind?, uses?, per?, cost?, attack?, save?, onSave?, range?, damage? | fixedDamage?,
+//     powers?: [{ name, level?, kind?, uses?, per?, recharge?, cost?, attack?, save?, dc?, onSave?, range?, damage? | fixedDamage?,
 //                 damageType?, text?, counter? }],
 //     pools?: [{ name, start, max }],
 //     statLines: [{ levels: 3 | "1-4", pb?, hp?, ac?, attack?, dc?, attacksPerAction?, saves?, damage?, values?, pools?,
@@ -95,6 +95,8 @@
     if (p.level !== undefined) { if (int(p.level, 1, 20) === null) return why(`the level of ${name} is not 1 to 20`); out.level = p.level; }
     if (p.kind !== undefined) { if (!KINDS.includes(p.kind)) return why(`the kind of ${name} is not one of ${KINDS.join(", ")}`); out.kind = p.kind; }
     if (p.uses !== undefined) { if (int(p.uses, 1, 20) === null) return why(`the uses of ${name} are not a small number`); out.uses = p.uses; out.per = PER.includes(p.per) ? p.per : "encounter"; }
+    // the lowest number of the d6 that gives a spent power back at the start of the creature's turn (5: "Recharge 5-6")
+    if (p.recharge !== undefined) { if (int(p.recharge, 2, 6) === null) return why(`the recharge of ${name} is not 2 to 6`); out.recharge = p.recharge; }
     if (p.cost !== undefined) { const c = named(p.cost, 4, v => int(v, 1, 20)); if (!c || !Object.keys(c).length) return why(`the cost of ${name} is not { pool: number }`); out.cost = c; }
     // a band of levels at which the power is held back ("5-8")
     if (p.except !== undefined) { if (!levels(p.except)) return why(`the except of ${name} is not a level or a band of levels`); out.except = p.except; }
@@ -102,6 +104,7 @@
     // the most creatures one use of the power catches (none: every one in its range)
     if (p.targets !== undefined) { if (int(p.targets, 1, 12) === null) return why(`the targets of ${name} is not 1 to 12`); out.targets = p.targets; }
     if (p.save !== undefined) { if (!ABIL.includes(p.save)) return why(`the save of ${name} is not an ability`); out.save = p.save; }
+    if (p.dc !== undefined) { if (int(p.dc, 1, 40) === null) return why(`the dc of ${name} is not 1 to 40`); out.dc = p.dc; } // its own, in place of the stat line's
     if (p.onSave !== undefined) { if (!["half", "none"].includes(p.onSave)) return why(`the onSave of ${name} is not half or none`); out.onSave = p.onSave; }
     if (p.damage !== undefined) { const v = text(p.damage, 60); if (!v) return why(`the damage of ${name} does not name a damage column`); out.damage = v; }
     if (p.fixedDamage !== undefined) { const v = rollable(p.fixedDamage); if (!v) return why(`the fixedDamage of ${name} is not dice or a number`); out.fixedDamage = v; }
@@ -251,7 +254,7 @@
     });
     const held = w => { const band = w.except !== undefined && levels(w.except); return !!band && L >= band[0] && L <= band[1]; };
     const all = [...p.powers, ...(form ? form.powers : []), ...(shown && shown !== form ? shown.powers : [])].filter(w => !held(w));
-    const resolve = w => ({ ...w, ...(w.save ? { dc: l.dc } : {}), ...(w.attack ? { bonus: l.attack } : {}),
+    const resolve = w => ({ ...w, ...(w.save ? { dc: w.dc ?? l.dc } : {}), ...(w.attack ? { bonus: l.attack } : {}),
       ...(dice(w) !== undefined ? { damageText: dice(w), expr: rollable(dice(w)) || rollable(String(dice(w)).replace(/[a-z]{2,}/gi, "")) } : {}) });
     const casting = shown && shown.casting ? shown.casting : null;
     const maxSpell = casting ? Math.min(casting.maxSpellLevel ?? 9, l.maxSpellLevel ?? 9) : null;
@@ -325,13 +328,13 @@
       for (const [n, c] of cost) if (finite(t.stat.pools[n])) t.stat.pools[n] = Math.min(t.stat.max[n] ?? 99, t.stat.pools[n] + c);
       return { power: w, text: `${t.name}: ${name} taken back.` + leftText(t, cost) };
     }
-    if (w.uses && (!w.per || w.per === "encounter") && used >= w.uses) throw Error(`${name} is already used (${w.uses} per encounter).`);
+    if (w.uses && (!w.per || w.per === "encounter") && used >= w.uses) throw Error(w.recharge ? `${name} has not recharged. At the start of ${t.name}'s turn roll 1d6: on ${w.recharge === 6 ? "a 6" : w.recharge + " to 6"}, take its use back.` : `${name} is already used (${w.uses} per encounter).`);
     for (const [n, c] of cost) if (!(t.stat.pools[n] >= c)) throw Error(`${name} costs ${c} of ${n}: ${t.name} has ${t.stat.pools[n] || 0} left.`);
     for (const [n, c] of cost) t.stat.pools[n] -= c;
     t.stat.used[name] = used + 1;
     const how = [w.attack ? `attack ${sign(w.bonus)}` : "", w.save ? `${w.save.toUpperCase()} save DC ${w.dc}${w.onSave === "half" ? ", half on a success" : ""}` : "", w.range || "",
       w.damageText ? `${w.damageText}${w.damageType ? " " + w.damageType : ""}` : ""].filter(Boolean).join(" · ");
-    return { power: w, text: `${t.name} uses ${name}${how ? " (" + how + ")" : ""}.` + leftText(t, cost) + (w.uses && (!w.per || w.per === "encounter") ? ` Used ${used + 1} of ${w.uses} this encounter.` : "") };
+    return { power: w, text: `${t.name} uses ${name}${how ? " (" + how + ")" : ""}.` + leftText(t, cost) + (w.uses && (!w.per || w.per === "encounter") ? (w.recharge ? ` It recharges on ${w.recharge === 6 ? "a 6" : w.recharge + " to 6"}.` : ` Used ${used + 1} of ${w.uses} this encounter.`) : "") };
   }
   const leftText = (t, cost) => cost.map(([n]) => ` ${n}: ${t.stat.pools[n]} left.`).join("");
   // A spell is cast from the form's list: its level's cost comes off the spellcasting pool. A spell the profile gives no

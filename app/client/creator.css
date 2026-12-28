@@ -29,3 +29,9 @@
 .creator-card textarea, .creator-card input:not([type="checkbox"]):not([type="color"]):not([type="file"]), .creator-card select { background: var(--control); color: var(--ink); border: 1px solid var(--control-edge); }
 /* the Map materials tab: one scrolling list per kind */
 .creator-materials { max-height: 14em; overflow: auto; } .creator-materials label { display: block; }
+.monster-entry { border-top: 1px solid var(--line); padding: 8px 0; }
+.monster-form fieldset > .mini { margin-top: 6px; }
+.monster-form fieldset .monster-entry > label, .monster-form fieldset > label { display: block; margin-right: 0; }
+.monster-form .creator-row > label { flex-basis: 120px; } .monster-form .creator-row > button { align-self: flex-end; margin-bottom: 6px; } .monster-form .monster-scores > label { flex-basis: 70px; }
+.creator-list .monster-findings { padding-left: 18px; margin: 2px 0; } .creator-list .monster-findings li { display: list-item; list-style: disc; border: 0; padding: 0; }
+.monster-gaps { margin: 6px 0; } .monster-gaps summary { cursor: pointer; }

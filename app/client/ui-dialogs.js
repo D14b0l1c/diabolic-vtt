@@ -18,6 +18,9 @@
     {id:"wiz",name:"",close:["#wzCancel",'[data-how="cancel"]']}, // the new-hero wizard, and the builder's Quick or Guided question
     {id:"savedHeroes",name:"Saved heroes",close:["#shClose"]},
     {id:"bd",name:"Character builder",close:["#bdClose"]},
+    {id:"regionMap",name:"Region map",close:["#rmClose"]}, // the places the party has found (region-map.js)
+    {id:"regionBuilder",name:"Region map",close:["#rbClose"]}, // where the DM draws it (region-builder.js)
+    {id:"mapBuilder",name:"Draw a room",close:["#mbClose"]}, // the room drawing page (map-builder.js)
     {id:"sheet",name:"Character sheet",close:["#closeSheet"]},
   ]);
   const FOCUSABLE='button:not([disabled]), [href], input:not([disabled]):not([type=hidden]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';

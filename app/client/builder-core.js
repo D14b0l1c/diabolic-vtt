@@ -48,11 +48,22 @@
   // A rules-catalog option is named in a build by the SRD file's own id ("longsword"), or in full when it is the campaign's or
   // the table's own ("custom:weapon:moon-blade-k3x9q1").
   const refOf = option => (option.source === "srd" || /^srd-5-1:/.test(option.id) ? String(option.id).split(":").pop() : option.id);
-  const localId = id => String(id).split(":").pop();
+  // An installed entry's own id has its collection in it, so that two collections may both have a "sailor".
+  const localId = id => { const [space, , own] = String(id).split(":"); return own === undefined ? String(id) : /^hb-/.test(space) && (space + "-" + own).length <= 80 ? space + "-" + own : own; };
+  // what an entry says and the app does not work out, for the hint beside it
+  const manualHint = o => (arr(o.manual).length ? "not worked out by the app: " + o.manual.join("; ") : "");
+  const withManual = (hint, o) => [hint, manualHint(o)].filter(Boolean).join(" · ");
+
+  // A class made at home is known only while the build that carries it is worked on (engine/homebrew-class.js): every function
+  // below that takes a build first is wrapped in this where it is handed out.
+  const within = (build, fn) => E().classes.within(build, fn);
+  const scoped = fn => (build, ...rest) => within(build, () => fn(build, ...rest));
 
   // ---------- a new build, and deriving ----------
-  function suggestAbilities(classId) {
-    const order = (ABILITY_ORDER[classId] || ABILITY_ORDER.fighter).split(" ");
+  // build: the hero's, which carries the class when it is one made at home
+  function suggestAbilities(classId, build) {
+    const own = build && within(build, () => E().classes.local(classId) && E().classes.getClass(classId));
+    const order = own ? uniq([own.spellAbility, ...own.saves, "con", "dex", ...KEYS].filter(Boolean)) : (ABILITY_ORDER[classId] || ABILITY_ORDER.fighter).split(" ");
     return Object.fromEntries(KEYS.map(k => [k, STANDARD[order.indexOf(k)]]));
   }
   function newBuild(classId = "fighter") {
@@ -90,7 +101,7 @@
     const srd = E().races.listRaces().map(r => ({ id: r.id, name: r.name, source: "srd", hint: raceHint(r.id, r.subraces[0] && r.subraces[0].id), subraces: r.subraces }));
     const extra = arr(obj(ctx.lists).race).filter(o => o.source !== "srd").map(o => {
       let hint = ""; try { hint = raceFacts({ id: localId(o.id), custom: raceCustomFrom(o) }); } catch {}
-      return { id: o.id, name: o.name, source: o.source, hint, entry: o };
+      return { id: o.id, name: o.name, source: o.source, hint: withManual(hint, o), entry: o };
     });
     return [...srd, ...extra];
   }
@@ -109,27 +120,43 @@
     return singles.length ? singles.map(k => [k]) : KEYS.flatMap((a, i) => KEYS.slice(i + 1).filter(b => q([a, b])).map(b => [a, b]));
   }
   const needsText = classId => multiclassNeeds(classId).map(g => g.map(k => ABIL_NAME[k] + " 13").join(" and ")).join(", or ");
-  function classHint(id) {
-    const c = E().classes.getClass(id);
+  function classHint(id, build) {
+    const c = within(build, () => E().classes.getClass(id));
     return ["d" + c.hitDie + " hit die", "good saves: " + c.saves.map(k => ABIL_NAME[k]).join(" and "), "armor: " + (c.armor.join(", ") || "none"), c.skillCount + " skills",
       c.spellAbility ? "casts spells with " + ABIL_NAME[c.spellAbility] : "no spells"].join(" · ");
   }
-  // every class, for the first pick or for "add a class". `warning` is advice only: the choice is never blocked.
-  function classOptions(build, derived) {
+  const ownClass = b => arr(obj(b && b.custom).classes)[0] || null;
+  // The homebrew classes of the game. The one the hero has goes by its own short id, whatever version the game uses now.
+  function homebrewClasses(build, ctx) {
+    const mine = ownClass(build), out = [];
+    if (mine) out.push({ id: mine.id, name: mine.name, taken: true, copy: mine });
+    for (const o of arr(obj(ctx && ctx.lists).class)) {
+      if (o.source !== "homebrew" || o.subclassOf || (mine && mine.ref === o.id)) continue;
+      const copy = E().classes.fromEntry(o);
+      if (copy) out.push({ id: o.id, name: o.name, taken: false, copy, entry: o });
+    }
+    return out;
+  }
+  // every class, for the first pick or for "add a class". `warning` is advice only: the choice is never blocked. `alone`: a
+  // class made at home, or any other beside one, which is not offered as a second class.
+  function classOptions(build, derived, ctx) {
     const have = E().build.summarizeBuild(build).classes.map(c => c.id);
     const scores = Object.fromEntries(KEYS.map(k => [k, derived.abilities[k].permanent]));
-    return E().classes.listClasses().map(c => {
+    const beside = !!ownClass(build);
+    const homebrew = homebrewClasses(build, ctx).map(c => ({ id: c.id, name: c.name + " (homebrew)", hint: withManual(classHint(c.copy.id, { custom: { classes: [c.copy] } }), c.entry || {}), taken: c.taken, alone: true, warning: "" }));
+    return [...E().classes.listClasses().map(c => {
       const short = [...have, c.id].filter((id, i, all) => all.indexOf(id) === i && !E().multiclass.qualifies(id, scores));
-      return { id: c.id, name: c.name, hint: classHint(c.id), taken: have.includes(c.id),
+      return { id: c.id, name: c.name, hint: classHint(c.id), taken: have.includes(c.id), ...(beside ? { alone: true } : {}),
         warning: !have.includes(c.id) && short.length ? "The multiclass rules ask for " + short.map(id => needsText(id) + " (" + title(id) + ")").join("; ") + ". Check with your DM first." : "" };
-    });
+    }), ...homebrew];
   }
   function classRows(build, derived) {
-    const unlocks = E().subclasses.subclassUnlocks;
-    return derived.classes.map((c, i) => ({ classId: c.id, name: c.name, level: c.level, hitDie: c.hitDie, first: i === 0, subclassName: c.subclassName, subclassAt: unlocks[c.id] }));
+    const at = id => { const n = E().subclasses.unlockOf(id); return Number.isFinite(n) ? n : 0; };
+    return derived.classes.map((c, i) => ({ classId: c.id, name: c.name, level: c.level, hitDie: c.hitDie, first: i === 0, subclassName: c.subclassName, subclassAt: at(c.id) }));
   }
   function pruneClass(b, classId) {
     if (b.advancement.some(e => e.classId === classId)) return b;
+    if (ownClass(b) && ownClass(b).id === classId) delete b.custom.classes;
     if (b.subclasses) delete b.subclasses[classId];
     for (const part of ["skills", "tools", "options"]) if (obj(b.choices)[part]) delete b.choices[part][classId];
     b.spells = arr(b.spells).filter(s => !(s && typeof s === "object" && s.classId === classId));
@@ -137,6 +164,7 @@
   }
   function addLevel(build, classId) {
     E().classes.getClass(classId);
+    if (ownClass(build) && ownClass(build).id !== classId) throw new RangeError("A homebrew class cannot be combined with another class yet");
     if (build.advancement.length >= 20) throw new RangeError("A character stops at level 20");
     const b = clone(build); b.advancement.push({ classId }); return b;
   }
@@ -149,19 +177,23 @@
     return pruneClass(b, classId);
   }
   // swaps one class for another in every level (used for the first pick, before anything else hangs on it)
-  function changeClass(build, from, to) {
-    E().classes.getClass(to);
-    if (from === to || build.advancement.some(e => e.classId === to)) return build;
-    const b = clone(build), fresh = b.abilityMethod === "standard" && b.advancement[0].classId === from && JSON.stringify(b.baseAbilities) === JSON.stringify(suggestAbilities(from));
+  function changeClass(build, from, to, ctx) {
+    const made = homebrewClasses(build, ctx).find(c => c.id === to && !c.taken);
+    if (made) to = made.copy.id; else E().classes.getClass(to);
+    if (!made && (from === to || build.advancement.some(e => e.classId === to))) return build;
+    if (made && new Set(build.advancement.map(e => e.classId)).size > 1) throw new RangeError("A homebrew class cannot be combined with another class yet");
+    const b = clone(build), fresh = b.abilityMethod === "standard" && b.advancement[0].classId === from && JSON.stringify(b.baseAbilities) === JSON.stringify(suggestAbilities(from, build));
     for (const e of b.advancement) if (e.classId === from) { e.classId = to; delete e.hpRoll; delete e.asi; delete e.feat; }
-    if (fresh) b.baseAbilities = suggestAbilities(to);
-    return pruneClass(b, from);
+    if (from !== to) pruneClass(b, from);
+    if (made) { b.custom = obj(b.custom); b.custom.classes = [made.copy]; }
+    if (fresh) b.baseAbilities = suggestAbilities(to, b);
+    return b;
   }
 
   // ---------- subclass and background ----------
   const featureHint = features => Object.entries(obj(features)).map(([level, names]) => "level " + level + ": " + names.join(", ")).join(" · ");
   function subclassDef(entry, classId) { // a rules-catalog "class" entry with subclassOf, in the shape subclasses-2014.js accepts
-    const unlock = E().subclasses.subclassUnlocks[classId], features = {};
+    const unlock = E().subclasses.unlockOf(classId), features = {};
     for (const f of arr(entry.featuresByLevel)) if (f && Number.isInteger(f.level) && f.level >= unlock && f.level <= 20 && f.name) (features[f.level] = features[f.level] || []).push(String(f.name).slice(0, 120));
     if (!features[unlock]) features[unlock] = [entry.name];
     return { id: localId(entry.id), classId, name: String(entry.name).slice(0, 100), features };
@@ -170,9 +202,9 @@
     const own = arr(obj(build.custom).subclasses).filter(d => d && d.classId === classId);
     let list;
     try { list = E().subclasses.createCatalog(own).list(classId); } catch { list = E().subclasses.createCatalog().list(classId); }
-    const out = list.map(s => ({ id: s.id, name: s.name, source: s.source === "srd-5.1" ? "srd" : "custom", hint: featureHint(s.features) }));
+    const out = list.map(s => ({ id: s.id, name: s.name, source: s.source === "srd-5.1" ? "srd" : E().classes.local(classId) && !own.some(d => d.id === s.id) ? "homebrew" : "custom", hint: featureHint(s.features) }));
     for (const o of arr(obj(ctx.lists).class)) if (o.source !== "srd" && o.subclassOf === classId && !out.some(x => x.id === localId(o.id)))
-      out.push({ id: o.id, name: o.name, source: o.source, hint: featureHint(subclassDef(o, classId).features), entry: o });
+      out.push({ id: o.id, name: o.name, source: o.source, hint: withManual(featureHint(subclassDef(o, classId).features), o), entry: o });
     return out;
   }
   function setSubclass(b, classId, id, ctx) {
@@ -207,7 +239,7 @@
     for (const o of arr(obj(ctx.lists).background)) {
       if (o.source === "srd" || out.some(x => x.id === localId(o.id))) continue;
       const def = backgroundDef(o);
-      if (def) out.push({ id: o.id, name: o.name, source: o.source, hint: backgroundHint(def), entry: o });
+      if (def) out.push({ id: o.id, name: o.name, source: o.source, hint: withManual(backgroundHint(def), o), entry: o });
     }
     return out;
   }
@@ -258,9 +290,9 @@
     }
 
     // class: one subclass per class, once its level allows
-    const unlocks = E().subclasses.subclassUnlocks, summary = E().build.summarizeBuild(b);
-    for (const c of summary.classes) if (c.level >= unlocks[c.id]) add({ key: "subclass:" + c.id, step: "class", label: title(c.id) + " subclass", count: 1,
-      chosen: c.subclassId ? [c.subclassId] : [], options: subclassOptions(b, c.id, ctx), custom: "class", preset: { subclassOf: c.id },
+    const unlockOf = E().subclasses.unlockOf, summary = E().build.summarizeBuild(b);
+    for (const c of summary.classes) if (c.level >= unlockOf(c.id)) add({ key: "subclass:" + c.id, step: "class", label: title(c.id) + " subclass", count: 1,
+      chosen: c.subclassId ? [c.subclassId] : [], options: subclassOptions(b, c.id, ctx), ...(E().classes.local(c.id) ? {} : { custom: "class", preset: { subclassOf: c.id } }),
       help: "Your " + title(c.id) + "'s specialty. It adds features as you gain levels." });
 
     // background
@@ -409,8 +441,8 @@
     return b;
   }
   function featOptions(ctx) {
-    return arr(obj(ctx.catalogs).feats).map(f => ({ id: f.id, name: f.name, source: /:/.test(f.id) ? "custom" : "srd",
-      hint: [f.prerequisite ? "needs " + f.prerequisite : "", ...arr(f.benefits).slice(0, 2), f.abilityBonus ? Object.entries(f.abilityBonus).map(([k, n]) => signed(n) + " " + ABIL_NAME[k]).join(", ") : ""].filter(Boolean).join(" · ") }));
+    return arr(obj(ctx.catalogs).feats).map(f => ({ id: f.id, name: f.name, source: /^hb-/.test(f.id) ? "homebrew" : /:/.test(f.id) ? "custom" : "srd",
+      hint: [f.prerequisite ? "needs " + f.prerequisite : "", ...arr(f.benefits).slice(0, 2), f.abilityBonus ? Object.entries(f.abilityBonus).map(([k, n]) => signed(n) + " " + ABIL_NAME[k]).join(", ") : "", manualHint(f)].filter(Boolean).join(" · ") }));
   }
   function hpRows(build, derived) {
     const counts = {};
@@ -488,7 +520,7 @@
     const ctx = context || emptyContext(), h = obj(helpers);
     let b = clone(build);
     const D = x => { const r = derive(x, ctx.catalogs); return r.error ? null : r.derived; }, keep = next => { if (next && D(next)) b = next; };
-    if (abilityIssues(b).length) keep({ ...clone(b), abilityMethod: "standard", baseAbilities: suggestAbilities(b.advancement[0].classId) });
+    if (abilityIssues(b).length) keep({ ...clone(b), abilityMethod: "standard", baseAbilities: suggestAbilities(b.advancement[0].classId, b) });
     const stuck = new Set();
     for (let i = 0; i < 80; i++) {
       const d = D(b); if (!d) break;
@@ -584,7 +616,7 @@
   const CUSTOM = "__custom__";
   function groupHtml(g) {
     const pick = g.options.find(o => g.chosen.includes(o.id)), counter = g.count == null ? "" : g.count === 1 ? "" : `<span class="bd-count${g.missing ? " todo" : ""}">${esc(g.chosen.length)} of ${esc(g.count)} chosen</span>`;
-    const src = o => (o.source && o.source !== "srd" ? " (" + (o.source === "campaign" ? "campaign" : "your table") + ")" : "");
+    const src = o => (o.source && o.source !== "srd" ? " (" + (o.source === "campaign" ? "campaign" : o.source === "homebrew" ? "homebrew" : "your table") + ")" : "");
     let body;
     if (g.count === 1) {
       body = `<select data-group="${esc(g.key)}" class="bd-select">${pick ? "" : `<option value="">Choose...</option>`}` +
@@ -618,9 +650,9 @@
     return sheet;
   }
 
-  const api = { unfinished, finishBuild, saveSheet, ABILS, KEYS, STANDARD, POINTS, POINT_COST, STEPS, CUSTOM, LANGUAGES: LANGUAGES(), newBuild, suggestAbilities, derive, refOf, localId, title, esc, mod, signed,
-    raceOptions, raceHint, raceCustomFrom, classOptions, classRows, classHint, multiclassNeeds, addLevel, removeLevel, changeClass, subclassOptions, subclassDef, backgroundOptions, backgroundDef,
-    groups, setChoice, toggle, pointCost, abilityIssues, abilityRows, setAbilityMethod, setAbility, improvementSlots, setImprovement, featOptions, hpRows, setHpRoll, setOverride,
-    rebuildNotes, steps, formFields, customEntry, groupHtml };
+  const api = { unfinished: scoped(unfinished), finishBuild: scoped(finishBuild), saveSheet, within, scoped, ABILS, KEYS, STANDARD, POINTS, POINT_COST, STEPS, CUSTOM, LANGUAGES: LANGUAGES(), newBuild, suggestAbilities, derive, refOf, localId, withManual, title, esc, mod, signed,
+    raceOptions, raceHint, raceCustomFrom, classOptions: scoped(classOptions), classRows: scoped(classRows), classHint, multiclassNeeds, addLevel: scoped(addLevel), removeLevel, changeClass: scoped(changeClass), subclassOptions: scoped(subclassOptions), subclassDef, backgroundOptions, backgroundDef,
+    groups: scoped(groups), setChoice: scoped(setChoice), toggle: scoped(toggle), pointCost, abilityIssues, abilityRows, setAbilityMethod, setAbility, improvementSlots: scoped(improvementSlots), setImprovement, featOptions, hpRows: scoped(hpRows), setHpRoll: scoped(setHpRoll), setOverride,
+    rebuildNotes, steps: scoped(steps), formFields, customEntry, groupHtml };
   if (node) module.exports = api; else root.BuilderCore = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);

@@ -8,6 +8,7 @@ The rules modules in `app/engine/`; the map, height and campaign modules the ser
 | `abilities-2014.js` | [ability-engine.md](ability-engine.md) | Standard array, point buy, rolled scores, modifiers, layered permanent and temporary scores |
 | `races-2014.js` | [race-engine.md](race-engine.md) | Nine races and four subraces with validated choices |
 | `classes-2014.js` | [class-engine.md](class-engine.md) | Twelve classes: hit dice, saves, proficiencies, level progression, spell slots |
+| `homebrew-class.js` | [workshop.md](workshop.md#classes) | A class made at home: checked, and known to the modules here only while the build that carries it (`custom.classes`) is worked on, with `within(build, fn)` |
 | `subclasses-2014.js` | [subclass-engine.md](subclass-engine.md) | One subclass per class, unlock levels, local extensions |
 | `multiclass-2014.js` | [multiclass-engine.md](multiclass-engine.md) | Prerequisites and ordered advancement (off by default) |
 | `class-options-2014.js` | – | Per-level class resource numbers, option lists with prerequisites (fighting styles, metamagic, invocations, pact boons, lands, hunter options and more), subclass spell lists, choices due per level, starting equipment choices |
@@ -35,7 +36,7 @@ The rules modules in `app/engine/`; the map, height and campaign modules the ser
 
 Modules in `app/engine/` that run the board rather than the character rules. Each is pure: the server holds the game and
 calls them. A few are also served to the pages under `/engine/` (`vision.js`, `vision-check.js`, `exploration.js`,
-`map-grid.js`, `map-drawings.js`, `creature-profiles.js`, `party-ledger.js`), so a page checks with the server's own code.
+`map-grid.js`, `map-drawings.js`, `creature-profiles.js`, `monster-statblock.js`, `homebrew-fields.js`, `homebrew-text.js`, `import-formats.js`, `party-ledger.js`), so a page checks with the server's own code.
 
 | Module | What it does | Guide |
 |---|---|---|
@@ -46,8 +47,19 @@ calls them. A few are also served to the pages under `/engine/` (`vision.js`, `v
 | `vision-elevation.js` | Sight, light and cover with height: walls with a `height` and walls `onLevel`, lights with `heightFt`, ledge edges and level floors that hide what is below, a token's eye height, cover between two creatures | [Map Builder: sight, light and cover](map-builder-guide.md#sight-light-and-cover-with-height) |
 | `vision.js`, `vision-runtime.js`, `vision-check.js`, `sight-shape.js`, `one-way.js` | What each hero sees in a room, the room check of the Map Builder, the compact sight shape sent to a page, one-way walls | [Vision engine](vision-engine.md) |
 | `movement.js`, `terrain-cost.js`, `combat-movement.js` | Walls and doors that stop a move, the cost of difficult ground, the movement used in a fight's turn | [Map Builder: movement during combat](map-builder-guide.md#movement-during-combat) |
+| `scene-model.js`, `scene-geometry.js`, `scene-commands.js`, `scene-compile.js` | A drawn room: its document, its places and heights, its edits, and the room setup made from it | [Drawn rooms](map-scenes.md) |
+| `map-kits.js` | The art kits for drawn rooms, checked | [Art kits](map-kits.md) |
+| `map-drafts.js`, `map-draft-files.js` | Rooms being drawn: projects, edits, undo, pictures, putting a room in the game, and their files. Off unless `MAP_BUILDER=1` | [Map drafts](map-drafts.md), [Map publishing](map-publishing.md) |
+| `map-atlas-pack.js` | The drawings in a campaign's folder: written by Save to library, checked when read | [Map publishing](map-publishing.md#in-a-campaign) |
+| `backup-parts.js` | What a saved-game backup holds beside the game: drawings and region maps | [Saved-game backups](game-backups.md) |
+| `environment.js` | What is round a drawn room: the choices, the art each starts with and what players read. No rules | [Surroundings](map-surroundings.md) |
+| `atlas.js`, `atlas-travel.js` | The region map of a map project, checked, and what players may know of it; which way a hero may take and where everybody arrives | [Region maps](region-maps.md) |
 | `map-regions.js`, `creature-forms.js` | Named regions of a map, and creatures with forms (`campaign.json` `creatureForms`): a token is a form's creature by its picture or by its identity, its name, so a neutral token of the creature can be placed and takes a form on entering a region | [Campaign authoring: creatures with forms](campaign-authoring.md#creatures-with-forms) |
 | `area-events.js`, `goal-rules.js` | A campaign's area events, and goals that open (`opensWhen`) or resolve (`doneWhen`) by themselves when their conditions hold | [Campaign authoring: area events](campaign-authoring.md#area-events), [Campaign Creator: goals](campaign-creator.md#goals) |
+| `monster-statblock.js` | A monster as a stat block: checked, read from pasted text or a file, and made into a creature profile | [Monster builder](monster-builder.md) |
+| `homebrew-fields.js` | The standard fields of each kind of homebrew: names, how a typed answer is read, what is asked for and what skipping does | [Homebrew from a PDF](homebrew-pdf.md) |
+| `homebrew-text.js` | Finds spells, items, monsters, classes and more in the lines of a text | [Homebrew from a PDF](homebrew-pdf.md) |
+| `import-formats.js` | The standard format of every kind that can be imported, its blank sheet, and the reader of a filled one | [Standard formats](import-formats.md) |
 | `creature-profiles.js` | A pack's own creature statistics by level and party size | [Campaign authoring: creature profiles](campaign-authoring.md#creature-profiles) |
 
 Old maps, saves and packs need no change: an area without a height is 0 ft, a wall without a height is full height, and a

@@ -1,0 +1,466 @@
+"use strict";
+// Map projects and the drafts of their boards (docs/map-drafts.md): who may open one, one edit after another, undo and redo, and
+// what a repeated or an out-of-date request gets. Storage is behind `store` (engine/map-draft-files.js). server.js finds out who
+// asks. A draft is never seen by players and never touches the game.
+const crypto = require("node:crypto");
+const SceneModel = require("./scene-model.js");
+const SceneCommands = require("./scene-commands.js");
+const Geometry = require("./scene-geometry.js");
+const MapKits = require("./map-kits.js");
+const SceneCompile = require("./scene-compile.js");
+const VisionRuntime = require("./vision-runtime.js");
+const Elevation = require("./elevation.js");
+const Atlas = require("./atlas.js");
+
+const LIMITS = Object.freeze({ projects: 100, boards: 100, undo: 100, undoBytes: 4 * 1024 * 1024, receipts: 256, edits: 64, editBytes: 1024 * 1024, open: 8, leaseMs: 60000,
+  releases: 500, assets: 100, assetBytes: 20e6, allAssetBytes: 500e6 });
+const OPERATION = /^[A-Za-z0-9_-]{1,64}$/, FORMAT = "diabolic-vtt-map-draft";
+
+class DraftError extends Error {
+  constructor(status, code, message, details) { super(message); this.name = "DraftError"; this.status = status; this.code = code; this.details = details; }
+}
+const refuse = (status, code, message, details) => { throw new DraftError(status, code, message, details); };
+
+const isRecord = o => !!o && typeof o === "object" && !Array.isArray(o);
+// the same request written with its fields in another order is the same request
+const sorted = v => Array.isArray(v) ? v.map(sorted) : isRecord(v) ? Object.fromEntries(Object.keys(v).sort().map(k => [k, sorted(v[k])])) : v;
+const fingerprint = v => crypto.createHash("sha256").update(JSON.stringify(sorted(v))).digest("hex");
+function fields(input, required, optional = []) {
+  if (!isRecord(input)) refuse(400, "BAD_REQUEST", "The request must be an object.");
+  for (const k of Object.keys(input)) if (!required.includes(k) && !optional.includes(k)) refuse(400, "BAD_REQUEST", "Unknown field: " + k.slice(0, 40) + ".");
+  for (const k of required) if (!Object.prototype.hasOwnProperty.call(input, k)) refuse(400, "BAD_REQUEST", "The request has no " + k + ".");
+  if (typeof input.operationId !== "string" || !OPERATION.test(input.operationId)) refuse(400, "BAD_REQUEST", "operationId is 1 to 64 letters, digits, hyphens or underscores, new for each change.");
+}
+function nameOf(v) {
+  const name = typeof v === "string" ? v.trim() : "";
+  if (!name || name.length > 80 || /[\x00-\x1f\x7f<>]/.test(name)) refuse(400, "BAD_NAME", "A name is 1 to 80 characters on one line, without < or >.");
+  return name;
+}
+const sceneRefusal = e => new DraftError(e.code === "BAD_COMMAND" ? 400 : e.code === "TOO_LARGE" || e.code === "TOO_MANY" ? 413 : 422, e.code, e.message, { ids: e.ids });
+function drawn(make) { try { return make(); } catch (e) { if (e instanceof SceneModel.SceneError) throw sceneRefusal(e); throw e; } }
+function mapped(make) { try { return make(); } catch (e) { if (e instanceof Atlas.AtlasError) refuse(e.code === "TOO_MANY" ? 413 : 422, e.code, e.message, { ids: e.ids }); throw e; } }
+
+// ----- one draft: what it is, and what one saved edit makes of it. Reading the edits back after a restart takes the same steps. -----
+const newDraft = scene => ({ revision: 0, scene, undo: [], redo: [], receipts: [] });
+function within(stack) { // the oldest go first; the newest is always kept
+  let bytes = 0, from = stack.length;
+  while (from > 0 && stack.length - from < LIMITS.undo) { bytes += JSON.stringify(stack[from - 1]).length; if (bytes > LIMITS.undoBytes && from < stack.length) break; from--; }
+  return from ? stack.slice(from) : stack;
+}
+// edit: { revision, operationId, request, kind: "edit" | "undo" | "redo", commands (an edit's own) }
+function step(draft, edit) {
+  const { kind } = edit, stack = kind === "edit" ? null : draft[kind];
+  if (stack && !stack.length) refuse(409, "NOTHING_TO_" + kind.toUpperCase(), "There is nothing to " + kind + ".");
+  const commands = stack ? stack[stack.length - 1] : edit.commands;
+  const { scene, inverse, changedIds } = SceneCommands.apply(draft.scene, commands);
+  const next = { revision: edit.revision, scene, receipts: [...draft.receipts, { operationId: edit.operationId, request: edit.request, revision: edit.revision, changedIds }].slice(-LIMITS.receipts),
+    undo: kind === "undo" ? draft.undo.slice(0, -1) : within([...draft.undo, inverse]),
+    redo: kind === "undo" ? within([...draft.redo, inverse]) : kind === "redo" ? draft.redo.slice(0, -1) : [] };
+  return { next, commands, changedIds };
+}
+
+// alive(holder): is the screen that was editing still there. now: the clock. kits: the art there is (engine/map-kits.js).
+function create({ store, kits = [], now = Date.now, alive = () => true, warn = () => {} }) {
+  const open = new Map();   // project/board -> { draft, base: the copy its edits follow, edits, bytes }; the longest unused goes first
+  const leases = new Map(); // project/board -> { holder, name, until }
+  const newId = prefix => prefix + "-" + crypto.randomBytes(8).toString("hex");
+  const saving = write => {
+    try { return write(); }
+    catch (e) {
+      if (e instanceof DraftError) throw e;
+      warn("A map draft could not be saved: " + e.message);
+      const full = ["ENOSPC", "EDQUOT"].includes(e.code);
+      throw new DraftError(full ? 507 : 500, full ? "STORAGE_FULL" : "SAVE_FAILED", full ? "The server's disk is full. Nothing was changed." : "The server could not save that. Nothing was changed.");
+    }
+  };
+
+  // Another game's project is not there at all: whether it exists is not told.
+  function projectOf(gameId, id) {
+    const project = store.project(id);
+    if (!project || project.gameId !== gameId) refuse(404, "NO_PROJECT", "There is no such map project in this game.");
+    return project;
+  }
+  function boardOf(project, id) { return project.boards.find(b => b.id === id) || refuse(404, "NO_BOARD", "There is no such board in this project."); }
+  const shown = p => ({ id: p.id, name: p.name, revision: p.revision, createdAt: p.createdAt, boards: p.boards.map(b => ({ id: b.id, name: b.name })), assets: assetsOf(p) });
+  const releasesOf = (p, boardId) => (p.releases || []).filter(r => r.boardId === boardId);
+  const told = r => ({ releaseId: r.id, revision: r.revision, version: r.version, name: r.name, url: r.url, publishedAt: r.publishedAt });
+  const assetsOf = p => p.assets || [];
+  const sourceOf = p => p.from || p.id; // the project it was first drawn in: the same drawing keeps its release ids from one server to the next
+  // ----- the region map (engine/atlas.js), kept with the project: { revision, atlas, receipts } -----
+  const atlasOf = p => p.atlas || { revision: 0, atlas: Atlas.EMPTY, receipts: [] };
+  const gridsOf = p => new Map(p.boards.map(b => [b.id, opened(p.id, b.id).draft.scene.grid]));
+  // What the game would get of it: { findings, release (null while there is an error) }. exitsOn(url): the areas of a map that lead
+  // away by themselves already.
+  function atlasRelease(project, exitsOn) {
+    const { atlas } = atlasOf(project), nameOfBoard = id => boardOf(project, id).name, sceneOf = id => opened(project.id, id).draft.scene, T = Geometry.TICKS;
+    const at = new Map(atlas.anchors.map(a => [a.id, a])), ends = new Set([...atlas.links.flatMap(l => [l.from, l.to]), ...(atlas.start ? [atlas.start] : [])]), used = new Set([...ends].map(id => at.get(id).boardId));
+    const doorsOf = id => new Map(sceneOf(id).entities.filter(e => e.kind === "opening" && e.type === "door").map(e => [e.id, e])), doors = new Map([...used].flatMap(id => [...doorsOf(id)].map(([door, e]) => [door, { board: id, e }])));
+    const findings = Atlas.findings(atlas, nameOfBoard, new Set([...doors].filter(([, d]) => d.e.locked).map(([id]) => id))), say = (code, message, ids) => findings.push({ severity: "error", code, message, ids });
+    const maps = {}, areas = {}, points = {}, spaces = new Map();
+    for (const id of used) {
+      const r = releasesOf(project, id).slice(-1)[0], { revision } = opened(project.id, id).draft;
+      if (!r) say("NOT_IN_GAME", "“" + nameOfBoard(id) + "” is not in the game yet. Open it and put it in the game first.", [id]);
+      else if (r.revision !== revision) say("OUT_OF_DATE", "“" + nameOfBoard(id) + "” has been changed since it was put in the game. Put it in the game again first.", [id]);
+      else { maps[id] = r.url; spaces.set(id, Geometry.createSpace(Geometry.playGrid(sceneOf(id).grid))); }
+    }
+    for (const id of ends) {
+      const a = at.get(id), space = spaces.get(a.boardId); if (!space) continue;
+      const p = space.toPicture(a.at.map(v => v * T)), q = space.toPicture(a.at.map((v, i) => (v + a.size[i]) * T)); areas[id] = [p.x, p.y, q.x, q.y].map(v => Math.max(0, Math.min(1, v)));
+      if (exitsOn(maps[a.boardId]).some(e => e[0] < areas[id][2] && areas[id][0] < e[2] && e[1] < areas[id][3] && areas[id][1] < e[3])) say("OVERLAPS_EXIT", "“" + a.name + "” lies on a way out that map has already.", [id]);
+    }
+    for (const l of atlas.links) for (const n of l.needs || []) if (n.kind === "doorOpen") {
+      const d = doors.get(n.doorId); if (!d || d.board !== at.get(l.from).boardId) { say("NO_DOOR", "The door that “" + l.name + "” needs is not in the room it leaves from.", [l.id]); continue; }
+      const space = spaces.get(d.board); if (!space) continue;
+      const w = sceneOf(d.board).entities.find(e => e.id === d.e.parentId), part = (d.e.offsetTicks + d.e.widthTicks / 2) / Geometry.length(w.a, w.b), m = space.toPicture(w.a.map((v, i) => v + (w.b[i] - v) * part)); points[n.doorId] = [m.x, m.y];
+    }
+    if (findings.some(f => f.severity === "error")) return { findings, release: null };
+    // what is round each room (engine/environment.js), for those that say so
+    const around = Object.fromEntries([...used].map(id => [id, sceneOf(id)]).filter(([, s]) => s.environmentId).map(([id, s]) => [id, { environment: s.environmentId, frame: s.frame }]));
+    const keep = a => ends.has(a.id), body = { id: sourceOf(project), name: project.name, atlas: { ...atlas, anchors: atlas.anchors.filter(keep), places: atlas.places.map(({ boardId, ...p }) => used.has(boardId) ? { ...p, boardId } : p) }, maps, areas, doors: points, ...(Object.keys(around).length ? { around } : {}) };
+    return { findings, release: { ...body, releaseId: "atl_" + fingerprint(body).slice(0, 32) } };
+  }
+  function atlasShown(project, table) {
+    const { revision, atlas } = atlasOf(project), { findings, release } = atlasRelease(project, table.exitsOn), there = table.releaseOf(sourceOf(project));
+    return { projectId: project.id, name: project.name, revision, atlas, findings, inGame: !there ? null : { current: !!release && release.releaseId === there },
+      boards: project.boards.map(b => { const { scene } = opened(project.id, b.id).draft; return { id: b.id, name: b.name, columns: scene.grid.columns, rows: scene.grid.rows, doors: scene.entities.filter(e => e.kind === "opening" && e.type === "door").map(e => ({ id: e.id, secret: !!e.secret, locked: !!e.locked })) }; }) };
+  }
+  // What an edit names must be there: the kit and its picture, and the project's own picture under the grid.
+  function checkNames(project, scene, was) {
+    const gone = MapKits.missing(kits, scene, was);
+    if (gone.length) refuse(422, "NO_SUCH_ART", "This server has no " + gone[0].name + ".", { ids: gone.filter(g => g.id).map(g => g.id) });
+    const digest = scene.background && scene.background.digest;
+    if (!digest || (was && was.background && was.background.digest === digest && JSON.stringify(was.grid) === JSON.stringify(scene.grid))) return;
+    const asset = assetsOf(project).find(a => a.digest === digest);
+    if (!asset) refuse(422, "NO_PICTURE", "That picture is not in this project.");
+    if (asset.width !== scene.grid.widthPx || asset.height !== scene.grid.heightPx) refuse(422, "BAD_GRID", "The grid was made for a picture of another size.");
+  }
+
+  // A picture to be passed on with its maker's name needs the name.
+  function licenseOf({ license, attribution, redistribution, creator }) {
+    if (redistribution === "with-attribution" && !attribution && !creator) refuse(400, "BAD_LICENSE", "Say who made the picture, so that they can be named.");
+    const named = attribution || (redistribution === "with-attribution" ? creator : undefined);
+    try { return MapKits.checkLicense({ id: license || "not stated", ...(named ? { attribution: named } : {}), ...(redistribution ? { redistribution } : {}) }); }
+    catch (e) { return refuse(400, "BAD_LICENSE", "The license cannot be used: " + e.message + "."); }
+  }
+
+  // ----- reading a draft back -----
+  function copyOf(draft) { return { format: FORMAT, version: 1, ...draft }; }
+  function load(projectId, boardId) {
+    const damaged = why => { warn("The draft of the board " + boardId + " in the map project " + projectId + " is damaged: " + why); refuse(500, "DRAFT_DAMAGED", "This board's draft is damaged and was left as it is. The server's log says why."); };
+    const kept = store.revisions(projectId, boardId);
+    let draft = null, skipped = 0;
+    for (const revision of kept) {
+      try {
+        const c = store.readCopy(projectId, boardId, revision);
+        if (c.format !== FORMAT || c.version !== 1 || c.revision !== revision || ![c.undo, c.redo, c.receipts].every(Array.isArray)) throw new Error("not a draft this version reads");
+        draft = { revision, scene: SceneModel.validateScene(c.scene), undo: c.undo, redo: c.redo, receipts: c.receipts }; break;
+      } catch (e) { skipped++; warn("Copy " + revision + " of the board " + boardId + " could not be read, so an older one is used: " + e.message); }
+    }
+    if (!draft) damaged("no copy of it can be read");
+    let base, edits, bytes;
+    for (;;) { // after an older copy: its edits, and then those of the newer one
+      base = draft.revision; let lines;
+      try { lines = store.readEdits(projectId, boardId, base); } catch (e) { damaged(e.message); }
+      edits = lines.length; bytes = 0;
+      for (const line of lines) {
+        if (!line || line.revision !== draft.revision + 1) damaged("edit " + (draft.revision + 1) + " is missing");
+        try { draft = step(draft, line).next; } catch (e) { damaged("edit " + line.revision + ": " + e.message); }
+        bytes += JSON.stringify(line).length;
+      }
+      if (!skipped || draft.revision === base) break;
+    }
+    if (draft.revision < kept[0]) damaged("the edits up to " + kept[0] + " are missing");
+    const entry = { draft, base, edits, bytes };
+    if (skipped) copy(projectId, boardId, entry);
+    return entry;
+  }
+  function opened(projectId, boardId) {
+    const key = projectId + "/" + boardId, entry = open.get(key) || load(projectId, boardId);
+    open.delete(key); open.set(key, entry);
+    while (open.size > LIMITS.open) open.delete(open.keys().next().value);
+    return entry;
+  }
+  // A new whole copy, so that a restart reads few edits. The edits are safe already, so a failure is only logged.
+  function copy(projectId, boardId, entry) {
+    try { store.saveCopy(projectId, boardId, copyOf(entry.draft)); Object.assign(entry, { base: entry.draft.revision, edits: 0, bytes: 0 }); }
+    catch (e) { warn("A copy of a map draft could not be written: " + e.message); }
+  }
+
+  // ----- one screen edits a board at a time -----
+  function leaseOf(key) {
+    const l = leases.get(key);
+    if (l && (l.until <= now() || !alive(l.holder))) { leases.delete(key); return null; }
+    return l || null;
+  }
+
+  return Object.freeze({
+    projects: gameId => store.projects().filter(p => p.gameId === gameId).map(shown),
+
+    createProject(gameId, input) {
+      fields(input, ["operationId", "name"]);
+      const name = nameOf(input.name), all = store.projects().filter(p => p.gameId === gameId), before = all.find(p => p.operationId === input.operationId);
+      if (before) return before.name === name ? shown(before) : refuse(409, "OPERATION_REUSED", "That operationId was used for another change.");
+      if (all.length >= LIMITS.projects) refuse(507, "TOO_MANY_PROJECTS", "A game holds at most " + LIMITS.projects + " map projects.");
+      const project = { version: 1, id: newId("map"), gameId, name, revision: 0, createdAt: new Date(now()).toISOString(), operationId: input.operationId, boards: [] };
+      saving(() => store.saveProject(project));
+      return shown(project);
+    },
+
+    // A picture of the DM's own, kept by its content. picture: { bytes, mime, width, height } as the server read it; about: what the DM
+    // says of it. The same picture again changes nothing. It is private; what others may do with it is unknown unless said.
+    addAsset(gameId, projectId, { bytes, mime, width, height }, about) {
+      const project = projectOf(gameId, projectId), digest = "sha256:" + crypto.createHash("sha256").update(bytes).digest("hex");
+      const before = assetsOf(project).find(a => a.digest === digest); if (before) return before;
+      const name = nameOf(about.name), creator = about.creator ? nameOf(about.creator) : undefined;
+      const license = licenseOf({ ...about, creator });
+      if (assetsOf(project).length >= LIMITS.assets) refuse(507, "TOO_MANY_PICTURES", "A map project holds at most " + LIMITS.assets + " pictures.");
+      const all = new Map(store.projects().flatMap(p => assetsOf(p).map(a => [a.digest, a.bytes])));
+      if (!all.has(digest) && [...all.values()].reduce((n, b) => n + b, bytes.length) > LIMITS.allAssetBytes) refuse(507, "STORAGE_FULL", "The pictures of all map projects may take " + LIMITS.allAssetBytes / 1e6 + " MB together.");
+      const asset = { digest, mime, bytes: bytes.length, width, height, name, ...(creator ? { creator } : {}), license };
+      saving(() => { store.saveAsset(digest, bytes); store.saveProject({ ...project, revision: project.revision + 1, assets: [...assetsOf(project), asset] }); });
+      return asset;
+    },
+    // What the DM says of a picture later: who made it, and whether others may have it.
+    aboutAsset(gameId, projectId, digest, input) {
+      const project = projectOf(gameId, projectId), asset = assetsOf(project).find(a => a.digest === digest); if (!asset) refuse(404, "NO_PICTURE", "That picture is not in this project.");
+      if (!isRecord(input) || Object.keys(input).some(k => !["creator", "redistribution"].includes(k)) || input.redistribution === undefined) refuse(400, "BAD_REQUEST", "Send redistribution and, when it is known, creator.");
+      const { creator: _was, ...rest } = asset, creator = input.creator ? nameOf(input.creator) : undefined;
+      const next = { ...rest, ...(creator ? { creator } : {}), license: licenseOf({ ...input, creator }) };
+      saving(() => store.saveProject({ ...project, revision: project.revision + 1, assets: assetsOf(project).map(a => a === asset ? next : a) }));
+      return next;
+    },
+    // knowing a digest gives nothing: it has to be one of the project's own
+    asset(gameId, projectId, digest) {
+      const asset = assetsOf(projectOf(gameId, projectId)).find(a => a.digest === digest), bytes = asset && store.readAsset(digest);
+      return bytes ? { mime: asset.mime, bytes } : refuse(404, "NO_PICTURE", "That picture is not in this project.");
+    },
+
+    // An empty tactical board, or one on a picture of the project (background, and where its squares are). The draft is written first: a crash in between leaves a folder nobody is told about.
+    createBoard(gameId, projectId, input) {
+      const project = projectOf(gameId, projectId);
+      fields(input, ["operationId", "name", "grid"], ["frame", "ambient", "background", "environmentId"]);
+      const name = nameOf(input.name), request = fingerprint(input), before = project.boards.find(b => b.operationId === input.operationId);
+      if (before && before.request !== request) refuse(409, "OPERATION_REUSED", "That operationId was used for another change.");
+      if (before) return { id: before.id, name: before.name, projectRevision: project.revision, revision: 0 };
+      if (project.boards.length >= LIMITS.boards) refuse(507, "TOO_MANY_BOARDS", "A map project holds at most " + LIMITS.boards + " boards.");
+      let grid = input.grid;
+      if (input.background !== undefined) { // the server knows the picture's size, so it counts the whole squares
+        const asset = isRecord(input.background) && assetsOf(project).find(a => a.digest === input.background.digest);
+        if (!asset) refuse(422, "NO_PICTURE", "That picture is not in this project.");
+        const g = isRecord(grid) ? grid : {}, lined = { squareSizePx: g.squareSizePx, offsetXPx: g.offsetXPx, offsetYPx: g.offsetYPx };
+        if (Object.keys(g).some(k => !(k in lined)) || !Object.values(lined).every(Number.isFinite) || lined.squareSizePx < 1) refuse(422, "BAD_GRID", "On a picture, the grid is squareSizePx, offsetXPx and offsetYPx, in pixels.");
+        grid = { feetPerSquare: Geometry.FEET_PER_SQUARE, widthPx: asset.width, heightPx: asset.height, ...lined }; grid = { ...grid, ...Geometry.fullSquares(grid) };
+      } else if (isRecord(grid) && "squareSizePx" in grid) refuse(422, "BAD_GRID", "A board without a picture needs columns, rows, feetPerSquare and pixelsPerSquare.");
+      const id = newId("board");
+      const scene = drawn(() => SceneModel.validateScene({ schemaVersion: SceneModel.SCHEMA_VERSION, boardId: id, role: "tactical", grid,
+        frame: input.frame === undefined ? { datumId: "ground", originElevationFt: 0, axisSign: 1 } : input.frame, ambient: input.ambient === undefined ? "bright" : input.ambient, ...(input.background ? { background: input.background } : {}), ...(input.environmentId !== undefined ? { environmentId: input.environmentId } : {}),
+        packRefs: [], layers: [{ id: "ground", order: 0, locked: false }, { id: "furniture", order: 10, locked: false }, { id: "structure", order: 20, locked: false }], entities: [] }));
+      saving(() => {
+        store.saveCopy(project.id, id, copyOf(newDraft(scene)));
+        store.saveProject({ ...project, revision: project.revision + 1, boards: [...project.boards, { id, name, operationId: input.operationId, request }] });
+      });
+      return { id, name, projectRevision: project.revision + 1, revision: 0 };
+    },
+
+    draft(gameId, projectId, boardId, holder) {
+      const project = projectOf(gameId, projectId), board = boardOf(project, boardId), { draft } = opened(project.id, board.id), lease = leaseOf(project.id + "/" + board.id);
+      return { projectId: project.id, boardId: board.id, name: board.name, revision: draft.revision, scene: draft.scene, canUndo: !!draft.undo.length, canRedo: !!draft.redo.length,
+        published: releasesOf(project, board.id).slice(-1).filter(r => r.revision !== null).map(told)[0] || null, editing: lease ? { here: lease.holder === holder, name: lease.name } : null };
+    },
+
+    // Can the game play the board as it is drawn now? { playable, revision, findings, uses }. Nothing is changed or made.
+    check(gameId, projectId, input) {
+      const project = projectOf(gameId, projectId);
+      if (!isRecord(input) || Object.keys(input).some(k => k !== "boardId")) refuse(400, "BAD_REQUEST", "Send the boardId.");
+      const board = boardOf(project, input.boardId), { draft } = opened(project.id, board.id), { scene } = draft, findings = [];
+      const found = (severity, code, message, ids = []) => { const i = scene.entities.findIndex(e => e.id === ids[0]); findings.push({ severity, code, path: i < 0 ? "" : "/entities/" + i, message, ids }); };
+      let uses = null;
+      try {
+        const { configuration: c } = SceneCompile.compile(scene, { map: "/map-uploads/check.png" });
+        uses = { walls: c.vision.walls.length, doors: c.vision.doors.length, windows: c.vision.windows.length, lights: c.vision.lights.length, bytes: Buffer.byteLength(JSON.stringify(c)) };
+      } catch (e) { if (!(e instanceof SceneModel.SceneError)) throw e; found("error", e.code, e.message, e.ids); }
+      for (const m of MapKits.missing(kits, scene, null).filter(m => m.id)) found("warning", "NO_SUCH_ART", "This server has no " + m.name + ", so a plain shape stands in for it.", [m.id]);
+      if (scene.ambient === "dark" && !scene.entities.some(e => e.kind === "light")) found("warning", "NO_LIGHT", "The room is dark and has no light in it.");
+      return { playable: !findings.some(f => f.severity === "error"), revision: draft.revision, findings: findings.slice(0, 100), uses };
+    },
+
+    // What somebody standing at a place would see of the board as it is drawn now: { revision, columns, rows, squares }, squares a
+    // row of text for each row of the board: "#" not seen, "d" in dim light, "b" in bright light. Nothing of the game is asked or changed.
+    preview(gameId, projectId, input) {
+      const project = projectOf(gameId, projectId);
+      if (!isRecord(input) || Object.keys(input).some(k => !["boardId", "at", "darkvisionFt"].includes(k))) refuse(400, "BAD_REQUEST", "Send boardId, at and darkvisionFt.");
+      const board = boardOf(project, input.boardId), { draft } = opened(project.id, board.id), { scene } = draft, { columns, rows } = scene.grid, T = Geometry.TICKS, far = input.darkvisionFt === undefined ? 0 : input.darkvisionFt;
+      if (!Array.isArray(input.at) || input.at.length !== 2 || !input.at.every(Number.isInteger) || input.at.some((v, i) => v < 0 || v >= [columns, rows][i])) refuse(400, "BAD_REQUEST", "at is the square to stand on: [column, row], from 0.");
+      if (!Number.isInteger(far) || far < 0 || far > 300) refuse(400, "BAD_REQUEST", "darkvisionFt is 0 to 300.");
+      const { configuration: c } = drawn(() => SceneCompile.compile(scene, { map: "/map-uploads/check.png" })), space = Geometry.createSpace(scene.grid), middle = (x, y) => space.toPicture([(x + 0.5) * T, (y + 0.5) * T]);
+      const areas = (c.terrain || []), engine = VisionRuntime.prepare(c.vision, { width: space.widthPx, height: space.heightPx, ...space.calibration }, areas.filter(a => a.obscured), areas.filter(Elevation.shaped));
+      const from = { position: middle(...input.at), darkvisionFeet: far }, mark = { bright: "b", dim: "d" }, eye = p => engine.heights ? engine.tokenEye({ ...p, size: 1 }) : undefined;
+      if (engine.heights) from.eyeFt = eye(from.position);
+      const look = p => { const z = eye(p); return mark[z === undefined ? engine.classify(from, p) : engine.classify(from, p, z)] || "#"; };
+      return { revision: draft.revision, columns, rows, squares: Array.from({ length: rows }, (_, y) => Array.from({ length: columns }, (_, x) => x === input.at[0] && y === input.at[1] ? "b" : look(middle(x, y))).join("")) };
+    },
+
+    // Puts the board, as it is at expectedRevision, among the running game's maps as a new map. A map made before stays as it is: whoever
+    // plays on it goes on. picture: { bytes, ext, mime, width, height }, drawn by the DM's screen. table.install({ key, name, ext, bytes,
+    // configurationFor, sight, release }) gives the map's address, and does all of it or nothing; for a key it has already, only the address.
+    publish(gameId, projectId, input, picture, table) {
+      const project = projectOf(gameId, projectId);
+      fields(input, ["operationId", "expectedRevision", "boardId"], ["sight"]);
+      const board = boardOf(project, input.boardId), sight = input.sight !== false, sum = b => "sha256:" + crypto.createHash("sha256").update(b).digest("hex");
+      const image = { digest: sum(picture.bytes), mime: picture.mime, width: picture.width, height: picture.height }, request = fingerprint({ ...input, image }), all = project.releases || [], before = all.find(r => r.operationId === input.operationId);
+      if (before) return before.request === request ? { ...told(before), repeated: true } : refuse(409, "OPERATION_REUSED", "That operationId was used for another change.");
+      const { draft } = opened(project.id, board.id), { scene } = draft;
+      if (input.expectedRevision !== draft.revision) refuse(409, "STALE_REVISION", "The board has been changed since that picture of it was drawn.", { revision: draft.revision });
+      const grid = Geometry.playGrid(scene.grid), space = Geometry.createSpace(grid);
+      if (image.width !== space.widthPx || image.height !== space.heightPx) refuse(422, "WRONG_PICTURE", "The picture of this board must be " + space.widthPx + " x " + space.heightPx + " pixels.");
+      const configurationFor = map => drawn(() => SceneCompile.compile({ ...scene, grid }, { map })).configuration;
+      const { map, ...configuration } = configurationFor("/map-uploads/check.png");
+      if (all.length >= LIMITS.releases) refuse(507, "TOO_MANY_RELEASES", "A map project keeps at most " + LIMITS.releases + " published rooms.");
+      // the content alone names the release: no date, name or address in it
+      const content = JSON.stringify(sorted({ format: "diabolic-vtt-map-release", schemaVersion: 1, projectId: sourceOf(project), boardId: board.id, scene, configuration, picture: image })), digest = sum(content);
+      const id = "rel_" + crypto.createHash("sha256").update([sourceOf(project), board.id, digest].join("\n")).digest("hex").slice(0, 32), same = releasesOf(project, board.id).find(r => r.id === id);
+      const version = same ? same.version : Math.max(0, ...releasesOf(project, board.id).map(r => r.version)) + 1, name = version > 1 ? board.name + " v" + version : board.name;
+      const url = saving(() => {
+        store.saveAsset(image.digest, picture.bytes); store.saveRelease(project.id, id, content);
+        return table.install({ key: id.slice(4, 28), name, ext: picture.ext, bytes: picture.bytes, configurationFor, sight, release: { id, projectId: project.id, boardId: board.id, version } });
+      });
+      const release = { id, boardId: board.id, revision: draft.revision, version, name, url, digest, picture: image, publishedAt: new Date(now()).toISOString(), operationId: input.operationId, request };
+      // The map is there now. Should this fail, the same request finds it again by its key.
+      saving(() => store.saveProject({ ...project, revision: project.revision + 1, releases: [...all.filter(r => r !== same), release] }));
+      return told(release);
+    },
+
+    // The region map as the DM last saved it, and what the game has of it. table: { releaseOf(id): the release in the game or null,
+    // exitsOn(url), install(release) }.
+    atlas: (gameId, projectId, table) => atlasShown(projectOf(gameId, projectId), table),
+    // The whole region map again, checked, in place of revision expectedRevision.
+    saveAtlas(gameId, projectId, input, table) {
+      const project = projectOf(gameId, projectId); fields(input, ["operationId", "expectedRevision", "atlas"]);
+      const was = atlasOf(project), request = fingerprint(input), done = was.receipts.find(r => r.operationId === input.operationId);
+      if (done && done.request !== request) refuse(409, "OPERATION_REUSED", "That operationId was used for another change.");
+      if (done) return atlasShown(project, table);
+      if (input.expectedRevision !== was.revision) refuse(409, "STALE_REVISION", "The region map was changed on another screen. Load it again before you go on.", { revision: was.revision });
+      const atlas = mapped(() => Atlas.validate(input.atlas, gridsOf(project)));
+      const next = { ...project, revision: project.revision + 1, atlas: { revision: was.revision + 1, atlas, receipts: [...was.receipts, { operationId: input.operationId, request }].slice(-32) } };
+      saving(() => store.saveProject(next)); return atlasShown(next, table);
+    },
+    // The game gets the region map as it is at expectedRevision, in place of the one it had of this project. The same again changes nothing.
+    publishAtlas(gameId, projectId, input, table) {
+      const project = projectOf(gameId, projectId); fields(input, ["operationId", "expectedRevision"]);
+      if (input.expectedRevision !== atlasOf(project).revision) refuse(409, "STALE_REVISION", "The region map was changed on another screen. Load it again before you go on.", { revision: atlasOf(project).revision });
+      const { findings, release } = atlasRelease(project, table.exitsOn); if (!release) refuse(422, "NOT_PLAYABLE", findings.find(f => f.severity === "error").message, { findings });
+      if (table.releaseOf(release.id) !== release.releaseId) saving(() => table.install(release));
+      return atlasShown(project, table);
+    },
+
+    // The projects of a game to take elsewhere, as engine/map-atlas-pack.js writes them. addressOf(url): the address a map of the game gets
+    // there, or null when the game has it no more.
+    pack(gameId, addressOf) {
+      return store.projects().filter(p => p.gameId === gameId).map(p => ({ id: sourceOf(p), name: p.name, ...(p.atlas ? { atlas: p.atlas.atlas } : {}),
+        pictures: assetsOf(p).map(({ digest, mime, bytes, width, height, name, creator, license }) => ({ digest, mime, bytes, width, height, name, ...(creator ? { creator } : {}), license, read: () => store.readAsset(digest) || refuse(500, "DRAFT_DAMAGED", "The picture " + name + " is missing from the server's data.") })),
+        boards: p.boards.map(b => {
+          const { draft } = opened(p.id, b.id), r = releasesOf(p, b.id).slice(-1)[0], map = r && addressOf(r.url);
+          return { id: b.id, name: b.name, scene: draft.scene, ...(map ? { published: { releaseId: r.id, version: r.version, name: r.name, map, current: r.revision === draft.revision } } : {}) };
+        }) }));
+    },
+    // the id pack() gives a project of the game, or null
+    sourceOf: (gameId, projectId) => { const p = store.projects().find(p => p.gameId === gameId && p.id === projectId); return p ? sourceOf(p) : null; },
+    // the ids adopt() would leave alone: what the projects of a game were first drawn as
+    adopted: gameId => store.projects().filter(p => p.gameId === gameId).map(sourceOf),
+    // Projects from a campaign, or from the game this one is a copy of, become this game's own. One it has already is left alone.
+    adopt(gameId, projects) {
+      const had = new Set(store.projects().filter(p => p.gameId === gameId).map(sourceOf)); let taken = 0;
+      for (const p of projects) {
+        if (had.has(p.id)) continue;
+        const id = newId("map"), operation = { operationId: "adopted", request: "" };
+        saving(() => {
+          for (const a of p.pictures) store.saveAsset(a.digest, a.read());
+          for (const b of p.boards) store.saveCopy(id, b.id, copyOf(newDraft(b.scene)));
+          store.saveProject({ version: 1, id, from: p.id, gameId, name: p.name, revision: 0, createdAt: new Date(now()).toISOString(), operationId: "", ...(p.atlas ? { atlas: { revision: 0, atlas: p.atlas, receipts: [] } } : {}), boards: p.boards.map(b => ({ id: b.id, name: b.name, ...operation })), assets: p.pictures.map(({ read, ...a }) => a),
+            releases: p.boards.filter(b => b.published).map(({ id: boardId, published: r }) => ({ id: r.releaseId, boardId, revision: r.current ? 0 : null, version: r.version, name: r.name, url: r.map, publishedAt: new Date(now()).toISOString(), ...operation })) });
+        });
+        taken++;
+      }
+      return taken;
+    },
+
+    // ----- in a saved-game backup (engine/backup-parts.js) -----
+    // The game's projects as they are now, each board without its undo. left: the names of boards that cannot be read, which are not in it.
+    backup(gameId) {
+      const left = [], projects = store.projects().filter(p => p.gameId === gameId).map(p => ({ id: p.id, ...(p.from ? { from: p.from } : {}), name: p.name, createdAt: p.createdAt, assets: assetsOf(p), releases: p.releases || [], ...(p.atlas ? { atlas: p.atlas.atlas } : {}),
+        boards: p.boards.flatMap(b => { try { const { draft } = opened(p.id, b.id); return [{ id: b.id, name: b.name, revision: draft.revision, scene: draft.scene }]; } catch (e) { left.push(b.name); return []; } }) }));
+      return { data: projects.length ? { projects } : null, left };
+    },
+    // What a backup holds, checked before anything is changed: what putBack() takes. Throws an Error that says what is wrong.
+    readBackup(gameId, data) {
+      const no = why => { throw new Error("its drawings cannot be used: " + why); }, id = v => typeof v === "string" && /^[a-z0-9][a-z0-9-]{0,39}$/.test(v) ? v : no("an id is wrong");
+      if (!isRecord(data) || !Array.isArray(data.projects) || data.projects.length > LIMITS.projects) no("there is no list of projects");
+      try {
+        return data.projects.map(p => {
+          if (!isRecord(p) || ![p.boards, p.assets, p.releases].every(Array.isArray) || p.boards.length > LIMITS.boards) no("a project cannot be read");
+          const now = store.project(id(p.id)); if (now && now.gameId !== gameId) no("a project belongs to another game");
+          const boards = p.boards.map(b => { const scene = SceneModel.validateScene(b.scene); if (scene.boardId !== id(b.id) || !Number.isSafeInteger(b.revision)) no("a board cannot be read"); return { id: b.id, name: nameOf(b.name), revision: b.revision, scene }; });
+          const all = new Map([...(now ? now.boards.filter(b => !boards.some(x => x.id === b.id)).map(b => [b.id, null]) : []), ...boards.map(b => [b.id, b.scene.grid])]);
+          for (const [board, grid] of all) if (!grid) { try { all.set(board, opened(p.id, board).draft.scene.grid); } catch { all.delete(board); } }
+          const assets = p.assets.map(a => { if (!isRecord(a) || !store.readAsset(a.digest)) no("a picture of “" + nameOf(p.name) + "” is not on this server any more"); return a; });
+          const releases = p.releases.map(r => isRecord(r) && typeof r.id === "string" && typeof r.url === "string" ? r : no("a room put in the game cannot be read"));
+          return { id: p.id, ...(p.from ? { from: id(p.from) } : {}), name: nameOf(p.name), createdAt: String(p.createdAt), boards, assets, releases, ...(p.atlas ? { atlas: Atlas.validate(p.atlas, all) } : {}) };
+        });
+      } catch (e) { if (/^its drawings/.test(e.message)) throw e; return no(e.message); }
+    },
+    // The boards of a backup as they were, each as a new revision, so that a screen that has one open is told. What was drawn since on
+    // those boards is replaced; projects and boards made since, pictures, and what was put in the game since all stay. Answers how many boards.
+    putBack(gameId, projects) {
+      let boards = 0;
+      for (const p of projects) {
+        const now = store.project(p.id), revisions = new Map(), used = { operationId: "", request: "" };
+        saving(() => {
+          for (const b of p.boards) {
+            let last = Math.max(b.revision, ...store.revisions(p.id, b.id)); try { last = Math.max(last, opened(p.id, b.id).draft.revision); } catch {} // a damaged one is put right by this
+            const next = { ...newDraft(b.scene), revision: last + 1 }; store.saveCopy(p.id, b.id, copyOf(next)); open.delete(p.id + "/" + b.id); leases.delete(p.id + "/" + b.id); revisions.set(b.id, last + 1); boards++;
+          }
+          const was = now || { version: 1, id: p.id, ...(p.from ? { from: p.from } : {}), gameId, revision: 0, createdAt: p.createdAt, operationId: "", boards: [] };
+          const held = new Map(p.boards.map(b => [b.id, b])), kept = (was.releases || []).filter(r => !p.releases.some(x => x.id === r.id));
+          // of a board that was put back, the room in the game is up to date only when it was so in the backup
+          const release = r => held.has(r.boardId) ? { ...r, revision: p.releases.includes(r) && r.revision === held.get(r.boardId).revision ? revisions.get(r.boardId) : r.revision === null ? null : -1 } : r;
+          store.saveProject({ ...was, name: p.name, revision: was.revision + 1, boards: [...p.boards.map(b => was.boards.find(x => x.id === b.id) || { ...used, id: b.id, name: b.name }).map(b => ({ ...b, name: held.get(b.id).name })), ...was.boards.filter(b => !held.has(b.id))],
+            assets: [...p.assets, ...assetsOf(was).filter(a => !p.assets.some(x => x.digest === a.digest))], releases: [...kept, ...p.releases].map(release),
+            ...(p.atlas || was.atlas ? { atlas: { revision: atlasOf(was).revision + 1, atlas: p.atlas || Atlas.EMPTY, receipts: [] } } : {}) });
+        });
+      }
+      return boards;
+    },
+
+    // One batch: { operationId, expectedRevision, boardId, commands, takeOver }. commands is a list for engine/scene-commands.js, or
+    // [{ type: "undo" }] or [{ type: "redo" }] alone. who: { holder: the screen, name }.
+    run(gameId, projectId, who, input) {
+      const project = projectOf(gameId, projectId);
+      fields(input, ["operationId", "expectedRevision", "boardId", "commands"], ["takeOver"]);
+      const board = boardOf(project, input.boardId), key = project.id + "/" + board.id;
+      const { operationId, expectedRevision, commands, takeOver = false } = input;
+      if (!Number.isSafeInteger(expectedRevision) || expectedRevision < 0 || !Array.isArray(commands) || typeof takeOver !== "boolean") refuse(400, "BAD_REQUEST", "expectedRevision is a whole number, commands a list and takeOver true or false.");
+      const entry = opened(project.id, board.id), { draft } = entry, request = fingerprint({ expectedRevision, commands });
+      // An answer that was lost on the way: the same request again gets the same answer, and is not done twice. One too old to be
+      // remembered is out of date by its revision.
+      const done = draft.receipts.find(r => r.operationId === operationId);
+      if (done && done.request !== request) refuse(409, "OPERATION_REUSED", "That operationId was used for another change.");
+      if (done) return { operationId, revision: done.revision, changedIds: done.changedIds, repeated: true, published: false };
+      const lease = leaseOf(key);
+      if (lease && lease.holder !== who.holder && !takeOver) refuse(409, "DRAFT_IN_USE", "This board is being edited on another screen" + (lease.name ? " (" + lease.name + ")" : "") + ".", { revision: draft.revision });
+      if (expectedRevision !== draft.revision) refuse(409, "STALE_REVISION", "This board was changed in the meantime. Load it again before you go on.", { revision: draft.revision });
+
+      const alone = commands.length === 1 && isRecord(commands[0]) && Object.keys(commands[0]).length === 1 && ["undo", "redo"].includes(commands[0].type) ? commands[0].type : null;
+      const edit = { revision: draft.revision + 1, operationId, request, kind: alone || "edit", ...(alone ? {} : { commands }) };
+      const result = drawn(() => { const r = step(draft, edit); SceneModel.sceneText(r.next.scene); return r; });
+      checkNames(project, result.next.scene, draft.scene);
+      try { saving(() => store.appendEdit(project.id, board.id, entry.base, edit)); }
+      catch (e) { open.delete(key); throw e; } // what the disk holds is read again
+      entry.draft = result.next; entry.edits++; entry.bytes += JSON.stringify(edit).length;
+      leases.set(key, { holder: who.holder, name: who.name || "", until: now() + LIMITS.leaseMs });
+      if (entry.edits >= LIMITS.edits || entry.bytes >= LIMITS.editBytes) copy(project.id, board.id, entry);
+      return { operationId, revision: edit.revision, changedIds: result.changedIds, ...(alone ? { commands: result.commands } : {}), published: false };
+    },
+  });
+}
+
+module.exports = { LIMITS, DraftError, create };

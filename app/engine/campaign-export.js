@@ -29,10 +29,11 @@ const yaml = v => JSON.stringify(String(v)); // a double-quoted scalar is valid 
 // One campaign folder from an authoring game. Answers { templateVersion, maps, sheets, tokens } (counts) or throws.
 // base: the game's pinned copy; gameDir: its folder (map-uploads/, map-configs/, map-names.json, uploads/); target: the
 // campaign folder in the library; expectVersion: the templateVersion the game was pinned to (a later save from another
-// authoring game is not overwritten).
+// authoring game is not overwritten). drawings(folder, addressOf): writes the rooms being drawn into the folder; without it the
+// base's own are kept as they are.
 // names and setup(url): the map names and the text of a room setup, when they are not files of gameDir. aside(staging, version): where the
 // earlier version is put while it is not sure that this one stays; whoever gives it takes it away.
-function exportCampaign({ base, gameDir, target, state, expectVersion, startedAs, names: given, setup, aside }) {
+function exportCampaign({ base, gameDir, target, state, expectVersion, startedAs, drawings, names: given, setup, aside }) {
   const current = readManifest(target);
   if (current.templateVersion !== expectVersion)
     throw Object.assign(new Error("The campaign was saved from another session since this one started (version " + current.templateVersion + "). Start a new Create session from it to edit it again."), { code: "TEMPLATE_CHANGED" });
@@ -70,6 +71,7 @@ function exportCampaign({ base, gameDir, target, state, expectVersion, startedAs
       const checked = MapConfiguration.validateEnvelope(env, to);
       fs.writeFileSync(path.join(configsOut, MapConfiguration.campaignFilename(to)), JSON.stringify(checked, null, 2) + "\n");
     }
+    if (drawings) drawings(staging, url => urls.get(url) || (baseMaps.includes(url) ? url : null));
     // pictures from the table's uploads, copied next to the character that uses them
     const picture = (url, folder, name) => {
       const m = typeof url === "string" && url.match(UPLOADED_PICTURE);

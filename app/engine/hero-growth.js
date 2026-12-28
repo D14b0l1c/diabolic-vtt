@@ -10,7 +10,7 @@
 // build parts of the same names carry the same things for a hero made with the guided builder, so both kinds are seen by the
 // derived-sheet engine in one way (hero-spells.js buildOf). A hero whose sheet only names its subclass in its text is read
 // from that text, so its subclass features work before anybody chose anything. Pure: no I/O, no clock, no randomness.
-const { createCatalog, subclassUnlocks } = require("./subclasses-2014");
+const { createCatalog, subclassUnlocks, unlockOf } = require("./subclasses-2014");
 const { EXTRA_SUBCLASSES } = require("./feature-notes-2014");
 const { CLASSES } = require("./character-build");
 const Options = require("./class-options-2014");
@@ -79,7 +79,7 @@ function subclassList(classId, custom) {
   try { return createCatalog([...EXTRA_SUBCLASSES, ...typed]).list(classId); } catch { return createCatalog(EXTRA_SUBCLASSES).list(classId); }
 }
 // a subclass known only by its name: it is listed on the sheet, and its features are added from the rulebook by hand
-const customDefinition = c => ({ id: c.id, classId: c.classId, name: c.name, features: { [subclassUnlocks[c.classId]]: [c.name] } });
+const customDefinition = c => ({ id: c.id, classId: c.classId, name: c.name, features: { [unlockOf(c.classId)]: [c.name] } });
 // The subclass a sheet's own words name, for a hero nobody chose one for: the subclass's name, or the features it starts with.
 function guessSubclass(sheet, classId) {
   const words = " " + [sheet && sheet.features, sheet && sheet.cls, sheet && sheet.features2].filter(v => typeof v === "string").join("\n").toLowerCase().replace(/['’]/g, "") + " ";

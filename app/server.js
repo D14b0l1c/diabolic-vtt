@@ -24,6 +24,10 @@ const GridStyle = require("./client/grid-style.js");
 const BuildSheet = require("./engine/build-sheet.js");
 const PictureUrl = require("./engine/picture-url.js");
 const SavedHeroes = require("./engine/saved-heroes.js");
+const Workshop = require("./engine/workshop.js");
+const WorkshopLibrary = require("./engine/workshop-library.js");
+const HomebrewKinds = require("./engine/homebrew-kinds.js");
+const ImportStaging = require("./engine/import-staging.js");
 const VisionRuntime = require("./engine/vision-runtime.js");
 const VisionElevation = require("./engine/vision-elevation.js"); // Phase 16D: sight, light and cover with height
 const Flight = require("./engine/flight.js"), Area3d = require("./engine/area-3d.js"); // Phase 16E: flying, climbing and areas in 3D
@@ -67,6 +71,7 @@ const GameLibrary = require("./engine/game-library.js");
 const CampaignExport = require("./engine/campaign-export.js");
 const Creator = require("./engine/campaign-creator.js"), CampaignPackage = require("./engine/campaign-package.js"); // the Campaign Creator (docs/campaign-creator.md)
 const CampaignTheme = require("./engine/campaign-theme.js");
+const MapDrafts = require("./engine/map-drafts.js"), MapDraftFiles = require("./engine/map-draft-files.js"), MapKits = require("./engine/map-kits.js"), MapAtlasPack = require("./engine/map-atlas-pack.js"), BackupParts = require("./engine/backup-parts.js"), Atlas = require("./engine/atlas.js"), AtlasTravel = require("./engine/atlas-travel.js"), Environment = require("./engine/environment.js"); // rooms being drawn (docs/map-drafts.md)
 
 // EXPERIMENTAL, off unless EXPERIMENTAL_DATABASE=1: play from the database (docs/engineering/sqlite-foundation.md). The database is opened
 // first and this file is then loaded once more, with PLAY. Everything else about it is under "playing from the database" below.
@@ -240,7 +245,7 @@ let GAME_DIR, CONTENT, TITLE, THEME = null, UPLOADS, MAP_UPLOADS, BACKUPS, MANIF
 let EXTRA_NOTES = [], NAVIGATION_MAPS = new Set(), LIBRARY = null;
 let ROOM_MATERIALS = null; // the pack's content/room-materials.json (engine/room-materials.js); null without the file
 let AREA_EVENTS = null; // the pack's content/area-events.json, checked once (engine/area-events.js); null without the file
-let mapNames = {};
+let mapNames = {}, mapReleases = {}; // file -> the display name; file -> the release of a drawn room (docs/map-publishing.md)
 let CREATURE_FORMS = []; // campaign.json "creatureForms" checked on the disk (engine/creature-forms.js)
 // The campaign pack's optional campaign.json: its feature switches go to every screen with the catalog, and the screens hide
 // what is switched off. No campaign.json (the Halloween pack): no switches are sent and everything shows, as it always has.
@@ -267,6 +272,8 @@ function bindGame(rec) {
   TITLE = rec && rec.layout !== "root" ? (MANIFEST && MANIFEST.title) || rec.campaign.title || DEPLOYMENT_TITLE : DEPLOYMENT_TITLE;
   mapNames = {};
   try { mapNames = roomSetups.loadNames(GAME_ID); } catch {}
+  mapReleases = {};
+  try { const r = JSON.parse(fs.readFileSync(path.join(GAME_DIR, "map-releases.json"), "utf8")); if (r && typeof r === "object" && !Array.isArray(r)) mapReleases = r; } catch (e) { if (e.code !== "ENOENT") console.error("map-releases.json was not used: " + e.message); }
   fs.mkdirSync(UPLOADS, { recursive: true });
   fs.mkdirSync(MAP_UPLOADS, { recursive: true });
   roomSetups.prepare(GAME_ID);
@@ -470,7 +477,7 @@ function campaignFileProblem(rel) {
   let root; try { root = fs.realpathSync(CONTENT); } catch { root = CONTENT; }
   const full = safeJoin(CONTENT, rel), blocked = path.join(CONTENT, "content", "map-configs");
   if (!full) return "it is outside the campaign folder";
-  if (full.toLowerCase() === blocked.toLowerCase() || full.toLowerCase().startsWith(blocked.toLowerCase() + path.sep)) return "it is in a private folder";
+  if ([blocked, path.join(CONTENT, "content", "atlas")].some(d => full.toLowerCase() === d.toLowerCase() || full.toLowerCase().startsWith(d.toLowerCase() + path.sep))) return "it is in a private folder";
   let real; try { real = fs.realpathSync(full); } catch { return "there is no such file"; }
   if (!within(real, root)) return "it leads outside the campaign folder";
   try { if (!fs.statSync(real).isFile()) return "it is not a file"; } catch { return "there is no such file"; }
@@ -1391,11 +1398,26 @@ function flushSave() {
   try { writeState(); } catch (e) { console.error("THE GAME WAS NOT SAVED (" + e.message + ")."); }
 }
 
+// ---------- the Workshop's switches ----------
+const WORKSHOP = process.env.WORKSHOP === "1"; // the Workshop for homebrew files (docs/workshop.md); its routes are further down
+// What is installed, in the server's database. Off unless WORKSHOP_STORE=1 as well: without it no database is loaded or made.
+const homebrewLibrary = WORKSHOP && process.env.WORKSHOP_STORE === "1" ? WorkshopLibrary.create({ dataDir: DATA, warn: m => console.warn(m), games: () => [...new Set([GAME_ID, ...library.games().map(g => g.id)])], layoutOf: id => id === GameLibrary.ROOT_ID ? "root" : "folder",
+  shipped: () => require("./storage/built-in.js").load(process.env.CONTENT_PACKS_DIR ? { campaigns: process.env.CONTENT_PACKS_DIR } : {}),
+  changed: id => { if (id !== GAME_ID) return; rulesCache.cat = null; for (const kind of HomebrewKinds.KINDS) if (kind !== "effect") broadcast({ type: "rulesCatalog", kind }); for (const c of clients) tellHomebrewEffects(c, true); if (typeof broadcastCatalog === "function") broadcastCatalog(); } }) : null;
+// The effects of the collections this game uses, for the list on the DM's token card. Nobody else is sent them.
+function tellHomebrewEffects(c, changed = false) {
+  const effects = homebrewLibrary && c.dm ? homebrewLibrary.effectsOf(GAME_ID) : [];
+  if (c.dm && (changed || effects.length)) send(c, { type: "homebrewEffects", effects });
+}
+// Heroes may wear what is installed, so requests wait until that is read (handleRequest); a database that does not answer keeps nobody waiting for long.
+let installedRead = homebrewLibrary && Promise.race([homebrewLibrary.opened, new Promise(r => setTimeout(r, 10000).unref())]).then(() => { installedRead = null; });
+
 // ---------- rules catalog: the option lists for building and equipping characters ----------
 // One merged catalog (engine/rules-catalog.js) of the SRD 5.1 files, the campaign's optional content/rules-catalog.json and the
 // custom entries people add at the table. Custom entries live in the game state under customContent, so they are saved with it
 // and a campaign reset keeps them.
 state.customContent = RulesCatalog.cleanStored(state.customContent);
+let homebrewOfGame = () => null; // the installed entries the running game uses; the Workshop's routes below set it
 let rulesCache = { at: 0, pack: "", cat: null, warned: "" }, srdFiles = null;
 function rulesCatalog() { // rebuilt when a custom entry changes or the campaign file does (looked at no more than every 5 s)
   if (!rulesCache.cat || Date.now() - rulesCache.at > 5000) {
@@ -1409,7 +1431,7 @@ function rulesCatalog() { // rebuilt when a custom entry changes or the campaign
       for (const f of ["weapons", "armor", "gear", "tools", "packs", "mounts-vehicles", "magic-items", "spells", "feats", "conditions"])
         try { srdFiles[f] = JSON.parse(fs.readFileSync(path.join(SRD, f + ".json"), "utf8")); } catch (e) { console.error("bad SRD catalog", f, e.message); }
     }
-    const cat = rulesCache.cat = RulesCatalog.createRulesCatalog({ srd: srdFiles, campaign: rulesCache.pack, custom: state.customContent });
+    const cat = rulesCache.cat = RulesCatalog.createRulesCatalog({ srd: srdFiles, campaign: rulesCache.pack, custom: state.customContent, homebrew: homebrewOfGame() });
     // a campaign pack that is rejected is reported once, not on every rebuild
     const warning = cat.warnings.join("; ");
     if (warning && warning !== rulesCache.warned) console.warn(warning + " (content/rules-catalog.json is ignored until it is fixed)");
@@ -1448,7 +1470,7 @@ function deriveCatalogs() {
 // globalThis.DiabolicEngine (and the derived-sheet API on globalThis.DeriveSheet), so the character builder derives a sheet in
 // the page with the very code the server uses on save. Built once per start; the ETag lets a browser keep its copy.
 const ENGINE_MODULES = { rulesets: "rulesets", races: "races-2014", classes: "classes-2014", subclasses: "subclasses-2014", backgrounds: "backgrounds-2014",
-  multiclass: "multiclass-2014", build: "character-build", options: "class-options-2014", spellcasting: "spellcasting-2014", effects: "effects",
+  homebrewClass: "homebrew-class", multiclass: "multiclass-2014", build: "character-build", options: "class-options-2014", spellcasting: "spellcasting-2014", effects: "effects",
   abilities: "abilities-2014", featureNotes: "feature-notes-2014", derive: "derive-sheet", buildSheet: "build-sheet", heroGrowth: "hero-growth", heroSpells: "hero-spells" };
 let engineBundleCache = null;
 const ENGINE_LOADER = [
@@ -1586,7 +1608,8 @@ function catalogFor(c) {
   const cat = catalog();
   if (c && c.dm) { // keptPictures: the pictures the campaign keeps for the DM (content/dm-only-pictures.json), which the DM may show by hand
     const kept = typeof dmOnlyList === "function" && typeof Authorization !== "undefined" ? dmOnlyList() : [];
-    return kept.length ? { ...cat, keptPictures: kept } : cat;
+    const homebrew = typeof homebrewCreatures === "function" ? homebrewCreatures() : [];
+    return kept.length || homebrew.length ? { ...cat, ...(kept.length ? { keptPictures: kept } : {}), ...(homebrew.length ? { homebrew } : {}) } : cat;
   }
   const { doors, library: _dmLibrary, forms, pictures: _dmPictures, areaEvents: _dmEvents, roomMaterials: _dmRooms, exits: _dmExits, guide: _dmGuide, ...rest } = cat, lairs = new Set(doors.map(d => d.lair)), isLair = m => !m.custom && lairs.has(m.name);
   const hidden = typeof hiddenRooms === "function" ? hiddenRooms() : new Set(); // (tests run this function on its own)
@@ -1798,11 +1821,13 @@ function playerPicture(url, dm) {
 }
 // The rooms not yet revealed (their map urls): the numbered lairs of a Devil's Die table, and, in a pack that has a campaign.json
 // and no such table, every map of the pack (a later map's name or picture gives the story away as a door number does).
-// A pack with neither (an older custom pack) keeps every room open, as before. A map the DM uploaded is never hidden.
+// A pack with neither (an older custom pack) keeps every room open, as before. A map the DM uploaded is never hidden;
+// a room the DM drew is, until the game first goes there.
 function hiddenRooms() {
   const cat = catalog(), lairs = new Set(cat.doors.map(d => d.lair)), seen = new Set(discoveredLists().rooms);
   const all = !cat.doors.length && typeof MANIFEST !== "undefined" && !!MANIFEST;
-  return new Set(cat.maps.filter(m => !m.custom && (all || lairs.has(m.name)) && !seen.has(m.url)).map(m => m.url));
+  const drawn = m => typeof mapReleases !== "undefined" && Object.hasOwn(mapReleases, decodeURIComponent(m.url.slice(13)));
+  return new Set(cat.maps.filter(m => (m.custom ? drawn(m) : all || lairs.has(m.name)) && !seen.has(m.url)).map(m => m.url));
 }
 // The facts Authorization.contentAccess decides a player's file request by, all in lower case.
 // The pictures the campaign keeps for the DM (content/dm-only-pictures.json, engine/authorization.js), read again when the file
@@ -3218,6 +3243,7 @@ function viewFor(c, sight = sightFor(c)) {
   const base = { map: state.map, sheets: c.dm ? state.sheets : playerSheets(sight, c), grid: state.grid, gridStyle: state.gridStyle, groups: state.groups.filter(g => g && Array.isArray(g.members) && g.members.includes(c.name)), teams: teamsView(), ...carriedLightsFor(c), ...pinsFor(c, sight), ...drawingsFor(c, sight) };
   if (typeof foeHpShown === "function" && !foeHpShown()) base.monsterHp = false; // the DM's switch "Players see monster HP" is off
   if (typeof paused === "function" && paused()) base.paused = true;
+  if (typeof gameAtlases === "function" && gameAtlases().length) base.regionMap = true; // the page asks for it when it is opened (/api/play/atlas)
   if (typeof partyView === "function") Object.assign(base, partyView(c));
   if (typeof sneakView === "function") Object.assign(base, sneakView(c)); // badges on heroes out of sight: the DM's, and a player's own
   if (typeof grantedFor === "function" && !c.dm) Object.assign(base, grantedFor(c), itemCardsFor(c));
@@ -3251,7 +3277,7 @@ function viewFor(c, sight = sightFor(c)) {
   // the vision setting; a screen with no hero chosen (the table view) is sent every revealed room, as before (docs/security-model.md)
   const playing = typeof doorHero === "function" ? doorHero(c) : null;
   const rooms = playing ? new Set(state.sheets.filter(s => !s.role && ownHero(c, s)).map(s => typeof s.room === "string" ? s.room : state.map)) : null;
-  const tokens = state.tokens.filter(t => !t.hidden && (!rooms || rooms.has(t.map)) && !hidden.has(t.map) && !(sight && sight.unseen.has(t.id))).map(t => isMonster(t) ? { ...t, ...foeHp(t), ac: undefined, form: undefined, stat: undefined, temp: undefined, group: undefined, copies: undefined, returned: undefined, summoned: undefined, healed: undefined, raisedBy: undefined, ...(t.hpMax && t.hp <= 0 ? { down: true } : {}) } : t.form ? { ...t, form: undefined } : t).map(t => typeof withGround === "function" ? withGround(t, c) : t);
+  const tokens = state.tokens.filter(t => !t.hidden && (!rooms || rooms.has(t.map)) && !hidden.has(t.map) && !(sight && sight.unseen.has(t.id))).map(t => isMonster(t) ? { ...t, ...foeHp(t), ac: undefined, form: undefined, stat: undefined, brew: undefined, temp: undefined, group: undefined, copies: undefined, returned: undefined, summoned: undefined, healed: undefined, raisedBy: undefined, ...(t.hpMax && t.hp <= 0 ? { down: true } : {}) } : t.form ? { ...t, form: undefined } : t).map(t => typeof withGround === "function" ? withGround(t, c) : t);
   if (typeof sneakMarkers === "function") tokens.push(...sneakMarkers(c)); // "someone is here": an invisible hero this screen has only located
   const init = {};
   for (const [m, it] of Object.entries(state.init)) if ((!rooms || rooms.has(m)) && !hidden.has(m)) init[m] = playerInit(it, sight ? sight.seen.get(m) : undefined);
@@ -3263,7 +3289,7 @@ function viewFor(c, sight = sightFor(c)) {
 function send(c, msg) { c.res.write(`data: ${JSON.stringify(msg)}\n\n`); }
 function broadcast(msg, dmOnly) { for (const c of clients) if (!dmOnly || c.dm) send(c, msg); }
 // each screen gets its own view; the maps with vision are looked up once for all of them
-function broadcastState() { if(typeof combatMovement!=="undefined")combatMovement.reconcile(state); if (typeof recordVisits === "function") recordVisits(); if (typeof recordDiscoveries === "function" && recordDiscoveries()) broadcastCatalog(); if (typeof runGoalRules === "function") runGoalRules(); if (typeof storyRun === "function") storyRun(); if (typeof guidedRun === "function") guidedRun(); const maps = visionMaps(); explore(maps); const veiled = typeof veiledTokens === "function" ? veiledTokens() : new Set(); veilSent = [...veiled].join(); for (const c of clients) send(c, { type: "state", state: viewFor(c, sightFor(c, maps, veiled)) }); }
+function broadcastState() { if(typeof combatMovement!=="undefined")combatMovement.reconcile(state); if (typeof recordVisits === "function") recordVisits(); if (typeof recordDiscoveries === "function" && recordDiscoveries()) broadcastCatalog(); if (typeof atlasDiscover === "function" && atlasDiscover()) save(); if (typeof runGoalRules === "function") runGoalRules(); if (typeof storyRun === "function") storyRun(); if (typeof guidedRun === "function") guidedRun(); const maps = visionMaps(); explore(maps); const veiled = typeof veiledTokens === "function" ? veiledTokens() : new Set(); veilSent = [...veiled].join(); for (const c of clients) send(c, { type: "state", state: viewFor(c, sightFor(c, maps, veiled)) }); }
 
 // who may see a chat entry: public, DM-only (secret rolls), to the DM, private to people, or a group
 function canSee(e, c) {
@@ -4230,11 +4256,9 @@ function effectsMade() {
   return state.effects;
 }
 const EFFECT_LIMIT = 300, EFFECT_ENDED = 50, EFFECT_SEEN = 2000, EFFECT_ID = /^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,119}$/;
-// What the tabletop applies in play. Anything else is refused when the effect is put on, so nothing sits on a token doing nothing.
-const EFFECT_LIVE = { add: ["attack", "saves", "abilityChecks", "initiative", "ac", "speed"], bound: ["ac", "speed"],
-  events: ["short-rest", "long-rest", "encounter-end", "death", "campaign-end", "dismiss", "concentration-end"] };
-const EFFECT_EVENT_WORDS = { "short-rest": "a short rest", "long-rest": "a long rest", "encounter-end": "the end of the fight", death: "death",
-  "campaign-end": "the end of the campaign", dismiss: "the DM takes it off", "concentration-end": "the end of its source's concentration", unequip: "unequipping" };
+// What the tabletop applies in play (engine/effects-live.js). Anything else is refused when the effect is put on, so nothing sits on a token doing nothing.
+function effectNotLive(d) { return require("./engine/effects-live.js").notLive(d); }
+function effectEventWords(event) { return require("./engine/effects-live.js").EVENT_WORDS[event]; }
 function effectTarget(t) { return !t ? null : typeof t.sheetId === "string" && t.sheetId ? "sheet:" + t.sheetId : "token:" + t.id; }
 function effectToken(target) {
   if (target.startsWith("sheet:")) return sheetToken(state.sheets.find(s => s.id === target.slice(6)));
@@ -4278,7 +4302,7 @@ function effectRoundsLeft(e) { const c = state.effects && state.effects.clocks[e
 function effectDuration(e) {
   const d = e.definition.duration;
   if (d.kind === "rounds") return d.rounds + (d.rounds === 1 ? " round" : " rounds");
-  if (d.kind === "event") return "until " + EFFECT_EVENT_WORDS[d.event];
+  if (d.kind === "event") return "until " + effectEventWords(d.event);
   // never the creature's name: a player may be sent this for a source it cannot see
   if (d.kind === "turn") return "until the " + d.at + " of " + (d.of === "source" ? "its source's" : "its") + " next turn";
   return "until taken off";
@@ -4423,28 +4447,6 @@ function effectDeaths() {
   const fx = state.effects, now = effectDeadNow(), before = new Set(fx.dead || []);
   for (const k of now) if (!before.has(k)) effectEvent("death", [k], "death");
   if (now.length) fx.dead = now; else delete fx.dead;
-}
-// The words that refuse a definition the tabletop cannot run in play, or null.
-function effectNotLive(d) {
-  for (const ev of [...d.removeOn, ...(d.duration.kind === "event" ? [d.duration.event] : [])])
-    if (!EFFECT_LIVE.events.includes(ev)) return `The tabletop does not end effects on ${EFFECT_EVENT_WORDS[ev]} yet.`;
-  // limited uses (effectSpend): a bonus die for one roll, or a use that gives a spell or ability the DM rules on. Never a
-  // passive number: that would count on every roll while uses are left, or never while none are.
-  if (d.resource) {
-    for (const o of d.operations) {
-      if (o.kind === "bonus-die" || (o.kind === "grant" && ["spell", "ability"].includes(o.category))) continue;
-      return `An effect with limited uses holds bonus dice ("bonus-die") and uses that give a spell or ability ("grant") only: "${o.kind}${o.stat ? " " + o.stat : o.category ? " " + o.category : ""}" would be a lasting modifier. Put that on as an effect without uses.`;
-    }
-    return null;
-  }
-  for (const o of d.operations) {
-    if (o.kind === "roll-mode") continue;
-    if (o.kind === "add" && EFFECT_LIVE.add.includes(o.stat)) continue;
-    if (["set", "minimum", "maximum"].includes(o.kind) && EFFECT_LIVE.bound.includes(o.stat)) continue;
-    return `The tabletop does not apply "${o.kind}${o.stat ? " " + o.stat : o.damage ? " " + o.damage : o.category ? " " + o.category : ""}" in play yet. ` +
-      "It applies advantage and disadvantage, additions to attack rolls, saving throws, ability checks and initiative, and AC and speed.";
-  }
-  return null;
 }
 // effectApply: a token, a definition, an optional source token, an optional instance id (a repeated request with the same id
 // changes nothing) and secret. concentration: "new" (a new casting by the source token: any concentration it held ends, with
@@ -4928,7 +4930,7 @@ const noDM = () => ![...clients].some(c => c.dm) || Date.now() - dmActed > DM_ID
 // and what a player would do to the game waits. The DM can still move tokens and correct hit points. It holds only while a
 // DM's screen is connected, so a table whose DM has gone is never stuck.
 const paused = () => state.paused === true && !screenless();
-const PAUSE_HOLDS = new Set(["move", "tokenFly", "fightDo", "fightReact", "fightLost", "fightDefend", "initDone", "initDash", "turnMark", "exploreDo", "npcDo", "thingTake", "doorTry", "playerDoor", "exitAnswer", "joinAnswer", "storyGo", "sheetHeal", "sheetRest", "castSpell", "candyUse", "essenceUse"]);
+const PAUSE_HOLDS = new Set(["move", "tokenFly", "fightDo", "fightReact", "fightLost", "fightDefend", "initDone", "initDash", "turnMark", "exploreDo", "npcDo", "thingTake", "doorTry", "playerDoor", "exitAnswer", "atlasTravel", "joinAnswer", "storyGo", "sheetHeal", "sheetRest", "castSpell", "candyUse", "essenceUse"]);
 // The players are guided (asked what they would like to do in a room, asked whether they come along when a friend walks out)
 // whenever the table lets things happen by themselves: the DM's switch "Monsters and fights come by themselves" is on (it is
 // unless the DM unticks it), or no DM is at work. A DM who is busy never takes these questions away by pressing something:
@@ -7863,7 +7865,7 @@ function act(a) {
   if (!dm && typeof paused === "function" && paused() && PAUSE_HOLDS.has(a.type)) { broadcastState(); return { message: "The game is paused." }; }
   let reply; // what the sender is told in the answer to its request; most actions answer with nothing
   // Track departures across every room-changing action, independent of how the DM moves heroes.
-  const priorRooms = ["move", "map", "room", "teamRoom", "travel", "embark", "lairGroupOpen", "sheetDelete", "campaignReset"].includes(a.type)
+  const priorRooms = ["move", "atlasTravel", "map", "room", "teamRoom", "travel", "embark", "lairGroupOpen", "sheetDelete", "campaignReset"].includes(a.type)
     ? new Set(state.sheets.filter(sh => !sh.role).map(sh => sh.room)) : null;
   switch (a.type) {
     case "map": if (dm && validMap(a.url)) { if(typeof sealedDepartures==="function"&&sealedDepartures(state.sheets.filter(s=>!s.role),a.url)){reply={message:LairExitSeal.MESSAGE};break;} const meet = typeof encounterSent === "function" ? encounterSent(a.url, state.sheets.filter(s => !s.role)) : () => {}; state.map = a.url; state.sheets.filter(s => !s.role).forEach(s => moveHero(s, a.url)); chat({ sys: true, text: `The whole party moves to ${publicRoomLabel(a.url, "a new room")}.` }); meet(); } break;
@@ -7877,7 +7879,8 @@ function act(a) {
         sheetId: clean(a.sheetId), map: validMap(a.map) ? a.map : state.map, x: within(a.x, 0, 1, 0.5), y: within(a.y, 0, 1, 0.5),
         size: within(a.size, 0.5, 6, 1), hidden: !!a.hidden, conds: [] };
       roomFor("tokens", state.tokens.length);
-      if (dm && a.hpMax) { t.hpMax = num(a.hpMax, 1, 9999, 10); t.hp = t.hpMax; }
+      if (dm && a.brew !== undefined) placeHomebrew(t, a.brew); // a monster of a homebrew collection
+      else if (dm && a.hpMax) { t.hpMax = num(a.hpMax, 1, 9999, 10); t.hp = t.hpMax; }
       // the DM placing an NPC or monster sheet: the token takes the sheet's name and picture, as a hero's token does
       const sh = dm && t.sheetId && state.sheets.find(s => s.id === t.sheetId && s.role);
       // and it stands on the free square nearest the spot asked for, not on top of a token that is already there
@@ -7943,6 +7946,7 @@ function act(a) {
     case "fightReact": { if (dm) return; reply = fightReact(a, who); break; }
     case "fightLost": { if (dm) return; reply = fightLost(a, who); break; }
     case "fightDefend": { reply = fightDefend(a, who, dm); break; }
+    case "atlasTravel": { reply = atlasTravel(a, sender); break; }
     case "exitAnswer": { if (dm) return; reply = exitAnswer(a, who); break; }
     case "storyGo": { if (dm) return; const c = clientsForDoor(a.connection, who), sh = c && doorHero(c); if (!sh) return; reply = storyGo(sh); break; }
     case "joinAnswer": { if (dm) return; reply = joinAnswer(a, who); break; }
@@ -8713,6 +8717,7 @@ function act(a) {
     case "lairGroupOpen":
     case "encounter": {
       if (!dm) return;
+      if (a.type === "encounter" && a.brew !== undefined) { homebrewEncounter(a, who); break; } // a monster of a homebrew collection has no lair
       const groupOpen = a.type === "lairGroupOpen";
       let selected = [];
       const m = catalog().monsters.find(m => m.name === a.monster); if (!m) return;
@@ -8940,7 +8945,7 @@ function act(a) {
       if (typeof forgetExplored === "function") forgetExplored(); // a new night: nothing is explored yet
       const first = (catalog().maps[0] || {}).url || state.map;
       state.campaign = { round: 0, trust: 0, essences: [], clues: [false, false, false, false, false], lockL: null };
-      state.expedition = null; for (const k of ["sneak", "night", "rolledRooms", "reactions", "pendingHit", "monsterTurn", "monsterMove", "moveRound", "fall", "rescue", "leftSaid", "behind", "askedOf", "placeShut", "onward", "counted", "bands", "exitAsk", "leaveAsks", "joinAsks", "loreDone", "guided", "guidedDue", "catalogNotes", "boons", "shapes", "timed", "hitDice", "picked", "dmAsks", "ammoUsed", "potionsUsed", "inspired"]) delete state[k]; state.visits = {}; state.progress = {}; state.counterplay = {}; state.init = {}; state.encounterRolls = []; state.monsterCombatRolls = [];
+      state.expedition = null; for (const k of ["sneak", "night", "rolledRooms", "reactions", "pendingHit", "monsterTurn", "monsterMove", "moveRound", "fall", "rescue", "leftSaid", "behind", "askedOf", "placeShut", "onward", "counted", "bands", "exitAsk", "leaveAsks", "joinAsks", "loreDone", "guided", "guidedDue", "catalogNotes", "boons", "shapes", "timed", "hitDice", "picked", "dmAsks", "ammoUsed", "potionsUsed", "inspired", "atlas"]) delete state[k]; state.visits = {}; state.progress = {}; state.counterplay = {}; state.init = {}; state.encounterRolls = []; state.monsterCombatRolls = [];
       // every active effect ends with the campaign, and so does the record of ended ones
       if (state.effects && state.effects.concentration) for (const k of Object.keys(state.effects.concentration.by)) { const t = effectToken(k); if (t && Array.isArray(t.conds)) t.conds = t.conds.filter(c => c !== "concentrating"); }
       if (state.effects) { const n = state.effects.ledger.effects.length; delete state.effects; if (n) chat({ sys: true, secret: true, text: `🔒 ${n} active ${n === 1 ? "effect" : "effects"} ended: the campaign was reset.` }); }
@@ -9353,10 +9358,10 @@ function act(a) {
       const t = state.tokens.find(t => t.id === a.tokenId);
       if (!t) throw Error("That token is no longer on the map.");
       if (!["short-rest", "long-rest", "death", "encounter-end"].includes(a.event)) throw Error("The event is one of short-rest, long-rest, death or encounter-end.");
-      const { ended: n, regained: back } = effectEventCounts(a.event, [effectTarget(t)], EFFECT_EVENT_WORDS[a.event]);
+      const { ended: n, regained: back } = effectEventCounts(a.event, [effectTarget(t)], effectEventWords(a.event));
       if (a.event === "death" && typeof concentrationEnd === "function") concentrationEnd(effectTarget(t), "it died"); // the DM rules it dead
       const said = [n ? `${n} ${n === 1 ? "effect" : "effects"} on ${t.name} ended.` : "", back ? `${back} ${back === 1 ? "effect" : "effects"} on ${t.name} regained ${back === 1 ? "its" : "their"} uses.` : ""].filter(Boolean).join(" ");
-      reply = { message: said || `No effect on ${t.name} ends on ${EFFECT_EVENT_WORDS[a.event]}.` }; break;
+      reply = { message: said || `No effect on ${t.name} ends on ${effectEventWords(a.event)}.` }; break;
     }
     // effectSecret { instanceId, secret }: the DM marks an active effect secret (DM only) or public
     case "effectSecret": {
@@ -10037,9 +10042,8 @@ function walkTravel(sh, stop, map, at, going) {
 // A passage the story has not opened (exit.after) is left out, and so is a spot with no door while the lair seal holds.
 function playerExitsFor(ctx) {
   if (state.autoTravel === false || !ctx || !ctx.hero) return [];
-  const data = exitData(); if (!data) return [];
-  const out = [];
-  for (const exit of data.exits) {
+  const data = exitData(), out = typeof atlasWaysFor === "function" ? atlasWaysFor(ctx) : [];
+  if (data) for (const exit of data.exits) {
     if (exit.map !== ctx.url) continue;
     if (exit.after && !((state.ending || {}).done || []).includes(exit.after)) continue;
     let map = exit.to;
@@ -10209,6 +10213,153 @@ function leaveFor(sh, stop, map, at, came = [], quiet = false) {
   encounterArrives(ahead);
   return { went: sh.id };
 }
+// ----- going from one drawn room to another (engine/atlas-travel.js; docs/region-maps.md) -----
+// The region maps the running game plays: its own file once the DM has put one in the game, else those its campaign brought. Read
+// again when the file or the maps change. A room whose map is gone is left out, with the ways to it.
+let atlasFile = { key: "", list: [] };
+function gameAtlases() {
+  if (typeof CONTENT === "undefined" || typeof AtlasTravel === "undefined") return []; // (tests run parts of this file on their own)
+  const own = path.join(GAME_DIR, AtlasTravel.FILE), mine = fs.existsSync(own), file = mine ? own : path.join(CONTENT, ...MapAtlasPack.FOLDER.split("/"), "travel.json");
+  let at = -1; try { at = fs.statSync(file).mtimeMs; } catch {}
+  const urls = new Set(catalog().maps.map(m => m.url)), key = [file, at, ...urls].join("|");
+  if (atlasFile.key === key) return atlasFile.list;
+  let list = [];
+  if (at >= 0) try { list = (mine ? AtlasTravel.read(JSON.parse(fs.readFileSync(file, "utf8"))) : MapAtlasPack.travel(CONTENT)).map(r => AtlasTravel.follow(r, url => (urls.has(url) ? url : null))); }
+    catch (e) { console.error("The region maps were not used: " + e.message); }
+  atlasFile = { key, list };
+  return list;
+}
+// for engine/map-drafts.js: what the game has, and putting a region map in it
+const atlasTable = {
+  releaseOf: id => (gameAtlases().find(r => r.id === id) || {}).releaseId || null,
+  exitsOn: map => ((exitData() || {}).exits || []).filter(e => e.map === map).map(e => e.area),
+  install(release) {
+    const own = path.join(GAME_DIR, AtlasTravel.FILE); if (fs.existsSync(own)) AtlasTravel.read(JSON.parse(fs.readFileSync(own, "utf8"))); // one that cannot be read is not written over
+    SafeWrite.replaceFile(own, AtlasTravel.write([...gameAtlases().filter(r => r.id !== release.id), release]), { retries: 20 });
+    atlasFile = { key: "", list: [] }; broadcastState();
+  }
+};
+const atlasWayId = (release, link) => doorHandle(release.id, "way:" + release.releaseId + ":" + link.id); // tells nothing of the way
+const atlasRoom = map => { for (const r of gameAtlases()) { const board = AtlasTravel.boardOn(r, map); if (board) return { release: r, board }; } return null; };
+function atlasSquares(map) {
+  const room = catalog().maps.find(m => m.url === map), g = placementGrid(room, state.grid[map] || (room && room.cols) || 30); if (!g) return null;
+  const size = g.squareSizePx;
+  return { map, columns: g.lastCol + 1, rows: g.lastRow + 1, x0: (g.offsetXPx || 0) / g.width, y0: (g.offsetYPx || 0) / g.height, dx: size / g.width, dy: size / g.height };
+}
+// The rooms the heroes stand in become places they have been. Answers whether anything is new.
+function atlasDiscover() {
+  if (!gameAtlases().length) return false;
+  let kept = state.atlas || {}, news = false;
+  for (const sh of state.sheets) {
+    const at = !sh.role && sheetToken(sh) && atlasRoom(mapOfHero(sh)); if (!at) continue;
+    const had = (Object.hasOwn(kept.found || {}, at.release.id) && kept.found[at.release.id]) || [], more = Atlas.placesOf(at.release.atlas, at.board).filter(id => !had.includes(id));
+    if (more.length) { kept = { ...kept, found: { ...kept.found, [at.release.id]: [...had, ...more] } }; news = true; }
+  }
+  if (news) state.atlas = kept;
+  return news;
+}
+const atlasAround = (release, board) => (release.around && Object.hasOwn(release.around, board) && release.around[board]) || null; // what is round a room
+const atlasFound = release => new Set((Object.hasOwn((state.atlas || {}).found || {}, release.id) && state.atlas.found[release.id]) || []);
+// why a hero cannot take a way now, in words that do not say where it leads; { hide: true }: nothing is said of it at all
+function atlasStops(release, way, map) {
+  const found = atlasFound(release); let hide = false;
+  const words = AtlasTravel.refusal(release, way.link, { been: id => found.has(id), door: id => {
+    const d = Object.hasOwn(release.doors, id) && exitDoor(map, release.doors[id]); if (!d) { hide = true; return null; }
+    if (d.state !== "open" && d.secret) hide = true;
+    return d.state === "open" ? "open" : d.locked ? "locked" : "closed";
+  } });
+  return { words, hide };
+}
+const atlasAt = (way, t, squares) => !!t && !!squares && AtlasTravel.standsAt(squares, way.area, t, moveBlocker(t));
+const atlasGoes = sh => !isAway(sh) && sh.hp !== 0;
+const inAFight = t => !!t && ((state.init[t.map] || {}).order || []).some(o => o.tokenId === t.id);
+// The ways a player's hero can see from where it is, among the ways out (playerExitsFor): a spot in sight, or the one it stands at.
+// The place it leads to is named only when the way is not a secret or the place has been found.
+function atlasWaysFor(ctx) {
+  const at = atlasRoom(ctx.url), t = at && sheetToken(ctx.hero), squares = t && t.map === ctx.url && atlasSquares(ctx.url); if (!squares) return [];
+  const out = [];
+  for (const way of AtlasTravel.waysFrom(at.release, ctx.url)) {
+    const stops = atlasStops(at.release, way, ctx.url); if (stops.hide) continue;
+    const here = atlasAt(way, t, squares), x = (way.area[0] + way.area[2]) / 2, y = (way.area[1] + way.area[3]) / 2;
+    let seen = here; if (!seen && ctx.grid && !way.link.secret) try { seen = AtlasTravel.squaresIn(squares, way.area).some(([c, r]) => thingSeen(ctx, { x: squares.x0 + (c + 0.5) * squares.dx, y: squares.y0 + (r + 0.5) * squares.dy })); } catch { seen = false; }
+    if (!seen) continue;
+    const id = atlasWayId(at.release, way.link), place = at.release.atlas.places.find(p => p.boardId === way.to.boardId), told = place && (!way.link.secret || atlasFound(at.release).has(place.id));
+    const said = way.link.party === "together" ? atlasReady(way, id, squares) : [];
+    // of a place that is named: what it is like there, and first of all whether there is air
+    const there = told ? atlasAround(at.release, way.to.boardId) : null, about = there ? [Environment.change(atlasAround(at.release, at.board), there), Environment.tell(there)].filter(Boolean).join(" ") : "";
+    out.push({ name: way.link.name, to: told ? place.name : "an unknown place", x, y, area: way.area, ...(stops.words ? { shut: stops.words } : {}),
+      travel: { id, here, minutes: way.link.minutes, ...(about ? { about } : {}), ...(way.link.party === "together" ? { together: true, ready: said.map(s => s.name), said: said.includes(ctx.hero) } : {}) } });
+  }
+  return out;
+}
+// who has said yes to a way taken together, and still stands there
+const atlasReady = (way, id, squares) => (((state.atlas || {}).ready || {})[id] || []).map(h => state.sheets.find(s => s.id === h && !s.role)).filter(s => s && atlasGoes(s) && sheetToken(s) && sheetToken(s).map === squares.map && atlasAt(way, sheetToken(s), squares));
+
+// One hero takes a way (action atlasTravel): { heroId, id: the way's, requestId, key? "now": without those who have not answered,
+// "stay": it has thought better of it }. Everything is decided here from what the game knows; the screen only says which way. All
+// that changes is on the disk before anybody is told, and the same request again gets the same answer.
+function atlasTravel(a, sender) {
+  const sh = state.sheets.find(s => s.id === a.heroId && !s.role), text = (v, max) => typeof v === "string" && v.length > 0 && v.length <= max;
+  if (!text(a.id, 64) || !text(a.requestId, 64) || (a.key !== undefined && !["now", "stay"].includes(a.key))) throw refusal(400, "BAD_REQUEST", "That way could not be read.");
+  if (!sh || !(sender.dm || (sender.connection ? ownHero(sender.connection, sh) : sh.owner === sender.who))) throw refusal(403, "NOT_YOUR_CHARACTER", "That is another player's character.");
+  const before = AtlasTravel.receiptOf(state.atlas, sh.id, a.requestId, a.id);
+  if (before && before.other) throw refusal(409, "OPERATION_REUSED", "That requestId was used for another way.");
+  if (before) return { ...before.receipt.answer, repeated: true };
+  const t = sheetToken(sh), at = t && atlasRoom(t.map), way = at && AtlasTravel.waysFrom(at.release, t.map).find(w => atlasWayId(at.release, w.link) === a.id), squares = way && atlasSquares(t.map);
+  if (!squares) return { message: "That way is not open from here." };
+  const stops = atlasStops(at.release, way, t.map);
+  if (stops.hide || !atlasAt(way, t, squares)) return { message: "Walk closer first." };
+  const waiting = ids => { const all = { ...((state.atlas || {}).ready || {}) }; if (ids.length) all[a.id] = ids; else delete all[a.id]; state.atlas = { ...state.atlas, ready: all }; };
+  const said = way.link.party === "together" ? atlasReady(way, a.id, squares) : [];
+  if (a.key === "stay") { waiting(said.filter(s => s !== sh).map(s => s.id)); return { message: "You stay here." }; }
+  if (state.autoTravel === false) return { message: "The DM has switched off going to other maps for now." };
+  if (!atlasGoes(sh)) return { message: "Your hero cannot go anywhere now." };
+  if (stops.words) return { message: stops.words };
+  let going = [sh];
+  if (way.link.party === "together") {
+    const there = state.sheets.filter(s => !s.role && s !== sh && atlasGoes(s) && sheetToken(s) && sheetToken(s).map === t.map && atlasAt(way, sheetToken(s), squares));
+    going = [...said.filter(s => s !== sh), sh].sort((x, y) => state.sheets.indexOf(x) - state.sheets.indexOf(y));
+    const open = there.filter(s => !going.includes(s));
+    if (open.length && a.key !== "now") {
+      const text = "Waiting for " + open.map(s => s.name).join(" and ") + ".", owners = [...new Set([...going, ...open].map(s => s.owner).filter(Boolean))];
+      waiting(going.map(s => s.id)); if (!said.includes(sh) && owners.length) chat({ sys: true, to: owners, text: `${sh.name} is ready: ${way.link.name}. ${text}` });
+      return { waiting: true, message: text };
+    }
+  }
+  if (going.some(s => inAFight(sheetToken(s))) || fightHolds(sh, t.map)) return { message: "Finish the fight first." };
+  if (typeof sealedDepartures === "function" && sealedDepartures(going, way.map)) return { message: LairExitSeal.MESSAGE };
+  // everybody's place on the other side, companions beside their hero, before anybody moves
+  const target = atlasSquares(way.map), companions = s => state.sheets.filter(c => companionHero(c) === s).map(c => state.tokens.find(o => o.sheetId === c.id)).filter(Boolean);
+  const tokens = going.flatMap(s => [sheetToken(s), ...companions(s)]), ids = new Set(tokens.map(o => o.id));
+  const spots = target && AtlasTravel.arrivals(target, at.release.areas[way.to.id], tokens.map(o => ({ id: o.id, size: o.size })), state.tokens.filter(o => o.map === way.map && !ids.has(o.id) && !(o.hp <= 0 && !o.sheetId)), moveBlocker({ map: way.map, size: 1 }));
+  if (!spots) return { message: "There is no room on the other side. Try again when someone there has moved." };
+  const names = going.map(s => s.name), who = names.length > 1 ? names.slice(0, -1).join(", ") + " and " + names.at(-1) : names[0], long = atlasTime(way.link.minutes), was = JSON.stringify(state), ledger = combatMovement.snapshot(state);
+  try {
+    for (const s of going) { moveHero(s, way.map); if (state.leaveAsks) delete state.leaveAsks[s.id]; }
+    for (const o of tokens) Object.assign(state.tokens.find(k => k.id === o.id), { map: way.map }, spots.get(o.id));
+    const { [a.id]: _done, ...ready } = (state.atlas || {}).ready || {};
+    state.atlas = { ...state.atlas, ready };
+    for (const s of going) state.atlas = AtlasTravel.withReceipt(state.atlas, { hero: s.id, request: s === sh ? a.requestId : "with:" + sh.id + ":" + a.requestId.slice(0, 40), way: a.id, minutes: way.link.minutes, answer: { went: s.id } });
+    atlasDiscover();
+    save(true);
+  } catch (e) { // nobody has been told anything yet: the game is as it was
+    state = JSON.parse(was); combatMovement.restore(state, ledger);
+    console.error("A journey was not saved, so nobody went", e);
+    throw refusal(507, "SAVE_FAILED", "The server could not save that, so nobody has moved. Try again.");
+  }
+  chat({ sys: true, text: `${who} ${names.length > 1 ? "go" : "goes"} to ${publicRoomLabel(way.map, "another room")}${long ? ". It takes " + long : ""}.` });
+  if (guiding()) { const there = state.sheets.filter(o => !o.role && !going.includes(o) && sheetToken(o) && mapOfHero(o) === way.map); if (there.length || going.length > 1) setBand(sh.id, [...going.filter(s => s !== sh), ...there].map(o => o.id)); }
+  return { went: sh.id };
+}
+const atlasTime = n => { const parts = [[1440, "day"], [60, "hour"], [1, "minute"]].map(([size, word]) => { const k = Math.floor(n / size); n -= k * size; return k ? k + " " + word + (k > 1 ? "s" : "") : ""; }).filter(Boolean); return parts.join(" and "); };
+// GET /api/play/atlas: the region maps as this screen may know them. Places nobody has found are not there, and nothing counts them.
+function atlasView(c) {
+  const hero = c.dm ? null : doorHero(c), mine = state.sheets.filter(s => !s.role && sheetToken(s) && (c.dm || s === hero || ownHero(c, s)));
+  return { maps: gameAtlases().map(r => {
+    const here = new Set(mine.flatMap(s => { const board = AtlasTravel.boardOn(r, mapOfHero(s)); return board ? Atlas.placesOf(r.atlas, board) : []; }));
+    return { name: r.name, ...Atlas.known(r.atlas, c.dm ? new Set(r.atlas.places.map(p => p.id)) : atlasFound(r), here, board => Environment.tell(atlasAround(r, board))) };
+  }).filter(m => m.places.length) };
+}
 // ----- creatures with forms (engine/creature-forms.js, engine/map-regions.js) -----
 // campaign.json "creatureForms" names a creature's forms; the DM marks regions with tags on a map in the Map Builder (the map's
 // room setup, "regions", the DM's alone). A token of such a creature that ends a move, or is put down, in a region whose tag
@@ -10282,6 +10433,67 @@ function packProfiles() {
   }
   return packProfiles.cache = { content: CONTENT, by, list };
 }
+// ----- monsters of homebrew collections (docs/workshop.md) -----
+// The DM's list has those of the collections this game uses. A creature put on the map keeps what it was then: its token names
+// it (t.brew) and the saved game holds its profile and page (state.homebrewCreatures), so another version, or none, changes
+// nothing for it, and a backup needs no database.
+function homebrewCreatures() {
+  return typeof homebrewLibrary === "undefined" || !homebrewLibrary ? [] : homebrewLibrary.creaturesOf(GAME_ID).map(c => ({ name: c.name, brew: c.id, pack: true, villain: false, essence: null, note: null, lair: null,
+    token: PictureUrl.letterUrl(c.name), collection: c.collection, ...packSize(c.profile) }));
+}
+function homebrewKept(id) {
+  const kept = state.homebrewCreatures, c = kept && typeof kept === "object" && typeof id === "string" && Object.hasOwn(kept, id) ? kept[id] : null;
+  return c && typeof c === "object" ? c : null;
+}
+const homebrewChecked = new WeakMap(); // a kept creature -> its checked profile: a saved game may come from anywhere
+function homebrewProfile(id) {
+  const c = homebrewKept(id); if (!c) return null;
+  if (!homebrewChecked.has(c)) homebrewChecked.set(c, CreatureProfiles.check(c.profile, m => console.error("A homebrew creature of the saved game: " + m)) || null);
+  return homebrewChecked.get(c);
+}
+function placeHomebrew(t, id) {
+  const c = (homebrewLibrary ? homebrewLibrary.creaturesOf(GAME_ID) : []).find(c => c.id === id);
+  if (!c) throw Error("This game does not use that monster now. Choose it from the list again.");
+  // the ones no token is left of are forgotten here
+  const used = new Set(state.tokens.map(o => o.brew)), kept = state.homebrewCreatures;
+  state.homebrewCreatures = { ...Object.fromEntries(Object.entries(kept && typeof kept === "object" ? kept : {}).filter(([k]) => used.has(k))), [c.id]: { name: c.name, profile: c.profile, note: c.note } };
+  const s = CreatureProfiles.stats(homebrewProfile(c.id), fightLevel(t.map).L, { heroes: fightLevel(t.map).heroes });
+  Object.assign(t, { brew: c.id, name: c.name, kind: "monster", sheetId: "", size: packSize(c.profile).size || 1, hpMax: s.hp, hp: s.hp });
+}
+// "Build encounter here" for a homebrew monster: as many as the DM says, hidden, each on free squares nearest the middle of the
+// map. All of them or none. They are numbered on from the ones of that name already there.
+const HOMEBREW_GROUP = 12;
+function homebrewEncounter(a, who) {
+  if (!validMap(a.map)) throw Error("Choose a map for the encounter.");
+  if (!Number.isInteger(a.count) || a.count < 1 || a.count > HOMEBREW_GROUP) throw Error(`Choose 1 to ${HOMEBREW_GROUP} monsters.`);
+  roomFor("tokens", state.tokens.length + a.count - 1);
+  const first = { id: "", url: "", name: "", owner: who, map: a.map, x: 0.5, y: 0.5, hidden: true, conds: [] };
+  placeHomebrew(first, a.brew); first.url = PictureUrl.letterUrl(first.name);
+  const there = state.tokens.filter(t => t.map === a.map), spots = [];
+  for (let i = 0; i < a.count; i++) {
+    const spot = freeBlock(a.map, first.size, [...there, ...spots]);
+    if (!spot) throw Error(`There is no free space for ${a.count} of ${first.name} on this map. Build fewer, or clear some tokens.`);
+    spots.push({ ...spot, size: first.size });
+  }
+  const numbers = there.map(t => t.name === first.name ? 1 : String(t.name).startsWith(first.name + " ") ? Number(t.name.slice(first.name.length + 1)) : 0).filter(Number.isSafeInteger);
+  const last = Math.max(0, ...numbers), alone = a.count === 1 && !last;
+  spots.forEach((p, i) => state.tokens.push({ ...first, id: crypto.randomUUID(), name: alone ? first.name : `${first.name} ${last + i + 1}`, x: p.x, y: p.y, conds: [] }));
+  const s = CreatureProfiles.stats(homebrewProfile(first.brew), fightLevel(a.map).L, { heroes: fightLevel(a.map).heroes });
+  chat({ sys: true, secret: true, text: `🔒 Homebrew encounter: ${a.count} × ${first.name}, each ${s.hp} HP, AC ${s.ac}. All placed hidden: right-click to reveal.` });
+}
+// The middle of the free block of size x size whole squares nearest the middle of a map, or null. taken: tokens of that map.
+function freeBlock(map, size, taken) {
+  const room = catalog().maps.find(m => m.url === map) || {}, cols = state.grid[map] || room.cols || 30, grid = placementGrid(room, cols), n = Math.max(1, Math.round(size));
+  const across = grid ? grid.cols : cols, down = grid ? grid.rows : cols * (room.height || 1) / (room.width || 1);
+  const lastCol = grid ? grid.lastCol : Math.floor(across) - 1, lastRow = grid ? grid.lastRow : Math.floor(down) - 1;
+  const middle = (c, r) => grid ? grid.arrivalSquareToPoint(c, r) : { x: (c + 0.5) / across, y: (r + 0.5) / down };
+  let best = null, least = Infinity;
+  for (let r = 0; r + n - 1 <= lastRow; r++) for (let c = 0; c + n - 1 <= lastCol; c++) {
+    const from = middle(c, r), to = middle(c + n - 1, r + n - 1), p = { x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 }, away = Math.hypot((p.x - 0.5) * across, (p.y - 0.5) * down);
+    if (away < least && !taken.some(o => { const apart = (n + (Number(o.size) || 1)) / 2 - 0.1; return Math.abs(o.x - p.x) * across < apart && Math.abs(o.y - p.y) * down < apart; })) { best = p; least = away; }
+  }
+  return best;
+}
 // how wide the monster list puts a pack creature down: a profile whose type starts Large, Huge or Gargantuan gives { size: 2, 3 or 4 }
 function packSize(p) {
   const m = /^\s*(large|huge|gargantuan)\b/i.exec(String((p && p.type) || ""));
@@ -10299,6 +10511,7 @@ function packListed(monsters) {
 // the longest creature name its own name begins with ("Corrupted Elf - Spirit Form" under a picture that is not a form's).
 function packProfileFor(t) {
   if (!t || !isFoeToken(t)) return null;
+  if (t.brew) return homebrewProfile(t.brew);
   const { by, list } = packProfiles(); if (!list.length) return null;
   const who = typeof CREATURE_FORMS !== "undefined" && CREATURE_FORMS.length ? CreatureForms.identify(t, CREATURE_FORMS) : null;
   let e = (who && by[CreatureProfiles.key(who.creature.creature)]) || by[CreatureProfiles.key(t.name)];
@@ -11310,7 +11523,7 @@ function heroOwnership(a, who) {
     case "sheet": sh = sheet(a.sheet && a.sheet.id); break;
     case "sheetPatch": case "sheetHp": case "sheetHeal": case "sheetRest": case "sheetClasses": case "sheetDelete": case "carryLight": case "castSpell": case "place": case "playing": case "sheetAdd": case "team": sh = sheet(a.id); break;
     case "initMine": case "initDone": case "levelMine": case "turnMark": case "partyTake": case "partyPut": case "partyPurse": case "add": sh = sheet(a.sheetId); break; // add: a token tied to a sheet
-    case "candyUse": case "candyGive": case "candyFeed": case "essenceUse": case "essenceLearn": case "loreStudy": case "loreChoose": case "loreReady": sh = sheet(a.heroId); break; // held candy: the giver's or user's own hero
+    case "candyUse": case "candyGive": case "candyFeed": case "essenceUse": case "essenceLearn": case "atlasTravel": case "loreStudy": case "loreChoose": case "loreReady": sh = sheet(a.heroId); break; // held candy: the giver's or user's own hero
     case "move": case "update": case "remove": case "tokenFly": {
       const t = state.tokens.find(t => t.id === a.id);
       if (!t) return;
@@ -11432,6 +11645,31 @@ function retireUploadedMap(full) {
   const dir = fs.mkdtempSync(path.join(GAME_DIR, ".map-delete-"));
   try { fs.renameSync(full, path.join(dir, "image")); }
   finally { cleanupMapStage(dir); }
+}
+function writeMapReleases(all) { SafeWrite.replaceFile(path.join(GAME_DIR, "map-releases.json"), JSON.stringify(all), { retries: 20 }); mapReleases = all; }
+// A drawn room becomes a map of the game (engine/map-drafts.js publish). Everything it needs is on the disk before its picture gets its
+// place among the maps, which is the one step that makes it a map: when anything before that fails, it is all taken back.
+function installDrawnMap({ key, name, ext, bytes, configurationFor, sight, release }) {
+  const files = fs.readdirSync(MAP_UPLOADS, { withFileTypes: true }).filter(f => f.isFile()), there = files.find(f => f.name.startsWith(key + "-"));
+  if (there) return "/map-uploads/" + encodeURIComponent(there.name);
+  const full = m => { throw new MapDrafts.DraftError(507, "MAP_STORAGE_FULL", m + " Delete maps you do not need first."); };
+  if (files.length >= MAP_COUNT_LIMIT) full("The game has " + MAP_COUNT_LIMIT + " maps of its own, which is the most it keeps.");
+  if (files.reduce((sum, f) => sum + fs.statSync(path.join(MAP_UPLOADS, f.name)).size, 0) + bytes.length > MAP_BYTES_LIMIT) full("The game's own maps may take " + mb(MAP_BYTES_LIMIT) + " MB in all.");
+  const shown = nonShadowingMapName(mapName(name), catalog().maps), file = key + "-" + shown + "." + ext, url = "/map-uploads/" + encodeURIComponent(file), before = mapReleases, had = state.visionEnabled[url];
+  try {
+    const configuration = configurationFor(url);
+    writeMapConfiguration(url, configuration);
+    writeMapReleases({ ...mapReleases, [file]: release });
+    if (sight && hasVisionSetup(configuration)) { state.visionEnabled[url] = true; save(true); }
+    writeUploadedMap(path.join(MAP_UPLOADS, file), bytes);
+  } catch (e) {
+    const undo = f => { try { f(); } catch (x) { if (x.code !== "ENOENT") console.error("A map that was not published left something behind", x); } };
+    undo(() => roomSetups.remove(GAME_ID, url)); undo(() => { if (mapReleases !== before) writeMapReleases(before); });
+    if (had === undefined) delete state.visionEnabled[url]; undo(() => save());
+    throw e;
+  }
+  dropVision(url); refreshMapClients(false);
+  return url;
 }
 function refreshMapClients(includeState) {
   catCache = null;
@@ -11587,6 +11825,7 @@ function securityHeaders(res) { for (const [k, v] of Object.entries(SECURITY_HEA
 // may stop the server: whatever goes wrong inside is answered 500 and logged.
 // A request that asks for "100 Continue" is answered as any other: body() sends the 100 only to a body it will read.
 const handleRequest = (req, res) => {
+  if (installedRead) return void installedRead.then(() => handleRequest(req, res));
   securityHeaders(res);
   let url, p;
   try {
@@ -11612,7 +11851,10 @@ function route(req, res, url, p) {
   if (p.startsWith("/api/")) res.setHeader("API-Version", API_VERSION);
   // Versioned names: every /api/<path> also answers as /api/v1/<path>, by the very same handler below, so the answer is the same.
   // /api/v1/game/... are v1's own routes and keep their names; /api/v1/v1/... is not a second alias.
-  if (p.startsWith("/api/v1/") && !/^\/api\/v1\/(game|v1)(\/|$)/.test(p)) p = "/api/" + p.slice(8);
+  // The Workshop has this one name too, and is taken before the alias so that no other spelling reaches it.
+  const workshop = Workshop.owns(p);
+  if (workshop && WORKSHOP) res.setHeader("X-Request-Id", crypto.randomUUID()); // on every answer, a refusal by the gate below included
+  if (!workshop && p.startsWith("/api/v1/") && !/^\/api\/v1\/(game|v1)(\/|$)/.test(p)) p = "/api/" + p.slice(8);
   // Protected mode: what the route needs (engine/authorization.js), decided here for every request before any route runs, the
   // event stream included. Trusted mode skips this: the routes keep their own checks, as before.
   if (PROTECTED) {
@@ -11620,6 +11862,7 @@ function route(req, res, url, p) {
     if (!d.ok) return fail(res, d.status, d.code, d.message);
     if (!sameSite(req)) return fail(res, 403, "CROSS_SITE", "That request came from another site.");
   }
+  if (workshop) return workshopRoute(req, res, p, url.searchParams);
   if (p.startsWith("/api/auth/")) return authRoute(req, res, p);
   if (p === "/api/events") {
     const c = { res, id: crypto.randomUUID(), since: Date.now(), heroId: null, dm: url.searchParams.get("role") === "dm" && dmKeyAccepted(req, url), name: clean(url.searchParams.get("name")), device: clean(url.searchParams.get("device"), 40) };
@@ -11659,6 +11902,7 @@ function route(req, res, url, p) {
     recordDiscoveries(); const maps = visionMaps(); explore(maps);
     const sight = sightFor(c, maps);
     send(c, { type: "hello", you: { name: c.name, connection: c.id, dm: c.dm, ...(req.dmKeyWait ? { dmKeyWait: req.dmKeyWait } : {}), ...(c.dm && !PROTECTED ? { contentKey: dmContentKey } : {}) }, game: helloGame(c), catalog: catalogFor(c), state: { ...viewFor(c, sight), chat: chatHistory(c, sight) } });
+    tellHomebrewEffects(c);
     clients.add(c); presence(); veilMoved(); const left = () => { clients.delete(c); if (c.heroId && !c.dm) hadPlayer.add(c.heroId); /* a player's screen played this hero: it may step out when they stay away (awayWatch) */ presence(); veilMoved(); };
     req.on("close", typeof PLAY !== "undefined" && PLAY ? () => PLAY.turn({ work: left, must: true }) : left); return;
   }
@@ -11697,6 +11941,8 @@ function route(req, res, url, p) {
   // The Campaign Creator (docs/campaign-creator.md): the draft being edited, and campaign packages (check, export, import).
   if (p === "/api/creator" || p.startsWith("/api/creator/")) return creatorRoute(req, res, url, p);
   if (p === "/api/library/validate" || p === "/api/library/export" || p === "/api/library/import") return libraryPackageRoute(req, res, url, p);
+  // Map projects (docs/map-drafts.md): rooms being drawn, off unless MAP_BUILDER=1.
+  if (p === "/api/map-projects" || p.startsWith("/api/map-projects/")) return mapProjectRoute(req, res, url, p);
   // The game as it is now, read only (DM connection only): view=dm the whole game with exploration; view=player exactly the
   // state message a player's screen is sent, for the hero given (none: the table's view). Nothing is recorded or saved.
   if (p === "/api/v1/game/state") {
@@ -11725,10 +11971,17 @@ function route(req, res, url, p) {
   if (p.startsWith("/granted/")) return grantedRoute(res, p);
   if (p === "/engine/map-grid.js") return sendFile(res,path.join(__dirname,"engine","map-grid.js"));
   if (p === "/engine/rulesets.js") return sendFile(res,path.join(__dirname,"engine","rulesets.js")); // the wizards offer the rulesets the server knows
+  if (p === "/engine/monster-statblock.js") return sendFile(res,path.join(__dirname,"engine","monster-statblock.js")); // the Creator's page reads and previews a stat block with the server's own engine
+  if (p === "/engine/homebrew-fields.js" || p === "/engine/import-formats.js" || p === "/engine/homebrew-text.js") return sendFile(res,path.join(__dirname,"engine",p.slice(8))); // the Homebrew panel reads a PDF's text and asks for what is missing with the server's own rules
   if (p === "/engine/creature-profiles.js") return sendFile(res,path.join(__dirname,"engine","creature-profiles.js")); // the DM's panel reads a pack profile with the server's own engine
   if (p === "/engine/party-ledger.js") return sendFile(res,path.join(__dirname,"engine","party-ledger.js")); // the page reads a hero's things and points with the server's own rules
   if (p === "/engine/map-drawings.js") return sendFile(res,path.join(__dirname,"engine","map-drawings.js")); // the page thins a freehand stroke with the module's own simplify
   if (p === "/engine/vision.js") return sendFile(res,path.join(__dirname,"engine","vision.js")); // the DM's wall editor checks limits with the server's own engine
+  if (p === "/engine/atlas.js") return sendFile(res,path.join(__dirname,"engine","atlas.js")); // the region map page checks it with the server's own code
+  if (p === "/engine/scene-geometry.js") return sendFile(res,path.join(__dirname,"engine","scene-geometry.js")); // the drawing page checks and makes an edit with the server's own code
+  if (p === "/engine/scene-model.js") return sendFile(res,path.join(__dirname,"engine","scene-model.js"));
+  if (p === "/engine/environment.js") return sendFile(res,path.join(__dirname,"engine","environment.js"));
+  if (p === "/engine/scene-commands.js") return sendFile(res,path.join(__dirname,"engine","scene-commands.js"));
   if (p === "/engine/vision-check.js") {
     let script;
     try { script = visionCheckForBrowser(); } catch (e) { console.error(e); res.writeHead(500); return res.end("engine unavailable"); }
@@ -11790,6 +12043,12 @@ function route(req, res, url, p) {
     } catch (e) { return fail(res, 400, "BAD_REQUEST", e.message); }
   }
   // ----- end Phase 16E -----
+  // The region maps, as far as the asking screen may know them (docs/region-maps.md).
+  if (p === "/api/play/atlas" && req.method === "GET") {
+    const c = senderConnection(req);
+    if (!c) return fail(res, 403, "JOIN_REQUIRED", "Join the game first.");
+    return v1Json(res, 200, atlasView(c));
+  }
   // The saved heroes a connected screen is offered (docs/saved-heroes.md).
   if (p === "/api/saved-heroes" && req.method === "GET") {
     const c = senderConnection(req);
@@ -11979,6 +12238,7 @@ function route(req, res, url, p) {
           try { roomSetups.remove(GAME_ID, map.url); } catch(e) { if(e.code!=="ENOENT") console.error("Map configuration cleanup failed",e); }
           mapDimensionCache.delete(full);
           delete mapNames[file];
+          if (typeof mapReleases !== "undefined" && Object.hasOwn(mapReleases, file)) { const { [file]: _gone, ...rest } = mapReleases; try { writeMapReleases(rest); } catch (e) { console.error("Map release cleanup failed", e); } }
           try { roomSetups.saveNames(GAME_ID, mapNames); } catch (e) { console.error("Map name cleanup failed", e); }
         } else return fail(res, 400, "BAD_ACTION", "Unknown map action");
         refreshMapClients(true);
@@ -12042,7 +12302,8 @@ function route(req, res, url, p) {
     const f=safeJoin(CONTENT,p.slice(9)), privateDir=path.join(CONTENT,"content","map-configs");
     // Reject case aliases on every platform, including case-insensitive volumes.
     const candidate=f?.toLowerCase(),blocked=privateDir.toLowerCase();
-    if(!f||candidate===blocked||candidate.startsWith(blocked+path.sep)){res.writeHead(403);return res.end();}
+    const drawn=path.join(CONTENT,"content","atlas").toLowerCase(); // the drawings behind the campaign's rooms: nobody's to load, the DM's page gets them its own way
+    if(!f||[blocked,drawn].some(d=>candidate===d||candidate.startsWith(d+path.sep))){res.writeHead(403);return res.end();}
     // which campaign files a player's screen may have: engine/authorization.js contentAccess, in both modes (a refusal is a 404)
     const d=Authorization.contentAccess({mode:AUTH_MODE,path:url.pathname,principal:principalOf(req),dm:!PROTECTED&&hasDmContentKey(url),facts:contentFacts()});
     if(!d.ok){res.writeHead(d.status,{"Cache-Control":"no-store"});return res.end(d.status===404?"not found":"");}
@@ -12074,11 +12335,342 @@ function route(req, res, url, p) {
   const f = safeJoin(CLIENT, p === "/" ? "index.html" : p.slice(1));
   return f ? sendFile(res, f) : (res.writeHead(403), res.end());
 }
+// ----- the Workshop: /api/v1/workshop/... (docs/workshop.md) -----
+// Off unless WORKSHOP=1: every address of it is 404 then. Who asks is the open screen (x-connection) or, in
+// protected mode, the signed-in session; a screen named by its connection must be one of the running game.
+if (homebrewLibrary) homebrewOfGame = () => homebrewLibrary.contentOf(GAME_ID);
+// Files waiting for review are the server's, outside every game's folder. They are opened, and the old ones deleted, also while the
+// Workshop is off, so that switching it off leaves nobody's file lying about.
+let gameSwitches = 0; // moved on by useGame: a check begun before a change of game is not kept
+// (the keys of the rules that come with the app, for what a homebrew entry refers to; they never change while the server runs)
+let shippedKeys = null;
+const shippedRules = () => shippedKeys || (shippedKeys = RulesCatalog.KINDS.flatMap(kind => rulesCatalog().list(kind, { role: "dm" })).filter(o => o.id.startsWith(RulesCatalog.NAMESPACES.srd + ":")).map(o => o.id));
+const imports = ImportStaging.create({ dir: path.join(DATA, "workshop-imports"), known: shippedRules, compare: async preview => homebrewLibrary && homebrewLibrary.context(preview), current: () => ({ game: GAME_ID, generation: gameSwitches }), rooms: homebrewRoomsCheck, warn: m => console.warn(m) });
+setInterval(() => imports.sweep(), 3600e3).unref();
+// ----- invited creators (engine/workshop-creators.js) -----
+// Only where everybody signs in: at a trusted table a name says nothing about who somebody is.
+if (process.env.WORKSHOP_CREATORS === "1" && !(WORKSHOP && PROTECTED)) console.warn("WORKSHOP_CREATORS=1 does nothing here: it needs WORKSHOP=1 and AUTH_MODE=protected.");
+const creators = WORKSHOP && PROTECTED && process.env.WORKSHOP_CREATORS === "1" ? require("./engine/workshop-creators.js").create({ dir: path.join(DATA, "workshop-creators"), warn: m => console.warn(m) }) : null;
+const creatorGuesses = Authentication.createLimiter({ max: 20, windowMs: 15 * 60e3 });
+// What somebody with an invitation's key may ask: their own files, and nothing about a game or what is installed.
+function invitedRoute(req, res, p) {
+  const wait = creatorGuesses.wait(remoteAddress(req)); if (wait) { res.setHeader("Retry-After", Math.ceil(wait / 1000)); return fail(res, 429, "RATE_LIMITED", "Too many wrong keys from this device. Wait a few minutes."); }
+  const token = Authentication.tokenFrom({ authorization: req.headers.authorization }), who = creators.whose(token);
+  if (!who) { creatorGuesses.fail(remoteAddress(req)); return fail(res, 401, "KEY_REFUSED", "This key is not known, has run out or was taken back."); }
+  const answer = act => { try { if (creators.whose(token) !== who) return fail(res, 401, "KEY_REFUSED", "This key is not known, has run out or was taken back."); return act(); } catch (e) { return workshopFailed(res, e); } };
+  const only = (...methods) => { res.setHeader("Allow", methods.join(", ")); return fail(res, 405, "METHOD_NOT_ALLOWED", "Use " + methods.join(" or ") + "."); };
+  if (p === "/api/v1/workshop/inbox") {
+    if (req.method === "GET") return answer(() => v1Json(res, 200, creators.inbox(who)));
+    if (req.method !== "POST") return only("GET", "POST");
+    return body(req, res, 32 * 1024, b => answer(() => v1Json(res, 201, creators.announce(who, workshopJson(b), req.headers["idempotency-key"]))));
+  }
+  const one = p.match(/^\/api\/v1\/workshop\/inbox\/(sub_[0-9a-f]{32})(\/file)?$/);
+  if (one && one[2]) return req.method !== "PUT" ? only("PUT") : body(req, res, creators.most, b => answer(() => v1Json(res, 202, creators.receive(who, one[1], b))), r => fail(r, 413, "LIMIT_EXCEEDED", "A file may be " + Math.floor(creators.most / 1048576) + " MB at most."));
+  if (one) return req.method !== "DELETE" ? only("DELETE") : answer(() => { creators.takeBack(who, one[1]); res.writeHead(204, { "Cache-Control": "no-store" }); return res.end(); });
+  return fail(res, 404, "NOT_FOUND", "There is no such API address.");
+}
+// ----- rooms from a ZIP (engine/homebrew-rooms.js) -----
+// A drawn room becomes a drawing of the game's own, which the DM puts in the game from the drawing page. A finished one becomes a map of
+// the game, beside those it has and unknown to players until the game first goes there. Both are known again by their id.
+const homebrewRoomKey = r => r.id.slice(3, 27);
+function homebrewRoomThere(r) {
+  return r.drawing ? !!mapDrafts && mapDrafts.adopted(GAME_ID).includes(r.id) : fs.readdirSync(MAP_UPLOADS).some(f => f.startsWith(homebrewRoomKey(r) + "-"));
+}
+// what a room cannot be used for on this server: a finding, or null
+function homebrewRoomFault(r) {
+  const no = (code, message) => ({ severity: "error", code, message });
+  if (r.drawing && !mapDrafts) return no("MAP_BUILDER_OFF", "This is a room as it was drawn, and the map builder is off on this server (MAP_BUILDER=1 switches it on).");
+  const pictures = r.drawing ? r.drawing.pictures.map(p => ({ bytes: p.read(), size: p, mime: p.mime, name: p.name })) : [{ bytes: r.room.picture, name: r.name }];
+  for (const p of pictures) {
+    let is; try { is = drawnPicture(p.bytes); } catch (e) { return no("BAD_PICTURE", e.message); }
+    if (p.size && (is.width !== p.size.width || is.height !== p.size.height)) return no("WRONG_PICTURE", `The picture is ${is.width} x ${is.height} pixels, and the room was made on one of ${p.size.width} x ${p.size.height}.`);
+    if (r.room && r.room.square && Math.min(is.width, is.height) < r.room.square) return no("WRONG_PICTURE", `The picture is ${is.width} x ${is.height} pixels, smaller than one square of this room's grid (${Math.round(r.room.square)} pixels).`);
+    if (p.mime && p.mime !== is.mime) return no("BAD_PICTURE", "The picture is not of the kind the file says.");
+  }
+  return null;
+}
+function homebrewRoomsCheck(ids, bytes) {
+  const rooms = require("./engine/homebrew-rooms.js").open(bytes).items.filter(r => ids.includes(r.id)), about = {};
+  for (const r of rooms) if (r.room && r.room.square && r.room.picture) { const is = imageDimensions(r.room.picture); if (is) about[r.id] = [is.width, is.height].map(n => String(Math.round(n / r.room.square * 10) / 10)).join(" x ") + " squares"; }
+  return { there: rooms.filter(homebrewRoomThere).map(r => r.id), findings: rooms.map(r => ({ id: r.id, ...homebrewRoomFault(r) })).filter(f => f.code), about };
+}
+// All of the chosen rooms, or none when one cannot be used or there is no room for them. The same again changes nothing.
+function installHomebrewRooms({ rooms: ids, bytes, digest }) {
+  const no = (status, code, message) => { throw new ImportStaging.ImportError(status, code, message); };
+  const rooms = require("./engine/homebrew-rooms.js").open(bytes).items.filter((r, i, all) => ids.includes(r.id) && all.findIndex(x => x.id === r.id) === i), faults = rooms.map(homebrewRoomFault).filter(Boolean);
+  if (rooms.length !== ids.length || faults.length) no(409, "PLAN_STALE", faults.length ? faults[0].message : "This is not what was checked. Send the file again.");
+  const fresh = rooms.filter(r => !homebrewRoomThere(r)), drawn = fresh.filter(r => r.drawing), maps = fresh.filter(r => r.room), had = fs.readdirSync(MAP_UPLOADS).map(f => fs.statSync(path.join(MAP_UPLOADS, f))).filter(s => s.isFile());
+  if (drawn.length && mapDrafts.adopted(GAME_ID).length + drawn.length > MapDrafts.LIMITS.projects) no(507, "SPACE_REQUIRED", "A game keeps at most " + MapDrafts.LIMITS.projects + " map projects.");
+  if (had.length + maps.length > MAP_COUNT_LIMIT) no(507, "SPACE_REQUIRED", "A game keeps at most " + MAP_COUNT_LIMIT + " maps of its own. Delete maps you do not need first.");
+  if (maps.length && [...had.map(s => s.size), ...maps.map(r => r.room.picture.length)].reduce((a, b) => a + b, 0) > MAP_BYTES_LIMIT) no(507, "SPACE_REQUIRED", "The game's own maps may take " + mb(MAP_BYTES_LIMIT) + " MB in all. Delete maps you do not need first.");
+  if (drawn.length) mapDrafts.adopt(GAME_ID, drawn.map(r => r.drawing));
+  for (const r of maps) installDrawnMap({ key: homebrewRoomKey(r), name: r.name, ext: drawnPicture(r.room.picture).ext, bytes: r.room.picture, configurationFor: r.room.configurationFor, sight: true, release: { id: r.id, homebrew: true } });
+  return { status: fresh.length ? "added" : "unchanged", rooms: rooms.map(r => ({ id: r.id, name: r.name, as: r.drawing ? "drawing" : "map", added: fresh.includes(r) })), digest };
+}
+// The rooms of the running game that can be passed on: its own maps, and its drawings. A campaign's maps go with the campaign. `stays`
+// says what of a room is not in the ZIP; `held` why it cannot be passed on at all.
+function homebrewRoomsHere() {
+  const drawings = mapDrafts ? mapDrafts.pack(GAME_ID, () => null) : [], ways = (exitData() || {}).exits || [], many = (n, w) => n + " " + w + (n === 1 ? "" : "s");
+  const held = p => { const own = MapAtlasPack.withheld([p]); return own.length ? "Nobody has said that these pictures may be passed on: " + own.slice(0, 5).join(", ") + (own.length > 5 ? " and " + (own.length - 5) + " more" : "") + ". Say so on the drawing page first." : null; };
+  const from = release => release && release.projectId && drawings.find(p => p.id === mapDrafts.sourceOf(GAME_ID, release.projectId));
+  return [...catalog().maps.filter(m => m.url.startsWith("/map-uploads/")).map(m => {
+    const file = decodeURIComponent(m.url.slice(13)), exits = ways.filter(e => e.map === m.url || e.to === m.url).length, things = state.tokens.filter(x => x.map === m.url).length, drawn = from(mapReleases[file]);
+    return { as: "map", id: m.url, name: m.name, stays: [exits && many(exits, "exit"), things && many(things, "token")].filter(Boolean), held: drawn ? held(drawn) : null, file };
+  }), ...drawings.map(p => ({ as: "drawing", id: p.id, name: p.name, stays: [], held: held(p), project: p }))];
+}
+function homebrewRoomsZip({ as, rooms: ids }) {
+  const no = (status, code, message) => { throw new ImportStaging.ImportError(status, code, message); }, Rooms = require("./engine/homebrew-rooms.js");
+  if (!["map", "drawing"].includes(as) || !Array.isArray(ids) || !ids.length || ids.length > 100 || new Set(ids).size !== ids.length) no(400, "BAD_REQUEST", 'Send { as: "map" or "drawing", rooms: [ids] }, at most 100 rooms.');
+  const all = homebrewRoomsHere().filter(r => r.as === as), chosen = ids.map(id => all.find(r => r.id === id) || no(404, "NOT_FOUND", "This game has no such room any more. Open the list again.")), held = chosen.find(r => r.held);
+  if (held) no(409, "PICTURE_NOT_CLEARED", held.name + ": " + held.held);
+  const most = ImportStaging.LIMITS.roomBytes, large = () => no(413, "LIMIT_EXCEEDED", "Together these rooms are larger than the " + Math.floor(most / 1048576) + " MB another game takes at once. Choose fewer.");
+  if (as === "map" && chosen.reduce((n, r) => n + fs.statSync(path.join(MAP_UPLOADS, r.file)).size, 0) > most) large();
+  const zip = as === "drawing" ? Rooms.packDrawings(chosen.map(r => r.project)) : Rooms.packMaps(chosen.map(r => { const picture = fs.readFileSync(path.join(MAP_UPLOADS, r.file));
+    return { name: mapName(r.name), ext: drawnPicture(picture).ext, picture, configuration: MapConfiguration.resolveConfiguration(r.id, () => roomSetups.load(GAME_ID, r.id), () => null).configuration }; }));
+  return zip.length > most ? large() : zip;
+}
+// Installed collections with the homebrew they need, and rooms of the running game, in one ZIP (engine/homebrew-bundle.js).
+async function homebrewBundle({ collections = [], maps = [], drawings = [] }) {
+  const no = (status, code, message) => { throw new ImportStaging.ImportError(status, code, message); }, some = v => Array.isArray(v) && v.length <= 100 && v.every(x => typeof x === "string") && new Set(v).size === v.length;
+  if (![collections, maps, drawings].every(some) || !(collections.length + maps.length + drawings.length)) no(400, "BAD_REQUEST", "Send { collections, maps, drawings }: lists of ids, at most 100 of each, and at least one id.");
+  if (collections.length && !homebrewLibrary) no(404, "NOT_FOUND", "This server installs no collections (WORKSHOP_STORE is off).");
+  // (the rooms first: they are the running game's, which may be another one once the database has answered)
+  const rooms = (as, ids) => ids.length ? { names: homebrewRoomsHere().filter(r => r.as === as && ids.includes(r.id)).map(r => r.name), zip: homebrewRoomsZip({ as, rooms: ids }) } : null;
+  const parts = { maps: rooms("map", maps), drawings: rooms("drawing", drawings) }, zip = require("./engine/homebrew-bundle.js").pack({ ...parts, collections: collections.length ? await homebrewLibrary.packed(collections) : [] });
+  if (zip.length > ImportStaging.LIMITS.roomBytes) no(413, "LIMIT_EXCEEDED", "Together this is larger than the " + Math.floor(ImportStaging.LIMITS.roomBytes / 1048576) + " MB another game takes at once. Choose less.");
+  return zip;
+}
+function workshopActor(req, res) {
+  const c = senderConnection(req), signedIn = principalOf(req);
+  const who = signedIn ? (req.headers["x-connection"] && !c ? null : { dm: signedIn.role === "dm", name: signedIn.name }) : c;
+  return Workshop.actorFor(who, GAME_ID, res.getHeader("X-Request-Id"));
+}
+const workshopJson = b => { try { const v = JSON.parse(b.toString("utf8")); if (v && typeof v === "object" && !Array.isArray(v)) return v; } catch {} throw new WorkshopLibrary.LibraryError(400, "BAD_JSON", "The request must be a JSON object."); };
+function workshopFailed(res, e) {
+  if (e instanceof ImportStaging.ImportError || e instanceof WorkshopLibrary.LibraryError || e instanceof MapDrafts.DraftError || (e && e.constructor.name === "CreatorError")) { if (e.retryAfter) res.setHeader("Retry-After", e.retryAfter); return v1Json(res, e.status, { error: { code: e.code, message: e.message, ...(e.detail ? { detail: e.detail } : {}) } }); }
+  console.error("Workshop request failed", e);
+  return e && e.code === "ENOSPC" ? fail(res, 507, "SPACE_REQUIRED", "The server's disk is full.") : fail(res, 500, "SERVER", "The server could not do that.");
+}
+function workshopRoute(req, res, p, query) {
+  if (!WORKSHOP) return fail(res, 404, "NOT_FOUND", "There is no such API address.");
+  if (p === "/api/v1/workshop/inbox" || p.startsWith("/api/v1/workshop/inbox/")) return creators ? invitedRoute(req, res, p) : fail(res, 404, "NOT_FOUND", "This server takes no files from outside.");
+  if (retiredConnections.has(req.headers["x-connection"])) return fail(res, ...staleAction(req));
+  const actor = workshopActor(req, res);
+  if (!actor) return fail(res, 403, "JOIN_REQUIRED", "Join the game first.");
+  const only = (...methods) => { res.setHeader("Allow", methods.join(", ")); return fail(res, 405, "METHOD_NOT_ALLOWED", "Use " + methods.join(" or ") + "."); };
+  if (p === "/api/v1/workshop/capabilities") return req.method === "GET" ? v1Json(res, 200, Workshop.capabilities(actor, { store: !!homebrewLibrary, creators: !!creators })) : only("GET");
+  if (actor.role !== "dm") return fail(res, 403, "DM_REQUIRED", "Only the DM can do that.");
+  const answer = async act => {
+    try {
+      // the body took time to arrive: the game may have changed or the session ended since the request began
+      const now = workshopActor(req, res);
+      if (!now || now.gameId !== actor.gameId || now.role !== actor.role) return fail(res, 409, "GAME_CHANGED", "The table changed game meanwhile. Nothing was kept.");
+      return await act();
+    } catch (e) { return workshopFailed(res, e); }
+  };
+  if (p === "/api/v1/workshop/imports") {
+    if (req.method !== "POST") return only("POST");
+    return body(req, res, 4096, b => answer(() => {
+      let input; try { input = JSON.parse(b.toString("utf8")); } catch { return fail(res, 400, "BAD_JSON", "The request could not be read."); }
+      const job = imports.start(actor, input, req.headers["idempotency-key"]);
+      return v1Json(res, 201, job, { Location: "/api/v1/workshop/imports/" + job.id });
+    }));
+  }
+  const one = p.match(/^\/api\/v1\/workshop\/imports\/([^/]+)(\/file|\/mapping|\/entries|\/parts|\/install)?$/);
+  if (one && one[2] === "/file") {
+    if (req.method !== "PUT") return only("PUT");
+    const most = imports.limitOf(actor, one[1]);
+    return body(req, res, most, b => answer(() => v1Json(res, 202, imports.receive(actor, one[1], b))),
+      r => fail(r, 413, "LIMIT_EXCEEDED", "This file may be " + Math.floor(most / 1048576) + " MB at most."));
+  }
+  if (one && one[2] === "/mapping") {
+    if (req.method !== "PUT") return only("PUT");
+    return body(req, res, 256 * 1024, b => answer(() => {
+      let input; try { input = JSON.parse(b.toString("utf8")); } catch { return fail(res, 400, "BAD_JSON", "The request could not be read."); }
+      const job = imports.remap(actor, one[1], input, req.headers["if-match"]);
+      return v1Json(res, 202, job, { ETag: imports.tag(actor, one[1]) });
+    }));
+  }
+  const readJson = workshopJson;
+  if (creators && p === "/api/v1/workshop/creators") {
+    if (req.method === "GET") return answer(() => v1Json(res, 200, creators.list()));
+    if (req.method !== "POST") return only("GET", "POST");
+    return body(req, res, 4096, b => answer(() => v1Json(res, 201, creators.invite(readJson(b), actor.name))));
+  }
+  const invited = creators && p.match(/^\/api\/v1\/workshop\/creators\/([0-9a-f]{16})$/);
+  if (invited) return req.method === "DELETE" ? answer(() => v1Json(res, 200, creators.revoke(invited[1], actor.name))) : only("DELETE");
+  const sent = creators && p.match(/^\/api\/v1\/workshop\/submissions\/(sub_[0-9a-f]{32})\/(import|answer)$/);
+  if (sent) {
+    if (req.method !== "POST") return only("POST");
+    return body(req, res, 32 * 1024, b => answer(() => {
+      if (sent[2] === "answer") return v1Json(res, 200, creators.answer(sent[1], readJson(b), actor.name));
+      const f = creators.open(sent[1]), job = imports.copyIn(actor, { purpose: /\.zip$/i.test(f.fileName) ? "rooms" : "content", fileName: f.fileName }, f.bytes, req.headers["idempotency-key"], sent[1]);
+      return v1Json(res, 201, job, { Location: "/api/v1/workshop/imports/" + job.id });
+    }));
+  }
+  const sendZip = (zip, name) => {
+    res.writeHead(200, { "Content-Type": "application/zip", "Content-Length": zip.length, "Cache-Control": "no-store", "Content-Disposition": 'attachment; filename="' + name + '"', "X-Content-Type-Options": "nosniff" }); return res.end(zip);
+  };
+  if (p === "/api/v1/workshop/rooms") return req.method === "GET" ? answer(() => v1Json(res, 200, { rooms: homebrewRoomsHere().map(({ as, id, name, stays, held }) => ({ as, id, name, stays, held })) })) : only("GET");
+  if (p === "/api/v1/workshop/rooms/export") {
+    if (req.method !== "POST") return only("POST");
+    return body(req, res, 256 * 1024, b => answer(() => sendZip(homebrewRoomsZip(readJson(b)), "rooms.zip")));
+  }
+  if (p === "/api/v1/workshop/export") {
+    if (req.method === "GET") return answer(async () => v1Json(res, 200, { collections: homebrewLibrary ? await homebrewLibrary.outgoing({ ruleset: Rulesets.DEFAULT }) : [] }));
+    if (req.method !== "POST") return only("GET", "POST");
+    return body(req, res, 256 * 1024, b => answer(async () => sendZip(await homebrewBundle(readJson(b)), "homebrew.zip")));
+  }
+  if (one && one[2] === "/parts") {
+    if (req.method !== "POST") return only("POST");
+    return body(req, res, 4096, b => answer(() => { const job = imports.take(actor, one[1], readJson(b).part, req.headers["idempotency-key"]); return v1Json(res, 201, job, { Location: "/api/v1/workshop/imports/" + job.id }); }));
+  }
+  if (one && one[2] === "/install") {
+    if (req.method !== "POST") return only("POST");
+    return body(req, res, 4096, b => answer(async () => {
+      if (!homebrewLibrary && !(imports.get(actor, one[1]).preview || {}).rooms) return fail(res, 404, "NOT_FOUND", "This server installs no collections (WORKSHOP_STORE is off).");
+      const plan = imports.plan(actor, one[1], readJson(b).digest, req.headers["if-match"]);
+      const from = creators ? imports.get(actor, one[1]).from : null, only = from && plan.pack && creators.sourceOf(from), took = () => { if (from) creators.installed(from, plan.digest, actor.name); };
+      if (only && plan.pack.source.id !== only) return fail(res, 409, "WRONG_SOURCE", "Whoever sent this is invited to send " + only + ", and this is " + plan.pack.source.id + ". Send it back, or import the file yourself.");
+      if (plan.rooms) { const added = installHomebrewRooms(plan); imports.installed(actor, one[1], added); took(); return v1Json(res, added.status === "added" ? 201 : 200, added); }
+      const done = await homebrewLibrary.install(plan, req.headers["idempotency-key"]);
+      imports.installed(actor, one[1], done); took();
+      return v1Json(res, done.status === "published" ? 201 : 200, done);
+    }));
+  }
+  if (homebrewLibrary && p === "/api/v1/workshop/sources") return req.method === "GET" ? answer(async () => v1Json(res, 200, { sources: await homebrewLibrary.sources({ ruleset: Rulesets.DEFAULT, gameId: actor.gameId }) })) : only("GET");
+  // a monster of the running game's collections, or one that is still on its maps
+  const creature = homebrewLibrary && p.match(/^\/api\/v1\/workshop\/creatures\/([0-9a-f]{32})$/);
+  if (creature) {
+    if (req.method !== "GET") return only("GET");
+    const c = homebrewLibrary.creaturesOf(actor.gameId).find(c => c.id === creature[1]) || homebrewKept(creature[1]);
+    return c ? v1Json(res, 200, { id: creature[1], name: c.name, profile: c.profile, note: c.note }) : fail(res, 404, "NOT_FOUND", "This game has no such monster.");
+  }
+  // only the running game's: another one is not there, whoever asks
+  const at = homebrewLibrary && p.match(/^\/api\/v1\/workshop\/games\/([^/]+)\/sources$/);
+  if (at && at[1] === actor.gameId) {
+    const show = ({ tag, ...out }) => v1Json(res, 200, out, { ETag: tag });
+    if (req.method === "GET") return answer(async () => show(await homebrewLibrary.game(actor.gameId)));
+    if (req.method !== "PUT") return only("GET", "PUT");
+    return body(req, res, 256 * 1024, b => answer(async () => { const { releases, choose, evenIfUsed } = readJson(b);
+      const usedBy = key => GAME_ID !== actor.gameId ? [] : state.sheets.filter(s => JSON.stringify(s).includes(JSON.stringify(key))).map(s => s.name);
+      return show(await homebrewLibrary.use({ gameId: actor.gameId, releases, choose, evenIfUsed: evenIfUsed === true }, req.headers["if-match"], req.headers["idempotency-key"], usedBy)); }));
+  }
+  if (one && one[2] === "/entries") {
+    if (req.method !== "GET") return only("GET");
+    const number = k => query.has(k) ? (/^\d{1,6}$/.test(query.get(k)) ? Number(query.get(k)) : NaN) : undefined;
+    return answer(() => v1Json(res, 200, imports.entries(actor, one[1], number("from"), number("limit"))));
+  }
+  if (one) {
+    if (req.method === "GET") return answer(() => v1Json(res, 200, imports.get(actor, one[1]), { ETag: imports.tag(actor, one[1]) }));
+    if (req.method === "DELETE") return answer(() => { imports.cancel(actor, one[1]); res.writeHead(204, { "Cache-Control": "no-store" }); res.end(); });
+    return only("GET", "DELETE");
+  }
+  return fail(res, 404, "NOT_FOUND", "There is no such API address.");
+}
+// ----- map projects: /api/map-projects... (docs/map-drafts.md) -----
+// Off unless MAP_BUILDER=1: every address is 404 then. The DM's only, from the DM's own open screen (x-connection): that screen is
+// also what holds a board while it is edited. A project belongs to the game it was made in.
+const MAP_BUILDER = process.env.MAP_BUILDER === "1";
+const MAP_COMMAND_BYTES = 256 * 1024;
+const mapKits = MAP_BUILDER ? MapKits.load(path.join(CLIENT, "map-kits"), { size: imageDimensions, warn: m => console.warn(m) }) : [];
+const mapDrafts = MAP_BUILDER ? MapDrafts.create({ kits: mapKits, store: MapDraftFiles.create({ root: path.join(DATA, "atlas"), warn: m => console.warn(m) }),
+  alive: id => [...clients].some(c => c.id === id), warn: m => console.warn(m) }) : null;
+// a picture for the map builder, checked by its bytes: { bytes, ext, mime, width, height }
+function drawnPicture(b) {
+  const ext = tokenImageFormat(b), size = ext && ext !== "gif" ? imageDimensions(b) : null, no = m => { throw new MapDrafts.DraftError(400, "BAD_PICTURE", m); };
+  if (!ext || ext === "gif") no("The picture must be a PNG, JPEG or WebP file.");
+  if (!size || !completeMapImage(b, ext)) no("This picture is damaged or incomplete.");
+  if (Math.max(size.width, size.height) > 16000 || size.width * size.height > 64e6) no("A picture may be at most 16000 px on its longest side and 64 megapixels; this one is " + size.width + " x " + size.height + " px.");
+  return { bytes: b, ext, mime: TYPES["." + ext], width: size.width, height: size.height };
+}
+// The drawings the running game's campaign brought become the game's own the first time they are asked for. When they cannot be used
+// the DM is told, and what the game has drawn itself is there as ever.
+let drawingsAdopted = null;
+function adoptDrawings() {
+  if (drawingsAdopted === GAME_ID) return {};
+  try { mapDrafts.adopt(GAME_ID, MapAtlasPack.read(CONTENT)); drawingsAdopted = GAME_ID; return {}; }
+  catch (e) { console.error("The campaign's drawings were not opened", e); return { warning: "The drawings this campaign brought could not be opened: " + e.message }; }
+}
+// for Save to library: with the map builder off, what the campaign has is kept as it is
+const drawingsToLibrary = () => !mapDrafts ? undefined : (folder, addressOf) => { const { warning } = adoptDrawings(); if (warning) throw new Error(warning); MapAtlasPack.write(folder, mapDrafts.pack(GAME_ID, addressOf), gameAtlases().map(r => AtlasTravel.follow(r, addressOf))); };
+function mapProjectRoute(req, res, url, p) {
+  if (!MAP_BUILDER) return fail(res, 404, "NOT_FOUND", "There is no such API address.");
+  const answer = (status, make) => {
+    // asked again once the request has been read: by then the screen may be gone or another game running
+    if (retiredConnections.has(req.headers["x-connection"])) return fail(res, ...staleAction(req));
+    const c = senderConnection(req);
+    if (!c || !c.dm) return fail(res, 403, "DM_REQUIRED", "DM connection required");
+    try { return v1Json(res, status, make(c)); }
+    catch (e) {
+      if (!(e instanceof MapDrafts.DraftError)) throw e;
+      return v1Json(res, e.status, { error: { code: e.code, message: e.message, ...e.details } });
+    }
+  };
+  const wrongMethod = allow => { res.setHeader("Allow", allow); return fail(res, 405, "METHOD_NOT_ALLOWED", "Use " + allow.replace(", ", " or ") + "."); };
+  const post = (status, make) => {
+    const c = senderConnection(req);
+    if (!c || !c.dm) return answer(status, null); // refused before anything is read
+    return body(req, res, MAP_COMMAND_BYTES, b => {
+      let input; try { input = JSON.parse(b.toString("utf8")); } catch { return fail(res, 400, "BAD_REQUEST", "The request could not be read."); }
+      return answer(status, c => make(c, input));
+    });
+  };
+  if (p === "/api/map-projects") {
+    if (req.method === "GET") return answer(200, () => ({ ...adoptDrawings(), projects: mapDrafts.projects(GAME_ID), kits: mapKits }));
+    return req.method === "POST" ? post(201, (c, input) => mapDrafts.createProject(GAME_ID, input)) : wrongMethod("GET, POST");
+  }
+  const boards = p.match(/^\/api\/map-projects\/([^/]+)\/boards$/), draft = p.match(/^\/api\/map-projects\/([^/]+)\/boards\/([^/]+)\/draft$/), commands = p.match(/^\/api\/map-projects\/([^/]+)\/commands$/), check = p.match(/^\/api\/map-projects\/([^/]+)\/validate$/),
+    look = p.match(/^\/api\/map-projects\/([^/]+)\/preview$/), publish = p.match(/^\/api\/map-projects\/([^/]+)\/publish$/), atlas = p.match(/^\/api\/map-projects\/([^/]+)\/atlas$/), release = p.match(/^\/api\/map-projects\/([^/]+)\/atlas\/publish$/);
+  // a picture of the DM's own: the body is the file, the address says what it is called and who made it
+  const assets = p.match(/^\/api\/map-projects\/([^/]+)\/assets$/), asset = p.match(/^\/api\/map-projects\/([^/]+)\/assets\/([0-9a-f]{64})$/);
+  if (assets) {
+    if (req.method !== "POST") return wrongMethod("POST");
+    const c = senderConnection(req);
+    if (!c || !c.dm) return answer(201, null);
+    return body(req, res, MapDrafts.LIMITS.assetBytes, b => answer(201, () => {
+      const picture = drawnPicture(b), q = k => url.searchParams.get(k) || undefined;
+      return mapDrafts.addAsset(GAME_ID, assets[1], picture, { name: q("name"), creator: q("creator"), license: q("license"), attribution: q("attribution"), redistribution: q("redistribution") });
+    }), r => fail(r, 413, "TOO_LARGE", "A picture may be at most 20 MB."));
+  }
+  if (asset) {
+    if (req.method === "POST") return post(200, (c, input) => mapDrafts.aboutAsset(GAME_ID, asset[1], "sha256:" + asset[2], input));
+    if (req.method !== "GET") return wrongMethod("GET, POST");
+    let found; const c = senderConnection(req);
+    if (!c || !c.dm) return answer(200, null);
+    try { found = mapDrafts.asset(GAME_ID, asset[1], "sha256:" + asset[2]); } catch (e) { return answer(200, () => { throw e; }); }
+    res.writeHead(200, { "Content-Type": found.mime, "Content-Length": found.bytes.length, "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" });
+    return res.end(found.bytes);
+  }
+  if (boards) return req.method === "POST" ? post(201, (c, input) => mapDrafts.createBoard(GAME_ID, boards[1], input)) : wrongMethod("POST");
+  if (draft) return req.method === "GET" ? answer(200, c => mapDrafts.draft(GAME_ID, draft[1], draft[2], c.id)) : wrongMethod("GET");
+  if (look) return req.method === "POST" ? post(200, (c, input) => mapDrafts.preview(GAME_ID, look[1], input)) : wrongMethod("POST");
+  // the body is the picture the DM's screen drew of the board, the address says of which revision
+  if (publish) {
+    if (req.method !== "POST") return wrongMethod("POST");
+    const c = senderConnection(req);
+    if (!c || !c.dm) return answer(200, null);
+    return body(req, res, MapDrafts.LIMITS.assetBytes, b => answer(200, () => {
+      const q = url.searchParams, names = [...q.keys()], revision = q.get("expectedRevision");
+      if (new Set(names).size !== names.length || !/^\d{1,15}$/.test(revision || "") || ![null, "on", "off"].includes(q.get("sight"))) throw new MapDrafts.DraftError(400, "BAD_REQUEST", "Send operationId, boardId, expectedRevision and sight (on or off) once each.");
+      return mapDrafts.publish(GAME_ID, publish[1], { ...Object.fromEntries(q), expectedRevision: Number(revision), ...(q.has("sight") ? { sight: q.get("sight") === "on" } : {}) }, drawnPicture(b), { install: installDrawnMap });
+    }), r => fail(r, 413, "TOO_LARGE", "A picture may be at most 20 MB."));
+  }
+  if (atlas) {
+    if (req.method === "GET") return answer(200, () => mapDrafts.atlas(GAME_ID, atlas[1], atlasTable));
+    return req.method === "POST" ? post(200, (c, input) => mapDrafts.saveAtlas(GAME_ID, atlas[1], input, atlasTable)) : wrongMethod("GET, POST");
+  }
+  if (release) return req.method === "POST" ? post(200, (c, input) => mapDrafts.publishAtlas(GAME_ID, release[1], input, atlasTable)) : wrongMethod("POST");
+  if (check) return req.method === "POST" ? post(200, (c, input) => mapDrafts.check(GAME_ID, check[1], input)) : wrongMethod("POST");
+  if (commands) return req.method === "POST" ? post(200, (c, input) => mapDrafts.run(GAME_ID, commands[1], { holder: c.id, name: c.name }, input)) : wrongMethod("POST");
+  return fail(res, 404, "NOT_FOUND", "There is no such API address.");
+}
 // ----- saved-game backups: /api/v1/game/backups (DM only) -----
 // Three kinds, all whole games as stateText() writes them: "manual" (data/backups/game-<time>.json: Back up now, or a file the DM
 // imported; newest 20 kept), "before-restore" (data/backups/before-restore-<time>.json, written before every restore; newest 10
 // kept) and "before-reset" (data/state-before-reset-<time>.json, written by a campaign reset; see backupBeforeReset). The id of a
-// backup is its file name without .json.
+// backup is its file name without .json. The first two kinds can hold more than the game, in a folder with the same id
+// (engine/backup-parts.js; docs/game-backups.md): the region maps it plays and the DM's drawings.
 const BACKUP_ID = /^[\w.-]{1,80}$/;
 // (the folders are the running game's: read when asked, as useGame can change them)
 const backupKinds = () => [["before-reset", /^state-before-reset-.+$/, GAME_DIR, 10], ["before-restore", /^before-restore-.+$/, BACKUPS, 10], ["manual", /^game-.+$/, BACKUPS, 20]];
@@ -12093,24 +12685,36 @@ function listBackups() {
       if (!f.endsWith(".json")) continue;
       const id = f.slice(0, -5);
       if (!re.test(id) || !BACKUP_ID.test(id)) continue;
-      try { const st = fs.statSync(path.join(dir, f)); if (st.isFile()) out.push({ id, at: st.mtime.toISOString(), bytes: st.size, kind }); } catch {}
+      try { const st = fs.statSync(path.join(dir, f)); if (st.isFile()) out.push({ id, at: st.mtime.toISOString(), bytes: st.size, kind, parts: kind === "before-reset" ? [] : BackupParts.names(path.join(dir, id)) }); } catch {}
     }
   }
   return out.sort((a, b) => b.at.localeCompare(a.at) || b.id.localeCompare(a.id));
 }
+// What the game has beside its state now: { parts: for BackupParts.write, warnings }.
+function backupParts() {
+  const own = path.join(GAME_DIR, AtlasTravel.FILE), warnings = [], drawn = mapDrafts ? mapDrafts.backup(GAME_ID) : { data: null, left: [] };
+  let maps = null; if (fs.existsSync(own)) try { maps = JSON.parse(fs.readFileSync(own, "utf8")); } catch { warnings.push("The region map in the game cannot be read, so it is not in this backup."); }
+  for (const name of drawn.left) warnings.push("The drawing “" + name + "” cannot be read, so it is not in this backup.");
+  const uses = homebrewLibrary ? homebrewLibrary.usesOf(GAME_ID) : null;
+  if (homebrewLibrary && !uses) warnings.push("The homebrew collections of this game cannot be read now, so this backup does not say which it uses.");
+  return { parts: { "region-maps": maps, drawings: drawn.data, collections: uses }, warnings };
+}
 // Writes text as a new backup of the kind given (never over another file) and keeps that kind's newest ones. Answers its entry.
-function writeBackup(prefix, text) {
+// parts: what goes beside it. They are written first: the file is what makes it a backup.
+function writeBackup(prefix, text, parts = {}) {
   const stamp = new Date().toISOString().replace(/[:.]/g, "-");
   for (let i = 0; i < 50; i++) {
     const id = prefix + stamp + (i ? "-" + (i + 1) : ""), file = path.join(BACKUPS, id + ".json");
+    if (fs.existsSync(file)) continue;
+    let held; try { held = BackupParts.write(path.join(BACKUPS, id), parts); } catch (e) { if (e.code === "EEXIST") continue; throw e; }
     try { fs.writeFileSync(file, text, { flag: "wx" }); }
-    catch (e) { if (e.code === "EEXIST") continue; throw e; }
+    catch (e) { if (held.length) try { BackupParts.remove(path.join(BACKUPS, id)); } catch {} if (e.code === "EEXIST") continue; throw e; }
     const [kind, re, , keep] = backupKind(id);
     try {
       const old = fs.readdirSync(BACKUPS).filter(f => f.endsWith(".json") && re.test(f.slice(0, -5))).sort().reverse().slice(keep);
-      for (const f of old) fs.unlinkSync(path.join(BACKUPS, f));
+      for (const f of old) { fs.unlinkSync(path.join(BACKUPS, f)); BackupParts.remove(path.join(BACKUPS, f.slice(0, -5))); }
     } catch {} // older backups that could not be tidied away do no harm
-    return { id, bytes: Buffer.byteLength(text), at: fs.statSync(file).mtime.toISOString(), kind };
+    return { id, bytes: Buffer.byteLength(text), at: fs.statSync(file).mtime.toISOString(), kind, parts: held };
   }
   throw Error("No free backup name.");
 }
@@ -12148,24 +12752,36 @@ function adoptGame(stored, { dryRun = false } = {}) {
   return warnings;
 }
 // Restore: the current game is backed up first, then the chosen one is taken and saved at once. A save that fails puts the
-// previous game back. Every screen is then sent the restored game afresh (as when it connects), chat included.
-function restoreBackup(id) {
+// previous game back. Every screen is then sent the restored game afresh (as when it connects), chat included. The region maps the
+// game plays come back with it; the DM's drawings only when asked for (drawings), since they may have been worked on since.
+function restoreBackup(id, { drawings = false } = {}) {
   const file = backupFile(id);
   let text;
   try { text = fs.readFileSync(file, "utf8"); } catch (e) { if (e.code === "ENOENT") return [404, "NOT_FOUND", "There is no backup " + id + "."]; throw e; }
   let stored;
   try { stored = parseGame(text); adoptGame(parseGame(text), { dryRun: true }); }
   catch (e) { return [409, "BAD_BACKUP", "Backup " + id + " cannot be restored: " + e.message + " The game was not changed."]; }
-  let safety;
-  try { safety = writeBackup("before-restore-", stateText()); }
+  const beside = path.join(path.dirname(file), id), own = path.join(GAME_DIR, AtlasTravel.FILE); let regions = null, drawn = null, uses = null;
+  try {
+    regions = BackupParts.read(beside, "region-maps"); if (regions) AtlasTravel.read(regions);
+    uses = BackupParts.read(beside, "collections"); if (uses && homebrewLibrary) homebrewLibrary.readUses(uses);
+    const held = drawings ? BackupParts.read(beside, "drawings") : null; if (drawings && !held) return [409, "NO_DRAWINGS", "Backup " + id + " holds no drawings. The game was not changed."];
+    if (drawings && !mapDrafts) return [409, "MAP_BUILDER_OFF", "The map builder is switched off on this server, so the drawings cannot be put back. The game was not changed."];
+    if (held) drawn = mapDrafts.readBackup(GAME_ID, held);
+  } catch (e) { return [409, "BAD_BACKUP", "Backup " + id + " cannot be restored: " + e.message + ". The game was not changed."]; }
+  let safety, notes;
+  try { const now = backupParts(); notes = now.warnings; safety = writeBackup("before-restore-", stateText(), now.parts); }
   catch (e) { return [507, "BACKUP_FAILED", "The current game could not be backed up first (" + e.message + "), so nothing was restored."]; }
-  const before = { state, explored, ledger: combatMovement.snapshot(state) };
-  const warnings = adoptGame(stored);
-  try { save(true); }
+  const before = { state, explored, ledger: combatMovement.snapshot(state) }, had = regions && fs.existsSync(own) ? fs.readFileSync(own) : null;
+  const warnings = [...notes, ...adoptGame(stored)];
+  try { if (regions) SafeWrite.replaceFile(own, JSON.stringify(regions, null, 2) + "\n", { retries: 20 }); save(true); }
   catch (e) {
+    if (regions) try { if (had) SafeWrite.replaceFile(own, had, { retries: 20 }); else fs.rmSync(own, { force: true }); } catch (x) { console.error("The region maps could not be put back as they were", x); }
     state = before.state; explored = before.explored; combatMovement.restore(state, before.ledger);
     return [507, "SAVE_FAILED", "The restored game could not be saved (" + e.message + "), so the game was left as it was."];
   }
+  atlasFile = { key: "", list: [] };
+  let boards = 0; if (drawn) try { boards = mapDrafts.putBack(GAME_ID, drawn); } catch (e) { console.error("Drawings were not put back", e); warnings.push("The game was restored, but not all of its drawings. Restore it again to put back the rest. What they were before is in " + safety.id + "."); }
   dropVision(); exploredAt.clear(); rulesCache.cat = null;
   for (const c of clients) {
     if (c.heroId && !state.sheets.some(s => s.id === c.heroId && !s.role)) c.heroId = null;
@@ -12175,9 +12791,17 @@ function restoreBackup(id) {
   for (const c of clients) {
     const sight = sightFor(c, maps);
     send(c, { type: "hello", you: { name: c.name, connection: c.id, ...(c.dm && !PROTECTED ? { contentKey: dmContentKey } : {}) }, game: helloGame(c), catalog: catalogFor(c), state: { ...viewFor(c, sight), chat: chatHistory(c, sight) } });
+    tellHomebrewEffects(c);
   }
   console.log("Game restored from backup " + id + " (the game before it: " + safety.id + ").");
-  return [200, { restored: id, before: safety.id, warnings }];
+  return [200, { restored: id, before: safety.id, warnings, ...(drawn ? { drawings: boards } : {}) }, uses];
+}
+// The collections the game used then, once the rest is back: the database answers later than a file.
+async function restoreCollections(gameId, uses, out) {
+  if (!uses) return out;
+  if (!homebrewLibrary) return uses.releases && uses.releases.length ? { ...out, warnings: [...out.warnings, "The game used homebrew collections, and this server has them switched off (WORKSHOP_STORE)"] } : out;
+  try { const { warnings } = await homebrewLibrary.putBack(gameId, uses); return { ...out, warnings: [...out.warnings, ...warnings] }; }
+  catch (e) { console.warn("The collections of game " + gameId + " were not put back: " + e.message); return { ...out, warnings: [...out.warnings, "Which homebrew collections the game uses was not put back. Look at the Homebrew panel"] }; }
 }
 
 // The answers of the /api/v1 routes: JSON, and a refusal is {"error":{"code","message"}}.
@@ -12190,11 +12814,11 @@ function backupRoute(req, res, p) {
   if (p === "/api/v1/game/backups") {
     if (req.method === "GET") return v1Json(res, 200, listBackups());
     if (req.method !== "POST") return v1Error(res, 405, "METHOD_NOT_ALLOWED", "Use GET or POST.");
-    let made;
-    try { made = writeBackup("game-", stateText()); }
+    let made, warnings;
+    try { const now = backupParts(); warnings = now.warnings; made = writeBackup("game-", stateText(), now.parts); }
     catch (e) { console.error("Backup failed", e); return v1Error(res, 507, "BACKUP_FAILED", "The game could not be backed up (" + e.message + ")."); }
-    const { id, bytes, at } = made;
-    return v1Json(res, 201, { id, bytes, at });
+    const { id, bytes, at, parts } = made;
+    return v1Json(res, 201, { id, bytes, at, parts, warnings });
   }
   if (p === "/api/v1/game/backups/import") {
     if (req.method !== "POST") return v1Error(res, 405, "METHOD_NOT_ALLOWED", "Use POST.");
@@ -12214,8 +12838,10 @@ function backupRoute(req, res, p) {
   if (!file) return v1Error(res, one ? 400 : 404, one ? "BAD_ID" : "NOT_FOUND", one ? "That is not the id of a backup." : "Not found.");
   if (one[2]) {
     if (req.method !== "POST") return v1Error(res, 405, "METHOD_NOT_ALLOWED", "Use POST.");
-    const [status, out, message] = restoreBackup(id);
-    return status === 200 ? v1Json(res, 200, out) : v1Error(res, status, out, message);
+    const what = new URL(req.url, "http://x").searchParams.get("drawings");
+    if (what !== null && what !== "yes") return v1Error(res, 400, "BAD_REQUEST", "drawings is yes or left out.");
+    const gameId = GAME_ID, [status, out, more] = restoreBackup(id, { drawings: what === "yes" });
+    return status === 200 ? restoreCollections(gameId, more, out).then(all => v1Json(res, 200, all)) : v1Error(res, status, out, more);
   }
   if (req.method !== "GET") return v1Error(res, 405, "METHOD_NOT_ALLOWED", "Use GET.");
   let st;
@@ -12379,6 +13005,7 @@ function useGame(rec) {
     console.error("The game was not switched: " + e.message);
     throw Object.assign(new Error("The other game could not be opened because the server could not write to its disk" + (e.code ? " (" + e.code + ")" : "") + ", so the running game was not left."), { code: "SAVE_FAILED" });
   }
+  gameSwitches++;
   dropVision(); exploredAt.clear(); carriedTold.clear(); newDmContentKey(); // the DM's content key is the game's own
   playedNow(GAME_ID);
   keepHeroes();
@@ -12393,7 +13020,7 @@ function playedNow(id) { try { library.touch(id); } catch (e) { console.error("T
 // only. Read only: the root game's record is not made here.
 function helloGame(c) {
   const rec = GAME_RECORD || library.games().find(g => g.id === library.ROOT_ID) || null;
-  return { id: GAME_ID, name: rec ? rec.name : TITLE, mode: rec ? rec.mode : "play", ...(c.dm && rec && rec.joinCode ? { joinCode: rec.joinCode } : {}) };
+  return { id: GAME_ID, name: rec ? rec.name : TITLE, mode: rec ? rec.mode : "play", ...(c.dm && rec && rec.joinCode ? { joinCode: rec.joinCode } : {}), ...(c.dm && MAP_BUILDER ? { mapBuilder: true } : {}) };
 }
 // Leaving the running game for another needs DM authority over it, whether or not anybody is connected: a table that has
 // stepped away does not lose its game. (The root game is on the deployment's rule: the passphrase, or the honor system.)
@@ -12523,7 +13150,7 @@ function dashboardRoute(req, res, url, p) {
     const c = library.campaign(g.campaign.ref);
     if (!c || c.kind !== "custom") return refuse(409, "READ_ONLY_CAMPAIGN", "Only a custom campaign can be saved to the library.");
     let out;
-    try { out = CampaignExport.exportCampaign({ base: CONTENT, gameDir: GAME_DIR, target: c.dir, state, expectVersion: g.campaign.templateVersion ?? 0, startedAs: g.campaign.title, ...(PLAY && publishTurn(g.id, c.id)) }); }
+    try { out = CampaignExport.exportCampaign({ base: CONTENT, gameDir: GAME_DIR, target: c.dir, state, expectVersion: g.campaign.templateVersion ?? 0, startedAs: g.campaign.title, drawings: drawingsToLibrary(), ...(PLAY && publishTurn(g.id, c.id)) }); }
     catch (e) {
       if (e.code === "TEMPLATE_CHANGED") return refuse(409, "TEMPLATE_CHANGED", e.message);
       console.error("Save to library failed", e); return refuse(500, "SAVE_FAILED", "The campaign could not be saved (" + e.message + "). The library is as it was.");
@@ -12629,8 +13256,10 @@ function manageRoute(req, res, url, p, post) {
       try { save(true); if (PLAY) writeTurn(); } catch (e) { console.error("The game was not saved", e); return refuse(507, "SAVE_FAILED", "The open game could not be saved, so it was not duplicated."); }
     }
     const { game, dmKey } = library.duplicateGame(g.id, input.name);
+    if (mapDrafts) try { mapDrafts.adopt(game.id, mapDrafts.pack(g.id, u => u)); } catch (e) { console.error("The rooms being drawn were not copied with the game", e); }
     console.log("Game " + game.id + " made as a copy of " + g.id + ".");
-    return json(201, { game: GameLibrary.publicGame(game, { withCode: true }), ...(PROTECTED ? {} : { dmKey }) }); // Phase 10: no key to keep in protected mode
+    const done = () => json(201, { game: GameLibrary.publicGame(game, { withCode: true }), ...(PROTECTED ? {} : { dmKey }) }); // Phase 10: no key to keep in protected mode
+    return homebrewLibrary ? homebrewLibrary.copy(g.id, game.id).catch(e => console.warn("Game " + game.id + " has no homebrew: " + e.message)).then(done) : done();
   });
 }
 
@@ -12639,7 +13268,7 @@ function manageRoute(req, res, url, p, post) {
 // the draft), so everything written here is in the game's data and is written to the library by Save to library. Only the DM of
 // the running Create session may use them (mapDM: the DM's own connection; in protected mode, a signed-in DM): a player, a screen
 // that has not joined and an anonymous request are refused, in both modes.
-const CREATOR_JSON_BYTES = 2e5;
+const CREATOR_JSON_BYTES = 2e5, CREATOR_MONSTERS_BYTES = 3e6; // a file of monsters is many stat blocks at once
 function creatorChanged() {
   catCache = null; packProfiles.cache = null; rulesCache.at = 0;
   bindGame(GAME_RECORD); // campaign.json, the theme, the area events: read again
@@ -12651,7 +13280,7 @@ function creatorRoute(req, res, url, p) {
   if (!GAME_RECORD || GAME_RECORD.mode !== "authoring") return refuse(409, "NOT_AUTHORING", "The Campaign Creator works in a Create session. Open a draft campaign from Create on the DM dashboard.");
   const guard = fn => { try { return fn(); } catch (e) { if (e instanceof Creator.CreatorError) return refuse(e.status, e.code, e.message); console.error("Creator request failed", e); return refuse(500, "SERVER", "The server could not do that. Its log says why."); } };
   const tellRules = () => { for (const r of Creator.RULE_FORM) broadcast({ type: "rulesCatalog", kind: r.kind }); }; // open screens fetch the option lists again
-  const post = (fn, after) => req.method !== "POST" ? refuse(405, "METHOD_NOT_ALLOWED", "Use POST.") : body(req, res, CREATOR_JSON_BYTES, b => {
+  const post = (fn, after, bytes = CREATOR_JSON_BYTES) => req.method !== "POST" ? refuse(405, "METHOD_NOT_ALLOWED", "Use POST.") : body(req, res, bytes, b => {
     let input; try { input = JSON.parse(b.toString("utf8") || "{}"); if (!input || typeof input !== "object" || Array.isArray(input)) throw 0; } catch { return refuse(400, "BAD_REQUEST", "The request could not be read."); }
     guard(() => { const out = fn(input); creatorChanged(); if (after) after(); return json(200, out); });
   });
@@ -12673,6 +13302,7 @@ function creatorRoute(req, res, url, p) {
   if (p === "/api/creator/validate") return req.method === "GET" ? guard(() => json(200, Creator.validatePack(CONTENT))) : refuse(405, "METHOD_NOT_ALLOWED", "Use GET.");
   if (p === "/api/creator/settings") return post(input => { Creator.putSettings(CONTENT, input); return { campaign: Creator.getSettings(CONTENT) }; });
   if (p === "/api/creator/creature") return post(input => ({ creature: Creator.putCreature(CONTENT, input) }));
+  if (p === "/api/creator/monsters") return post(input => ({ creatures: Creator.putMonsters(CONTENT, input) }), null, CREATOR_MONSTERS_BYTES); // whole stat blocks (engine/monster-statblock.js)
   if (p === "/api/creator/creature/remove") return post(input => Creator.removeCreature(CONTENT, input));
   if (p === "/api/creator/handout") return post(input => Creator.putHandout(CONTENT, input));
   if (p === "/api/creator/handout/remove") return post(input => Creator.removeHandout(CONTENT, input.name));
@@ -12729,6 +13359,8 @@ function libraryPackageRoute(req, res, url, p) {
   const c = library.campaign(String(url.searchParams.get("ref") || ""));
   if (!c) return refuse(404, "NO_CAMPAIGN", "There is no such campaign in the library.");
   if (p === "/api/library/validate") return json(200, Creator.validatePack(c.dir));
+  let own = []; try { own = MapAtlasPack.withheld(MapAtlasPack.read(c.dir)); } catch (e) { return refuse(409, "BAD_DRAWINGS", "The drawings of this campaign's rooms cannot be read: " + e.message + "."); }
+  if (own.length) return refuse(409, "PICTURE_NOT_CLEARED", "Nobody has said that these pictures may be passed on: " + own.slice(0, 5).join(", ") + (own.length > 5 ? " and " + (own.length - 5) + " more" : "") + ". Say so on the drawing page of a Create session and save it to the library, then export.");
   const tmp = path.join(DATA, ".export-" + crypto.randomBytes(6).toString("hex") + ".zip");
   // a pack without campaign.json (the Halloween campaign) plays with every feature on: its export says so, as a copy of it does
   const manifest = { version: 1, ruleset: Rulesets.DEFAULT, id: c.id, title: c.title, ...(c.description ? { description: c.description } : {}), schemaVersion: GameLibrary.SCHEMA_VERSION,
@@ -13183,5 +13815,11 @@ setInterval(ticking(() => { try { autoTick(); } catch (e) { console.error("playi
 setInterval(ticking(() => { try { followWatch(); } catch (e) { console.error("monsters that follow: " + e.stack); } }), Math.max(50, FOLLOW_MS)).unref();
 setInterval(ticking(() => { try { if (awayWatch()) { save(); broadcastState(); } } catch (e) { console.error("a player who left: " + e.stack); } }), Math.max(50, Math.min(1000, AWAY_MS / 4))).unref();
 // Told to stop (docker stop, Ctrl+C): write a save that is still waiting, then go.
-for (const sig of ["SIGTERM", "SIGINT"]) process.on(sig, () => { if (PLAY) return void PLAY.close().finally(() => setTimeout(() => process.exit(0), 50)); flushSave(); process.exit(0); });
+for (const sig of ["SIGTERM", "SIGINT"]) process.on(sig, () => {
+  const go = () => { if (PLAY) return void PLAY.close().finally(() => setTimeout(() => process.exit(0), 50)); flushSave(); process.exit(0); };
+  if (!homebrewLibrary) return go();
+  flushSave();
+  setTimeout(go, 2000); // what was installed is safe either way: closing only tidies up
+  homebrewLibrary.close().finally(go);
+});
 if (PLAY) PLAY.start({ running: () => GAME_ID, mark: turnMark, write: writeTurn, undo: undoTurn });

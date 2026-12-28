@@ -39,7 +39,7 @@
         if (def && !(def.level > c.maxSpellLevel && arr(c.arcanum).includes(def.level))) offered.push(def);
       }
       const row = (s, more) => ({ id: s.id, name: s.name || title(s.id), level: s.level || 0, school: s.school || "", ritual: s.ritual === true, concentration: s.concentration === true,
-        castingTime: s.castingTime || "", range: s.range || "", duration: s.duration || "", custom: /:/.test(s.id), ...more });
+        castingTime: s.castingTime || "", range: s.range || "", duration: s.duration || "", custom: /:/.test(s.id), homebrew: /^hb-/.test(s.id), ...more });
       const list = offered.sort((a, b) => a.level - b.level || String(a.name).localeCompare(String(b.name)))
         .filter(s => !always.some(a => a.id === s.id))
         .map(s => { const e = chosen.get(s.id); return row(s, { chosen: !!e, prepared: !!e && (s.level === 0 || c.mode === "known" || e.prepared === true), offList: !onList.has(s.id) }); });
@@ -188,7 +188,7 @@
       return `<div class="sp-level"><h4>${esc(levelName(level))}</h4>` + rows.map(s => {
         const blocked = !s.chosen && (view.mode === "spellbook" && level > 0 ? false : full(n));
         return `<div class="sp-row${s.chosen ? " on" : ""}${blocked ? " off" : ""}"><label><input type="checkbox" data-spell="${esc(s.id)}" data-class="${esc(view.classId)}"${s.chosen ? " checked" : ""}${blocked ? " disabled" : ""}>
-          <span><b>${esc(s.name)}</b>${s.offList ? ` <em>${s.custom ? "your table's own" : "from another list"}</em>` : ""}<small>${esc(tag(s))}</small></span></label>${
+          <span><b>${esc(s.name)}</b>${s.homebrew ? " <em>homebrew</em>" : s.offList ? ` <em>${s.custom ? "your table's own" : "from another list"}</em>` : ""}<small>${esc(tag(s))}</small></span></label>${
           view.mode === "spellbook" && level > 0 && s.chosen ? `<label class="sp-ready"><input type="checkbox" data-ready="${esc(s.id)}" data-class="${esc(view.classId)}"${s.prepared ? " checked" : ""}${!s.prepared && full(view.spells) ? " disabled" : ""}> Ready</label>` : ""}
           <button type="button" class="mini" data-lookup="${esc(s.id)}" title="Read the spell">?</button></div>`; }).join("") + `</div>`;
     }).join("");
@@ -204,6 +204,7 @@
     return `<section class="sp-class" data-class="${esc(view.classId)}">${head}<input type="search" class="sp-filter" data-filter="${esc(view.classId)}" placeholder="Find a spell by name" value="${esc(u.filter || "")}">${always}${body || `<p class="hint">No spell matches.</p>`}${bonus}${any}</section>`;
   }
 
-  const api = { casting, status, otherSpells, toggleSpell, toggleBonus, counters, useCounter, rest, countersHtml, restHtml, book, castingHtml, levelName };
+  // a class made at home is known through the hero's build (builder-core.js)
+  const api = { casting: Core.scoped(casting), status: Core.scoped(status), otherSpells, toggleSpell: Core.scoped(toggleSpell), toggleBonus: Core.scoped(toggleBonus), counters, useCounter, rest, countersHtml, restHtml, book, castingHtml, levelName };
   if (node) module.exports = api; else root.BuilderSpells = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);

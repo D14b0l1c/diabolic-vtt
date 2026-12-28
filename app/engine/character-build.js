@@ -6,6 +6,7 @@ const VERSION = 1;
 const RULESET = require("./rulesets").DEFAULT;
 const CLASSES = Object.freeze(["barbarian","bard","cleric","druid","fighter","monk","paladin","ranger","rogue","sorcerer","warlock","wizard"]);
 const ABILITIES = Object.freeze(["str","dex","con","int","wis","cha"]);
+const Classes = require("./classes-2014");
 const identifier = /^[a-z0-9][a-z0-9-]{0,79}$/;
 function id(value, field, optional = false) {
   if (optional && (value === null || value === undefined)) return null;
@@ -20,7 +21,8 @@ function integer(value, min, max, field) {
   if (!Number.isInteger(value) || value < min || value > max) throw new RangeError("Invalid " + field);
   return value;
 }
-function normalizeBuild(input) {
+function normalizeBuild(input) { return Classes.within(input, () => normalized(input)); }
+function normalized(input) {
   const b = object(input, "build");
   if (b.version !== VERSION || b.ruleset !== RULESET) throw new RangeError("Unsupported character build version or ruleset");
   if (!Array.isArray(b.advancement) || b.advancement.length < 1 || b.advancement.length > 20) throw new RangeError("Invalid advancement history");
@@ -28,13 +30,14 @@ function normalizeBuild(input) {
   const advancement = b.advancement.map((entry, index) => {
     const e = object(entry, "advancement entry");
     const classId = id(e.classId, "class");
-    if (!CLASSES.includes(classId)) throw new RangeError("Unknown core class");
+    if (!Classes.isClass(classId)) throw new RangeError("Unknown core class");
     const classLevel = (counts.get(classId) || 0) + 1;
     counts.set(classId, classLevel);
     // HP rolls are optional until the advancement engine resolves them.
     return { characterLevel: index + 1, classId, classLevel,
       hpRoll: e.hpRoll == null ? null : integer(e.hpRoll, 1, 12, "HP roll") };
   });
+  if (counts.size > 1 && [...counts.keys()].some(k => !CLASSES.includes(k))) throw new RangeError("A homebrew class cannot be combined with another class yet");
   const subclasses = {};
   for (const [key, value] of Object.entries(object(b.subclasses || {}, "subclasses"))) {
     if (!counts.has(key)) throw new RangeError("Subclass without matching class");

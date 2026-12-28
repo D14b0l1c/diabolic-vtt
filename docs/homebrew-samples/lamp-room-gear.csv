@@ -1,0 +1,6 @@
+Kind,Id,Name,Weight (lb),Price,Level,School,Range,Components,Classes,Description,My notes
+item,tinderbox-of-brass,Tinderbox of Brass,1,2 gp,,,,,,"It lights on the first try, even in the rain.",ask Mo about the price
+item,storm-shutter,Storm Shutter,12,15 sp,,,,,,A folding tin wall that keeps the wind from a lamp.,
+magic item,cold-wick,Cold Wick,,,,,,,,"Its flame gives light but no warmth, and burns nothing.",maybe too strong
+spell,trim-the-wick,Trim the Wick,,,cantrip,transmutation,30 feet,"V, S","wizard, druid",You make one flame you can see brighter or dimmer.,
+spell,fog-lamp,Fog Lamp,,,1,evocation,Self,"V, S, M (a pinch of soot)",cleric,For one hour you see through fog as if it were not there.,test this

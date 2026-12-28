@@ -1,6 +1,7 @@
 "use strict";
 // Puts the collections that come with the application in the database, and reads them back (docs/engineering/sqlite-foundation.md).
-// The packs are made by engine/built-in-packs.js. Asked for by hand, with tools/import_built_in_content.js: the server does not load it.
+// The packs are made by engine/built-in-packs.js. Used when the Workshop's database opens
+// (engine/workshop-library.js), and by hand with tools/import_built_in_content.js.
 const fs = require("node:fs");
 const path = require("node:path");
 const Contract = require("../engine/content-contract.js");

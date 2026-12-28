@@ -7,6 +7,7 @@
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="creator.css">
+<link rel="stylesheet" href="import-gaps.css">
 </head>
 <body class="no-build">
 <div id="join" class="banner-bg">
@@ -404,6 +405,8 @@
       <section id="playerParty" class="player-only" hidden></section>
       <section id="playerCampaign" class="player-only" hidden></section>
       <section id="playerJournal" class="player-only" hidden></section>
+      <!-- the places the party has found (region-map.js), in a game that has a region map -->
+      <section id="regionMapBox" hidden><button id="regionMapOpen" type="button">Region map</button></section>
       <section id="playerLibrary" class="player-only" hidden></section>
       <section id="playerGiven" class="player-only" hidden></section>
       <section id="playerHandouts" class="player-only" hidden></section>
@@ -448,6 +451,7 @@
       </section>
       <details id="localAi" class="dm-only"><summary>Local AI (optional)</summary><div id="localAiBody"></div></details>
       <details id="gameBackups" class="dm-only"></details>
+      <details id="workshop" class="dm-only" hidden></details>
       <details id="signIns" class="dm-only" hidden></details>
       <section class="dm-only" data-kind="monster">
         <h3>Monsters</h3>
@@ -759,6 +763,8 @@
           <div id="mapSetupsCheckBox"><table id="mapSetupsTable"></table></div>
           <small id="mapSetupsTotal" role="status"></small></div>
       </section>
+      <section id="mapDraw" hidden><h3>Draw a room</h3><button id="mapDrawOpen" type="button">Open the drawing page</button> <small id="mapDrawNote" role="status"></small>
+        <p class="hint">Draw a room of your own from floors and furniture. Rooms you draw stay private and cannot be played yet.</p></section>
       <section id="mapUploadBox">
         <h3>Upload battle map</h3>
         <form id="mapUploadForm">
@@ -875,6 +881,9 @@
 <script src="grid-style.js"></script>
 <script src="/engine/rulesets.js"></script>
 <script src="dashboard.js"></script>
+<script src="/engine/monster-statblock.js"></script>
+<script src="import-gaps.js"></script>
+<script src="monster-builder.js"></script>
 <script src="creator.js"></script>
 <script src="named-actions.js"></script>
 <script src="app.js"></script>
@@ -939,6 +948,7 @@
 <script src="fight-guide.js"></script>
 <script src="lair-combat-guide.js"></script>
 <script src="game-backups.js"></script>
+<script src="workshop.js"></script>
 <script src="sign-ins.js"></script>
 <script src="/engine/vision.js"></script>
 <script src="/engine/vision-check.js"></script>
@@ -953,6 +963,8 @@
 <script src="creature-forms.js"></script>
 <script src="map-pins-view.js"></script>
 <script src="map-setups.js"></script>
+<script src="region-map.js"></script>
+<script src="map-builder-load.js"></script>
 <script src="/engine/exploration.js"></script>
 <script src="/engine/map-drawings.js"></script>
 <script src="map-drawings-view.js"></script>
