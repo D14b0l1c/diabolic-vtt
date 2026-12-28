@@ -35,19 +35,12 @@ function explain(e, warn) {
   return new LibraryError(503, "STORAGE_UNAVAILABLE", "The database of installed collections cannot be used. The server's log says why.");
 }
 
-// Opens the database of a data folder, and makes it the first time.
-async function openDatabase(dataDir) {
-  const Client = require("../storage/sqlite/client.js"), Generations = require("../storage/sqlite/generations.js");
-  if (Generations.inspect(dataDir).state === "uninitialised") await Generations.initialise(dataDir, { besideSavedGames: true });
-  return Client.open(dataDir, { upgrade: true });
-}
-
 // games(): the ids of the games there are, whose content is read at the start. changed(gameId): what a game uses is another now.
 // shipped(): the collections that come with the application, as storage/built-in.js reads them; they are put in the database when it opens, so
 // that a homebrew file can depend on them. The app plays them from its own files: they are in no list here, and a game gets those that
 // its homebrew needs without anybody being asked. ownGames: false when open() gives the database the server plays from: its games are there already.
 // layoutOf(gameId): "root" for the game that lives in the data folder itself, else "folder". open(): an open database. Replaced by tests.
-function create({ dataDir, games = () => [], layoutOf = () => "folder", changed = () => {}, open = () => openDatabase(dataDir), shipped = () => [], ownGames = true, warn = () => {} }) {
+function create({ dataDir, games = () => [], layoutOf = () => "folder", changed = () => {}, open = () => require("../storage/beside-files.js").store(dataDir), shipped = () => [], ownGames = true, warn = () => {} }) {
   let storage = null, repo = null, rows = null, last = Promise.resolve();
   const creatures = new Map(); // game id -> [monsters for the DM's list, by name]
   const people = new Map(); // game id -> [NPCs for the DM's list, by name], as npc.js personOf gives them

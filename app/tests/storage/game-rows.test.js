@@ -250,7 +250,7 @@ test("a database from before the tables gets them, empty, and its games are writ
   const { dir, file } = await installed(t, { steps: 3 });
   await assert.rejects(opened(t, dir), refusal("SCHEMA_OUTDATED"));
   const s = await opened(t, dir, { migrate: true }), actors = Actors.create(s);
-  assert.deepEqual(s.health().applied, [4, 5, 6]);
+  assert.deepEqual(s.health().applied, [4, 5, 6, 7]);
   await Games.create(s).addGame({ gameId: "main", ruleset: "5e-2014", layout: "root" });
   assert.deepEqual(await actors.check("main"), { state: "none", problem: null, wrong: [], notes: [] });
   raw(file, db => db.prepare("INSERT INTO snapshots (game_id, format, saved_at, payload) VALUES ('main', 1, 1, ?)").run(JSON.stringify(game()))); // as an older program left it
