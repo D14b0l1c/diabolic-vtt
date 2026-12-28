@@ -25,6 +25,8 @@ const CODES = {
   STORAGE_FULL: "There is no room left to save.",
   STORAGE_IO: "The disk refused to read or write.",
   CONSTRAINT: "The change breaks a rule of the database.",
+  NOT_FOUND: "There is no such record, or it belongs to someone else.",
+  REQUEST_REUSED: "This request id was already used for something else.",
   UNKNOWN_OPERATION: "There is no such database operation.",
   INVALID_ARGUMENT: "The database operation was asked for with a wrong value.",
   QUEUE_FULL: "Too many database requests are waiting.",
@@ -54,17 +56,41 @@ const oneOf = (...list) => v => list.includes(v);
 const whole = (min, max) => v => Number.isSafeInteger(v) && v >= min && v <= max;
 const optional = check => Object.assign(v => v === undefined || check(v), { optional: true });
 
+const list = (max, check) => v => Array.isArray(v) && v.length <= max && Array.from(v).every(check);
+// an object with these values and no others
+const record = args => v => v !== null && typeof v === "object" && !Array.isArray(v) && Object.keys(v).every(k => Object.hasOwn(args, k)) && Object.entries(args).every(([k, check]) => check(v[k]));
+
 const JOB_ID = text(80, /^[A-Za-z0-9][A-Za-z0-9._-]*$/), CODE = text(64, /^[A-Z][A-Z0-9_]*$/);
+// Content. PRINCIPAL is the server's own name for whoever asks, after it has made sure of them. SLUG is an id as files write it.
+const LINE = max => text(max, /^[^\u0000-\u001f\u007f]*$/), PRINCIPAL = LINE(200), SLUG = text(80, /^[a-z0-9][a-z0-9-]*$/), KEY = text(200, /^[a-z0-9-]+:[a-z-]+:[a-z0-9-]+$/), URL = LINE(500);
+const made = prefix => text(40, new RegExp("^" + prefix + "_[0-9a-f]{32}$")), RELEASE = made("rel"), CREATOR = made("cre"), SOURCE = made("src"), CAMPAIGN = made("cam");
+const DIGEST = text(71, /^sha256:[0-9a-f]{64}$/), flag = oneOf(true, false), RULESET = text(80);
+// Who is reading: a person, and the game they are in if the server let them into it. Neither sees only what comes with the program.
+const READER = { principal: optional(PRINCIPAL), gameId: optional(SLUG) };
+const REQUEST = { principal: PRINCIPAL, request: optional(JOB_ID) };
 
 // kind: "read" changes nothing; "write" is one transaction, kept whole or not at all; "care" looks after the file itself.
-// A later part of the program adds its operation here and its SQL in sqlite/operations.js.
+// A later part of the program adds its operation here and its SQL in sqlite/operations.js or sqlite/content.js.
 const OPERATIONS = {
   "installation.read": { kind: "read", args: {} },
   "job.start": { kind: "write", args: { id: JOB_ID, job: text(64, /^[a-z][a-z0-9-]*$/) } },
   "job.finish": { kind: "write", args: { id: JOB_ID, outcome: oneOf("done", "failed"), reason: optional(CODE) } },
   "job.list": { kind: "read", args: { state: optional(oneOf("running", "done", "failed")), limit: optional(whole(1, 100)) } },
   "database.check": { kind: "read", args: {} },
-  "database.checkpoint": { kind: "care", args: {} }
+  "database.checkpoint": { kind: "care", args: {} },
+  // Content: asked for through repositories/content.js, which checks a pack first.
+  "creator.add": { kind: "write", args: { ...REQUEST, name: LINE(120), url: optional(URL) } },
+  "asset.record": { kind: "write", args: { ...REQUEST, creatorId: CREATOR, digest: DIGEST, bytes: whole(1, Number.MAX_SAFE_INTEGER), mime: LINE(120), width: optional(whole(1, 65535)), height: optional(whole(1, 65535)) } },
+  "release.publish": { kind: "write", args: { ...REQUEST, creatorId: CREATOR, builtIn: flag, pack: text(64000000), choose: list(2000, record({ source: SLUG, releaseId: RELEASE })),
+    edges: list(20000, record({ from: KEY, relation: SLUG, to: KEY, path: optional(text(1000)) })) } },
+  "release.read": { kind: "read", args: { ...READER, releaseId: RELEASE } },
+  "release.export": { kind: "read", args: { principal: PRINCIPAL, releaseId: RELEASE } },
+  "collection.list": { kind: "read", args: { ...READER, ruleset: RULESET, limit: optional(whole(1, 200)), offset: optional(whole(0, 1000000)) } },
+  "definition.read": { kind: "read", args: { ...READER, releaseId: RELEASE, key: KEY } },
+  "game.use": { kind: "write", args: { ...REQUEST, gameId: SLUG, epoch: whole(1, Number.MAX_SAFE_INTEGER), releases: list(200, RELEASE), choose: list(20000, record({ key: KEY, releaseId: RELEASE })) } },
+  "game.content": { kind: "read", args: { gameId: SLUG } },
+  "campaign.set": { kind: "write", args: { ...REQUEST, creatorId: CREATOR, campaignId: SLUG, title: LINE(120), ruleset: RULESET, collections: list(200, record({ sourceKey: SOURCE, releaseId: optional(RELEASE), required: flag })) } },
+  "campaign.read": { kind: "read", args: { principal: PRINCIPAL, campaignKey: CAMPAIGN } }
 };
 
 // Refuses a request that is not on the list, has a value it should not have or lacks one it needs. Gives the operation.

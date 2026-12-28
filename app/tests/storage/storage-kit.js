@@ -7,6 +7,7 @@ const { spawn } = require("node:child_process");
 const { DatabaseSync } = require("node:sqlite");
 const Generations = require("../../storage/sqlite/generations.js");
 const Client = require("../../storage/sqlite/client.js");
+const Migrations = require("../../storage/sqlite/migrations/index.js");
 
 const FAULTY = path.join(__dirname, "faulty-worker.js"), CHILD = path.join(__dirname, "storage-child.js");
 
@@ -15,7 +16,14 @@ function folder(t) {
   t.after(() => fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }));
   return dir;
 }
-async function installed(t) { const dir = folder(t), made = await Generations.initialise(dir); return { dir, ...made, file: Generations.databaseFile(dir, made.generation) }; }
+// steps: how many upgrade steps the database has had, for one made by an earlier version of the program
+async function installed(t, { steps } = {}) {
+  const dir = folder(t), load = Migrations.loadMigrations;
+  let made;
+  Migrations.loadMigrations = (...a) => load(...a).slice(0, steps);
+  try { made = await Generations.initialise(dir); } finally { Migrations.loadMigrations = load; }
+  return { dir, ...made, file: Generations.databaseFile(dir, made.generation) };
+}
 // fault: what faulty-worker.js does wrong; later workers of the same database are sound
 async function opened(t, dir, { fault, ...options } = {}) {
   if (fault) process.env.STORAGE_FAULT = fault;

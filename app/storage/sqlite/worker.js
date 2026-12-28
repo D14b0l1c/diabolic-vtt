@@ -5,7 +5,7 @@ const { parentPort, workerData } = require("node:worker_threads");
 const { OPERATIONS, StorageError, checkRequest, packError } = require("../contract.js");
 const { loadSqlite, mapError, openDatabase, configure, transaction } = require("./connection.js");
 const Migrations = require("./migrations/index.js");
-const { HANDLERS } = require("./operations.js");
+const { HANDLERS, PREPARE } = require("./operations.js");
 
 let db = null, epoch = 0;
 
@@ -26,10 +26,11 @@ function open({ file, installation, generation, migrate }) {
 function run({ op, args }) {
   const { kind } = checkRequest(op, args), handler = HANDLERS[op];
   if (kind !== "write") return handler(db, args);
+  const values = Object.hasOwn(PREPARE, op) ? PREPARE[op](args) : args;
   return transaction(db, () => {
     // whoever opened this database last is its writer: this holds even if the lock file was deleted under a running server
     if (db.prepare("SELECT writer_epoch AS n FROM installation").get().n !== epoch) throw new StorageError("LOCK_LOST");
-    return handler(db, args);
+    return handler(db, values);
   });
 }
 

@@ -3,6 +3,7 @@
 // its changes and throws when it must not. Values are always bound, never written into the SQL.
 const { StorageError } = require("../contract.js");
 const { pragma } = require("./connection.js");
+const Content = require("./content.js");
 
 const now = () => new Date().toISOString();
 
@@ -32,7 +33,10 @@ const HANDLERS = {
   "database.checkpoint": db => {
     const r = db.prepare("PRAGMA wal_checkpoint(PASSIVE)").get();
     return { waited: r.busy !== 0, pages: r.log, moved: r.checkpointed };
-  }
+  },
+  ...Content.HANDLERS
 };
+// Work on the values of a request that needs no database, done before its transaction begins. Its answer goes to the handler.
+const PREPARE = { ...Content.PREPARE };
 
-module.exports = { HANDLERS };
+module.exports = { HANDLERS, PREPARE };

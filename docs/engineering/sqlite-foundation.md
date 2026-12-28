@@ -1,7 +1,8 @@
 # SQLite foundation
 
 The groundwork for keeping games in one SQLite database instead of many JSON files. **It is off.** Nothing in `server.js` loads
-it, no setting turns it on, a normal start makes no `db` folder, and it holds no games or campaign content yet. Games are
+it, no setting turns it on, and a normal start makes no `db` folder. It has tables for [content](#content), which nothing fills yet, and none
+for saved games. Games are
 saved exactly as before. `app/tests/storage/normal-start.test.js` keeps this true. The container image does not include
 `app/storage/` yet either.
 
@@ -12,7 +13,8 @@ saved exactly as before. `app/tests/storage/normal-start.test.js` keeps this tru
 | `contract.js` | The operations that may be asked for, the check of their values, and the error codes |
 | `sqlite/client.js` | `open()`, then `call()`, `health()`, `reopen()` and `close()`: takes the lock, starts the worker, keeps the queue |
 | `sqlite/worker.js` | The one thread that owns the writable connection |
-| `sqlite/operations.js` | The SQL behind each operation |
+| `sqlite/operations.js`, `sqlite/content.js` | The SQL behind each operation; the second has those for content |
+| `repositories/content.js` | Collections, releases, campaigns and what a game uses, as the rest of the program will ask for them |
 | `sqlite/connection.js` | Opens a file, sets and reads back the settings, runs a transaction |
 | `sqlite/probe.js` | Tries out the running Node.js and the kind of storage |
 | `sqlite/migrations/` | The numbered upgrade steps and their checksums |
@@ -79,6 +81,70 @@ What it cannot do:
 - Code in the server must never open `lock.sqlite` or the open database with `fs`: on Linux, closing any handle on a file drops
   the process's locks on it.
 
+## Content
+
+Rulesets, collections, releases and campaigns, for the packs of the [content contract](content-contract.md). Step 2 makes the
+tables; `repositories/content.js` writes and reads them. A collection is a row and never a table of its own.
+
+| Table | One row is | Belongs to |
+|---|---|---|
+| `rulesets` | a ruleset, written from `app/engine/rulesets.js` in the database's spelling when it is first needed | the program |
+| `creators` | someone whose work is kept here, and the person on this server who looks after it (`principal`) | that person |
+| `content_sources` | a collection for one ruleset, with a key made by the server | its creator |
+| `content_licenses` | one set of terms; the same terms are one row | whatever points at it |
+| `releases` | one version of a collection, with the whole normal pack as canonical JSON | its collection |
+| `release_dependencies` | a collection a release needs, and the release it was matched with | its release |
+| `definitions` | one entry of a release: key, kind, name, `data` | its release |
+| `definition_edges` | a reference from one definition to another, both by release and key | its release |
+| `asset_blobs` | a stored file, once for each digest | nobody: it takes an `asset_refs` row to reach it |
+| `asset_refs` | that a creator handed in a file, or that a release has it, with its license | its creator or release |
+| `campaigns` | a campaign's name, ruleset and creator; its files stay in their folder | its creator |
+| `campaign_sources` | a collection a campaign names, required or suggested, with or without a release | its campaign |
+| `game_releases` | a release a game uses, one for each collection | the game |
+| `game_bindings` | what a key means in a game | the game |
+| `receipts` | what came of a request that had an id | the game, or the library |
+
+- **Whose is it.** The id and the author in a file are claims. Whoever publishes names the creator, and two creators with the same
+  source id have two collections. One person may look after several creators. A collection needs no campaign, and a campaign or game
+  owns no collection. The same collection for a second ruleset is a second row.
+- **Publishing** (`publish`) checks the pack, matches its dependencies, files and references, and keeps everything in one transaction.
+  The worker reads the pack again and makes the digest and all rows from the text it keeps. The same digest again is `unchanged`.
+- **A release does not change.** It is filled while `published_at` is empty; setting that is the last step. From then on triggers refuse
+  every change to the release and to its definitions, edges, dependencies and file references, for any program that opens the database.
+- **Who may see it.** The person who looks after its creator; someone in a game that uses that release; everyone, for what comes with the
+  application. To anyone else it answers as if it were not there. Nothing is looked up by a digest, and a pack that names a file gets it
+  only when the same person handed in that file. The caller says who asks and which game they were let into, and hides `dmOnly` from players.
+- **Exporting** (`exportRelease`) gives the pack with the digest it was published with, checked again. It is for its keeper; `shareable`
+  says whether the licenses let it be passed on.
+- **Games.** `setGameReleases` replaces the whole set at once. It refuses a missing dependency, two releases of one collection, two
+  rulesets, and a key that two collections have until one is chosen. A new release changes no game.
+- **The same request twice.** A write may carry a `request` id. What came of it is kept in the same transaction, for that person, and for a
+  game also within its `epoch`. The same request again is answered from the receipt (without warnings about dependencies); the id with other
+  values is `REQUEST_REUSED`. A refusal is not kept. After `COMMIT_UNCERTAIN`, send it again with its id.
+
+A refusal is an answer, not an error: `status: "refused"` and findings of the contract's shape. Besides the contract's own codes:
+
+| Code | Meaning |
+|---|---|
+| `VERSION_REUSED` | This version label is already published with other contents. |
+| `SOURCE_CONFLICT` | The collection's `uid` belongs to another collection of this creator, or is not the one it had. |
+| `DEPENDENCY_MISSING` | A collection that is needed is not there, or not in the game. A warning when it is optional. |
+| `DEPENDENCY_VERSION` | It is there, but not in a version that is accepted. |
+| `DEPENDENCY_RULESET` | It is for another ruleset. |
+| `DEPENDENCY_AMBIGUOUS` | Two collections have that id. Choose the release. |
+| `REFERENCE_MISSING` | A reference leads to nothing in this collection or in one it needs. |
+| `ASSET_MISSING`, `ASSET_MISMATCH` | The file was not handed in, or is not as the pack describes it. |
+| `RELEASE_UNKNOWN`, `COLLECTION_UNKNOWN` | It is not there, or not for this person to see. |
+| `COLLECTION_TWICE` | A game or campaign names the same collection twice. |
+| `RULESET_MISMATCH` | The parts are for different rulesets. |
+| `KEY_CONFLICT` | Two collections of a game have this key. Choose one. |
+
+**Not built yet:** anything in the server that uses this; import of the application's own content; storing or serving the files themselves
+(`recordAsset` only takes note of one that is stored); readers of the references inside `data`, which each builder brings; previews and
+drafts; switching a collection off for new games; removing collections, unused files or old receipts. Saved games, heroes and monsters in
+play are not in the database: `game_id` points at no table, no receipt has a game's revision, and a hero that keeps an older release
+than its game does not yet keep it readable.
+
 ## Error codes
 
 | Code | What it means | What to do |
@@ -104,6 +170,8 @@ What it cannot do:
 | `STORAGE_FULL` | No room left; the change was undone | Make room, then `reopen()` |
 | `STORAGE_IO` | The disk refused to read or write | Check the disk and the folder's permissions, then `reopen()` |
 | `CONSTRAINT` | The change breaks a rule of the database; it was undone | A fault in the request |
+| `NOT_FOUND` | The creator is not there, or belongs to someone else | A fault in the request |
+| `REQUEST_REUSED` | The id of an earlier request came with other values | Give a new request an id of its own |
 | `UNKNOWN_OPERATION`, `INVALID_ARGUMENT` | The request is not on the list, or has a wrong value | A fault in the caller |
 | `QUEUE_FULL` | 256 requests are waiting; this one was not taken | Try again later |
 | `WRITES_BLOCKED` | An earlier failure stopped saving | Solve that one, then `reopen()` |
@@ -138,11 +206,13 @@ start makes a new one.
 - **An upgrade step:** write the next numbered file in `sqlite/migrations/` and add it to the list in `index.js` with its
   checksum. Never change a released one. A step is SQL only, without transaction commands or `PRAGMA`; foreign keys stay on, and
   a step that leaves a row pointing at nothing is undone.
-- **An operation:** its values go in `OPERATIONS` in `contract.js`, its SQL in `HANDLERS` in `operations.js`. What belongs
+- **An operation:** its values go in `OPERATIONS` in `contract.js`, its SQL in `HANDLERS` in `operations.js` or `content.js`. Work
+  that needs no database, such as making a digest, goes in `PREPARE` and is done before the transaction. What belongs
   together in one action is one operation: two calls are two transactions.
 
 ## Tests
 
 `node --test --test-concurrency=1 app/tests/storage/*.test.js` uses real files and real processes: workers and servers killed
 around a commit and around the change of the marker, several servers at once, a disk that refuses, damaged files and unsupported
-runtimes. Continuous integration runs it on Node 22, 24 and 26 on Linux. Windows and the Alpine image are not covered yet.
+runtimes. For content: the rules of the tables, raw SQL against a published release, a worker that dies at each step of publishing,
+and every example pack out again with its digest. Continuous integration runs it on Node 22, 24 and 26 on Linux. Windows and the Alpine image are not covered yet.

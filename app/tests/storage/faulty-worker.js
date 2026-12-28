@@ -4,7 +4,7 @@
 const { DatabaseSync } = require("node:sqlite");
 const Migrations = require("../../storage/sqlite/migrations/index.js");
 
-const fault = process.env.STORAGE_FAULT, exec = DatabaseSync.prototype.exec;
+const fault = process.env.STORAGE_FAULT, { exec, prepare } = DatabaseSync.prototype;
 let commits = 0;
 const io = () => Object.assign(new Error("disk I/O error"), { code: "ERR_SQLITE_ERROR", errcode: 1034 });
 const AT_COMMIT = {
@@ -22,8 +22,10 @@ DatabaseSync.prototype.exec = function (sql) {
   if (sql === "COMMIT" && commits === 1 && fault === "no-room") exec.call(this, "PRAGMA max_page_count = 1"); // SQLite takes the size it has now
   return done;
 };
+// "exit-at:<text>": the worker is gone at the first statement that begins so, in the middle of a change
+if (fault?.startsWith("exit-at:")) DatabaseSync.prototype.prepare = function (sql) { if (sql.startsWith(fault.slice(8))) process.exit(1); return prepare.call(this, sql); };
 if (fault === "next-version" || fault === "bad-next-version") {
   const load = Migrations.loadMigrations;
-  Migrations.loadMigrations = () => [...load(), { version: 2, name: "test", checksum: "2".repeat(64), sql: "CREATE TABLE later (n INTEGER) STRICT;" + (fault === "bad-next-version" ? "INSERT INTO later VALUES ('x');" : "") }];
+  Migrations.loadMigrations = () => [...load(), { version: load().length + 1, name: "test", checksum: "2".repeat(64), sql: "CREATE TABLE later (n INTEGER) STRICT;" + (fault === "bad-next-version" ? "INSERT INTO later VALUES ('x');" : "") }];
 }
 require("../../storage/sqlite/worker.js");

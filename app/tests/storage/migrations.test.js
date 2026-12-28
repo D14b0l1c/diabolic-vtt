@@ -71,25 +71,25 @@ test("a second upgrade does nothing", t => {
 });
 
 test("an upgrade through the worker: refused until asked for, applied once, nothing the second time, and then too new for this program", async t => {
-  const { dir, file } = await installed(t), fault = "next-version";
+  const { dir, file } = await installed(t), fault = "next-version", next = Migrations.loadMigrations().length + 1;
   await assert.rejects(opened(t, dir, { fault }), refusal("SCHEMA_OUTDATED"));
   await assert.rejects(opened(t, dir, { fault: "bad-next-version", migrate: true }), refusal("MIGRATION_FAILED"));
   let s = await opened(t, dir, { fault, migrate: true });
-  assert.deepEqual([s.health().applied, s.health().schemaVersion], [[2], 2]);
+  assert.deepEqual([s.health().applied, s.health().schemaVersion], [[next], next]);
   await s.close();
   s = await opened(t, dir, { fault, migrate: true });
-  assert.deepEqual([s.health().applied, s.health().schemaVersion], [[], 2]);
+  assert.deepEqual([s.health().applied, s.health().schemaVersion], [[], next]);
   await s.close();
   const before = tree(dir);
   await assert.rejects(opened(t, dir, { migrate: true }), refusal("SCHEMA_TOO_NEW"));
   assert.deepEqual(tree(dir), before, "a newer database is not touched");
-  assert.equal(raw(file, db => Connection.pragma(db, "user_version")), 2);
+  assert.equal(raw(file, db => Connection.pragma(db, "user_version")), next);
 });
 
 const TAMPERED = {
   "a changed sum": ["UPDATE schema_migrations SET checksum = '" + "0".repeat(64) + "'", "SCHEMA_INCONSISTENT"],
   "a missing row": ["DELETE FROM schema_migrations", "SCHEMA_INCONSISTENT"],
-  "a gap": ["UPDATE schema_migrations SET version = 2", "SCHEMA_INCONSISTENT"],
+  "a gap": ["UPDATE schema_migrations SET version = 99 WHERE version = 1", "SCHEMA_INCONSISTENT"],
   "no record": ["DROP TABLE schema_migrations", "SCHEMA_INCONSISTENT"],
   "a lower number than its record": ["PRAGMA user_version = 0", "SCHEMA_INCONSISTENT"],
   "a far newer number": ["PRAGMA user_version = 99", "SCHEMA_TOO_NEW"]
