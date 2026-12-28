@@ -32,6 +32,8 @@ const CODES = {
   NOT_IMPORTED: "This database was not made from saved games, so there is nothing to play in it.",
   GAME_CHANGED: "An older copy was put in the place of this game since. Look at it again first.",
   SOURCE_CHANGED: "The files changed while they were being read, so nothing was taken over.",
+  BACKUP_FAILED: "The backup of the data folder could not be made, so nothing was moved.",
+  SWITCH_INTERRUPTED: "The server was stopped again and again while it moved the games into the database.",
   IMPORT_BLOCKED: "Something that was brought into this database could not be read, or does not fit together. Until that is solved it is not put in use.",
   REQUEST_REUSED: "This request id was already used for something else.",
   UNKNOWN_OPERATION: "There is no such database operation.",
@@ -42,6 +44,7 @@ const CODES = {
   WORKER_CRASHED: "The database worker stopped.",
   NOT_OPEN: "The database is not open.",
   ROWS_OUTDATED: "The rows of this game's characters are not those of the saved game. They are made again when the game is opened.",
+  GAME_DAMAGED: "A saved game does not come back from its tables as it was saved, so it is not opened. Nothing was changed.",
   INTERNAL: "The database failed in an unexpected way."
 };
 
@@ -91,6 +94,8 @@ const HERO = { heroId: ANY, removed: flag, picturePath: optional(PATH), savedAt:
 // never given the DM's by a slip. player: the name the server knows the player by.
 const FOR = { gameId: SLUG, reader: oneOf("dm", "player"), player: optional(text(1000)) }, NAME = text(8000);
 const COLUMN = v => v === null || typeof v === "string" || (typeof v === "number" && Number.isFinite(v)), CHANGED = v => Array.isArray(v) && v.length === 2 && Object.hasOwn(TABLES, v[0]) && Array.isArray(v[1]) && v[1].every(COLUMN);
+// A game kept in tables: what changed in the part of it that has no rows. A name is JSON text.
+const REST = record({ frame: text(100000000), put: list(1000000, v => Array.isArray(v) && v.length === 2 && text(100000000)(v[0]) && text(500000000)(v[1])), drop: list(1000000, text(100000000)) });
 const ROWS = record({ put: list(1000000, v => CHANGED(v) && v[1].length === TABLES[v[0]].cols.length), drop: list(1000000, v => CHANGED(v) && v[1].length === TABLES[v[0]].key) });
 
 // The builders' library. Values are what the builder's own check let through; here only their size and shape are looked at.
@@ -141,6 +146,11 @@ const OPERATIONS = {
   "game.activate": { kind: "write", args: { gameId: SLUG, note: optional(text(1000000)) } },
   "state.add": { kind: "write", args: { gameId: SLUG, format: whole(1, 1), savedAt: MOMENT, text: FILE_TEXT } },
   "state.read": { kind: "read", args: { gameId: SLUG } },
+  "state.saved": { kind: "read", args: { gameId: SLUG } },
+  "state.toTables": { kind: "write", args: { gameId: SLUG } },
+  "state.pieces": { kind: "read", args: { gameId: SLUG } },
+  "state.prove": { kind: "read", args: { gameId: SLUG, epoch: COUNT, rev: whole(0, Number.MAX_SAFE_INTEGER), text: FILE_TEXT } },
+  "state.keepWhole": { kind: "write", args: { gameId: SLUG, epoch: COUNT, rev: whole(0, Number.MAX_SAFE_INTEGER), text: FILE_TEXT } },
   "custom.add": { kind: "write", args: { gameId: SLUG, entries: list(1000, record(CUSTOM)) } },
   "custom.list": { kind: "read", args: { gameId: SLUG } },
   "setup.add": { kind: "write", args: { gameId: SLUG, setups: list(1000, record({ key: HEX, map: optional(text(100000)), savedAt: MOMENT, text: FILE_TEXT })) } },
@@ -157,10 +167,10 @@ const OPERATIONS = {
   "hero.list": { kind: "read", args: {} },
   "hero.read": { kind: "read", args: { heroId: v => typeof v === "string" } },
   // The running game: asked for through play.js. One commit is everything that one turn changed, with its receipt. Of each game: what
-  // it was made on (epoch, rev), and only the parts that changed. A setup without a text is taken away. copyOf: a new game uses the collections that this one uses. rows: what the new live game changes in its rows, if that was worked out; else they are all made again. removed: games that are deleted. passing: the receipt is kept for a time only.
+  // it was made on (epoch, rev), and only the parts that changed. A setup without a text is taken away. copyOf: a new game uses the collections that this one uses. rows: what the new live game changes in its rows, if that was worked out; else they are all made again. tables: the game is to be kept in tables; rest: what changes in the part without rows. removed: games that are deleted. passing: the receipt is kept for a time only.
   "game.commit": { kind: "write", args: {
     games: v => v.length > 0 && list(20, record({ gameId: SLUG, epoch: COUNT, rev: whole(0, Number.MAX_SAFE_INTEGER), replaced: optional(flag), create: optional(record({ ruleset: RULESET, layout: oneOf("root", "folder") })), copyOf: optional(SLUG),
-      record: optional(record({ record: text(1000000), joinCode: optional(WORD), dmKeyHash: optional(WORD) })), state: optional(record({ savedAt: MOMENT, text: FILE_TEXT, rows: optional(ROWS) })),
+      record: optional(record({ record: text(1000000), joinCode: optional(WORD), dmKeyHash: optional(WORD) })), state: optional(record({ savedAt: MOMENT, text: FILE_TEXT, rows: optional(ROWS), tables: optional(flag), rest: optional(REST) })),
       setups: optional(list(100000, record({ key: HEX, map: optional(text(100000)), savedAt: MOMENT, text: optional(FILE_TEXT) }))), names: optional(list(100000, record({ file: ANY, name: ANY }))),
       custom: optional(list(100000, record(CUSTOM))) }))(v),
     removed: optional(list(20, record({ gameId: SLUG, epoch: COUNT, rev: whole(0, Number.MAX_SAFE_INTEGER) }))),
@@ -169,7 +179,7 @@ const OPERATIONS = {
   "receipt.read": { kind: "read", args: { gameId: SLUG, epoch: COUNT, principal: PRINCIPAL, command: JOB_ID } },
   // the same, with the revision up to which receipts of this game were thrown away: { receipt, forgotten }
   "command.look": { kind: "read", args: { gameId: SLUG, epoch: COUNT, principal: PRINCIPAL, command: JOB_ID } },
-  // The game in rows: asked for through repositories/actors.js. A copy of what the live game says; nothing is played from it.
+  // The game in rows: asked for through repositories/actors.js. Of a game that is kept whole they are a copy.
   "rows.check": { kind: "read", args: { gameId: SLUG } },
   "rows.checkHeroes": { kind: "read", args: {} },
   "rows.wanted": { kind: "read", args: { gameId: optional(SLUG) } },

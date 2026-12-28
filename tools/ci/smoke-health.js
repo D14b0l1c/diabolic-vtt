@@ -42,7 +42,7 @@ async function getJson(url) {
   return { status: res.status, body };
 }
 
-// Poll /api/health until it is 200 with ok:true, or the deadline passes. Returns the last answer seen.
+// Poll /api/health until it is 200 with ok:true (and not "preparing": the server is moving its games and plays soon), or the deadline passes. Returns the last answer seen.
 async function waitHealthy(base, timeoutS, isAlive = () => true) {
   const deadline = Date.now() + timeoutS * 1000;
   let last = "no answer yet";
@@ -50,7 +50,7 @@ async function waitHealthy(base, timeoutS, isAlive = () => true) {
     if (!isAlive()) return { ok: false, last: "server process exited" };
     try {
       const { status, body } = await getJson(new URL("/api/health", base));
-      if (status === 200 && body && body.ok === true) return { ok: true, last: JSON.stringify(body) };
+      if (status === 200 && body && body.ok === true && !body.preparing) return { ok: true, last: JSON.stringify(body) };
       last = `HTTP ${status} ${JSON.stringify(body)}`;
     } catch (e) { last = e.cause?.code || e.cause?.message || e.message || String(e); }
     await sleep(1000);

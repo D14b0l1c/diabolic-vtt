@@ -2,6 +2,7 @@
 // Pictures, campaigns, backups and the sign-in records stay files, and the server reads them where they always stood in the data
 // folder. An import kept them under their digests (sqlite/assets.js); the first start puts a copy of each in its place, once. From then
 // on the folder has them, and the server adds and removes files there as ever. The stored ones stay what the import took over.
+// A server that moves its games by itself does it in the same folder: there the files stay where they are and are not stored at all.
 const fs = require("node:fs");
 const path = require("node:path");
 const SafeWrite = require("../engine/safe-write.js");
@@ -52,4 +53,7 @@ async function place(storage, dataDir) {
   return files.length;
 }
 
-module.exports = { place, inPlace };
+// For a database that was made in the very folder of its files: they never left their places, and there is nothing to put there.
+async function standing(storage) { await storage.call("job.start", { id: JOB, job: JOB }); await storage.call("job.finish", { id: JOB, outcome: "done" }); }
+
+module.exports = { place, inPlace, standing };

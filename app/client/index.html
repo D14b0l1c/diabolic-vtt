@@ -904,6 +904,7 @@
 <!-- a player's pop-ups in the middle of the screen, one at a time, each closed with its own button: what the hero was just told
      or given (given.js), and "Who is your hero?" for a player with no hero yet (player.js) -->
 <div id="pausedBanner" role="status" hidden>Paused</div>
+<div id="storageNotice" class="dm-only" role="status" hidden><span id="storageNoticeText"></span> <button id="storageNoticeOk" class="mini" type="button" title="Put this notice away">OK</button></div>
 <section id="tellCard" class="player-only" role="status" aria-live="polite" hidden></section>
 <div id="heroAsk" class="player-only" role="dialog" aria-label="Who is your hero?" hidden></div>
 <div id="nextCard" class="player-only" role="dialog" aria-label="What to do next" hidden></div>
@@ -935,6 +936,7 @@
 <script src="monster-builder.js"></script>
 <script src="creator.js"></script>
 <script src="named-actions.js"></script>
+<script src="storage-notice.js"></script>
 <script src="app.js"></script>
 <script src="map-tab-mode.js"></script>
 <script src="dm-modes.js"></script>

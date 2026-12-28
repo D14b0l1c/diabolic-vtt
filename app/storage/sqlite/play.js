@@ -12,7 +12,7 @@ const COMMAND_HOURS = 24, SWEEP_MS = 600000;
 // Whose the row is that says up to which revision receipts were thrown away. Without it a missing receipt would look like a new command.
 const FORGOTTEN = "system:forgotten";
 // The tables with rows of one game, those that point at another one first.
-const OF_A_GAME = [...GameRows.NAMES.toReversed(), "game_rows", "receipts", "game_bindings", "game_releases", "custom_entries", "snapshots", "map_configs", "game_maps", "backup_manifests", "kept_files", "games"];
+const OF_A_GAME = [...GameRows.NAMES.toReversed(), "game_rows", "receipts", "game_bindings", "game_releases", "custom_entries", "game_rest", "whole_copies", "snapshots", "map_configs", "game_maps", "backup_manifests", "kept_files", "games"];
 const now = () => new Date().toISOString();
 const receiptOf = (db, { gameId, epoch, principal, command }) => {
   const r = db.prepare("SELECT epoch, committed_rev AS rev, request_digest AS digest, result_ref AS result FROM receipts WHERE game_id = ? AND epoch = ? AND principal = ? AND command_id = ?").get(gameId, epoch, principal, command);
@@ -48,7 +48,7 @@ function putGame(db, g) {
   const next = db.prepare("UPDATE games SET rev = rev + 1, epoch = epoch + ? WHERE game_id = ? AND epoch = ? AND rev = ? RETURNING epoch, rev").get(Number(replaced), gameId, epoch, rev);
   if (!next) throw new StorageError("REVISION_CONFLICT", gameId + " is not at " + epoch + "." + rev + " any more.");
   if (g.record) db.prepare("UPDATE games SET metadata = ?, join_code = ?, dm_key_hash = ? WHERE game_id = ?").run(g.record.record, g.record.joinCode ?? null, g.record.dmKeyHash ?? null, gameId);
-  if (g.state) db.prepare("INSERT INTO snapshots (game_id, format, saved_at, payload) VALUES (?, 1, ?, ?) ON CONFLICT (game_id) DO UPDATE SET format = 1, saved_at = excluded.saved_at, payload = excluded.payload").run(gameId, g.state.savedAt, g.state.text);
+  const kept = GameRows.save(db, gameId, { before: { epoch, rev }, after: next, state: g.state }); // whole or in tables
   for (const s of g.setups || []) {
     if (s.text === undefined) db.prepare("DELETE FROM map_configs WHERE game_id = ? AND config_key = ?").run(gameId, s.key);
     else db.prepare("INSERT INTO map_configs (game_id, config_key, map, saved_at, document) VALUES (?, ?, ?, ?, ?) ON CONFLICT (game_id, config_key) DO UPDATE SET map = excluded.map, saved_at = excluded.saved_at, document = excluded.document").run(gameId, s.key, s.map ?? null, s.savedAt, s.text);
@@ -64,8 +64,7 @@ function putGame(db, g) {
     for (const e of g.custom) put.run(gameId, e.key, e.position, e.kind, e.name, e.body);
     GameRows.matchAgain(db, gameId);
   }
-  const sound = GameRows.follow(db, gameId, { before: { epoch, rev }, after: next, text: g.state?.text, rows: g.state?.rows });
-  return { gameId, ...next, ...(!sound && g.state && { rowsFailed: true }) };
+  return { gameId, ...next, ...(!kept.sound && g.state && { rowsFailed: true }), ...(kept.whole && { whole: kept.whole }), ...(kept.anew && { anew: kept.anew }) };
 }
 // A game and everything of it. What it left in the saved heroes stays, and so do the lists of the import and its stored files.
 function removeGame(db, { gameId, epoch, rev }) {

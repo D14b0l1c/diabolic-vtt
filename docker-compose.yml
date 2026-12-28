@@ -50,8 +50,13 @@ services:
       MAP_BUILDER: ${DVTT_MAP_BUILDER:-}
       # 1: all the builders, the Map Builder too, with a library that needs no game. This makes a database in the data volume, and maps kept as files are copied into it once (docs/map-library.md, In the database)
       BUILDERS: ${DVTT_BUILDERS:-}
+      # auto: the server keeps its games in a database. It moves them there by itself at its next start, after a backup, and stays with the
+      # files when that is not possible. files: back to files (docs/engineering/switching-to-the-database.md). Empty: as it is
+      GAME_STORAGE: ${DVTT_GAME_STORAGE:-}
       # EXPERIMENTAL, for test installations only: 1 plays from the database (docs/engineering/switching-to-the-database.md). Leave it empty
       EXPERIMENTAL_DATABASE: ${EXPERIMENTAL_DATABASE:-}
+      # EXPERIMENTAL as well: 1 keeps those games in tables (docs/engineering/sqlite-foundation.md, A game kept in tables). Leave it empty
+      EXPERIMENTAL_DATABASE_TABLES: ${EXPERIMENTAL_DATABASE_TABLES:-}
       # empty (the default) = local AI off; set in .env only when the local-ai profile is used
       OLLAMA_URL: ${OLLAMA_URL:-}
     volumes:

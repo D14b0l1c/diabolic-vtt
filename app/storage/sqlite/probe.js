@@ -38,20 +38,25 @@ function checkFilesystem(dir, { platform = process.platform, statfs = fs.statfsS
   return { ok: true, verified: true, detail: "Local storage." };
 }
 
-// A disk with no room makes the test fail at any of its steps, and SQLite does not always say so (a write-ahead log that cannot be
-// made is an error of its own): the room that is left is asked for too.
-function full(e, dir, statfs = fs.statfsSync) {
-  if (["ENOSPC", "EDQUOT"].includes(e?.code) || e?.errcode === 13) return true; // 13: SQLITE_FULL
-  try { const s = statfs(dir); return s.bavail * s.bsize < 256 * 1024; } catch { return false; }
+// Whether a failure is the disk's and says nothing of the Node.js: STORAGE_FULL, STORAGE_IO or "". SQLite tells some of a full disk as a
+// failure to write, so then the disk is asked.
+function diskTrouble(e, dir) {
+  const family = typeof e?.errcode === "number" ? e.errcode & 0xff : 0;
+  if (["ENOSPC", "EDQUOT"].includes(e?.code) || family === 13) return "STORAGE_FULL";
+  if (![8, 10, 14].includes(family) && !["EIO", "EROFS", "EACCES", "EPERM", "ENOENT", "ENOTDIR", "EMFILE"].includes(e?.code)) return "";
+  try { const s = fs.statfsSync(dir); if (Number(s.blocks) > 0 && Number(s.bavail) * Number(s.bsize) < 1e6) return "STORAGE_FULL"; } catch {}
+  return "STORAGE_IO";
 }
 
 // dir: where the temporary folder is made (the database's own disk, once there is one). load: gives the node:sqlite module.
-// Gives { ok, reason, code, node, sqlite, checks: [{ name, ok, detail }] }; it never throws. code: STORAGE_FULL when that is why.
+// Gives { ok, code, reason, node, sqlite, checks: [{ name, ok, detail }] }; it never throws. code is an error code of contract.js: what
+// is wrong is the Node.js (RUNTIME_UNSUPPORTED), or only the disk that the test was made on (STORAGE_FULL, STORAGE_IO).
 async function probe({ dir = os.tmpdir(), load = loadSqlite } = {}) {
-  const out = { ok: false, reason: "", node: process.version, sqlite: "", checks: [] };
-  const fail = (name, detail) => {
+  const out = { ok: false, code: "", reason: "", node: process.version, sqlite: "", checks: [] };
+  const fail = (name, detail, disk = "") => {
     out.checks.push({ name, ok: false, detail });
-    out.reason = DISK.includes(name) ? detail : detail + " The database needs Node.js 22.22.3 or newer, 24.15.0 or newer, or any 26. This is " + process.version + ".";
+    out.code = disk || "RUNTIME_UNSUPPORTED";
+    out.reason = disk ? detail : DISK.includes(name) ? detail : detail + " The database needs Node.js 22.22.3 or newer, 24.15.0 or newer, or any 26. This is " + process.version + ".";
     return out;
   };
   let sqlite;
@@ -97,8 +102,8 @@ async function probe({ dir = os.tmpdir(), load = loadSqlite } = {}) {
     out.ok = true;
     return out;
   } catch (e) {
-    if (full(e, dir)) { fail(name, why); out.code = "STORAGE_FULL"; out.reason = "The disk of " + dir + " is full."; return out; }
-    return fail(name, why + " (" + String(e?.code || e?.message || e) + ")");
+    const disk = diskTrouble(e, dir), said = "(" + String(e?.code === "ERR_SQLITE_ERROR" ? "SQLite " + e.errcode : e?.code || e?.message || e) + ")";
+    return fail(name, disk === "STORAGE_FULL" ? "Not even a small file for a test fits in " + dir + ". " + said : why + " " + said, disk);
   }
   finally {
     for (const d of open) try { d.close(); } catch {}

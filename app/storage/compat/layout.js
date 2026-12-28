@@ -2,6 +2,8 @@
 // Today's data folder, as the server lays it out (docs/engineering/storage-inventory.md): what each file in it is, by its path
 // alone, and where each part of a game stands.
 
+const { SWITCH, BARRIER } = require("../legacy/games-in-database.js");
+
 const GAME_ID = /^(main|g-[a-z0-9]{10})$/, ROOT_ID = "main"; // as in engine/game-library.js
 const SETUP = /^[0-9a-f]{64}\.json$/, HERO = /^[a-f0-9]{32}\.json$/, HERO_PICTURE = /^[a-f0-9]{64}\.(png|jpg|jpeg|webp|gif)$/, BACKUP_ID = /^[\w-][\w.-]{0,79}$/;
 const BACKUPS = [["before-reset", "reset-copy", /^state-before-reset-.+$/], ["before-restore", "backup", /^before-restore-.+$/], ["manual", "backup", /^game-.+$/]];
@@ -20,6 +22,8 @@ const modeOf = kind => (PRIVATE.has(kind) ? 0o600 : 0o666);
 function classify(path) {
   const parts = path.split("/"), [top, second] = parts;
   if (top === "db") return { kind: "database" };
+  if (top === SWITCH) return { kind: "before-database" };
+  if (path === BARRIER) return { kind: "temporary" }; // a file where the folder of the room setups was: made again whenever it is needed
   if (top === "campaigns") return { kind: "library-campaign" }; // also what an interrupted save left: the library puts it back
   if (top === "games" && parts.length > 2 && GAME_ID.test(second)) {
     if (second === ROOT_ID) return unfinished(parts) ? { kind: "temporary" } : { kind: parts.length === 3 && parts[2] === "game.json" ? "game-record" : "other", gameId: ROOT_ID };

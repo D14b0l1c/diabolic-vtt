@@ -5,6 +5,7 @@
 //   node app/tests/on-database/run.js                      every test file that starts a server
 //   node app/tests/on-database/run.js --part 2/4           a quarter of them
 //   node app/tests/on-database/run.js chat.test.js ...     these
+//   node app/tests/on-database/run.js --tables ...         with the games kept in tables (EXPERIMENTAL_DATABASE_TABLES=1)
 // Options: --at-once <n> (files side by side, 3 without it), --out <folder> (what each file printed, and results.jsonl).
 // listed.json has the tests that cannot pass this way, each with its reason. They run too: one that passes has to be taken off that
 // list. Exits 0 when everything else passes, 1 when not, 2 on bad usage. Node built-ins only.
@@ -53,13 +54,13 @@ function judge(file, { results, ended, servers, faults }, listed) {
   return out;
 }
 
-function runFile(file, out) {
+function runFile(file, out, tables) {
   return new Promise(done => {
     const name = file.replaceAll("/", "-").replace(/\.test\.js$/, ""), at = path.join(out, name), log = fs.openSync(at + ".log", "w"), began = Date.now();
     for (const end of [".jsonl", ".starts", ".faults"]) fs.rmSync(at + end, { force: true });
     const child = spawn(process.execPath, ["--no-warnings", "--require", path.join(__dirname, "hook.js"), "--test-reporter=spec", "--test-reporter-destination=stdout",
       "--test-reporter=" + path.join(__dirname, "reporter.js"), "--test-reporter-destination=" + at + ".jsonl", path.join(TESTS, file)],
-    { cwd: ROOT, stdio: ["ignore", log, log], env: { ...process.env, ON_DATABASE_STARTS: at + ".starts", ON_DATABASE_FAULTS: at + ".faults" } });
+    { cwd: ROOT, stdio: ["ignore", log, log], env: { ...process.env, ON_DATABASE_STARTS: at + ".starts", ON_DATABASE_FAULTS: at + ".faults", ON_DATABASE_TABLES: tables ? "1" : "" } });
     let late = false; const timer = setTimeout(() => { late = true; child.kill("SIGTERM"); setTimeout(() => child.kill("SIGKILL"), 5000).unref(); }, FILE_MS);
     child.on("close", (code, signal) => {
       clearTimeout(timer); fs.closeSync(log);
@@ -70,12 +71,13 @@ function runFile(file, out) {
 }
 
 function parseArgs(argv) {
-  const o = { part: 1, of: 1, atOnce: 3, out: "", files: [] };
+  const o = { part: 1, of: 1, atOnce: 3, out: "", tables: false, files: [] };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === "--part") { const m = /^([1-9]\d?)\/([1-9]\d?)$/.exec(argv[++i] || ""); if (!m || +m[1] > +m[2]) throw new Error("--part needs one of the parts, such as 2/4"); [o.part, o.of] = [+m[1], +m[2]]; }
     else if (a === "--at-once") { if (!/^[1-9]\d?$/.test(argv[++i] || "")) throw new Error("--at-once needs a number"); o.atOnce = +argv[i]; }
     else if (a === "--out") { if (!argv[++i]) throw new Error("--out needs a folder"); o.out = path.resolve(argv[i]); }
+    else if (a === "--tables") o.tables = true;
     else if (a.startsWith("--")) throw new Error("unknown argument: " + a);
     else o.files.push(path.relative(TESTS, fs.existsSync(path.join(TESTS, a)) ? path.join(TESTS, a) : path.resolve(a)).split(path.sep).join("/"));
   }
@@ -89,11 +91,11 @@ async function main(argv) {
   const out = o.out || fs.mkdtempSync(path.join(os.tmpdir(), "on-database-"));
   fs.mkdirSync(out, { recursive: true });
   for (const l of listed.leftOut) console.log("left out  " + l.files + ": " + l.why);
-  console.log(files.length + " files, part " + o.part + " of " + o.of + ". What they print is in " + out + ".");
+  console.log(files.length + " files, part " + o.part + " of " + o.of + (o.tables ? ", games in tables" : "") + ". What they print is in " + out + ".");
   const total = { passed: 0, listed: 0, wrong: 0, files: 0 }, results = path.join(out, "results.jsonl");
   async function take(queue) {
     for (let file; (file = queue.shift());) {
-      const r = await runFile(file, out), j = judge(file, r, listed);
+      const r = await runFile(file, out, o.tables), j = judge(file, r, listed);
       total.passed += j.passed; total.listed += j.listed; total.wrong += j.wrong.length; total.files += j.wrong.length ? 1 : 0;
       fs.appendFileSync(results, JSON.stringify({ file, seconds: r.seconds, servers: r.servers, ...j }) + "\n");
       console.log((j.wrong.length ? "FAIL      " : "ok        ") + file + " (" + j.passed + " passed" + (j.listed ? ", " + j.listed + " listed" : "") + ", " + r.seconds + " s)");

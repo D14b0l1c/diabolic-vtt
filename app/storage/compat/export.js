@@ -39,22 +39,29 @@ async function* rowFiles(storage) {
 }
 
 // What the Workshop has installed goes into a database of its own beside the files, as the Workshop's store makes one when the games are
-// files (engine/workshop-library.js): it knows of a game only which versions it uses. Answers { collections, versions, games }, or null
-// when nothing is installed; then the folder gets no database.
-async function withCollections(folder, from, games, assets, runtime) {
+// files (engine/workshop-library.js): it knows of a game only which versions it uses. Answers { generation, collections, versions, games }, or
+// null when nothing is installed. It is complete, and not in use yet. from, stored: the database with the games, and its store of files; own:
+// the store of the new one.
+async function collectionsAside({ lock, sqlite, from, games, stored, own, installation = crypto.randomUUID() }) {
   const { digest, ...n } = Collections.about(from, games.map(g => g.gameId)) ?? {};
   if (!digest) return null;
+  const made = Generations.begin(lock, installation, sqlite);
+  try {
+    const using = games.filter(g => from.prepare("SELECT 1 FROM game_releases WHERE game_id = ? LIMIT 1").get(g.gameId)), there = Games.create(Direct.over(made.db));
+    Collections.copy(from, made.db, (d, bytes) => own.keep(stored.pathOf(d), { digest: d, bytes }));
+    own.flush();
+    for (const { gameId, ruleset, layout } of using) await there.addGame({ gameId, ruleset, layout });
+    Collections.copyUses(from, made.db, using.map(g => g.gameId));
+    if (Collections.about(made.db, games.map(g => g.gameId)).digest !== digest) throw new StorageError("DATABASE_DAMAGED", "The installed collections were not written as they are.");
+    return { generation: made.finish(), ...n };
+  } catch (e) { made.abandon(); throw e; }
+}
+// The same in a new folder, where it is put in use; without collections the folder gets no database.
+async function withCollections(folder, from, games, stored, runtime) {
+  if (!Collections.about(from, games.map(g => g.gameId))) return null;
   return Generations.maintain(folder, runtime, async (lock, sqlite) => {
-    const made = Generations.begin(lock, crypto.randomUUID(), sqlite);
-    try {
-      const own = Assets.create(folder), using = games.filter(g => from.prepare("SELECT 1 FROM game_releases WHERE game_id = ? LIMIT 1").get(g.gameId)), there = Games.create(Direct.over(made.db));
-      Collections.copy(from, made.db, (d, bytes) => own.keep(assets.pathOf(d), { digest: d, bytes }));
-      own.flush();
-      for (const { gameId, ruleset, layout } of using) await there.addGame({ gameId, ruleset, layout });
-      Collections.copyUses(from, made.db, using.map(g => g.gameId));
-      if (Collections.about(made.db, games.map(g => g.gameId)).digest !== digest) throw new StorageError("DATABASE_DAMAGED", "The installed collections were not written as they are.");
-      Generations.activate(lock, folder, made.finish(), sqlite, { recover: true }); // there is no marker yet: the folder is new
-    } catch (e) { made.abandon(); throw e; }
+    const { generation, ...n } = await collectionsAside({ lock, sqlite, from, games, stored, own: Assets.create(folder) });
+    Generations.activate(lock, folder, generation, sqlite, { recover: true }); // there is no marker yet: the folder is new
     return n;
   });
 }
@@ -132,4 +139,4 @@ function compareFolders(before, after) {
   return out;
 }
 
-module.exports = { exportFiles, compareFolders, rowFiles };
+module.exports = { exportFiles, compareFolders, rowFiles, collectionsAside };

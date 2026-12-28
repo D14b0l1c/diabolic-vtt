@@ -19,6 +19,12 @@ Saved games, room setups and campaign content stay in the data volume and the ca
 - HTTP API v1 routes keep their names and meanings for as long as v1 is served. New fields may be added to answers; clients ignore fields they do not know.
 - While the application is below 1.0.0, a minor release may change behaviour; such changes are listed under "Changed" or "Removed" in the changelog and, when an action is needed, in this guide.
 
+## 1.0.0 to the next release
+
+Nothing has to be done, and nothing changes on its own: games stay in files. New is the setting `DVTT_GAME_STORAGE=auto` in `.env`, with which the server moves its games into a database by itself at its next start, after a backup: [Switching to the database](engineering/switching-to-the-database.md). It is still experimental.
+
+If you have used it and want to return to 1.0.0 or an older version: first `DVTT_GAME_STORAGE=files` and `docker compose up -d` with the newer version, wait until the table opens, then switch back as in the general steps. An older version started without that stops with `EEXIST ... map-configs` and changes nothing.
+
 ## Node 22 to Node 26 LTS (image base, 0.5.0)
 
 The image moves from `node:22-alpine` to Node 26 LTS, pinned exactly: `node:26.15.0-alpine3.25@sha256:86e5f875d14818ce8131f24a3e8936c20694140045b8f03b645e60534852424e` in `app/Dockerfile`. Nothing else changes: the app still has no npm dependencies, and running from source still works on Node 22, 24 or 26 (`engines` in `app/package.json`; CI requires all three).

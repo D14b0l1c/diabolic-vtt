@@ -10,5 +10,6 @@ const server = path.resolve(process.argv[2]), data = path.resolve(process.env.DA
 (noted(data) ? Promise.resolve() : intoDatabase(data)).then(() => {
   process.argv.splice(1, 1);
   process.env.EXPERIMENTAL_DATABASE = "1";
+  if (process.env.ON_DATABASE_TABLES === "1") process.env.EXPERIMENTAL_DATABASE_TABLES = "1";
   require(server);
 }, e => { console.error("The test's files could not be put into a database: " + (e.stack || e)); process.exit(1); });

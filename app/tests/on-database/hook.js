@@ -27,11 +27,11 @@ childProcess.spawn = function (command, args, options, ...rest) {
   if (process.env.ON_DATABASE_STARTS) real.appendFileSync(process.env.ON_DATABASE_STARTS, "x");
   let said = ""; // (some tests end by removing the folder and then the server: what it says about that is no fault)
   for (const out of [child.stdout, child.stderr]) out?.on("data", b => { said += b; for (const line of said.split("\n").slice(0, -1)) if (TROUBLE.test(line) && folders.get(data) === child) wrong(line); said = said.slice(said.lastIndexOf("\n") + 1).slice(-5000); });
-  child.once("exit", () => { try { for (const why of Folder.faults(data)) wrong(why); } catch (e) { wrong("The database of a stopped server could not be looked at: " + e.message); } });
+  child.once("exit", () => { try { for (const why of Folder.faults(data, process.env.ON_DATABASE_TABLES === "1")) wrong(why); } catch (e) { wrong("The database of a stopped server could not be looked at: " + e.message); } });
   return child;
 };
 // What no server of an ordinary test may say, and no stopped one may leave. run.js counts each as a failure of the file.
-const TROUBLE = /^(A turn failed|The end of a turn failed|The game could not be written down|THE CHANGE WAS NOT SAVED|IT IS NOT KNOWN WHETHER|THE LAST SAVED GAME COULD NOT|After a change was saved or given up|An answer could not be|A refusal could not be sent)/;
+const TROUBLE = /^(A turn failed|The end of a turn failed|The game could not be written down|THE CHANGE WAS NOT SAVED|IT IS NOT KNOWN WHETHER|THE LAST SAVED GAME COULD NOT|After a change was saved or given up|An answer could not be|A refusal could not be sent|The tables of game|Game \S+ (is kept as one whole text(?!.*another spacing)|could not be read back))/;
 const wrong = why => { if (process.env.ON_DATABASE_FAULTS) real.appendFileSync(process.env.ON_DATABASE_FAULTS, JSON.stringify(why.slice(0, 1000)) + "\n"); };
 
 // ---------- the test's own look at the files ----------

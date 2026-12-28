@@ -1,6 +1,7 @@
 "use strict";
 // Takes a data folder of today's layout over into a new, separate database (docs/engineering/sqlite-foundation.md). The folder is only read.
-// Asked for by hand, with tools/import_saved_games.js: the server does not load it.
+// Asked for by hand, with tools/import_saved_games.js; and by the server when it moves its own games (../switch/to-database.js), into a
+// database in the same folder. Then the files that stay files are not stored a second time (stays below).
 //
 // The new database stays in a staging folder until everything was read back from it and compared with the files. A run that dies
 // leaves only that folder, which the next run removes. The same files again are found in the database that has them.
@@ -22,6 +23,7 @@ const Json = require("./json-text.js");
 const Discover = require("./discover.js");
 const { rowFiles } = require("./export.js");
 const Elsewhere = require("../legacy/games-in-database.js");
+const { standing } = require("../kept-in-place.js");
 
 const sum = (list, of) => list.reduce((n, x) => n + of(x), 0);
 // How many of each thing there are. Of a discovery, or of a database: the two must agree.
@@ -40,11 +42,11 @@ async function countIn(storage) {
 }
 
 // Puts what was discovered into an empty database, db. assets has the files before their rows are made. installed: the database of the
-// folder that has the Workshop's collections (sqlite/collections.js), or null.
-async function fill(storage, db, assets, found, id, installed) {
+// folder that has the Workshop's collections (sqlite/collections.js), or null; own: the store that their files go to.
+async function fill(storage, db, assets, found, id, installed, own = assets) {
   const games = Games.create(storage), setups = Setups.create(storage), files = Files.create(storage), heroes = Heroes.create(storage), imports = Imports.create(storage);
   await imports.begin({ id, source: found.digest });
-  if (installed) { Collections.copy(installed.db, db, Collections.keeper(found.root, assets)); assets.flush(); }
+  if (installed) { Collections.copy(installed.db, db, Collections.keeper(found.root, own)); own.flush(); }
   // the originals of what could not be read are stored too, also one whose name could not be kept
   const troubled = new Map(found.files.map(f => [f.path, f])), stored = found.files.filter(f => f.bytes && (f.place === "file" || f.odd));
   for (const f of stored) assets.keep(f.from, f);
@@ -125,6 +127,10 @@ function needRoom(dir, found) {
   if (free < need) throw new StorageError("STORAGE_FULL", "It takes about " + Math.ceil(need / 1e6) + " MB and there are " + Math.floor(free / 1e6) + " MB.");
 }
 
+// The files in the place of a store, for a database in the folder of the files themselves: they were measured when they were discovered,
+// and whoever asks for this looks whether they still are what they were.
+const STANDING = { keep() {}, flush() {}, sound: () => true };
+
 // The complete copy that was made from these very files and that nobody has played on: { id } or null. A data folder that has no
 // marker, and something besides such untouched imports, has lost it: that is for a person to look at.
 async function sameImport(target, place, sqlite, source) {
@@ -141,6 +147,30 @@ async function sameImport(target, place, sqlite, source) {
   return found;
 }
 
+// Fills a new database with what was discovered, or finds the one that was filled with the very same and that nobody has played on, and
+// reads it back whole. Not in use yet. stays: the database is in the folder of the files, and always a new one. Only under the lock. Answers { generation, status, asRows }.
+async function bring({ lock, sqlite, target, place, found, stays = false }) {
+  const assets = Assets.create(target), files = stays ? STANDING : assets;
+  assets.sweep();
+  const generation = stays ? null : await sameImport(target, place, sqlite, found.digest);
+  if (generation) {
+    const storage = Direct.open(target, generation, sqlite);
+    try { return { generation, status: "unchanged", asRows: await check(storage, storage.db, files, found, false) }; } finally { storage.close(); }
+  }
+  const installation = place.installation || (place.generations.length ? Generations.describe(target, place.generations[0]).value.installation : crypto.randomUUID());
+  const made = Generations.begin(lock, installation, sqlite);
+  try {
+    const storage = Direct.over(made.db), id = "import-" + made.id.toLowerCase();
+    const installed = found.collections && Collections.open(found.root);
+    try { await fill(storage, made.db, files, found, id, installed, assets); } finally { installed?.close(); }
+    const asRows = await check(storage, made.db, files, found, true);
+    if (Discover.stamp(Discover.look(found.root)) !== found.stamp) throw new StorageError("SOURCE_CHANGED");
+    if (stays) await standing(storage);
+    await Imports.create(storage).finish(id);
+    return { generation: made.finish(), status: "imported", asRows };
+  } catch (e) { made.abandon(); throw e; }
+}
+
 // source: a data folder that no server is using; target: another folder, for the database. activate: puts the new database in use there,
 // which is refused when one is in use already and when something blocks it. Answers { status, generation, activated, ...summary }; status
 // is "imported", or "unchanged" when the target has these files already. Both were read back whole. asRows is what check() answered.
@@ -150,29 +180,11 @@ async function importFiles(source, target, { activate = false, ...runtime } = {}
   fs.mkdirSync(target, { recursive: true });
   needRoom(target, found);
   return Generations.maintain(target, runtime, async (lock, sqlite) => {
-    const place = Generations.inspect(target), marker = fs.existsSync(path.join(lock.dir, "active.json")), assets = Assets.create(target);
+    const place = Generations.inspect(target), marker = fs.existsSync(path.join(lock.dir, "active.json"));
     if (place.state === "recovery" && marker) throw new StorageError("RECOVERY_NEEDED", place.reason);
     if (activate && place.state === "ready") throw new StorageError("ALREADY_INITIALISED", "The new one can only stand beside it. Leave out the wish to put it in use.");
     Generations.sweep(lock);
-    assets.sweep();
-    let generation = await sameImport(target, place, sqlite, found.digest), status = "unchanged", asRows;
-    if (generation) {
-      const storage = Direct.open(target, generation, sqlite);
-      try { asRows = await check(storage, storage.db, assets, found, false); } finally { storage.close(); }
-    } else {
-      const installation = place.installation || (place.generations.length ? Generations.describe(target, place.generations[0]).value.installation : crypto.randomUUID());
-      const made = Generations.begin(lock, installation, sqlite);
-      try {
-        const storage = Direct.over(made.db), id = "import-" + made.id.toLowerCase();
-        const installed = found.collections && Collections.open(found.root);
-        try { await fill(storage, made.db, assets, found, id, installed); } finally { installed?.close(); }
-        asRows = await check(storage, made.db, assets, found, true);
-        if (Discover.stamp(Discover.look(found.root)) !== found.stamp) throw new StorageError("SOURCE_CHANGED");
-        await Imports.create(storage).finish(id);
-        generation = made.finish();
-        status = "imported";
-      } catch (e) { made.abandon(); throw e; }
-    }
+    const { generation, status, asRows } = await bring({ lock, sqlite, target, place, found });
     const answer = { status, generation, activated: false, ...summary(found), asRows };
     if (!activate || answer.blocked) return answer;
     const noted = Elsewhere.note(target); // first: a folder with this database in use is never opened by a server that plays from files
@@ -182,4 +194,4 @@ async function importFiles(source, target, { activate = false, ...runtime } = {}
   });
 }
 
-module.exports = { importFiles, summary };
+module.exports = { importFiles, bring, summary };
