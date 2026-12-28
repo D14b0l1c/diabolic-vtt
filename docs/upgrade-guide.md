@@ -6,10 +6,10 @@ How to move a running Diabolic VTT server from one release to the next without l
 
 1. **Check what is running.** Open `http://<host>:<port>/api/version`. It names the application version, the build (commit) and the HTTP API version.
 2. **Read the notes.** Read every `CHANGELOG.md` section between the running version and the new one, and every section of this guide for those versions.
-3. **Back up the game.** In the DM screen, make a saved-game backup, or copy the data volume while the server is stopped. Never upgrade during a session.
+3. **Back up everything** with one command, and try the backup out: [Back up everything, and get it back](backup-and-restore.md). A release that does not have `tools/installation_backup.js` yet uses the one of the new release: fetch it (the two `git` commands of step 4), make the backup, and only then rebuild. Never upgrade during a session.
 4. **Update and rebuild.** Fetch the release (`git fetch --tags` and `git switch --detach vX.Y.Z`), then `docker compose up -d --build`.
 5. **Check it.** `/api/health` answers `"ok":true`, `/api/version` names the new version, and the DM and a player can join and see the saved game.
-6. **If it goes wrong,** switch back to the previous tag, rebuild, and restore the backup from step 3.
+6. **If it goes wrong,** switch back to the previous tag, rebuild, and [restore the backup](backup-and-restore.md#get-it-back) from step 3 into a new volume.
 
 Saved games, room setups and campaign content stay in the data volume and the campaign folder; an upgrade rebuilds only the application image.
 
