@@ -33,6 +33,8 @@ Campaign packs have their own versions and notes in their folders under `campaig
 - A player's own level-up names that hero; a campaign without Essences no longer mentions them.
 - A story object such as a panel offers only its own choices: no social skills and no attack.
 - Several things found by one search read as separate sentences.
+- An exported or duplicated campaign that had no `campaign.json` (the Halloween campaign) starts new games with vision on, as the original does.
+- Exporting the same campaign gives the same ZIP in every time zone.
 
 ### Changed
 

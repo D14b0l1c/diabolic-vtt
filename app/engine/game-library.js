@@ -233,7 +233,7 @@ function create({ dataDir, contentDir, packsDir = "", title = "Diabolic VTT", wa
     return campaign(ref);
   }
   // A copy of any campaign of the library as a custom campaign with its own id. A pack without campaign.json has every feature
-  // on (as it plays), so the copy's campaign.json says so. A draft's copy is a draft.
+  // on and starts with vision on (as it plays), so the copy's campaign.json says so. A draft's copy is a draft.
   function duplicateCampaign(ref, title) {
     const c = found(ref), name = text(title, 120) || copyName(c.title, campaigns().map(x => x.title), 120), id = freeCampaignId(name);
     const custom = path.join(CAMPAIGNS, "custom"), stage = path.join(custom, id + ".new-" + crypto.randomBytes(4).toString("hex"));
@@ -244,7 +244,7 @@ function create({ dataDir, contentDir, packsDir = "", title = "Diabolic VTT", wa
       try { raw = readJson(path.join(stage, "campaign.json")); CampaignManifest.normalizeManifest(raw); }
       catch (e) {
         if (e.code !== "ENOENT") throw refusal(409, "BAD_CAMPAIGN", "This campaign's campaign.json cannot be used, so it cannot be duplicated.");
-        raw = { version: 1, ruleset: "5e-2014", title: c.title, description: c.description, schemaVersion: SCHEMA_VERSION, features: Object.fromEntries(CampaignManifest.FEATURES.map(k => [k, true])) };
+        raw = CampaignManifest.unwritten({ ...c, schemaVersion: SCHEMA_VERSION });
       }
       const { importedAt: _importedAt, ...rest } = raw, now = isoNow();
       writeJson(path.join(stage, "campaign.json"), { ...rest, id, status: c.status, templateVersion: c.status === "draft" ? 0 : 1, createdAt: now, updatedAt: now });

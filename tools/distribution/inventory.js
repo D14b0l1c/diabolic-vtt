@@ -55,6 +55,11 @@ function everyFile(dir, rel = "", out = []) {
   return out;
 }
 
+// What an export leaves out of a pack: other kinds of file (exportZip) and links. Hidden files (an editor's own settings) are
+// only counted: the library never reads them either.
+const isHidden = rel => /(^|\/)\./.test(rel);
+const leftOut = dir => everyFile(dir).filter(f => !isHidden(f.rel) && (f.link || !CampaignPackage.ALLOWED.test(f.rel))).map(f => f.rel).sort();
+
 // The files a pack's JSON names: "/content/<path>" addresses, and plain paths of a file in a folder of the pack.
 function jsonReferences(value, out = []) {
   if (typeof value === "string") {
@@ -102,18 +107,19 @@ function mountedEntry(dir, folder, scratch) {
 }
 
 // Export and import a pack as the library's routes do (server.js libraryPackageRoute), and compare what comes back.
-function measureZip(dir, entry, scratch) {
+// extra: what a download adds to the pack (build-packs.js); keep: a function given the ZIP before it is thrown away.
+function measureZip(dir, entry, scratch, { extra, keep } = {}) {
   const file = path.join(scratch, "pack.zip"), data = path.join(scratch, "imported"), customDir = path.join(data, "campaigns", "custom");
-  const manifest = { version: 1, ruleset: "5e-2014", id: entry.id, title: entry.title, ...(entry.description ? { description: entry.description } : {}), schemaVersion: GameLibrary.SCHEMA_VERSION,
-    status: "published", features: Object.fromEntries(CampaignManifest.FEATURES.map(k => [k, true])) };
-  const limit = CampaignPackage.LIMITS.zipBytes;
-  let made; try { made = CampaignPackage.exportZip(dir, file, { top: entry.id, manifest }); } catch (e) { return { error: "export: " + e.message }; }
+  const manifest = CampaignManifest.unwritten({ ...entry, schemaVersion: GameLibrary.SCHEMA_VERSION }), limit = CampaignPackage.LIMITS.zipBytes;
+  let made; try { made = CampaignPackage.exportZip(dir, file, { top: entry.id, manifest, extra }); } catch (e) { return { error: "export: " + e.message }; }
   const out = { bytes: made.bytes, sha256: sha(fs.readFileSync(file)), files: made.files, limit, freeBytes: limit - made.bytes, madeManifest: !isFile(path.join(dir, "campaign.json")) };
+  if (keep) keep(file);
   let back; try { back = CampaignPackage.importZip(fs.readFileSync(file), { customDir }); } catch (e) { return { ...out, error: "import: " + [e.message, ...(e.details || [])].join(" ") }; }
   const copy = path.join(customDir, back.id), got = GameLibrary.create({ dataDir: data, contentDir: path.join(scratch, "none") }).campaign("custom/" + back.id);
   const on = f => CampaignManifest.FEATURES.filter(k => !f || f[k]).join(); // no switches: everything is on
-  const changed = GameLibrary.walk(dir).filter(r => r !== "campaign.json" && isFile(path.join(copy, r)) && !fs.readFileSync(path.join(copy, r)).equals(fs.readFileSync(path.join(dir, r))));
-  const same = { id: got && got.id === entry.id, title: got && got.title === entry.title, features: got && on(got.features) === on(entry.features), theme: got && JSON.stringify(got.theme) === JSON.stringify(entry.theme), files: !changed.length };
+  const vision = d => { const m = CampaignManifest.loadManifest(d); return !m || m.visionAtStart; }; // server.js visionAtStart
+  const changed = GameLibrary.walk(dir).filter(r => r !== "campaign.json" && !(isFile(path.join(copy, r)) ? fs.readFileSync(path.join(copy, r)).equals(fs.readFileSync(path.join(dir, r))) : made.left.includes(r)));
+  const same = { id: got && got.id === entry.id, title: got && got.title === entry.title, features: got && on(got.features) === on(entry.features), vision: vision(copy) === vision(dir), theme: got && JSON.stringify(got.theme) === JSON.stringify(entry.theme), files: !changed.length };
   return { ...out, import: { warnings: back.warnings, differs: Object.keys(same).filter(k => !same[k]) } };
 }
 
@@ -144,10 +150,7 @@ function inventory(root = ROOT, { zip = true, accepted = ACCEPTED_OMISSIONS } = 
       if (!entry) { say(p.folder, "the library does not list it"); return null; }
       const id = entry.id;
       if (id !== p.folder) say(id, "it is mounted as " + p.folder + ", which is not its id");
-      // what an export leaves out: other kinds of file (exportZip) and links. Hidden files (an editor's own settings) are only
-      // counted: the library never reads them either.
-      const hidden = p.files.filter(f => /(^|\/)\./.test(f.rel)).length;
-      const left = p.files.map(f => f.rel).filter(r => !/(^|\/)\./.test(r) && (!p.set.has(r) || !CampaignPackage.ALLOWED.test(r))).sort(), ok = accepted[id] || [];
+      const hidden = p.files.filter(f => isHidden(f.rel)).length, left = leftOut(p.dir), ok = accepted[id] || [];
       for (const r of left) if (!ok.includes(r)) say(id, "the export leaves out " + r);
       for (const r of ok) if (!left.includes(r)) say(id, "the accepted omission " + r + " is no longer left out: remove it from the list");
       const lower = new Map();
@@ -212,7 +215,7 @@ function report(r) {
   return out.join("\n");
 }
 
-module.exports = { ACCEPTED_OMISSIONS, APP_PARTS, NOTICES, officialPacks, jsonReferences, noteLinks, inventory, report };
+module.exports = { ACCEPTED_OMISSIONS, APP_PARTS, NOTICES, everyFile, leftOut, mountedEntry, measureZip, officialPacks, jsonReferences, noteLinks, inventory, report };
 
 if (require.main === module) {
   const args = process.argv.slice(2), bad = args.find(a => !["--json", "--check", "--no-zip"].includes(a));

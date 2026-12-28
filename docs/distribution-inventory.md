@@ -16,7 +16,7 @@ These are problems, because each would break a separate download:
 - JSON that names a file the pack does not hold, or spells it in another case;
 - a link into another campaign;
 - two file names that differ only in case;
-- a ZIP the import refuses, or one whose id, title, features, colours or files come back different.
+- a ZIP the import refuses, or one whose id, title, features, vision at the start, colours or files come back different.
 
 ## Measured on 28 December 2026
 
@@ -36,9 +36,9 @@ Commit `7208e0c`. Sizes are bytes; run the report for current numbers.
 
 1. **Each campaign stands on its own.** No campaign links to another, no file is shared between campaigns or with the application, and every file their JSON names is there. All three import with the same files, id, title, features and colours.
 2. **Winter Wonderland is 1 007 495 bytes below the 200 000 000-byte import limit.** One more large picture makes its ZIP impossible to import. `Artwork/` holds 172 341 194 of its bytes. Another 3 480 672 bytes are second copies of a picture the pack already has.
-3. **The same campaign gives a different ZIP in another time zone.** `exportZip` writes a fixed date but reads it in local time. Builds that are compared by checksum need that corrected first.
-4. **Halloween has no `campaign.json`.** The export writes one with every feature on, as the pack plays, but leaves out `visionAtStart`: a new game of the imported copy starts with vision off, and one of the mounted pack with vision on. **Duplicate** does the same. Its id and title come from the folder name it is mounted under, so that name must stay `halloween-haunted-mansion`.
+3. **The same campaign gave a different ZIP in another time zone.** `exportZip` wrote a fixed date but read it in local time. Corrected since.
+4. **Halloween has no `campaign.json`.** The export writes one with every feature on, as the pack plays, but left out `visionAtStart`: a new game of the imported copy started with vision off, and one of the mounted pack with vision on. **Duplicate** did the same. Corrected since. Its id and title come from the folder name it is mounted under, so that name must stay `halloween-haunted-mansion`.
 5. **Two Halloween files are left out of its export:** `Planning/Views/Lairs.base` and `Planning/Views/Monsters.base`. They are views of a note-taking tool that the tabletop never reads, and are the only accepted omissions.
 6. **Halloween's creatures use all 20 creature profiles in `app/monster-profiles/`.** The application must keep them, or the pack must bring its own, before the application is made smaller.
-7. **No pack holds the licence notices.** They are at the repository root. The import refuses `LICENSE` and `LICENSE-CONTENT` inside a campaign because they have no file extension, so a download has to carry them beside the campaign or under another name.
+7. **No pack holds the licence notices.** They are at the repository root. The import refuses `LICENSE` and `LICENSE-CONTENT` inside a campaign because they have no file extension, so a [campaign download](campaign-downloads.md) carries them in `licenses/`, those two with a `.txt` ending.
 8. **Halloween and Winter Wonderland have no description,** so the Start list shows only their titles.
