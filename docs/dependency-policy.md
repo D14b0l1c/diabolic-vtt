@@ -8,6 +8,16 @@ Diabolic VTT runs on Node.js and its standard library alone. The server, the eng
 - **Built-in first.** Use `node:` modules (`node:http`, `node:test`, `node:crypto`, `node:fs`, ...) and browser APIs before reaching for a package. A few dozen lines of our own, with tests, usually beat a package.
 - **Supported runtimes** are the Node.js lines in `app/package.json` `engines` (`^22 || ^24 || ^26`) and the image's base, Node 26 LTS on Alpine (`node:26.15.0-alpine3.25`, pinned by digest in `app/Dockerfile`). Do not use a Node API that the oldest supported line lacks.
 
+### node:sqlite
+
+`node:sqlite` is part of Node.js, so it is not a dependency, but it is younger than the rest and not the same on every line. Only `app/storage/` uses it, and nothing loads that yet ([SQLite foundation](engineering/sqlite-foundation.md)). SQLite 3.51.3 or newer is needed.
+
+| Node.js line | Status of the module | First release with SQLite 3.51.3 |
+| --- | --- | --- |
+| 22 | Absent before 22.5, behind a flag before 22.13, backup from 22.16. Experimental: loading it prints a warning | 22.22.3 |
+| 24 | Experimental before 24.15, a release candidate since | 24.15.0 |
+| 26 | Release candidate | 26.0.0 |
+
 ## Adding a dependency anyway
 
 A dependency is accepted only when all of these are in the same pull request:

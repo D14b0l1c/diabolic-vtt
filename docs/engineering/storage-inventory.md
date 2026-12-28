@@ -111,6 +111,12 @@ The game is one object in memory. An action changes it, the sender is answered a
 | `creator-picture` | POST /api/creator/picture and /remove | `creatorRoute` in server.js; `putPicture`, `removePicture` in engine/campaign-creator.js | a picture of the campaign | running game | after | every screen: the catalog (rules: also that the lists changed) | as creator-settings; a picture, its size | replaced through a temporary file and a rename, not flushed | no | campaign-creator |
 | `creator-materials` | POST /api/creator/materials | `creatorRoute` in server.js; `save` in engine/room-materials.js | what the DM is shown for a room | running game | after | every screen: the catalog (rules: also that the lists changed) | as creator-settings; the lists are valid | replaced through a temporary file and a rename, not flushed, always the same temporary name | no | room-materials, campaign-creator |
 
+### The database (switched off)
+
+| Id | Entry point | Function and file | Reads and writes | Scope | Answered, relative to the write | Told to others | Checks before | How written | In a game backup | Test |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `database` | none in the server: tools/import_built_in_content.js, run by hand | `create`, `activate` in storage/sqlite/generations.js; `acquire` in storage/sqlite/lock.js; `probe` in storage/sqlite/probe.js; `loadSqlite` in storage/sqlite/connection.js | the `db` folder: which database is in use, its lock and the database itself ([SQLite foundation](sqlite-foundation.md)) | server | after | none | the runtime, the lock and the version of the tables | by SQLite in one transaction; the small files are replaced through a temporary file and a rename, flushed | no | storage/built-in |
+
 ### No write of the game
 
 | Id | Entry point | Function and file | Reads and writes | Scope | Answered, relative to the write | Told to others | Checks before | How written | In a game backup | Test |
@@ -170,6 +176,7 @@ Kept in memory only, and lost at a restart: when the DM last did something (`dmA
 | `map-picture` | Uploaded maps | `<game>/map-uploads/` | files stay, named by their contents; rows say which game uses them |
 | `saved-hero` | Saved heroes and their pictures | `saved-heroes/` | server-wide rows with a revision; pictures as the other files |
 | `backup` | Backups of a game | `<game>/backups/` | an exported package of the whole game with its files; the old JSON files stay readable |
+| `database` | The database: published collections, nothing else yet | `db/`, only where the import command made it | what the other rows move into |
 | `reset-copy` | Copies made before a reset | `<game>/state-before-reset-<time>.json` | a backup like any other |
 | `unread-state` | Files that could not be read | `<game>/state.corrupt-<time>.json` | stay files, never imported silently |
 | `sign-in` | Sign-in records | `auth.json` | server-wide rows, never in a backup or export of a game; "last used" may stay delayed |

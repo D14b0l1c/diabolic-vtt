@@ -1,0 +1,170 @@
+"use strict";
+// Which database is the real one. Every complete copy (a generation) has a folder of its own, and one small file names the
+// one in use:
+//
+//   <data>/db/active.json                             the marker: the installation and the generation in use, with a sum
+//   <data>/db/generations/<id>/diabolic.sqlite        a complete database (its -wal and -shm files belong to it)
+//   <data>/db/generations/<id>/generation.json        written last, before the folder gets its name: what the copy is
+//   <data>/db/generations/.staging-<id>/              a copy that was never finished; nothing opens it
+//
+// A new database is made only by initialise(), and only where there is no trace of an earlier one. A marker that is missing or
+// cannot be trusted beside such a trace means recovery: a person chooses with recover(), and nothing is guessed or made anew.
+const fs = require("node:fs");
+const path = require("node:path");
+const crypto = require("node:crypto");
+const SafeWrite = require("../../engine/safe-write.js");
+const { StorageError } = require("../contract.js");
+const Connection = require("./connection.js");
+const Lock = require("./lock.js");
+const Migrations = require("./migrations/index.js");
+const { probe: probeRuntime } = require("./probe.js");
+
+const MARKER = "active.json", GENERATIONS = "generations", MANIFEST = "generation.json", DATABASE = "diabolic.sqlite", STAGING = ".staging-";
+const FORMAT = 1;
+const ID = /^\d{8}T\d{6}Z-[0-9a-f]{8}$/, UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
+// what the game keeps in a data folder today
+const LEGACY = ["state.json", "games", "saved-heroes", "auth.json", "campaigns"];
+
+const sumOf = body => crypto.createHash("sha256").update(JSON.stringify(body)).digest("hex");
+const signed = body => JSON.stringify({ ...body, sha256: sumOf(body) }, null, 2) + "\n";
+// Reads the marker or a manifest. Gives { value } or { problem }.
+function readSigned(file) {
+  let raw;
+  try { raw = JSON.parse(fs.readFileSync(file, "utf8")); }
+  catch (e) { return { problem: e.code === "ENOENT" ? "missing" : e.code ? "unreadable (" + e.code + ")" : "damaged" }; }
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return { problem: "damaged" };
+  const { sha256, ...body } = raw;
+  if (sha256 !== sumOf(body)) return { problem: "damaged" };
+  if (body.format !== FORMAT) return { problem: "from another version of the program" };
+  if (!ID.test(body.generation) || !UUID.test(body.installation)) return { problem: "damaged" };
+  return { value: body };
+}
+// The names in a folder; none when it is not there. Any other failure is not "empty".
+function names(dir) {
+  try { return fs.readdirSync(dir); }
+  catch (e) { if (e.code === "ENOENT") return []; throw new StorageError("STORAGE_IO", "The folder " + dir + " could not be read (" + e.code + ").", { cause: e }); }
+}
+const databaseFile = (dataDir, id) => path.join(dataDir, "db", GENERATIONS, id, DATABASE);
+
+// What is in the data folder, read without changing it or opening a database:
+// { state: "uninitialised" | "ready" | "recovery", reason, installation, generation, generations: [complete ids], unfinished: [folders] }
+function inspect(dataDir) {
+  const db = path.join(dataDir, "db"), top = names(db), inside = names(path.join(db, GENERATIONS));
+  const generations = inside.filter(n => ID.test(n) && !describe(dataDir, n).problem).sort();
+  const unfinished = inside.filter(n => n.startsWith(STAGING)), marker = readSigned(path.join(db, MARKER));
+  const out = { state: "recovery", reason: "", installation: "", generation: "", generations, unfinished };
+  if (marker.value) {
+    const { installation, generation } = marker.value, there = describe(dataDir, generation);
+    if (there.problem) out.reason = "The database in use, " + generation + ", is " + there.problem + ".";
+    else if (there.value.installation !== installation) out.reason = "The database in use, " + generation + ", belongs to another installation.";
+    else Object.assign(out, { state: "ready", installation, generation });
+    return out;
+  }
+  // the lock, its note, a test folder and copies never finished are no trace of a database that was in use
+  const known = n => [Lock.LOCK, Lock.OWNER, Lock.OWNER + ".tmp", GENERATIONS].includes(n) || n.startsWith(".sqlite-probe-");
+  const traces = [...top.filter(n => !known(n)), ...inside.filter(n => !n.startsWith(STAGING))];
+  if (marker.problem === "missing" && !traces.length) out.state = "uninitialised";
+  else out.reason = "The file that names the database in use is " + marker.problem + ".";
+  return out;
+}
+
+// One generation's own description, and whether its database file is there. { value } or { problem }.
+function describe(dataDir, id) {
+  const m = readSigned(path.join(dataDir, "db", GENERATIONS, id, MANIFEST));
+  if (m.problem) return { problem: m.problem === "missing" ? "missing or incomplete" : m.problem };
+  if (m.value.generation !== id) return { problem: "described as another one" };
+  let stat = null;
+  try { stat = fs.lstatSync(databaseFile(dataDir, id)); } catch {}
+  return stat?.isFile() && stat.size > 0 ? m : { problem: "without its database file" };
+}
+
+// Makes a new, empty, complete generation beside any others. It is not in use until activate() names it.
+function create(lock, installation, sqlite) {
+  lock.check();
+  const at = new Date().toISOString(), id = at.replace(/[-:]/g, "").replace(/\.\d+/, "") + "-" + crypto.randomBytes(4).toString("hex");
+  const all = path.join(lock.dir, GENERATIONS), staging = path.join(all, STAGING + id);
+  let db;
+  try {
+    fs.mkdirSync(staging, { recursive: true });
+    const migrations = Migrations.loadMigrations();
+    db = Connection.openDatabase(sqlite, path.join(staging, DATABASE), { create: true });
+    Connection.configure(db);
+    Migrations.applyMigrations(db, migrations);
+    Connection.transaction(db, () => db.prepare("INSERT INTO installation (singleton, installation_id, generation_id, created_at) VALUES (1, ?, ?, ?)").run(installation, id, at));
+    db.close(); // the last connection to close puts the whole log into the database file
+    db = null;
+    SafeWrite.replaceFile(path.join(staging, MANIFEST), signed({ format: FORMAT, installation, generation: id, createdAt: at, schemaVersion: migrations.length }));
+    fs.renameSync(staging, path.join(all, id));
+    SafeWrite.flushFolder(all);
+    SafeWrite.flushFolder(lock.dir);
+  } catch (e) {
+    try { db?.close(); } catch {}
+    throw e.errcode === undefined && e.code && !(e instanceof StorageError) ? new StorageError("STORAGE_IO", "(" + e.code + ")", { cause: e }) : Connection.mapError(e);
+  }
+  return id;
+}
+
+// Opens a closed generation, checks every page and link in it, and closes it.
+function verify(dataDir, id, sqlite) {
+  const about = ID.test(id) ? describe(dataDir, id) : { problem: "not a generation" };
+  if (about.problem) throw new StorageError("GENERATION_INVALID", String(id).slice(0, 40) + " is " + about.problem + ".");
+  const file = databaseFile(dataDir, id), db = Connection.openDatabase(sqlite, file);
+  try {
+    if (Migrations.schemaStatus(db, Migrations.loadMigrations()).version < 1) throw new StorageError("GENERATION_INVALID", "It has no steps at all.");
+    const own = db.prepare("SELECT installation_id, generation_id FROM installation").get();
+    if (own?.installation_id !== about.value.installation || own.generation_id !== id) throw new StorageError("GENERATION_INVALID", "The database belongs to another installation or copy.");
+    const found = Object.values(db.prepare("PRAGMA integrity_check(1)").get())[0];
+    if (found !== "ok") throw new StorageError("DATABASE_DAMAGED", String(found).slice(0, 200));
+    if (db.prepare("PRAGMA foreign_key_check").all().length) throw new StorageError("DATABASE_DAMAGED", "Rows are left that point at nothing.");
+  } catch (e) { throw Connection.mapError(e); }
+  finally { db.close(); }
+  if (fs.existsSync(file + "-wal")) throw new StorageError("GENERATION_INVALID", "Something else has it open.");
+  return about.value;
+}
+
+// Puts a verified generation in use, with the database closed. The marker is replaced in one step: a crash leaves the old one
+// or the new one. A folder that is in recovery is left alone unless recover is true.
+function activate(lock, dataDir, id, sqlite, { recover = false } = {}) {
+  const place = inspect(dataDir), marker = path.join(lock.dir, MARKER);
+  if (place.state === "recovery" && !recover) throw new StorageError("RECOVERY_NEEDED", place.reason);
+  const { installation } = verify(dataDir, id, sqlite);
+  if (place.installation && installation !== place.installation) throw new StorageError("GENERATION_INVALID", id + " belongs to another installation.");
+  lock.check();
+  try {
+    if (recover && fs.existsSync(marker)) fs.copyFileSync(marker, marker + ".replaced-" + Date.now()); // kept, to find out what happened
+    SafeWrite.replaceFile(marker, signed({ format: FORMAT, installation, generation: id, activatedAt: new Date().toISOString() }), { retries: 20 });
+  } catch (e) { throw new StorageError("STORAGE_IO", "(" + e.code + ")", { cause: e }); }
+  return { installation, generation: id };
+}
+
+// The checks every maintenance step starts with, and the lock around it.
+async function maintain(dataDir, { load = Connection.loadSqlite, probe = probeRuntime }, step) {
+  if (!fs.existsSync(dataDir)) throw new StorageError("STORAGE_IO", "The data folder " + dataDir + " is not there.");
+  const runtime = await probe({ load });
+  if (!runtime.ok) throw new StorageError("RUNTIME_UNSUPPORTED", runtime.reason);
+  const sqlite = load(), lock = Lock.acquire(dataDir, { sqlite });
+  try { return step(lock, sqlite); } finally { lock.release(); }
+}
+
+// Makes the first database of an installation. Refused where there is one, where there was one, and, unless
+// besideSavedGames is true, where the game has kept its files: those are not read, and a new database would not have them.
+function initialise(dataDir, { besideSavedGames = false, ...runtime } = {}) {
+  return maintain(dataDir, runtime, (lock, sqlite) => {
+    const place = inspect(dataDir);
+    if (place.state === "ready") throw new StorageError("ALREADY_INITIALISED");
+    if (place.state === "recovery") throw new StorageError("RECOVERY_NEEDED", place.reason);
+    const prior = names(dataDir).filter(n => LEGACY.includes(n));
+    if (prior.length && !besideSavedGames) throw new StorageError("PRIOR_DATA", "Found: " + prior.join(", ") + ".");
+    return activate(lock, dataDir, create(lock, crypto.randomUUID(), sqlite), sqlite, { recover: true }); // there is a generation and no marker now, by our own hand
+  });
+}
+
+// A person's answer to RECOVERY_NEEDED: this generation, named in full, is the one to use.
+function recover(dataDir, id, runtime = {}) {
+  return maintain(dataDir, runtime, (lock, sqlite) => {
+    if (inspect(dataDir).state !== "recovery") throw new StorageError("INVALID_ARGUMENT", "This data folder does not need recovery.");
+    return activate(lock, dataDir, id, sqlite, { recover: true });
+  });
+}
+
+module.exports = { inspect, create, verify, activate, initialise, recover, databaseFile };

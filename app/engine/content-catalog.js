@@ -1,6 +1,7 @@
 "use strict";
 // Source-aware registry for declarative content. Kind-specific validation is
 // injected by trusted application code, never supplied by a content pack.
+const Rulesets=require("./rulesets");
 const KINDS=Object.freeze(["race","subrace","class","subclass","background","feat","spell","weapon","armor","item","ability","effect","creature","companion","condition"]);
 const slug=/^[a-z0-9][a-z0-9-]{0,79}$/;
 function key(v){if(typeof v!=="string"||!slug.test(v))throw new TypeError("Invalid content identifier");return v;}
@@ -25,10 +26,10 @@ function safeData(v,depth=0,budget={nodes:0}){
 }
 function normalizePack(input){
  const p=obj(safeData(input));
- if(p.version!==1||p.ruleset!=="5e-2014")throw new RangeError("Unsupported pack version or ruleset");
+ if(p.version!==1||!Rulesets.isSupported(p.ruleset))throw new RangeError("Unsupported pack version or ruleset");
  const namespace=key(p.namespace);
  if(!["core","local","campaign"].includes(p.source))throw new RangeError("Invalid source");
- if((p.source==="core")!==(namespace==="srd-5-1"))throw new RangeError("Reserved core namespace");
+ if((p.source==="core")!==(namespace===Rulesets.get(p.ruleset).coreNamespace))throw new RangeError("Reserved core namespace");
  const campaignId=p.source==="campaign"?key(p.campaignId):null;
  if(p.source!=="campaign"&&p.campaignId!=null)throw new RangeError("Unexpected campaign association");
  const entries=array(p.entries,2000).map(e=>{

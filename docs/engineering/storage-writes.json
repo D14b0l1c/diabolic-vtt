@@ -163,6 +163,13 @@
     {"file": "app/storage/legacy/room-setups.js", "function": "replace", "operations": ["setup-save", "action-player-door", "story-door", "setups-import", "setups-renumber", "map-rename", "map-delete"], "data": ["room-setup", "map-names"], "calls": {"fs.renameSync": 1, "fs.unlinkSync": 1, "fs.writeFileSync": 1}},
     {"file": "app/storage/legacy/room-setups.js", "function": "save", "operations": ["setup-save", "action-player-door", "story-door", "setups-import"], "data": ["room-setup"], "calls": {"replace": 1}},
     {"file": "app/storage/legacy/room-setups.js", "function": "saveNames", "operations": ["map-rename", "map-delete"], "data": ["map-names"], "calls": {"replace": 1}},
-    {"file": "app/storage/legacy/room-setups.js", "function": "together", "operations": ["setups-import"], "data": ["room-setup"], "calls": {"putBack": 1, "save": 1}}
+    {"file": "app/storage/legacy/room-setups.js", "function": "together", "operations": ["setups-import"], "data": ["room-setup"], "calls": {"putBack": 1, "save": 1}},
+    {"file": "app/storage/sqlite/client.js", "function": "(top level)", "operations": ["database"], "data": ["database"], "calls": {"unseen: worker_threads": 1}},
+    {"file": "app/storage/sqlite/connection.js", "function": "loadSqlite", "operations": ["database"], "data": ["database"], "calls": {"unseen: sqlite": 1}},
+    {"file": "app/storage/sqlite/generations.js", "function": "create", "operations": ["database"], "data": ["database"], "calls": {"fs.mkdirSync": 1, "fs.renameSync": 1, "SafeWrite.replaceFile": 1}},
+    {"file": "app/storage/sqlite/generations.js", "function": "activate", "operations": ["database"], "data": ["database"], "calls": {"fs.copyFileSync": 1, "SafeWrite.replaceFile": 1}},
+    {"file": "app/storage/sqlite/lock.js", "function": "acquire", "operations": ["database"], "data": ["database"], "calls": {"fs.mkdirSync": 1, "fs.unlinkSync": 1, "SafeWrite.replaceFile": 1}},
+    {"file": "app/storage/sqlite/probe.js", "function": "probe", "operations": ["database"], "data": ["database"], "calls": {"fs.mkdtempSync": 1, "fs.rmSync": 1}},
+    {"file": "app/storage/sqlite/worker.js", "function": "(top level)", "operations": ["database"], "data": ["database"], "calls": {"unseen: worker_threads": 1}}
   ]
 }
