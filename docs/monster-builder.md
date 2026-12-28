@@ -1,0 +1,59 @@
+# Monster builder and import
+
+The [Campaign Creator](campaign-creator.md) makes monsters from whole stat blocks: written in a form, started from one of the free rules, or brought in from a file or pasted text. Open **Creator**, **Monsters and NPCs** in a Create session. The short **Quick creature** form is still there for a creature that needs only a few numbers.
+
+## Build a full monster
+
+1. **Build a full monster** opens the form. To start from the free rules, choose one of the 317 creatures of the SRD 5.1 and press **Fill in**.
+2. Fill in the stat block: size, type, armor class, hit points, speed, the six scores, saving throws, skills, senses, defenses and challenge, then its traits, actions, reactions and legendary actions. An action is an attack (to hit, reach or range, damage) or anything else, in words.
+3. **At the table**, under the form, says for each entry what the tabletop does with it:
+   - an attack gets a button that rolls to hit and for damage;
+   - an action with a saving throw gets a button that names the ability and DC and rolls its damage;
+   - everything else is text the DM reads and applies. Riders after a hit, spells, and resistances that depend on the attack ("from nonmagical attacks") are listed there too.
+4. **Add monster** saves it. It joins the monster list at once, with its token picture and encounters as for any other creature. **Edit** opens the same form again.
+
+A monster has one set of numbers for every level. A creature whose profile scales with the party, or has forms or pools, is changed in [its profile file](campaign-authoring.md#creature-profiles) and is never replaced by a stat block. A token already on a map keeps its hit points when its monster is changed.
+
+A power that recharges ("Recharge 5-6") can be used once; the DM rolls the d6 at the start of its turn and presses **Take back** when it recharges. Legendary actions are counted by the DM.
+
+## Import and export
+
+**Import monsters** reads:
+
+- a **monster file** (`.json`): what **Export** writes, one monster's fields, or a list of them;
+- **pasted stat blocks** in the layout of the SRD 5.1, one or many: the name, a line like "Small humanoid (goblinoid), neutral evil", then Armor Class and the rest. Text copied from a PDF may have its lines broken anywhere.
+
+Nothing is saved by reading. Each monster found is listed with what is wrong or was filled in; one that cannot be used yet says why. Tick those to add, or open one in the builder first. A creature of the same name is replaced only when **Replace creatures of the same name** is ticked.
+
+**Export** writes every full monster of the campaign to one file. Token pictures and the DM's own notes are not in it. The files of other programs are not read.
+
+Import only what you may use, and share only what you may share. A monster that starts from the SRD keeps the SRD's credit in its note and in an exported file, and a changed one says that it was changed.
+
+## The file
+
+```json
+{
+  "format": "diabolic-vtt-homebrew",
+  "schemaVersion": 1,
+  "source": { "id": "my-campaign", "sharing": "private" },
+  "packVersion": "1.0.0",
+  "ruleset": "5e-2014",
+  "entries": [
+    { "kind": "monster", "id": "bog-lurker", "name": "Bog Lurker",
+      "data": {
+        "size": "Large", "type": "monstrosity", "alignment": "unaligned",
+        "ac": 13, "acNote": "natural armor", "hp": 45, "hitDice": "6d10 + 12", "speed": "20 ft., swim 40 ft.",
+        "abilities": { "str": 17, "dex": 10, "con": 14, "int": 3, "wis": 12, "cha": 5 }, "cr": "2",
+        "actions": [ { "name": "Bite", "text": "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 12 (2d8 + 3) piercing damage." } ]
+      } }
+  ]
+}
+```
+
+`data` has the fields of an entry of `app/catalogs/srd-5.1/monsters.json`: `size`, `type`, `tags`, `alignment`, `ac`, `acNote`, `hp`, `hitDice`, `speed`, `abilities`, `saves`, `skills`, `vulnerabilities`, `resistances`, `immunities`, `conditionImmunities`, `senses`, `languages`, `cr`, `xp`, `traits`, `actions`, `reactions`, `legendaryIntro` and `legendaryActions` (the lists hold `{ "name", "text" }`), and optionally `source` (`{ "name", "license", "attribution" }`). `size`, `type`, `ac`, `hp` and `abilities` are required. Entries of other kinds are passed over and named. A file holds up to 200 monsters.
+
+## In the campaign
+
+A full monster is the same two files as any creature: its note, and `content/monster-profiles/<Name>.json`. The stat block is kept in the profile file as `statBlock`, beside the numbers made from it. An older version of the application ignores that field and plays the numbers. In the note the DM's own text is under `## Notes`; the stat block above it is written again whenever the monster is saved.
+
+The reading, checking and compiling is `app/engine/monster-statblock.js`; the server and the page use the same module. The route is `POST /api/creator/monsters` ([API](api.md#campaign-creator-and-campaign-packages-json)).

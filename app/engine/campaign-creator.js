@@ -6,6 +6,8 @@
 //   settings        campaign.json: title, description, ruleset, colours, feature switches, vision at start
 //   creatures       a monster or NPC: its note (Monsters/ or NPCs/) and, when it can attack, a creature profile
 //                   (content/monster-profiles/<name>.json, engine/creature-profiles.js) so its attack button rolls
+//   stat blocks     a monster written or imported as a whole stat block (engine/monster-statblock.js): the same note and profile,
+//                   made from it, with the stat block itself kept in the profile file as "statBlock" (docs/monster-builder.md)
 //   pictures        token pictures (Monsters/images, NPCs/images) and handout pictures (Handouts/)
 //   handouts        text notes the DM shows to the players (Handout Notes/, listed in campaign.json "extraNotes")
 //   area events     content/area-events.json (engine/area-events.js), as far as that format goes
@@ -21,6 +23,7 @@ const crypto = require("node:crypto");
 const CampaignManifest = require("./campaign-manifest.js");
 const CampaignTheme = require("./campaign-theme.js");
 const CreatureProfiles = require("./creature-profiles.js");
+const MonsterStatblock = require("./monster-statblock.js");
 const AreaEvents = require("./area-events.js");
 const RoomMaterials = require("./room-materials.js");
 const MapConfiguration = require("./map-configuration.js");
@@ -268,6 +271,7 @@ function putCreature(dir, input) {
   let oldText = null; try { oldText = fs.readFileSync(noteFile, "utf8").replace(/\r\n?/g, "\n"); } catch {}
   let oldProfile = null; try { const v = JSON.parse(fs.readFileSync(profileFile, "utf8")); if (record(v)) oldProfile = v; } catch {}
   const shown = oldText !== null || oldProfile ? creatureOf(dir, role, name) : null, scales = !oneLine(oldProfile);
+  if (shown && shown.statBlock) bad(name + " was made as a full stat block: change it there, so its numbers and its text stay the same.", "STAT_BLOCK", 409);
   const given = k => input[k] !== undefined && input[k] !== "" && input[k] !== null;
   let ac = null, hp = null, attackBonus = null, dc = null;
   if (scales) {
@@ -350,6 +354,53 @@ function putCreature(dir, input) {
   else { try { fs.unlinkSync(profileFile); } catch (e) { if (e.code !== "ENOENT") throw e; } }
   return creatureOf(dir, role, name);
 }
+// Monsters as whole stat blocks, one from the builder or many from a file:
+//   { monsters: [{ role?: "monster" | "npc", data, description? }], replace?: true }
+// data has the fields of engine/monster-statblock.js; description is the DM's own text, kept under "## Notes" in the creature's
+// note. Every monster is checked before the first file is written, so a refused list writes nothing. A creature of the same name is
+// replaced only with replace, and never one whose profile holds what a stat block has no place for (levels, forms, pools).
+const NOTES = "## Notes";
+function putMonsters(dir, input) {
+  const list = record(input) && Array.isArray(input.monsters) ? input.monsters : null;
+  if (!list || !list.length) bad("There is no monster to save.");
+  if (list.length > LIMITS.creatures) bad("A campaign holds up to " + LIMITS.creatures + " creatures.", "TOO_MANY", 507);
+  const ready = [], names = new Set(), taken = [], count = new Set();
+  for (const role of Object.keys(ROLES)) for (const f of listFiles(inside(dir, ROLES[role].folder), /\.md$/i)) count.add(role + "/" + f.replace(/\.md$/i, "").toLowerCase());
+  for (const m of list) {
+    const role = record(m) && m.role === "npc" ? "npc" : "monster", { data, findings } = MonsterStatblock.check(record(m) ? m.data : null);
+    const label = record(m) && record(m.data) && short(m.data.name, 60) || "A monster";
+    if (!data) { const f = findings.find(x => x.severity === "error"); bad(label + ": " + f.message + (f.path ? " (" + f.path + ")" : ""), "BAD_MONSTER"); }
+    const folder = inside(dir, ROLES[role].folder), name = nameOn(folder, data.name.replace(/\//g, "-"), /\.md$/i); // "Succubus/Incubus": a file name has no slash
+    if (!name || !/[a-z]/i.test(name)) bad(label + ": its name needs at least one letter from a to z.", "BAD_MONSTER");
+    if (names.has(name.toLowerCase())) bad('Two of these monsters are called "' + name + '".', "BAD_MONSTER"); names.add(name.toLowerCase());
+    if (count.has((role === "monster" ? "npc" : "monster") + "/" + name.toLowerCase())) bad("There is already " + (role === "monster" ? "an NPC" : "a monster") + " called " + name + ".", "NAME_TAKEN", 409);
+    const profileFile = inside(dir, ...PROFILES.split("/"), name + ".json"); let old = null; try { const v = JSON.parse(fs.readFileSync(profileFile, "utf8")); if (record(v)) old = v; } catch {}
+    const there = count.has(role + "/" + name.toLowerCase()); if (there || old) taken.push(name);
+    if (old && !old.statBlock && (!oneLine(old) || ["forms", "pools", "spellcasting"].some(k => old[k] !== undefined))) bad(name + "'s profile has levels, forms or pools that a stat block cannot hold: change it in " + PROFILES + "/" + name + ".json.", "SCALING_PROFILE", 409);
+    data.name = name;
+    const { profile } = MonsterStatblock.compile(data), full = { version: 1, name, note: ROLES[role].folder + "/" + name + ".md", ...profile, ...(old ? Object.fromEntries(["token", "tokenNames"].filter(k => old[k] !== undefined).map(k => [k, old[k]])) : {}), statBlock: data };
+    if (!CreatureProfiles.check(full, m => { throw new CreatorError(m.replace(/ was left out:/, " cannot be used:"), "BAD_PROFILE"); })) bad(name + "'s statistics could not be used.", "BAD_PROFILE");
+    count.add(role + "/" + name.toLowerCase());
+    ready.push({ role, name, data, full, profileFile, description: record(m) ? m.description : undefined });
+  }
+  if (taken.length && input.replace !== true) bad((taken.length === 1 ? taken[0] + " is" : taken.slice(0, 8).join(", ") + (taken.length > 8 ? " and " + (taken.length - 8) + " more are" : " are")) + " in this campaign already. Choose to replace, or change the name.", "NAME_TAKEN", 409);
+  if (count.size > LIMITS.creatures) bad("The campaign would have more than " + LIMITS.creatures + " creatures.", "TOO_MANY", 507);
+  for (const r of ready) r.note = statBlockNote(dir, r);
+  room(dir, ready.reduce((n, r) => n + Buffer.byteLength(r.note) + 2 * JSON.stringify(r.full).length, 0));
+  for (const r of ready) { writeAtomic(inside(dir, ROLES[r.role].folder, r.name + ".md"), r.note); writeJson(r.profileFile, r.full); }
+  return ready.map(r => creatureOf(dir, r.role, r.name));
+}
+// The note of a stat block: its front matter (the lines a note there has already stay), the stat block, then the DM's own text.
+function statBlockNote(dir, { role, name, data, description }) {
+  let old = ""; try { old = fs.readFileSync(path.join(dir, ROLES[role].folder, name + ".md"), "utf8").replace(/\r\n?/g, "\n"); } catch {}
+  const fm = old.match(/^---\n([\s\S]*?)\n---\n/), front = (fm ? fm[1].split("\n") : []).filter(l => !/^(type|ac|hp):/.test(l));
+  const own = description === undefined ? (old ? ownText(old) : "") : String(description).replace(/\r\n?/g, "\n").replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, "").trim().slice(0, LIMITS.noteChars);
+  return ["---", "type: " + JSON.stringify(ROLES[role].type), "ac: " + data.ac, "hp: " + data.hp, ...front, "---", "# " + name, "", MonsterStatblock.markdown(data), ...(own ? ["", NOTES, "", own] : [])].join("\n") + "\n";
+}
+// The DM's own text in a creature's note: what is under "## Notes", or, in a note no stat block wrote, everything below its head.
+function ownText(text) {
+  const at = text.indexOf("\n" + NOTES + "\n"); return at >= 0 ? text.slice(at + NOTES.length + 2).trim() : /^\| STR \| DEX \|/m.test(text) ? "" : noteFacts(text).description;
+}
 // The top of a note's body as putCreature writes it: { heading: "# Name" or "", head: the facts line and the attack and power lines }.
 function noteHead(body) {
   const lines = body.split("\n"), out = { heading: "", head: [] }; let i = 0;
@@ -375,10 +426,13 @@ function creatureOf(dir, role, name) {
   const line = oneLine(profile) && profile && profile.statLines && profile.statLines[0] || {}; // a profile that scales has no one set of numbers
   let text = ""; try { text = fs.readFileSync(path.join(dir, folder, name + ".md"), "utf8").replace(/\r\n?/g, "\n"); } catch {}
   const note = noteFacts(text);
+  // a stat block kept in the profile: checked again, because a campaign may come from anywhere
+  const statBlock = profile && profile.statBlock ? MonsterStatblock.check(profile.statBlock).data : null;
+  if (statBlock) note.description = ownText(text);
   const pic = listFiles(path.join(dir, folder, "images"), PICTURE).find(f => f.replace(PICTURE, "").toLowerCase() === (name + " token").toLowerCase());
   return { role, name, path: folder + "/" + name + ".md", ac: line.ac ?? note.ac, hp: line.hp ?? note.hp, description: note.description, attacks: profile ? (profile.attacks || []).map(a => ({ name: a.name, kind: a.kind, damage: a.fixedDamage, damageType: a.damageType || "", reach: a.reach, range: a.range, bonus: a.bonus })) : [],
     powers: profile ? (profile.powers || []).map(p => ({ name: p.name, text: p.text || "" })) : [], type: profile && profile.type || note.type, speed: profile && profile.speed || note.speed, senses: profile && profile.senses || note.senses, abilities: profile && profile.abilities || null,
-    attackBonus: line.attack ?? null, saveDc: line.dc ?? null, profile: !!profile, scales: !oneLine(profile), token: pic ? "/content/" + encodeURI(folder + "/images/" + pic) : null };
+    attackBonus: line.attack ?? null, saveDc: line.dc ?? null, profile: !!profile, scales: !oneLine(profile), ...(statBlock ? { statBlock } : {}), token: pic ? "/content/" + encodeURI(folder + "/images/" + pic) : null };
 }
 function listCreatures(dir) {
   const out = [];
@@ -720,4 +774,4 @@ function validatePack(dir) {
 }
 
 module.exports = { LIMITS, FEATURE_LABELS, SKILL_NAMES, CLASS_IDS, CreatorError, fileName, getSettings, putSettings, putPicture, removePicture, listPictures, putHandout, removeHandout, listHandouts,
-  putCreature, listCreatures, removeCreature, listEvents, putEvent, removeEvent, RULE_FORM, listGoals, putGoal, listRules, putRule, removeRule, validatePack, folderBytes };
+  putCreature, putMonsters, listCreatures, removeCreature, listEvents, putEvent, removeEvent, RULE_FORM, listGoals, putGoal, listRules, putRule, removeRule, validatePack, folderBytes };
