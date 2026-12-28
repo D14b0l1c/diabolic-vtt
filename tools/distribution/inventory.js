@@ -29,7 +29,7 @@ const ACCEPTED_OMISSIONS = Object.freeze({
   "halloween-haunted-mansion": ["Planning/Views/Lairs.base", "Planning/Views/Monsters.base"],
 });
 const NOTICES = Object.freeze(["LICENSE", "LICENSE-CONTENT", "LICENSE-SRD.md", "THIRD-PARTY-NOTICES.md", "ASSET-LICENSES.md"]);
-const APP_PARTS = Object.freeze(["package.json", "version.js", "server.js", "openapi.json", "client", "engine", "monster-profiles", "catalogs"]); // what app/Dockerfile copies from app/
+const APP_PARTS = Object.freeze(["package.json", "version.js", "server.js", "openapi.json", "client", "engine", "monster-profiles", "catalogs", "installer"]); // what app/Dockerfile copies from app/
 
 const sha = b => crypto.createHash("sha256").update(b).digest("hex");
 const isFile = f => { try { return fs.statSync(f).isFile(); } catch { return false; } };

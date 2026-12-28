@@ -6,12 +6,12 @@
 |---|---|
 | `<id>.zip` | One campaign ([campaign downloads](campaign-downloads.md)) |
 | `diabolic-vtt-campaigns-<version>.zip` | Every campaign ZIP, for someone who has the application |
-| `diabolic-vtt-setup-<version>.zip` | A host who picks their campaigns: the Compose file, settings, instructions and an empty `packs` folder ([selected campaigns](selected-campaigns.md)) |
+| `diabolic-vtt-setup-<version>.zip` | A host who picks their campaigns: the Compose file, settings, the [installer](installer.md), instructions and an empty `packs` folder ([selected campaigns](selected-campaigns.md)) |
 | `diabolic-vtt-full-<version>.zip` | A host who wants everything: the setup with every campaign already in `packs/` |
 | `catalog-<version>.json` | Programs: the image, the commit, and each campaign's ruleset, pack schema, revision, sizes and checksum |
 | `SHA256SUMS` | Checking a download: `sha256sum --check SHA256SUMS` |
 
-The setup and full downloads do not hold the application image. Docker downloads it at the first start.
+The setup and full downloads do not hold the application image. Docker downloads it at the first start. Files unpacked from a ZIP made here are not marked as programs, so the installer is started with `sh dvtt`, not `./dvtt`.
 
 ## Make and check them
 

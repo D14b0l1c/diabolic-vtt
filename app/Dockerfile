@@ -8,6 +8,8 @@ COPY client ./client
 COPY engine ./engine
 COPY monster-profiles ./monster-profiles
 COPY catalogs ./catalogs
+# not part of the server: distribution/dvtt runs it in a container of its own (docs/installer.md)
+COPY installer ./installer
 # The licence notices live at the repository root, outside the ./app build context. They come from the named build
 # context "licenses": docker-compose.yml sets it (additional_contexts), and a plain build passes --build-context licenses=.
 # from the repository root. The root .dockerignore lets only these files into that context.

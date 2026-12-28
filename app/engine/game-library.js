@@ -416,4 +416,4 @@ function publicGame(r, { withCode = false } = {}) {
 function publicCampaign(c) {
   return { ref: c.ref, id: c.id, kind: c.kind, source: c.source, title: c.title, description: c.description, schemaVersion: c.schemaVersion, templateVersion: c.templateVersion, status: c.status, features: c.features, theme: c.theme };
 }
-module.exports = { create, publicGame, publicCampaign, themeOf, SCHEMA_VERSION, ROOT_ID, GAME_ID, CODE, fingerprint, walk, copyPack };
+module.exports = { create, publicGame, publicCampaign, themeOf, SCHEMA_VERSION, ROOT_ID, GAME_ID, CODE, fingerprint, walk, copyPack, moveFolder };

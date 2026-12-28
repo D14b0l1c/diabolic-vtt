@@ -229,6 +229,22 @@ jobs:
           docker restart "$CONTAINER-packs"
           node tools/ci/smoke-health.js --url http://127.0.0.1:38082 --timeout 90
           node tools/ci/check-library.js --url http://127.0.0.1:38082 --expect mounted/halloween-haunted-mansion --expect mounted/starter-campaign --expect mounted/winter-wonderland
+      # distribution/dvtt with everything but Compose: the installer inside the image, on a folder of its own (docs/installer.md)
+      - name: The installer in the image changes campaigns, says when there is nothing to do, and goes back
+        run: |
+          table="$RUNNER_TEMP/my table"; mkdir -p "$table/packs"
+          step() { want=$1; shift; code=0; docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges --user "$(id -u):$(id -g)" --mount "type=bind,source=$table,target=/install" --mount "type=bind,source=$RUNNER_TEMP/downloads,target=/release,readonly" --entrypoint node "$IMAGE" installer/cli.js "$1" --install /install --release /release --image "$IMAGE" "${@:2}" || code=$?; [ "$code" = "$want" ]; }
+          change() { step 10 preview "$@" && step 10 prepare "$@" && step 0 switch && step 0 commit; }
+          change setup --packs starter-campaign,winter-wonderland
+          step 0 preview setup --packs starter-campaign,winter-wonderland
+          change packs disable winter-wonderland
+          step 0 preview packs verify
+          [ "$(ls "$table/packs")" = starter-campaign ]
+          change rollback
+          step 0 preview packs verify
+          rm -r "$RUNNER_TEMP/packs"/*/ && cp -r "$table/packs/." "$RUNNER_TEMP/packs/"
+          docker restart "$CONTAINER-packs"
+          docker exec "$CONTAINER-packs" node installer/cli.js probe --expect starter-campaign,winter-wonderland --absent halloween-haunted-mansion
       - name: Container log
         if: always()
         run: |

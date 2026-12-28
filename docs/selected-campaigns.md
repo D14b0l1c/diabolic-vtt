@@ -8,6 +8,8 @@ Someone who only wants to play in a friend's game installs nothing: they open th
 
 ## Set it up
 
+By hand, as here, or with the [installer](installer.md).
+
 1. Put the `distribution` folder where you want to keep it. Commands below run inside it.
 2. Copy `.env.example` to `.env` and set `DVTT_IMAGE` to the image you were given. Set `DVTT_PASSPHRASE` too if you want the DM dashboard to ask for one.
 3. Unpack the campaign ZIPs you want into `packs/`. Each makes one folder, for example `packs/winter-wonderland/`. None at all is fine: import or make a campaign on the dashboard later.
@@ -20,6 +22,8 @@ Someone who only wants to play in a friend's game installs nothing: they open th
 `docker compose down` stops it. Your games stay in the Docker volume `diabolic-vtt-data`. Never use `docker compose down -v`: it deletes them.
 
 ## Change the campaigns
+
+The [installer](installer.md) does this with one command: it checks the files, shows a plan first and can go back. By hand:
 
 | To | Do this, then `docker compose restart` |
 |---|---|

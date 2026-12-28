@@ -1,6 +1,6 @@
 # Diabolic VTT from a ready-made image, with only the campaigns you choose. No source code is needed.
 #   1. copy .env.example to .env and set DVTT_IMAGE
-#   2. unpack the campaign ZIPs you want into packs/ (none is fine)
+#   2. unpack the campaign ZIPs you want into packs/ (none is fine), or let the installer do it: docs/installer.md
 #   3. docker compose up -d        then open http://localhost:30000
 #      docker compose down         stops it; your games are kept in the data volume
 # docs/selected-campaigns.md in the repository explains each step. The docker-compose.yml there builds the image from source

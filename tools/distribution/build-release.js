@@ -3,7 +3,7 @@
 //
 //   <id>.zip                          each official campaign (build-packs.js)
 //   catalog-<version>.json            what the release holds: the image, and each campaign's version, size and checksum
-//   diabolic-vtt-setup-<version>.zip  the Compose file, settings, catalog and an empty packs folder
+//   diabolic-vtt-setup-<version>.zip  the Compose file, settings, installer, catalog and an empty packs folder
 //   diabolic-vtt-full-<version>.zip   the same with every campaign already unpacked in packs/
 //   diabolic-vtt-campaigns-<version>.zip  every campaign ZIP, the catalog and the licence notices
 //   SHA256SUMS                        the checksum of each of these files
@@ -41,9 +41,10 @@ function bundles(root, from, to, catalog) {
   const n = names(catalog.release), entry = (name, data) => ({ name: TOP + name, read: () => (typeof data === "function" ? data() : Buffer.from(data)) });
   const text = rel => fs.readFileSync(path.join(root, ...rel.split("/")), "utf8").replace(/\r\n/g, "\n");
   const settings = text("distribution/.env.example"), line = "\nDVTT_IMAGE=\n"; if (!settings.includes(line)) throw new Error("distribution/.env.example has no empty DVTT_IMAGE line");
+  const page = name => text("docs/" + name).replace(/\]\((?!https?:|#)([^)#]+)(#[^)]*)?\)/g, (_, f, a = "") => "](https://github.com/D14b0l1c/diabolic-vtt/blob/" + catalog.commit + "/docs/" + f + a + ")"); // its links lead to the repository
   const legal = Object.entries(Build.notices(root)).map(([name, data]) => entry(name, data));
   const setup = [entry("compose.yaml", text("distribution/compose.yaml")), entry(".env.example", settings.replace(line, () => "\nDVTT_IMAGE=" + catalog.image + "\n")), entry("catalog.json", json(catalog)),
-    entry("How to set up.md", text("docs/selected-campaigns.md").replace(/\]\((?!https?:|#)([^)#]+)(#[^)]*)?\)/g, (_, f, a = "") => "](https://github.com/D14b0l1c/diabolic-vtt/blob/" + catalog.commit + "/docs/" + f + a + ")")), entry("packs/README.txt", text("distribution/packs/README.txt")), ...legal];
+    entry("dvtt", text("distribution/dvtt")), entry("dvtt.ps1", text("distribution/dvtt.ps1")), entry("How to set up.md", page("selected-campaigns.md")), entry("The installer.md", page("installer.md")), entry("packs/README.txt", text("distribution/packs/README.txt")), ...legal];
   CampaignPackage.writeZip(path.join(to, n.setup), setup);
   // one campaign's files are in memory at a time: each is read again when its first entry is written
   let open = { id: "", files: new Map() };

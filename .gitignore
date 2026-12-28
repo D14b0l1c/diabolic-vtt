@@ -13,3 +13,7 @@ __pycache__/
 /Reference Materials/Rulebooks/
 # the campaigns a host unpacks for the ready-made image (docs/selected-campaigns.md)
 /distribution/packs/*/
+# what the installer keeps beside distribution/compose.yaml (docs/installer.md)
+/distribution/.dvtt/
+/distribution/install.lock.json
+/distribution/release/
