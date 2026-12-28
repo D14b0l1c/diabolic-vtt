@@ -17,7 +17,7 @@ const { folder, tree, raw } = require("./storage-kit.js");
 const Play = require("./play-server-kit.js");
 const { NOTE } = require("../../storage/legacy/games-in-database.js");
 
-const ROOT = path.join(__dirname, "../../.."), TOOL = path.join(ROOT, "tools/installation_backup.js");
+const ROOT = path.join(__dirname, "../../.."), TOOL = path.join(ROOT, "tools/installation_backup.js"), WINDOWS = process.platform === "win32";
 const run = (args, env = {}) => { const r = spawnSync(process.execPath, [TOOL, ...args], { encoding: "utf8", env: { ...process.env, ...env } }); return { code: r.status, out: r.stdout, err: r.stderr }; };
 const put = (dir, rel, data = rel) => { const f = path.join(dir, ...rel.split("/")); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, data); return f; };
 const refused = why => e => { assert.ok(e instanceof Tool.Refusal, e.stack); assert.match(e.message, why); return true; };
@@ -136,15 +136,17 @@ test("a crashed server's log is in the copy, and a database that needs recovery 
   assert.equal(p.sets().length, 1);
 });
 
-test("a link, wherever it leads, and what is no file stop the backup with their name", { skip: process.platform === "win32" }, async t => {
+test("a link, wherever it leads, and what is no file stop the backup with their name", async t => {
   const p = place(t), secret = put(p.root, "outside/secret.txt"), link = path.join(p.data, "uploads");
-  for (const target of [path.dirname(secret), secret, "state.json", "nowhere"]) {
-    fs.symlinkSync(target, link);
+  for (const target of WINDOWS ? [path.dirname(secret), path.join(p.root, "nowhere")] : [path.dirname(secret), secret, "state.json", "nowhere"]) { // without more rights Windows links only folders
+    fs.symlinkSync(target, link, "junction");
     await assert.rejects(p.backup(), refused(/uploads is a link/));
     fs.unlinkSync(link);
   }
-  assert.equal(spawnSync("mkfifo", [link]).status, 0);
-  await assert.rejects(p.backup(), refused(/uploads is not an ordinary file/));
+  if (!WINDOWS) { // there is no such file on a Windows disk
+    assert.equal(spawnSync("mkfifo", [link]).status, 0);
+    await assert.rejects(p.backup(), refused(/uploads is not an ordinary file/));
+  }
   assert.deepEqual(p.sets(), []);
 });
 
@@ -199,7 +201,7 @@ test("a set that is not as its list says is found out: a changed byte, a missing
   assert.match(await problems(spoiled(s => put(s, "data/uploads/new.png"))), /uploads\/new\.png is in the set and not in its list/);
   assert.match(await problems(spoiled(s => put(s, "notes.txt"))), /notes\.txt is in the set/);
   assert.match(await problems(spoiled(s => relist(s, m => { m.files[0].path = "../../escape"; }))), /leads out of the folder/);
-  if (process.platform !== "win32") assert.match(await problems(spoiled(s => { fs.unlinkSync(inSet(s, "auth.json")); fs.symlinkSync(path.join(p.data, "auth.json"), inSet(s, "auth.json")); })), /auth\.json is a link/);
+  assert.match(await problems(spoiled(s => { fs.unlinkSync(inSet(s, "auth.json")); fs.symlinkSync(WINDOWS ? p.data : path.join(p.data, "auth.json"), inSet(s, "auth.json"), "junction"); })), /auth\.json is a link/);
   for (const [why, fn] of [[/newer version.*format 2.*9\.0\.0 or newer/, s => relist(s, m => { m.format = 2; m.application = "9.0.0"; })], [/changed after it was written/, s => { const f = path.join(s, Tool.MANIFEST); fs.writeFileSync(f, fs.readFileSync(f, "utf8").replace('"live-state"', '"live-stale"')); }],
     [/manifest\.json is damaged/, s => fs.truncateSync(path.join(s, Tool.MANIFEST), 200)], [/never finished/, s => fs.unlinkSync(path.join(s, Tool.MANIFEST))], [/not the list of a backup set/, s => fs.writeFileSync(path.join(s, Tool.MANIFEST), "{}")]]) {
     const set = spoiled(fn), to = path.join(p.root, "never");
@@ -244,12 +246,12 @@ test("a target that is missing, full, not writable, a file or in the data folder
   await back(path.join(p.root, "none"), /There is no folder/);
   await back(put(p.root, "file"), /is not a folder/);
   await back(p.data, /is in the data folder/); await back(path.join(p.data, "games"), /is in the data folder/);
-  if (process.platform !== "win32") { fs.symlinkSync(path.join(p.data, "games"), path.join(p.root, "link")); await back(path.join(p.root, "link"), /is in the data folder/); }
+  fs.symlinkSync(path.join(p.data, "games"), path.join(p.root, "link"), "junction"); await back(path.join(p.root, "link"), /is in the data folder/);
   let left = 30;
   let undo = swap(t, "writeSync", (real, fd, b, at) => { if (left <= 0) throw Object.assign(new Error("full"), { code: "ENOSPC" }); const n = real(fd, b, at, Math.min(left, b.length - at)); left -= n; return n; });
   await back(p.to, /no room left/); undo(); assert.deepEqual(p.sets(), []);
   undo = swap(t, "statfsSync", () => ({ blocks: 100, bavail: 0, bsize: 4096 })); await back(p.to, /not enough room/); undo();
-  undo = swap(t, "mkdirSync", (real, d, ...a) => { if (String(d).startsWith(fs.realpathSync(p.to))) throw Object.assign(new Error("no"), { code: "EACCES" }); return real(d, ...a); }); await back(p.to, /Nothing can be written/); undo();
+  undo = swap(t, "mkdirSync", (real, d, ...a) => { if (String(d).startsWith(fs.realpathSync.native(p.to))) throw Object.assign(new Error("no"), { code: "EACCES" }); return real(d, ...a); }); await back(p.to, /Nothing can be written/); undo();
   fs.mkdirSync(path.join(p.root, "nothing", "uploads"), { recursive: true });
   await assert.rejects(Tool.backup({ data: path.join(p.root, "nothing"), to: p.to }, () => {}), refused(/nothing to back up/));
   assert.deepEqual(p.sets(), []);

@@ -2,6 +2,7 @@
 // One connection to a database file: opened, recognised, set up and read back, and its transactions. Used by the worker, and
 // by the maintenance steps that run with no worker (sqlite/generations.js).
 const fs = require("node:fs");
+const path = require("node:path");
 const { StorageError } = require("../contract.js");
 
 const APPLICATION_ID = 0x44565454; // "DVTT", in the file's own header: a file without it is not ours
@@ -9,6 +10,10 @@ const SETTINGS = { busy_timeout: 2500, foreign_keys: 1, synchronous: 2 /* FULL *
 
 // Loaded only when the database is really wanted: on some Node lines loading it prints a warning, on others it is not there.
 const loadSqlite = () => require("node:sqlite");
+
+// A path as SQLite is given it. On Windows it opens no path of more than 260 letters unless it is written in this longer way, which
+// fs does by itself. On other systems it is the path as it is.
+const fullName = file => path.toNamespacedPath(file);
 
 const pragma = (db, sql) => Object.values(db.prepare("PRAGMA " + sql).get() || {})[0];
 
@@ -29,7 +34,7 @@ function openDatabase(sqlite, file, { create = false, readOnly = false } = {}) {
     throw new StorageError("GENERATION_INVALID", create ? "A database file is already there." : "The database file is missing or empty.");
   let db;
   try {
-    db = new sqlite.DatabaseSync(file, { enableForeignKeyConstraints: true, allowExtension: false, readOnly });
+    db = new sqlite.DatabaseSync(fullName(file), { enableForeignKeyConstraints: true, allowExtension: false, readOnly });
     db.exec("PRAGMA busy_timeout = " + SETTINGS.busy_timeout);
     if (create) db.exec("PRAGMA application_id = " + APPLICATION_ID);
     if (pragma(db, "application_id") !== APPLICATION_ID) throw new StorageError("DATABASE_DAMAGED", "The file is not a Diabolic VTT database.");
@@ -70,4 +75,4 @@ function transaction(db, fn) {
   return result;
 }
 
-module.exports = { APPLICATION_ID, SETTINGS, loadSqlite, mapError, openDatabase, configure, transaction, pragma };
+module.exports = { APPLICATION_ID, SETTINGS, loadSqlite, fullName, mapError, openDatabase, configure, transaction, pragma };

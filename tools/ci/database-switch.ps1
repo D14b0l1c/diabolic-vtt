@@ -37,7 +37,7 @@ function Invoke-Page([string]$line, [string]$expected) {
   $text = Invoke-Expression $line | Out-String
   Write-Host $text
   if ($LASTEXITCODE) { throw "It ended with $LASTEXITCODE." }
-  if ($text -notmatch $expected -or $text -match "FAIL|BLOCKS") { throw "It did not say: $expected" }
+  if ($text -notmatch $expected -or $text -cmatch "FAIL|BLOCKS") { throw "It did not say: $expected" }
 }
 function Start-Server([string]$data, [switch]$database) {
   $env:DATA_DIR = $data
@@ -99,5 +99,13 @@ try {
   Start-Server "./vtt-data"; Wait-Server
   Use-Table --has "Before the switch."
   Stop-Server
+
+  # a drive letter that stands for a folder on the network is found out: SQLite's locks cannot be trusted there
+  net use V: "\\localhost\$((Get-Location).Drive.Name)$"
+  if ($LASTEXITCODE) { throw "There is no network drive to try." }
+  $text = cmd /c "node tools/import_saved_games.js --source ./vtt-data-files --target V:\vtt-data-network 2>&1" | Out-String
+  Write-Host $text
+  net use V: /delete
+  if ($text -notmatch "FILESYSTEM_UNSUPPORTED") { throw "A database on a network drive was not refused." }
   Write-Host "`nDONE  there and back"
 } finally { if ($server -and -not $server.HasExited) { $server.Kill() } }

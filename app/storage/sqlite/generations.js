@@ -163,7 +163,7 @@ async function copyTo(dataDir, id, file, sqlite) {
   let copy;
   try {
     from.exec("PRAGMA query_only = ON");
-    await sqlite.backup(from, file, { rate: ALL_PAGES });
+    await sqlite.backup(from, Connection.fullName(file), { rate: ALL_PAGES });
     copy = Connection.openDatabase(sqlite, file);
     if (Connection.pragma(copy, "journal_mode = DELETE") !== "delete") throw new StorageError("CONNECTION_UNSAFE", "journal_mode");
   } catch (e) { throw Connection.mapError(e); }

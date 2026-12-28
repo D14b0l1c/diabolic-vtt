@@ -59,6 +59,8 @@ function child(t, args, { env = {}, shell } = {}) {
   t.after(async () => { p.kill("SIGKILL"); await ended; });
   return { pid: p.pid, ended, next: () => new Promise((resolve, reject) => { waiting.push({ resolve, reject }); deliver(); }), say: line => p.stdin.write(line + "\n"), kill: () => { p.kill("SIGKILL"); return ended; } };
 }
+// Whether a child of child() was killed. Windows has no signals: there the process that is killed ends with 1, and says nothing.
+const wasKilled = ({ code, signal, errors }) => process.platform === "win32" ? code === 1 && !/Error/.test(errors) : signal === "SIGKILL";
 const refusal = (code, outcome = "not-applied") => e => { if (e.code !== code || e.outcome !== outcome) throw e; return true; };
 
-module.exports = { folder, installed, opened, raw, tree, child, refusal };
+module.exports = { folder, installed, opened, raw, tree, child, wasKilled, refusal };

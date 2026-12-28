@@ -4,7 +4,7 @@
 const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
-const { loadSqlite, pragma } = require("./connection.js");
+const { loadSqlite, fullName, pragma } = require("./connection.js");
 
 const MIN_SQLITE = "3.51.3"; // the first with the fix for a write-ahead log that is restarted at the wrong moment
 
@@ -58,7 +58,7 @@ async function probe({ dir = os.tmpdir(), load = loadSqlite } = {}) {
   const step = (n, w) => { if (folder) out.checks.push({ name, ok: true, detail: "" }); name = n; why = w; };
   try {
     folder = fs.mkdtempSync(path.join(dir, ".sqlite-probe-"));
-    const file = path.join(folder, "probe.sqlite"), connect = f => { const db = new sqlite.DatabaseSync(f, { allowExtension: false }); open.push(db); return db; };
+    const file = path.join(folder, "probe.sqlite"), connect = f => { const db = new sqlite.DatabaseSync(fullName(f), { allowExtension: false }); open.push(db); return db; };
     step("version", "The version of SQLite could not be read.");
     const db = connect(file);
     out.sqlite = String(db.prepare("SELECT sqlite_version() AS v").get().v);
@@ -84,7 +84,7 @@ async function probe({ dir = os.tmpdir(), load = loadSqlite } = {}) {
     db.exec("COMMIT");
     if (count(other) !== 1 || !(fs.statSync(file + "-wal").size > 0)) throw new Error("a finished change was not seen");
     step("backup", "The SQLite in this Node.js could not make a backup of a database in use.");
-    await sqlite.backup(db, path.join(folder, "copy.sqlite"));
+    await sqlite.backup(db, fullName(path.join(folder, "copy.sqlite")));
     if (count(connect(path.join(folder, "copy.sqlite"))) !== 1) throw new Error("backup");
     step("", "");
     out.ok = true;

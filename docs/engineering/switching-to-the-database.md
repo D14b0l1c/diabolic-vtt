@@ -16,7 +16,8 @@ The examples call the backup `diabolic-vtt-backup-20260102T183000Z`. Put the nam
 ## Without Docker
 
 `./vtt-data` is your data folder, the one the server has as `DATA_DIR`. Run everything in the project folder, as the user who runs the server. In PowerShell,
-set a value for the server with `$env:DATA_DIR = "./vtt-data-db"` on a line of its own before `node app/server.js`.
+set a value for the server with `$env:DATA_DIR = "./vtt-data-db"` on a line of its own before `node app/server.js`. It stays
+set in that window: `Remove-Item Env:EXPERIMENTAL_DATABASE` takes the switch away again, or open a new window.
 
 1. **Back up.** Stop the server, then:
 
