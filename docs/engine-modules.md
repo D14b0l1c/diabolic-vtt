@@ -59,6 +59,7 @@ calls them. A few are also served to the pages under `/engine/` (`vision.js`, `v
 | `monster-statblock.js` | A monster as a stat block: checked, read from pasted text or a file, and made into a creature profile | [Monster builder](monster-builder.md) |
 | `homebrew-fields.js` | The standard fields of each kind of homebrew: names, how a typed answer is read, what is asked for and what skipping does | [Homebrew from a PDF](homebrew-pdf.md) |
 | `homebrew-text.js` | Finds spells, items, monsters, classes and more in the lines of a text | [Homebrew from a PDF](homebrew-pdf.md) |
+| `homebrew-builder.js` | What the Homebrew Builder needs from the server: a check, copies of the free rules, files read and made, and what a game or a campaign is given | [The Homebrew Builder](homebrew-builder.md) |
 | `import-formats.js` | The standard format of every kind that can be imported, its blank sheet, and the reader of a filled one | [Standard formats](import-formats.md) |
 | `creature-profiles.js` | A pack's own creature statistics by level and party size | [Campaign authoring: creature profiles](campaign-authoring.md#creature-profiles) |
 

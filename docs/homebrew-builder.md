@@ -1,0 +1,55 @@
+# The Homebrew Builder
+
+Make and change your own spells, magic items, items, weapons, armor, feats, backgrounds, races, classes, paths of classes, rules and features, and
+effects. You need no game and no campaign. Open **Homebrew Builder** on the DM dashboard, or `/homebrew.html`.
+
+It is for the DM: on a server with a passphrase, open the DM dashboard in the same tab first.
+
+## Make something
+
+1. Under **Make a new**, choose what it is.
+2. Under **Start from**, choose an empty form or something from the free rules (SRD 5.1). You get a copy; the original never changes.
+3. Fill in the form. Only the fields marked *needed* must be there. **More fields** holds what few things have.
+4. Press **Save**.
+
+The fields are the same as in [the standard formats](import-formats.md). Tick **Only the DM may see it** for what players should not find in their
+lists.
+
+## Bring in a file
+
+**Bring in a file** takes a [PDF](homebrew-pdf.md), pasted text, [a filled-in sheet](import-formats.md), a homebrew file (JSON) or a table (CSV).
+You see what was found, fill in or skip what is missing, and add what you ticked to your homebrew. Nothing that is there already is replaced: what
+you bring in twice is there twice.
+
+Pictures and maps are not for this page ([maps from a file](map-import.md)). A ZIP goes into a game, in [the Homebrew panel](workshop.md).
+
+## Your homebrew
+
+Each thing can be opened, renamed, copied, saved as a file, added to a campaign or a game, and deleted. Tick several to do it with all of them.
+Monsters that came with a file are in the list too; they have a [builder of their own](monster-builder.md).
+
+- **Save as file** makes one homebrew file. What a thing needs, such as the items in a pack, goes along. The file says whose work is in it and
+  whether it may be passed on. If somebody else made part of it and nothing says that it may be, the page tells you to ask first.
+- **Add to a campaign or game** gives away a copy. What you change here later does not change it there; add it again to put the new one in its place.
+  A game that is not open gets it when it is opened next.
+
+| | A game | A campaign of your own |
+|---|---|---|
+| Spells, items, weapons, armor, magic items, feats, backgrounds, races, paths, rules | yes | yes |
+| Classes and effects | yes | no |
+| A pack that holds other things of your homebrew | yes, with them | no |
+
+In a game they are in the lists of the character builder and the sheets at once, like [installed homebrew](homebrew-guide.md#what-the-table-does-not-work-out),
+and the Workshop does not have to be on. They are part of the saved game, so they are in its backups.
+
+## Not there yet
+
+- Taking a thing out of a game again. Adding a changed one in its place works.
+- Choosing what is in a pack, and a class's own starting gear and spell list: a copy, or a file, keeps what it has, and the form does not show it.
+
+## For developers
+
+The library itself is shared with the other builders (`engine/builder-library.js`, `/api/builder`). `engine/homebrew-builder.js` checks, copies the
+originals, and reads and makes files; its routes are in [the API](api.md#the-homebrew-builder). `client/homebrew-page.js` is the page. The import
+is the Homebrew panel's (`client/workshop.js`) with a `library` in place of the Workshop's routes. A game keeps what was added in
+`builderEntries` of its saved state, and every entry is checked again when it is read.

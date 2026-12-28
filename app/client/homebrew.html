@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Homebrew Builder - Diabolic VTT</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="import-gaps.css">
+<link rel="stylesheet" href="add-to.css">
+<link rel="stylesheet" href="homebrew.css">
+</head>
+<body class="homebrew">
+<main id="homebrew">
+  <p><a href="/">Back to the table</a></p>
+  <h1>Homebrew Builder</h1>
+  <p>Make your own spells, items, races, classes and more. You need no game and no campaign. What you make is kept on this server, and you can add it to a game or a campaign, or save it as a file.</p>
+  <p id="hbLost" class="bad" hidden>This server cannot keep your homebrew yet: it is gone when the server stops. Save it as a file before that.</p>
+  <p id="hbMsg" role="alert"></p>
+  <section id="hbForm" hidden></section>
+  <div id="hbAll" hidden>
+    <form id="hbNew" class="ch-row">
+      <label>Make a new <select name="kind"></select></label>
+      <label>Start from <select name="from"></select></label>
+      <button type="submit" class="go">Make it</button>
+    </form>
+    <details id="workshop" data-of="library" class="ch-row"></details>
+    <h2>Your homebrew</h2>
+    <div id="hbFind" class="ch-top">
+      <input id="hbSearch" type="search" placeholder="Search by name" aria-label="Search by name" autocomplete="off">
+      <select id="hbKind" aria-label="Show"></select>
+    </div>
+    <div id="hbTicked" class="ch-top"></div>
+    <section id="hbFile" hidden></section>
+    <p id="hbNone" class="hint" hidden></p>
+    <ul id="hbList"></ul>
+  </div>
+</main>
+<div id="toast" role="status" hidden></div>
+<script src="content-key.js"></script>
+<script src="/engine/rulesets.js"></script>
+<script src="/engine/monster-statblock.js"></script>
+<script src="/engine/homebrew-fields.js"></script>
+<script src="import-gaps.js"></script>
+<script src="add-to.js"></script>
+<script src="workshop.js"></script>
+<script src="homebrew-page.js"></script>
+</body>
+</html>

@@ -5,7 +5,8 @@ reviewed and added to a game. It is still being built. **Today it can read a fil
 it, show what it would add, and with a second switch install it. A game that uses it then has its entries in the lists heroes are
 built from.** The DM does it in the **Homebrew** panel. It is off unless you switch it on.
 
-To write homebrew yourself, start with [the guide for creators and its samples](homebrew-guide.md).
+To write homebrew yourself, start with [the guide for creators and its samples](homebrew-guide.md),
+or make it with forms in [the Homebrew Builder](homebrew-builder.md), which works without the Workshop.
 
 ## Switching it on
 

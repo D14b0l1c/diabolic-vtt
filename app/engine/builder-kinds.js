@@ -2,12 +2,16 @@
 // What the builders' library (engine/builder-library.js) knows of each kind.
 //   check({ id, name, dmOnly, data })     { name, data, findings }: as it is kept, data null when it cannot be
 //   toCampaign(dirs, copy, { replace })   puts a copy in these folders of one campaign: in all of them, or in none when it is refused
-//   toGame(copy)                          what a game keeps of it: { id, name, profile, note } for a creature
+//   toGame(copy)                          what a game keeps of it: { id, name, profile, note } for a creature, the entry for anything else
 // copy: a record of the library, with the operationId it is added under. A kind without toCampaign or toGame is not added there.
 const crypto = require("node:crypto");
 const Statblock = require("./monster-statblock.js");
 const Creator = require("./campaign-creator.js");
 const HomebrewKinds = require("./homebrew-kinds.js");
+const Rulesets = require("./rulesets.js");
+
+const Contract = require("./content-contract.js");
+const Builder = require("./homebrew-builder.js");
 
 const record = v => v !== null && typeof v === "object" && !Array.isArray(v);
 
@@ -30,4 +34,19 @@ const monster = {
   }
 };
 
-module.exports = { KINDS: Object.freeze({ monster: Object.freeze(monster) }) };
+// Items, spells, races, classes and the rest (docs/homebrew-builder.md): one check and one way out for all of them.
+const homebrew = kind => ({
+  check({ id, name, dmOnly, data }) {
+    const { pack, findings } = Contract.checkPack({ format: Contract.FORMAT, schemaVersion: Contract.SCHEMA_VERSION, source: Builder.SOURCE, packVersion: "1", ruleset: Rulesets.DEFAULT, entries: [{ kind, id, name, ...(dmOnly ? { dmOnly: true } : {}), data }] }, { validators: HomebrewKinds.validators });
+    const about = findings.filter(f => f.index !== undefined).map(({ severity, code, path, message }) => ({ severity, code, path, message })), e = pack && pack.entries[0];
+    return { name: e ? e.name : "", data: e ? e.data : null, findings: about };
+  },
+  toCampaign(dirs, copy, { replace = false } = {}) {
+    const option = Builder.forCampaign(copy);
+    for (const dir of dirs) Creator.addRule(dir, option, { replace, check: true });
+    return dirs.map(dir => Creator.addRule(dir, option, { replace }).entry.name)[0];
+  },
+  toGame: Builder.entryOf
+});
+
+module.exports = { KINDS: Object.freeze({ monster: Object.freeze(monster), ...Object.fromEntries(Builder.KINDS.map(k => [k, Object.freeze(homebrew(k))])) }) };

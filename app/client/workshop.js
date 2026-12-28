@@ -18,8 +18,10 @@
   };
 
   // host: fetch, headers(), confirm(text), wait(ms), newKey(), render(), save(blob, name)
+  // host.library, on the Homebrew Builder page (homebrew-page.js): what is brought in goes to the library there and to no game, and no Workshop is asked.
+  // { check(pack), open(value), table(text, answers), bring(entries, head) }: the server's /api/homebrew-builder/
   function controller(host) {
-    const c = { able: null, busy: "", message: "", bad: false, file: null, tag: "", entries: [], total: 0, sources: null, game: null, picked: {}, clash: null, bundle: null, draft: null, done: [], rooms: null, collections: null, people: null, key: null, peopleOpen: false };
+    const c = { able: null, busy: "", message: "", bad: false, file: null, tag: "", entries: [], total: 0, sources: null, game: null, picked: {}, clash: null, bundle: null, draft: null, done: [], rooms: null, collections: null, people: null, key: null, peopleOpen: false, library: !!host.library, asks: null };
     const can = op => !!c.able && c.able.operations.includes(op);
     const run = async (doing, work) => {
       if (c.busy) return false;
@@ -45,8 +47,8 @@
       c.picked = Object.fromEntries(all.map(s => [s.sourceKey, s.inGame || ""]));
     }
     // What the page asks at the start and when the panel is opened: whether there is a Workshop here, and what is installed.
-    c.look = async () => { const r = await host.fetch(BASE + "/capabilities", { cache: "no-store", headers: host.headers() }).catch(() => null); const was = JSON.stringify(c.able); c.able = r && r.ok ? await r.json() : null; if (JSON.stringify(c.able) !== was) host.render(); return can("imports"); };
-    c.refresh = () => run("Reading...", async () => { if (await c.look()) await readGame(); });
+    c.look = async () => { if (host.library) { c.able = { operations: ["imports", "install"], game: "" }; host.render(); return true; } const r = await host.fetch(BASE + "/capabilities", { cache: "no-store", headers: host.headers() }).catch(() => null); const was = JSON.stringify(c.able); c.able = r && r.ok ? await r.json() : null; if (JSON.stringify(c.able) !== was) host.render(); return can("imports"); };
+    c.refresh = () => host.library ? c.look() : run("Reading...", async () => { if (await c.look()) await readGame(); });
 
     // Waits until the server has looked at the file, then reads what it would add.
     async function settled() {
@@ -70,13 +72,14 @@
     // Asks the server what it makes of the draft. ticked: only what is to be added, which then waits as the file to install.
     async function ask(ticked) {
       const { Draft } = await host.tools(), d = c.draft; if (!d.entries.length) return; say("Checking...");
+      if (host.library) { if (!ticked) Draft.told(d, await host.library.check(Draft.pack(d))); return; }
       await upload(new Blob([JSON.stringify(Draft.pack(d, ticked))], { type: "application/json" }), (titleOf(d.name) || "homebrew") + ".json");
       if (c.file.state !== "ready") { const f = (c.file.findings || [])[0], m = f ? f.message : (c.file.error || {}).message; await drop(); throw Error(m || "The server could not read this."); }
       while (c.entries.length < c.total) await more();
       if (!ticked) { Draft.told(d, c.entries); await drop(); }
     }
     async function begin(d) {
-      const { Draft } = await host.tools(); c.drawDraft = Draft.html; c.draft = Draft.create({ install: can("install"), ...d }); await ask(); c.draft.open = Draft.next(c.draft, -1);
+      const { Draft } = await host.tools(); c.drawDraft = Draft.html; c.draft = Draft.create({ install: can("install"), ...(host.library ? { to: "your homebrew" } : {}), ...d }); await ask(); c.draft.open = Draft.next(c.draft, -1);
       const mine = (c.sources || []).filter(s => s.sourceId === Draft.pack(c.draft).source.id); if (mine.length && !c.draft.head) c.draft.title = freeTitle(c.draft.title);
     }
     // a collection of its own for everything that is read, so that nothing installed is replaced by it
@@ -116,7 +119,9 @@
     c.saveDraft = () => act("Making the file...", async (Draft, d) => { host.save(new Blob([JSON.stringify(Draft.pack(d, true), null, 2)], { type: "application/json" }), (Draft.pack(d).source.id || "homebrew") + ".json"); c.message = "Saved. The file can be sent here again, or to another DM if it is yours to give."; });
     // The last step: what is ticked is installed as it was checked, and this game uses it.
     c.addDraft = () => act("Adding...", async (Draft, d) => {
-      const n = Draft.ticked(d).length; await ask(true); const part = d.part;
+      const n = Draft.ticked(d).length;
+      if (host.library) { say("Adding..."); const { entries, ...head } = Draft.pack(d, true); await host.library.bring(entries, head); c.draft = null; pdf = null; c.message = `${count(n, "thing is", "things are")} in your homebrew now.`; return; }
+      await ask(true); const part = d.part;
       if (!c.file.preview.usable) { const m = (c.file.findings.find(f => f.severity === "error") || {}).message || (c.file.preview.needs[0] ? `"${c.file.preview.needs[0].neededBy}" needs "${c.file.preview.needs[0].entry}", which is not ticked.` : ""); await drop(); throw Error("This cannot be added yet. " + m); }
       if (c.file.preview.absent.length || c.file.preview.summary.changed) { c.draft = null; c.message = "A version of this collection is installed already. Below is what would change. Install it if that is right."; return; }
       say("Adding..."); const before = c.changed(), done = await once("POST", `/imports/${c.file.id}/install`, { digest: c.file.preview.digest }, c.tag); await drop(); c.draft = null; pdf = null; if (part !== undefined) c.done.push(part); const picked = c.picked; await readGame(); Object.assign(c.picked, picked);
@@ -132,11 +137,24 @@
       const d = Draft.create({ install: can("install"), how: c.file.table ? "table" : "file", name: c.file.fileName, notes, part: c.file.part, from: c.file.from, head: { source: p.source, packVersion: p.packVersion, ruleset: p.ruleset, ...(p.license ? { license: p.license } : {}), ...(p.dependencies && p.dependencies.length ? { dependencies: p.dependencies } : {}) }, entries: c.entries.map(e => ({ ...e, data: e.data || e.given, off: !e.selected })) });
       Draft.told(d, c.entries); d.open = Draft.next(d, -1); if (d.entries.some(e => Draft.stateOf(e) === "open")) c.draft = d;
     }
+    // On the Homebrew Builder page the browser opens the file, and the server only says what is in it.
+    const titled = (d, name) => ({ name, title: titleOf(name) || "My homebrew", ...d });
+    async function openHere(file) {
+      if (/\.zip$/i.test(file.name)) throw Error("A ZIP holds rooms, a campaign or several collections, and those go into a game. Choose the homebrew file (JSON) out of it.");
+      if (/^image\//.test(file.type) || /\.(dd2vtt|uvtt|df2vtt)$/i.test(file.name)) throw Error("This is a picture or a map. Here you can bring in items, spells, monsters and the like.");
+      if (file.size > 10e6) throw Error("This file is larger than 10 MB."); const text = await file.text();
+      if (/\.json$/i.test(file.name) || /^\s*\{/.test(text)) { let value; try { value = JSON.parse(text.replace(/^\ufeff/, "")); } catch { throw Error("This file is damaged, or it is not a homebrew file."); } const d = await host.library.open(value); return begin(titled({ ...d, how: "file" }, file.name)); }
+      await openTable({ name: file.name, text });
+    }
+    async function openTable(t, answers = {}) { const d = await host.library.table(t.text, answers); c.asks = d.asks ? { ...t, ...d, answers } : null; if (!d.asks) await begin(titled({ entries: d.entries, notes: d.notes, how: "table" }, t.name)); }
+    c.answerTable = answers => run("Reading the table...", () => openTable(c.asks, { ...c.asks.answers, ...answers }));
+    c.closeTable = () => { c.asks = null; host.render(); };
     c.send = file => run("Checking the file...", async () => {
-      await drop(); await dropBundle(); c.draft = null; pdf = null; c.pasted = null; c.mapFile = null;
+      await drop(); await dropBundle(); c.draft = null; pdf = null; c.pasted = null; c.mapFile = null; c.asks = null;
       if (/\.pdf$/i.test(file.name) || file.type === "application/pdf") { say("Reading the PDF..."); const { Pdf } = await host.tools(true); pdf = { name: file.name, file, doc: await Pdf.open(new Uint8Array(await file.arrayBuffer())) }; return readPages(1, pdf.doc.count); }
       if (host.map && host.isMap(file)) { c.message = "This is a map. Check it below."; host.map(file); return; }
       if (await readSheet(file)) return;
+      if (host.library) return openHere(file);
       c.file = await (await send("POST", "/imports", { purpose: /\.zip$/i.test(file.name) ? "rooms" : "content", fileName: file.name, declaredBytes: file.size }, { "Idempotency-Key": host.newKey() })).json();
       try { await call(`/imports/${c.file.id}/file`, { method: "PUT", body: file }); } catch (e) { await drop(); throw e; }
       await opened();
@@ -294,14 +312,19 @@
       <ol class="ws-entries">${c.bundle.parts.map(p => `<li><b>${esc(TITLE[p.as] || (p.name || "Unknown") + (p.version ? " " + p.version : ""))}</b> <small>${esc([p.author && "by " + p.author, (p.rooms || []).join(", "), here(p) && (p.digest ? "installed" : "done")].filter(Boolean).join(" · "))}</small>
         ${p.fault ? "" : `<button type="button" class="mini" data-w="part" data-n="${p.n}">Look at it</button>`}</li>`).join("")}</ol></section>`;
   }
-  const HTML = c => `<p class="hint">Bring in your own spells, monsters, items, classes and more. Choose a file, check what was found, add it. Nothing is added before you have seen it.</p>
-    ${c.draft ? "" : `<h4>1. Choose</h4><label class="upload">Choose a file: a PDF, a filled-in sheet, a homebrew file (JSON), a table (CSV), a map or rooms (ZIP) <input type="file" data-w="file" accept="image/*,.dd2vtt,.uvtt,.df2vtt,.pdf,.txt,.json,.csv,.tsv,.zip,application/pdf,application/json,text/csv,application/zip"></label>
+  // what a table does not say itself, on the Homebrew Builder page
+  const asks = c => `<form data-w="asks" class="ws-file"><h4>${esc(c.asks.name)} <button type="button" class="mini" data-w="closeTable">Put it away</button></h4>
+    ${c.asks.asks.includes("kind") ? `<label>Each row is <select name="kind" required>${option("", "Choose...", "")}${[...PASTE, ["effect", "an effect"]].filter(([k]) => c.asks.kinds.includes(k)).map(([k, t]) => option(k, t, "")).join("")}</select></label>` : ""}
+    ${c.asks.asks.includes("weight") ? `<label>Weights are in <select name="weight" required>${option("", "Choose...", "")}${option("lb", "pounds", "")}${option("kg", "kilograms", "")}</select></label>` : ""}
+    <button type="submit" class="mini">Read the table</button></form>`;
+  const HTML = c => `<p class="hint">Bring in your own spells, monsters, items, classes and more. Choose a file, check what was found, add it. Nothing is added before you have seen it.${c.library ? "" : ` To make something yourself, or to keep it for several games, use the <a href="homebrew.html" target="_blank">Homebrew Builder</a>.`}</p>
+    ${c.draft ? "" : `<h4>1. Choose</h4><label class="upload">Choose a file: a PDF, a filled-in sheet, a homebrew file (JSON), a table (CSV)${c.library ? "" : ", a map or rooms (ZIP)"} <input type="file" data-w="file" accept="${c.library ? "" : "image/*,.dd2vtt,.uvtt,.df2vtt,.zip,application/zip,"}.pdf,.txt,.json,.csv,.tsv,application/pdf,application/json,text/csv"></label>
     <details data-w="paste"${c.pasted ? " open" : ""}><summary>Or paste the text</summary><form data-w="paste"><label>From a web page or a document, the name first <textarea name="text" rows="6"></textarea></label><label>It is <select name="kind">${option("", "see for yourself", "")}${PASTE.map(([k, t]) => option(k, t, "")).join("")}</select></label><button type="submit" class="mini">Read it</button></form></details>
     <details data-w="sheets"><summary>Or fill in a blank sheet</summary><form data-w="sheet"><label>A sheet for <select name="kind">${[...PASTE, ["effect", "an effect"]].map(([k, t]) => option(k, t, "")).join("")}</select></label><button type="submit" class="mini">Save the blank sheet</button><p class="hint">It asks for the standard fields of that kind. Fill it in with any writing program, then choose it above.</p></form></details>`}
-    <p data-w="message" role="status" class="${c.bad ? "bad" : "hint"}">${esc(c.busy || c.message)}</p>${c.mapFile && !c.busy ? `<button type="button" class="mini" data-w="asMap">This is a map</button>` : ""}
+    <p data-w="message" role="status" class="${c.bad ? "bad" : "hint"}">${esc(c.busy || c.message)}</p>${c.mapFile && !c.busy ? `<button type="button" class="mini" data-w="asMap">This is a map</button>` : ""}${c.asks && !c.busy ? asks(c) : ""}
     ${c.bundle && !c.busy ? bundle(c) : ""}${c.draft && c.drawDraft ? c.drawDraft(c.draft, esc) : ""}${c.file && !c.busy && !c.draft ? `<section class="ws-file"><h4>${esc(c.file.fileName)} <button type="button" class="mini" data-w="close">Put it away</button></h4>${c.file.error ? `<p class="bad">${esc(c.file.error.message)}</p>` : ""}${problems(c)}${
       c.file.state === "needs_mapping" ? table(c) : ""}${c.file.state === "ready" ? preview(c) + (c.file.table ? `<details><summary>Change the columns</summary>${table(c)}</details>` : "") : ""}${["queued", "checking"].includes(c.file.state) ? `<button type="button" class="mini" data-w="again">Check again</button>` : ""}</section>` : ""}
-    ${people(c)}${installed(c)}${passOn(c)}`;
+    ${c.library ? "" : people(c) + installed(c) + passOn(c)}`;
   const PASTE = [["spell", "a spell"], ["magic-item", "a magic item"], ["item", "an item"], ["weapon", "a weapon"], ["armor", "armor"], ["monster", "a monster"], ["feat", "a feat"], ["background", "a background"], ["race", "a race"], ["subclass", "a path of a class"], ["class", "a class"], ["ability", "a rule or feature"]];
   // a table's form as the mapping the server takes
   function mappingOf(form, headers) {
@@ -311,12 +334,14 @@
       columns: headers.map((column, i) => ({ column, field: fields[i] || null })) };
   }
 
-  function mount(doc) {
-    const box = typeof doc.getElementById === "function" ? doc.getElementById("workshop") : null; if (!box || box.dataset.ready) return null;
-    box.dataset.ready = "1"; box.innerHTML = `<summary><b>Homebrew</b></summary><div data-w="body"></div><div data-w="map"></div>`;
+  // library: see controller. Without it the panel belongs to the game that is open.
+  function mount(doc, { library = null, title = "Homebrew" } = {}) {
+    const box = typeof doc.getElementById === "function" ? doc.getElementById("workshop") : null; if (!box || box.dataset.ready || (box.dataset.of === "library" && !library)) return null;
+    box.dataset.ready = "1"; box.innerHTML = `<summary><b>${esc(title)}</b></summary><div data-w="body"></div><div data-w="map"></div>`;
     let drawn = "", typed = null, lastOpen; const loaded = new Set();
     const body = box.querySelector('[data-w="body"]');
     const c = controller({
+      ...(library ? { library } : {}),
       fetch: (u, o) => fetch(u, o), headers: () => ({ "X-Connection": typeof connection === "string" ? connection : "" }), confirm: t => window.confirm(t), wait: ms => new Promise(r => setTimeout(r, ms)),
       save: (blob, name) => { const a = doc.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; doc.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); },
       // the readers are fetched when they are first needed: most screens never need them
@@ -325,7 +350,7 @@
         for (const f of files) if (!loaded.has(f)) { await new Promise((yes, no) => { const s = doc.createElement("script"); s.src = ContentKey.src(f); s.onload = yes; s.onerror = () => { s.remove(); no(Error("A part of this page could not be loaded. Try again.")); }; doc.head.appendChild(s); }); loaded.add(f); }
         return { Draft: window.HomebrewDraft, Reader: window.HomebrewText, Formats: window.ImportFormats, Pdf: window.PdfText };
       },
-      isMap: file => typeof MapImport === "object" && !!MapImport.panel && MapImport.fits(file), map: file => MapImport.panel.bring(file, box.querySelector('[data-w="map"]')),
+      ...(library ? {} : { isMap: file => typeof MapImport === "object" && !!MapImport.panel && MapImport.fits(file), map: file => MapImport.panel.bring(file, box.querySelector('[data-w="map"]')) }),
       newKey: () => "ws-" + (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2, 14)),
       render() {
         box.hidden = !c.able || !c.able.operations.includes("imports"); if (box.hidden) return;
@@ -342,7 +367,7 @@
       const list = e.target.dataset && e.target.dataset.w === "mine"; if (list && e.target.open && !c.rooms && !c.busy) c.readOwn(); if (list && !e.target.open && !c.busy) c.rooms = null; }, true); // (read again each time it is opened)
     box.addEventListener("click", e => {
       const k = e.target.dataset && e.target.dataset.w;
-      if (["again", "more", "close", "closeBundle", "install", "asMap"].includes(k)) c[k]();
+      if (["again", "more", "close", "closeBundle", "install", "asMap", "closeTable"].includes(k)) c[k]();
       if (k === "all" || k === "valid") c.choose(k);
       if (k === "choose") c.choose([...body.querySelectorAll('[data-w="entry"]:checked')].map(i => i.value));
       if (k === "take") c.take(e.target.dataset.id); if (k === "revoke" && confirmed("Take this invitation back? Its key stops working at once.")) c.revoke(e.target.dataset.id); if (k === "hideKey") { c.key = null; e.target.parentElement.remove(); }
@@ -370,9 +395,9 @@
       const about = near(e, "about"); if (about && c.draft) { c.draft.title = about.elements.title.value; c.draft.author = about.elements.author.value; }
     });
     box.addEventListener("submit", e => {
-      const f = e.target, k = f.dataset.d || (["paste", "sheet"].includes(f.dataset.w) ? f.dataset.w : ""); if (!k) return; e.preventDefault(); if (c.busy) return; const v = new FormData(f);
+      const f = e.target, k = f.dataset.d || (["paste", "sheet", "asks"].includes(f.dataset.w) ? f.dataset.w : ""); if (!k) return; e.preventDefault(); if (c.busy) return; const v = new FormData(f);
       if (k === "paste") { c.pasted = true; const text = String(v.get("text")), kind = String(v.get("kind")); c.paste(text, kind).then(ok => { const again = !ok && body.querySelector('form[data-w="paste"]'); if (again) { again.elements.text.value = text; again.elements.kind.value = kind; } }); }
-      if (k === "sheet") c.sheet(String(v.get("kind"))); if (k === "answers") c.answers(Number(f.dataset.i), answersIn(f)); if (k === "all") c.answerAll(f.dataset.of, f.dataset.path, String(answersIn(f)[f.dataset.path] || "").trim());
+      if (k === "asks") c.answerTable(Object.fromEntries(v)); if (k === "sheet") c.sheet(String(v.get("kind"))); if (k === "answers") c.answers(Number(f.dataset.i), answersIn(f)); if (k === "all") c.answerAll(f.dataset.of, f.dataset.path, String(answersIn(f)[f.dataset.path] || "").trim());
       if (k === "pages") c.readPages(v.get("from"), v.get("to")); if (k === "add") c.addText(String(v.get("text")), String(v.get("kind")));
     });
     box.addEventListener("change", e => {
@@ -383,6 +408,7 @@
     const confirmed = t => window.confirm(t);
     box.addEventListener("submit", e => { if (e.target.dataset.w === "invite") { e.preventDefault(); const v = new FormData(e.target); return void c.invite({ name: String(v.get("name")).trim(), source: String(v.get("source")).trim(), days: Number(v.get("days")) }); }
       if (e.target.dataset.w !== "table") return; e.preventDefault(); c.map(mappingOf(e.target, c.file.table.headers)); });
+    if (library) c.look();
     return (api.panel = c);
   }
   const api = { controller, mount, HTML, panel: null };

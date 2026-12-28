@@ -2,7 +2,8 @@
 // The Homebrew Builder (docs/homebrew-builder.md): what the page homebrew.html needs from the server beside the library its things are kept in
 // (builder-library.js). It checks things that are in no file, copies the originals of the free rules, makes a homebrew file of what is in the
 // library, and works out what a game or a campaign is given. Nothing here is kept, and nothing knows a game or a request.
-// A thing is { kind, id, name, dmOnly, data, origin }: an entry of a homebrew file (content-contract.js), and whose it was if it was brought in.
+// A thing is { kind, id, name, dmOnly, data, origin }: an entry of a homebrew file (content-contract.js), and whose it was if it was brought in:
+// { source, author, license, url, attribution, redistribution }, words only, as the license of its file said.
 const Contract = require("./content-contract.js");
 const Csv = require("./homebrew-csv.js");
 const Fields = require("./homebrew-fields.js");
@@ -64,10 +65,11 @@ function table(text, { kind, weight } = {}) {
   return { entries: made.value.entries.map(({ id, ...e }) => e), notes: made.findings.filter(f => !["ID_MADE", "ID_CHANGED"].includes(f.code)).slice(0, 200).map(cell), head: null };
 }
 
+const said = l => l ? Object.fromEntries([["license", l.id], ["url", l.url], ["attribution", l.attribution], ["redistribution", l.redistribution]].filter(([, v]) => typeof v === "string" && v)) : {};
 // What comes in gets ids of its own, and what refers to each other goes on doing so. source: the collection they were in.
 function arrive(entries, { source = null, license = null, author = "" } = {}, newId) {
   const from = source && Contract.namespaceOf(source.id) || NAMESPACE, ids = new Map(entries.map(e => [from + ":" + placeOf(e), newId(e.name)]));
-  const who = source && source.id !== SOURCE.id ? { source: source.id, ...(source.author || author ? { author: source.author || author } : {}), ...(license ? { license } : {}) } : null;
+  const who = source && source.id !== SOURCE.id ? { source: source.id, ...(source.author || author ? { author: source.author || author } : {}), ...said(license) } : null;
   return entries.map(e => {
     const data = copy(e.data), id = ids.get(from + ":" + placeOf(e));
     for (const { ref, path } of Kinds.refsOf(e.kind, data)) if (ids.has(ref)) { const steps = path.split("/").slice(2), last = steps.pop(); steps.reduce((o, k) => o[k], data)[last] = `${NAMESPACE}:${ref.split(":")[1]}:${ids.get(ref)}`; }
@@ -76,23 +78,22 @@ function arrive(entries, { source = null, license = null, author = "" } = {}, ne
 }
 
 // ---------- the originals of the free rules ----------
-// Only ever copied. pack: the collection as storage/built-in.js reads it. knownAt(class id, level): how many spells such a class knows.
-function originals(pack, { knownAt = require("./spellcasting-2014.js").knownLimits } = {}) {
-  const origin = { source: SRD, author: pack.source.author, license: pack.license }, gear = new Map(pack.entries.filter(e => e.kind === "item").map(e => [e.id, e]));
+// Only ever copied. Gear, spells and feats are taken as the rules lists have them (files: the tables of catalogs/srd-5.1); races, classes, their
+// paths and the background, which are in no list, from pack, the collection as storage/built-in.js reads it.
+function originals(pack, files) {
+  const { knownLimits } = require("./spellcasting-2014.js"), lists = require("./rules-catalog.js").createRulesCatalog({ srd: files });
+  const origin = { source: SRD, author: pack.source.author, ...said(pack.license) }, listed = new Set(["spell", "item", "magic-item", "weapon", "armor", "feat"]);
   const steps = read => { const out = []; for (let level = 1; level <= 20; level++) { const count = read(level); if (count && (!out.length || out.at(-1).count !== count)) out.push({ level, count }); } return out; };
-  const made = pack.entries.filter(e => KINDS.includes(e.kind)).map(e => {
-    const data = Object.fromEntries(Object.entries(copy(e.data)).filter(([, v]) => v !== null));
-    if (typeof data.weight === "string") { const m = /^(\d*) ?(?:(\d)\/(\d)|([\u00bc\u00bd\u00be]))?(?: ?lbs?\.?)?$/.exec(data.weight), part = m && (m[4] ? { "\u00bc": 0.25, "\u00bd": 0.5, "\u00be": 0.75 }[m[4]] : m[2] ? m[2] / m[3] : 0); if (m) data.weight = Number(m[1] || 0) + part; else delete data.weight; }
-    if (Array.isArray(data.contents)) data.contents = data.contents.filter(c => gear.has(c.id)).map(c => ({ id: `${SRD}:item:${c.id}`, quantity: c.quantity }));
-    if (e.kind === "class") {
-      if (data.casting) {
-        const cantrips = steps(l => knownAt(e.id, l).cantrips), known = steps(l => knownAt(e.id, l).spellsKnown);
+  const some = o => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== null && v !== undefined && v !== "" && !(Array.isArray(v) && !v.length)));
+  const made = [...listed].flatMap(kind => lists.list(kind, { role: "dm" }).map(o => { const { id, kind: _k, name, source: _s, references: _r, ...data } = lists.get(o.id, { role: "dm" }); return { kind, id: id.split(":")[2], name, data: some(copy(data)), origin }; }))
+    .concat(pack.entries.filter(e => KINDS.includes(e.kind) && !listed.has(e.kind)).map(e => {
+      const { subclassLevels, ...data } = some(copy(e.data)); // (a class of one's own says at which level its own paths begin)
+      if (e.kind === "class" && data.casting) {
+        const cantrips = steps(l => knownLimits(e.id, l).cantrips), known = steps(l => knownLimits(e.id, l).spellsKnown);
         data.casting = { ...data.casting, ...(cantrips.length ? { cantrips } : {}), ...(data.casting.mode === "known" ? { known } : {}), lists: [e.id] };
       }
-      delete data.subclassLevels; // (the levels of its paths are the paths' own here)
-    }
-    return { kind: e.kind, id: e.id, name: e.name, data, origin };
-  });
+      return { kind: e.kind, id: e.id, name: e.name, data, origin };
+    }));
   const at = new Map(made.map(e => [placeOf(e), e]));
   return Object.freeze({ list: kind => made.filter(e => e.kind === kind).map(({ id, name }) => ({ id, name })).sort((a, b) => a.name.localeCompare(b.name)), get: (kind, id) => { const e = at.get(kind + ":" + id); return e ? copy(e) : null; } });
 }
@@ -113,10 +114,10 @@ async function whole(chosen, get) {
 }
 // Who is to be thanked for them, and whether they may be passed on: only when everybody whose work is in it says so. share: whoever made the rest does.
 function licenseOf(things, share = false) {
-  const others = [...new Map(things.filter(t => t.origin).map(t => [JSON.stringify(t.origin), t.origin])).values()], held = others.find(o => !Contract.mayRedistribute(o.license));
-  const own = things.some(t => !t.origin), credit = [...new Set(others.map(o => (o.license && o.license.attribution) || (o.author ? `${o.source}, by ${o.author}` : "")).filter(Boolean))].join("\n\n").slice(0, Contract.LIMITS.attribution);
-  const one = others.length === 1 && !own && others[0].license;
-  return one ? copy(one) : { redistribution: held || own && !share ? "unknown" : credit ? "with-attribution" : "allowed", ...(credit ? { attribution: credit } : {}) };
+  const others = [...new Map(things.filter(t => t.origin).map(t => [JSON.stringify(t.origin), t.origin])).values()], held = others.find(o => !Contract.mayRedistribute(o));
+  const own = things.some(t => !t.origin), credit = [...new Set(others.map(o => o.attribution || (o.author ? `${o.source}, by ${o.author}` : "")).filter(Boolean))].join("\n\n").slice(0, Contract.LIMITS.attribution);
+  if (others.length === 1 && !own) { const o = others[0]; return { ...(o.license ? { id: o.license } : {}), ...(o.url ? { url: o.url } : {}), ...(o.attribution ? { attribution: o.attribution } : {}), redistribution: o.redistribution || "unknown" }; }
+  return { redistribution: held || own && !share ? "unknown" : credit ? "with-attribution" : "allowed", ...(credit ? { attribution: credit } : {}) };
 }
 // A homebrew file of them, with a name of its own. Its keys are its own as well: what refers to each other in it is written anew.
 function file(things, { title = "", author = "", share = false, version = "1.0.0" } = {}) {
@@ -125,21 +126,12 @@ function file(things, { title = "", author = "", share = false, version = "1.0.0
   const to = Contract.namespaceOf(id), text = JSON.stringify(things.map(entryOf)), entries = JSON.parse(text.split(`"${NAMESPACE}:`).join(`"${to}:`));
   const { pack, findings } = Contract.checkPack(packOf(entries, { source: { id, name, ...(by ? { author: by } : {}) }, packVersion: version, license: licenseOf(things, share) }), { validators: Kinds.validators });
   if (!pack) { const f = findings.find(x => x.severity === "error"), e = things[f.index]; refuse(422, "NOT_USABLE", (e ? `"${e.name}": ` : "") + f.message); }
-  return { name: id + ".json", pack };
+  // ask: whose work is in it without a word that it may be passed on
+  return { name: id + ".json", pack, ask: [...new Set(things.filter(t => t.origin && !Contract.mayRedistribute(t.origin)).map(t => t.origin.author || t.origin.source))] };
 }
 
-// What a game's collection is when these are added: { pack, added, updated }, or null when it has them as they are. had: what it holds now.
-// version: a label nobody has used. An older state of the same thing is put in its place only when replace says so.
-function forGame(things, had, { version, replace = false }) {
-  const now = new Map(had.map(e => [placeOf(e), e])), same = (a, b) => Contract.canonicalJson(entryOf(a)) === Contract.canonicalJson(entryOf(b)), added = [], updated = [];
-  for (const t of things) { const old = now.get(placeOf(t)); if (old && same(old, t)) continue; (old ? updated : added).push(t.name); now.set(placeOf(t), entryOf(t)); }
-  if (!added.length && !updated.length) return null;
-  if (updated.length && !replace) refuse(409, "CHANGED_SINCE", "The game has an earlier state of: " + updated.join(", ") + ". Bring it up to date?", updated);
-  return { pack: packOf([...now.values()], { packVersion: version, license: licenseOf(things) }), added, updated };
-}
-// The label after the newest: "1", "2", ...
-const nextVersion = releases => String(1 + Math.max(0, ...releases.map(r => /^\d{1,9}$/.test(r.version) ? Number(r.version) : 0)));
-
+// A thing as a game keeps it, in its saved game (state.builderEntries), and how the rules lists have it there.
+const inGame = t => ({ option: ["effect", "monster"].includes(t.kind) ? null : { ...Kinds.optionOf(t), collection: SOURCE.name }, preset: t.kind === "effect" ? Kinds.presetOf(t, keyOf(t)) : null });
 // How a campaign keeps a thing (content/rules-catalog.json): the entry, or why it cannot. A campaign's folder has no place for whole classes and effects.
 function forCampaign(t) {
   if (t.kind === "class" || t.kind === "effect") refuse(422, "NOT_IN_CAMPAIGN", `"${t.name}" is ${t.kind === "class" ? "a class" : "an effect"}. A campaign cannot carry these yet. Add it to a game.`);
@@ -147,4 +139,4 @@ function forCampaign(t) {
   const { manual, collection, id, ...option } = Kinds.optionOf(entryOf(t)); return option;
 }
 
-module.exports = { SOURCE, NAMESPACE, KINDS, LIMITS, BuilderError, check, open, table, arrive, originals, whole, licenseOf, file, forGame, forCampaign, nextVersion, entryOf, keyOf };
+module.exports = { SOURCE, NAMESPACE, KINDS, LIMITS, BuilderError, check, open, table, arrive, originals, whole, licenseOf, file, inGame, forCampaign, entryOf, keyOf };
