@@ -86,6 +86,28 @@ test("wrong passphrases on the DM's routes and the rules catalog count toward th
   assert.equal((await f.get("/api/map-setups/status", { "x-connection": f.dm.id })).status, 200, "the DM's screen goes on");
 });
 
+test("a game with a DM key of its own asks the same, and its DM joins as before", { timeout: 120000 }, async t => {
+  const f = await apiFixture(t, { env: { DM_PASSPHRASE: "", AUTH_MODE: "" } });
+  const made = await f.post("/api/games", { campaign: "mounted/diabolic-vtt" }), { game, dmKey } = await made.json();
+  assert.equal(made.status, 201);
+  assert.equal((await f.post("/api/games/" + game.id + "/resume", {}, { "x-game-key": dmKey })).status, 200);
+  const dm = await f.screen("dm", "Test DM", "&gamekey=" + encodeURIComponent(dmKey)), player = await f.screen("player", "Player One", "&code=" + game.joinCode);
+  assert.deepEqual([dm.hello.you.dm, player.hello.you.dm], [true, false]);
+  const add = await f.post("/api/action", { type: "customAdd", entry: { kind: "ability", name: SECRET, dmOnly: true } }, { "x-connection": dm.id });
+  assert.equal(add.status, 204, await add.text());
+  for (const route of DM_ROUTES)
+    for (const headers of [NAMED, { ...NAMED, "x-connection": player.id }, { ...NAMED, "x-game-key": "wrong" }, { ...NAMED, "x-game-key": game.joinCode }]) {
+      const r = await ask(f, route, headers);
+      assert.equal(r.status, 403, route.method + " " + route.address);
+      assert.equal((await r.json()).error.code, "DM_REQUIRED");
+    }
+  for (const headers of [{}, NAMED, { "x-connection": player.id }]) { const seen = await abilities(f, headers); assert.deepEqual([seen.names, seen.count], [[], 0]); }
+  for (const headers of [{ "x-connection": dm.id }, { "x-game-key": dmKey }]) {
+    assert.equal((await f.get("/api/map-setups/status", headers)).status, 200);
+    assert.deepEqual((await abilities(f, headers)).names, [SECRET]);
+  }
+});
+
 test("without a passphrase nothing changes", async t => {
   const f = await table(t, "");
   const old = await f.get("/api/map-setups/status", NAMED);

@@ -23,7 +23,7 @@ Campaign packs have their own versions and notes in their folders under `campaig
 ### Fixed
 
 - A power cut can no longer leave a saved game, a game record or a saved hero cut short: each is flushed to the disk before it takes the old one's place. A save that fails leaves no temporary file behind.
-- On a table with a DM passphrase, the DM's own tools (map setup, backups and the rest) and the rules entries kept for the DM answer only the DM's screen or the passphrase. A table without a passphrase works as before.
+- On a table with a DM passphrase, and in a game with its own DM key, the DM's own tools (map setup, backups and the rest) and the rules entries kept for the DM answer only the DM's screen or the key. A table with neither works as before.
 - A fight worth more than 7,200 experience gives its full amount.
 - Constitution raised at a level-up counts for the levels already gained on a hand-filled sheet.
 - With no DM, the experience for a fight is the announced share for each hero, not the whole amount for each.

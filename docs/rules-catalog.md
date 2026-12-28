@@ -86,7 +86,7 @@ The file is checked strictly. A campaign without the file simply has no pack. A 
 Each option has `id`, `kind`, `name`, `source` (`srd`, `campaign` or `custom`) and the structured fields it has. Custom entries also carry `creator`; entries only the DM sees carry `dmOnly: true`. Descriptions are left out to keep the lists small.
 
 - `&text=1` adds each option's `text` to the list.
-- `&role=dm` includes the DM-only entries. Without it they are left out, as on the event stream. When the server has a `DM_PASSPHRASE`, it counts only for the DM: the DM's screen (`x-connection`) or the passphrase (`x-dm-key`); in protected mode, the DM's session. Anybody else gets the players' answer.
+- `&role=dm` includes the DM-only entries. Without it they are left out, as on the event stream. When the server has a `DM_PASSPHRASE`, or the game has a DM key, it counts only for the DM: the DM's screen (`x-connection`), the passphrase (`x-dm-key`) or the game's key (`x-game-key`); in protected mode, the DM's session. Anybody else gets the players' answer.
 - Without `kind` the answer is `{ "kinds": [ { "kind", "label", "count", "custom" } ] }`: every kind, how many options this role sees, and whether people may add their own.
 - An unknown kind answers 400 `{ "error": "Unknown kind" }`.
 
