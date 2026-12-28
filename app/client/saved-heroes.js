@@ -16,6 +16,9 @@
   // the heroes made on the Character Builder page, to bring into this game
   api.shelf = (heroes, esc) => heroes.length ? `<details class="sh-file"><summary>From the Character Builder (${heroes.length})</summary><div class="mh-pick">${
     heroes.map(r => `<button type="button" class="ghost" data-shelf="${esc(r.id)}"><b>${esc(r.sheet.name)}</b> <small>${esc(r.sheet.cls || "Hero")}</small></button>`).join("")}</div></details>` : "";
+  // the ready-made heroes the campaign brings: whoever taps one gets a hero of their own
+  api.ready = (heroes, esc) => (heroes || []).length ? `<h3>Ready-made heroes of this campaign</h3>${
+    heroes.map(h => `<div class="sh-row"><button type="button" data-ready="${esc(h.file)}"><span class="mh-pic mh-letter">${esc((String(h.name).match(/[\p{L}\p{N}]/u) || ["?"])[0].toUpperCase())}</span><span><b>${esc(h.name)}</b><small>${esc(h.cls || "Hero")}${/\d/.test(h.cls || "") ? "" : " · Level " + esc(h.level)}</small></span></button></div>`).join("")}<h3>Saved heroes</h3>` : "";
   if (typeof module === "object" && module.exports) { module.exports = api; return; }
 
   function open() {
@@ -40,13 +43,13 @@
       const r = await fetch("/api/saved-heroes", { cache: "no-store", headers: { "x-connection": connection } });
       if (!r.ok) { list.innerHTML = ""; error.textContent = await refusalText(r); return; }
       const data = await r.json(); heroes = data.heroes;
-      list.innerHTML = heroes.map(h => api.row(h, dm, esc)).join("")
-        || `<p class="hint">No hero has been saved yet.</p>`;
+      list.innerHTML = api.ready(data.ready, esc) + (heroes.map(h => api.row(h, dm, esc)).join("")
+        || `<p class="hint">No hero has been saved yet.</p>`);
     };
     const load = async (h, button) => {
       const owner = dm ? box.querySelector("#shPlayerName").value.trim() || box.querySelector("#shPlayer").value : "";
       button.disabled = true;
-      const r = await send({ type: "heroLoad", id: h.id, ...(owner ? { owner } : {}) });
+      const r = await send({ type: "heroLoad", ...(h.file ? { ready: h.file } : { id: h.id }), ...(owner ? { owner } : {}) });
       if (!r.ok) { button.disabled = false; error.textContent = await refusalText(r); return; }
       const out = r.status === 200 ? await r.json() : {};
       if (!out.id) { button.disabled = false; error.textContent = out.message || "That hero could not be loaded."; return; }
@@ -107,6 +110,7 @@
         if (what !== "apply" || said) await look(async () => SheetPdf.answer(chosen, what === "apply" ? "save" : what, said, DiabolicEngine.heroFile, await lists()));
         return what === "apply" && chosen && !HeroFileCard.openSpots(chosen) ? bringIn(card.querySelector('[data-in="apply"]')) : undefined;
       }
+      if (b.dataset.ready) { error.textContent = ""; return load({ file: b.dataset.ready, name: b.querySelector("b").textContent }, b); }
       const made = b.dataset.shelf && shelf.find(x => x.id === b.dataset.shelf);
       if (made) return look(async () => ({ text: JSON.stringify(await HeroShelf.file(made, DiabolicEngine)) }));
       const wanted = b.dataset.file && heroes.find(x => x.id === b.dataset.file);

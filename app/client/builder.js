@@ -138,11 +138,12 @@ const Builder = (() => {
     const s = { ...B.sheet, ...B.story, ...legacy, name: (typed || "").trim() || B.sheet.name || "", hp: legacy.hpMax, temp: 0, death: { s: 0, f: 0 },
       classes: d.classes.map(c => ({ classId: c.id, level: c.level })), build: B.build };
     const pages = StandardSheet.pages(s, d.spells.length > 0);
-    return StandardSheet.html(s, { esc, preview: true, storyKeys: STORY_KEYS, page: B.ui.page, pageList: pages, prof: d.proficiencyBonus,
+    return StandardSheet.html(s, { esc, preview: true, storyKeys: storyKeys(), page: B.ui.page, pageList: pages, prof: d.proficiencyBonus,
       bonus: key => { const [kind, arg] = key.split(":"); return HeroCues.derivedBonus(s, kind, arg); },
       slots: { player: B.sheet.owner || (isDM() ? "" : me.name), picture: typeof heroPic === "function" ? heroPic(s, "ss-pic") : "",
         castClass: Object.keys(d.spellcasting.classes).map(C.title).join(" / "), spellBook: StandardSheet.spellBook(S.book(d, {}), esc, false) } });
   }
+  const storyKeys = () => (B.rebuild ? STORY_KEYS : [...STORY_KEYS, "notes"]); // a rebuild copies the old sheet into the notes itself
   const groupsOf = step => C.groups(B.build, B.derived, data.ctx).filter(g => g.step === step);
   const drawGroups = step => groupsOf(step).map(C.groupHtml).join("");
   const select = (attrs, options, value) => `<select ${attrs} class="bd-select">${options.map(([v, label]) => `<option value="${esc(v)}"${String(v) === String(value) ? " selected" : ""}>${esc(label)}</option>`).join("")}</select>`;
@@ -315,7 +316,7 @@ const Builder = (() => {
   }
   function onInput(e) {
     const d = e.target.dataset;
-    if (B && d.k && STORY_KEYS.includes(d.k)) { B.story[d.k] = e.target.value; return; }
+    if (B && d.k && storyKeys().includes(d.k)) { B.story[d.k] = e.target.value; return; }
     if (B && d.filter) { (B.ui.spells[d.filter] = B.ui.spells[d.filter] || {}).filter = e.target.value; render(); }
   }
   function onClick(e) {

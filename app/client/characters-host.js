@@ -1,6 +1,6 @@
 // Diabolic VTT - what the guided builder (builder.js) expects around it, for a page with no game: the Character Builder page
 // (characters.html, docs/character-builder.md). In a game the same names are app.js, sheet.js and player.js with the server
-// behind them; here a saved character goes to this browser's shelf (hero-shelf.js), and the option lists are the free rules
+// behind them; here a saved character goes to the server's saved heroes or to this browser's shelf (characters.js), and the option lists are the free rules
 // plus the entries added in this browser. Loaded before builder.js.
 "use strict";
 const $ = q => document.querySelector(q);

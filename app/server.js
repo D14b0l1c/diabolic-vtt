@@ -1494,7 +1494,8 @@ function deriveCatalogs() {
 const ENGINE_MODULES = { rulesets: "rulesets", races: "races-2014", classes: "classes-2014", subclasses: "subclasses-2014", backgrounds: "backgrounds-2014",
   multiclass: "multiclass-2014", build: "character-build", options: "class-options-2014", spellcasting: "spellcasting-2014", effects: "effects",
   abilities: "abilities-2014", featureNotes: "feature-notes-2014", derive: "derive-sheet", buildSheet: "build-sheet", heroGrowth: "hero-growth", heroSpells: "hero-spells",
-  contentCatalog: "content-catalog", rulesCatalog: "rules-catalog", contentContract: "content-contract", contentOrigins: "content-origins", heroFile: "hero-file" };
+  contentCatalog: "content-catalog", rulesCatalog: "rules-catalog", contentContract: "content-contract", contentOrigins: "content-origins", heroFile: "hero-file",
+  classText: "../client/class-text", legacyLevel: "legacy-level" };
 let engineBundleCache = null;
 const ENGINE_LOADER = [
   "const cache={};",

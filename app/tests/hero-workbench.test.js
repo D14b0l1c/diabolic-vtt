@@ -11,7 +11,6 @@ const HeroFile = require("../engine/hero-file.js");
 const SavedHeroes = require("../engine/saved-heroes.js");
 const CampaignHeroes = require("../engine/campaign-heroes.js");
 const PartyLedger = require("../engine/party-ledger.js");
-const { exportCampaign } = require("../engine/campaign-export.js");
 const { apiFixture, until } = require("./api-test-kit.js");
 const { fetchTimed } = require("./server-test-kit.js");
 
@@ -156,4 +155,45 @@ test("the party's things are told apart from the hero's own", () => {
   assert.deepEqual(PartyLedger.withoutLoot(equipment, loot), [{ id: "longsword", equipped: true }, { id: "torch", equipped: false, quantity: 2 }]);
   assert.deepEqual(PartyLedger.onlyLoot(equipment, loot), [{ id: "longsword", equipped: false }, { id: "torch", equipped: false, quantity: 3 }]);
   assert.deepEqual(PartyLedger.onlyLoot(equipment, []), []);
+});
+
+test("the page: another class or level of a hand-filled hero moves what follows from it, and refuses what cannot be", { timeout: 120000 }, async t => {
+  const vm = require("node:vm"), f = await apiFixture(t), page = vm.createContext({ console, structuredClone, StandardSheet: require("../client/standard-sheet.js"), BuilderCore: { esc: String } });
+  vm.runInContext(await (await f.get("/engine/bundle.js")).text(), page); vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "client", "hero-editor.js"), "utf8"), page);
+  const go = (sheet, rows) => { Object.assign(page, { sheet, rows }); return JSON.parse(vm.runInContext("JSON.stringify(HeroEditor.withClasses(sheet, rows))", page)); };
+  const hand = { id: "h", name: "Odo", cls: "Cleric 3", level: 3, hpMax: 18, abil: { con: 10 }, attacks: [], notes: "" };
+  const { sheet } = go(hand, [{ classId: "cleric", level: 5 }, { classId: "wizard", level: 1 }]);
+  assert.deepEqual([sheet.cls, sheet.level, sheet.hpMax, sheet.hitDice, sheet.spellAbil], ["Cleric 5 / Wizard 1", 6, 32, "5d8 + 1d6", "wis"]);
+  assert.equal(go({ ...hand, spellAbil: "cha" }, [{ classId: "cleric", level: 3 }]).sheet.spellAbil, "cha", "what is chosen stays");
+  for (const rows of [[], [{ classId: "cleric", level: 21 }], [{ classId: "cleric", level: 1.5 }], [{ classId: "cleric", level: 1 }, { classId: "cleric", level: 1 }]]) assert.ok(go(hand, rows).error);
+});
+
+test("the game's list shows a campaign's ready-made heroes, escaped, and nothing when there are none", () => {
+  const { ready } = require("../client/saved-heroes.js"), esc = s => String(s).replace(/</g, "&lt;").replace(/"/g, "&quot;");
+  assert.equal(ready(undefined, esc), "");
+  const html = ready([{ file: 'a".hero.json', name: "<b>Odo", cls: "", level: 2 }], esc);
+  assert.match(html, /data-ready="a&quot;\.hero\.json"/); assert.match(html, /&lt;b>Odo/); assert.match(html, /Hero · Level 2/);
+});
+
+test("a campaign folder holds hero files only, each once, and no more than its limit", t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "vtt-camp-")); t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  assert.deepEqual(CampaignHeroes.list(dir), []);
+  const one = fileOf({ id: "hero-1", name: "Odo", level: 1, hpMax: 9 });
+  assert.deepEqual(CampaignHeroes.add(dir, "Odo.hero.json", one), { file: "Odo.hero.json", same: false });
+  const later = JSON.parse(one); later.exportedAt = "2030-01-01T00:00:00.000Z";
+  assert.equal(CampaignHeroes.add(dir, "Odo.hero.json", JSON.stringify(later)).same, true);
+  assert.equal(CampaignHeroes.add(dir, "Odo.hero.json", fileOf({ id: "hero-1", name: "Odo", level: 2, hpMax: 9 })).file, "Odo 2.hero.json");
+  fs.writeFileSync(path.join(dir, "heroes", "Bad.hero.json"), "{}"); fs.writeFileSync(path.join(dir, "secret.json"), "{}");
+  assert.deepEqual(CampaignHeroes.list(dir).map(h => h.level).sort(), [1, 2]);
+  assert.equal(CampaignHeroes.read(dir, "../secret.json"), null);
+  for (let i = 3; i <= CampaignHeroes.LIMIT - 0; i++) try { CampaignHeroes.add(dir, "Odo.hero.json", fileOf({ id: "hero-1", name: "Odo", level: 3, hpMax: i })); } catch (e) { assert.equal(e.code, "CAMPAIGN_FULL"); }
+  assert.throws(() => CampaignHeroes.add(dir, "Odo.hero.json", fileOf({ id: "hero-1", name: "Last", level: 3, hpMax: 99 })), { code: "CAMPAIGN_FULL" });
+});
+
+test("Save to library keeps the ready-made heroes that were added while the Create session was open", t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "vtt-carry-")); t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const from = path.join(root, "library"), to = path.join(root, "session");
+  CampaignHeroes.add(from, "Odo.hero.json", fileOf({ id: "hero-1", name: "Odo", level: 1, hpMax: 9 })); CampaignHeroes.add(to, "Mia.hero.json", fileOf({ id: "hero-2", name: "Mia", level: 1, hpMax: 9 }));
+  CampaignHeroes.carryOver(from, to);
+  assert.deepEqual(CampaignHeroes.list(to).map(h => h.name).sort(), ["Mia", "Odo"]);
 });

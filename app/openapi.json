@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Diabolic VTT HTTP API",
-    "version": "1.2.0",
+    "version": "1.3.0",
     "description": "The HTTP API of a self-hosted Diabolic VTT server, as docs/api.md describes it.\n\n**Versioned names.** Every `/api/<path>` below also answers as `/api/v1/<path>` with the same handler, so the same status, headers and body (for example `/api/v1/map-configuration`, `/api/v1/events`, `/api/v1/action`, `/api/v1/openapi.json`). `/api/v1/game/...` are v1's own routes and have no other name.\n\n**DM requests** carry `x-connection: <id>`, the id the DM's screen was given in its event-stream `hello` (`hello.you.connection`); without it a DM-only route answers 403.\n\n**Errors.** Every refusal of every `/api` route is JSON `{\"error\":{\"code\",\"message\"}}` (`components/schemas/Error`): `code` is a fixed upper-case word a program tests (`DM_REQUIRED`, `ACTION_REFUSED`, `TOO_LARGE`...), `message` the sentence a person is shown; a few add `details`. The status says the kind: 400 the request cannot be used, 401 nobody is signed in (protected mode), 403 not allowed, 404 no such thing, 405 the route takes another method (with `Allow`), 409 a conflict with the game as it is, 413 too large, 415 wrong media type, 422 a package that fails its checks, 429 too many tries, 500 the server failed, 503 not healthy, 507 storage full. An `/api` address no route answers is 404 `NOT_FOUND`. An address that cannot be read is 400 `BAD_ADDRESS`; a handler that fails unexpectedly is 500 `SERVER`. The files outside `/api` (pages, campaign files, pictures) answer an empty or plain-text 403 or 404.\n\n**Protected mode.** A server started with `AUTH_MODE=protected` (and `DM_PASSPHRASE`) asks everybody to sign in (`/api/auth/...`). Every route is then checked on the server before it runs: the sign-in routes, health, version, this description and the page's own files are open; everything else needs a session (`sessionCookie` or `bearerSession`), and the DM's routes, marked `dmConnection` here, need the DM's session. Nobody signed in is 401 `AUTH_REQUIRED`; a player on a DM route is 403 `DM_REQUIRED`; a player acting on another player's character is 403 `NOT_YOUR_CHARACTER`; a changing request from another site is 403 `CROSS_SITE`. In trusted mode (the default) none of this applies. See docs/security-model.md.\n\n**Versions.** `info.version` is the revision of this description, in SemVer: its major is the HTTP API generation (the `1` of `/api/v1/` and `\"api\":\"1\"` in `GET /api/version`), and its minor and patch count revisions of the description within that generation. It is not the application version (`version` in `GET /api/version`). Every `/api` answer carries the header `API-Version: 1`. Within v1 nothing is removed or changed in a way an existing client would notice; a deprecated feature (marked `deprecated: true` here) keeps working, and a request that uses one is answered with `Deprecation: true` and a `Warning` that says what to send instead. A change that breaks clients comes only with `/api/v2/`, served beside v1 for at least one minor application release. See docs/versioning.md.\n\n**Who may call an operation.** `x-auth-need` on every operation is what it needs in protected mode, as `app/engine/authorization.js` decides it: `public`, `player` (any signed-in person) or `dm`. In trusted mode (the default) the `security` of the operation says what the route checks itself."
   },
   "servers": [
@@ -8808,13 +8808,32 @@
         ],
         "summary": "The saved heroes this screen may load",
         "security": [],
-        "description": "A connected screen only (`x-connection`). Every saved hero, whatever name the screen typed; in protected mode a player is listed only their own. No sheet is sent: no abilities, inventory or notes.",
+        "description": "A connected screen (`x-connection`) or the Character Builder page (`x-builder`). Every saved hero, whatever name the screen typed; in protected mode a player is listed only their own. No sheet is sent: no abilities, inventory or notes.",
         "parameters": [
           {
             "name": "x-connection",
             "in": "header",
-            "required": true,
-            "description": "The screen's connection id.",
+            "required": false,
+            "description": "The screen's connection id. Left out by the Character Builder page, which sends `x-builder`.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-builder",
+            "in": "header",
+            "description": "`characters`: asked by the Character Builder page, with no connected screen. Trusted table: whoever may open the DM dashboard (`x-dm-key` where a passphrase is set) counts as the DM; otherwise a join code of the running game in `x-game-key` is needed, unless that game has none. Protected mode: the signed-in person.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "characters"
+              ]
+            }
+          },
+          {
+            "name": "x-player",
+            "in": "header",
+            "description": "With `x-builder`: the player's name, percent-encoded. New heroes are saved for that player.",
             "schema": {
               "type": "string"
             }
@@ -8866,6 +8885,83 @@
                           "imported": {
                             "type": "boolean",
                             "description": "Only when true: it came from a hero file and no game has changed it yet."
+                          },
+                          "race": {
+                            "type": "string",
+                            "description": "Builder page only."
+                          },
+                          "games": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "required": [
+                                "name"
+                              ],
+                              "properties": {
+                                "name": {
+                                  "type": "string"
+                                },
+                                "open": {
+                                  "type": "boolean"
+                                }
+                              }
+                            },
+                            "description": "Builder page only: the games that have the hero, and whether each is open now."
+                          },
+                          "waiting": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "required": [
+                                "name"
+                              ],
+                              "properties": {
+                                "name": {
+                                  "type": "string"
+                                },
+                                "what": {
+                                  "type": "string",
+                                  "enum": [
+                                    "add",
+                                    "change"
+                                  ]
+                                }
+                              }
+                            },
+                            "description": "Builder page only: what goes into a closed game when it is opened."
+                          },
+                          "mayDelete": {
+                            "type": "boolean",
+                            "description": "Builder page only."
+                          }
+                        }
+                      }
+                    },
+                    "dm": {
+                      "type": "boolean",
+                      "description": "Builder page only: this person counts as the DM."
+                    },
+                    "player": {
+                      "type": "string",
+                      "description": "Builder page, protected mode: the signed-in name."
+                    },
+                    "ready": {
+                      "type": "array",
+                      "description": "Connected screens only: the ready-made heroes of the running campaign (`heroes/*.hero.json`), loaded with the action `heroLoad` and `ready`. Left out when there are none.",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "file": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "cls": {
+                            "type": "string"
+                          },
+                          "level": {
+                            "type": "integer"
                           }
                         }
                       }
@@ -8896,7 +8992,7 @@
         ],
         "summary": "One saved hero as a hero file",
         "security": [],
-        "description": "A connected screen only, and only a hero on its own list (`/api/saved-heroes`). The whole sheet as it travels (notes included), its token picture, and the numbers of the table's own entries it uses. Never the player's name, the game, hit points, coins or party things. See docs/hero-files.md.",
+        "description": "A connected screen or the Character Builder page, and only a hero on its own list (`/api/saved-heroes`). The whole sheet as it travels (notes included), its token picture, and the numbers of the table's own entries it uses. Never the player's name, the game, hit points, coins or party things. See docs/hero-files.md.",
         "parameters": [
           {
             "name": "id",
@@ -8910,8 +9006,27 @@
           {
             "name": "x-connection",
             "in": "header",
-            "required": true,
-            "description": "The screen's connection id.",
+            "required": false,
+            "description": "The screen's connection id. Left out by the Character Builder page, which sends `x-builder`.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-builder",
+            "in": "header",
+            "description": "`characters`: asked by the Character Builder page, with no connected screen. Trusted table: whoever may open the DM dashboard (`x-dm-key` where a passphrase is set) counts as the DM; otherwise a join code of the running game in `x-game-key` is needed, unless that game has none. Protected mode: the signed-in person.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "characters"
+              ]
+            }
+          },
+          {
+            "name": "x-player",
+            "in": "header",
+            "description": "With `x-builder`: the player's name, percent-encoded. New heroes are saved for that player.",
             "schema": {
               "type": "string"
             }
@@ -8952,6 +9067,415 @@
         "x-auth-need": "player"
       }
     },
+    "/api/saved-heroes/{id}": {
+      "put": {
+        "tags": [
+          "Files"
+        ],
+        "summary": "Put a changed hero over the saved one",
+        "security": [],
+        "description": "The Character Builder page, or a connected screen. Never a silent change: with `base` a hero changed since is refused, and one that is in games is refused unless `games=change`, which makes the same change there too: at once in the open game, in a closed one when it is opened. Hit points lost, used slots, conditions, coins and the party's things stay as the game has them. The numbers are worked out again by this server.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The hero's id, from the list.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "base",
+            "in": "query",
+            "description": "The `updatedAt` the change began from.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "games",
+            "in": "query",
+            "description": "`change`: also in the games that have the hero.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "change"
+              ]
+            }
+          },
+          {
+            "name": "without",
+            "in": "query",
+            "description": "`1`: leave out what this server does not know.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            }
+          },
+          {
+            "name": "x-builder",
+            "in": "header",
+            "description": "`characters`: asked by the Character Builder page, with no connected screen. Trusted table: whoever may open the DM dashboard (`x-dm-key` where a passphrase is set) counts as the DM; otherwise a join code of the running game in `x-game-key` is needed, unless that game has none. Protected mode: the signed-in person.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "characters"
+              ]
+            }
+          },
+          {
+            "name": "x-player",
+            "in": "header",
+            "description": "With `x-builder`: the player's name, percent-encoded. New heroes are saved for that player.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "The hero file, 8 MB at most.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HeroFile"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Saved. `changed`, `later`, `left`: the names of games that have the change, get it when they are opened, or keep the hero as it is because this person may not change it there.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "name",
+                    "updatedAt",
+                    "changed",
+                    "later",
+                    "left"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "updatedAt": {
+                      "type": "string"
+                    },
+                    "changed": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "later": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "left": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The file cannot be used: `BAD_HERO_FILE`, `NEWER_HERO_FILE`, `OTHER_RULESET`, `BAD_HERO`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not a player of the open game: `JOIN_REQUIRED`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`NO_HERO`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`HERO_CHANGED` (changed since `base`), `HERO_IN_GAMES` (ask first), `MISSING_CONTENT`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "`TOO_LARGE`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`IMPORT_FAILED`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-auth-need": "player"
+      },
+      "delete": {
+        "tags": [
+          "Files"
+        ],
+        "summary": "Delete a saved hero",
+        "security": [],
+        "description": "The DM, or the hero's own player. A hero in a game or a campaign stays there; one that is changed in a game afterwards is saved again.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The hero's id, from the list.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-builder",
+            "in": "header",
+            "description": "`characters`: asked by the Character Builder page, with no connected screen. Trusted table: whoever may open the DM dashboard (`x-dm-key` where a passphrase is set) counts as the DM; otherwise a join code of the running game in `x-game-key` is needed, unless that game has none. Protected mode: the signed-in person.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "characters"
+              ]
+            }
+          },
+          {
+            "name": "x-player",
+            "in": "header",
+            "description": "With `x-builder`: the player's name, percent-encoded. New heroes are saved for that player.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Deleted."
+          },
+          "403": {
+            "description": "`JOIN_REQUIRED`, or another player's hero: `NOT_YOUR_CHARACTER`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`NO_HERO`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-auth-need": "player"
+      }
+    },
+    "/api/saved-heroes/{id}/add": {
+      "post": {
+        "tags": [
+          "Files"
+        ],
+        "summary": "Add a saved hero to a game or a campaign",
+        "security": [],
+        "description": "One of `game` and `campaign`. The open game has the hero at once; a closed one is not written into: the hero goes in when it is opened. A campaign made on this server gets the hero file in its `heroes` folder (the DM only), and its games offer it under Load a saved hero.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The hero's id, from the list.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-builder",
+            "in": "header",
+            "description": "`characters`: asked by the Character Builder page, with no connected screen. Trusted table: whoever may open the DM dashboard (`x-dm-key` where a passphrase is set) counts as the DM; otherwise a join code of the running game in `x-game-key` is needed, unless that game has none. Protected mode: the signed-in person.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "characters"
+              ]
+            }
+          },
+          {
+            "name": "x-player",
+            "in": "header",
+            "description": "With `x-builder`: the player's name, percent-encoded. New heroes are saved for that player.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "game": {
+                    "type": "string",
+                    "description": "A game's id."
+                  },
+                  "player": {
+                    "type": "string",
+                    "description": "Who plays it. In protected mode a player's own name is used."
+                  },
+                  "campaign": {
+                    "type": "string",
+                    "description": "A campaign's `ref`."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Done, with a line for the person.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "state",
+                    "message"
+                  ],
+                  "properties": {
+                    "state": {
+                      "type": "string",
+                      "enum": [
+                        "added",
+                        "later",
+                        "same"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`BAD_REQUEST`, `NO_PLAYER`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`JOIN_REQUIRED`, `JOIN_CODE` (a game this person has no code of), `DM_REQUIRED` (a campaign).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`NO_HERO`, `NO_GAME`, `NO_CAMPAIGN`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`READ_ONLY_CAMPAIGN`, `CAMPAIGN_FULL`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "`TOO_LARGE`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`IMPORT_FAILED`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-auth-need": "player"
+      }
+    },
     "/api/saved-heroes/import": {
       "post": {
         "tags": [
@@ -8959,7 +9483,7 @@
         ],
         "summary": "Check a hero file, or add its hero to the saved heroes",
         "security": [],
-        "description": "A connected screen only. `step=check` answers what the file holds and keeps nothing; `step=apply`, with the same body, adds the hero to the saved heroes. Nothing saved is replaced: a hero whose id is taken becomes a copy. The numbers are worked out again by this server.",
+        "description": "A connected screen or the Character Builder page. `step=check` answers what the file holds and keeps nothing; `step=apply`, with the same body, adds the hero to the saved heroes. Nothing saved is replaced: a hero whose id is taken becomes a copy. The numbers are worked out again by this server.",
         "parameters": [
           {
             "name": "step",
@@ -8987,8 +9511,27 @@
           {
             "name": "x-connection",
             "in": "header",
-            "required": true,
-            "description": "The screen's connection id.",
+            "required": false,
+            "description": "The screen's connection id. Left out by the Character Builder page, which sends `x-builder`.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-builder",
+            "in": "header",
+            "description": "`characters`: asked by the Character Builder page, with no connected screen. Trusted table: whoever may open the DM dashboard (`x-dm-key` where a passphrase is set) counts as the DM; otherwise a join code of the running game in `x-game-key` is needed, unless that game has none. Protected mode: the signed-in person.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "characters"
+              ]
+            }
+          },
+          {
+            "name": "x-player",
+            "in": "header",
+            "description": "With `x-builder`: the player's name, percent-encoded. New heroes are saved for that player.",
             "schema": {
               "type": "string"
             }
@@ -9071,6 +9614,10 @@
                         "copy",
                         "same"
                       ]
+                    },
+                    "updatedAt": {
+                      "type": "string",
+                      "description": "After `apply`: the hero's version, for a later change."
                     }
                   }
                 }
@@ -15170,18 +15717,34 @@
             "const": "heroLoad"
           },
           "id": {
-            "type": "string"
+            "type": "string",
+            "description": "A saved hero."
+          },
+          "ready": {
+            "type": "string",
+            "description": "Instead of `id`: a ready-made hero of the campaign (`file` in the list). Each time a new hero."
           },
           "owner": {
             "type": "string"
           }
         },
         "required": [
-          "type",
-          "id"
+          "type"
         ],
         "x-who": "a player or the DM",
-        "x-dm-only": false
+        "x-dm-only": false,
+        "anyOf": [
+          {
+            "required": [
+              "id"
+            ]
+          },
+          {
+            "required": [
+              "ready"
+            ]
+          }
+        ]
       },
       "Action_heroRemove": {
         "title": "heroRemove",
