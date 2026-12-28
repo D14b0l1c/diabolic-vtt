@@ -36,10 +36,15 @@ function parseArgs(argv) {
 function realPath(p) { try { return fs.realpathSync(p); } catch { return path.dirname(p) === p ? p : path.join(realPath(path.dirname(p)), path.basename(p)); } }
 const inside = (dir, parent) => { const r = path.relative(parent, dir); return r === "" || (r !== ".." && !r.startsWith(".." + path.sep) && !path.isAbsolute(r)); };
 
-// Why this folder may not be used, or "". Only looks.
-function objection(data, { create = false, env = process.env } = {}) {
+// Whether a folder is, or is in, the one the server keeps its own data in.
+function live(folder, env = process.env) {
+  const at = [env.DATA_DIR, "/data"].find(d => d && inside(realPath(folder), realPath(path.resolve(d))));
+  return at ? `${folder} is, or is in, the server's own data folder (${at}).` : "";
+}
+// Why a folder may not hold a database, or "". Only looks. Whether there is one, and in what state, is not asked here.
+function folderObjection(data, { create = false, env = process.env } = {}) {
   const dir = realPath(data);
-  for (const live of [env.DATA_DIR, "/data"]) if (live && inside(dir, realPath(path.resolve(live)))) return `${data} is, or is in, the server's own data folder (${live}).`;
+  if (live(data, env)) return live(data, env);
   for (let d = dir; ; d = path.dirname(d)) {
     if (["state.json", "saved-heroes", path.join("games", "active.json")].some(f => fs.existsSync(path.join(d, f)))) return `There is a game in ${d}. This command keeps away from it.`;
     if (path.dirname(d) === d) break;
@@ -47,8 +52,13 @@ function objection(data, { create = false, env = process.env } = {}) {
   let names = [];
   try { names = fs.readdirSync(dir); } catch (e) { if (e.code !== "ENOENT") return `${data} is not a folder that can be read (${e.code}).`; if (!create) return `There is no folder ${data}. --create makes it, with a new database.`; }
   const other = names.filter(n => n !== "db");
-  if (other.length) return `${data} holds more than a database: ${other.slice(0, 5).join(", ")}. Give the database a folder of its own.`;
-  const place = Generations.inspect(dir);
+  return other.length ? `${data} holds more than a database: ${other.slice(0, 5).join(", ")}. Give the database a folder of its own.` : "";
+}
+// Why this folder may not be used, or "". Only looks.
+function objection(data, { create = false, env = process.env } = {}) {
+  const no = folderObjection(data, { create, env });
+  if (no) return no;
+  const place = Generations.inspect(realPath(data));
   if (place.state === "recovery") return `The database in ${data} needs recovery first. ${place.reason}`;
   return place.state === "uninitialised" && !create ? `There is no database in ${data}. --create makes one.` : "";
 }
@@ -95,4 +105,4 @@ async function main(argv) {
 }
 
 if (require.main === module) main(process.argv.slice(2)).then(code => { process.exitCode = code; });
-module.exports = { parseArgs, objection, main };
+module.exports = { parseArgs, objection, folderObjection, live, realPath, inside, main };

@@ -9,7 +9,8 @@ const { pragma, transaction, mapError } = require("../connection.js");
 
 const STEPS = [
   { version: 1, file: "0001-installation.sql", sha256: "b329df0c564f0517dd3118e7ffab7ab1be2c66e892ad0d2933d5f5ac7d106ca8" },
-  { version: 2, file: "0002-content.sql", sha256: "799dfeff344d21d1ea845141eac8875a60371cd73bae36bcc6025f99b092a751" }
+  { version: 2, file: "0002-content.sql", sha256: "799dfeff344d21d1ea845141eac8875a60371cd73bae36bcc6025f99b092a751" },
+  { version: 3, file: "0003-saved-games.sql", sha256: "8db4cbba618e7074c3a2be9bf3a5bc8d7ca2756c1ded717a9e065ca92249bcfc" }
 ];
 
 // A step runs inside the transaction that records it, so it may not end that transaction or change the connection.

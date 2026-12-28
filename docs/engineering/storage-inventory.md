@@ -1,6 +1,6 @@
 # Storage inventory
 
-What the server writes to the disk today, operation by operation: 67 operations, and 93 functions in the source that write. It is the list to work from before the game's data moves into a database: an operation that is not here has not been thought about, and must not be moved. A test keeps it complete ([The guard](#the-guard)).
+What the server writes to the disk today, operation by operation: 69 operations, and 98 functions in the source that write. It is the list to work from before the game's data moves into a database: an operation that is not here has not been thought about, and must not be moved. A test keeps it complete ([The guard](#the-guard)).
 
 The game is one object in memory. An action changes it, the sender is answered and every screen is told, and up to a second later the whole game is written as one file. `<game>` below is the game's own folder: the data folder itself for the first ("root") game, `games/<id>/` for the others. "Server" in the column Scope means data that belongs to no single game.
 
@@ -115,7 +115,9 @@ The game is one object in memory. An action changes it, the sender is answered a
 
 | Id | Entry point | Function and file | Reads and writes | Scope | Answered, relative to the write | Told to others | Checks before | How written | In a game backup | Test |
 |---|---|---|---|---|---|---|---|---|---|---|
-| `database` | none in the server: tools/import_built_in_content.js, run by hand | `create`, `activate` in storage/sqlite/generations.js; `acquire` in storage/sqlite/lock.js; `probe` in storage/sqlite/probe.js; `loadSqlite` in storage/sqlite/connection.js | the `db` folder: which database is in use, its lock and the database itself ([SQLite foundation](sqlite-foundation.md)) | server | after | none | the runtime, the lock and the version of the tables | by SQLite in one transaction; the small files are replaced through a temporary file and a rename, flushed | no | storage/built-in |
+| `database` | none in the server: tools/import_built_in_content.js and tools/import_saved_games.js, run by hand | `begin`, `activate`, `sweep` in storage/sqlite/generations.js; `acquire` in storage/sqlite/lock.js; `probe` in storage/sqlite/probe.js; `loadSqlite` in storage/sqlite/connection.js | the `db` folder: which database is in use, its lock and the database itself ([SQLite foundation](sqlite-foundation.md)) | server | after | none | the runtime, the lock and the version of the tables | by SQLite in one transaction; the small files are replaced through a temporary file and a rename, flushed | no | storage/built-in |
+| `database-import` | none in the server: tools/import_saved_games.js, run by hand | `importFiles` in storage/compat/import.js; `keep`, `sweep` in storage/sqlite/assets.js | reads a whole data folder and never writes there; a new database and its stored files in another folder | server | after | none | the target has nothing but `db`; every row and file is read back; the source did not change meanwhile | into a database that nothing uses until all is verified; stored files through a temporary file and a rename, flushed | no | storage/saved-games, storage/saved-games-command |
+| `database-export` | none in the server: tools/import_saved_games.js, run by hand | `exportFiles` in storage/compat/export.js | today's files, from a database, in a folder that is new | server | after | none | the folder is not there yet or is empty; every digest | into a folder beside it, then one rename | no | storage/saved-games, storage/saved-games-command |
 
 ### No write of the game
 
@@ -176,7 +178,7 @@ Kept in memory only, and lost at a restart: when the DM last did something (`dmA
 | `map-picture` | Uploaded maps | `<game>/map-uploads/` | files stay, named by their contents; rows say which game uses them |
 | `saved-hero` | Saved heroes and their pictures | `saved-heroes/` | server-wide rows with a revision; pictures as the other files |
 | `backup` | Backups of a game | `<game>/backups/` | an exported package of the whole game with its files; the old JSON files stay readable |
-| `database` | The database: published collections, nothing else yet | `db/`, only where the import command made it | what the other rows move into |
+| `database` | The database: published collections, or a copy of a data folder; no game is played from it | `db/`, only where one of the import commands made it | what the other rows move into |
 | `reset-copy` | Copies made before a reset | `<game>/state-before-reset-<time>.json` | a backup like any other |
 | `unread-state` | Files that could not be read | `<game>/state.corrupt-<time>.json` | stay files, never imported silently |
 | `sign-in` | Sign-in records | `auth.json` | server-wide rows, never in a backup or export of a game; "last used" may stay delayed |

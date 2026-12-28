@@ -26,6 +26,9 @@ const CODES = {
   STORAGE_IO: "The disk refused to read or write.",
   CONSTRAINT: "The change breaks a rule of the database.",
   NOT_FOUND: "There is no such record, or it belongs to someone else.",
+  GAME_CHANGED: "An older copy was put in the place of this game since. Look at it again first.",
+  SOURCE_CHANGED: "The files changed while they were being read, so nothing was taken over.",
+  IMPORT_BLOCKED: "Something that was brought into this database could not be read, or does not fit together. Until that is solved it is not put in use.",
   REQUEST_REUSED: "This request id was already used for something else.",
   UNKNOWN_OPERATION: "There is no such database operation.",
   INVALID_ARGUMENT: "The database operation was asked for with a wrong value.",
@@ -68,9 +71,13 @@ const DIGEST = text(71, /^sha256:[0-9a-f]{64}$/), flag = oneOf(true, false), RUL
 // Who is reading: a person, and the game they are in if the server let them into it. Neither sees only what comes with the program.
 const READER = { principal: optional(PRINCIPAL), gameId: optional(SLUG) };
 const REQUEST = { principal: PRINCIPAL, request: optional(JOB_ID) };
+// Saved games. Whole files are text of any kind; a path is where a file stands in today's data folder.
+const FILE_TEXT = text(500000000), WORD = v => typeof v === "string" && v.length <= 1000, HEX = text(64, /^[0-9a-f]{64}$/), INDEX = whole(0, 1000000000), MOMENT = whole(-8640000000000000, 8640000000000000);
+const PATH = v => typeof v === "string" && v.length > 0 && v.length <= 8000 && !v.includes("\u0000") && v.split("/").every(p => p !== "" && p !== "." && p !== "..");
+const FILE = { path: PATH, kind: SLUG, gameId: optional(SLUG), bytes: whole(0, Number.MAX_SAFE_INTEGER), modifiedAt: MOMENT };
 
 // kind: "read" changes nothing; "write" is one transaction, kept whole or not at all; "care" looks after the file itself.
-// A later part of the program adds its operation here and its SQL in sqlite/operations.js or sqlite/content.js.
+// A later part of the program adds its operation here and its SQL in sqlite/operations.js, sqlite/content.js or sqlite/saved-games.js.
 const OPERATIONS = {
   "installation.read": { kind: "read", args: {} },
   "job.start": { kind: "write", args: { id: JOB_ID, job: text(64, /^[a-z][a-z0-9-]*$/) } },
@@ -91,7 +98,37 @@ const OPERATIONS = {
   "game.use": { kind: "write", args: { ...REQUEST, gameId: SLUG, epoch: whole(1, Number.MAX_SAFE_INTEGER), releases: list(200, RELEASE), choose: list(20000, record({ key: KEY, releaseId: RELEASE })) } },
   "game.content": { kind: "read", args: { gameId: SLUG } },
   "campaign.set": { kind: "write", args: { ...REQUEST, creatorId: CREATOR, campaignId: SLUG, title: LINE(120), ruleset: RULESET, collections: list(200, record({ sourceKey: SOURCE, releaseId: optional(RELEASE), required: flag })) } },
-  "campaign.read": { kind: "read", args: { principal: PRINCIPAL, campaignKey: CAMPAIGN } }
+  "campaign.read": { kind: "read", args: { principal: PRINCIPAL, campaignKey: CAMPAIGN } },
+  // Saved games, heroes and files: asked for through the other modules of repositories/. An "add" is refused for what is there already.
+  "game.add": { kind: "write", args: { gameId: SLUG, ruleset: RULESET, layout: oneOf("root", "folder"), record: text(1000000), joinCode: optional(WORD), dmKeyHash: optional(WORD) } },
+  "game.list": { kind: "read", args: {} },
+  "game.read": { kind: "read", args: { gameId: SLUG } },
+  "game.access": { kind: "read", args: { gameId: SLUG } },
+  "game.active": { kind: "read", args: {} },
+  "game.activate": { kind: "write", args: { gameId: SLUG, note: optional(text(1000000)) } },
+  "state.add": { kind: "write", args: { gameId: SLUG, format: whole(1, 1), savedAt: MOMENT, text: FILE_TEXT } },
+  "state.read": { kind: "read", args: { gameId: SLUG } },
+  "custom.add": { kind: "write", args: { gameId: SLUG, entries: list(1000, record({ key: text(200), position: INDEX, kind: SLUG, name: WORD, body: FILE_TEXT })) } },
+  "custom.list": { kind: "read", args: { gameId: SLUG } },
+  "setup.add": { kind: "write", args: { gameId: SLUG, setups: list(1000, record({ key: HEX, map: optional(text(100000)), savedAt: MOMENT, text: FILE_TEXT })) } },
+  "setup.list": { kind: "read", args: { gameId: SLUG } },
+  "setup.read": { kind: "read", args: { gameId: SLUG, key: HEX } },
+  "mapname.add": { kind: "write", args: { gameId: SLUG, names: list(100000, record({ file: v => typeof v === "string", name: v => typeof v === "string" })) } },
+  "mapname.list": { kind: "read", args: { gameId: SLUG } },
+  "file.add": { kind: "write", args: { files: list(1000, record({ ...FILE, digest: optional(DIGEST) })) } },
+  "file.list": { kind: "read", args: { gameId: optional(SLUG), kind: optional(SLUG), after: optional(PATH), limit: optional(whole(1, 1000)) } },
+  "backup.add": { kind: "write", args: { gameId: SLUG, backups: list(1000, record({ path: PATH, id: text(80), kind: oneOf("manual", "before-restore", "before-reset"), madeAt: MOMENT, readable: flag })) } },
+  "backup.list": { kind: "read", args: { gameId: SLUG } },
+  "hero.add": { kind: "write", args: { heroId: v => typeof v === "string", removed: flag, picturePath: optional(PATH), savedAt: MOMENT, text: FILE_TEXT, seen: list(1000000, record({ gameId: v => typeof v === "string", hash: v => typeof v === "string" })) } },
+  "hero.list": { kind: "read", args: {} },
+  "hero.read": { kind: "read", args: { heroId: v => typeof v === "string" } },
+  "import.begin": { kind: "write", args: { id: JOB_ID, source: DIGEST } },
+  "import.files": { kind: "write", args: { id: JOB_ID, files: list(1000, record({ ...FILE, digest: DIGEST, place: oneOf("rows", "file", "left-out"), same: optional(oneOf("bytes", "json")) })) } },
+  "import.issues": { kind: "write", args: { id: JOB_ID, issues: list(1000, record({ code: CODE, blocking: flag, path: v => typeof v === "string", gameId: optional(SLUG), detail: text(1000), digest: optional(DIGEST), bytes: optional(whole(1, Number.MAX_SAFE_INTEGER)) })) } },
+  "import.finish": { kind: "write", args: { id: JOB_ID } },
+  "import.read": { kind: "read", args: {} },
+  "import.fileList": { kind: "read", args: { id: JOB_ID, after: optional(text(8000)), limit: optional(whole(1, 1000)) } },
+  "import.issueList": { kind: "read", args: { id: JOB_ID } }
 };
 
 // Refuses a request that is not on the list, has a value it should not have or lacks one it needs. Gives the operation.

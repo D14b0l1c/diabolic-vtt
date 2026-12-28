@@ -23,6 +23,10 @@ function listed(findings) {
   });
 }
 
+// ---------- stored files ----------
+const UNMEASURED = "application/octet-stream";
+const assetKey = digest => "sha256/" + digest.slice(7, 9) + "/" + digest.slice(7); // where a stored file is, below db/assets/
+
 // ---------- rulesets ----------
 function rulesetOf(id) {
   const r = Rulesets.fromAnySpelling(id);
@@ -184,7 +188,9 @@ function publish(db, args) {
 // ---------- games ----------
 // Puts a whole set of releases in a game, in place of the set it had. choose says whose definition a key means when two have it.
 function use(db, args) {
-  const { gameId, releases, choose } = args;
+  const { gameId, epoch, releases, choose } = args, game = db.prepare("SELECT epoch FROM games WHERE game_id = ?").get(gameId);
+  if (!game) throw new StorageError("NOT_FOUND", "game");
+  if (game.epoch !== epoch) throw new StorageError("GAME_CHANGED");
   return once(db, "game.use", args, { releases, choose }, () => {
     const findings = [], rows = new Map(), sources = new Map();
     releases.forEach((id, i) => {
@@ -263,9 +269,12 @@ const HANDLERS = {
     const { creatorId, digest, bytes, mime, width = null, height = null } = args;
     creatorOf(db, args);
     return once(db, "asset.record", args, { creatorId, digest, bytes, mime, width, height }, () => {
-      const blob = db.prepare("SELECT bytes, mime, width, height FROM asset_blobs WHERE digest = ?").get(digest), ref = creatorId + "/" + digest;
+      const ref = creatorId + "/" + digest;
+      // a file that an import took over has not been measured yet (sqlite/saved-games.js)
+      db.prepare("UPDATE asset_blobs SET mime = ?, width = ?, height = ? WHERE digest = ? AND bytes = ? AND mime = ? AND width IS NULL").run(mime, width, height, digest, bytes, UNMEASURED);
+      const blob = db.prepare("SELECT bytes, mime, width, height FROM asset_blobs WHERE digest = ?").get(digest);
       if (blob && (blob.bytes !== bytes || blob.mime !== mime || blob.width !== width || blob.height !== height)) throw new StorageError("CONSTRAINT", "The file was measured differently before.");
-      if (!blob) db.prepare("INSERT INTO asset_blobs (digest, bytes, mime, width, height, relative_key, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)").run(digest, bytes, mime, width, height, "sha256/" + digest.slice(7, 9) + "/" + digest.slice(7), now());
+      if (!blob) db.prepare("INSERT INTO asset_blobs (digest, bytes, mime, width, height, relative_key, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)").run(digest, bytes, mime, width, height, assetKey(digest), now());
       if (!db.prepare("SELECT 1 FROM asset_refs WHERE ref_id = ?").get(ref)) db.prepare("INSERT INTO asset_refs (ref_id, digest, creator_id) VALUES (?, ?, ?)").run(ref, digest, creatorId);
       return { status: "recorded", ref, findings: [] };
     });
@@ -316,4 +325,4 @@ const HANDLERS = {
   }
 };
 
-module.exports = { HANDLERS, PREPARE };
+module.exports = { HANDLERS, PREPARE, UNMEASURED, assetKey, rulesetOf, keepRuleset, fileSpelling };

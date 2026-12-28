@@ -17,7 +17,7 @@ the engine modules, the API, the Campaign Creator's round trip, and how it is te
 | `app/catalogs/srd-5.1/` | The SRD 5.1 PDF and the JSON catalogs taken from it, served at `/srd/` |
 | `app/openapi.json` | The OpenAPI 3.1 description of every route and action |
 | `app/tests/` | The regression suite (`*.test.js`), the security and performance suites in `security/` and `performance/`, test kits and save fixtures |
-| `tools/` | Publication tools (Python), the DM walkthrough and stat block generators, release tools, the import of the shipped collections into the unconnected database, the CI helpers in `tools/ci/` |
+| `tools/` | Publication tools (Python), the DM walkthrough and stat block generators, release tools, the imports of the shipped collections and of a data folder into the unconnected database, the CI helpers in `tools/ci/` |
 | `campaigns/` | The shipped campaign packs: Halloween Haunted Mansion and Winter Wonderland |
 | `VTT Engine/Starter Campaign/` | A small generic campaign that shows the pack format |
 | `docs/` | Guides for players, DMs, authors and developers |
@@ -112,7 +112,7 @@ re-saved through the Creator. Every campaign the library exports imports again (
 |---|---|---|
 | Regression | `node --test app/tests/*.test.js` | Engine modules, every route and action, the pages' scripts, both campaigns' content, the docs the tests read (API, walkthrough control names, changelog shape), upgrades from every earlier save |
 | Security | `node --test --test-concurrency=1 app/tests/security/*.test.js` | Every `/api` route swept signed out, as a player and as the DM; every action swept by role; malformed requests, uploads, headers, a long session |
-| Storage | `node --test --test-concurrency=1 app/tests/storage/*.test.js` | The unconnected SQLite groundwork: worker, upgrade steps, lock, recovery, crashes, and that a normal start loads none of it |
+| Storage | `node --test --test-concurrency=1 app/tests/storage/*.test.js` | The unconnected SQLite groundwork: worker, upgrade steps, lock, recovery, crashes, a data folder copied in and written out again, and that a normal start loads none of it |
 | Performance | `node --test --test-concurrency=1 app/tests/performance/*.test.js` | Many requests at once, multiplayer sync, map drawing, rooms with heights, memory, save reliability |
 | Publication tools | `python -I -m pytest -q tools/tests/` | Export, validation, packaging, the DM walkthrough generator, release versioning |
 

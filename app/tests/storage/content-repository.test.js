@@ -8,6 +8,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const Contract = require("../../engine/content-contract.js");
 const Repository = require("../../storage/repositories/content.js");
+const Games = require("../../storage/repositories/games.js");
 const { installed, opened, raw, refusal } = require("./storage-kit.js");
 
 const fixture = name => JSON.parse(fs.readFileSync(path.join(__dirname, "../fixtures/content-contract", name + ".json"), "utf8"));
@@ -19,9 +20,10 @@ const DM = "dm-1", OTHER = "dm-2";
 const COUNTED = ["content_sources", "releases", "definitions", "definition_edges", "release_dependencies", "asset_refs", "receipts", "rulesets", "content_licenses"];
 const counts = file => raw(file, db => Object.fromEntries(COUNTED.map(n => [n, db.prepare(`SELECT count(*) AS n FROM ${n}`).get().n])));
 
-// an open database with one creator, and publish() that must succeed
+// an open database with one creator, three games, and publish() that must succeed
 async function library(t) {
   const at = await installed(t), storage = await opened(t, at.dir), repo = Repository.create(storage), who = { principal: DM, ...await repo.addCreator({ principal: DM, name: "Harbor Lab" }) };
+  for (const [gameId, layout] of [["main", "root"], ["g-0000000000", "folder"], ["g-abcdefghij", "folder"]]) await Games.create(storage).addGame({ gameId, layout, ruleset: "5e-2014" });
   const put = async (value, more = {}) => { const r = await repo.publish(value, { ...who, ...more }); assert.equal(r.status, "published", JSON.stringify(r.findings)); return r.release; };
   return { ...at, storage, repo, who, put };
 }
@@ -75,7 +77,8 @@ test("a pack that is not in order never reaches the database, also not past the 
   const text = Contract.canonicalJson(Contract.checkPack(pack("a", "1.0.0")).pack), call = value => storage.call("release.publish", { ...who, builtIn: false, choose: [], edges: [], pack: value });
   for (const bad of ["{}", "x", " " + text, JSON.stringify(pack("a", "1.0.0")), text.replace('"rope"', '"Rope!"')]) await assert.rejects(call(bad), refusal("INVALID_ARGUMENT"));
   await storage.close();
-  assert.deepEqual(new Set(Object.values(counts(file))), new Set([0]));
+  const { rulesets, ...left } = counts(file); // (the ruleset is that of the games)
+  assert.deepEqual([rulesets, new Set(Object.values(left))], [1, new Set([0])]);
 });
 
 test("two creators with the same source id, name and even the same pack stay apart", async t => {
@@ -266,6 +269,8 @@ test("a request sent twice is done once; its id with other values is refused; a 
   assert.equal((await set([base], { request })).status, "set");
   assert.equal((await repo.readGameContent("main")).releases.length, 2);
   await assert.rejects(set([], { request }), refusal("REQUEST_REUSED"));
+  raw(file, db => db.exec("UPDATE games SET epoch = 2 WHERE game_id = 'main'"));
+  await assert.rejects(set([], { request }), refusal("GAME_CHANGED"));
   await set([], { request, epoch: 2 }); // after a restore the old ids mean nothing
   assert.equal((await repo.readGameContent("main")).releases.length, 0);
   await storage.close();
