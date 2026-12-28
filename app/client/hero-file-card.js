@@ -10,8 +10,9 @@
     f.missing.length ? `<p>${f.missing.length === 1 ? "One thing" : f.missing.length + " things"} this hero uses ${f.missing.length === 1 ? "is" : "are"} not known here:</p><ul>${f.missing.map(m => `<li>${esc(m.name)} <small>(${esc(m.kind)})</small></li>`).join("")}</ul>
       <p class="hint">You can bring the hero in without ${f.missing.length === 1 ? "it" : "them"} and choose something else in the guided builder. Your file is not changed.</p>` : ""}
     <div class="tm-row"><button type="button" class="ghost" data-in="cancel">Cancel</button><button type="button" class="go" data-in="apply">${f.missing.length ? "Bring in without " + (f.missing.length === 1 ? "it" : "them") : esc(add)}</button></div></div>`;
-  // the names of the entries in a hero file whose maker's permission to pass them on is not on record
-  const unlicensed = file => (Array.isArray(file.content) ? file.content : []).filter(e => !e.license).map(e => String(e.name));
-  const askFirst = names => `This file holds ${names.join(", ")}, made by your table or campaign. Nothing on record says the maker allows sharing it: ask before you pass the file on.`;
-  return { html, unlicensed, askFirst };
+  // what to say about the entries of a file just saved that are not cleared for sharing (hero-file.js notToShare), or ""
+  const askFirst = ({ refused, unknown }) => [
+    refused.length ? `This file holds ${refused.join(", ")}. The maker does not allow sharing it: keep the file for yourself.` : "",
+    unknown.length ? `This file ${refused.length ? "also " : ""}holds ${unknown.join(", ")}. Nothing on record says the maker allows sharing it: ask before you pass the file on.` : ""].filter(Boolean).join(" ");
+  return { html, askFirst };
 });

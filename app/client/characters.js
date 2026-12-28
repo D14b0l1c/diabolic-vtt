@@ -42,7 +42,7 @@ const Characters = (() => {
       const { sheet, picture } = HF().read(chosen.text), missing = HF().missing(sheet, BuilderLists.catalogs()), kept = HF().without(sheet, missing);
       const shown = shelfSheet({ ...kept, id: /^[\w-]{6,40}$/.test(sheet.id) ? sheet.id : newId() }), notes = picture && !HeroShelf.pictureSrc(picture) ? ["Its picture could not be used, so it comes without one."] : [], lost = notes.length > 0;
       waiting = { sheet: shown, picture: lost ? null : picture };
-      $("#chFile").innerHTML = HeroFileCard.html({ name: shown.name, cls: shown.cls, level: shown.level, missing, notes: [...notes, ...chosen.notes] }, esc, "Add to your heroes");
+      $("#chFile").innerHTML = HeroFileCard.html({ name: shown.name, cls: shown.cls, level: shown.level, missing, notes: [...HF().credits(shown), ...notes, ...chosen.notes] }, esc, "Add to your heroes");
       $('#chFile [data-in="apply"]').focus();
     } catch (e) { say(e.code ? e.message : "The hero in this file cannot be used: " + e.message); }
   }
@@ -70,9 +70,9 @@ const Characters = (() => {
   const DO = {
     open: r => Builder.open(structuredClone({ ...r.sheet, id: r.id }), { step: r.sheet.build ? "review" : "race" }),
     file: async r => {
-      const f = await HeroShelf.file(r, DiabolicEngine), own = HeroFileCard.unlicensed(f); HeroShelf.download(HF().fileName(r.sheet.name), JSON.stringify(f));
+      const f = await HeroShelf.file(r, DiabolicEngine), ask = HeroFileCard.askFirst(HF().notToShare(f)); HeroShelf.download(HF().fileName(r.sheet.name), JSON.stringify(f));
       toast(`${r.sheet.name} is saved as a file. It holds the whole sheet, notes included.`, "good");
-      if (own.length) say(HeroFileCard.askFirst(own));
+      if (ask) say(ask);
     },
     picture: r => { picking = r.id; $("#chPicture").click(); },
     copy: async r => { await keep(HeroShelf.copyOf(r, newId(), new Date().toISOString())); toast("Copied.", "good"); },

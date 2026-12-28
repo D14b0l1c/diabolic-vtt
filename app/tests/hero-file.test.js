@@ -10,7 +10,7 @@ const path = require("node:path");
 const HeroFile = require("../engine/hero-file.js");
 const BuildSheet = require("../engine/build-sheet.js");
 const { row, shelf } = require("../client/saved-heroes.js");
-const { html: fileCard, unlicensed } = require("../client/hero-file-card.js");
+const { html: fileCard, askFirst } = require("../client/hero-file-card.js");
 const { apiFixture, until } = require("./api-test-kit.js");
 
 const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAFgwJ/l7sRKQAAAABJRU5ErkJggg==", "base64");
@@ -52,8 +52,7 @@ test("the table's own entries travel with their numbers; without them they are n
   assert.equal(HeroFile.carry(carried, ownLists), carried, "carried once");
   const out = HeroFile.write({ sheet, catalogs: ownLists });
   assert.deepEqual(out.content, [{ id: BLADE.id, name: "Moon Blade" }]);
-  assert.deepEqual(unlicensed(out), ["Moon Blade"], "no permission on record: the page says so");
-  assert.deepEqual(unlicensed({ content: [{ id: "x", name: "X", license: { id: "CC-BY-4.0" } }] }), []);
+  assert.deepEqual(HeroFile.notToShare(out), { refused: [], unknown: ["Moon Blade"] }, "no permission on record: the page says so");
   assert.equal("content" in HeroFile.write({ sheet: { id: "h", name: "H" }, catalogs: plainLists }), false);
   const gone = HeroFile.missing(sheet, plainLists);
   assert.deepEqual(gone, [{ kind: "item", id: BLADE.id, name: "Moon Blade" }]);
@@ -63,6 +62,69 @@ test("the table's own entries travel with their numbers; without them they are n
   const lost = HeroFile.missing(feat, plainLists);
   assert.deepEqual(lost.map(m => [m.kind, m.name]), [["feat", "Lucky Star"]]);
   assert.equal("feat" in HeroFile.without(feat, lost).build.advancement[3], false);
+});
+
+const REL = "rel_" + "a".repeat(32), DIGEST = "sha256:" + "b".repeat(64), OTHER = "sha256:" + "c".repeat(64);
+const PIER = { release: REL, digest: DIGEST, source: { id: "pier-nights", author: "Harbor Lab" }, version: "1.1.0", license: { id: "CC-BY-4.0", attribution: "Pier Nights by Harbor Lab", redistribution: "with-attribution" } };
+const LENS = "hb-pier-nights:weapon:tide-hook", HOOK = { ...BLADE, id: LENS, source: "homebrew", name: "Tide Hook" };
+
+test("a file says which version of which collection an entry is from, and keeps saying it in every game the hero goes to", () => {
+  const lists = BuildSheet.catalogsFor(srd, [BLADE, HOOK]), asked = [];
+  const origin = id => { asked.push(id); return id.startsWith("custom:") ? { game: "main" } : PIER; };
+  const b = rogue(BLADE.id); b.equipment.push({ id: LENS });
+  const sheet = { id: "hero-1", name: "R", build: BuildSheet.cleanBuild(b) };
+  const out = HeroFile.write({ sheet, catalogs: lists, origin });
+  assert.deepEqual(out.content, [{ id: BLADE.id, name: "Moon Blade", pin: { ref: BLADE.id, game: "main" } },
+    { id: LENS, name: "Tide Hook", pin: { ref: LENS, release: REL, digest: DIGEST }, source: PIER.source, version: "1.1.0", license: PIER.license }]);
+  assert.deepEqual(asked, [BLADE.id, LENS]);
+  assert.deepEqual(HeroFile.notToShare(out), { refused: [], unknown: ["Moon Blade"] }, "a license with its credit is permission");
+  // a server that has neither: the hero is whole there, and the next file says the same
+  const there = { ...HeroFile.read(JSON.stringify(out)).sheet };
+  there.build = BuildSheet.cleanBuild(there.build);
+  assert.deepEqual(HeroFile.missing(there, plainLists), []);
+  const wrong = () => { throw new Error("an entry the hero brought is not asked about again"); };
+  assert.deepEqual(HeroFile.write({ sheet: there, catalogs: lists, origin: wrong }).content, out.content);
+  assert.deepEqual(HeroFile.credits(there), ["Tide Hook: from pier-nights 1.1.0 by Harbor Lab (CC-BY-4.0). Pier Nights by Harbor Lab."]);
+  assert.match(HeroFile.credits(there, () => ({ ...PIER, digest: OTHER }))[0], /another version of it; the hero keeps the numbers it came with/);
+  assert.doesNotMatch(HeroFile.credits(there, () => PIER)[0], /another version/);
+});
+
+test("a race, background or subclass chosen from a collection is on record too", () => {
+  const sub = "hb-pier-nights:class:way-of-the-tide";
+  const b = build({ race: { id: "tidefolk", ref: "hb-pier-nights:race:tidefolk", custom: { name: "Tidefolk" } }, backgroundId: "dockhand", advancement: [{ classId: "fighter" }, { classId: "fighter" }, { classId: "fighter" }], subclasses: { fighter: "way-of-the-tide" },
+    custom: { subclasses: [{ id: "way-of-the-tide", ref: sub, classId: "fighter", name: "Way of the Tide", features: { 3: ["Undertow"] } }, { id: "left-behind", ref: "hb-pier-nights:class:left-behind", classId: "fighter", name: "Left Behind", features: { 3: ["X"] } }],
+      backgrounds: [{ id: "dockhand", ref: "hb-pier-nights:background:dockhand", name: "Dockhand", skills: ["Athletics", "Perception"], tools: [], toolChoices: 0, languageChoices: 2, feature: { id: "f", name: "F" }, equipment: [], gold: 0 }] } });
+  const out = HeroFile.write({ sheet: { id: "h", name: "H", build: BuildSheet.cleanBuild(b) }, catalogs: plainLists, origin: () => PIER });
+  assert.deepEqual(out.content.map(e => [e.name, e.pin && e.pin.ref]), [["Tidefolk", "hb-pier-nights:race:tidefolk"], ["Way of the Tide", "hb-pier-nights:subclass:way-of-the-tide"], ["Dockhand", "hb-pier-nights:background:dockhand"]]);
+  assert.equal(out.hero.build.origins.length, 1, "one record for one collection");
+  assert.doesNotThrow(() => BuildSheet.applyBuild({ build: out.hero.build }, plainLists));
+});
+
+test("what a file claims is checked: only references that name one version, and nothing that is not text", () => {
+  const cleaned = origins => BuildSheet.cleanBuild(build({ origins })).origins;
+  assert.deepEqual(cleaned([{ ids: [LENS, "srd-5-1:weapon:longsword:x", 7, LENS], ...PIER, extra: { a: 1 } }]), [{ ids: [LENS], ...PIER }]);
+  assert.equal(cleaned([{ ids: [LENS], game: "main" }]), undefined, "a collection's entry needs its release and digest");
+  assert.equal(cleaned([{ ids: [LENS], ...PIER, digest: "sha256:1" }]), undefined);
+  assert.equal(cleaned([{ ids: [BLADE.id], release: REL }]), undefined, "a table's entry needs its game");
+  assert.equal(cleaned("x"), undefined);
+  assert.equal(cleaned([null, 3, { ids: "x" }]), undefined);
+  const odd = cleaned([{ ids: [LENS], ...PIER, source: { id: 5, author: " " }, license: { redistribution: "please", attribution: ["x"] } }]);
+  assert.deepEqual(odd, [{ ids: [LENS], release: REL, digest: DIGEST, version: "1.1.0" }]);
+  // a build with no room for the origins keeps its numbers
+  const big = { id: "h", name: "H", build: BuildSheet.cleanBuild(build({ equipment: [{ id: LENS }], inventoryNotes: "x".repeat(2000), features: [...Array(40)].map((_, i) => ({ id: "f" + i, name: "F", note: "n".repeat(400) })) })) };
+  const long = { ...PIER, license: { attribution: "a".repeat(1900) }, source: { author: "b".repeat(200), id: "pier-nights" } };
+  const room = 30000 - JSON.stringify(big.build).length; big.build.equipment.push(...[...Array(Math.floor((room - 1200) / 230))].map((_, i) => ({ id: "torch", note: "t".repeat(200) })));
+  const carried = HeroFile.carry(big, BuildSheet.catalogsFor(srd, [HOOK]), () => long);
+  assert.equal(carried.build.custom.weapons[0].name, "Tide Hook"); assert.equal(carried.build.origins, undefined);
+});
+
+test("the page tells what may not be passed on", () => {
+  const say = content => askFirst(HeroFile.notToShare({ content }));
+  assert.equal(say([{ name: "A", license: { redistribution: "allowed" } }]), "");
+  assert.match(say([{ name: "A", license: { redistribution: "not-allowed" } }]), /holds A\. The maker does not allow sharing it/);
+  assert.match(say([{ name: "A", license: { redistribution: "with-attribution" } }]), /Nothing on record/, "no credit to show");
+  assert.match(say([{ name: "A", license: { redistribution: "not-allowed" } }, { name: "B" }]), /A\. The maker.*also holds B\. Nothing on record/);
+  assert.equal(say(undefined), "");
 });
 
 test("a file that is not a hero, is newer, or is made for other rules is refused with the reason", () => {
@@ -119,6 +181,7 @@ test("from one server to another: a first-level hero and a level 5 rogue arrive 
     assert.match(r.headers.get("content-disposition"), /attachment; filename="(Quill|Ardent)\.hero\.json"/);
     files[id] = await r.text();
     assert.ok(!files[id].includes("Player One"));
+    if (id === "hero-rogue-1") assert.deepEqual(JSON.parse(files[id]).content, [{ id: blade, name: "Moon Blade", pin: { ref: blade, game: "main" } }]);
     assert.match(JSON.parse(files[id]).attribution, /^This work includes material taken from the System Reference Document 5\.1/);
   }
   // looking keeps nothing

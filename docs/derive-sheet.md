@@ -33,6 +33,7 @@ The record is the version 1 record of `character-build.js` with more optional fi
 | `effects` | An array of effect definitions (at most 32). Each is checked by `normalizeDefinition` in `effects.js`; one that fails is ignored with a warning. A ready-made ledger is not read |
 | `conditions[]` | Condition ids, or `{id: "exhaustion", level: 3}` |
 | `custom` | Campaign entries looked up before the SRD catalogs: `{weapons, armor, items, spells, feats, features, subclasses, backgrounds}` |
+| `origins[]` | Where the entries in the build come from ([hero files](hero-files.md#where-entries-come-from)). Checked and kept; no number is worked out from it |
 | `overrides` | `{field: value}`, see below |
 
 ### Inline and campaign entries

@@ -604,3 +604,12 @@ test("Save with steps left open: the list of what the hero still needs, and Fini
   assert.match(page, /<button type="button" id="bdFinish" class="go">Finish for me<\/button>\$\{isDM\(\) \? /);
   assert.match(page, /if \(t\.id === "bdFinish"\) B\.build = C\.finishBuild\(B\.build, data\.ctx, finishers\(\)\);/);
 });
+
+test("a subclass or background of the table's own keeps its full id in the build", () => {
+  const lists = { class: [{ id: "custom:class:tide-blade-aaaaaa", kind: "class", source: "custom", name: "Tide Blade", subclassOf: "fighter", featuresByLevel: [{ level: 3, name: "Undertow" }] }],
+    background: [{ id: "custom:background:dockhand-bbbbbb", kind: "background", source: "custom", name: "Dockhand", skills: ["Athletics", "Perception"] }] };
+  const own = { ...ctx, lists: { ...ctx.lists, ...lists } };
+  const b = choose(choose(levels(C.newBuild(), "fighter", 3), "subclass:fighter", ["custom:class:tide-blade-aaaaaa"], own), "background", ["custom:background:dockhand-bbbbbb"], own);
+  assert.deepEqual([b.custom.subclasses[0].ref, b.custom.backgrounds[0].ref], ["custom:class:tide-blade-aaaaaa", "custom:background:dockhand-bbbbbb"]);
+  assert.deepEqual([derived(b).classes[0].subclassName, derived(b).background.name || derived(b).background], ["Tide Blade", "Dockhand"]);
+});

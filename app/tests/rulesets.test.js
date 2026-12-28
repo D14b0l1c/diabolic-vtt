@@ -33,11 +33,11 @@ test("the registry: one frozen ruleset, found by its exact id only", () => {
   assert.equal(Rulesets.get("5e-2014"), Rulesets.list()[0]);
   assert.equal(Rulesets.isSupported("5e-2014"), true);
   for (const id of [...UNKNOWN, undefined, null]) { assert.equal(Rulesets.get(id), null); assert.equal(Rulesets.isSupported(id), false); }
-  // the content contract alone reads both spellings
+  // only what reads files from elsewhere takes both spellings
   for (const id of ["5e-2014", "dnd-5e-2014"]) assert.equal(Rulesets.fromAnySpelling(id), Rulesets.list()[0]);
   for (const id of [...UNKNOWN.slice(1), undefined, null]) assert.equal(Rulesets.fromAnySpelling(id), null);
   const askers = ["engine", "client"].flatMap(d => fs.readdirSync(path.join(APP, d)).map(f => d + "/" + f)).filter(f => f.endsWith(".js") && read(f).includes("fromAnySpelling"));
-  assert.deepEqual(askers.sort(), ["engine/content-contract.js", "engine/rulesets.js"]);
+  assert.deepEqual(askers.sort(), ["engine/content-contract.js", "engine/hero-file.js", "engine/rulesets.js"]);
   assert.ok(!read("server.js").includes("fromAnySpelling"));
 });
 

@@ -92,8 +92,7 @@
       a.href = url; a.download = (/filename="([^"]+)"/.exec(r.headers.get("Content-Disposition") || "") || [])[1] || "Hero.hero.json";
       document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 10000);
       toast(`${h.name} is saved as a file. It holds the whole sheet, notes included.`, "good");
-      const own = HeroFileCard.unlicensed(JSON.parse(await file.text()));
-      if (own.length) error.textContent = HeroFileCard.askFirst(own);
+      error.textContent = HeroFileCard.askFirst(DiabolicEngine.heroFile.notToShare(JSON.parse(await file.text())));
     };
     box.onclick = async e => {
       const b = e.target.closest("button"); if (!b) return;

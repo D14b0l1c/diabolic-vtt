@@ -1,14 +1,19 @@
 "use strict";
 // Diabolic VTT - the hero file (docs/hero-files.md): one hero as a file that another server can read.
 //   { kind: "diabolic-vtt-hero", formatVersion: 1, ruleset, app, exportedAt, attribution,
-//     hero: <the sheet as it travels>, picture?: { type, data } | { url }, content?: [{ id, name, source?, release?, license? }] }
-// content: where each entry written into the build comes from and what its maker allows; an entry with no license has none on record.
+//     hero: <the sheet as it travels>, picture?: { type, data } | { url }, content?: [{ id, name, pin?, source?, version?, license? }] }
+// content: the entries in the build that are not the SRD's, for whoever reads the file. pin is a pinned reference (content-contract.js):
+// the exact version of a collection, or the campaign or game an entry was made in. source, version and license are what the maker says;
+// an entry with no license has none on record. The same is in the build itself (build.origins, content-origins.js), which is what is read.
 // The table's own and campaign entries a build uses ("custom:weapon:moon-blade-k3x9q1") are known only to the game that has
 // them, so their numbers go along inside the build (build.custom, which the rules engine looks in first). Their descriptions
 // stay behind. An entry that is in neither place is named by missing(), never replaced by something of the same name.
 // Pure: no I/O, no clock, no randomness.
 const { RULESET } = require("./character-build");
 const BuildSheet = require("./build-sheet");
+const Contract = require("./content-contract");
+const Origins = require("./content-origins");
+const Rulesets = require("./rulesets");
 
 const KIND = "diabolic-vtt-hero", VERSION = 1;
 const MAX_BYTES = 8e6; // a 5 MB picture written as text, and the sheet
@@ -16,8 +21,7 @@ const MAX_BYTES = 8e6; // a 5 MB picture written as text, and the sheet
 const PRIVATE = ["owner", "role", "companionOf", "room", "rev", "gearRev", "token", "hp", "temp", "conditions", "insp", "death", "play", "coins", "carried", "loot", "lore", "levelsOwed"];
 const PICTURES = Object.freeze({ png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", webp: "image/webp", gif: "image/gif" });
 
-const ALSO = ["dnd-5e-2014"]; // another name for the same rules, read as RULESET and never written
-const rulesOf = r => (ALSO.includes(r) ? RULESET : r);
+const rulesOf = r => { const known = Rulesets.fromAnySpelling(r); return known ? known.id : r; }; // either spelling is read, one is written
 
 const isObj = v => !!v && typeof v === "object" && !Array.isArray(v);
 const arr = v => (Array.isArray(v) ? v : []);
@@ -46,19 +50,32 @@ function uses(sheet) {
 const has = (list, id) => arr(list).some(x => x && x.id === id);
 const inCustom = (build, place, id) => isObj(build) && isObj(build.custom) && place.custom.some(k => has(build.custom[k], id));
 
-// The sheet with the numbers of the table's own and campaign entries written into its build. A build with no room for them
-// (its size limit) stays as it was: the reader is then told what is missing.
-function carry(sheet, catalogs) {
+// The race, subclasses and background chosen from a list that is not the SRD's: [{ id, name }]. The builder copies those into the build
+// when they are chosen (builder-core.js). A subclass of a collection is a "subclass" there and a "class" in the rules catalog.
+function copied(build) {
+  const custom = isObj(build.custom) ? build.custom : {}, race = isObj(build.race) && isObj(build.race.custom) ? [{ ref: build.race.ref, name: build.race.custom.name }] : [];
+  const subclass = d => ({ ...d, ref: String(d.ref).replace(/^(hb-[^:]+):class:/, "$1:subclass:") });
+  return [...race, ...arr(custom.subclasses).filter(d => isObj(d) && isObj(build.subclasses) && build.subclasses[d.classId] === d.id).map(subclass), ...arr(custom.backgrounds).filter(d => isObj(d) && d.id === build.backgroundId)]
+    .filter(d => typeof d.ref === "string" && d.ref.includes(":")).map(d => ({ id: d.ref, name: String(d.name || d.ref) }));
+}
+// The sheet with the numbers of the table's own, campaign and homebrew entries written into its build, and where they come from.
+// origin(id): what this game knows of an entry, { release, digest } or { game } or { campaign }, with { source, version, license }, or
+// null. It is asked only for what the hero takes from this game now: an entry the build already holds keeps the origin it came with.
+// A build with no room (its size limit) goes without the origins, or stays as it was: the reader is then told what is missing.
+function carry(sheet, catalogs, origin = () => null) {
   if (!isObj(sheet) || !isObj(sheet.build)) return sheet;
   const custom = clone(isObj(sheet.build.custom) ? sheet.build.custom : {}), used = uses(sheet);
-  let added = false;
+  let added = false, origins = arr(sheet.build.origins), known = false;
+  const from = id => { const o = origin(id), next = o ? Origins.put(origins, id, o) : origins; if (next !== origins) { origins = next; known = true; } };
   for (const [kind, place] of Object.entries(PLACES)) for (const id of used[kind]) {
     if (!id.includes(":") || inCustom(sheet.build, place, id)) continue;
     const part = place.custom.find(k => has(catalogs[LIST_OF[k]], id));
-    if (part) { (custom[part] = arr(custom[part])).push(clone(arr(catalogs[LIST_OF[part]]).find(x => x.id === id))); added = true; }
+    if (part) { (custom[part] = arr(custom[part])).push(clone(arr(catalogs[LIST_OF[part]]).find(x => x.id === id))); added = true; from(id); }
   }
-  if (!added) return sheet;
-  try { return { ...sheet, build: BuildSheet.cleanBuild({ ...sheet.build, custom }) }; } catch { return sheet; }
+  for (const { id } of copied(sheet.build)) if (!Origins.find(origins, id)) from(id);
+  if (!added && !known) return sheet;
+  for (const more of [...(known ? [{ origins }] : []), {}]) try { return { ...sheet, build: BuildSheet.cleanBuild({ ...sheet.build, ...(added ? { custom } : {}), ...more }) }; } catch { /* too large, or a build that cannot be read */ }
+  return sheet;
 }
 // What the sheet uses that neither it nor these catalogs have: [{ kind, id, name }]. The name is read off the id.
 function missing(sheet, catalogs) {
@@ -83,19 +100,38 @@ function without(sheet, gone) {
   return out;
 }
 
-// The table's own and campaign entries written into a build: [{ id, name }]. No list says yet who made one or whether it may be
-// passed on (source, release and license are left out until one does), so the person who saves the file is told.
-function ownEntries(sheet) {
-  const custom = isObj(sheet.build) && isObj(sheet.build.custom) ? sheet.build.custom : {};
-  return Object.values(custom).flatMap(arr).filter(e => isObj(e) && typeof e.id === "string" && e.id.includes(":")).map(e => ({ id: e.id, name: String(e.name || e.id) }));
+// The entries written into a build that are not the SRD's, with what is on record about each: [{ id, name, pin?, source?, version?, license? }].
+function contentOf(sheet) {
+  if (!isObj(sheet) || !isObj(sheet.build)) return [];
+  const custom = isObj(sheet.build.custom) ? sheet.build.custom : {};
+  const inline = Object.values(custom).flatMap(arr).filter(e => isObj(e) && typeof e.id === "string" && e.id.includes(":")).map(e => ({ id: e.id, name: String(e.name || e.id) }));
+  return [...inline, ...copied(sheet.build)].map(e => ({ ...e, ...Origins.find(sheet.build.origins, e.id) }));
+}
+// Of a file's entries, those that may not go into something shared, as far as is known: { refused: [names], unknown: [names] }.
+function notToShare(file) {
+  const out = { refused: [], unknown: [] };
+  for (const e of arr(file.content)) if (isObj(e) && !Contract.mayRedistribute(e.license)) out[isObj(e.license) && e.license.redistribution === "not-allowed" ? "refused" : "unknown"].push(String(e.name));
+  return out;
+}
+// For the page that shows a file before it is taken in: one line for each collection the hero's entries come from, with its credit.
+// origin(id): as for carry; where this game has another version, the line says whose numbers count.
+function credits(sheet, origin = () => null) {
+  const lines = new Map();
+  for (const e of contentOf(sheet)) if (e.pin && e.pin.digest) {
+    const s = e.source || {}, here = origin(e.id), key = e.pin.digest + (s.author || "");
+    const line = lines.get(key) || { names: [], from: (s.name || s.id || e.id.split(":")[0]) + (e.version ? " " + e.version : "") + (s.author ? " by " + s.author : ""), license: e.license || {}, other: false };
+    line.names.push(e.name); line.other = line.other || !!here && here.digest !== e.pin.digest; lines.set(key, line);
+  }
+  return [...lines.values()].map(l => `${l.names.join(", ")}: from ${l.from}${l.license.id ? ` (${l.license.id})` : ""}.${l.license.attribution ? " " + l.license.attribution.replace(/[.]?$/, ".") : ""}${l.other ? " This game has another version of it; the hero keeps the numbers it came with." : ""}`);
 }
 
 // ---------- the file ----------
 function travelling(sheet) { const out = clone(sheet); for (const k of PRIVATE) delete out[k]; return out; }
 // attribution: the credit for the SRD's names and short rules a sheet repeats (catalogs/srd-5.1/attribution.json).
 // sheet: the hero. picture: { ext, base64 } (its token picture), { url } (one every server has) or null.
-function write({ sheet, picture = null, catalogs, app = "", attribution = "", now = new Date() }) {
-  const hero = travelling(carry(sheet, catalogs)), content = ownEntries(hero), type = picture && PICTURES[String(picture.ext).toLowerCase()];
+// origin: as for carry.
+function write({ sheet, picture = null, catalogs, origin, app = "", attribution = "", now = new Date() }) {
+  const hero = travelling(carry(sheet, catalogs, origin)), content = contentOf(hero), type = picture && PICTURES[String(picture.ext).toLowerCase()];
   return { kind: KIND, formatVersion: VERSION, ruleset: (isObj(hero.build) && hero.build.ruleset) || RULESET, app: String(app), exportedAt: now.toISOString(), attribution: String(attribution), hero, ...(content.length ? { content } : {}),
     ...(type && picture.base64 ? { picture: { type, data: picture.base64 } } : picture && picture.url ? { picture: { url: picture.url } } : {}) };
 }
@@ -117,4 +153,4 @@ function read(text) {
 // "Test Hero.hero.json", safe on every system
 const fileName = name => (String(name || "").normalize("NFKD").replace(/[^\w -]/g, "").trim().slice(0, 40) || "Hero") + ".hero.json";
 
-module.exports = { KIND, VERSION, MAX_BYTES, HeroFileError, uses, carry, missing, without, travelling, write, read, fileName };
+module.exports = { KIND, VERSION, MAX_BYTES, HeroFileError, uses, carry, missing, without, contentOf, notToShare, credits, travelling, write, read, fileName };

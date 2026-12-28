@@ -12,10 +12,11 @@ const { deriveSheet, toLegacySheet, heldHands, cleanOverrides, cleanRaceCustom, 
 const { normalizeBuild, CLASSES, ABILITIES } = require("./character-build");
 const { normalizeDefinition } = require("./effects");
 const { EXTRA_SUBCLASSES } = require("./feature-notes-2014");
+const Origins = require("./content-origins");
 
 const BUILD_LIMIT = 30000; // characters of JSON
 const KEYS = ["version", "ruleset", "race", "backgroundId", "background", "baseAbilities", "abilityMethod", "advancement", "subclasses", "choices",
-  "equipment", "spells", "feats", "features", "effects", "conditions", "custom", "overrides", "inventoryNotes"];
+  "equipment", "spells", "feats", "features", "effects", "conditions", "custom", "origins", "overrides", "inventoryNotes"];
 const EXTRA_KINDS = Object.freeze(["weapon", "armor", "item", "magic-item", "spell", "feat"]);
 const UNSAFE = new Set(["__proto__", "constructor", "prototype"]);
 
@@ -111,6 +112,7 @@ function cleanBuild(raw) {
   for (const k of ["equipment", "spells", "feats", "features", "conditions"]) if (b[k] !== undefined && !Array.isArray(b[k])) throw new TypeError("Invalid " + k);
   for (const k of ["choices", "custom", "background", "overrides"]) if (b[k] !== undefined && (typeof b[k] !== "object" || Array.isArray(b[k]))) throw new TypeError("Invalid " + k);
   for (const [k, check] of Object.entries(PARTS)) if (b[k] !== undefined) { const v = check(b[k]); if (v === undefined) delete b[k]; else b[k] = v; }
+  if (b.origins !== undefined) { b.origins = Origins.clean(b.origins); if (!b.origins.length) delete b.origins; }
   // Overrides: only the numbers the sheet and the builder offer to change, each a whole number in its range (OVERRIDES in
   // derive-sheet.js). Any other key or number is left out, so a sheet stored before this rule still saves.
   if (b.overrides) {

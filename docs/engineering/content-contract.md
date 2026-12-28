@@ -2,7 +2,7 @@
 
 One file format, one way to name things and one way to name an exact version of them, for everything people make for the tabletop: weapons, spells, monsters, maps and whole collections. The code is `app/engine/content-contract.js`; its tests are `app/tests/content-contract.test.js`, with example packs in `app/tests/fixtures/content-contract/`.
 
-**Status.** The module exists and is tested. Nothing in the server uses it yet: there is no import, export, install or database for packs. Parts marked *(not built)* describe what is planned.
+**Status.** The module exists and is tested. The server uses its pinned references and license check for [hero files](../hero-files.md#where-entries-come-from); there is no import, export, install or database for packs. Parts marked *(not built)* describe what is planned.
 
 ## A pack
 
@@ -180,4 +180,4 @@ To export a release with the same digest, the database must keep the whole norma
 | `packDigest(value)`, `digestOf(bytes)`, `releaseId(sourceKey, ruleset, digest)` | Digests and ids. Node only: a page gets an error. |
 | `isDigest(value)`, `mayRedistribute(license)` | true or false |
 
-A page can load `rulesets.js` and then this file, and use `ContentContract`; no page does yet, and the server does not serve it.
+A page can load `rulesets.js` and then this file, and use `ContentContract`. The rules engine bundle carries it as `DiabolicEngine.contentContract`; digests are made on the server only.
