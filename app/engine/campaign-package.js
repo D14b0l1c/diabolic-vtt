@@ -149,4 +149,4 @@ function importZip(buf, { customDir, taken = () => false }) {
   } catch (e) { fs.rmSync(stage, { recursive: true, force: true }); throw e; }
 }
 
-module.exports = { LIMITS, PackageError, crc32, exportZip, readZip, importZip, entryPath };
+module.exports = { LIMITS, ALLOWED, PackageError, crc32, exportZip, readZip, importZip, entryPath };
