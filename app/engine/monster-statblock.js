@@ -406,5 +406,5 @@
     if (d.source) out.push("", "*" + (d.source.attribution || ["Source: " + (d.source.name || "not named"), d.source.license].filter(Boolean).join(", ") + ".") + "*");
     return out.join("\n");
   }
-  return Object.freeze({ FORMAT, RULESET, ABIL, SIZES, CRS, XP, SECTIONS, LIMIT, clean, slug, pointer, proficiency, check, savesOf, attackRow, attackText, average, readText, readFile, gaps, fill, pack, validate, leveled, compile, markdown, typeLine });
+  return Object.freeze({ FORMAT, RULESET, ABIL, SIZES, CRS, XP, SECTIONS, LIMIT, clean, slug, pointer, proficiency, check, savesOf, attackRow, attackText, average, readText, readFile, entriesOf, gaps, fill, pack, validate, leveled, compile, markdown, typeLine });
 });

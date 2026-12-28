@@ -78,11 +78,13 @@ A hero or an NPC has a **name** of their own and a **race**, and may have a clas
 | `role` | What they are in the story, in a few words |
 | `size`, `type`, `alignment` | As in a stat block |
 | `text` | What is told of them |
+| `dmNotes` | What only the DM may know. The game keeps it apart from the sheet and sends it to no player |
+| `picture` | A picture that the table serves, such as `/uploads/lamp-keeper.png` |
 | `statBlock`, `sheet` or `monster` | Their numbers, at most one of the three: a stat block; a sheet as a campaign's `game-start.json` has it; or the key of the monster that has them |
 
-- What the notes do not say is left out, never guessed. Only the name is needed.
-- An NPC whom the players do not know, or whose text gives something away, has `dmOnly`: true for the whole entry. There is no secret field inside an entry that players may see.
-- A pack without the kind is read exactly as before, with the same digest. The check of the Workshop does not take an `npc` from a homebrew file yet: it answers `KIND_UNSUPPORTED`.
+- What the notes do not say is left out, never guessed. Only the name is needed here; a homebrew file needs the race too, and may not have a `sheet`.
+- An NPC whom the players do not know, or whose text gives something away, has `dmOnly`: true for the whole entry. The one secret field inside an entry that players may see is `dmNotes`.
+- A pack without the kind is read exactly as before, with the same digest. How the Workshop takes one, and what the table does with it: [NPCs](../workshop.md#npcs).
 
 ## Checking a pack
 

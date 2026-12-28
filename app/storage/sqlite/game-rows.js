@@ -190,9 +190,12 @@ const HANDLERS = {
     const { game_id, dm_only, position, rest, counted_in_game, ...own } = a;
     const all = (table, by = "actor_id", more = "") => statement(db, `SELECT * FROM ${table} WHERE game_id = ? AND ${by} = ?${more}`).all(gameId, actorId).map(({ game_id: _, actor_id, rest: __, ...r }) => r);
     const fx = all("active_effects", "target_actor", (dm ? "" : " AND secret = 0") + " ORDER BY position").map(({ source, source_actor, turn_of, ...e }) => (dm ? { ...forDm(e, e.secret), source, source_actor, turn_of } : e)); // who put it on may be somebody unseen
+    // an own condition may be one that the DM alone knows of: a player is told of it only when its entry is there and says that it is not
+    const told = c => c.written_id === null || (c.release_id !== null && statement(db, "SELECT dm_only FROM definitions WHERE release_id = ? AND public_id = ?").get(c.release_id, c.definition_key)?.dm_only === 0);
+    if (!dm && own.role === "companion") for (const k of ["written_id", "release_id", "definition_key", "definition_kind", "resolution"]) own[k] = null; // which entry of a collection it is, is the DM's
     const clocks = new Map(statement(db, "SELECT clock_id, clock FROM effect_clocks WHERE game_id = ?").all(gameId).map(c => [c.clock_id, c.clock]));
     return { ...own, ...(dm && { dmOnly: dm_only === 1 }), places: placesOf(db, gameId, actorId, dm), scores: all("actor_scores"), skills: all("actor_skills", "actor_id", " ORDER BY position"), classes: all("actor_classes", "actor_id", " ORDER BY position"), purse: all("purses")[0] ?? null,
-      items: all("held_items", "actor_id", " ORDER BY position"), spells: all("actor_spells", "actor_id", " ORDER BY position"), slots: all("slot_pools"), resources: all("actor_resources"), conditions: all("actor_conditions", "actor_id", " ORDER BY position"),
+      items: all("held_items", "actor_id", " ORDER BY position"), spells: all("actor_spells", "actor_id", " ORDER BY position"), slots: all("slot_pools"), resources: all("actor_resources"), conditions: all("actor_conditions", "actor_id", " ORDER BY position").filter(c => dm || told(c)),
       effects: fx.map(e => ({ ...e, rounds_left: e.expires_at === null || !clocks.has(e.clock_id) ? null : Math.max(0, e.expires_at - clocks.get(e.clock_id)) })), concentration: all("concentrations").filter(c => dm || c.visibility !== "secret") };
   },
   // Who holds what. A player: what its own heroes and companions hold, and what of the party's was shown. What lies on the ground is the DM's

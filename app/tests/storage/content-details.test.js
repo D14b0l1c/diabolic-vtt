@@ -48,8 +48,9 @@ const entry = (kind, id, data = {}, more = {}) => ({ kind, id, name: id, data, .
 
 // ---------- the standard and the columns ----------
 test("every field of the standard sheets has a column or was decided to have none, and its example fills its column", () => {
-  const columns = {}, sql = fs.readFileSync(path.join(ROOT, "app/storage/sqlite/migrations/0004-content-details.sql"), "utf8");
-  for (const [, table, body] of sql.matchAll(/CREATE TABLE (\w+) \(\n([^]*?)\n\)/g)) columns[table] = [...body.matchAll(/^ {2}([a-z_]+) (?:TEXT|INTEGER|REAL)/gm)].map(m => m[1]);
+  // the detail tables are of step 4, and what a condition does came with the step for own NPCs and conditions
+  const columns = {}, sql = Migrations.loadMigrations().filter(m => ["content-details", "own-npcs-and-conditions"].includes(m.name)).map(m => m.sql).join("\n");
+  for (const [, table, body] of sql.matchAll(/CREATE TABLE (\w+) \(\n([^]*?)\n\)/g)) if (!/^ {2}game_id /m.test(body)) columns[table] = [...body.matchAll(/^ {2}([a-z_]+) (?:TEXT|INTEGER|REAL)/gm)].map(m => m[1]);
   for (const kind of ImportFormats.KINDS) {
     const standard = ImportFormats.of(kind), { fields, tables } = Details.KINDS[kind];
     // name and dmOnly are columns of definitions
@@ -58,7 +59,7 @@ test("every field of the standard sheets has a column or was decided to have non
     for (const [field, to] of Object.entries(fields)) for (const c of [to].flat().filter(Boolean)) { const [table, column] = c.split("."); assert.ok(tables.includes(table) && columns[table].includes(column), `${kind} ${field}: ${c}`); }
     // each field alone, with the value its sheet gives as an example (a level of a class needs the class)
     for (const f of standard.filter(f => fields[f.key])) {
-      const [a, b] = f.key.split("/"), data = { ...(f.key === "classLevel" && { class: "wizard" }), [a]: b ? { [b]: f.example } : f.example }, rows = Details.rowsOf(kind, data);
+      const [a, b] = f.key.split("/"), data = { ...((f.key === "classLevel" || (kind === "npc" && f.key === "level")) && { class: "wizard" }), [a]: b ? { [b]: f.example } : f.example }, rows = Details.rowsOf(kind, data);
       assert.ok([fields[f.key]].flat().some(c => rows.some(([t, r]) => `${t}.${Object.keys(r).find(k => c === t + "." + k && r[k] !== null)}` === c)), `${kind} ${f.key}: ${JSON.stringify(f.example)} is in none of its columns`);
     }
   }
@@ -211,7 +212,7 @@ test("two campaigns whose collections and entries have the same ids do not mix; 
 // ---------- upgrade, damage ----------
 const DROP = db => { // the tables of every step after the third
   const later = Migrations.loadMigrations().filter(m => m.version > 3).flatMap(m => [...m.sql.matchAll(/^CREATE TABLE (\w+)/gm)].map(x => x[1]));
-  db.exec("PRAGMA foreign_keys = OFF"); for (const n of later.reverse()) db.exec(`DROP TABLE ${n}`);
+  db.exec("PRAGMA foreign_keys = OFF"); for (const n of [...new Set(later.reverse())]) db.exec(`DROP TABLE ${n}`);
 };
 // A database as the program before step 4 left it, with releases in it: made by today's, then taken back to step 3.
 async function before(t, shipped, packs = []) {
@@ -228,7 +229,7 @@ test("a database of step 3 is upgraded when asked, and gets the rows of the rele
   const at = await before(t, [SRD, ...(absent(HALLOWEEN) ? [] : [HALLOWEEN])], [pack("pier", "1.0.0", [entry("npc", "ada", { race: "Elf" })])]);
   await assert.rejects(opened(t, at.dir), refusal("SCHEMA_OUTDATED"));
   const storage = await opened(t, at.dir, { migrate: true }), repo = Repository.create(storage);
-  assert.deepEqual([storage.health().applied, storage.health().schemaVersion], [[4, 5], 5]);
+  assert.deepEqual([storage.health().applied, storage.health().schemaVersion], [[4, 5, 6], 6]);
   assert.deepEqual(await repo.checkDetails(), { ok: true, releases: [], wrong: [] });
   assert.equal((await storage.call("database.check")).ok, true);
   assert.deepEqual(names(await repo.findDefinitions({ gameId: "main", role: "dm", kind: "npc", filters: { race: "elf" } })), ["ada"]);

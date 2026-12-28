@@ -58,7 +58,8 @@ function renderLairGroups(){
   lairContextKey=ck;
   const picker=$("#monsters");
   if(mapped){delete picker.dataset.options;picker.value="";renderMonsterPick();} // every creature of the map, not the lair monster alone
-  else encounterOptions(picker,m?[[m.name,m.name]]:[["","Pick a monster"],...(catalog.monsters||[]).map(x=>[x.name,x.name])]);
+  else{encounterOptions(picker,m?[[m.name,m.name]]:[["","Pick a monster"],...(catalog.monsters||[]).map(x=>[x.name,x.name])]);
+   if(typeof homebrewOptions==="function"){picker.querySelectorAll("optgroup").forEach(g=>g.remove());picker.insertAdjacentHTML("beforeend",homebrewOptions());}} // homebrew goes in any room
   // The room's monster panel opens with the room, unless the DM closed it in this room before (remembered for the session):
   // then it stays closed until the DM picks the monster again.
   picker.value=m&&!monsterPanelClosedIn(viewMap())?m.name:"";

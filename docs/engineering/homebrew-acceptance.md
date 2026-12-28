@@ -30,6 +30,7 @@ For whoever decides whether [the Workshop](../workshop.md) may be switched on. "
 | 22 | A thing only a person can do, in a game without a DM | **Not here.** Homebrew creatures and effects are the DM's to place, and a DM is needed for them | |
 | 23 | Passing on what may not be passed on | it stays out, by name. A picture you uploaded yourself is yours to know | `homebrew-bundle`, `homebrew-rooms` |
 | 24 | The largest files while five people play, and a crash behind an install | see below; everybody is back, nothing is there twice | `performance/homebrew-imports` |
+| 25 | An NPC and conditions of a collection in a running game of both shipped campaigns, then another version, none, a restart and a backup | they stay as they were put down and count in the rolls; no player is ever sent the DM's notes | `storage/play-people`, `own-people-conditions` |
 
 And the way from end to end: the [sample files](../homebrew-guide.md) are installed on one server, saved as one ZIP, taken in on an empty one without a network between them, and played there after a crash (`homebrew-acceptance`).
 

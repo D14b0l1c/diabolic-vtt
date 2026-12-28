@@ -199,6 +199,7 @@ searches, sorts or limits by. This is every table there is for content of a kind
 | `feat_details` | a feat | prerequisite |
 | `ability_details` | a rule or feature that has only a name and a text | |
 | `condition_details` | a condition | number of levels, if it has any |
+| `condition_effects` | one thing a homebrew condition does, in order (step 6) | `does`, a word of the fixed list in `app/engine/homebrew-fields.js` |
 | `spell_details` | a spell | level, school, casting time, range, `verbal`, `somatic`, `material`, duration, concentration, ritual, damage type, attack, save |
 | `spell_classes` | one class that has the spell | |
 | `item_details` | an item | price in copper, weight in pounds, group, tool, pack, mount or vehicle |
@@ -435,7 +436,7 @@ Every table but those of the saved heroes has the game's id first in its key, so
 | `actor_spells` | a spell of an actor: granted, known or prepared |
 | `slot_pools`, `actor_resources` | the spell slots of one level, used and at most; the uses of something else that runs out |
 | `active_effects`, `effect_clocks`, `concentrations` | an effect with its target, source and end; the clock of a map that ends count by; a spell that somebody holds |
-| `actor_conditions` | a condition of a token, or the text about conditions on a sheet |
+| `actor_conditions` | a condition of a token, or the text about conditions on a sheet. A homebrew one has its whole key, and the entry it is (step 6) |
 | `hero_sheets`, `hero_scores`, `hero_skills`, `hero_classes`, `hero_items`, `hero_spells` | the same for a hero in `hero_library`, without what only means something in a game |
 
 **Names and races.** A hero, a companion and an NPC have a `name` of their own and a `race`. A monster has only a race, which is its kind, and some have a class as well. What a monster's
@@ -452,7 +453,12 @@ race. Then the column is empty, nothing is made up, and the check names it: `NAM
 | `unmatched` | It has an id, and no collection of this game has that. Games use no collection for the shipped rules yet, so today this is the usual case |
 | `free-text` | Somebody typed it. The text is kept as it is and never matched by its name |
 
+An NPC that was placed from a homebrew collection (`actors`) and a homebrew condition (`actor_conditions`) are tied in the same way. When the game leaves the collection they are `unmatched`, and play goes on with what
+the game itself keeps. A player's read leaves out a homebrew condition unless its entry is there and is not `dmOnly`.
+
 The ids are looked up again when the game's collections or its own entries change.
+
+Step 6 makes `actors` and `actor_conditions` anew, since a check of a table cannot be changed. It takes away the rows of all games, and each game's are written again when it is opened.
 
 **How they are kept right:**
 
@@ -468,7 +474,7 @@ list of columns: who is shown on a map, everything of an own hero and its compan
 are left out, and so is whose turn it is when that one is hidden. The database does not know what fog, walls or stealth hide. A route for players must also ask the server's own sight.
 
 **Not in columns, only in `rest`:** the choices a hero was built with, attacks, features and notes, what an effect does in detail, and what somebody has done this turn.
-**Not in the rows at all:** chat, explored areas, pins, drawings, handouts, books and pictures on the ground, the campaign's own counters, quests and events, the memory of rolls and moves that are under way, and ended effects. For these the saved
+**Not in the rows at all:** the DM's notes on a homebrew NPC and what a homebrew condition says and does (the live game keeps both), chat, explored areas, pins, drawings, handouts, books and pictures on the ground, the campaign's own counters, quests and events, the memory of rolls and moves that are under way, and ended effects. For these the saved
 game is the only place. The columns for containers and for the charges that are left stay empty, because the game does not have them yet.
 
 ### What stays files

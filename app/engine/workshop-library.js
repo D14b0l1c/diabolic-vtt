@@ -12,6 +12,11 @@ const { accepts } = require("./built-in-packs.js");
 const KEEPER = "dm";
 const NO_AUTHOR = "Unknown author";
 
+// The monsters of the free rules by their keys, whose numbers an NPC may use. Read when the first one is asked for.
+let free = null;
+const freeMonsters = () => free || (free = new Map(require("../catalogs/srd-5.1/monsters.json").map(({ id, ...m }) => ["srd-5-1:monster:" + id, m])));
+const freeMonster = key => freeMonsters().get(key) || null;
+
 class LibraryError extends Error { constructor(status, code, message, more = {}) { super(message); this.status = status; this.code = code; Object.assign(this, more); } }
 const refuse = (...a) => { throw new LibraryError(...a); };
 const sha = v => crypto.createHash("sha256").update(v).digest("hex");
@@ -45,6 +50,8 @@ async function openDatabase(dataDir) {
 function create({ dataDir, games = () => [], layoutOf = () => "folder", changed = () => {}, open = () => openDatabase(dataDir), shipped = () => [], ownGames = true, warn = () => {} }) {
   let storage = null, repo = null, rows = null, last = Promise.resolve();
   const creatures = new Map(); // game id -> [monsters for the DM's list, by name]
+  const people = new Map(); // game id -> [NPCs for the DM's list, by name], as npc.js personOf gives them
+  const conditions = new Map(); // game id -> [conditions for the DM's list, by name]: { key, name, text, does, dmOnly }
   const effects = new Map(); // game id -> [effect definitions for the DM's list]
   const used = new Map(); // game id -> { releases, choose, origins }: which versions it uses, for its backup and its heroes
   const content = new Map(); // game id -> { "hb-...": [options] }
@@ -123,7 +130,7 @@ function create({ dataDir, games = () => [], layoutOf = () => "folder", changed 
 
   // What a game's versions hold, as the rules catalog lists it. Of a key two collections have, the one the game chose counts.
   async function load(gameId) {
-    const { releases, bindings } = await usedBy(gameId), from = new Map(bindings.map(b => [b.key, b.releaseId])), out = {}, put = [], monsters = [], uses = [], origins = new Map(), times = new Map();
+    const { releases, bindings } = await usedBy(gameId), from = new Map(bindings.map(b => [b.key, b.releaseId])), out = {}, put = [], monsters = [], somebody = [], blocks = new Map(), labels = [], uses = [], origins = new Map(), times = new Map();
     for (const { releaseId, digest } of releases) {
       const { pack } = await repo.exportRelease(releaseId, { principal: KEEPER }), namespace = Contract.namespaceOf(pack.source.id), collection = { id: pack.source.id, author: pack.source.author || NO_AUTHOR, version: pack.packVersion };
       const origin = Object.freeze({ releaseId, digest, source: { id: pack.source.id, author: collection.author }, version: pack.packVersion, ruleset: pack.ruleset, license: pack.license });
@@ -131,6 +138,9 @@ function create({ dataDir, games = () => [], layoutOf = () => "folder", changed 
       for (const e of pack.entries) {
         const key = Contract.formatKey({ namespace, kind: e.kind, id: e.id }); times.set(key, (times.get(key) || 0) + 1); if (from.get(key) === releaseId) origins.set(key, origin); if (from.get(key) !== releaseId) continue;
         if (e.kind === "effect") put.push(Kinds.presetOf(e, key));
+        if (e.kind === "condition") labels.push({ key, ...Kinds.conditionOf(e), collection });
+        if (e.kind === "npc") somebody.push([e, key, collection]);
+        if (e.kind === "monster") blocks.set(key, { ...e.data, name: e.name });
         if (e.kind === "monster") { const made = Kinds.creatureOf(e); if (made) monsters.push({ ...made, collection }); }
         const option = Kinds.optionOf(e);
         // two versions of a collection may have a class in one and a path in the other by the same id: the first one stays
@@ -139,6 +149,8 @@ function create({ dataDir, games = () => [], layoutOf = () => "folder", changed 
     }
     used.set(gameId, { releases: uses, choose: Object.fromEntries([...times].filter(([k, n]) => n > 1 && from.has(k)).map(([k]) => [k, from.get(k)])), origins });
     creatures.set(gameId, monsters.sort((a, b) => a.name.localeCompare(b.name)));
+    people.set(gameId, somebody.map(([e, key, collection]) => ({ ...Kinds.personOf(e, key, id => blocks.get(id) || freeMonster(id)), collection })).sort((a, b) => a.name.localeCompare(b.name)));
+    conditions.set(gameId, labels.sort((a, b) => a.name.localeCompare(b.name)));
     effects.set(gameId, put.sort((a, b) => a.name.localeCompare(b.name))); content.set(gameId, out); await changed(gameId);
     return out;
   }
@@ -151,6 +163,8 @@ function create({ dataDir, games = () => [], layoutOf = () => "folder", changed 
   const read = async gameId => { await opening; if (repo && !used.has(gameId)) await load(gameId).catch(e => warn("The Workshop's installed content could not be read: " + e.message)); };
   const effectsOf = gameId => { contentOf(gameId); return effects.get(gameId) || []; };
   const creaturesOf = gameId => { contentOf(gameId); return creatures.get(gameId) || []; };
+  const peopleOf = gameId => { contentOf(gameId); return people.get(gameId) || []; };
+  const conditionsOf = gameId => { contentOf(gameId); return conditions.get(gameId) || []; };
   // Where an entry of a game comes from: { releaseId, digest, source: { id, author }, version, ruleset, license }, or null.
   const originOf = (gameId, key) => { contentOf(gameId); const u = used.get(gameId); return (u && u.origins.get(key)) || null; };
   // Which versions a game uses, for its backup: { releases: [{ releaseId, digest, source, version }], choose }. null while they are not known.
@@ -256,7 +270,7 @@ function create({ dataDir, games = () => [], layoutOf = () => "folder", changed 
   }));
 
   const close = async () => { await stocked; if (storage) await storage.close(); };
-  return { context, install, sources, outgoing, packed, game, use, copy, contentOf, effectsOf, creaturesOf, originOf, usesOf, readUses, putBack, read, close, opened: started };
+  return { context, install, sources, outgoing, packed, game, use, copy, contentOf, effectsOf, creaturesOf, peopleOf, conditionsOf, originOf, usesOf, readUses, putBack, read, close, opened: started };
 }
 
-module.exports = { create, LibraryError };
+module.exports = { create, freeMonsters, LibraryError };

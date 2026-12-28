@@ -15,7 +15,7 @@ const { folder, installed, opened, raw, tree, refusal } = require("./storage-kit
 const TABLES = ["asset_blobs", "asset_refs", "campaign_sources", "campaigns", "content_licenses", "content_sources", "creators", "definition_edges", "definitions",
   "game_bindings", "game_releases", "receipts", "release_dependencies", "releases", "rulesets"];
 const PLAY = ["backup_manifests", "custom_entries", "game_maps", "games", "hero_library", "hero_seen", "import_files", "import_runs", "kept_files", "map_configs", "migration_issues", "snapshots"];
-const DETAILS = ["ability_details", "armor_details", "background_details", "class_details", "class_features", "condition_details", "effect_details", "effect_operations", "feat_details", "item_details", "magic_item_details", "magic_item_rarities",
+const DETAILS = ["ability_details", "armor_details", "background_details", "class_details", "class_features", "condition_details", "condition_effects", "effect_details", "effect_operations", "feat_details", "item_details", "magic_item_details", "magic_item_rarities",
   "monster_details", "monster_features", "npc_details", "race_details", "race_traits", "release_details", "spell_classes", "spell_details", "subclass_details", "weapon_details", "weapon_properties"];
 const ROWS = ["game_rows", "actors", "actor_scores", "actor_skills", "actor_classes", "placements", "encounters", "participants", "purses", "held_items", "actor_spells", "slot_pools", "actor_resources", "effect_clocks", "concentrations",
   "active_effects", "actor_conditions", "hero_sheets", "hero_scores", "hero_skills", "hero_classes", "hero_items", "hero_spells"];
@@ -170,7 +170,7 @@ test("a database with only the first step: refused until asked, upgraded whole, 
   await assert.rejects(opened(t, dir), refusal("SCHEMA_OUTDATED"));
   assert.deepEqual(tree(dir), before);
   let s = await opened(t, dir, { migrate: true });
-  assert.deepEqual([s.health().applied, s.health().schemaVersion], [[2, 3, 4, 5], 5]);
+  assert.deepEqual([s.health().applied, s.health().schemaVersion], [[2, 3, 4, 5, 6], 6]);
   assert.deepEqual((await s.call("job.list")).map(j => j.id), ["old"]);
   assert.equal((await s.call("database.check")).ok, true);
   await s.close();
