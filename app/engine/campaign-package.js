@@ -36,27 +36,20 @@ function files(dir, rel = "", out = []) {
   }
   return out;
 }
-const dosTime = d => ({ time: (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1), date: ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate() });
+// every entry's time in a ZIP: 1 January 2026, 00:00, in the ZIP's own form (a ZIP holds no time zone), so the same files always
+// make the same ZIP, whenever and wherever it is made
+const ZIP_TIME = 0, ZIP_DATE = ((2026 - 1980) << 9) | (1 << 5) | 1;
 
-// A ZIP of a campaign folder, written to `file` (a temporary name, then renamed). Entries are deflated unless they are already
-// compressed pictures. Only the kinds of file an import takes are packed: anything else in the folder (a note-taking tool's own
-// view files, say) is left out, so every export can be imported again. manifest: the campaign.json to pack for a folder that has
-// none (a prebuilt pack such as the Halloween campaign), since an import needs one. Returns { files, bytes, left } (left: what
-// was left out).
-function exportZip(dir, file, { top, manifest }) {
-  if (!CAMPAIGN_ID.test(top)) throw new PackageError("The campaign has no usable id.");
-  const all = files(dir), list = all.filter(r => ALLOWED.test(r)), left = all.filter(r => !ALLOWED.test(r));
-  const made = manifest && !list.includes("campaign.json") ? Buffer.from(JSON.stringify(manifest, null, 2) + "\n", "utf8") : null;
-  if (made) list.unshift("campaign.json");
-  if (list.length > LIMITS.entries) throw new PackageError("The campaign has more than " + LIMITS.entries + " files.", "TOO_MANY", 413);
-  const tmp = file + "." + crypto.randomBytes(4).toString("hex") + ".tmp", fd = fs.openSync(tmp, "wx"), central = [], { time, date } = dosTime(new Date(Date.UTC(2026, 0, 1)));
-  let offset = 0, total = 0;
+// A ZIP of entries [{ name, read() -> Buffer }], in that order, written to `file` (a temporary name, then renamed). What is
+// compressed already (pictures, ZIPs) is stored as it is. Returns its size.
+function writeZip(file, entries) {
+  const tmp = file + "." + crypto.randomBytes(4).toString("hex") + ".tmp", fd = fs.openSync(tmp, "wx"), central = [], time = ZIP_TIME, date = ZIP_DATE;
+  let offset = 0;
   const write = b => { fs.writeSync(fd, b); offset += b.length; };
   try {
-    for (const rel of list) {
-      const data = made && rel === "campaign.json" ? made : fs.readFileSync(path.join(dir, ...rel.split("/"))), name = Buffer.from(top + "/" + rel, "utf8");
-      total += data.length; if (total > LIMITS.bytes) throw new PackageError("The campaign is larger than " + Math.round(LIMITS.bytes / 1e6) + " MB.", "TOO_LARGE", 413);
-      const stored = /\.(png|jpe?g|webp|gif)$/i.test(rel), packed = stored ? data : zlib.deflateRawSync(data, { level: 6 }), method = stored || packed.length >= data.length ? 0 : 8, body = method ? packed : data, crc = crc32(data);
+    for (const e of entries) {
+      const data = e.read(), name = Buffer.from(e.name, "utf8");
+      const stored = /\.(png|jpe?g|webp|gif|zip)$/i.test(e.name), packed = stored ? data : zlib.deflateRawSync(data, { level: 6 }), method = stored || packed.length >= data.length ? 0 : 8, body = method ? packed : data, crc = crc32(data);
       const h = Buffer.alloc(30); h.writeUInt32LE(0x04034b50, 0); h.writeUInt16LE(20, 4); h.writeUInt16LE(0x0800, 6); h.writeUInt16LE(method, 8); h.writeUInt16LE(time, 10); h.writeUInt16LE(date, 12);
       h.writeUInt32LE(crc, 14); h.writeUInt32LE(body.length, 18); h.writeUInt32LE(data.length, 22); h.writeUInt16LE(name.length, 26);
       central.push({ name, crc, method, size: body.length, raw: data.length, offset });
@@ -71,8 +64,29 @@ function exportZip(dir, file, { top, manifest }) {
     const end = Buffer.alloc(22); end.writeUInt32LE(0x06054b50, 0); end.writeUInt16LE(central.length, 8); end.writeUInt16LE(central.length, 10); end.writeUInt32LE(offset - start, 12); end.writeUInt32LE(start, 16);
     write(end);
     fs.closeSync(fd); fs.renameSync(tmp, file);
-    return { files: list.length, bytes: offset, left };
+    return offset;
   } catch (e) { try { fs.closeSync(fd); } catch {} try { fs.unlinkSync(tmp); } catch {} throw e; }
+}
+
+// A ZIP of a campaign folder, written to `file`. Only the kinds of file an import takes are packed: anything else in the
+// folder (a note-taking tool's own view files, say) is left out, so every export can be imported again. manifest: the
+// campaign.json to pack for a folder that has none (a prebuilt pack such as the Halloween campaign), since an import needs one.
+// extra: { path: Buffer }, files to pack that the folder does not have (the licence notices of a download). Returns
+// { files, bytes, left } (left: what was left out).
+function exportZip(dir, file, { top, manifest, extra = {} }) {
+  if (!CAMPAIGN_ID.test(top)) throw new PackageError("The campaign has no usable id.");
+  const all = files(dir), list = all.filter(r => ALLOWED.test(r)), more = new Map(Object.entries(extra)), left = all.filter(r => !ALLOWED.test(r));
+  for (const r of more.keys()) if (!ALLOWED.test(r) || entryPath(r) !== r || list.some(x => x.toLowerCase() === r.toLowerCase())) throw new PackageError("The file " + r + " cannot be added to the campaign.");
+  list.push(...more.keys());
+  if (manifest && !list.includes("campaign.json")) { more.set("campaign.json", Buffer.from(JSON.stringify(manifest, null, 2) + "\n", "utf8")); list.unshift("campaign.json"); }
+  if (list.length > LIMITS.entries) throw new PackageError("The campaign has more than " + LIMITS.entries + " files.", "TOO_MANY", 413);
+  let total = 0;
+  const entries = list.map(rel => ({ name: top + "/" + rel, read: () => {
+    const data = more.has(rel) ? more.get(rel) : fs.readFileSync(path.join(dir, ...rel.split("/")));
+    total += data.length; if (total > LIMITS.bytes) throw new PackageError("The campaign is larger than " + Math.round(LIMITS.bytes / 1e6) + " MB.", "TOO_LARGE", 413);
+    return data;
+  } }));
+  return { files: list.length, bytes: writeZip(file, entries), left };
 }
 
 // One entry name as a campaign path: plain parts, no "..", no hidden part, no drive letter, no backslash. Returns the path, or throws.
@@ -149,4 +163,4 @@ function importZip(buf, { customDir, taken = () => false }) {
   } catch (e) { fs.rmSync(stage, { recursive: true, force: true }); throw e; }
 }
 
-module.exports = { LIMITS, PackageError, crc32, exportZip, readZip, importZip, entryPath };
+module.exports = { LIMITS, ALLOWED, PackageError, crc32, writeZip, exportZip, readZip, importZip, entryPath };

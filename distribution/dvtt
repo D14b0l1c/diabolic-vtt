@@ -1,0 +1,163 @@
+#!/bin/sh
+# Changes which campaigns this tabletop offers (docs/installer.md in the repository):  sh dvtt help
+#
+# The work on the files is done by the application image itself, in a container that is gone afterwards. That container sees
+# this folder and the release files, and nothing else: no saved games, no rulebooks, no network, no Docker. Only this script
+# stops, starts and checks the tabletop. dvtt.ps1 is the same for Windows; keep the two alike.
+set -u
+
+say() { printf '%s\n' "$*"; }
+die() { printf '%s\n' "$*" >&2; exit 1; }
+
+called_from=$(pwd)
+here=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd -P) || exit 1
+
+# this script's own options are taken out; the rest goes to the installer as it was typed
+from='' plan='' yes='' start=1 n=$#
+while [ "$n" -gt 0 ]; do
+  a=$1; shift; n=$((n - 1))
+  case $a in
+    --from) [ "$n" -gt 0 ] || die "--from needs the folder of the release files."; from=$1; shift; n=$((n - 1)) ;;
+    --plan) plan=1 ;;
+    --yes) yes=1 ;;
+    --no-start) start='' ;;
+    *) set -- "$@" "$a" ;;
+  esac
+done
+command=${1:-help}
+[ "$command" = setup ] || start=''
+case "$command ${2:-}" in "help "* | "status "* | "packs verify") readonly=1 ;; *) readonly=$plan ;; esac
+
+if [ -n "$from" ]; then
+  from=$(CDPATH='' cd -- "$called_from" && CDPATH='' cd -- "$from" 2>/dev/null && pwd -P) || die "There is no folder with that name for --from."
+fi
+cd -- "$here" || exit 1
+[ -f compose.yaml ] || die "dvtt belongs in the folder of compose.yaml."
+if [ -z "$from" ] && [ -d release ]; then from=$here/release; fi
+case $here$from in *,*) die "Docker cannot be given a folder with a comma in its path. Rename the folder." ;; esac
+
+docker compose version >/dev/null 2>&1 || die "This needs Docker with Compose, running."
+settings=.env; [ -f .env ] || settings=.env.example
+compose() { docker compose --env-file "$settings" "$@"; }
+image=$(compose config --images diabolic-vtt | head -n 1)
+[ -n "$image" ] || die "Which application image to run is not known: set DVTT_IMAGE in .env."
+image_id=$(docker image inspect -f '{{.Id}}' "$image" 2>/dev/null) || image_id=''
+if [ -z "$image_id" ]; then
+  say "The application image $image is not on this computer. Docker downloads it now; it is needed to run the tabletop too."
+  docker pull "$image" || die "The image could not be downloaded. Nothing was changed."
+  image_id=$(docker image inspect -f '{{.Id}}' "$image" 2>/dev/null) || image_id=''
+fi
+
+# the installer writes as the owner of this folder, also under sudo; with a rootless Docker that owner is its root
+owner() { ls -ldn . | { read -r _ _ u g _; printf '%s:%s' "$u" "$g"; }; }
+user=$(owner)
+case $(docker info -f '{{.SecurityOptions}}' 2>/dev/null) in *rootless*) user=0:0 ;; esac
+
+container=$(compose ps -a -q diabolic-vtt 2>/dev/null | head -n 1)
+container_image=''
+[ -z "$container" ] || container_image=$(docker inspect -f '{{.Config.Image}}' "$container" 2>/dev/null)
+running=$(compose ps -q --status running --status restarting diabolic-vtt 2>/dev/null | head -n 1)
+
+# helper <"" or ,readonly> <step> [words...]: 0 done, 10 there is more to do, anything else a failure
+helper() {
+  access=$1; step=$2; shift 2
+  docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges --user "$user" \
+    --mount "type=bind,source=$here,target=/install$access" ${from:+--mount "type=bind,source=$from,target=/release,readonly"} \
+    --entrypoint node "$image" installer/cli.js "$step" --install /install ${from:+--release /release} \
+    --image "$image" --image-id "$image_id" --container-image "$container_image" ${running:+--running} "$@"
+}
+
+# start_tabletop [expected ids] [ids that must be gone]: started, healthy, and offering these campaigns
+start_tabletop() {
+  compose up -d diabolic-vtt || return 1
+  tries=0
+  while [ "$tries" -lt 15 ]; do
+    compose exec -T diabolic-vtt node installer/cli.js probe --expect "${1:-}" --absent "${2:-}" </dev/null; code=$?
+    [ "$code" != 0 ] || return 0
+    [ "$code" != 3 ] || return 1
+    tries=$((tries + 1)); sleep "${DVTT_RETRY_SECONDS:-2}"
+  done
+  return 1
+}
+
+# finishes or undoes a change that was begun, and starts the tabletop again if it is running now or was when that began
+recover() {
+  compose stop diabolic-vtt >/dev/null 2>&1
+  helper '' recover; code=$?
+  [ "$code" != 0 ] || [ -z "$running" ] || code=10
+  case $code in
+    0) return 0 ;;
+    10) start_tabletop && return 0
+      say "The campaigns are in order, but the tabletop does not start as it should. See: docker compose logs diabolic-vtt" >&2; return 1 ;;
+  esac
+  say "The campaigns could not be put in order. The tabletop is left stopped. Solve what is said above, then run: sh dvtt rollback" >&2
+  return 1
+}
+
+if [ -n "$readonly" ]; then
+  helper ,readonly preview "$@"; code=$?
+  if [ "$command" = status ]; then if [ -n "$running" ]; then say "The tabletop is running."; else say "The tabletop is not running."; fi; fi
+  [ "$code" != 10 ] || code=0
+  exit "$code"
+fi
+
+# One installer at a time. A lock whose process is gone (a power cut) is taken over.
+alive() {
+  words=$(ps -p "$1" -o args= 2>/dev/null) && { case $words in *dvtt*) return 0 ;; *) return 1 ;; esac; }
+  kill -0 "$1" 2>/dev/null
+}
+busy() { die "Another installer is at work in this folder. If you are sure that none is, delete .dvtt/busy and run this again."; }
+[ -d .dvtt ] || mkdir .dvtt || die "This folder cannot be written to. Nothing was changed."
+[ "$(id -u)" != 0 ] || [ "$user" = 0:0 ] || chown "$user" .dvtt
+if ! mkdir .dvtt/busy 2>/dev/null; then
+  [ -e .dvtt/busy ] || die "The folder .dvtt cannot be written to. Nothing was changed."
+  kind='' pid='' host=''
+  { read -r kind pid host <.dvtt/busy/owner; } 2>/dev/null
+  { [ "$kind" = sh ] && [ "$host" = "$(uname -n)" ] && ! alive "$pid"; } || busy
+  mv .dvtt/busy ".dvtt/busy.$$" 2>/dev/null || busy
+  { read -r _ now _ <".dvtt/busy.$$/owner"; } 2>/dev/null
+  if [ "$now" != "$pid" ]; then mv ".dvtt/busy.$$" .dvtt/busy; busy; fi # somebody else took it over just now
+  rm -rf ".dvtt/busy.$$"
+  mkdir .dvtt/busy 2>/dev/null || busy
+fi
+echo "sh $$ $(uname -n)" >.dvtt/busy/owner
+trap 'rm -rf .dvtt/busy' EXIT
+trap 'say "" "Interrupted. Run the same command again; or, to only undo what was begun: sh dvtt rollback" >&2; exit 130' INT TERM HUP
+
+interrupted() { [ -e .dvtt/journal.json ] || [ -e .dvtt/journal.done.json ] || [ -e .dvtt/journal.undone.json ]; }
+if interrupted; then
+  say "An earlier change was interrupted."
+  undone=1; [ ! -e .dvtt/journal.done.json ] || undone=''
+  recover || exit 1
+  # undoing it was the way back that was asked for: do not go back one change more
+  if [ "$command" = rollback ] && [ -n "$undone" ]; then exit 0; fi
+  running=$(compose ps -q --status running --status restarting diabolic-vtt 2>/dev/null | head -n 1)
+fi
+
+helper ,readonly preview "$@"; code=$?
+case $code in 0 | 10) ;; *) exit "$code" ;; esac
+if [ "$code" = 10 ] && [ -z "$yes" ]; then
+  [ -t 0 ] || die "Nothing was changed. Add --yes to do this without being asked."
+  printf 'Go ahead? [y/N] '; read -r answer || answer=''
+  case $answer in y | Y | yes | Yes | YES) ;; *) say "Nothing was changed."; exit 0 ;; esac
+fi
+if [ ! -f .env ]; then cp .env.example .env || exit 1; settings=.env; fi
+if [ "$code" = 0 ]; then
+  if [ -n "$start" ] && [ -z "$running" ]; then start_tabletop || exit 1; fi
+  exit 0
+fi
+
+helper '' prepare "$@"; code=$?
+[ "$code" = 10 ] || exit "$code"
+expect='' absent=''
+read -r expect <.dvtt/staging/expect; read -r absent <.dvtt/staging/absent
+back() { say "$1 Putting the earlier campaigns back." >&2; recover; exit 1; }
+if [ -n "$running" ]; then compose stop diabolic-vtt || back "The tabletop could not be stopped."; fi
+helper '' switch || back "The campaigns could not be changed."
+if [ -n "$start$running" ]; then start_tabletop "$expect" "$absent" || back "The tabletop did not come up with the new campaigns."; fi
+if ! helper '' commit; then
+  [ ! -e .dvtt/journal.json ] || back "The change could not be finished."
+  die "The new campaigns are in place, but the last step was not finished. Run the same command again."
+fi
+say "Done."
+[ -n "$start$running" ] || say "The tabletop is not running. Start it with: docker compose up -d"

@@ -58,7 +58,7 @@ Every pull request and every push to main runs `.github/workflows/ci.yml`, and i
 - The security suite and the performance suite, each one file at a time ([system acceptance plan](docs/system-acceptance-plan.md)).
 - The assurance gate: no test in those suites is skipped, and every `todo` test names an open finding of the plan.
 - Campaign integrity: the Halloween campaign's Devil's Die doors, room setups and pictures, candy and Essence cards and links all resolve, and a repeat publication keeps the whole structure ([Halloween test plan](docs/halloween-test-plan.md)).
-- The container build and smoke test (on Node 26, the image's runtime): the image is built with the commit, started on a throwaway volume, `GET /api/health` must answer and `GET /api/version` must report the version and the commit, and the image's own health check must turn healthy.
+- The container build and smoke test (on Node 26, the image's runtime): the image is built with the commit, started on a throwaway volume, `GET /api/health` must answer and `GET /api/version` must report the version and the commit, and the image's own health check must turn healthy. The [release files](docs/release-downloads.md) are made as a draft and checked, and the same image is started with one of their campaign ZIPs, with none, and with the full download's. The [installer](docs/installer.md) in the image changes the campaigns of a temporary folder and goes back.
 
 The endurance job (a 15 000-action session, the performance suite three times in a row, and the Halloween play-through five times side by side) runs only on the nightly schedule or when started by hand. It is not a merge check; a failure is investigated and recorded as a finding in the system acceptance plan.
 

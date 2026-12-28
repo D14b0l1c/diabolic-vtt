@@ -195,14 +195,68 @@ jobs:
             sleep 3
           done
           exit 1
+      - name: The release Compose file is valid
+        run: DVTT_IMAGE="$IMAGE" docker compose -f distribution/compose.yaml config --quiet
+      - name: Make the release files and check them (a draft, never published)
+        run: |
+          node tools/distribution/build-release.js --out "$RUNNER_TEMP/downloads" --image "$IMAGE"
+          node tools/distribution/build-release.js --verify "$RUNNER_TEMP/downloads"
+          (cd "$RUNNER_TEMP/downloads" && sha256sum --check SHA256SUMS)
+      - name: Unpack one campaign ZIP into a packs folder
+        run: |
+          mkdir "$RUNNER_TEMP/packs"
+          unzip -q "$RUNNER_TEMP/downloads/starter-campaign.zip" -d "$RUNNER_TEMP/packs"
+      - name: The same image with only that campaign
+        run: >-
+          docker run -d --name "$CONTAINER-packs"
+          -p 127.0.0.1:38082:3000
+          -e CONTENT_PACKS_DIR=/packs
+          -v "$RUNNER_TEMP/packs:/packs:ro"
+          -v "$VOLUME-packs:/data"
+          "$IMAGE"
+      - name: It lists that campaign alone and starts a game of it
+        run: |
+          node tools/ci/smoke-health.js --url http://127.0.0.1:38082 --timeout 90
+          node tools/ci/check-library.js --url http://127.0.0.1:38082 --expect mounted/starter-campaign --start mounted/starter-campaign
+      - name: It starts with no campaign at all
+        run: |
+          mv "$RUNNER_TEMP/packs/starter-campaign" "$RUNNER_TEMP/taken-out"
+          docker restart "$CONTAINER-packs"
+          node tools/ci/smoke-health.js --url http://127.0.0.1:38082 --timeout 90
+          node tools/ci/check-library.js --url http://127.0.0.1:38082
+      - name: The full download offers every campaign
+        run: |
+          unzip -q "$RUNNER_TEMP"/downloads/diabolic-vtt-full-*.zip -d "$RUNNER_TEMP/full"
+          cp -r "$RUNNER_TEMP"/full/diabolic-vtt/packs/. "$RUNNER_TEMP/packs/"
+          docker restart "$CONTAINER-packs"
+          node tools/ci/smoke-health.js --url http://127.0.0.1:38082 --timeout 90
+          node tools/ci/check-library.js --url http://127.0.0.1:38082 --expect mounted/halloween-haunted-mansion --expect mounted/starter-campaign --expect mounted/winter-wonderland
+      # distribution/dvtt with everything but Compose: the installer inside the image, on a folder of its own (docs/installer.md)
+      - name: The installer in the image changes campaigns, says when there is nothing to do, and goes back
+        run: |
+          table="$RUNNER_TEMP/my table"; mkdir -p "$table/packs"
+          step() { want=$1; shift; code=0; docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges --user "$(id -u):$(id -g)" --mount "type=bind,source=$table,target=/install" --mount "type=bind,source=$RUNNER_TEMP/downloads,target=/release,readonly" --entrypoint node "$IMAGE" installer/cli.js "$1" --install /install --release /release --image "$IMAGE" "${@:2}" || code=$?; [ "$code" = "$want" ]; }
+          change() { step 10 preview "$@" && step 10 prepare "$@" && step 0 switch && step 0 commit; }
+          change setup --packs starter-campaign,winter-wonderland
+          step 0 preview setup --packs starter-campaign,winter-wonderland
+          change packs disable winter-wonderland
+          step 0 preview packs verify
+          [ "$(ls "$table/packs")" = starter-campaign ]
+          change rollback
+          step 0 preview packs verify
+          rm -r "$RUNNER_TEMP/packs"/*/ && cp -r "$table/packs/." "$RUNNER_TEMP/packs/"
+          docker restart "$CONTAINER-packs"
+          docker exec "$CONTAINER-packs" node installer/cli.js probe --expect starter-campaign,winter-wonderland --absent halloween-haunted-mansion
       - name: Container log
         if: always()
-        run: docker logs "$CONTAINER" || true
+        run: |
+          docker logs "$CONTAINER" || true
+          docker logs "$CONTAINER-packs" || true
       - name: Remove the container, volume and image
         if: always()
         run: |
-          docker rm -f "$CONTAINER" || true
-          docker volume rm -f "$VOLUME" || true
+          docker rm -f "$CONTAINER" "$CONTAINER-packs" || true
+          docker volume rm -f "$VOLUME" "$VOLUME-packs" || true
           docker image rm -f "$IMAGE" || true
 
   # Endurance: a ten-times longer session and the performance suite three times in a row, on the nightly schedule or by

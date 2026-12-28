@@ -175,4 +175,9 @@ function switchedOff(manifest, action) {
   const feature = featuresOf(action).find(f => manifest.features[f] !== true);
   return feature ? { feature, label: FEATURE_LABELS[feature] } : null;
 }
-module.exports = {FEATURES, featuresOf, switchedOff, FEATURE_ACTIONS, AUDIENCES, DEFAULT_NOTE_GROUP, notePathProblem, picturePathProblem, normalizeManifest, loadManifest};
+// The campaign.json of a pack that has none (the Halloween campaign), for a copy or a ZIP of it, which need one. It says how such
+// a pack plays: every feature on, and a new game starts with vision on (server.js visionAtStart).
+function unwritten({ id, title, description = "", schemaVersion = 1 }) {
+  return { version: 1, ruleset: Rulesets.DEFAULT, id, title, ...(description ? { description } : {}), schemaVersion, status: "published", visionAtStart: true, features: Object.fromEntries(FEATURES.map(k => [k, true])) };
+}
+module.exports = {FEATURES, unwritten, featuresOf, switchedOff, FEATURE_ACTIONS, AUDIENCES, DEFAULT_NOTE_GROUP, notePathProblem, picturePathProblem, normalizeManifest, loadManifest};

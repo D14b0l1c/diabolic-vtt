@@ -116,3 +116,14 @@ test("the Halloween pack ships room setups and has no campaign.json, so a new ga
   assert.ok(!fs.existsSync(path.join(halloween, "campaign.json")));
   assert.equal(Manifest.loadManifest(halloween, () => {}), null);
 });
+
+test("a pack without campaign.json starts with vision on, and so does its ZIP imported again", async t => {
+  const f = await table(t), zip = Buffer.from(await (await fetch(f.s.base + "/api/library/export?ref=" + encodeURIComponent(f.game.game.campaign.ref))).arrayBuffer());
+  assert.deepEqual(f.saved().visionEnabled, { [HALL]: true, [CAVE]: true });
+  const done = await fetch(f.s.base + "/api/library/import", { method: "POST", headers: { "Content-Type": "application/zip" }, body: zip });
+  assert.equal(done.status, 201, await done.clone().text());
+  const ref = (await done.json()).campaign.ref, made = await fetch(f.s.base + "/api/games", { timeoutMs: START_GAME_MS, method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ campaign: ref, name: "Copy", gamekey: f.game.dmKey, dmKey: f.game.dmKey }) });
+  assert.equal(made.status, 201, await made.clone().text());
+  const id = (await made.json()).game.id;
+  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(f.data, "games", id, "state.json"), "utf8")).visionEnabled, { [HALL]: true, [CAVE]: true });
+});

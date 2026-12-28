@@ -12749,9 +12749,8 @@ function libraryPackageRoute(req, res, url, p) {
   if (!c) return refuse(404, "NO_CAMPAIGN", "There is no such campaign in the library.");
   if (p === "/api/library/validate") return json(200, Creator.validatePack(c.dir));
   const tmp = path.join(DATA, ".export-" + crypto.randomBytes(6).toString("hex") + ".zip");
-  // a pack without campaign.json (the Halloween campaign) plays with every feature on: its export says so, as a copy of it does
-  const manifest = { version: 1, ruleset: Rulesets.DEFAULT, id: c.id, title: c.title, ...(c.description ? { description: c.description } : {}), schemaVersion: GameLibrary.SCHEMA_VERSION,
-    status: "published", features: Object.fromEntries(CampaignManifest.FEATURES.map(k => [k, true])) };
+  // a pack without campaign.json (the Halloween campaign): its export says how it plays, as a copy of it does
+  const manifest = CampaignManifest.unwritten({ ...c, schemaVersion: GameLibrary.SCHEMA_VERSION });
   try { const out = CampaignPackage.exportZip(c.dir, tmp, { top: c.id, manifest }); if (out.left.length) console.log("Campaign " + c.ref + " exported without " + out.left.length + " file(s) a campaign does not have (" + out.left.slice(0, 3).join(", ") + ")."); }
   catch (e) { try { fs.unlinkSync(tmp); } catch {} return e instanceof CampaignPackage.PackageError ? refuse(e.status, e.code, e.message) : (console.error("Campaign export failed", e), refuse(500, "SERVER", "The campaign could not be exported (" + e.message + ").")); }
   res.writeHead(200, { "Content-Type": "application/zip", "Content-Length": fs.statSync(tmp).size, "Cache-Control": "no-store", "Content-Disposition": `attachment; filename="${c.id}.zip"`, "X-Content-Type-Options": "nosniff" });

@@ -27,6 +27,8 @@ Campaign packs have their own versions and notes in their folders under `campaig
 - The Assassin and the Circle of the Moon can be chosen as paths, with their features by level in short summaries.
 - A server may be started with any of the shipped campaigns, or with none ([choosing the campaigns](docs/dm-dashboard.md#choosing-the-campaigns)). With nothing to start, **Start** on the DM dashboard shows **Import a campaign**, **Create a campaign** and, when there is a saved game, **Resume a saved game**.
 - A server may offer all of the application (as before) or only some of its tools: `DVTT_TOOLS=play` in `.env` is a table to play at, without the Campaign Creator, map editing and the guided character builder ([choosing the tools](docs/dm-dashboard.md#choosing-the-tools)). What was made with them stays and plays. `GET /api/capabilities` says what a server offers whoever asks; a switched-off tool is refused with 409 `TOOL_DISABLED`.
+- An installer for servers that run a ready-made image: `sh dvtt` or `dvtt.ps1` changes which campaigns are offered, shows the plan first, checks every file, and goes back when the tabletop does not come up or when asked. It never touches saved games ([installer](docs/installer.md)).
+- The monsters of Winter Wonderland and of the Halloween campaign as files of their own among the release downloads, with their numbers for every level. The tabletop cannot install one yet.
 
 ### Fixed
 
@@ -50,6 +52,8 @@ Campaign packs have their own versions and notes in their folders under `campaig
 - An empty folder in the campaigns folder is no longer listed as a campaign.
 - The server's first game stays in the list, with its heroes, when its campaign is no longer mounted, and the lights put out and secret doors found in it are kept for when the campaign is mounted again.
 - A request from a player's screen can no longer import a campaign, as it already could not rename, duplicate or delete one.
+- An exported or duplicated campaign that had no `campaign.json` (the Halloween campaign) starts new games with vision on, as the original does.
+- Exporting the same campaign gives the same ZIP in every time zone.
 
 ### Changed
 
