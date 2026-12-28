@@ -10749,6 +10749,10 @@
                     },
                     "repeated": {
                       "type": "boolean"
+                    },
+                    "sameName": {
+                      "type": "boolean",
+                      "description": "The running game's campaign has a monster of that name too. Both are in the monster list."
                     }
                   },
                   "required": [

@@ -194,6 +194,8 @@
   }
   const refresh = async () => { await load(); render(); };
   const formValues = form => Object.fromEntries([...new FormData(form).entries()].map(([k, v]) => [k, typeof v === "string" ? v : ""]));
+  // what a file or a pasted text holds, for the Check step of the monster import, unless it was closed meanwhile
+  async function found(reading) { const was = bring; try { const { text, ...result } = await reading; if (!was || bring !== was) return; bring = { ...bring, text, result }; note = ""; render(); } catch (x) { say(x.message, true); } }
   async function run(fn, done, after) { try { await fn(); if (after) after(); if (done) say(done); await refresh(); } catch (e) { say(e.message, true); } } // after: only when it worked, so a refused form keeps what is being changed
 
   function saveFile(blob, name) { const url = URL.createObjectURL(blob), a = document.createElement("a"); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 5000); }
@@ -236,7 +238,7 @@
       const d = MonsterBuilder.creditFor(r.data, build.base), same = build.editing.toLowerCase() === d.name.toLowerCase();
       return run(() => api("POST", "/api/creator/monsters", { monsters: [{ role: v.role, data: d, description: v.description }], ...(same ? { replace: true } : {}) }), d.name + " saved.", () => { build = null; });
     }
-    if (kind === "monsterRead") { bring = { ...bring, text: v.text, result: MonsterStatblock.readFile(v.text) }; note = ""; return render(); }
+    if (kind === "monsterRead") return found(MonsterFiles.readText(v.text));
     if (kind === "monsterImport") {
       const at = document.activeElement, spot = at && at.form === form && at.dataset.gap && at.closest("[data-gaps]"); if (spot) return fillGaps(form, Number(spot.dataset.gaps), false); // Enter in a box saves that monster's answers
       keepImport(form); const all = bring.result.monsters, picked = all.filter(m => m.data && !m.off), left = all.filter(m => !m.data && MonsterBuilder.openGaps(m).length);
@@ -279,6 +281,7 @@
     }
     if (act === "mbNew") { build = MonsterBuilder.openWith(MonsterBuilder.blank()); note = ""; render(); if (!srd) { srd = await (await fetch("/srd/monsters.json")).json(); if (build) { const f = $('#creatorPanel form[data-form="statblock"]'); if (f) keepForm(f); render(); } } return; }
     if (act === "monsterBring") { bring = { text: "", result: null, replace: false }; note = ""; return render(); }
+    if (act === "monsterSheet") return MonsterFiles.sheet().then(t => { saveFile(new Blob([t], { type: "text/plain" }), "monster-sheet.txt"); say("The sheet is saved as monster-sheet.txt. Fill it in, save it as text or a PDF, and choose it here."); }).catch(x => say(x.message, true));
     if (act === "mbClose") { build = bring = null; note = ""; return render(); }
     if (act === "monsterFill" || act === "monsterSkip") return fillGaps(b.form, Number(d.index), act === "monsterSkip");
     if (act === "monsterOpen") { const m = bring.result.monsters[Number(d.index)]; build = MonsterBuilder.openWith(m.data, withNote(m)); bring = null; return render(); }
@@ -341,7 +344,7 @@
       const b = e.target.closest("button[data-act]"); if (b) click(b).catch(x => say(x.message, true));
     });
     p.addEventListener("change", e => { if (e.target.matches('input[data-act="tokenFile"]')) upload(e.target).catch(x => say(x.message, true));
-      else if (e.target.matches('input[data-act="monsterFile"]')) { const f = e.target.files[0]; if (f && f.size > 2e6) say("A monster file may be at most 2 MB.", true); else if (f) f.text().then(t => { const r = MonsterStatblock.readFile(t); bring = { ...bring, text: /^\s*[[{\ufeff]/.test(t) ? "" : t, result: r }; note = ""; render(); }).catch(x => say(x.message, true)); }
+      else if (e.target.matches('input[data-act="monsterFile"]')) { const f = e.target.files[0]; if (f) { say("Reading " + f.name + "..."); found(MonsterFiles.read(f, { progress: t => say(t) })); } }
       else if (e.target.matches('select[data-act="mbKind"]')) { const at = e.target.name; keepForm(e.target.form); render(); const again = $(`#creatorPanel [name="${at}"]`); if (again) again.focus(); }
       else if (e.target.matches('select[data-act="matMap"]')) { matMap = e.target.value; render(); }
       else if (e.target.matches('select[data-act="ruleKind"]')) { // the fields of another kind; what is typed already stays

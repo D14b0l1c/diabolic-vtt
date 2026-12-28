@@ -33,9 +33,10 @@
     $("#mlWork").innerHTML = ""; $("#mlRows").innerHTML = list.map(row).join(""); $("#mlNone").hidden = list.length > 0; $("#mlAll").hidden = list.length < 2;
   }
   async function refresh() { list = (await call("GET", AT)).things; draw(); }
-  function saveFile(name, monsters) {
-    const url = URL.createObjectURL(new Blob([JSON.stringify(S.pack(monsters, { id: name }), null, 2) + "\n"], { type: "application/json" })), a = document.createElement("a");
-    a.href = url; a.download = (S.slug(name) || "monster") + ".json"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 5000);
+  const saveFile = (name, monsters) => saveAs((S.slug(name) || "monster") + ".json", JSON.stringify(S.pack(monsters, { id: name }), null, 2) + "\n", "application/json");
+  function saveAs(name, text, type) {
+    const url = URL.createObjectURL(new Blob([text], { type })), a = document.createElement("a");
+    a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 5000);
   }
   const whole = r => ({ ...r.data, name: r.name });
   const newId = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), x => x.toString(16).padStart(2, "0")).join("");
@@ -48,6 +49,7 @@
       const own = place.kind === "game" && typeof keys[place.id] === "string" ? keys[place.id] : "", all = (AddTo.headers()["x-game-key"] || "").split(",").filter(k => k && k !== own);
       try {
         const out = await call("POST", AT + "/" + r.id + "/add", { operationId, ...target, ...(taken === at ? { replace: true } : {}) }, own ? { "x-game-key": [own, ...all].slice(0, 10).join(",") } : {});
+        if (out.sameName) return r.name + " is in " + place.name + " now. The campaign has a monster of that name too: yours is the one under Homebrew in the monster list.";
         return out.status === "waiting" ? r.name + " goes into " + place.name + " when that game is opened." : r.name + " is in " + place.name + " now." + (place.kind === "game" && !place.authoring ? " Find it under Homebrew in the monster list." : "");
       } catch (e) {
         if (e.status) operationId = newId(); // refused: nothing was done under that name
@@ -83,10 +85,11 @@
   }
 
   // ---------- a file, or pasted text ----------
-  function found(text, shown) {
-    const names = new Set(list.map(r => r.name.toLowerCase())), result = S.readFile(text);
+  async function found(reading) {
+    const was = bring, { text, ...result } = await reading; if (bring !== was || !was) return; // it was closed meanwhile
+    const names = new Set(list.map(r => r.name.toLowerCase()));
     for (const m of result.monsters) if (names.has(String(m.name).toLowerCase())) m.off = true; // it is here already: only when the person ticks it
-    bring = { ...bring, text: shown, result }; dirty = result.monsters.length > 0; say(""); draw();
+    bring = { ...bring, text, result }; dirty = result.monsters.length > 0; say(""); draw();
   }
   function keepImport(form) {
     for (const i of form.querySelectorAll('input[name="pick"]')) bring.result.monsters[Number(i.value)].off = !i.disabled && !i.checked;
@@ -101,7 +104,12 @@
     const at = document.activeElement, spot = at && at.form === form && at.dataset.gap && at.closest("[data-gaps]"); if (spot) return fillGaps(form, Number(spot.dataset.gaps), false);
     keepImport(form); const picked = bring.result.monsters.filter(m => m.data && !m.off), left = bring.result.monsters.filter(m => !m.data && B.openGaps(m).length);
     if (!picked.length) return say("Tick at least one monster.", true);
-    await call("POST", AT, { things: picked.map(m => { const { name, ...data } = m.data, notes = B.skippedNote(m); return { name, data, ...(notes ? { own: { notes } } : {}) }; }) });
+    for (let i = 0; i < picked.length; i += 50) { // a book's worth goes in parts; what is in is not offered again when a later part fails
+      const part = picked.slice(i, i + 50); if (picked.length > 50) say("Saving " + (i + part.length) + " of " + picked.length + "...");
+      try { await call("POST", AT, { things: part.map(m => { const { name, ...data } = m.data, notes = B.skippedNote(m); return { name, data, ...(notes ? { own: { notes } } : {}) }; }) }); }
+      catch (e) { if (i) { await refresh(); throw new Error(i + " of " + picked.length + " monsters are here. The others were not saved: " + e.message); } throw e; }
+      bring.result.monsters = bring.result.monsters.filter(m => !part.includes(m));
+    }
     bring = left.length ? { ...bring, text: "", result: { monsters: left, skipped: [], findings: [] }, library: true } : null; dirty = !!left.length;
     say((picked.length === 1 ? picked[0].name + " is here." : picked.length + " monsters are here.") + (left.length ? " " + left.length + " still " + (left.length === 1 ? "has" : "have") + " spots to fill in or skip." : "")); await refresh();
   }
@@ -123,6 +131,7 @@
   };
   const ACT = {
     mbClose: () => { if (!leave()) return; build = bring = null; dirty = false; say(""); draw(); },
+    monsterSheet: async () => { saveAs("monster-sheet.txt", await MonsterFiles.sheet(), "text/plain"); say("The sheet is saved as monster-sheet.txt. Fill it in, save it as text or a PDF, and choose it here."); },
     monsterFill: b => fillGaps(b.form, Number(b.dataset.index), false), monsterSkip: b => fillGaps(b.form, Number(b.dataset.index), true),
     monsterOpen: b => { keepImport(b.form); const m = bring.result.monsters[Number(b.dataset.index)]; start(m.data, { description: B.skippedNote(m), dirty: true }); return readSrd(); },
     mbSrd: () => {
@@ -146,7 +155,7 @@
       if (form.id === "mlKey") { try { sessionStorage.setItem("dvtt-dm-key", $("#mlPass").value); } catch {} return begin(); }
       const kind = form.dataset.form;
       if (kind === "statblock") return saveForm(form);
-      if (kind === "monsterRead") { const text = values(form).text; return text.trim() ? found(text, text) : say("Choose a file, or paste a monster's text first.", true); }
+      if (kind === "monsterRead") { const text = values(form).text; return text.trim() ? found(MonsterFiles.readText(text)) : say("Choose a file, or paste a monster's text first.", true); }
       if (kind === "monsterImport") return addFound(form);
       if (kind === "rename") { const name = form.elements.name.value.trim(); await call("PUT", AT + "/" + r.id, { rev: r.rev, name }); asks = null; await refresh(); return say("Now called " + name + "."); }
       if (kind === "delete") { await call("DELETE", AT + "/" + r.id + "?rev=" + r.rev); asks = null; await refresh(); return say(r.name + " deleted."); }
@@ -159,7 +168,7 @@
   });
   page.addEventListener("change", e => {
     if (e.target.dataset.act === "mbKind") { keepForm(e.target.form); const name = e.target.name; draw(); const at = $(`#mlWork [name="${name}"]`); if (at) at.focus(); }
-    if (e.target.dataset.act === "monsterFile") { const f = e.target.files[0]; if (f && f.size > 2e6) say("A monster file may be at most 2 MB.", true); else if (f) doing(async () => { const t = await f.text(); found(t, /^\s*[[{\ufeff]/.test(t) ? "" : t); }); }
+    if (e.target.dataset.act === "monsterFile") { const f = e.target.files[0]; if (f) { say("Reading " + f.name + "..."); doing(() => found(MonsterFiles.read(f, { progress: say }))); } }
   });
   addEventListener("beforeunload", e => { if (dirty) e.preventDefault(); });
   async function begin() {

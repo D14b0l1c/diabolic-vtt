@@ -23,7 +23,9 @@ services:
       SERVER_TOOLS: ${DVTT_TOOLS:-}
       MAP_BUILDER: ${DVTT_MAP_BUILDER:-}
       BUILDERS: ${DVTT_BUILDERS:-}
+      GAME_STORAGE: ${DVTT_GAME_STORAGE:-}
       EXPERIMENTAL_DATABASE: ${EXPERIMENTAL_DATABASE:-}
+      EXPERIMENTAL_DATABASE_TABLES: ${EXPERIMENTAL_DATABASE_TABLES:-}
       OLLAMA_URL: ${OLLAMA_URL:-}
     volumes:
       # every folder in packs/ is a campaign, read only; a missing packs folder stops the start instead of hiding every campaign
