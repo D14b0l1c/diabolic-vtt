@@ -281,7 +281,7 @@
         ${p.fault ? "" : `<button type="button" class="mini" data-w="part" data-n="${p.n}">Look at it</button>`}</li>`).join("")}</ol></section>`;
   }
   const HTML = c => `<p class="hint">Bring in your own spells, monsters, items, classes and more. Choose a file, check what was found, add it. Nothing is added before you have seen it.</p>
-    ${c.draft ? "" : `<h4>1. Choose</h4><label class="upload">A PDF, a homebrew file (JSON), a table (CSV) or rooms (ZIP) <input type="file" data-w="file" accept=".pdf,.json,.csv,.tsv,.txt,.zip,application/pdf,application/json,text/csv,application/zip"></label>
+    ${c.draft ? "" : `<h4>1. Choose</h4><label class="upload">Choose a file: a PDF, a homebrew file (JSON), a table (CSV) or rooms (ZIP) <input type="file" data-w="file" accept=".pdf,.json,.csv,.tsv,.txt,.zip,application/pdf,application/json,text/csv,application/zip"></label>
     <details data-w="paste"${c.pasted ? " open" : ""}><summary>Or paste the text</summary><form data-w="paste"><label>From a web page or a document, the name first <textarea name="text" rows="6"></textarea></label><label>It is <select name="kind">${option("", "see for yourself", "")}${PASTE.map(([k, t]) => option(k, t, "")).join("")}</select></label><button type="submit" class="mini">Read it</button></form></details>`}
     <p data-w="message" role="status" class="${c.bad ? "bad" : "hint"}">${esc(c.busy || c.message)}</p>
     ${c.bundle && !c.busy ? bundle(c) : ""}${c.draft && c.drawDraft ? c.drawDraft(c.draft, esc) : ""}${c.file && !c.busy && !c.draft ? `<section class="ws-file"><h4>${esc(c.file.fileName)} <button type="button" class="mini" data-w="close">Put it away</button></h4>${c.file.error ? `<p class="bad">${esc(c.file.error.message)}</p>` : ""}${problems(c)}${
@@ -307,7 +307,7 @@
       // the readers are fetched when they are first needed: most screens never need them
       async tools(withPdf) {
         const files = ["/engine/homebrew-fields.js", "/engine/homebrew-text.js", "homebrew-draft.js", ...(withPdf ? ["pdf-form.js", "pdf-text.js"] : [])];
-        for (const f of files) if (!loaded.has(f)) { await new Promise((yes, no) => { const s = doc.createElement("script"); s.src = f; s.onload = yes; s.onerror = () => { s.remove(); no(Error("A part of this page could not be loaded. Try again.")); }; doc.head.appendChild(s); }); loaded.add(f); }
+        for (const f of files) if (!loaded.has(f)) { await new Promise((yes, no) => { const s = doc.createElement("script"); s.src = ContentKey.src(f); s.onload = yes; s.onerror = () => { s.remove(); no(Error("A part of this page could not be loaded. Try again.")); }; doc.head.appendChild(s); }); loaded.add(f); }
         return { Draft: window.HomebrewDraft, Reader: window.HomebrewText, Pdf: window.PdfText };
       },
       newKey: () => "ws-" + (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2, 14)),
@@ -342,12 +342,12 @@
     box.addEventListener("click", e => {
       const el = e.target.closest && e.target.closest("button[data-d]"); if (!el || !c.draft || c.busy) return; const k = el.dataset.d, i = Number(el.dataset.i), d = c.draft;
       if (k === "close") return c.dropDraft(); if (k === "open") { hold(); d.open = d.open === i ? null : i; return c.redraw(); }
-      if (k === "skip") return c.skip(i); if (k === "skipAll") return c.skipAll(); if (k === "allSkip") return c.answerAll(el.dataset.kind, el.dataset.path, "");
-      if (k === "tickAll" || k === "tickNone") { hold(); for (const x of d.entries) if (x.raw.kind === el.dataset.kind) x.off = k === "tickNone"; return c.redraw(); }
+      if (k === "skip") return c.skip(i); if (k === "skipAll") return c.skipAll(); if (k === "allSkip") return c.answerAll(el.dataset.of, el.dataset.path, "");
+      if (k === "tickAll" || k === "tickNone") { hold(); for (const x of d.entries) if (x.raw.kind === el.dataset.of) x.off = k === "tickNone"; return c.redraw(); }
       if (k === "reread") { const f = el.closest("form"); return c.reread(i, f.querySelector('[data-d="text"]').value, f.querySelector('[data-d="kind"]').value); }
       if (k === "file") return c.saveDraft(); if (k === "add") return c.addDraft();
     });
-    box.addEventListener("toggle", e => { const g = e.target.dataset && e.target.dataset.d === "group" && c.draft; if (g && !c.busy) { const k = e.target.dataset.kind, was = !!e.target.querySelector(".hd-row"); g.folded[k] = !e.target.open; if (e.target.open && !was) { hold(); c.redraw(); } } }, true);
+    box.addEventListener("toggle", e => { const g = e.target.dataset && e.target.dataset.d === "group" && c.draft; if (g && !c.busy) { const k = e.target.dataset.of, was = !!e.target.querySelector(".hd-row"); g.folded[k] = !e.target.open; if (e.target.open && !was) { hold(); c.redraw(); } } }, true);
     box.addEventListener("change", e => {
       const k = e.target.dataset && e.target.dataset.d, x = c.draft && c.draft.entries[Number(e.target.dataset && e.target.dataset.i)];
       if (k === "tick" && x) { x.off = !e.target.checked; hold(); c.redraw(); } if (k === "secret" && x) { if (e.target.checked) x.raw.dmOnly = true; else delete x.raw.dmOnly; }
@@ -356,7 +356,7 @@
     box.addEventListener("submit", e => {
       const f = e.target, k = f.dataset.d || (f.dataset.w === "paste" ? "paste" : ""); if (!k) return; e.preventDefault(); if (c.busy) return; const v = new FormData(f);
       if (k === "paste") { c.pasted = true; const text = String(v.get("text")), kind = String(v.get("kind")); c.paste(text, kind).then(ok => { const again = !ok && body.querySelector('form[data-w="paste"]'); if (again) { again.elements.text.value = text; again.elements.kind.value = kind; } }); }
-      if (k === "answers") c.answers(Number(f.dataset.i), answersIn(f)); if (k === "all") c.answerAll(f.dataset.kind, f.dataset.path, String(answersIn(f)[f.dataset.path] || "").trim());
+      if (k === "answers") c.answers(Number(f.dataset.i), answersIn(f)); if (k === "all") c.answerAll(f.dataset.of, f.dataset.path, String(answersIn(f)[f.dataset.path] || "").trim());
       if (k === "pages") c.readPages(v.get("from"), v.get("to")); if (k === "add") c.addText(String(v.get("text")), String(v.get("kind")));
     });
     box.addEventListener("change", e => {

@@ -2,6 +2,7 @@
 
 This is for whoever writes homebrew: items, spells, monsters, classes, rooms. It starts from three files that work, so you change something rather
 than begin with an empty page. What the DM does with your file, and every rule in full, is in [the Workshop](workshop.md).
+Is your homebrew in a PDF already? [Read it from there](homebrew-pdf.md), and save what was found as a file.
 
 ## Start from a sample
 
@@ -51,7 +52,7 @@ The game counts numbers. It does not read your text. These are shown, and a pers
 - **Some effects**, such as resistance to a damage type. The preview says "cannot be put on a creature" when that is so.
 
 Not possible at all yet: a homebrew class together with a second class, a path of your own for a homebrew class in another file, starting gear to choose from,
-programs or macros in a file, a link to a picture on the internet, and files of other programs.
+programs or macros in a file, a link to a picture on the internet, and files of other programs (their PDFs can be [read](homebrew-pdf.md)).
 
 ## A table from a spreadsheet
 
