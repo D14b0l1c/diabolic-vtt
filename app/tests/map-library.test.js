@@ -9,7 +9,9 @@ const fs = require("node:fs");
 const path = require("node:path");
 const MapFile = require("../engine/map-file.js");
 const Geometry = require("../engine/scene-geometry.js");
-const { apiFixture } = require("./api-test-kit.js");
+const { apiFixture, until } = require("./api-test-kit.js");
+
+const DATABASE = process.env.BUILDER_STORE === "1"; // the same, with the maps in the database (map-draft-server.test.js)
 
 const T = Geometry.TICKS, B = "/api/builder/map", STARTER = path.join(__dirname, "..", "..", "VTT Engine", "Starter Campaign");
 const PLAN = fs.readFileSync(path.join(__dirname, "..", "client", "map-kits", "harbor-kit", "1.0.0", "rug.png")), DIGEST = "sha256:" + crypto.createHash("sha256").update(PLAN).digest("hex"); // 192 x 288
@@ -52,7 +54,7 @@ test("a map is made, renamed, copied and deleted with no game and nobody at the 
   await f.ok("DELETE", B + "/" + id); assert.deepEqual((await list()).map(m => m.name), ["Harbor at night"]);
   assert.equal((await f.ask("DELETE", B + "/" + id)).status, 404); assert.equal((await f.ask("GET", B + "/" + id + "/boards/" + twin.id + "/draft")).status, 404);
   assert.deepEqual((await f.ok("GET", B + "/" + copy.id + "/boards/" + board + "/draft")).scene.entities.length, 2, "the copy is whole without the one it was made of");
-  assert.equal(fs.readdirSync(path.join(f.data, "atlas")).some(n => n.includes(id)), false);
+  if (!DATABASE) assert.equal(fs.readdirSync(path.join(f.data, "atlas")).some(n => n.includes(id)), false);
 });
 
 test("a room on the region map is not deleted under it", async t => {
@@ -116,7 +118,7 @@ test("added to the game that is open, to one that waits and to a campaign, and t
   dm.close?.(); const third = await game("Wednesday", second.key, campaign), dm3 = await f.screen("dm", "Ada", "&gamekey=" + encodeURIComponent(third.key)), as3 = { "x-connection": dm3.id }, there3 = async () => (await f.ok("GET", "/api/map-projects", undefined, as3)).projects;
   const drawn = await there3(); assert.equal(drawn.length, 2); assert.match((await f.ok("GET", "/api/map-projects/" + drawn[0].id + "/boards/" + board + "/draft", undefined, as3)).published.url, /^\/content\/Lairs\/images\/Boathouse/);
   await f.ok("DELETE", "/api/map-projects/" + drawn[0].id, undefined, as3); assert.equal((await there3()).length, 1);
-  const kept = fs.readdirSync(path.join(f.data, "atlas")).filter(n => n.startsWith("map-")).map(n => JSON.parse(fs.readFileSync(path.join(f.data, "atlas", n, "project.json")))).filter(p => p.gameId === third.id); assert.deepEqual(kept.map(p => !!p.removed).sort(), [false, true]);
+  if (!DATABASE) { const kept = fs.readdirSync(path.join(f.data, "atlas")).filter(n => n.startsWith("map-")).map(n => JSON.parse(fs.readFileSync(path.join(f.data, "atlas", n, "project.json")))).filter(p => p.gameId === third.id); assert.deepEqual(kept.map(p => !!p.removed).sort(), [false, true]); }
 });
 
 test("a campaign with an open Create session is not changed under it, and a room that cannot be played is named", async t => {
@@ -152,7 +154,7 @@ test("a map that waited for a game is played in it once the game is opened, and 
   for (const operationId of ["one", "one", "two"]) assert.equal((await f.ok("POST", B + "/" + id + "/add", { operationId, game: first.game.id, pictures }, keys)).waits, true);
   const folder = path.join(f.data, "games", first.game.id, "map-uploads"), maps = () => fs.existsSync(folder) ? fs.readdirSync(folder).filter(n => /Boathouse/.test(n)).map(n => n.replace(/^[0-9a-f]+-/, "")).sort() : []; assert.deepEqual(maps(), []);
   const open = g => f.ok("POST", "/api/games/" + g.game.id + "/resume", {}, keys);
-  await open(first); assert.deepEqual(maps(), ["Boathouse 2.png", "Boathouse.png"]);
+  await open(first); if (DATABASE) await until("both rooms are in the game", () => maps().length === 2); assert.deepEqual(maps(), ["Boathouse 2.png", "Boathouse.png"]);
   await open(second); await open(first); assert.deepEqual(maps(), ["Boathouse 2.png", "Boathouse.png"], "once only");
   const dm = await f.screen("dm", "Ada", "&gamekey=" + encodeURIComponent(first.dmKey)), as = { "x-connection": dm.id }, { projects } = await f.ok("GET", "/api/map-projects", undefined, as);
   const project = projects[0], draft = await f.ok("GET", "/api/map-projects/" + project.id + "/boards/" + board + "/draft", undefined, as); assert.equal(draft.published.current ?? true, true); assert.ok(draft.published);

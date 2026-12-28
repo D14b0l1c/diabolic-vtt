@@ -53,8 +53,8 @@ test("a change that cannot be saved is gone, and the next one goes on from what 
   assert.deepEqual([d.drafts.projects(L)[0].name, things(d.drafts, L, id, board)], ["Harbor", ["w1"]]);
   fail = false; edit(d.drafts, L, id, board, 1, [wall("kept", 3)]); await d.db.saved(); assert.deepEqual(things(d.drafts, L, id, board), ["w1", "kept"]);
   // what goes with a game that was not saved is not saved either
-  d.db.after(Promise.resolve(false)); d.drafts.rename(L, id, { name: "With the game" }); await assert.rejects(d.db.saved(), { code: "GAME_NOT_SAVED" }); assert.equal(d.drafts.projects(L)[0].name, "Harbor");
-  d.db.after(Promise.resolve(true)); d.drafts.rename(L, id, { name: "With the game" }); await d.db.saved(); letGo(); assert.equal((await d.library.maps.read(id)).name, "With the game");
+  d.db.after(Promise.resolve(false), () => 0); d.db.after(Promise.resolve(false), () => d.drafts.rename(L, id, { name: "With the game" })); await assert.rejects(d.db.saved(), { code: "GAME_NOT_SAVED" }); assert.equal(d.drafts.projects(L)[0].name, "Harbor");
+  d.db.after(Promise.resolve(false), () => 0); d.db.after(Promise.resolve(true), () => d.drafts.rename(L, id, { name: "With the game" })); await d.db.saved(); letGo(); assert.equal((await d.library.maps.read(id)).name, "With the game");
 });
 
 test("the drawings kept as files come over once, whole, and the files stay as they are", async t => {

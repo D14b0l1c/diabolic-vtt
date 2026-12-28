@@ -18,7 +18,7 @@ const os = require("node:os");
 const KEPT = 2, HELD = 12, AT_ONCE = 900; // drawings in the database for each room; projects whose drawings stay in memory; changes in one transaction
 const isRecord = o => !!o && typeof o === "object" && !Array.isArray(o);
 
-class NotHere extends Error { constructor(id) { super("The drawings of " + id + " are not in memory."); this.name = "NotHere"; this.code = "NOT_HERE"; } }
+class NotHere extends Error { constructor(id) { super(id ? "The drawings of " + id + " are not in memory." : "The saved maps have not been read."); this.name = "NotHere"; this.code = "NOT_HERE"; } }
 
 // the pictures that a project names anywhere: its own, those of rooms put in a game, and those of rooms that wait for one
 function picturesOf(project) {
@@ -31,7 +31,8 @@ function create({ maps, files, reopen = async () => {}, forget = () => {}, warn 
   const rows = new Map();    // project id -> { rev: of its row, project, at: when it was last changed }
   const drawings = new Map(); // project id -> { boards: Map board -> { copies: Map revision -> copy, edits }, releases: Set, holds }; the longest unused goes first
   const loading = new Map();
-  let waiting = [], gates = [], last = null, broken = null, tick = 0;
+  let waiting = [], gates = [], last = null, broken = null, tick = 0, read = false;
+  const there = () => { if (!read) throw new NotHere(); return rows; }; // nothing is said to be missing before it was looked for
 
   const boardsOf = id => { const d = drawings.get(id); if (!d) throw new NotHere(id); return d; };
   const boardOf = (id, board) => { const d = boardsOf(id); if (!d.boards.has(board)) d.boards.set(board, { copies: new Map(), edits: [] }); return d.boards.get(board); };
@@ -47,7 +48,8 @@ function create({ maps, files, reopen = async () => {}, forget = () => {}, warn 
   // ----- writing -----
   // A picture or a drawing can come before the project it belongs to: the project's row has to be there first.
   function inOrder(changes) {
-    const early = new Map(), out = [], there = new Set(changes.filter(c => c.there).map(c => c.id));
+    const early = new Map(), out = [], seen = new Set(), there = new Set();
+    for (const c of changes) if (!seen.has(c.id)) { seen.add(c.id); if (c.there) there.add(c.id); } // before the first of these changes
     for (const { there: _, ...c } of changes) {
       if (c.do === "project") { out.push(c, ...(early.get(c.id) || [])); early.delete(c.id); there.add(c.id); }
       else if (there.has(c.id)) { out.push(c); if (c.do === "removeProject") there.delete(c.id); }
@@ -79,6 +81,10 @@ function create({ maps, files, reopen = async () => {}, forget = () => {}, warn 
         throw e;
       }
     }
+    makeRoom();
+  }
+  function makeRoom() {
+    if (last && waiting.length) return; // what is still to be written may be one of a project's that is not there yet
     while (drawings.size > HELD) { // the least used that nobody holds
       const [id] = [...drawings].filter(([, d]) => !d.holds).sort((a, b) => a[1].used - b[1].used)[0] || []; if (id === undefined) break; drawings.delete(id);
     }
@@ -99,7 +105,7 @@ function create({ maps, files, reopen = async () => {}, forget = () => {}, warn 
   async function readAll() {
     const all = await maps.projects({ all: true }), found = new Map();
     for (const { id } of all) { const r = await maps.read(id); if (r) found.set(id, { rev: r.rev, project: r.document, at: atOf(r, r.edits) }); }
-    rows.clear(); for (const [id, r] of found) rows.set(id, r);
+    rows.clear(); for (const [id, r] of found) rows.set(id, r); read = true;
   }
   async function load(id) {
     if (drawings.has(id)) return drawings.get(id);
@@ -123,8 +129,8 @@ function create({ maps, files, reopen = async () => {}, forget = () => {}, warn 
     try { fs.writeFileSync(file, bytes, { mode: 0o600 }); files.keep(file, { digest, bytes: bytes.length }); } finally { fs.rmSync(dir, { recursive: true, force: true }); }
   }
   const store = Object.freeze({
-    projects: () => [...rows.keys()].sort().map(id => rows.get(id).project),
-    project: id => (rows.has(id) ? rows.get(id).project : null),
+    projects: () => [...there().keys()].sort().map(id => rows.get(id).project),
+    project: id => (there().has(id) ? rows.get(id).project : null),
     changedAt: id => (rows.has(id) ? rows.get(id).at : null),
     saveProject(project) {
       const { id } = project, row = rows.get(id), before = row ? picturesOf(row.project) : new Map(), document = JSON.parse(JSON.stringify(project)); // as it will be read
@@ -171,15 +177,53 @@ function create({ maps, files, reopen = async () => {}, forget = () => {}, warn 
       if (broken) await broken;
       const got = [];
       for (const id of new Set(ids)) if (rows.has(id)) { const d = await load(id); d.holds++; d.used = ++tick; got.push(id); }
-      return () => { for (const id of got.splice(0)) { const d = drawings.get(id); if (d && d.holds) d.holds--; } };
+      return () => { for (const id of got.splice(0)) { const d = drawings.get(id); if (d && d.holds) d.holds--; } makeRoom(); };
     },
     ofGame: gameId => [...rows.values()].filter(r => r.project.gameId === gameId).map(r => r.project.id),
     // a promise: everything changed so far is in the database. It fails when that is not so.
     saved: () => last || Promise.resolve(),
-    // The changes made in this moment are written only when this promise says so (true): the game they go with is saved first.
-    after(promise) { gates.push(promise); },
+    busy: () => !!last,
+    // What act changes is written only when this promise says so (true): the game it goes with is saved first.
+    after(promise, act) { const before = waiting.length; try { return act(); } finally { if (waiting.length > before) gates.push(promise); } },
     async close() { try { await last; } catch {} }
   };
 }
 
-module.exports = { create, picturesOf, NotHere };
+// The store of a running server. The database is opened, and the drawings kept as files are brought over, when it starts; until that is
+// done, and when it cannot be done, no map is there (NotHere) and nothing is written to the files instead: ready() tells why.
+//   open()  a promise of the storage     root  the folder of the files
+function serve({ dataDir, root, open, forget, warn }) {
+  const Library = require("../storage/repositories/library.js"), pictures = require("../storage/sqlite/assets.js").create(dataDir);
+  let storage = null, library = null, opening = null, failed = 0, closed = false;
+  const call = name => (...a) => library.maps[name](...a), db = create({ maps: { projects: call("projects"), read: call("read"), write: call("write") }, files: pictures, reopen: () => storage.reopen(), forget, warn });
+  async function begin() {
+    storage ??= await open(); library ??= Library.create(storage);
+    const came = await require("./map-draft-carry.js").carry({ root, library, pictures, warn }); if (came) console.log(came + (came === 1 ? " map project was" : " map projects were") + " brought from files into the database. The files are as they were.");
+    await db.start();
+  }
+  // asked again after a while when it failed: a full disk may have room again
+  function ready() {
+    if (failed && Date.now() - failed > 3000) { opening = null; failed = 0; }
+    return opening ??= begin().catch(e => { failed = Date.now(); warn("The database of the maps cannot be used: " + e.message); throw new NotHere(); });
+  }
+  ready().catch(() => {});
+  return {
+    ...db, ready,
+    async hold(ids) { await ready(); return db.hold(typeof ids === "function" ? ids() : ids); },
+    // The answer is sent when what was changed for it is saved. refuse(error) answers instead when it was not.
+    answerAfter(res, refuse) {
+      const { writeHead, end } = res; let head = null;
+      res.writeHead = (...a) => { head = a; return res; };
+      Object.defineProperty(res, "headersSent", { configurable: true, get: () => !!head || Reflect.get(Object.getPrototypeOf(res), "headersSent", res) });
+      res.end = (...a) => {
+        const send = () => { if (res.destroyed) return; delete res.headersSent; Object.assign(res, { writeHead, end }); if (head) res.writeHead(...head); res.end(...a); };
+        if (!db.busy()) { send(); return res; }
+        db.saved().then(send, e => { if (head && head[0] >= 400) return send(); if (res.destroyed) return; delete res.headersSent; Object.assign(res, { writeHead, end }); refuse(e); });
+        return res;
+      };
+    },
+    async close() { if (closed) return; closed = true; try { await opening; } catch {} await db.close(); if (storage) await storage.close(); }
+  };
+}
+
+module.exports = { create, serve, picturesOf, NotHere };
