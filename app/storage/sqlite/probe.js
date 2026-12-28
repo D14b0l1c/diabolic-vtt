@@ -4,7 +4,7 @@
 const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
-const { loadSqlite, pragma } = require("./connection.js");
+const { loadSqlite, fullName, pragma } = require("./connection.js");
 
 const MIN_SQLITE = "3.51.3"; // the first with the fix for a write-ahead log that is restarted at the wrong moment
 
@@ -23,9 +23,11 @@ const SHARED = { 0x6969: "NFS", 0x517b: "SMB", 0xff534d42: "SMB (CIFS)", 0xfe534
 const DISK = ["temporary folder", "wal", "transaction on disk"]; // when these fail it may be the disk and not the Node.js
 const FUSE = 0x65735546;
 // { ok, verified, detail } for the storage a folder is on. verified false: it may be fine, but this program cannot tell.
-function checkFilesystem(dir, { platform = process.platform, statfs = fs.statfsSync } = {}) {
+function checkFilesystem(dir, { platform = process.platform, statfs = fs.statfsSync, real = fs.realpathSync.native } = {}) {
   if (platform === "win32") {
-    if (/^\\\\(?![?.]\\[A-Za-z]:)/.test(path.win32.resolve(dir))) return { ok: false, verified: true, detail: "It is a network path (" + dir.slice(0, 2) + "...)." };
+    let at = path.win32.resolve(dir);
+    try { at = real(at); } catch {} // a drive letter, or a link, that stands for a folder of another computer: this gives its name there
+    if (/^\\\\(?![?.]\\[A-Za-z]:)/.test(at) || /^\\\\(?![?.]\\[A-Za-z]:)/.test(path.win32.resolve(dir))) return { ok: false, verified: true, detail: "It is a network path (" + dir.slice(0, 2) + "...)." };
     return { ok: true, verified: false, detail: "Windows does not say here whether a drive letter is a network drive." };
   }
   if (platform !== "linux") return { ok: true, verified: false, detail: "The kind of storage is not checked on this system." };
@@ -55,8 +57,8 @@ async function probe({ dir = os.tmpdir(), load = loadSqlite } = {}) {
   const open = [];
   const step = (n, w) => { if (folder) out.checks.push({ name, ok: true, detail: "" }); name = n; why = w; };
   try {
-    folder = fs.mkdtempSync(path.join(dir, ".sqlite-probe-"));
-    const file = path.join(folder, "probe.sqlite"), connect = f => { const db = new sqlite.DatabaseSync(f, { allowExtension: false }); open.push(db); return db; };
+    folder = fs.mkdtempSync(fullName(path.join(path.resolve(dir), ".sqlite-probe-")));
+    const file = path.join(folder, "probe.sqlite"), connect = f => { const db = new sqlite.DatabaseSync(fullName(f), { allowExtension: false }); open.push(db); return db; };
     step("version", "The version of SQLite could not be read.");
     const db = connect(file);
     out.sqlite = String(db.prepare("SELECT sqlite_version() AS v").get().v);
@@ -82,7 +84,7 @@ async function probe({ dir = os.tmpdir(), load = loadSqlite } = {}) {
     db.exec("COMMIT");
     if (count(other) !== 1 || !(fs.statSync(file + "-wal").size > 0)) throw new Error("a finished change was not seen");
     step("backup", "The SQLite in this Node.js could not make a backup of a database in use.");
-    await sqlite.backup(db, path.join(folder, "copy.sqlite"));
+    await sqlite.backup(db, fullName(path.join(folder, "copy.sqlite")));
     if (count(connect(path.join(folder, "copy.sqlite"))) !== 1) throw new Error("backup");
     step("", "");
     out.ok = true;

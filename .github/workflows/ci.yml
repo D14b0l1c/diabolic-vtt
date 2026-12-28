@@ -80,6 +80,29 @@ jobs:
       - name: Publication tool tests
         run: python -I -m unittest discover -s tools/tests -v
 
+  # Playing from the database, its import and export, and the installation backup, where most people run the server without Docker.
+  database-windows:
+    name: Database on Windows
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+      - name: Name the commit
+        shell: bash
+        run: echo "Database on Windows for commit $GITHUB_SHA" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Storage suite
+        shell: bash
+        run: node --test --test-concurrency=4 --test-timeout=300000 app/tests/storage/*.test.js app/tests/named-actions.test.js app/tests/passing-actions.test.js
+      - name: The guide to the database and back, in PowerShell
+        if: ${{ !cancelled() }}
+        shell: powershell
+        run: ./tools/ci/database-switch.ps1
+
   # The security suite (docs/system-acceptance-plan.md): required for every merge and every release.
   security:
     name: Security suite

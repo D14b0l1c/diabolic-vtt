@@ -13,9 +13,11 @@ const Tool = require("../../../tools/installation_backup.js");
 const Generations = require("../../storage/sqlite/generations.js");
 const Client = require("../../storage/sqlite/client.js");
 const Fixture = require("../storage-fixture-kit.js");
-const { folder, tree } = require("./storage-kit.js");
+const { folder, tree, raw } = require("./storage-kit.js");
+const Play = require("./play-server-kit.js");
+const { NOTE } = require("../../storage/legacy/games-in-database.js");
 
-const ROOT = path.join(__dirname, "../../.."), TOOL = path.join(ROOT, "tools/installation_backup.js");
+const ROOT = path.join(__dirname, "../../.."), TOOL = path.join(ROOT, "tools/installation_backup.js"), WINDOWS = process.platform === "win32";
 const run = (args, env = {}) => { const r = spawnSync(process.execPath, [TOOL, ...args], { encoding: "utf8", env: { ...process.env, ...env } }); return { code: r.status, out: r.stdout, err: r.stderr }; };
 const put = (dir, rel, data = rel) => { const f = path.join(dir, ...rel.split("/")); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, data); return f; };
 const refused = why => e => { assert.ok(e instanceof Tool.Refusal, e.stack); assert.match(e.message, why); return true; };
@@ -77,7 +79,7 @@ test("files that change together during the backup are never mixed: only what ch
   for (let i = 0; i < 300; i++) put(p.data, "campaigns/custom/x/" + i + ".md");
   // another process saves two files again and again, one after the other, with a pause as the server has
   const child = spawn(process.execPath, ["-e", `const fs = require("node:fs"), [a, b] = process.argv.slice(1); let n = 0;
-    const save = f => { fs.writeFileSync(f + ".tmp", String(n)); fs.renameSync(f + ".tmp", f); };
+    const save = f => { fs.writeFileSync(f + ".tmp", String(n)); require(${JSON.stringify(path.join(ROOT, "app/engine/safe-write.js"))}).move(f + ".tmp", f); }; // as the server: Windows refuses it while the backup reads f
     setInterval(() => { n++; save(a); save(b); if (n === 1) console.log("on"); }, 300);`, path.join(p.data, "auth.json"), path.join(p.data, "map-names.json")], { stdio: ["ignore", "pipe", "inherit"] });
   t.after(() => child.kill("SIGKILL"));
   await new Promise(done => child.stdout.once("data", done));
@@ -134,15 +136,17 @@ test("a crashed server's log is in the copy, and a database that needs recovery 
   assert.equal(p.sets().length, 1);
 });
 
-test("a link, wherever it leads, and what is no file stop the backup with their name", { skip: process.platform === "win32" }, async t => {
+test("a link, wherever it leads, and what is no file stop the backup with their name", async t => {
   const p = place(t), secret = put(p.root, "outside/secret.txt"), link = path.join(p.data, "uploads");
-  for (const target of [path.dirname(secret), secret, "state.json", "nowhere"]) {
-    fs.symlinkSync(target, link);
+  for (const target of WINDOWS ? [path.dirname(secret), path.join(p.root, "nowhere")] : [path.dirname(secret), secret, "state.json", "nowhere"]) { // without more rights Windows links only folders
+    fs.symlinkSync(target, link, "junction");
     await assert.rejects(p.backup(), refused(/uploads is a link/));
     fs.unlinkSync(link);
   }
-  assert.equal(spawnSync("mkfifo", [link]).status, 0);
-  await assert.rejects(p.backup(), refused(/uploads is not an ordinary file/));
+  if (!WINDOWS) { // there is no such file on a Windows disk
+    assert.equal(spawnSync("mkfifo", [link]).status, 0);
+    await assert.rejects(p.backup(), refused(/uploads is not an ordinary file/));
+  }
   assert.deepEqual(p.sets(), []);
 });
 
@@ -197,7 +201,7 @@ test("a set that is not as its list says is found out: a changed byte, a missing
   assert.match(await problems(spoiled(s => put(s, "data/uploads/new.png"))), /uploads\/new\.png is in the set and not in its list/);
   assert.match(await problems(spoiled(s => put(s, "notes.txt"))), /notes\.txt is in the set/);
   assert.match(await problems(spoiled(s => relist(s, m => { m.files[0].path = "../../escape"; }))), /leads out of the folder/);
-  if (process.platform !== "win32") assert.match(await problems(spoiled(s => { fs.unlinkSync(inSet(s, "auth.json")); fs.symlinkSync(path.join(p.data, "auth.json"), inSet(s, "auth.json")); })), /auth\.json is a link/);
+  assert.match(await problems(spoiled(s => { fs.unlinkSync(inSet(s, "auth.json")); fs.symlinkSync(WINDOWS ? p.data : path.join(p.data, "auth.json"), inSet(s, "auth.json"), "junction"); })), /auth\.json is a link/);
   for (const [why, fn] of [[/newer version.*format 2.*9\.0\.0 or newer/, s => relist(s, m => { m.format = 2; m.application = "9.0.0"; })], [/changed after it was written/, s => { const f = path.join(s, Tool.MANIFEST); fs.writeFileSync(f, fs.readFileSync(f, "utf8").replace('"live-state"', '"live-stale"')); }],
     [/manifest\.json is damaged/, s => fs.truncateSync(path.join(s, Tool.MANIFEST), 200)], [/never finished/, s => fs.unlinkSync(path.join(s, Tool.MANIFEST))], [/not the list of a backup set/, s => fs.writeFileSync(path.join(s, Tool.MANIFEST), "{}")]]) {
     const set = spoiled(fn), to = path.join(p.root, "never");
@@ -242,12 +246,12 @@ test("a target that is missing, full, not writable, a file or in the data folder
   await back(path.join(p.root, "none"), /There is no folder/);
   await back(put(p.root, "file"), /is not a folder/);
   await back(p.data, /is in the data folder/); await back(path.join(p.data, "games"), /is in the data folder/);
-  if (process.platform !== "win32") { fs.symlinkSync(path.join(p.data, "games"), path.join(p.root, "link")); await back(path.join(p.root, "link"), /is in the data folder/); }
+  fs.symlinkSync(path.join(p.data, "games"), path.join(p.root, "link"), "junction"); await back(path.join(p.root, "link"), /is in the data folder/);
   let left = 30;
   let undo = swap(t, "writeSync", (real, fd, b, at) => { if (left <= 0) throw Object.assign(new Error("full"), { code: "ENOSPC" }); const n = real(fd, b, at, Math.min(left, b.length - at)); left -= n; return n; });
   await back(p.to, /no room left/); undo(); assert.deepEqual(p.sets(), []);
   undo = swap(t, "statfsSync", () => ({ blocks: 100, bavail: 0, bsize: 4096 })); await back(p.to, /not enough room/); undo();
-  undo = swap(t, "mkdirSync", (real, d, ...a) => { if (String(d).startsWith(fs.realpathSync(p.to))) throw Object.assign(new Error("no"), { code: "EACCES" }); return real(d, ...a); }); await back(p.to, /Nothing can be written/); undo();
+  undo = swap(t, "mkdirSync", (real, d, ...a) => { if (String(d).startsWith(fs.realpathSync.native(p.to))) throw Object.assign(new Error("no"), { code: "EACCES" }); return real(d, ...a); }); await back(p.to, /Nothing can be written/); undo();
   fs.mkdirSync(path.join(p.root, "nothing", "uploads"), { recursive: true });
   await assert.rejects(Tool.backup({ data: path.join(p.root, "nothing"), to: p.to }, () => {}), refused(/nothing to back up/));
   assert.deepEqual(p.sets(), []);
@@ -279,4 +283,41 @@ test("names that Windows does not allow are refused there, and every kind is one
   assert.equal(Tool.pathProblem("games/g-0123456789/campaign/00 Quay map.png", "win32"), "");
   const doc = fs.readFileSync(path.join(ROOT, "docs/engineering/storage-inventory.md"), "utf8");
   for (const [kind] of Tool.KINDS) assert.ok(doc.includes("\n| `" + kind + "` |"), kind);
+});
+
+test("an installation whose games live in the database: backed up while it is played, checked, drilled with the switch on, restored and played on", Play.TIME, async t => {
+  const f = await Play.taken(t), to = folder(t), env = { CONTENT_DIR: f.content }, c = await f.screens();
+  let going = true, n = 0;
+  const playing = (async () => { while (going) { await f.act(c.one, { type: "chat", text: "Line " + ++n }); await new Promise(r => setTimeout(r, 30)); } })();
+  const made = run(["backup", "--data", f.data, "--to", to], env);
+  assert.equal(made.code, 0, made.err); assert.match(made.out, /2 saved games, in the database/); assert.doesNotMatch(made.out, /does not know/);
+  await new Promise(r => setTimeout(r, 100)); going = false; await playing;
+  const [name] = fs.readdirSync(to), set = path.join(to, name), kept = tree(set);
+  const verified = run(["verify", "--set", set]); assert.equal(verified.code, 0, verified.err); assert.match(verified.out, /2 saved games, in the database/);
+  const drill = run(["drill", "--set", set], { ...env, EXPERIMENTAL_DATABASE: "" });
+  assert.equal(drill.code, 0, drill.err); assert.match(drill.out, /plays from its database/); assert.match(drill.out, /opened "Harbour night": 1 character sheet/); assert.match(drill.out, /DONE/);
+  assert.deepEqual(tree(set), kept, "checking and drilling change nothing in the set");
+  // it goes on as it was at that moment, under the switch only
+  const target = path.join(folder(t), "new"), restored = run(["restore", "--set", set, "--to", target]);
+  assert.equal(restored.code, 0, restored.err); assert.match(restored.out, /EXPERIMENTAL_DATABASE=1/);
+  await f.close(...Object.values(c));
+  await Play.on(t, f, target, { EXPERIMENTAL_DATABASE: "1" });
+  const now = await f.screens(), chat = (await f.game(now.dm)).chat.filter(l => /^Line \d+$/.test(l.text)).map(l => l.text);
+  assert.deepEqual(chat, chat.map((_, i) => "Line " + (i + 1)), "whole up to one moment"); assert.ok(chat.length <= n);
+  await f.act(now.one, { type: "chat", text: "Restored." });
+  await Fixture.until("it is heard", () => Play.said(now.two, "Restored."));
+});
+
+test("a set of a database that was never started has its pictures in the store; a game or a stored file that is spoiled is found", async t => {
+  const root = folder(t), files = path.join(root, "files"), data = path.join(root, "data"), to = path.join(root, "sets"), said = [];
+  fs.mkdirSync(files); fs.mkdirSync(to); require("./saved-games-kit.js").installation(files); Play.tool("--source", files, "--target", data, "--activate");
+  await assert.rejects(Tool.backup({ data: path.join(root, "nothing"), to }), refused(/no folder/));
+  const set = await Tool.backup({ data, to }, l => said.push(l));
+  assert.match(said.join("\n"), /9 saved games, in the database/);
+  const spoiled = (n, fn) => { const s = path.join(root, "spoiled-" + n); fs.cpSync(set, s, { recursive: true }); fn(s); const m = manifest(s); relist(s, m2 => { for (const x of m2.files) { const b = fs.existsSync(inSet(s, x.path)) && fs.readFileSync(inSet(s, x.path)); if (b) Object.assign(x, { bytes: b.length, sha256: crypto.createHash("sha256").update(b).digest("hex") }); } m2.files = m2.files.filter(x => fs.existsSync(inSet(s, x.path))); }); return m && s; };
+  const asset = manifest(set).files.find(x => x.path.startsWith("db/assets/") && x.bytes > 60).path, db = manifest(set).files.find(x => x.path.endsWith("diabolic.sqlite")).path;
+  assert.match(await problems(spoiled(1, s => fs.writeFileSync(inSet(s, asset), "x"))), /The stored file of .* is missing or damaged/);
+  assert.match(await problems(spoiled(2, s => raw(inSet(s, db), d => d.exec("PRAGMA foreign_keys = OFF; DELETE FROM rulesets")))), /did not pass its check/);
+  assert.match(await problems(spoiled(3, s => fs.rmSync(inSet(s, "db", "generations"), { recursive: true }))), /games are in a database, and the set has none/);
+  assert.ok(manifest(set).files.some(x => x.path === NOTE));
 });

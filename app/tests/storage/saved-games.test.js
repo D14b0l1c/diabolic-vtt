@@ -17,7 +17,7 @@ const Heroes = require("../../storage/repositories/saved-heroes.js");
 const Imports = require("../../storage/repositories/imports.js");
 const Fixture = require("../storage-fixture-kit.js");
 const Kit = require("./saved-games-kit.js");
-const { folder, opened, raw, tree, child, refusal } = require("./storage-kit.js");
+const { folder, opened, raw, tree, child, wasKilled, refusal } = require("./storage-kit.js");
 const { put, sha, idOf, PNG } = Kit;
 
 const NOTHING_LOST = { different: [], missing: [], extra: [] };
@@ -74,7 +74,7 @@ test("both layouts, saves of every earlier version, unknown fields, odd names an
   const c = compareFolders(p.source, p.out);
   assert.deepEqual(lost(c), NOTHING_LOST);
   assert.deepEqual([c.same, c.json, c.left.length, done.files], [all - Kit.LEFT_OUT, [], Kit.LEFT_OUT, all - Kit.LEFT_OUT]);
-  assert.equal(fs.statSync(path.join(p.out, "auth.json")).mode & 0o777, 0o600);
+  if (process.platform !== "win32") assert.equal(fs.statSync(path.join(p.out, "auth.json")).mode & 0o777, 0o600);
   for (const f of ["backups/game-2026-01-01T00-00-00-000Z.json", "state.json", "games/active.json"]) assert.equal(fs.statSync(path.join(p.out, f)).mtime.getTime(), fs.statSync(path.join(p.source, f)).mtime.getTime(), f + " keeps its date");
   // out and in again gives the same rows
   const second = path.join(p.root, "second"), again = await importFiles(p.out, second, { activate: true }), strip = rows => { const { import_files, import_runs, ...rest } = rows; return rest; };
@@ -160,7 +160,7 @@ const damage = {
   "a hero twice": ["saved-heroes/" + "0".repeat(32) + ".json", d => put(d, "saved-heroes/" + "0".repeat(32) + ".json", Kit.hero("hero-1", { player: "Older" })), "HERO_ID_TWICE"],
   "a hero under another's name": ["saved-heroes/" + "0".repeat(32) + ".json", d => put(d, "saved-heroes/" + "0".repeat(32) + ".json", Kit.hero("hero-9")), "HERO_FILE_NAME"],
   "sign-in records cut short": ["auth.json", d => put(d, "auth.json", '{"sessions":[{"hash":"' + Kit.SECRETS.signIn), "SIGN_IN_UNREADABLE"],
-  ...(process.platform !== "win32" && { "a link": ["uploads/link.png", d => fs.symlinkSync("a.png", path.join(d, "uploads/link.png")), "LINK"] })
+  "a link": ["uploads/link.png", d => fs.symlinkSync(path.join(d, process.platform === "win32" ? "games" : "uploads/a.png"), path.join(d, "uploads/link.png"), "junction"), "LINK"] // on Windows only a folder may have one without more rights
 };
 for (const [name, [at, spoil, code]] of Object.entries(damage)) test(name + ": named, kept whole, and the database is not put in use", async t => {
   const p = place(t, d => { Kit.small(d); spoil(d); }), was = tree(p.source), r = await importFiles(p.source, p.target, { activate: true });
@@ -244,7 +244,7 @@ for (const [name, when] of [["commit", "2"], ["commit", "7"], ["commit", "14"], 
   test("killed at " + name + " " + when + ": the source is untouched, nothing half done is used, and the next run ends it", async t => {
     const p = place(t), was = tree(p.source);
     fs.mkdirSync(p.target);
-    assert.equal((await child(t, ["import", p.target, name, when], { env: { SOURCE: p.source } }).ended).signal, "SIGKILL");
+    assert.ok(wasKilled(await child(t, ["import", p.target, name, when], { env: { SOURCE: p.source } }).ended));
     assert.deepEqual(tree(p.source), was);
     const complete = name === "active.json" || (name === "20" && when === "after"), inUse = name === "active.json" && when === "after", there = Generations.inspect(p.target);
     assert.deepEqual([there.generations.length, there.state], [complete ? 1 : 0, inUse ? "ready" : complete ? "recovery" : "uninitialised"]);

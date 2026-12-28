@@ -139,6 +139,8 @@ The game is one object in memory. An action changes it, the sender is answered a
 | `database` | the server only for the Workshop (WORKSHOP_STORE=1); tools/import_built_in_content.js and tools/import_saved_games.js, and tools/installation_backup.js, which only copies it, run by hand | `begin`, `activate`, `sweep` in storage/sqlite/generations.js; `acquire` in storage/sqlite/lock.js; `probe` in storage/sqlite/probe.js; `loadSqlite` in storage/sqlite/connection.js | the `db` folder: which database is in use, its lock and the database itself ([SQLite foundation](sqlite-foundation.md)) | server | after | none | the runtime, the lock and the version of the tables | by SQLite in one transaction; the small files are replaced through a temporary file and a rename, flushed | no | storage/built-in |
 | `database-import` | none in the server: tools/import_saved_games.js, run by hand | `importFiles` in storage/compat/import.js; `keep`, `sweep` in storage/sqlite/assets.js | reads a whole data folder and never writes there; a new database and its stored files in another folder | server | after | none | the target has nothing but `db`; every row and file is read back; the source did not change meanwhile | into a database that nothing uses until all is verified; stored files through a temporary file and a rename, flushed | no | storage/saved-games, storage/saved-games-command |
 | `database-export` | none in the server: tools/import_saved_games.js, run by hand | `exportFiles` in storage/compat/export.js | today's files, from a database, in a folder that is new | server | after | none | the folder is not there yet or is empty; every digest | into a folder beside it, then one rename | no | storage/saved-games, storage/saved-games-command |
+| `database-play` | Only with EXPERIMENTAL_DATABASE=1 ([playing from the database](sqlite-foundation.md#playing-from-the-database)): every request, timer and closing screen that changed something; the first start | `writeTurn`, `inTurn`, `undoTurn` in server.js; `gather`, `commit` in storage/play.js; `putGame`, `putHero` in storage/sqlite/play.js; `place` in storage/kept-in-place.js; `note` in storage/legacy/games-in-database.js | all that a turn changed, instead of `autosave`, `hero-sync` and the files of setups, names, records and the running game; once, the kept files to their places, and the note that stops a server that plays from files | running game and server | after | every screen, after the commit | epoch and revision of each game | one transaction with its receipt; the files through a temporary file and a rename, flushed | no | storage/play, storage/play-server |
+| `database-folders` | Only with EXPERIMENTAL_DATABASE=1: `game-create`, `game-duplicate`, `game-delete` and `game-publish`; the next start after a stop halfway; an export | `note`, `settle`, `settleAll`, `flushTree` in storage/unsettled.js; `publishTurn` in server.js | a note beside the games before a folder is made, copied, removed or replaced together with a commit; afterwards the folder is brought in line with the database | server | after | none | the database says whether the commit was made | the note through a temporary file and a rename, flushed; a new folder is flushed file by file before the commit | no | storage/play-library |
 
 ### The installer (a container of its own, not the server)
 
@@ -210,12 +212,12 @@ Kept in memory only, and lost at a restart: when the DM last did something (`dmA
 | `saved-hero` | Saved heroes and their pictures | `saved-heroes/` | server-wide rows with a revision; pictures as the other files |
 | `backup` | Backups of a game | `<game>/backups/`, with a folder of its own for the parts of a backup | an exported package of the whole game with its files; the old JSON files stay readable |
 | `workshop-import` | Homebrew files that wait for the DM | `workshop-imports/` | stay files, for a day or a week |
-| `database` | The database: published collections and which of them a game uses, or a copy of a data folder; no saved game is played from it | `db/`, only where the Workshop's store or one of the import commands made it | what the other rows move into |
+| `database` | The database: published collections and which of them a game uses, or a copy of a data folder; a saved game is played from it only with the experimental switch | `db/`, only where the Workshop's store or one of the import commands made it | what the other rows move into |
 | `reset-copy` | Copies made before a reset | `<game>/state-before-reset-<time>.json` | a backup like any other |
 | `unread-state` | Files that could not be read | `<game>/state.corrupt-<time>.json` | stay files, never imported silently |
 | `sign-in` | Sign-in records | `auth.json` | server-wide rows, never in a backup or export of a game; "last used" may stay delayed |
 | `installed-packs` | Campaigns of a ready-made server, and the installer's own notes | `packs/`, `install.lock.json`, `.dvtt/`, beside compose.yaml | stay files, outside the data folder; the server only reads `packs/` |
-| `temporary` | Temporary files | *.tmp, .new-*, .import-check-*, .export-*, .map-upload-*, .map-delete-* | stay files, outside the database, and are swept at the start |
+| `temporary` | Temporary files | *.tmp, .new-*, games/.unsettled-*, .import-check-*, .export-*, .map-upload-*, .map-delete-* | stay files, outside the database, and are swept at the start |
 
 Content is not to be copied into the game's rows: a game refers to a revision that does not change, and keeps only what play changed.
 
@@ -240,7 +242,7 @@ The files are its only implementation. `app/tests/storage/game-state-cases.js` i
 - A failed save always means that nothing was saved. A database can also not know; the caller must then look before it saves again.
 - It saves without asking which version is replaced, and the game apart from the saved heroes and room setups. Checking a revision, and keeping what belongs to one action in one transaction, needs more than `save`.
 
-Only `deleteGame` in engine/game-library.js still reaches state.json past it: the file goes with the game's folder. A database has to be told, in the same step that takes the game out of the list.
+Only `deleteGame` in engine/game-library.js still reaches state.json past it: the file goes with the game's folder. A database is told in the same step that takes the game out of the list (`remove` in storage/working.js).
 
 ## The interface to the room setups
 
@@ -280,7 +282,7 @@ What stays in engine/game-library.js: what a record may hold (`cleanRecord`), le
 
 `app/tests/storage/game-records-cases.js` is the table of cases. What the interface does not settle yet:
 
-- A game that is being made has its record and state saved into a folder beside the games, and one rename makes them a game together with its copy of the campaign. A game that is deleted leaves the list by a rename too. A database needs its rows to appear and go in step with those renames.
+- A game that is being made has its record and state saved into a folder beside the games, and one rename makes them a game together with its copy of the campaign. A game that is deleted leaves the list by a rename too. A database needs its rows to appear and go in step with those renames: `database-folders` above does that.
 - Two changes of one record at the same time are not noticed: the record is read, changed and written whole.
 
 The small JSON files are written by `writeJson` in `app/storage/legacy/json-file.js`, which the library also uses for campaign.json.

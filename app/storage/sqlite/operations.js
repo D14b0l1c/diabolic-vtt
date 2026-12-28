@@ -5,6 +5,7 @@ const { StorageError, checkRequest } = require("../contract.js");
 const { pragma, transaction } = require("./connection.js");
 const Content = require("./content.js");
 const SavedGames = require("./saved-games.js");
+const Play = require("./play.js");
 
 const now = () => new Date().toISOString();
 
@@ -36,7 +37,8 @@ const HANDLERS = {
     return { waited: r.busy !== 0, pages: r.log, moved: r.checkpointed };
   },
   ...Content.HANDLERS,
-  ...SavedGames.HANDLERS
+  ...SavedGames.HANDLERS,
+  ...Play.HANDLERS
 };
 // Work on the values of a request that needs no database, done before its transaction begins. Its answer goes to the handler.
 const PREPARE = { ...Content.PREPARE };

@@ -46,6 +46,8 @@ services:
       SERVER_TOOLS: ${DVTT_TOOLS:-}
       # 1: the map builder being made, reached only through the API so far (docs/map-drafts.md)
       MAP_BUILDER: ${DVTT_MAP_BUILDER:-}
+      # EXPERIMENTAL, for test installations only: 1 plays from the database (docs/engineering/switching-to-the-database.md). Leave it empty
+      EXPERIMENTAL_DATABASE: ${EXPERIMENTAL_DATABASE:-}
       # empty (the default) = local AI off; set in .env only when the local-ai profile is used
       OLLAMA_URL: ${OLLAMA_URL:-}
     volumes:

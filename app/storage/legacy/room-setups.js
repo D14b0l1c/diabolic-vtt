@@ -29,6 +29,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const crypto = require("node:crypto");
+const SafeWrite = require("../../engine/safe-write.js");
 const { MAX_BYTES } = require("../../engine/map-configuration.js");
 
 // folder: gives the folder of a game by its id. In it a setup is map-configs/<hash of the map's address>.json and the names are
@@ -47,7 +48,7 @@ function create({ folder }) {
   // Written to a second file, which then takes the file's place in one step; what a failure leaves of the second file is removed
   function replace(file, text, notRemoved) {
     const tmp = file + ".tmp";
-    try { fs.writeFileSync(tmp, text); fs.renameSync(tmp, file); }
+    try { fs.writeFileSync(tmp, text); SafeWrite.move(tmp, file); }
     finally { try { fs.unlinkSync(tmp); } catch (e) { if (e.code !== "ENOENT") notRemoved(e); } }
   }
 
@@ -88,7 +89,7 @@ function create({ folder }) {
   function putBack(file, bytes) {
     if (bytes === null) return fs.unlinkSync(file);
     const tmp = file + ".tmp";
-    fs.writeFileSync(tmp, bytes); fs.renameSync(tmp, file);
+    fs.writeFileSync(tmp, bytes); SafeWrite.move(tmp, file);
   }
 
   function loadNames(gameId) {

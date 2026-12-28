@@ -1,6 +1,6 @@
 "use strict";
 // What was brought into this database from files, what became of each file, and what could not be read
-// (docs/engineering/sqlite-foundation.md). Not loaded by the server yet.
+// (docs/engineering/sqlite-foundation.md). Loaded by the server only when it plays from the database (storage/play.js).
 const { given, inParts, pages } = require("./common.js");
 
 function create(storage) {

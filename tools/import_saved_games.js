@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Copies the saved games of a data folder into a new SQLite database in another folder, and writes such a database back as today's
-// files. The game does not use that database yet (docs/engineering/sqlite-foundation.md).
+// files. The game uses that database only with the experimental switch (docs/engineering/sqlite-foundation.md).
 //
 //   node tools/import_saved_games.js --source <data folder> --dry-run
 //       reads the folder and reports what is in it and what cannot be read. Writes nothing. With --target it also looks whether
@@ -10,8 +10,9 @@
 //   node tools/import_saved_games.js --target <folder> --export <new folder> [--generation <id>] [--source <data folder>]
 //       writes the files again, into a folder that is not there yet; with --source it compares them with those
 //
-// There is no default folder, and the source is only read. Use a copy of the data folder that was made with the server stopped: the
-// server's own (DATA_DIR, or /data) and one that a running server on this machine has are refused. Safe to repeat. Exits 0 when
+// docs/engineering/switching-to-the-database.md has the whole way there and back. There is no default folder, and the source is only
+// read. Use a copy of the data folder that was made with the server stopped: the server's own (DATA_DIR, or /data) and one that a running
+// server on this machine has are refused as the source. As the target the server's own does only while it is new. Safe to repeat. Exits 0 when
 // everything was read and is the same, 1 when not, 2 on bad usage. Node built-ins only.
 "use strict";
 const fs = require("node:fs");
@@ -21,6 +22,7 @@ const Generations = require("../app/storage/sqlite/generations.js");
 const { discover } = require("../app/storage/compat/discover.js");
 const { importFiles, summary } = require("../app/storage/compat/import.js");
 const { exportFiles, compareFolders } = require("../app/storage/compat/export.js");
+const { noted } = require("../app/storage/legacy/games-in-database.js");
 
 function parseArgs(argv) {
   const opts = { source: "", target: "", export: "", generation: "", dryRun: false, activate: false };
@@ -58,6 +60,17 @@ function runningServer(folder, proc = "/proc") {
   return 0;
 }
 
+// In a container the new volume stands where the server has its data (DATA_DIR, or /data). It may be filled while it is new: without any
+// file besides a database that was never in use. And one whose games are in the database may be written as files. The lock keeps a server
+// that plays from the database out of it meanwhile, also one in another container.
+function ownFolder(target, out, env) {
+  const dir = realPath(target);
+  if (![env.DATA_DIR, "/data"].some(d => d && realPath(path.resolve(d)) === dir) || !fs.existsSync(dir)) return false;
+  if (out && noted(target)) return true;
+  const file = (at, top) => fs.readdirSync(at, { withFileTypes: true }).some(e => !(top && e.name === "db") && (!e.isDirectory() || file(path.join(at, e.name))));
+  try { return !fs.existsSync(path.join(dir, "db", "active.json")) && !file(dir, true); } catch { return false; }
+}
+
 // Why these folders may not be used, or "". Only looks.
 function objection({ source, target, export: out }, { env = process.env } = {}) {
   const given = [source, target, out].filter(Boolean).map(realPath);
@@ -65,12 +78,16 @@ function objection({ source, target, export: out }, { env = process.env } = {}) 
   if (source) {
     if (live(source, env)) return live(source, env) + " Stop the server, copy that folder, and give the copy.";
     if (!fs.existsSync(source) || !fs.statSync(source).isDirectory()) return `There is no folder ${source}.`;
+    if (!out && noted(source)) return `The games in ${source} are in its database, not in files. Write them as files first with --target ${source} --export <new folder>, and give that folder.`;
     const pid = runningServer(source);
     if (pid) return `A server is using ${source} (process ${pid}). Stop it, or give a copy that was made while it was stopped.`;
   }
   if (target) {
-    const no = folderObjection(target, { create: !out, env });
+    // a folder that a server has played on from its database (EXPERIMENTAL_DATABASE) holds the pictures and campaigns too, but no state.json
+    const played = out && !live(target, env) && fs.existsSync(path.join(target, "db", "active.json")) && !fs.existsSync(path.join(target, "state.json"));
+    const own = ownFolder(target, out, env), no = played || own ? "" : folderObjection(target, { create: !out, env });
     if (no) return no;
+    if ((played || own) && runningServer(target)) return `A server is using ${target} (process ${runningServer(target)}). Stop it first.`;
     if (out && Generations.inspect(realPath(target)).state === "uninitialised") return `There is no database in ${target}.`;
   }
   if (out && live(out, env)) return live(out, env);

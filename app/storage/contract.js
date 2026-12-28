@@ -26,6 +26,8 @@ const CODES = {
   STORAGE_IO: "The disk refused to read or write.",
   CONSTRAINT: "The change breaks a rule of the database.",
   NOT_FOUND: "There is no such record, or it belongs to someone else.",
+  REVISION_CONFLICT: "The saved game is not the one this change was made on, so the change was not saved.",
+  NOT_IMPORTED: "This database was not made from saved games, so there is nothing to play in it.",
   GAME_CHANGED: "An older copy was put in the place of this game since. Look at it again first.",
   SOURCE_CHANGED: "The files changed while they were being read, so nothing was taken over.",
   IMPORT_BLOCKED: "Something that was brought into this database could not be read, or does not fit together. Until that is solved it is not put in use.",
@@ -76,8 +78,12 @@ const FILE_TEXT = text(500000000), WORD = v => typeof v === "string" && v.length
 const PATH = v => typeof v === "string" && v.length > 0 && v.length <= 8000 && !v.includes("\u0000") && v.split("/").every(p => p !== "" && p !== "." && p !== "..");
 const FILE = { path: PATH, kind: SLUG, gameId: optional(SLUG), bytes: whole(0, Number.MAX_SAFE_INTEGER), modifiedAt: MOMENT };
 
+const COUNT = whole(1, Number.MAX_SAFE_INTEGER), ANY = v => typeof v === "string";
+const CUSTOM = { key: text(200), position: INDEX, kind: SLUG, name: WORD, body: FILE_TEXT };
+const HERO = { heroId: ANY, removed: flag, picturePath: optional(PATH), savedAt: MOMENT, text: FILE_TEXT, seen: list(1000000, record({ gameId: ANY, hash: ANY })) };
+
 // kind: "read" changes nothing; "write" is one transaction, kept whole or not at all; "care" looks after the file itself.
-// A later part of the program adds its operation here and its SQL in sqlite/operations.js, sqlite/content.js or sqlite/saved-games.js.
+// A later part of the program adds its operation here and its SQL in sqlite/operations.js, sqlite/content.js, sqlite/saved-games.js or sqlite/play.js.
 const OPERATIONS = {
   "installation.read": { kind: "read", args: {} },
   "job.start": { kind: "write", args: { id: JOB_ID, job: text(64, /^[a-z][a-z0-9-]*$/) } },
@@ -108,7 +114,7 @@ const OPERATIONS = {
   "game.activate": { kind: "write", args: { gameId: SLUG, note: optional(text(1000000)) } },
   "state.add": { kind: "write", args: { gameId: SLUG, format: whole(1, 1), savedAt: MOMENT, text: FILE_TEXT } },
   "state.read": { kind: "read", args: { gameId: SLUG } },
-  "custom.add": { kind: "write", args: { gameId: SLUG, entries: list(1000, record({ key: text(200), position: INDEX, kind: SLUG, name: WORD, body: FILE_TEXT })) } },
+  "custom.add": { kind: "write", args: { gameId: SLUG, entries: list(1000, record(CUSTOM)) } },
   "custom.list": { kind: "read", args: { gameId: SLUG } },
   "setup.add": { kind: "write", args: { gameId: SLUG, setups: list(1000, record({ key: HEX, map: optional(text(100000)), savedAt: MOMENT, text: FILE_TEXT })) } },
   "setup.list": { kind: "read", args: { gameId: SLUG } },
@@ -119,9 +125,22 @@ const OPERATIONS = {
   "file.list": { kind: "read", args: { gameId: optional(SLUG), kind: optional(SLUG), after: optional(PATH), limit: optional(whole(1, 1000)) } },
   "backup.add": { kind: "write", args: { gameId: SLUG, backups: list(1000, record({ path: PATH, id: text(80), kind: oneOf("manual", "before-restore", "before-reset"), madeAt: MOMENT, readable: flag })) } },
   "backup.list": { kind: "read", args: { gameId: SLUG } },
-  "hero.add": { kind: "write", args: { heroId: v => typeof v === "string", removed: flag, picturePath: optional(PATH), savedAt: MOMENT, text: FILE_TEXT, seen: list(1000000, record({ gameId: v => typeof v === "string", hash: v => typeof v === "string" })) } },
+  "hero.add": { kind: "write", args: HERO },
   "hero.list": { kind: "read", args: {} },
   "hero.read": { kind: "read", args: { heroId: v => typeof v === "string" } },
+  // The running game: asked for through play.js. One commit is everything that one turn changed, with its receipt. Of each game: what
+  // it was made on (epoch, rev), and only the parts that changed. A setup without a text is taken away. removed: games that are deleted. passing: the receipt is kept for a time only.
+  "game.commit": { kind: "write", args: {
+    games: v => v.length > 0 && list(20, record({ gameId: SLUG, epoch: COUNT, rev: whole(0, Number.MAX_SAFE_INTEGER), replaced: optional(flag), create: optional(record({ ruleset: RULESET, layout: oneOf("root", "folder") })),
+      record: optional(record({ record: text(1000000), joinCode: optional(WORD), dmKeyHash: optional(WORD) })), state: optional(record({ savedAt: MOMENT, text: FILE_TEXT })),
+      setups: optional(list(100000, record({ key: HEX, map: optional(text(100000)), savedAt: MOMENT, text: optional(FILE_TEXT) }))), names: optional(list(100000, record({ file: ANY, name: ANY }))),
+      custom: optional(list(100000, record(CUSTOM))) }))(v),
+    removed: optional(list(20, record({ gameId: SLUG, epoch: COUNT, rev: whole(0, Number.MAX_SAFE_INTEGER) }))),
+    active: optional(record({ gameId: SLUG, note: text(1000000) })), heroes: optional(list(1000, record(HERO))),
+    receipt: record({ gameId: SLUG, principal: PRINCIPAL, command: JOB_ID, digest: DIGEST, result: text(1000000), passing: optional(flag) }) } },
+  "receipt.read": { kind: "read", args: { gameId: SLUG, epoch: COUNT, principal: PRINCIPAL, command: JOB_ID } },
+  // the same, with the revision up to which receipts of this game were thrown away: { receipt, forgotten }
+  "command.look": { kind: "read", args: { gameId: SLUG, epoch: COUNT, principal: PRINCIPAL, command: JOB_ID } },
   "import.begin": { kind: "write", args: { id: JOB_ID, source: DIGEST } },
   "import.files": { kind: "write", args: { id: JOB_ID, files: list(1000, record({ ...FILE, digest: DIGEST, place: oneOf("rows", "file", "left-out"), same: optional(oneOf("bytes", "json")) })) } },
   "import.issues": { kind: "write", args: { id: JOB_ID, issues: list(1000, record({ code: CODE, blocking: flag, path: v => typeof v === "string", gameId: optional(SLUG), detail: text(1000), digest: optional(DIGEST), bytes: optional(whole(1, Number.MAX_SAFE_INTEGER)) })) } },

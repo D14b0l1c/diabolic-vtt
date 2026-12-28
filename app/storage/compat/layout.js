@@ -7,7 +7,7 @@ const SETUP = /^[0-9a-f]{64}\.json$/, HERO = /^[a-f0-9]{32}\.json$/, HERO_PICTUR
 const BACKUPS = [["before-reset", "reset-copy", /^state-before-reset-.+$/], ["before-restore", "backup", /^before-restore-.+$/], ["manual", "backup", /^game-.+$/]];
 
 // What a stopped server leaves of work it had not finished: made again or thrown away by the next one, never read as data.
-const unfinished = parts => parts.some(p => /^\.(import-check|export|map-upload|map-delete)-/.test(p)) || (parts[0] === "games" && /^\.(new|deleted)-g-/.test(parts[1] || "")) || /\.tmp$/.test(parts.at(-1));
+const unfinished = parts => parts.some(p => /^\.(import-check|export|map-upload|map-delete)-/.test(p)) || (parts[0] === "games" && /^\.(new|deleted|unsettled)-g-/.test(parts[1] || "")) || /\.tmp$/.test(parts.at(-1));
 
 // { kind, gameId, ... } for a path with "/". kind is one of the kinds of the inventory, or "other" for what the server does not know.
 // A backup also has id and backup (which of the three kinds of copies).
@@ -57,4 +57,18 @@ function placesOf({ gameId, layout }) {
 }
 const ACTIVE = "games/active.json", heroFile = name => "saved-heroes/" + name + ".json", heroPicture = name => "saved-heroes/pictures/" + name;
 
-module.exports = { ROOT_ID, ACTIVE, classify, placesOf, heroFile, heroPicture };
+// Whether files can have these paths in one folder of this system. Gives a function that is asked for one path after another and answers
+// why not, or "": what a Linux disk holds can be more than a Windows disk does, which would write "a:b" and "a." into other files.
+function placer(platform = process.platform) {
+  const had = new Set();
+  return name => {
+    if (platform !== "win32") return "";
+    if (name.split("/").some(p => /[<>:"|?*\\\x00-\x1f]|[. ]$/.test(p) || /^(con|prn|aux|nul|com\d|lpt\d)(\.|$)/i.test(p))) return "is not a name that Windows allows";
+    const same = name.toUpperCase();
+    if (had.has(same)) return "is the same as another but for capitals, and Windows keeps only one of them";
+    had.add(same);
+    return "";
+  };
+}
+
+module.exports = { placer, ROOT_ID, ACTIVE, classify, placesOf, heroFile, heroPicture };

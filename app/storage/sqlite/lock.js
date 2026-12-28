@@ -14,7 +14,7 @@ const path = require("node:path");
 const crypto = require("node:crypto");
 const SafeWrite = require("../../engine/safe-write.js");
 const { StorageError } = require("../contract.js");
-const { loadSqlite } = require("./connection.js");
+const { loadSqlite, fullName } = require("./connection.js");
 const { checkFilesystem } = require("./probe.js");
 
 const LOCK = "lock.sqlite", OWNER = "owner.json";
@@ -37,7 +37,7 @@ function acquire(dataDir, { sqlite = loadSqlite(), filesystem = checkFilesystem 
   try { fs.mkdirSync(dir); } catch (e) { if (e.code !== "EEXIST") throw new StorageError("STORAGE_IO", "The folder " + dir + " could not be made (" + e.code + ").", { cause: e }); }
   let db;
   try {
-    db = new sqlite.DatabaseSync(file, { allowExtension: false });
+    db = new sqlite.DatabaseSync(fullName(file), { allowExtension: false });
     db.exec("PRAGMA busy_timeout = 0");
     db.exec("PRAGMA journal_mode = MEMORY"); // nothing is ever written, so no second file, and a full disk is no obstacle
     db.exec("BEGIN EXCLUSIVE");

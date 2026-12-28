@@ -19,6 +19,7 @@ const Imports = require("../repositories/imports.js");
 const Json = require("./json-text.js");
 const Discover = require("./discover.js");
 const { rowFiles } = require("./export.js");
+const Elsewhere = require("../legacy/games-in-database.js");
 
 const sum = (list, of) => list.reduce((n, x) => n + of(x), 0);
 // How many of each thing there are. Of a discovery, or of a database: the two must agree.
@@ -155,7 +156,9 @@ async function importFiles(source, target, { activate = false, ...runtime } = {}
     }
     const answer = { status, generation, activated: false, ...summary(found) };
     if (!activate || answer.blocked) return answer;
-    Generations.activate(lock, target, generation, sqlite, { recover: true }); // there is no marker: that was looked at above
+    const noted = Elsewhere.note(target); // first: a folder with this database in use is never opened by a server that plays from files
+    try { Generations.activate(lock, target, generation, sqlite, { recover: true }); } // there is no marker: that was looked at above
+    catch (e) { if (noted) Elsewhere.unnote(target); throw e; }
     return { ...answer, activated: true };
   });
 }

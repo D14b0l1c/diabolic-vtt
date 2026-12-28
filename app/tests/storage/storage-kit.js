@@ -11,9 +11,13 @@ const Migrations = require("../../storage/sqlite/migrations/index.js");
 
 const FAULTY = path.join(__dirname, "faulty-worker.js"), CHILD = path.join(__dirname, "storage-child.js");
 
-function folder(t) {
+// Removed when all tests of the file are over, because Windows removes nothing that is open: a test closes its databases after itself,
+// and what it asks for with t.after runs in the order it was asked.
+const made = [];
+process.on("exit", () => { for (const dir of made) fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }); });
+function folder() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "vtt-storage-"));
-  t.after(() => fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }));
+  made.push(dir);
   return dir;
 }
 // steps: how many upgrade steps the database has had, for one made by an earlier version of the program
@@ -55,6 +59,8 @@ function child(t, args, { env = {}, shell } = {}) {
   t.after(async () => { p.kill("SIGKILL"); await ended; });
   return { pid: p.pid, ended, next: () => new Promise((resolve, reject) => { waiting.push({ resolve, reject }); deliver(); }), say: line => p.stdin.write(line + "\n"), kill: () => { p.kill("SIGKILL"); return ended; } };
 }
+// Whether a child of child() was killed. Windows has no signals: there the process that is killed ends with 1, and says nothing.
+const wasKilled = ({ code, signal, errors }) => process.platform === "win32" ? code === 1 && !/Error/.test(errors) : signal === "SIGKILL";
 const refusal = (code, outcome = "not-applied") => e => { if (e.code !== code || e.outcome !== outcome) throw e; return true; };
 
-module.exports = { folder, installed, opened, raw, tree, child, refusal };
+module.exports = { folder, installed, opened, raw, tree, child, wasKilled, refusal };

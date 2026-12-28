@@ -21,7 +21,7 @@ fs.appendFileSync(process.env.WATCH_FILE, "watching\\n");
 test("a normal start makes no db folder and loads neither node:sqlite nor the database's modules, whatever the environment says", async t => {
   const dir = folder(t), watch = path.join(dir, "watch.js"), log = path.join(dir, "log");
   fs.writeFileSync(watch, WATCH);
-  const env = { NODE_OPTIONS: "--require " + JSON.stringify(watch), WATCH_FILE: log, STORAGE: "sqlite", STORAGE_BACKEND: "sqlite", DATABASE: "sqlite" };
+  const env = { NODE_OPTIONS: "--require " + JSON.stringify(watch), WATCH_FILE: log, STORAGE: "sqlite", STORAGE_BACKEND: "sqlite", DATABASE: "sqlite", EXPERIMENTAL_DATABASE: "0" };
   execFileSync(process.execPath, ["-e", "require(" + JSON.stringify(path.join(__dirname, "../../storage/sqlite/probe.js")) + ").probe()"], { env: { ...process.env, ...env }, stdio: "ignore" });
   assert.match(fs.readFileSync(log, "utf8"), /node:sqlite/, "the watch sees it when it is loaded");
   fs.unlinkSync(log);

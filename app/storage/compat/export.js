@@ -18,6 +18,8 @@ const Documents = require("./documents.js");
 const Json = require("./json-text.js");
 const Layout = require("./layout.js");
 const { look } = require("./discover.js");
+const { inPlace } = require("../kept-in-place.js");
+const Unsettled = require("../unsettled.js");
 
 // Every file that is made from rows: { path, kind, text, modifiedAt }. modifiedAt is null where the database does not know it.
 async function* rowFiles(storage) {
@@ -45,13 +47,15 @@ async function exportFiles(dataDir, out, { generation, ...runtime } = {}) {
     const place = Generations.inspect(dataDir), id = generation || place.generation || (place.generations.length === 1 ? place.generations[0] : "");
     if (!id) throw new StorageError("RECOVERY_NEEDED", "Say which copy: " + place.generations.join(", ") + ".");
     const storage = Direct.open(dataDir, id, sqlite), assets = Assets.create(dataDir), stage = to + ".unfinished-" + crypto.randomBytes(4).toString("hex");
-    const report = { generation: id, files: 0, bytes: 0, kinds: {} }, paths = new Set();
+    const report = { generation: id, files: 0, bytes: 0, kinds: {} }, paths = new Set(), unfit = Layout.placer();
     fs.mkdirSync(path.dirname(to), { recursive: true });
     fs.mkdirSync(stage);
     // a file is never written over another, and never outside the folder
     const put = ({ path: name, kind, modifiedAt, bytes }, write) => {
       const file = path.join(stage, ...name.split("/"));
       if (paths.has(name) || path.relative(stage, file).split(path.sep).join("/") !== name) throw new StorageError("CONSTRAINT", "The path " + JSON.stringify(name) + " cannot be written here.");
+      const no = unfit(name);
+      if (no) throw new StorageError("CONSTRAINT", "The path " + JSON.stringify(name) + " " + no + ".");
       paths.add(name);
       fs.mkdirSync(path.dirname(file), { recursive: true });
       write(file, { flag: "wx", mode: kind === "sign-in" ? 0o600 : 0o666 });
@@ -62,12 +66,24 @@ async function exportFiles(dataDir, out, { generation, ...runtime } = {}) {
       const imports = Imports.create(storage), run = await imports.readRun(), dates = new Map();
       if (run) for await (const f of imports.listFiles(run.id)) dates.set(f.path, f.modifiedAt);
       for await (const f of rowFiles(storage)) put({ ...f, modifiedAt: f.modifiedAt ?? dates.get(f.path) ?? null, bytes: Buffer.byteLength(f.text) }, (file, how) => fs.writeFileSync(file, f.text, how));
-      for await (const f of Files.create(storage).listFiles()) {
+      // After a server has played from it, the folder beside the database has the files, with what was added and removed since.
+      const played = await inPlace(storage);
+      if (played && id === place.generation) { // what a stopped server had begun with a folder is ended first, as its next start would
+        const records = new Map((await Games.create(storage).listGames()).map(g => [g.gameId, JSON.parse(g.record)]));
+        Unsettled.settleAll(path.resolve(dataDir), gameId => records.get(gameId));
+      }
+      const beside = played ? look(path.resolve(dataDir)) : null;
+      if (beside?.refused.length) throw new StorageError("STORAGE_IO", JSON.stringify(beside.refused[0].path) + " cannot be read (" + beside.refused[0].why + ").");
+      for (const f of beside?.files.filter(f => !f.database) ?? []) {
+        const { kind } = Layout.classify(f.path);
+        if (kind !== "temporary") put({ ...f, kind }, (file, how) => { fs.writeFileSync(file, "", how); fs.copyFileSync(f.from, file); });
+      }
+      if (!played) for await (const f of Files.create(storage).listFiles()) {
         if (f.digest && !assets.sound(f.digest, f.bytes)) throw new StorageError("DATABASE_DAMAGED", "The stored file of " + JSON.stringify(f.path) + " is missing or changed.");
         put(f, (file, how) => { fs.writeFileSync(file, "", how); if (f.digest) fs.copyFileSync(assets.pathOf(f.digest), file); });
       }
       if (fs.existsSync(to)) fs.rmdirSync(to);
-      fs.renameSync(stage, to);
+      SafeWrite.move(stage, to);
       SafeWrite.flushFolder(path.dirname(to));
     } catch (e) { fs.rmSync(stage, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 }); throw e; }
     finally { storage.close(); }

@@ -35,7 +35,9 @@ function travel(sheet) {
   return out;
 }
 
-function create({ dir, warn = () => {} }) {
+// keptIn: where the heroes are kept instead of in a file each (storage/play.js): { load() gives them all, save(entry), afterwards(fn) runs
+// fn once what was saved is safe }. The pictures are files either way.
+function create({ dir, warn = () => {}, keptIn = null }) {
   const PICTURES = path.join(dir, "pictures");
   const fileOf = id => path.join(dir, sha(String(id)).slice(0, 32) + ".json");
   let entries = null;
@@ -44,6 +46,7 @@ function create({ dir, warn = () => {} }) {
   function all() {
     if (entries) return entries;
     entries = new Map();
+    if (keptIn) { for (const e of keptIn.load()) entries.set(e.id, e); return entries; }
     let names = [];
     try { names = fs.readdirSync(dir).filter(f => /^[a-f0-9]{32}\.json$/.test(f)); } catch {}
     for (const f of names.sort()) {
@@ -55,14 +58,16 @@ function create({ dir, warn = () => {} }) {
     return entries;
   }
   function keep(entry) {
+    if (keptIn) { keptIn.save(entry); all().set(entry.id, entry); return; }
     fs.mkdirSync(dir, { recursive: true });
-    SafeWrite.replaceFile(fileOf(entry.id), JSON.stringify(entry));
+    SafeWrite.replaceFile(fileOf(entry.id), JSON.stringify(entry), { retries: 20 });
     all().set(entry.id, entry);
   }
   // a picture no saved hero uses any more is deleted
   function sweep(name) {
     if (!PICTURE_FILE.test(name || "") || [...all().values()].some(e => e.picture === name)) return;
-    try { fs.unlinkSync(path.join(PICTURES, name)); } catch {}
+    const gone = () => { try { fs.unlinkSync(path.join(PICTURES, name)); } catch {} };
+    if (keptIn) keptIn.afterwards(gone); else gone();
   }
 
   // heroes: [{ sheet, player, picture }] of the running game. picture: { url } (a built-in one, kept as its address),
@@ -83,7 +88,7 @@ function create({ dir, warn = () => {} }) {
     if (old && old.seen[game.id] === hash) return;
     if (old && !(game.id in old.seen)) return keep({ ...old, seen: { ...old.seen, [game.id]: hash } });
     if (!old && [...all().values()].filter(e => !e.removed).length >= LIMIT) return;
-    if (name && !fs.existsSync(path.join(PICTURES, name))) { fs.mkdirSync(PICTURES, { recursive: true }); SafeWrite.replaceFile(path.join(PICTURES, name), fs.readFileSync(picture.file)); }
+    if (name && !fs.existsSync(path.join(PICTURES, name))) { fs.mkdirSync(PICTURES, { recursive: true }); SafeWrite.replaceFile(path.join(PICTURES, name), fs.readFileSync(picture.file), { retries: 20 }); }
     keep({ version: 1, id: sheet.id, player: String(player || ""), gameName: String(game.name || ""), updatedAt: now.toISOString(),
       picture: name, token, sheet: pack(carried), seen: { ...(old && old.seen), [game.id]: hash } });
     if (old && old.picture !== name) sweep(old.picture);
@@ -129,7 +134,8 @@ function create({ dir, warn = () => {} }) {
   }
   // the file of a saved picture, or null
   const pictureFile = name => PICTURE_FILE.test(name || "") ? path.join(PICTURES, name) : null;
-  return { sync, add, get, list, remove, pictureFile };
+  const reload = () => { entries = null; }; // what is kept is read again
+  return { sync, add, get, list, remove, reload, pictureFile };
 }
 
 module.exports = { create, travel, LIMIT, LEFT_OUT };

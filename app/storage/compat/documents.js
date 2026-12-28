@@ -2,6 +2,7 @@
 // The files of today's layout that the database keeps in parts: how each is taken apart, and put together again as the server
 // writes it. Everything else is kept as the text it was.
 const crypto = require("node:crypto");
+const RulesCatalog = require("../../engine/rules-catalog.js");
 
 const sha256 = v => crypto.createHash("sha256").update(v).digest("hex");
 const SECRETS = ["joinCode", "dmKeyHash"];
@@ -26,6 +27,19 @@ const heroName = heroId => sha256(heroId).slice(0, 32);
 const splitNames = value => Object.entries(value).map(([file, name]) => ({ file, name }));
 const joinNames = names => JSON.stringify(Object.fromEntries(names.map(n => [n.file, n.name])));
 
+// The rules entries of the table in a live game, as the server reads them, with every field they have: a row for each. The live game
+// stays their owner. raw: its customContent.
+function customEntries(raw) {
+  const list = Array.isArray(raw) ? raw : [], out = [];
+  let from = 0;
+  for (const e of RulesCatalog.cleanStored(list)) {
+    const position = list.findIndex((x, i) => i >= from && x && x.id === e.id && x.kind === e.kind);
+    from = position + 1;
+    out.push({ key: ["custom", e.kind, e.id].join(":"), position, kind: e.kind, name: e.name.toWellFormed(), body: JSON.stringify(list[position]) });
+  }
+  return out;
+}
+
 const setupKey = map => sha256(map);
 
-module.exports = { SECRETS, splitRecord, joinRecord, splitHero, joinHero, heroName, splitNames, joinNames, setupKey, sha256 };
+module.exports = { SECRETS, splitRecord, joinRecord, splitHero, joinHero, heroName, splitNames, joinNames, customEntries, setupKey, sha256 };

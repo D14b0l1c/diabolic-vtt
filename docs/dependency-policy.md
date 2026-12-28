@@ -10,7 +10,7 @@ Diabolic VTT runs on Node.js and its standard library alone. The server, the eng
 
 ### node:sqlite
 
-`node:sqlite` is part of Node.js, so it is not a dependency, but it is younger than the rest and not the same on every line. Only `app/storage/` uses it, and nothing loads that yet ([SQLite foundation](engineering/sqlite-foundation.md)). SQLite 3.51.3 or newer is needed.
+`node:sqlite` is part of Node.js, so it is not a dependency, but it is younger than the rest and not the same on every line. Only `app/storage/` uses it, and only the experimental switch and the commands in `tools/` load it ([SQLite foundation](engineering/sqlite-foundation.md)). SQLite 3.51.3 or newer is needed.
 
 | Node.js line | Status of the module | First release with SQLite 3.51.3 |
 | --- | --- | --- |

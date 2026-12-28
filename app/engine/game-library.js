@@ -98,7 +98,7 @@ function copyName(name, taken, max) {
 // the original's and stay there.
 const GAME_FILES = ["map-names.json", "map-releases.json", "map-atlas.json"], GAME_FOLDERS = ["uploads", "map-uploads", "map-configs"];
 
-function create({ dataDir, contentDir, packsDir = "", title = "Diabolic VTT", warn = () => {} }) {
+function create({ dataDir, contentDir, packsDir = "", title = "Diabolic VTT", warn = () => {}, storage = null }) {
   const DATA = path.resolve(dataDir), CONTENT = path.resolve(contentDir), PACKS = packsDir ? path.resolve(packsDir) : "";
   const GAMES = path.join(DATA, "games"), CAMPAIGNS = path.join(DATA, "campaigns");
   const warned = new Set(), warnOnce = m => { if (!warned.has(m)) { warned.add(m); warn(m); } };
@@ -282,8 +282,9 @@ function create({ dataDir, contentDir, packsDir = "", title = "Diabolic VTT", wa
   const making = new Map(), stageOf = id => path.join(GAMES, ".new-" + id);
   const inStage = (id, fn) => { making.set(id, stageOf(id)); try { return fn(); } finally { making.delete(id); } };
   const stateFolder = id => making.get(id) || (id === ROOT_ID ? DATA : gameFolder(id));
-  const records = GameRecords.create({ dir: GAMES, folder: id => making.get(id) || gameFolder(id) });
-  const states = GameState.create({ folder: stateFolder });
+  // storage: another way of keeping the records and the live games, with the same functions (storage/play.js); without it, today's files
+  const records = storage ? storage.records : GameRecords.create({ dir: GAMES, folder: id => making.get(id) || gameFolder(id) });
+  const states = storage ? storage.states : GameState.create({ folder: stateFolder });
   function cleanRecord(raw, id) {
     if (!record(raw) || raw.version !== 1 || raw.id !== id) throw new TypeError("not a game record");
     const c = record(raw.campaign) ? raw.campaign : {};
@@ -359,6 +360,7 @@ function create({ dataDir, contentDir, packsDir = "", title = "Diabolic VTT", wa
         campaign: { ref: c.ref, title: c.title, schemaVersion: c.schemaVersion, templateVersion: c.templateVersion, fingerprint: pinned },
         joinCode: newCode(), dmKeyHash: sha256(dmKey), createdAt: isoNow(), lastPlayedAt: null, ...(openDm === true && mode !== "authoring" ? { openDm: true } : {}) };
       inStage(id, () => saveRecord(r));
+      if (storage) { storage.flushTree(tmp); storage.unsettled({ game: id }, true); } // its record is saved later, or not
       fs.renameSync(tmp, dir);
       return { game: readRecord(id), dmKey };
     } catch (e) { fs.rmSync(tmp, { recursive: true, force: true }); throw e; }
@@ -398,14 +400,16 @@ function create({ dataDir, contentDir, packsDir = "", title = "Diabolic VTT", wa
     fs.mkdirSync(tmp, { recursive: true });
     try {
       const pinned = pinCopy(packDir(r), path.join(tmp, "campaign"));
-      inStage(nid, () => states.copy(r.id, nid));
-      for (const f of GAME_FILES) { try { fs.copyFileSync(path.join(from, f), path.join(tmp, f)); } catch (e) { if (e.code !== "ENOENT") throw e; } }
-      for (const d of GAME_FOLDERS) if (fs.existsSync(path.join(from, d))) copyPack(path.join(from, d), path.join(tmp, d));
+      if (storage) storage.copyGame(r.id, nid); // with its room setups and map names
+      else inStage(nid, () => states.copy(r.id, nid));
+      if (!storage) for (const f of GAME_FILES) { try { fs.copyFileSync(path.join(from, f), path.join(tmp, f)); } catch (e) { if (e.code !== "ENOENT") throw e; } }
+      for (const d of GAME_FOLDERS) if (!(storage && d === "map-configs") && fs.existsSync(path.join(from, d))) copyPack(path.join(from, d), path.join(tmp, d));
       const live = r.layout === "root" ? campaigns().find(c => c.source === "deployment" && c.dir === CONTENT) : null;
       const of = live ? { ref: live.ref, title: live.title, schemaVersion: live.schemaVersion, templateVersion: live.templateVersion } : r.campaign;
       const copy = { version: 1, id: nid, name: text(name, 80) || copyName(r.name, games().map(g => g.name), 80), layout: "folder", mode: r.mode,
         campaign: { ...of, fingerprint: pinned }, joinCode: newCode(), dmKeyHash: sha256(dmKey), createdAt: isoNow(), lastPlayedAt: null };
       inStage(nid, () => saveRecord(copy));
+      if (storage) { storage.flushTree(tmp); storage.unsettled({ game: nid }, true); }
       moveFolder(tmp, gameFolder(nid));
     } catch (e) { discard(tmp); throw e; }
     return { game: readRecord(nid), dmKey };
@@ -416,6 +420,7 @@ function create({ dataDir, contentDir, packsDir = "", title = "Diabolic VTT", wa
     const r = saved(id);
     if (r.layout === "root") throw refusal(409, "ROOT_GAME", "This is the server's first game. It is always kept, so it cannot be deleted.");
     if (r.id === running || r.id === activeId()) throw refusal(409, "GAME_OPEN", r.name + " is the open game. Close it first, then delete it.");
+    if (storage) { storage.unsettled({ game: r.id }, false); records.remove(r.id); return r; } // its folder goes when that is saved
     const gone = path.join(GAMES, ".deleted-" + r.id + "-" + crypto.randomBytes(4).toString("hex"));
     moveFolder(gameFolder(r.id), gone);
     discard(gone);

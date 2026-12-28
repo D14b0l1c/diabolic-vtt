@@ -32,8 +32,9 @@ function parseArgs(argv) {
   return opts;
 }
 
-// The path with its links followed, also when the last parts of it are not there yet.
-function realPath(p) { try { return fs.realpathSync(p); } catch { return path.dirname(p) === p ? p : path.join(realPath(path.dirname(p)), path.basename(p)); } }
+// The path with its links followed, also when the last parts of it are not there yet. Asked of the system itself: Windows has a second,
+// short name for many folders (RUNNER~1), and does not mind capitals.
+function realPath(p) { try { return fs.realpathSync.native(p); } catch { return path.dirname(p) === p ? p : path.join(realPath(path.dirname(p)), path.basename(p)); } }
 const inside = (dir, parent) => { const r = path.relative(parent, dir); return r === "" || (r !== ".." && !r.startsWith(".." + path.sep) && !path.isAbsolute(r)); };
 
 // Whether a folder is, or is in, the one the server keeps its own data in.
