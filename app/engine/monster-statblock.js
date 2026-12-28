@@ -5,6 +5,7 @@
 //   readText(text)    reads stat blocks pasted as text (the layout of the SRD 5.1)
 //   readFile(text)    reads a monster file (JSON) or, when it is no JSON, pasted stat blocks
 //   pack(list)        writes monsters as such a file
+//   validate(entry)   the findings for one entry of such a file ({ name, data }), for whoever reads the file's envelope
 //   compile(data)     makes the creature profile (engine/creature-profiles.js) the tabletop rolls from, and says what stays with the DM
 //   markdown(data)    writes the stat block for the creature's note
 //   attackRow, attackText   an attack's text as the builder's fields, and back
@@ -208,7 +209,7 @@
         if (v.schemaVersion !== 1) return stop("This file was made for another version of the format (" + clean(v.schemaVersion).slice(0, 20) + ").");
         if (v.ruleset !== RULESET && v.ruleset !== "dnd-" + RULESET) return stop("This file is for the rules " + (clean(v.ruleset).slice(0, 40) || "it does not name") + "; only " + RULESET + " is supported.");
         if (!Array.isArray(v.entries)) return stop("The file has no list of entries.");
-        for (const e of v.entries) if (record(e) && e.kind === "monster") list.push({ ...(record(e.data) ? e.data : {}), name: e.name }); else skipped.push(clean(record(e) ? (e.name || e.id || "an entry") + " (" + (e.kind || "no kind") + ")" : "an entry").slice(0, 100));
+        for (const e of v.entries) if (record(e) && (e.kind === "monster" || e.kind === "creature")) list.push({ ...(record(e.data) ? e.data : {}), name: e.name }); else skipped.push(clean(record(e) ? (e.name || e.id || "an entry") + " (" + (e.kind || "no kind") + ")" : "an entry").slice(0, 100));
       } else if (record(v) && v.name !== undefined) list = [v];
       else return stop("This JSON holds no monster in a form that can be read here.");
     } else { const r = readText(s); list = r.monsters; findings = r.findings; }
@@ -216,10 +217,15 @@
     if (!list.length && !findings.length) findings.push(finding("error", "NO_MONSTER", "", "The file holds no monster."));
     return { monsters: list.map((x, i) => ({ name: (record(x) && clean(x.name).slice(0, 80)) || "Monster " + (i + 1), ...check(x) })), skipped, findings };
   }
+  const validate = entry => check(record(entry) && record(entry.data) ? { ...entry.data, name: entry.name } : null).findings;
+  // Ids that belong to the application or name no collection: a campaign called "Winter Wonderland" exports as "my-winter-wonderland".
+  const RESERVED = ["srd-5-1", "halloween-haunted-mansion", "winter-wonderland", "campaign", "custom", "system", "core"];
+  const cut = (text, max) => text.slice(0, max).replace(/-+$/, "");
+  const sourceId = text => { const s = cut(slug(text), 77); return RESERVED.includes(s) ? "my-" + s : s; };
   function pack(list, { id = "my-monsters", author = "" } = {}) {
     const used = new Set();
-    return { format: FORMAT, schemaVersion: 1, source: { id: slug(id), ...(clean(author) ? { author: clean(author) } : {}), sharing: "private" }, packVersion: "1.0.0", ruleset: RULESET,
-      entries: list.map(d => { let k = slug(d.name), n = 1; const base = k; while (used.has(k)) k = base + "-" + ++n; used.add(k); const { name, ...data } = d; return { kind: "monster", id: k, name, data }; }) };
+    return { format: FORMAT, schemaVersion: 1, source: { id: sourceId(id), ...(clean(author) ? { author: clean(author) } : {}), sharing: "private" }, packVersion: "1.0.0", ruleset: RULESET,
+      entries: list.map(d => { let k = cut(slug(d.name), 60), n = 1; const base = cut(k, 56); while (used.has(k)) k = base + "-" + ++n; used.add(k); const { name, ...data } = d; return { kind: "monster", id: k, name, data }; }) };
   }
 
   // ---------- the profile the tabletop plays ----------
@@ -314,5 +320,5 @@
     if (d.source) out.push("", "*" + (d.source.attribution || ["Source: " + (d.source.name || "not named"), d.source.license].filter(Boolean).join(", ") + ".") + "*");
     return out.join("\n");
   }
-  return Object.freeze({ FORMAT, RULESET, ABIL, SIZES, CRS, XP, SECTIONS, LIMIT, clean, slug, pointer, proficiency, check, savesOf, attackRow, attackText, average, readText, readFile, pack, compile, markdown, typeLine });
+  return Object.freeze({ FORMAT, RULESET, ABIL, SIZES, CRS, XP, SECTIONS, LIMIT, clean, slug, pointer, proficiency, check, savesOf, attackRow, attackText, average, readText, readFile, pack, validate, compile, markdown, typeLine });
 });

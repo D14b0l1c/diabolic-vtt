@@ -50,7 +50,7 @@ Import only what you may use, and share only what you may share. A monster that 
 }
 ```
 
-`data` has the fields of an entry of `app/catalogs/srd-5.1/monsters.json`: `size`, `type`, `tags`, `alignment`, `ac`, `acNote`, `hp`, `hitDice`, `speed`, `abilities`, `saves`, `skills`, `vulnerabilities`, `resistances`, `immunities`, `conditionImmunities`, `senses`, `languages`, `cr`, `xp`, `traits`, `actions`, `reactions`, `legendaryIntro` and `legendaryActions` (the lists hold `{ "name", "text" }`), and optionally `source` (`{ "name", "license", "attribution" }`). `size`, `type`, `ac`, `hp` and `abilities` are required. Entries of other kinds are passed over and named. A file holds up to 200 monsters.
+`data` has the fields of an entry of `app/catalogs/srd-5.1/monsters.json`: `size`, `type`, `tags`, `alignment`, `ac`, `acNote`, `hp`, `hitDice`, `speed`, `abilities`, `saves`, `skills`, `vulnerabilities`, `resistances`, `immunities`, `conditionImmunities`, `senses`, `languages`, `cr`, `xp`, `traits`, `actions`, `reactions`, `legendaryIntro` and `legendaryActions` (the lists hold `{ "name", "text" }`), and optionally `source` (`{ "name", "license", "attribution" }`). `size`, `type`, `ac`, `hp` and `abilities` are required. An `id` has at most 60 letters, and `source.id` 77; an export whose campaign has the name of one that comes with the application gets `my-` in front. Entries of other kinds are passed over and named. A file holds up to 200 monsters.
 
 ## In the campaign
 

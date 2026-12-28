@@ -83,6 +83,12 @@ test("files: an export is read back the same, other kinds are passed over by nam
   const back = S.readFile(JSON.stringify(file)); assert.ok(back.monsters.every((m, i) => same(m.data, list[i]))); assert.deepEqual(back.findings, []);
   const mixed = S.readFile(JSON.stringify({ ...file, entries: [{ kind: "item", id: "lens", name: "Lens", data: {} }, file.entries[0]] })); assert.deepEqual([mixed.monsters.length, mixed.skipped], [1, ["Lens (item)"]]);
   for (const change of [{ format: "other" }, { schemaVersion: 2 }, { ruleset: "5e-2024" }, { entries: 1 }]) { const r = S.readFile(JSON.stringify({ ...file, ...change })); assert.equal(r.monsters.length, 0); assert.equal(r.findings[0].severity, "error"); }
+  // ids fit the file format: 60 letters for an entry, 77 for the collection, and none that belongs to the application
+  const long = S.pack([{ ...lurker(), name: "Bog ".repeat(15).trim() }, { ...lurker(), name: "Bog ".repeat(15).trim() }], { id: "x".repeat(200) }), ids = long.entries.map(e => e.id);
+  assert.ok(ids.every(k => k.length <= 60 && /^[a-z0-9-]*[a-z0-9]$/.test(k)) && new Set(ids).size === 2); assert.equal(long.source.id.length, 77);
+  assert.equal(S.pack(list, { id: "Winter Wonderland" }).source.id, "my-winter-wonderland");
+  assert.equal(S.readFile(JSON.stringify({ ...file, entries: [{ ...file.entries[0], kind: "creature" }] })).monsters[0].name, "Bog Lurker", "the engine's own word for a monster");
+  assert.deepEqual(S.validate(file.entries[1]), []); assert.equal(S.validate({ name: "X", data: null })[0].severity, "error"); assert.ok(S.validate({ name: "", data: { ...lurker() } }).some(x => x.path === "/name"));
   assert.equal(S.readFile("{ broken").findings[0].severity, "error"); assert.equal(S.readFile("").findings[0].severity, "error");
   assert.equal(S.readFile(JSON.stringify(Array(201).fill(lurker()))).monsters.length, 0);
 });
