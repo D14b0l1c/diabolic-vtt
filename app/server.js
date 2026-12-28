@@ -62,6 +62,7 @@ const Authorization = require("./engine/authorization.js");
 const CampaignLedger = require("./engine/campaign-ledger.js");
 const PartyLedger = require("./engine/party-ledger.js"); // the party's list and coins, session notes, experience points and the goals the players know
 const LairCounterplay = require("./engine/lair-counterplay.js");
+const SafeWrite = require("./engine/safe-write.js");
 const GameLibrary = require("./engine/game-library.js");
 const CampaignExport = require("./engine/campaign-export.js");
 const Creator = require("./engine/campaign-creator.js"), CampaignPackage = require("./engine/campaign-package.js"); // the Campaign Creator (docs/campaign-creator.md)
@@ -286,7 +287,7 @@ let authSaveTimer = null;
 function saveAuth() {
   clearTimeout(authSaveTimer); authSaveTimer = null;
   const tmp = AUTH_FILE + ".tmp";
-  try { fs.writeFileSync(tmp, JSON.stringify(auth.toJSON()), { mode: 0o600 }); require("./engine/safe-write.js").move(tmp, AUTH_FILE); }
+  try { fs.writeFileSync(tmp, JSON.stringify(auth.toJSON()), { mode: 0o600 }); SafeWrite.move(tmp, AUTH_FILE); }
   catch (e) { console.error("The sign-in records could not be saved: " + e.message); try { fs.unlinkSync(tmp); } catch {} }
 }
 const auth = PROTECTED ? Authentication.create({

@@ -269,7 +269,7 @@ In the order in which they should follow:
 
 `app/tests/storage-inventory.test.js` compares the source with [storage-writes.json](storage-writes.json) and fails when they differ. It sees:
 
-- each call that writes, renames, copies or removes a file or folder, opens one for writing or makes a write stream, and each call of `SafeWrite.replaceFile` and of the app's own functions named under `writers`, by file and enclosing function;
+- each call that writes, renames, copies or removes a file or folder, opens one for writing or makes a write stream, and each call of `SafeWrite.replaceFile` or `SafeWrite.move` and of the app's own functions named under `writers`, by file and enclosing function;
 - each action in `act`, and each path in `app/openapi.json` that is not only read.
 
 Line numbers, order, comments and the names of helpers inside a function do not matter. When it fails:
