@@ -44,4 +44,4 @@ services:
 volumes:
   diabolic-ollama-models:
   diabolic-vtt-data:
-    name: ${DVTT_DATA:-diabolic-vtt-data}
+    name: ${DVTT_DATA_VOLUME:-diabolic-vtt-data}
