@@ -138,7 +138,7 @@ test("a built hero's background and its other proficiencies and languages come f
 test("one drawing for both places, and the layout reflows by the room it has", () => {
   const sheet = read("client/sheet.js"), builder = read("client/builder.js"), css = read("client/style.css"), html = read("client/index.html");
   assert.match(sheet, /\$\("#sheetBody"\)\.innerHTML = StandardSheet\.html\(s, \{/);
-  assert.match(builder, /return StandardSheet\.html\(s, \{ esc, preview: true, storyKeys: STORY_KEYS,/);
+  assert.match(builder, /return StandardSheet\.html\(s, \{ esc, preview: true, storyKeys: storyKeys\(\),/);
   assert.match(builder, /<div class="bd-sheet">\$\{sheetPreview\(\)\}<\/div>/, "the last step of the builder shows the sheet");
   assert.match(builder, /Object\.assign\(sheet, B\.story\);/, "what was typed there is saved with the character");
   assert.equal((sheet + builder).includes("data-sec=\"overview\""), false, "no second drawing of the sheet is left");

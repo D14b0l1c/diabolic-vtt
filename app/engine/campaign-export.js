@@ -40,6 +40,7 @@ function exportCampaign({ base, gameDir, target, state, expectVersion, startedAs
   const staging = target + ".save-" + crypto.randomBytes(4).toString("hex");
   copyPack(base, staging);
   try {
+    require("./campaign-heroes.js").carryOver(target, staging); // ready-made heroes added from the Character Builder meanwhile stay
     const urls = new Map(); // a game address -> its address in the campaign
     // maps
     let names = given || {};

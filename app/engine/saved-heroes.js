@@ -2,11 +2,14 @@
 // Diabolic VTT - the saved heroes of this server (docs/saved-heroes.md): every hero and its token picture, kept in the data
 // folder (<DATA_DIR>/saved-heroes), so that any game can load them. It is the server's own: never part of a campaign, a
 // saved-game backup, a campaign export or the repository.
-//   <key>.json          one hero: { version, id, player, gameName, updatedAt, picture, token, sheet, seen, removed? }
+//   <key>.json          one hero: { version, id, player, gameName, updatedAt, picture, token, sheet, seen, waiting?, removed? }
 //   pictures/<sha256>.<ext>   the token pictures, named by their contents (the name is the only way to ask for one)
 // A hero enters or is updated by itself, from sync(): after each save of a game. seen: { <game id>: <hash> } is what each game
 // last held of the hero, so that only a change made in a game writes its hero here: a game first looked at (a copy, an old
 // game whose hero is already saved) never puts its older sheet over the saved one.
+// The Character Builder page (docs/character-builder.md) makes and changes heroes here with no game running. What it does for a
+// game that is not open waits in waiting: { <game id>: { what: "add" | "change", player?, sheet?, picture?, token? } } until that
+// game is opened (a change holds the hero as it was saved then): nothing is written into a closed game.
 const fs = require("node:fs");
 const path = require("node:path");
 const crypto = require("node:crypto");
@@ -45,10 +48,10 @@ function create({ dir, warn = () => {}, keptIn = null }) {
 
   function all() {
     if (entries) return entries;
-    entries = new Map();
-    if (keptIn) { for (const e of keptIn.load()) entries.set(e.id, e); return entries; }
+    if (keptIn) { entries = new Map(); for (const e of keptIn.load()) entries.set(e.id, e); return entries; }
     let names = [];
-    try { names = fs.readdirSync(dir).filter(f => /^[a-f0-9]{32}\.json$/.test(f)); } catch {}
+    try { names = fs.readdirSync(dir).filter(f => /^[a-f0-9]{32}\.json$/.test(f)); } catch { return new Map(); } // no folder yet: looked at again next time
+    entries = new Map();
     for (const f of names.sort()) {
       try {
         const e = JSON.parse(fs.readFileSync(path.join(dir, f), "utf8"));
@@ -65,7 +68,7 @@ function create({ dir, warn = () => {}, keptIn = null }) {
   }
   // a picture no saved hero uses any more is deleted
   function sweep(name) {
-    if (!PICTURE_FILE.test(name || "") || [...all().values()].some(e => e.picture === name)) return;
+    if (!PICTURE_FILE.test(name || "") || [...all().values()].some(e => e.picture === name || Object.values(e.waiting || {}).some(w => w.picture === name))) return;
     const gone = () => { try { fs.unlinkSync(path.join(PICTURES, name)); } catch {} };
     if (keptIn) keptIn.afterwards(gone); else gone();
   }
@@ -86,11 +89,12 @@ function create({ dir, warn = () => {}, keptIn = null }) {
     const hash = sha(stable([carried, name, token]));
     const old = all().get(sheet.id);
     if (old && old.seen[game.id] === hash) return;
+    if (old && old.waiting && old.waiting[game.id]) return; // the hero changed on the builder page goes into this game first
     if (old && !(game.id in old.seen)) return keep({ ...old, seen: { ...old.seen, [game.id]: hash } });
     if (!old && [...all().values()].filter(e => !e.removed).length >= LIMIT) return;
     if (name && !fs.existsSync(path.join(PICTURES, name))) { fs.mkdirSync(PICTURES, { recursive: true }); SafeWrite.replaceFile(path.join(PICTURES, name), fs.readFileSync(picture.file), { retries: 20 }); }
     keep({ version: 1, id: sheet.id, player: String(player || ""), gameName: String(game.name || ""), updatedAt: now.toISOString(),
-      picture: name, token, sheet: pack(carried), seen: { ...(old && old.seen), [game.id]: hash } });
+      picture: name, token, sheet: pack(carried), seen: { ...(old && old.seen), [game.id]: hash }, ...(old && old.waiting ? { waiting: old.waiting } : {}) });
     if (old && old.picture !== name) sweep(old.picture);
   }
 
@@ -123,19 +127,56 @@ function create({ dir, warn = () => {}, keptIn = null }) {
     return { entry, state: copy ? "copy" : "new" };
   }
 
+  // A saved hero as the Character Builder page changed it (checked by the server). base: the updatedAt the page began from; when
+  // the hero has changed since, nothing is written. picture, token: as for add; undefined keeps the picture it has.
+  // Answers { entry } or { changed: the entry as it is now }.
+  function change(id, { sheet, picture, token }, { base, now = new Date() } = {}) {
+    const old = get(id); if (!old) return null;
+    if (base !== undefined && base !== old.updatedAt) return { changed: old };
+    const keeps = picture === undefined, name = keeps ? old.picture : picture ? sha(picture.bytes) + "." + picture.ext : "";
+    if (!keeps && name && !fs.existsSync(path.join(PICTURES, name))) { fs.mkdirSync(PICTURES, { recursive: true }); SafeWrite.replaceFile(path.join(PICTURES, name), picture.bytes); }
+    const at = new Date(Math.max(now.getTime(), Date.parse(old.updatedAt) + 1 || 0)).toISOString(); // two saves in one moment are still two
+    const entry = { ...old, updatedAt: at, sheet: { ...travel(sheet), id }, picture: name, token: keeps ? old.token : token || "" };
+    keep(entry); if (old.picture !== name) sweep(old.picture);
+    return { entry };
+  }
+  // What a game that is not open gets when it is opened. what: "add" (player) or "change" (the hero as it is now).
+  function wait(id, gameId, what, player = "") {
+    const e = get(id); if (!e) return false;
+    if (what === "change" && e.waiting && e.waiting[gameId] && e.waiting[gameId].what === "add") return true; // it goes in as it is then
+    const was = ((e.waiting || {})[gameId] || {}).picture;
+    keep({ ...e, waiting: { ...e.waiting, [gameId]: what === "add" ? { what, player } : { what, sheet: e.sheet, picture: e.picture, token: e.token } } });
+    if (was) sweep(was);
+    return true;
+  }
+  // [{ entry, what, player, sheet, picture, token }] for a game that has just been opened
+  const waitingFor = gameId => list().filter(e => e.waiting && Object.hasOwn(e.waiting, gameId)).map(entry => ({ entry, ...entry.waiting[gameId] }));
+  // It has gone in (or cannot). forget(id, gameId) alone: the game's hero was made the same as this one just now, so what it
+  // holds is noted at the next save and is not taken for a change made in play.
+  function settle(id, gameId) {
+    const e = get(id); if (!e || !e.waiting || !e.waiting[gameId]) return;
+    const { [gameId]: gone, ...left } = e.waiting, { waiting: _w, ...rest } = e;
+    keep(Object.keys(left).length ? { ...rest, waiting: left } : rest);
+    if (gone.picture) sweep(gone.picture);
+  }
+  function forget(id, gameId) {
+    const e = get(id); if (!e || !(gameId in e.seen)) return;
+    const { [gameId]: _hash, ...seen } = e.seen; keep({ ...e, seen });
+  }
+
   const get = id => { const e = typeof id === "string" ? all().get(id) : null; return e && !e.removed ? e : null; };
   const list = () => [...all().values()].filter(e => !e.removed);
   // The sheet and picture are deleted. What each game held stays, so the hero comes back only if it is changed again.
   function remove(id) {
     const e = get(id); if (!e) return false;
     keep({ version: 1, id: e.id, player: "", gameName: "", updatedAt: new Date().toISOString(), picture: "", token: "", sheet: {}, seen: e.seen, removed: true });
-    sweep(e.picture);
+    for (const name of new Set([e.picture, ...Object.values(e.waiting || {}).map(w => w.picture)])) sweep(name);
     return true;
   }
   // the file of a saved picture, or null
   const pictureFile = name => PICTURE_FILE.test(name || "") ? path.join(PICTURES, name) : null;
   const reload = () => { entries = null; }; // what is kept is read again
-  return { sync, add, get, list, remove, reload, pictureFile };
+  return { sync, add, change, wait, waitingFor, settle, forget, get, list, remove, reload, pictureFile };
 }
 
 module.exports = { create, travel, LIMIT, LEFT_OUT };

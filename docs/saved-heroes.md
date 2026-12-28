@@ -7,13 +7,15 @@ Every hero and its token picture is saved by the server itself, so that any game
 - **Player:** on **My hero**, next to **Make a new hero**, tap **Load a saved hero**. The list shows every saved hero, with its picture, whatever name you typed. Tap yours and your screen plays it.
 - **DM:** under **Characters**, **Load a saved hero** lists all of them. Choose the player, then tap the hero. **Remove** takes a hero out of the list.
 
-To move a hero to another server, save it as a [hero file](hero-files.md). **From the Character Builder** lists the heroes made in this browser [without a game](character-builder.md).
+To move a hero to another server, save it as a [hero file](hero-files.md). The [Character Builder](character-builder.md) page makes and changes saved heroes with no game running. **From the Character Builder** lists the heroes it keeps in this browser only. **Ready-made heroes of this campaign** are those the campaign brings: each time one is tapped, a new hero is made from it.
 
 ## When a hero is saved
 
 After each save of a game, every hero in it (not NPCs or monsters) whose sheet or picture changed in that game is written to the library. The heroes of a game saved before this existed enter it when that game is next run.
 
 A game never writes over a saved hero just by being opened: only a change made there does. When the same hero is changed in two games, the later change is the one kept.
+
+A hero changed on the Character Builder page is changed in its games only when the person says so. For a game that is not open the change, or a hero added to it, waits with the saved hero until that game is opened.
 
 A removed hero stays removed until it is changed again in a game.
 

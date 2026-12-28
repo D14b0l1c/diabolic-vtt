@@ -1178,7 +1178,12 @@ body.self-run #npcCard .npc-do button { min-height: 52px; font-size: 1.15rem; } 
 /* The pages of the builders: characters.html (docs/character-builder.md) and maps.html (docs/map-library.md) */
 body:is(.characters, .maps) { display: block; height: auto; min-height: 100vh; overflow: auto; }
 :is(#characters, #mapsPage) { max-width: 860px; margin: 0 auto; padding: 20px 16px 60px; }
-#chList { list-style: none; margin: 0; padding: 0; }
+:is(#characters .ch-list, #chList) { list-style: none; margin: 0; padding: 0; } #characters h3 { margin: 18px 0 8px; } #characters small.ch-where { color: var(--gold); }
+#chCode { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; margin: 0 0 12px; } #chCode[hidden] { display: none; } #chCode input { min-height: 44px; display: block; }
+body.characters #sheet { display: block; place-items: stretch; overflow-y: auto; background: var(--bg); } body.characters #sheet[hidden] { display: none; }
+body.characters #dashAsk { z-index: 70; } /* asked over the builder and the editor */
+body.characters :is([data-trk-use], [data-trk-back], [data-trk-rest]) { display: none; } /* nothing is played here */
+#sheet .he-card { width: auto; max-width: 1200px; max-height: none; overflow: visible; border: 0; background: none; margin: 0 auto; padding: 10px 12px 60px; } #sheet #sheetBody { width: 100%; } #sheet .he-top { position: sticky; top: 0; z-index: 2; background: var(--bg); padding: 8px 0; display: flex; flex-wrap: wrap; gap: 8px; } #sheet .he-top button { min-height: 44px; } #sheet .he-top p { flex: 1 1 100%; margin: 0; color: var(--warn); } #heMsg:empty, #heClassMsg:empty { display: none; }
 :is(#characters, #mapsPage) .ch-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; padding: 12px; margin: 0 0 10px; border: 1px solid var(--line); border-radius: 10px; }
 :is(#characters, #mapsPage) .ch-who { flex: 1 1 180px; min-width: 0; } :is(#characters, #mapsPage) .ch-who b, :is(#characters, #mapsPage) .ch-who small { display: block; overflow-wrap: anywhere; }
 :is(#characters, #mapsPage) .ch-do, :is(#characters, #mapsPage) .ch-top { display: flex; flex-wrap: wrap; gap: 6px; }
