@@ -18,8 +18,9 @@
   // the ruleset with this id, or null. Only the exact text counts: nothing is turned into text first.
   const get = id => RULESETS.find(r => r.id === id) || null;
   const isSupported = id => get(id) !== null;
-  // The ruleset under either spelling, or null. Only the content contract (content-contract.js) reads with it: campaign.json,
-  // saves and builds go through get and isSupported, which take id alone.
+  // The ruleset under either spelling, or null. Only the content contract (content-contract.js) and the readers of hero files
+  // (hero-file.js) and monster files (monster-statblock.js) read with it: campaign.json, saves and builds
+  // go through get and isSupported, which take id alone.
   const fromAnySpelling = id => RULESETS.find(r => r.id === id || r.databaseId === id) || null;
   return Object.freeze({ DEFAULT, list, get, isSupported, fromAnySpelling });
 });

@@ -11,9 +11,9 @@
 //   attackRow, attackText   an attack's text as the builder's fields, and back
 // Pure: no file, no network, no dice. The server checks with it and the Creator's page previews with the same code.
 (function (root, factory) {
-  if (typeof module !== "undefined" && module.exports) module.exports = factory(() => require("./creature-profiles.js")); else root.MonsterStatblock = factory(() => root.CreatureProfiles);
-})(typeof globalThis !== "undefined" ? globalThis : this, function (profiles) {
-  const FORMAT = "diabolic-vtt-homebrew", RULESET = "5e-2014";
+  if (typeof module !== "undefined" && module.exports) module.exports = factory(() => require("./creature-profiles.js"), require("./rulesets.js")); else root.MonsterStatblock = factory(() => root.CreatureProfiles, root.Rulesets);
+})(typeof globalThis !== "undefined" ? globalThis : this, function (profiles, Rulesets) {
+  const FORMAT = "diabolic-vtt-homebrew", RULESET = Rulesets.DEFAULT;
   const ABIL = ["str", "dex", "con", "int", "wis", "cha"];
   const ABILITY = { strength: "str", dexterity: "dex", constitution: "con", intelligence: "int", wisdom: "wis", charisma: "cha" };
   const SIZES = ["Tiny", "Small", "Medium", "Large", "Huge", "Gargantuan"];
@@ -227,7 +227,7 @@
       else if (v.format !== undefined) {
         if (v.format !== FORMAT) return stop("This file's format is " + clean(v.format).slice(0, 60) + ", which cannot be read here.");
         if (v.schemaVersion !== 1) return stop("This file was made for another version of the format (" + clean(v.schemaVersion).slice(0, 20) + ").");
-        if (v.ruleset !== RULESET && v.ruleset !== "dnd-" + RULESET) return stop("This file is for the rules " + (clean(v.ruleset).slice(0, 40) || "it does not name") + "; only " + RULESET + " is supported.");
+        if (!Rulesets.fromAnySpelling(v.ruleset)) return stop("This file is for the rules " + (clean(v.ruleset).slice(0, 40) || "it does not name") + "; only " + RULESET + " is supported.");
         if (!Array.isArray(v.entries)) return stop("The file has no list of entries.");
         for (const e of v.entries) if (record(e) && (e.kind === "monster" || e.kind === "creature")) list.push({ ...(record(e.data) ? e.data : {}), name: e.name }); else skipped.push(clean(record(e) ? (e.name || e.id || "an entry") + " (" + (e.kind || "no kind") + ")" : "an entry").slice(0, 100));
       } else if (v.version === 1 && Array.isArray(v.statLines)) list = [leveled(v)]; // a file of a campaign's content/monster-profiles

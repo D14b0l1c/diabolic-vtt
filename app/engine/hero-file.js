@@ -9,6 +9,7 @@
 // Pure: no I/O, no clock, no randomness.
 const { RULESET } = require("./character-build");
 const BuildSheet = require("./build-sheet");
+const Rulesets = require("./rulesets.js");
 
 const KIND = "diabolic-vtt-hero", VERSION = 1;
 const MAX_BYTES = 8e6; // a 5 MB picture written as text, and the sheet
@@ -16,8 +17,8 @@ const MAX_BYTES = 8e6; // a 5 MB picture written as text, and the sheet
 const PRIVATE = ["owner", "role", "companionOf", "room", "rev", "gearRev", "token", "hp", "temp", "conditions", "insp", "death", "play", "coins", "carried", "loot", "lore", "levelsOwed"];
 const PICTURES = Object.freeze({ png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", webp: "image/webp", gif: "image/gif" });
 
-const ALSO = ["dnd-5e-2014"]; // another name for the same rules, read as RULESET and never written
-const rulesOf = r => (ALSO.includes(r) ? RULESET : r);
+// the database's spelling of the same rules is read as RULESET and never written
+const rulesOf = r => (Rulesets.fromAnySpelling(r) || { id: r }).id;
 
 const isObj = v => !!v && typeof v === "object" && !Array.isArray(v);
 const arr = v => (Array.isArray(v) ? v : []);
