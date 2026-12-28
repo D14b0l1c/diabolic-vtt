@@ -72,6 +72,7 @@ const PartyLedger = require("./engine/party-ledger.js"); // the party's list and
 const LairCounterplay = require("./engine/lair-counterplay.js");
 const GameLibrary = require("./engine/game-library.js");
 const CampaignExport = require("./engine/campaign-export.js");
+const BuilderLibrary = require("./engine/builder-library.js"), BuilderKinds = require("./engine/builder-kinds.js"); // what is made with the builders (docs/builder-library.md)
 const Creator = require("./engine/campaign-creator.js"), CampaignPackage = require("./engine/campaign-package.js"); // the Campaign Creator (docs/campaign-creator.md)
 const CampaignTheme = require("./engine/campaign-theme.js");
 const MapDrafts = require("./engine/map-drafts.js"), MapDraftFiles = require("./engine/map-draft-files.js"), MapKits = require("./engine/map-kits.js"), MapAtlasPack = require("./engine/map-atlas-pack.js"), AirRules = require("./engine/environment-rules.js"), VerticalMovement = require("./engine/vertical-movement.js"), BackupParts = require("./engine/backup-parts.js"), Atlas = require("./engine/atlas.js"), AtlasTravel = require("./engine/atlas-travel.js"), Environment = require("./engine/environment.js"); // rooms being drawn (docs/map-drafts.md)
@@ -10800,9 +10801,19 @@ function packProfiles() {
 // The DM's list has those of the collections this game uses. A creature put on the map keeps what it was then: its token names
 // it (t.brew) and the saved game holds its profile and page (state.homebrewCreatures), so another version, or none, changes
 // nothing for it, and a backup needs no database.
+// Monsters of the installed homebrew this game uses, and those that were added to it from the Monster Builder (state.builderCreatures).
+const gameCreatures = () => [...(typeof homebrewLibrary === "undefined" || !homebrewLibrary ? [] : homebrewLibrary.creaturesOf(GAME_ID)), ...builderCreatures()];
+function builderCreatures() {
+  return (Array.isArray(state.builderCreatures) ? state.builderCreatures : []).filter(c => c && typeof c === "object" && /^[0-9a-f]{32}$/.test(c.id) && builderProfile(c)).map(c => ({ id: c.id, name: String(c.name).slice(0, 80), profile: c.profile, note: String(c.note || "") }));
+}
+const builderChecked = new WeakMap(); // a monster of the saved game -> its checked profile, or null: a saved game may come from anywhere
+function builderProfile(c) {
+  if (!builderChecked.has(c)) { let p = null; try { p = CreatureProfiles.check(c.profile, m => console.error("A monster added to the game: " + m)) || null; } catch (e) { console.error("A monster added to the game cannot be used: " + e.message); } builderChecked.set(c, p); }
+  return builderChecked.get(c);
+}
 function homebrewCreatures() {
-  return typeof homebrewLibrary === "undefined" || !homebrewLibrary ? [] : homebrewLibrary.creaturesOf(GAME_ID).map(c => ({ name: c.name, brew: c.id, pack: true, villain: false, essence: null, note: null, lair: null,
-    token: PictureUrl.letterUrl(c.name), collection: c.collection, ...packSize(c.profile) }));
+  return gameCreatures().map(c => ({ name: c.name, brew: c.id, pack: true, villain: false, essence: null, note: null, lair: null,
+    token: PictureUrl.letterUrl(c.name), ...(c.collection ? { collection: c.collection } : {}), ...packSize(c.profile) }));
 }
 function homebrewKept(id) {
   const kept = state.homebrewCreatures, c = kept && typeof kept === "object" && typeof id === "string" && Object.hasOwn(kept, id) ? kept[id] : null;
@@ -10825,7 +10836,7 @@ function srdCreature(id) {
   return c;
 }
 function placeHomebrew(t, id) {
-  const free = SRD_MONSTER.exec(id), c = free ? srdCreature(free[1]) : (homebrewLibrary ? homebrewLibrary.creaturesOf(GAME_ID) : []).find(c => c.id === id);
+  const free = SRD_MONSTER.exec(id), c = free ? srdCreature(free[1]) : gameCreatures().find(c => c.id === id);
   if (!c) throw Error("This game does not use that monster now. Choose it from the list again.");
   // the ones no token is left of are forgotten here
   const used = new Set(state.tokens.map(o => o.brew)), kept = state.homebrewCreatures;
@@ -12420,6 +12431,7 @@ function route(req, res, url, p) {
   if (p === "/api/v1/game/backups" || p.startsWith("/api/v1/game/backups/")) return backupRoute(req, res, p);
   // The DM dashboard (docs/dm-dashboard.md): the campaign library, the games, Start, Resume; and a player's join code.
   if (p === "/api/games" || p.startsWith("/api/games/") || p === "/api/library/campaigns" || p === "/api/join") return dashboardRoute(req, res, url, p);
+  if (p === "/api/builder" || p.startsWith("/api/builder/")) return builderRoute(req, res, url, p);
   if (LIBRARY_CHANGES.has(p)) return dashboardRoute(req, res, url, p); // rename, duplicate or delete a campaign
   // The Campaign Creator (docs/campaign-creator.md): the draft being edited, and campaign packages (check, export, import).
   if (p === "/api/creator" || p.startsWith("/api/creator/")) return creatorRoute(req, res, url, p);
@@ -12965,7 +12977,7 @@ function workshopFailed(res, e) {
 function workshopRoute(req, res, p, query) {
   // a monster of the running game's collections, or one that is still on its maps: that one has its page also with the Workshop off
   const creature = p.match(/^\/api\/v1\/workshop\/creatures\/([0-9a-f]{32})$/);
-  if (!WORKSHOP && !(creature && homebrewKept(creature[1]))) return fail(res, 404, "NOT_FOUND", "There is no such API address.");
+  if (!WORKSHOP && !(creature && (homebrewKept(creature[1]) || builderCreatures().some(c => c.id === creature[1])))) return fail(res, 404, "NOT_FOUND", "There is no such API address.");
   if (p === "/api/v1/workshop/inbox" || p.startsWith("/api/v1/workshop/inbox/")) return creators ? invitedRoute(req, res, p) : fail(res, 404, "NOT_FOUND", "This server takes no files from outside.");
   if (retiredConnections.has(req.headers["x-connection"])) return fail(res, ...staleAction(req));
   const actor = workshopActor(req, res);
@@ -13057,7 +13069,7 @@ function workshopRoute(req, res, p, query) {
   if (homebrewLibrary && p === "/api/v1/workshop/sources") return req.method === "GET" ? answer(async () => v1Json(res, 200, { sources: await homebrewLibrary.sources({ ruleset: Rulesets.DEFAULT, gameId: actor.gameId }) })) : only("GET");
   if (creature) {
     if (req.method !== "GET") return only("GET");
-    const c = (homebrewLibrary ? homebrewLibrary.creaturesOf(actor.gameId) : []).find(c => c.id === creature[1]) || homebrewKept(creature[1]);
+    const c = gameCreatures().find(c => c.id === creature[1]) || homebrewKept(creature[1]);
     return c ? v1Json(res, 200, { id: creature[1], name: c.name, profile: c.profile, note: c.note }) : fail(res, 404, "NOT_FOUND", "This game has no such monster.");
   }
   // only the running game's: another one is not there, whoever asks
@@ -13546,6 +13558,7 @@ function useGame(rec) {
   if (retiredConnections.size > 5000) retiredConnections.clear();
   presence();
   console.log("Now running game " + GAME_ID + " (" + TITLE + ", content " + CONTENT + ").");
+  setImmediate(() => { builderDeliveries(); });
 }
 // The date a game was last played: not worth a failed request.
 function playedNow(id) { try { library.touch(id); } catch (e) { console.error("The last-played date of game " + id + " was not saved: " + e.message); } }
@@ -13599,7 +13612,7 @@ function dashboardRoute(req, res, url, p) {
   if (p === "/api/games/running") {
     if (req.method !== "GET") return refuse(405, "METHOD_NOT_ALLOWED", "Use GET.");
     const g = runningGame();
-    return json(200, { id: g.id, name: g.name, title: TITLE, mode: g.mode, needsCode: g.layout !== "root", dmProtected: !!g.dmKeyHash || !!process.env.DM_PASSPHRASE, oneCode: ONE_CODE, ...(PROTECTED ? { session: true } : {}) }); // Phase 10: session: the DM's signed-in session is the DM's authority (protected mode)
+    return json(200, { id: g.id, name: g.name, title: TITLE, mode: g.mode, needsCode: g.layout !== "root", dmProtected: !!g.dmKeyHash || !!process.env.DM_PASSPHRASE, oneCode: ONE_CODE, ...(BUILDERS ? { builders: true } : {}), ...(PROTECTED ? { session: true } : {}) }); // Phase 10: session: the DM's signed-in session is the DM's authority (protected mode)
   }
   // A player's code: which game it is and whether that game is the one running now.
   if (p === "/api/join") {
@@ -13711,6 +13724,110 @@ function dashboardRoute(req, res, url, p) {
     return json(200, { game: GameLibrary.publicGame(library.game(g.id), { withCode: true }) });
   }
   return refuse(404, "NOT_FOUND", "Not found.");
+}
+
+// ----- the builders' library: /api/builder... (docs/builder-library.md) -----
+// What somebody makes with a builder, apart from every game and campaign (engine/builder-library.js). The dashboard's authority, and never
+// a player's screen. The library answers later than the game, so what goes into the running game is put there in a turn of its own.
+const BUILDER_BYTES = 1024 * 1024, GAME_CREATURES = 200;
+// Off unless BUILDERS=1: without it no database is loaded or made, and every address is 404. Games on files have the same database beside them.
+const BUILDERS = process.env.BUILDERS === "1";
+const builderStore = BUILDERS && require("./storage/builders.js").create({ warn: m => console.warn(m), open: () => PLAY ? PLAY.store() : require("./storage/beside-files.js").store(DATA) });
+const builderLibrary = BuilderLibrary.create({ store: builderStore, kinds: BuilderKinds.KINDS });
+const builderRefusal = (status, code, message) => new BuilderLibrary.BuilderError(status, code, message);
+// Changes the running game: work() either refuses (a BuilderError, before it changes anything) or is saved as a whole.
+async function changeRunningGame(work) {
+  let refused = null;
+  const act = () => { try { work(); } catch (e) { if (!(e instanceof BuilderLibrary.BuilderError)) throw e; refused = e; } };
+  if (PLAY) { const { ok } = await PLAY.turn({ work: act, must: true }); if (!ok) throw builderRefusal(503, "SAVE_FAILED", "The game could not be saved, so nothing was added."); }
+  else act();
+  if (refused) throw refused;
+}
+// A copy of a monster in the running game: on the DM's monster list, kept in the saved game. A copy that is there already is not added again.
+function placeInGame(copy, { gameId, replace = false, another = false }) {
+  if (GAME_ID !== gameId) throw builderRefusal(409, "GAME_CHANGED", "Another game was opened meanwhile. Nothing was added.");
+  const before = state.builderCreatures, list = Array.isArray(before) ? before : [], c = BuilderKinds.KINDS[copy.kind].toGame(copy);
+  if (list.some(o => o && o.id === c.id)) return;
+  const names = new Set(gameCreatures().map(o => o.name.toLowerCase())), same = o => String(o && o.name).toLowerCase() === c.name.toLowerCase();
+  if (names.has(c.name.toLowerCase()) && another) { const base = c.name + " copy"; c.name = base; for (let n = 2; names.has(c.name.toLowerCase()); n++) c.name = base + " " + n; c.profile = { ...c.profile, name: c.name }; }
+  else if (names.has(c.name.toLowerCase()) && !(replace && list.some(same))) throw builderRefusal(409, "NAME_TAKEN", c.name + " is in this game already.");
+  const next = [...list.filter(o => !same(o)), c];
+  if (next.length > GAME_CREATURES) throw builderRefusal(507, "TOO_MANY", "A game holds up to " + GAME_CREATURES + " monsters of your own.");
+  state.builderCreatures = next;
+  try { save(true); } catch (e) { state.builderCreatures = before; console.error("The game was not saved", e); throw builderRefusal(507, "SAVE_FAILED", "The game could not be saved, so nothing was added."); }
+  broadcastCatalog();
+}
+// What was added to a game while it was closed goes in when it is opened. One of a name that is taken comes in as a copy.
+async function builderDeliveries() {
+  if (!BUILDERS) return;
+  const gameId = GAME_ID;
+  try {
+    const names = await builderLibrary.deliver(gameId, copy => changeRunningGame(() => placeInGame(copy, { gameId, another: true })), (w, e) => console.error("Something waiting for game " + gameId + " was not added: " + e.message));
+    if (names.length) console.log(names.length + " thing(s) from the builders added to game " + gameId + ".");
+  } catch (e) { console.error("What waits for game " + gameId + " could not be read: " + e.message); }
+}
+// Where a copy goes, for builderLibrary.add. asked: { game } or { campaign }, and replace
+function builderTarget(req, url, kind, { game, campaign, replace }) {
+  if ((typeof game === "string") === (typeof campaign === "string")) throw builderRefusal(400, "TARGET_NEEDED", "Choose one campaign or one game.");
+  const does = BuilderKinds.KINDS[kind] || {}, again = replace === true, mine = g => dmOfGame(req, url, g) && (g.dmKeyHash || mayLeaveRunningGame(req, url));
+  const intoFolders = dirs => async copy => {
+    let name; try { name = does.toCampaign(dirs(), copy, { replace: again }); } catch (e) { if (e.status) throw builderRefusal(e.status, e.code, e.message); throw e; }
+    if (GAME_RECORD && GAME_RECORD.mode === "authoring" && dirs().includes(CONTENT)) await changeRunningGame(creatorChanged);
+    return name;
+  };
+  if (typeof game === "string") {
+    const g = library.game(game);
+    if (!g) throw builderRefusal(404, "NO_GAME", "There is no such game.");
+    if (!mine(g)) throw builderRefusal(403, "DM_KEY_REQUIRED", "Adding to " + g.name + " needs its DM key.");
+    const at = { type: "game", id: g.id, name: g.name };
+    if (g.mode === "authoring") { if (!does.toCampaign) throw builderRefusal(409, "NOT_THERE", "This cannot be added there."); return { ...at, place: intoFolders(() => [library.contentDir(g)]) }; }
+    if (!does.toGame) throw builderRefusal(409, "NOT_THERE", "This cannot be added to a game.");
+    return { ...at, later: g.id !== GAME_ID, place: copy => changeRunningGame(() => placeInGame(copy, { gameId: g.id, replace: again })) };
+  }
+  if (!mayLeaveRunningGame(req, url)) throw builderRefusal(403, "DM_KEY_REQUIRED", "Changing the campaign library needs the DM key of the game being played.");
+  const c = library.campaign(campaign);
+  if (!c) throw builderRefusal(404, "NO_CAMPAIGN", "There is no such campaign in the library.");
+  if (c.kind !== "custom") throw builderRefusal(409, "READ_ONLY_CAMPAIGN", c.title + " came with this server and cannot be changed. Duplicate it to get a copy of your own.");
+  if (!does.toCampaign) throw builderRefusal(409, "NOT_THERE", "This cannot be added to a campaign.");
+  // a Create session has a copy of its campaign and writes it back when it is saved: the monster goes in both, or that would take it out again
+  const sessions = library.games().filter(g => g.mode === "authoring" && g.campaign.ref === c.ref && mine(g));
+  return { type: "campaign", id: c.id, name: c.title, place: intoFolders(() => [c.dir, ...sessions.filter(g => library.game(g.id)).map(g => library.contentDir(g))]) };
+}
+function builderRoute(req, res, url, p) {
+  const json = (status, out) => v1Json(res, status, out), only = (...m) => { res.setHeader("Allow", m.join(", ")); return v1Error(res, 405, "METHOD_NOT_ALLOWED", "Use " + m.join(" or ") + "."); };
+  if (!BUILDERS) return v1Error(res, 404, "BUILDERS_OFF", "The builders are switched off on this server. BUILDERS=1 turns them on.");
+  const from = senderConnection(req);
+  if (!dashboardAllowed(req)) return v1Error(res, ...dashboardRefusal(req));
+  if (from && !from.dm) return v1Error(res, 403, "DM_REQUIRED", "Only the DM can use the library of the builders.");
+  const failed = e => {
+    if (res.headersSent || res.destroyed) return;
+    if (e instanceof BuilderLibrary.BuilderError) return json(e.status, { error: { code: e.code, message: e.message, ...(e.findings ? { findings: e.findings } : {}) } });
+    console.error("The library of the builders failed (" + p + ")", e);
+    return v1Error(res, 503, "LIBRARY_FAILED", "The library could not do that. Nothing was changed. The server's log says why.");
+  };
+  const answer = act => { Promise.resolve().then(act).catch(failed); };
+  const post = act => body(req, res, BUILDER_BYTES, b => {
+    let input; try { input = JSON.parse(b.toString("utf8") || "{}"); if (!input || typeof input !== "object" || Array.isArray(input)) throw 0; } catch { return v1Error(res, 400, "BAD_REQUEST", "The request could not be read."); }
+    return answer(() => act(input));
+  });
+  if (p === "/api/builder") return req.method === "GET" ? answer(async () => json(200, { things: await builderLibrary.list({ kinds: (url.searchParams.get("kinds") || "").split(",").filter(Boolean).slice(0, 40) }) })) : only("GET");
+  const m = p.match(/^\/api\/builder\/([a-z-]{1,40})(?:\/([a-z0-9-]{1,64})(\/copy|\/add)?)?$/);
+  if (!m) return v1Error(res, 404, "NOT_FOUND", "Not found.");
+  const [, kind, id, what] = m;
+  if (!id) {
+    if (req.method === "GET") return answer(async () => json(200, { things: await builderLibrary.list({ kinds: [kind], withData: url.searchParams.get("data") === "1" }) }));
+    return req.method === "POST" ? post(async input => { // one, or several at once as { things: [...] }: all of them or none
+      const things = await builderLibrary.create(Array.isArray(input.things) ? input.things.map(t => ({ ...t, kind })) : [{ ...input, kind }]);
+      return json(201, Array.isArray(input.things) ? { things } : things[0]);
+    }) : only("GET", "POST");
+  }
+  if (what && req.method !== "POST") return only("POST");
+  if (what === "/copy") return post(async () => json(201, await builderLibrary.copy(kind, id)));
+  if (what === "/add") return post(async input => json(200, await builderLibrary.add(kind, id, input.operationId, builderTarget(req, url, kind, input))));
+  if (req.method === "GET") return answer(async () => json(200, await builderLibrary.get(kind, id)));
+  if (req.method === "PUT") return post(async input => json(200, await builderLibrary.put({ ...input, kind, id })));
+  if (req.method === "DELETE") return answer(async () => json(200, { deleted: await builderLibrary.remove(kind, id, Number(url.searchParams.get("rev"))) }));
+  return only("GET", "PUT", "DELETE");
 }
 
 // ----- managing the library (docs/dm-dashboard.md, Managing the library): what a saved game holds; rename, duplicate and delete a
@@ -14359,9 +14476,10 @@ setInterval(ticking(() => { try { if (awayWatch()) { save(); broadcastState(); }
 // Told to stop (docker stop, Ctrl+C): write a save that is still waiting, then go.
 for (const sig of ["SIGTERM", "SIGINT"]) process.on(sig, () => {
   const go = () => { if (PLAY) return void PLAY.close().finally(() => setTimeout(() => process.exit(0), 50)); flushSave(); process.exit(0); };
-  if (!homebrewLibrary) return go();
+  if (!homebrewLibrary && !BUILDERS) return go();
   flushSave();
   setTimeout(go, 2000); // what was installed is safe either way: closing only tidies up
-  homebrewLibrary.close().finally(go);
+  Promise.allSettled([homebrewLibrary && homebrewLibrary.close(), builderStore && builderStore.close()]).finally(go);
 });
 if (PLAY) PLAY.start({ running: () => GAME_ID, mark: turnMark, write: writeTurn, undo: undoTurn });
+setImmediate(() => { builderDeliveries(); }); // what a stop kept from the running game

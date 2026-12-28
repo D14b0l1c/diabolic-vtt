@@ -393,6 +393,7 @@ function putMonsters(dir, input) {
   if (count.size > LIMITS.creatures) bad("The campaign would have more than " + LIMITS.creatures + " creatures.", "TOO_MANY", 507);
   for (const r of ready) r.note = statBlockNote(dir, r);
   room(dir, ready.reduce((n, r) => n + Buffer.byteLength(r.note) + 2 * JSON.stringify(r.full).length, 0));
+  if (input.check === true) return ready.map(r => ({ role: r.role, name: r.name })); // only asked whether it would do
   for (const r of ready) { writeAtomic(inside(dir, ROLES[r.role].folder, r.name + ".md"), r.note); writeJson(r.profileFile, r.full); }
   return ready.map(r => creatureOf(dir, r.role, r.name));
 }
