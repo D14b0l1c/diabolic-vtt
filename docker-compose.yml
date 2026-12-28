@@ -44,6 +44,8 @@ services:
       # empty (the default) = the complete application; or the tools to offer, with commas between them: play, maps, characters,
       # creator. DVTT_TOOLS=play is a table to play at and nothing else (docs/dm-dashboard.md, Choosing the tools)
       SERVER_TOOLS: ${DVTT_TOOLS:-}
+      # 1: the map builder being made, reached only through the API so far (docs/map-drafts.md)
+      MAP_BUILDER: ${DVTT_MAP_BUILDER:-}
       # empty (the default) = local AI off; set in .env only when the local-ai profile is used
       OLLAMA_URL: ${OLLAMA_URL:-}
     volumes:

@@ -1,0 +1,480 @@
+{
+  "formatVersion": 1,
+  "id": "harbor-kit",
+  "version": "1.0.0",
+  "name": "Harbor kit",
+  "creator": "Diabolic VTT",
+  "license": {
+    "id": "MIT",
+    "url": "https://github.com/D14b0l1c/diabolic-vtt/blob/main/LICENSE",
+    "attribution": "Diabolic VTT harbor kit",
+    "redistribution": "with-attribution"
+  },
+  "assets": [
+    {
+      "id": "grass",
+      "name": "Grass",
+      "kind": "ground",
+      "file": "grass.png",
+      "digest": "sha256:372d96e0a80614486a8db27dcde4b30a7eb4fe3f79285690a2faa85982fe5622",
+      "mime": "image/png",
+      "bytes": 8130,
+      "width": 192,
+      "height": 192,
+      "squares": [
+        2,
+        2
+      ]
+    },
+    {
+      "id": "sand",
+      "name": "Sand",
+      "kind": "ground",
+      "file": "sand.png",
+      "digest": "sha256:51072ccb9cea67b3071e111472783aa1d090d3c28d46ba8ddc5975a3cb33c424",
+      "mime": "image/png",
+      "bytes": 17903,
+      "width": 192,
+      "height": 192,
+      "squares": [
+        2,
+        2
+      ]
+    },
+    {
+      "id": "dirt",
+      "name": "Earth",
+      "kind": "ground",
+      "file": "dirt.png",
+      "digest": "sha256:2bc83ecf1bf3434f7704d4075e2a5e59a35e6cdd3089b1d5c583a0f690732297",
+      "mime": "image/png",
+      "bytes": 16813,
+      "width": 192,
+      "height": 192,
+      "squares": [
+        2,
+        2
+      ]
+    },
+    {
+      "id": "shallows",
+      "name": "Shallow water",
+      "kind": "ground",
+      "file": "shallows.png",
+      "digest": "sha256:7d6368e41eddc9c2655bea673a80fb0c02ab12950330b3608576ef771b8def56",
+      "mime": "image/png",
+      "bytes": 11975,
+      "width": 192,
+      "height": 192,
+      "squares": [
+        2,
+        2
+      ]
+    },
+    {
+      "id": "deep-water",
+      "name": "Deep water",
+      "kind": "ground",
+      "file": "deep-water.png",
+      "digest": "sha256:68c895bd8a14589ab5c91c3d1b8d3b5fc8f7f3d9d298ebb884f6c892a99574fb",
+      "mime": "image/png",
+      "bytes": 12891,
+      "width": 192,
+      "height": 192,
+      "squares": [
+        2,
+        2
+      ]
+    },
+    {
+      "id": "planks",
+      "name": "Planks",
+      "kind": "floor",
+      "file": "planks.png",
+      "digest": "sha256:79b977011fb9d6e9851eafb8d592675e77ff10177f4a96dd0fc95f2e5a5bb626",
+      "mime": "image/png",
+      "bytes": 12803,
+      "width": 192,
+      "height": 192,
+      "squares": [
+        2,
+        2
+      ]
+    },
+    {
+      "id": "flagstones",
+      "name": "Flagstones",
+      "kind": "floor",
+      "file": "flagstones.png",
+      "digest": "sha256:aed4ce2db3f9e820990e9283b64a28d4ca44fa5cab863745a6f2502338c5c568",
+      "mime": "image/png",
+      "bytes": 13972,
+      "width": 192,
+      "height": 192,
+      "squares": [
+        2,
+        2
+      ]
+    },
+    {
+      "id": "tiles",
+      "name": "Clay tiles",
+      "kind": "floor",
+      "file": "tiles.png",
+      "digest": "sha256:fc107cd363b299bec1e8ef4d37325b1ae90e6e9bc84c51942c5d36dd81ae538c",
+      "mime": "image/png",
+      "bytes": 11179,
+      "width": 192,
+      "height": 192,
+      "squares": [
+        2,
+        2
+      ]
+    },
+    {
+      "id": "stone-wall",
+      "name": "Stone wall",
+      "kind": "wall",
+      "file": "stone-wall.png",
+      "digest": "sha256:79def8e3cbcc53ffb227fdb2e77e8de1f09a46e8d5fb2dabb72efa548c6b2849",
+      "mime": "image/png",
+      "bytes": 2050,
+      "width": 192,
+      "height": 24,
+      "squares": [
+        2,
+        0.25
+      ]
+    },
+    {
+      "id": "timber-wall",
+      "name": "Timber wall",
+      "kind": "wall",
+      "file": "timber-wall.png",
+      "digest": "sha256:dd76ef80e1b96c9380ca9d2f1d828b555b04277674ebfd8ced19aa7ee258379d",
+      "mime": "image/png",
+      "bytes": 940,
+      "width": 192,
+      "height": 24,
+      "squares": [
+        2,
+        0.25
+      ]
+    },
+    {
+      "id": "oak-door",
+      "name": "Oak door",
+      "kind": "door",
+      "file": "oak-door.png",
+      "digest": "sha256:6d2025c5dcf2bb936c1559d69b3cd9694fb03e45e89d3c28b8072bd33dc9f463",
+      "mime": "image/png",
+      "bytes": 724,
+      "width": 96,
+      "height": 24,
+      "squares": [
+        1,
+        0.25
+      ]
+    },
+    {
+      "id": "iron-gate",
+      "name": "Iron gate",
+      "kind": "door",
+      "file": "iron-gate.png",
+      "digest": "sha256:dacefd3b3be2c60755fdcf3d819d83f4af01e02366300e5ac4966a00222de8b2",
+      "mime": "image/png",
+      "bytes": 329,
+      "width": 96,
+      "height": 24,
+      "squares": [
+        1,
+        0.25
+      ]
+    },
+    {
+      "id": "casement",
+      "name": "Window",
+      "kind": "window",
+      "file": "casement.png",
+      "digest": "sha256:a33b81955bb8f72119b9be3d42cf39d7b2cc9d4ea860947f8b267ff9fb6bcf62",
+      "mime": "image/png",
+      "bytes": 483,
+      "width": 96,
+      "height": 24,
+      "squares": [
+        1,
+        0.25
+      ]
+    },
+    {
+      "id": "barrel",
+      "name": "Barrel",
+      "kind": "prop",
+      "file": "barrel.png",
+      "digest": "sha256:aa809b5fd335c7459ab1de8de4927d227effaa5b6d9869e976a34176550e3eaf",
+      "mime": "image/png",
+      "bytes": 3926,
+      "width": 96,
+      "height": 96,
+      "squares": [
+        1,
+        1
+      ]
+    },
+    {
+      "id": "crate",
+      "name": "Crate",
+      "kind": "prop",
+      "file": "crate.png",
+      "digest": "sha256:5a1e02efbddc4267350adcde39341a611e22d9772c313e2ac90c64ef0453c4a7",
+      "mime": "image/png",
+      "bytes": 2711,
+      "width": 96,
+      "height": 96,
+      "squares": [
+        1,
+        1
+      ]
+    },
+    {
+      "id": "chest",
+      "name": "Chest",
+      "kind": "prop",
+      "file": "chest.png",
+      "digest": "sha256:99b0eeb8809be93c3108e9e101a63cd591f9aac82df19c0df3d11df38edc2341",
+      "mime": "image/png",
+      "bytes": 1908,
+      "width": 96,
+      "height": 96,
+      "squares": [
+        1,
+        1
+      ]
+    },
+    {
+      "id": "table",
+      "name": "Table",
+      "kind": "prop",
+      "file": "table.png",
+      "digest": "sha256:d758db5685c72a9d5c7b09691d64e3eea8b29b4e5f47bf2253ddee1713a2ebc7",
+      "mime": "image/png",
+      "bytes": 5974,
+      "width": 192,
+      "height": 96,
+      "squares": [
+        2,
+        1
+      ]
+    },
+    {
+      "id": "chair",
+      "name": "Chair",
+      "kind": "prop",
+      "file": "chair.png",
+      "digest": "sha256:b7848a4bfd4aff827566cc52c5ca3f17f6dbe2241678da4e1ad92e02d58726ec",
+      "mime": "image/png",
+      "bytes": 1383,
+      "width": 96,
+      "height": 96,
+      "squares": [
+        1,
+        1
+      ]
+    },
+    {
+      "id": "bed",
+      "name": "Bed",
+      "kind": "prop",
+      "file": "bed.png",
+      "digest": "sha256:0e55af45fe32e66020e7b2bbc02ae7b8804a1200c3bbc81191cdbd504dd5be24",
+      "mime": "image/png",
+      "bytes": 3950,
+      "width": 96,
+      "height": 192,
+      "squares": [
+        1,
+        2
+      ]
+    },
+    {
+      "id": "bookshelf",
+      "name": "Bookshelf",
+      "kind": "prop",
+      "file": "bookshelf.png",
+      "digest": "sha256:e7740d829076cbe9c875f3c156369d12b32f3af93863aea0dde2b123564b85fe",
+      "mime": "image/png",
+      "bytes": 1736,
+      "width": 192,
+      "height": 96,
+      "squares": [
+        2,
+        1
+      ]
+    },
+    {
+      "id": "rug",
+      "name": "Rug",
+      "kind": "prop",
+      "file": "rug.png",
+      "digest": "sha256:b8960a9658b067f7eccb41c9bdc36ccdf15f606e58c28ce03e1d9c9dacb001ae",
+      "mime": "image/png",
+      "bytes": 20731,
+      "width": 192,
+      "height": 288,
+      "squares": [
+        2,
+        3
+      ]
+    },
+    {
+      "id": "stairs",
+      "name": "Stairs",
+      "kind": "prop",
+      "file": "stairs.png",
+      "digest": "sha256:4cdef235bdcaa61ff99ab73feb41124759b53022953129c2abb5767a27d6ca99",
+      "mime": "image/png",
+      "bytes": 6028,
+      "width": 96,
+      "height": 192,
+      "squares": [
+        1,
+        2
+      ]
+    },
+    {
+      "id": "pillar",
+      "name": "Pillar",
+      "kind": "prop",
+      "file": "pillar.png",
+      "digest": "sha256:a029ed3c82e4bd682808f8b9625502c4b9cc9fdfb36e4dc232ab1b6038a7ae7a",
+      "mime": "image/png",
+      "bytes": 2106,
+      "width": 96,
+      "height": 96,
+      "squares": [
+        1,
+        1
+      ]
+    },
+    {
+      "id": "torch",
+      "name": "Wall torch",
+      "kind": "prop",
+      "file": "torch.png",
+      "digest": "sha256:ce9641a285c2732365c7eac63d08f1d70b4294f6fda38eed6d95dcc94ac98fe0",
+      "mime": "image/png",
+      "bytes": 2911,
+      "width": 96,
+      "height": 96,
+      "squares": [
+        1,
+        1
+      ]
+    },
+    {
+      "id": "lantern",
+      "name": "Lantern",
+      "kind": "prop",
+      "file": "lantern.png",
+      "digest": "sha256:a1f072cbefd2743b57c535138ea8b9f95cb48d6fe85f6019e5c355dd857bc49a",
+      "mime": "image/png",
+      "bytes": 5207,
+      "width": 96,
+      "height": 96,
+      "squares": [
+        1,
+        1
+      ]
+    },
+    {
+      "id": "rope",
+      "name": "Coil of rope",
+      "kind": "prop",
+      "file": "rope.png",
+      "digest": "sha256:e9d8ec247274bfbacf74184238d54db2775904221f0b4cea7624d0cec985e97b",
+      "mime": "image/png",
+      "bytes": 6922,
+      "width": 96,
+      "height": 96,
+      "squares": [
+        1,
+        1
+      ]
+    },
+    {
+      "id": "bollard",
+      "name": "Mooring post",
+      "kind": "prop",
+      "file": "bollard.png",
+      "digest": "sha256:717d55a65b92b79444e058bf0e3c385cd433f4c56ef3668c05ee0fc652662d6c",
+      "mime": "image/png",
+      "bytes": 3270,
+      "width": 96,
+      "height": 96,
+      "squares": [
+        1,
+        1
+      ]
+    },
+    {
+      "id": "boat",
+      "name": "Rowing boat",
+      "kind": "prop",
+      "file": "boat.png",
+      "digest": "sha256:aa49f4cea6c5e99d27a9027fcfc28a32d463426db49b58272bf61492de79157a",
+      "mime": "image/png",
+      "bytes": 10551,
+      "width": 96,
+      "height": 288,
+      "squares": [
+        1,
+        3
+      ]
+    },
+    {
+      "id": "rock",
+      "name": "Rock",
+      "kind": "prop",
+      "file": "rock.png",
+      "digest": "sha256:b7b98f60c031fe4aaab68a5d43bafac51e844f9d030429ef3a5fe0a365076b2d",
+      "mime": "image/png",
+      "bytes": 4516,
+      "width": 96,
+      "height": 96,
+      "squares": [
+        1,
+        1
+      ]
+    },
+    {
+      "id": "bush",
+      "name": "Bush",
+      "kind": "prop",
+      "file": "bush.png",
+      "digest": "sha256:8f768f4c0fc7d19098f88551469945192e681d09281aaad430875b2ca44a2dc9",
+      "mime": "image/png",
+      "bytes": 5539,
+      "width": 96,
+      "height": 96,
+      "squares": [
+        1,
+        1
+      ]
+    },
+    {
+      "id": "net",
+      "name": "Fishing net",
+      "kind": "prop",
+      "file": "net.png",
+      "digest": "sha256:4c100d2fd6dbf992eb661c445be8dd71e6bdc44280a8be97fed221625b02d3b9",
+      "mime": "image/png",
+      "bytes": 8337,
+      "width": 96,
+      "height": 96,
+      "squares": [
+        1,
+        1
+      ]
+    }
+  ]
+}

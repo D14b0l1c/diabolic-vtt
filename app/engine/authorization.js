@@ -42,6 +42,7 @@ const ROUTES = Object.freeze([
   { path: "/api/rules-catalog", need: "player" },
   { path: "/api/rules-catalog/entry", need: "player" },
   { path: "/api/upload", need: "player" },
+  { path: "/api/play/atlas", need: "player" },   // the region maps, as far as the asking screen may know them
   { path: "/api/saved-heroes", need: "player" },  // which of them a player is offered is decided by the server (savedHeroList)
   { prefix: "/api/saved-heroes/", need: "player" }, // hero files: only of a hero on that list; an imported one is the importer's own
   // the DM's own routes
@@ -57,6 +58,8 @@ const ROUTES = Object.freeze([
   { prefix: "/api/map-setups/", need: "dm" },
   { path: "/api/map-manage", need: "dm" },
   { path: "/api/map-upload", need: "dm" },
+  { path: "/api/map-projects", need: "dm" },       // rooms being drawn (docs/map-drafts.md)
+  { prefix: "/api/map-projects/", need: "dm" },
   // the campaign library and the Campaign Creator (docs/campaign-creator.md): making, saving, uploading, exporting and importing
   { prefix: "/api/creator", need: "dm" },
   { prefix: "/api/library/", need: "dm" },

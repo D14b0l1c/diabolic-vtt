@@ -1,0 +1,136 @@
+{
+  "schemaVersion": 1,
+  "boardId": "start-hall",
+  "role": "tactical",
+  "grid": {
+    "columns": 20,
+    "rows": 20,
+    "feetPerSquare": 5,
+    "pixelsPerSquare": 50
+  },
+  "frame": {
+    "datumId": "ground",
+    "originElevationFt": 0,
+    "axisSign": 1
+  },
+  "ambient": "dim",
+  "packRefs": [],
+  "layers": [
+    {
+      "id": "structure",
+      "order": 20,
+      "locked": false
+    }
+  ],
+  "entities": [
+    {
+      "id": "middle-wall",
+      "kind": "wall",
+      "layerId": "structure",
+      "a": [
+        10240,
+        0
+      ],
+      "b": [
+        10240,
+        20480
+      ]
+    },
+    {
+      "id": "hall-gate",
+      "kind": "opening",
+      "layerId": "structure",
+      "parentId": "middle-wall",
+      "offsetTicks": 9216,
+      "widthTicks": 2048
+    },
+    {
+      "id": "hidden-panel",
+      "kind": "opening",
+      "layerId": "structure",
+      "parentId": "middle-wall",
+      "offsetTicks": 16384,
+      "widthTicks": 1024,
+      "secret": true
+    },
+    {
+      "id": "low-wall",
+      "kind": "wall",
+      "layerId": "structure",
+      "a": [
+        2048,
+        6144
+      ],
+      "b": [
+        6144,
+        6144
+      ],
+      "heightFt": 4
+    },
+    {
+      "id": "hall-lamp",
+      "kind": "light",
+      "layerId": "structure",
+      "at": [
+        4608,
+        10752
+      ],
+      "brightFt": 15,
+      "dimFt": 35,
+      "heightFt": 8
+    },
+    {
+      "id": "ledge",
+      "kind": "terrain",
+      "layerId": "structure",
+      "points": [
+        [
+          12288,
+          8192
+        ],
+        [
+          15360,
+          8192
+        ],
+        [
+          15360,
+          12288
+        ],
+        [
+          12288,
+          12288
+        ]
+      ],
+      "label": "Stone ledge",
+      "elevationFt": 10
+    },
+    {
+      "id": "ramp",
+      "kind": "terrain",
+      "layerId": "structure",
+      "points": [
+        [
+          1024,
+          14336
+        ],
+        [
+          5120,
+          14336
+        ],
+        [
+          5120,
+          18432
+        ],
+        [
+          1024,
+          18432
+        ]
+      ],
+      "slope": {
+        "toward": "right",
+        "fromFt": 0,
+        "toFt": -15
+      }
+    }
+  ]
+}

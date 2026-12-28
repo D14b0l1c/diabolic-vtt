@@ -297,7 +297,7 @@ body.sheet-wide:not(.dm) #sidePanel #sheet:not([hidden]) { position: fixed; inse
 #mapMode { display: flex; gap: 4px; } #mapMode button { flex: 1; min-width: 0; } #mapMode button.on { background: var(--accent); color: var(--accent-ink); }
 /* a game being played: no building tools (dm-modes.js; they are there in a Create session) */
 body.no-build :is(#dmModeBuild, #mapMode, #mapManage, #gridRowSquares, #gridRowLines, #gridAlignment, #mapEditor, #mapSetups, #mapUploadBox, #formRegionTools, #mapMaterials) { display: none !important; }
-.tab[data-mode="play"] :is(#mapManage, #gridRowSquares, #gridRowLines, #gridAlignment, #mapEditor, #mapSetups, #mapUploadBox),
+.tab[data-mode="play"] :is(#mapManage, #gridRowSquares, #gridRowLines, #gridAlignment, #mapEditor, #mapSetups, #mapDraw, #mapUploadBox),
 .tab[data-mode="build"] :is(#allHere, #mapVisionStatus, #mapVisionSwitch, #mapVisionCheck, #exitSealControls, #roomLightPanel, #mapForgetRow, #areaTools, #heroPreview, #mapPinTools, #sketchTools) { display: none !important; }
 /* the DM's Characters tab, one kind at a time (character-filter.js): the buttons name the kind, so the list's own headings go */
 #charFilter { display: flex; gap: 4px; } #charFilter button { flex: 1; min-width: 0; } #charFilter button.on { background: var(--accent); color: var(--accent-ink); }
@@ -717,7 +717,7 @@ aside .tab.chat #log { contain: size; }
 .mh-abils, .mh-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; } .mh-abils b { color: var(--accent); }
 .mh-big { width: 100%; } .go { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: bold; }
 .mh-atk { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; } .mh-atk b, .mh-atk .mh-wide { grid-column: 1 / -1; } .mh-atk b small { font-weight: normal; }
-#wiz, #savedHeroes, #healAsk { position: fixed; inset: 0; background: var(--scrim); display: grid; place-items: center; z-index: 40; }
+#wiz, #savedHeroes, #healAsk, #regionMap { position: fixed; inset: 0; background: var(--scrim); display: grid; place-items: center; z-index: 40; }
 #savedHeroes .tm-card { width: min(460px, 96vw); } #savedHeroes .sh-row { display: flex; gap: 6px; align-items: stretch; } #savedHeroes .sh-row > button:first-child { flex: 1; } #savedHeroes .sh-row > .danger, #savedHeroes .sh-row > .ghost { flex: none; }
 #savedHeroes .sh-file { border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; margin: 8px 0; }
 .wz { display: flex; flex-direction: column; gap: 6px; font-size: var(--fs-field); } .wz input { font-size: var(--fs-large); padding: 10px; }
@@ -1181,6 +1181,12 @@ body.characters { display: block; height: auto; min-height: 100vh; overflow: aut
 #chMsg:empty { display: none; }
 #characters a, #toCharacters a { color: var(--gold); }
 
+/* the region map (region-map.js) */
+#regionMap .tm-card { display: block; width: min(720px, 96vw); max-height: 94vh; overflow: auto; } #regionMap ul { padding-left: 20px; } #regionMap li { margin: 6px 0; }
+.rm-chart { display: block; width: 100%; max-width: 600px; aspect-ratio: 1; margin: 8px 0; background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius); }
+.rm-lines path { stroke: var(--line); stroke-width: 1; opacity: .5; } .rm-place { cursor: pointer; } .rm-place polygon { fill: var(--accent); fill-opacity: .25; stroke: var(--gold); stroke-width: 4; }
+.rm-place text { fill: var(--ink); font-size: 34px; paint-order: stroke; stroke: var(--bg); stroke-width: 8px; } .rm-place circle { fill: var(--gold); } .rm-place:is(.chosen, .here) polygon { fill-opacity: .5; }
+.rm-place:focus-visible polygon { stroke: var(--ink); stroke-width: 9; } .rm-draft { fill: none; stroke: var(--gold); stroke-width: 5; stroke-dasharray: 14 10; } .rm-corner { fill: var(--gold); }
 /* the DM's preview of one hero (hero-preview-panel.js): a plain bar over the map, and dimmed tokens that hero cannot see */
 #heroPreviewBanner { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); z-index: 6; max-width: calc(100% - 20px); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; background: var(--bg); color: var(--ink); border: 2px solid var(--accent); border-radius: 8px; padding: 6px 10px; font-weight: 600; }
 #heroPreview { margin-top: 6px; } #heroPreview small { display: block; margin: 4px 0; }

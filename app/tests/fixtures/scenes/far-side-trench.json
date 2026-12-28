@@ -1,0 +1,93 @@
+{
+  "schemaVersion": 1,
+  "boardId": "far-side-trench",
+  "role": "tactical",
+  "grid": {
+    "columns": 19,
+    "rows": 14,
+    "feetPerSquare": 5,
+    "widthPx": 1000,
+    "heightPx": 740,
+    "squareSizePx": 50.5,
+    "offsetXPx": 12.25,
+    "offsetYPx": 7.75
+  },
+  "frame": {
+    "datumId": "sea",
+    "originElevationFt": -12000,
+    "axisSign": -1
+  },
+  "ambient": "dark",
+  "packRefs": [],
+  "layers": [
+    {
+      "id": "structure",
+      "order": 0,
+      "locked": true
+    }
+  ],
+  "entities": [
+    {
+      "id": "bridge",
+      "kind": "terrain",
+      "layerId": "structure",
+      "points": [
+        [
+          4096,
+          4096
+        ],
+        [
+          12288,
+          4096
+        ],
+        [
+          12288,
+          6144
+        ],
+        [
+          4096,
+          6144
+        ]
+      ],
+      "elevationFt": 20,
+      "underFt": 15
+    },
+    {
+      "id": "rail",
+      "kind": "wall",
+      "layerId": "structure",
+      "a": [
+        4096,
+        4096
+      ],
+      "b": [
+        12288,
+        4096
+      ],
+      "heightFt": 3,
+      "onLevel": "bridge"
+    },
+    {
+      "id": "slant",
+      "kind": "wall",
+      "layerId": "structure",
+      "a": [
+        2048,
+        8192
+      ],
+      "b": [
+        10240,
+        12288
+      ]
+    },
+    {
+      "id": "arrow-slit",
+      "kind": "opening",
+      "layerId": "structure",
+      "parentId": "slant",
+      "type": "window",
+      "offsetTicks": 2000,
+      "widthTicks": 700
+    }
+  ]
+}
