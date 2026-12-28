@@ -452,6 +452,7 @@
                       "type": "array",
                       "items": {
                         "enum": [
+                          "collections",
                           "drawings",
                           "region-maps"
                         ]
@@ -13668,6 +13669,7 @@
             "type": "array",
             "items": {
               "enum": [
+                "collections",
                 "drawings",
                 "region-maps"
               ]
