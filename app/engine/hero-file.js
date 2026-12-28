@@ -50,12 +50,13 @@ function uses(sheet) {
 const has = (list, id) => arr(list).some(x => x && x.id === id);
 const inCustom = (build, place, id) => isObj(build) && isObj(build.custom) && place.custom.some(k => has(build.custom[k], id));
 
-// The race, subclasses and background chosen from a list that is not the SRD's: [{ id, name }]. The builder copies those into the build
+// The race, class, subclasses and background chosen from a list that is not the SRD's: [{ id, name }]. The builder copies those into the build
 // when they are chosen (builder-core.js). A subclass of a collection is a "subclass" there and a "class" in the rules catalog.
 function copied(build) {
   const custom = isObj(build.custom) ? build.custom : {}, race = isObj(build.race) && isObj(build.race.custom) ? [{ ref: build.race.ref, name: build.race.custom.name }] : [];
   const subclass = d => ({ ...d, ref: String(d.ref).replace(/^(hb-[^:]+):class:/, "$1:subclass:") });
-  return [...race, ...arr(custom.subclasses).filter(d => isObj(d) && isObj(build.subclasses) && build.subclasses[d.classId] === d.id).map(subclass), ...arr(custom.backgrounds).filter(d => isObj(d) && d.id === build.backgroundId)]
+  const classes = new Set(arr(build.advancement).map(e => isObj(e) && e.classId));
+  return [...race, ...arr(custom.classes).filter(d => isObj(d) && classes.has(d.id)), ...arr(custom.subclasses).filter(d => isObj(d) && isObj(build.subclasses) && build.subclasses[d.classId] === d.id).map(subclass), ...arr(custom.backgrounds).filter(d => isObj(d) && d.id === build.backgroundId)]
     .filter(d => typeof d.ref === "string" && d.ref.includes(":")).map(d => ({ id: d.ref, name: String(d.name || d.ref) }));
 }
 // The sheet with the numbers of the table's own, campaign and homebrew entries written into its build, and where they come from.

@@ -97,6 +97,10 @@ test("a race, background or subclass chosen from a collection is on record too",
   const out = HeroFile.write({ sheet: { id: "h", name: "H", build: BuildSheet.cleanBuild(b) }, catalogs: plainLists, origin: () => PIER });
   assert.deepEqual(out.content.map(e => [e.name, e.pin && e.pin.ref]), [["Tidefolk", "hb-pier-nights:race:tidefolk"], ["Way of the Tide", "hb-pier-nights:subclass:way-of-the-tide"], ["Dockhand", "hb-pier-nights:background:dockhand"]]);
   assert.equal(out.hero.build.origins.length, 1, "one record for one collection");
+  // a whole class of a collection, once a build may hold one
+  const tide = "hb-pier-nights:class:tidecaller", one = (id, classId) => HeroFile.contentOf({ build: { advancement: [{ classId }], custom: { classes: [{ id, ref: tide, name: "Tidecaller" }] }, origins: [{ ids: [tide], ...PIER }] } });
+  assert.deepEqual(one("tidecaller-x", "tidecaller-x").map(e => [e.name, e.pin.ref]), [["Tidecaller", tide]]);
+  assert.deepEqual(one("tidecaller-x", "fighter"), [], "not the hero's class any more");
   assert.doesNotThrow(() => BuildSheet.applyBuild({ build: out.hero.build }, plainLists));
 });
 
