@@ -88,7 +88,7 @@ function renderMonster() {
     <button id="mPlace">Place one (hidden)</button>
     ${m.brew && m.collection ? `How many: <select id="mCount" aria-label="How many monsters">${Array.from({ length: 12 }, (_, i) => `<option ${i + 1 === brewCount ? "selected" : ""}>${i + 1}</option>`).join("")}</select>
       <button id="mEncBrew" class="enc">Build encounter here</button>` : ""}
-    ${m.brew ? `<small>Homebrew${m.collection ? ": " + esc(m.collection.id) + " " + esc(m.collection.version) + ", by " + esc(m.collection.author) : ""}</small>` : u ? `<button id="mEnc" class="enc">Place ${esc(who)} here</button>` : dest ?
+    ${m.brew ? `<small>${m.collection ? "Homebrew: " + esc(m.collection.id) + " " + esc(m.collection.version) + ", by " + esc(m.collection.author) : ""}</small>` : u ? `<button id="mEnc" class="enc">Place ${esc(who)} here</button>` : dest ?
       `<button id="mEncDie" class="enc">Build from the Devil's Die: ${dest.groups.map(g => g.d4).join(" + ")} = ${dest.groups.reduce((a, g) => a + g.d4, 0)}</button>` :
       built ? `<small>This round's encounter for this lair is built.</small>` :
       `Groups entering: <select id="mGroups">${[1, 2, 3, 4].map(n => `<option ${n === groupsIn ? "selected" : ""}>${n}</option>`).join("")}</select>

@@ -7,6 +7,7 @@ const crypto = require("node:crypto");
 const SafeWrite = require("../../engine/safe-write.js");
 const { StorageError } = require("../contract.js");
 const Assets = require("../sqlite/assets.js");
+const Collections = require("../sqlite/collections.js");
 const Direct = require("../sqlite/direct.js");
 const Generations = require("../sqlite/generations.js");
 const Games = require("../repositories/games.js");
@@ -37,8 +38,29 @@ async function* rowFiles(storage) {
   for (const { heroId } of await heroes.listHeroes()) { const h = await heroes.readHero(heroId); yield { path: Layout.heroFile(Documents.heroName(heroId)), kind: "saved-hero", text: Documents.joinHero(h), modifiedAt: h.savedAt }; }
 }
 
+// What the Workshop has installed goes into a database of its own beside the files, as the Workshop's store makes one when the games are
+// files (engine/workshop-library.js): it knows of a game only which versions it uses. Answers { collections, versions, games }, or null
+// when nothing is installed; then the folder gets no database.
+async function withCollections(folder, from, games, assets, runtime) {
+  const { digest, ...n } = Collections.about(from, games.map(g => g.gameId)) ?? {};
+  if (!digest) return null;
+  return Generations.maintain(folder, runtime, async (lock, sqlite) => {
+    const made = Generations.begin(lock, crypto.randomUUID(), sqlite);
+    try {
+      const own = Assets.create(folder), using = games.filter(g => from.prepare("SELECT 1 FROM game_releases WHERE game_id = ? LIMIT 1").get(g.gameId)), there = Games.create(Direct.over(made.db));
+      Collections.copy(from, made.db, (d, bytes) => own.keep(assets.pathOf(d), { digest: d, bytes }));
+      own.flush();
+      for (const { gameId, ruleset, layout } of using) await there.addGame({ gameId, ruleset, layout });
+      Collections.copyUses(from, made.db, using.map(g => g.gameId));
+      if (Collections.about(made.db, games.map(g => g.gameId)).digest !== digest) throw new StorageError("DATABASE_DAMAGED", "The installed collections were not written as they are.");
+      Generations.activate(lock, folder, made.finish(), sqlite, { recover: true }); // there is no marker yet: the folder is new
+    } catch (e) { made.abandon(); throw e; }
+    return n;
+  });
+}
+
 // dataDir: the folder with the database. out: a folder that is not there yet, or is empty. generation: which copy; without it the one in
-// use, or the only one. The folder gets its name when everything is in it. Answers { generation, files, bytes, kinds }.
+// use, or the only one. The folder gets its name when everything is in it. Answers { generation, files, bytes, kinds, collections }.
 async function exportFiles(dataDir, out, { generation, ...runtime } = {}) {
   const to = path.resolve(out);
   if (fs.existsSync(to) && fs.readdirSync(to).length) throw new StorageError("PRIOR_DATA", "The folder " + to + " is not empty. An export needs one of its own.");
@@ -58,7 +80,7 @@ async function exportFiles(dataDir, out, { generation, ...runtime } = {}) {
       if (no) throw new StorageError("CONSTRAINT", "The path " + JSON.stringify(name) + " " + no + ".");
       paths.add(name);
       fs.mkdirSync(path.dirname(file), { recursive: true });
-      write(file, { flag: "wx", mode: kind === "sign-in" ? 0o600 : 0o666 });
+      write(file, { flag: "wx", mode: Layout.modeOf(kind) });
       if (modifiedAt !== null) fs.utimesSync(file, new Date(), (modifiedAt + 0.01) / 1000); // the list of backups goes by it; a little more, or the disk rounds it down to the millisecond before
       report.files++; report.bytes += bytes; report.kinds[kind] = (report.kinds[kind] || 0) + 1;
     };
@@ -69,8 +91,8 @@ async function exportFiles(dataDir, out, { generation, ...runtime } = {}) {
       // After a server has played from it, the folder beside the database has the files, with what was added and removed since.
       const played = await inPlace(storage);
       if (played && id === place.generation) { // what a stopped server had begun with a folder is ended first, as its next start would
-        const records = new Map((await Games.create(storage).listGames()).map(g => [g.gameId, JSON.parse(g.record)]));
-        Unsettled.settleAll(path.resolve(dataDir), gameId => records.get(gameId));
+        const rows = new Map((await Games.create(storage).listGames()).map(g => [g.gameId, g]));
+        Unsettled.settleAll(path.resolve(dataDir), gameId => (rows.has(gameId) ? JSON.parse(rows.get(gameId).record) : undefined), gameId => rows.get(gameId) ?? null);
       }
       const beside = played ? look(path.resolve(dataDir)) : null;
       if (beside?.refused.length) throw new StorageError("STORAGE_IO", JSON.stringify(beside.refused[0].path) + " cannot be read (" + beside.refused[0].why + ").");
@@ -82,6 +104,7 @@ async function exportFiles(dataDir, out, { generation, ...runtime } = {}) {
         if (f.digest && !assets.sound(f.digest, f.bytes)) throw new StorageError("DATABASE_DAMAGED", "The stored file of " + JSON.stringify(f.path) + " is missing or changed.");
         put(f, (file, how) => { fs.writeFileSync(file, "", how); if (f.digest) fs.copyFileSync(assets.pathOf(f.digest), file); });
       }
+      report.collections = await withCollections(stage, storage.db, await Games.create(storage).listGames(), assets, runtime);
       if (fs.existsSync(to)) fs.rmdirSync(to);
       SafeWrite.move(stage, to);
       SafeWrite.flushFolder(path.dirname(to));
@@ -92,10 +115,11 @@ async function exportFiles(dataDir, out, { generation, ...runtime } = {}) {
 }
 
 // Compares two data folders file by file: { same, json, left, different, missing, extra }. same: how many are the same to the last byte; json:
-// those with another spacing or order of keys and nothing else; left: those of the first that an export leaves out, because they
+// those with another spacing or order of keys and nothing else; the installed collections of both count as one more. left: those of the first that an export leaves out, because they
 // say nothing; the other three are lists of paths, and empty when nothing is lost or changed.
 function compareFolders(before, after) {
   const of = dir => new Map(look(path.resolve(dir)).files.filter(f => !f.database).map(f => [f.path, f])), a = of(before), b = of(after);
+  const games = [...new Set([...a.keys()].map(p => Layout.classify(p)).filter(c => c.gameId && !["other", "temporary"].includes(c.kind)).map(c => c.gameId))], [was, is] = [before, after].map(dir => Collections.look(path.resolve(dir), games));
   const out = { same: 0, json: [], left: [], different: [], missing: [], extra: [...b.keys()].filter(p => !a.has(p)) };
   for (const [name, f] of a) {
     const { kind } = Layout.classify(name), other = b.get(name), json = ["game-record", "saved-hero", "map-names"].includes(kind);
@@ -104,6 +128,7 @@ function compareFolders(before, after) {
     const [x, y] = json ? [f, other].map(o => Json.parse(fs.readFileSync(o.from))) : [{ problem: "not kept in parts" }];
     out[!x.problem && !y.problem && Json.same(x.value, y.value) ? "json" : "different"].push(name);
   }
+  if (was?.digest !== is?.digest) out[!was ? "extra" : !is ? "missing" : "different"].push("db (the installed collections)");
   return out;
 }
 

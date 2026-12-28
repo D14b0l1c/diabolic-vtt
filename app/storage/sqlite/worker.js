@@ -6,6 +6,7 @@ const { OPERATIONS, StorageError, packError } = require("../contract.js");
 const { loadSqlite, mapError, openDatabase, configure, transaction } = require("./connection.js");
 const Migrations = require("./migrations/index.js");
 const { perform } = require("./operations.js");
+const Details = require("./details.js");
 
 let db = null, epoch = 0;
 
@@ -20,6 +21,7 @@ function open({ file, installation, generation, migrate }) {
   configure(db);
   const applied = Migrations.applyMigrations(db, migrations);
   epoch = transaction(db, () => db.prepare("UPDATE installation SET writer_epoch = writer_epoch + 1 RETURNING writer_epoch AS n").get().n);
+  Details.fill(db); // what an earlier version of the program published, or an interrupted run left
   return { schemaVersion: migrations.length, applied, writerEpoch: epoch };
 }
 

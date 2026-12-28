@@ -16702,7 +16702,7 @@
             "dmConnection": []
           }
         ],
-        "description": "Only on a server started with `WORKSHOP=1` and `WORKSHOP_STORE=1`; otherwise 404. The DM's. A monster of the collections the running game uses, or one that is still on its maps.",
+        "description": "The DM's. A monster of the collections the running game uses (on a server started with `WORKSHOP=1` and `WORKSHOP_STORE=1`), or one that is still on its maps, also with the Workshop off; otherwise 404.",
         "responses": {
           "200": {
             "description": "The monster.",

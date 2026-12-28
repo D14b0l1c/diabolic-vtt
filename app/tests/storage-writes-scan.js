@@ -5,7 +5,7 @@
 // functions a place stands in are followed by their brackets. Line numbers play no part.
 //   - any mention of a node:fs function that changes the disk, whether it is called there or handed on
 //   - openSync / open, unless its second argument is "r"
-//   - a call of SafeWrite.replaceFile and of the names in the list's "writers": the app's own functions that write. Only name(...)
+//   - a call of SafeWrite.replaceFile or SafeWrite.move and of the names in the list's "writers": the app's own functions that write. Only name(...)
 //     is seen, not such a function handed on by its name
 //   - ways to write this cannot follow: node:fs taken apart or under another name than one plain const, fs[...], and modules that
 //     can write by themselves (child processes, workers, SQLite). They are reported as calls named "unseen: ...".
@@ -113,7 +113,7 @@ function scanText(src, { writers = [] } = {}) {
     for (const m of code.matchAll(new RegExp("(?<![\\w$.])" + n + "(?![\\w$])(?!\\s*(\\.|\\?\\.))", "g")))
       if (!/^\s*=\s*require/.test(code.slice(m.index + name.length)) && !/[.]\s*$/.test(code.slice(0, m.index).slice(-3)) && !/^\s*:/.test(code.slice(m.index + name.length))) add(m.index, "unseen: fs under another name");
   }
-  for (const name of ["SafeWrite.replaceFile", ...writers]) {
+  for (const name of ["SafeWrite.replaceFile", "SafeWrite.move", ...writers]) {
     // name(...) here; not where it is made, and not the same word after another dot
     const [word, arg] = name.split("("), n = word.replace(/[.$]/g, "\\$&");
     for (const m of code.matchAll(new RegExp("(?<![\\w$.])" + n + "\\s*\\(" + (arg ? "\\s*" + arg.replace(/\)$/, "\\s*\\)") : ""), "g")))

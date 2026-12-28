@@ -70,7 +70,7 @@ const KINDS = [
   ["sign-in", /^auth\.json$/], ["active-game", /^games\/active\.json$/], ["game-record", /^games\/[^/]+\/game\.json$/],
   ["library-campaign", /^campaigns\/(custom|prebuilt)\//], ["saved-hero", /^saved-heroes\//], ["database", /^db\//], ["workshop-import", /^workshop-imports\//], ["map-drawing", /^atlas\//], ["workshop-creators", /^workshop-creators\//],
   ["temporary", /^games\/\.unsettled-/], ["pinned-campaign", /^games\/[^/]+\/campaign\//],
-  ...[["live-state", "state\\.json$"], ["map-names", "map-names\\.json$"], ["map-release", "map-releases\\.json$"], ["region-map", "map-atlas\\.json$"], ["room-setup", "map-configs/"], ["token-picture", "uploads/"], ["map-picture", "map-uploads/"], ["backup", "backups/"],
+  ...[["live-state", "state\\.json$"], ["map-names", "map-names\\.json$"], ["map-release", "map-releases\\.json$"], ["region-map", "map-atlas\\.json$"], ["room-setup", "map-configs/"], ["token-picture", "uploads/"], ["map-picture", "map-uploads/"], ["backup-part", "backups/[^/]+/[^/]+\\.json$"], ["backup", "backups/"], ["unfinished-restore", "restore-unfinished\\.json$"],
     ["reset-copy", "state-before-reset-[^/]*\\.json$"], ["unread-state", "state\\.corrupt-[^/]*\\.json$"]].map(([kind, place]) => [kind, new RegExp("^(games/[^/]+/)?" + place)]),
 ];
 const kindOf = rel => (KINDS.find(([, place]) => place.test(rel)) || ["unknown"])[0];
@@ -115,18 +115,18 @@ function writing(fn, what) {
     throw e;
   }
 }
-// Reads a file to its end: { bytes, sha256, key }, key being null when it changed meanwhile. sink is given each piece.
+// Reads a file to its end: { bytes, sha256, key, date }, key being null when it changed meanwhile. sink is given each piece.
 function read(file, sink) {
   const fd = fs.openSync(file, fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW || 0));
   try {
-    const keyOf = s => s.size + ":" + s.mtimeNs + ":" + s.ctimeNs, before = keyOf(fs.fstatSync(fd, { bigint: true }));
+    const keyOf = s => s.size + ":" + s.mtimeNs + ":" + s.ctimeNs, stat = fs.fstatSync(fd, { bigint: true }), before = keyOf(stat);
     const hash = crypto.createHash("sha256"), piece = Buffer.allocUnsafe(1 << 20);
     let bytes = 0;
     for (let n; (n = fs.readSync(fd, piece, 0, piece.length, null)); bytes += n) { const part = piece.subarray(0, n); hash.update(part); sink?.(part); }
-    return { bytes, sha256: hash.digest("hex"), key: keyOf(fs.fstatSync(fd, { bigint: true })) === before ? before : null };
+    return { bytes, sha256: hash.digest("hex"), key: keyOf(fs.fstatSync(fd, { bigint: true })) === before ? before : null, date: Math.round(Number(stat.mtimeNs) / 1e6) };
   } finally { fs.closeSync(fd); }
 }
-// Copies one file to a new one that only the owner may read, flushed to the disk. A failure to read is thrown as it is.
+// Copies one file with its date to a new one that only the owner may read, flushed to the disk. A failure to read is thrown as it is.
 function copy(from, to, what) {
   let fd;
   try {
@@ -135,6 +135,8 @@ function copy(from, to, what) {
       writing(() => { for (let done = 0; done < part.length;) done += fs.writeSync(fd, part, done); }, what);
     });
     fd ??= open(to, what); // an empty file
+    // the DM's list of earlier moments of a game goes by the date; a little more, or a disk rounds it down. Some disks keep none
+    try { fs.futimesSync(fd, new Date(), (r.date + 0.01) / 1000); } catch {}
     writing(() => flush(fd), what);
     return r;
   } finally { if (fd !== undefined) fs.closeSync(fd); }

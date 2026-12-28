@@ -21,7 +21,7 @@ const { performance } = require("node:perf_hooks");
 const crypto = require("node:crypto");
 const { StorageError } = require("./contract.js");
 
-const WAITING = 256, AGAIN_MS = 2000;
+const WAITING = 256, AGAIN_MS = 2000, LATE_MS = 2000;
 const refusal = (code, message) => Object.assign(new Error(message), { name: "TurnRefused", code });
 // What the sender of a turn is told. The database's own words are for the log.
 const WORDS = {
@@ -37,7 +37,7 @@ const WORDS = {
 };
 const refused = code => refusal(code, WORDS[code]);
 
-function create({ outbox, hooks, log = m => console.error(m), againMs = AGAIN_MS, waiting = WAITING }) {
+function create({ outbox, hooks, log = m => console.error(m), againMs = AGAIN_MS, lateMs = LATE_MS, waiting = WAITING }) {
   const queue = [];
   let now = null, unknown = false, closing = null, failing = null, lastError = null, lastCommitAt = null, lastCommitMs = null, commits = 0;
   let asked = false; // the running turn said that it changed something
@@ -46,20 +46,29 @@ function create({ outbox, hooks, log = m => console.error(m), againMs = AGAIN_MS
   //   work     does it, at once. What it throws undoes it. An answer of 400 or more is a refusal and undoes it too
   //   still    it cannot change anything (a picture): nothing is looked for afterwards
   //   prepare  a promise to wait for before; check  gives a refusal at the head of the queue, or null
+  //   must     it cannot be done another time (a screen that has gone): only a stop refuses it, and a pause or a long line does not
   //   command  () => { principal, id, digest, epoch, seen, passing, revision }: a change that is made once however often it is sent.
   //            seen: the revision its sender had last been told when it was named; passing: its receipt is kept for a time only
   // Answers a promise of { ok, error }. It never fails.
   function run(turn) {
     return new Promise(done => {
       const t = { ...turn, done, since: performance.now() };
-      const no = closing ? "STOPPING" : unknown ? "GAME_PAUSED" : queue.length >= waiting ? "TOO_BUSY" : "";
+      const no = closing ? "STOPPING" : t.must ? "" : unknown ? "GAME_PAUSED" : queue.length >= waiting ? "TOO_BUSY" : "";
       if (no) return end(t, refused(no));
       queue.push(t);
       pump();
     });
   }
-  // A timer comes again by itself, so it does not stand in line; and it does not try a disk that has just refused.
-  const runNow = work => (now || queue.length || failing || closing ? null : run({ work, quiet: true }));
+  // A timer comes again by itself, so it does not stand in line; and it does not try a disk that has just refused. But at a table that is
+  // never idle it would not come at all, and a fight would stand still: once it has been passed over for so long it takes its place.
+  const timers = new Map(); // work: when it last had its turn, or Infinity while it stands in line
+  function runNow(work) {
+    if (failing || closing) return null;
+    if (!timers.has(work)) timers.set(work, performance.now());
+    if ((now || queue.length) && performance.now() - timers.get(work) < lateMs) return null;
+    timers.set(work, Infinity);
+    return run({ work, quiet: true }).finally(() => timers.set(work, performance.now()));
+  }
 
   let pumping = false;
   function pump() {
@@ -137,7 +146,7 @@ function create({ outbox, hooks, log = m => console.error(m), againMs = AGAIN_MS
           log("IT IS NOT KNOWN WHETHER THE LAST CHANGE WAS SAVED (" + e.message + "; " + x.message + "). The game is paused.");
           unknown = true; failing = "COMMIT_UNCERTAIN";
           t.told = true; outbox.letGo(t); end(t, refused("SAVE_UNCERTAIN"));
-          for (const w of queue.splice(0)) end(w, refused("GAME_PAUSED"));
+          for (const w of queue.splice(0)) w.must ? queue.push(w) : end(w, refused("GAME_PAUSED"));
         }
         if (closing) return next(t, null);
         await new Promise(r => setTimeout(r, againMs));

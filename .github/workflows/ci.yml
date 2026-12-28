@@ -47,6 +47,28 @@ jobs:
       - name: Startup smoke test (no container)
         run: node tools/ci/smoke-health.js --server --timeout 60
 
+  # The same tests with every server playing from the database (docs/engineering/sqlite-foundation.md). The tests that cannot pass that
+  # way are in app/tests/on-database/listed.json, each with its reason; one that passes after all fails the job until it is taken off.
+  database-tests:
+    name: Tests on the database, part ${{ matrix.part }} of 3
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ["1", "2", "3"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+      - name: Name the commit
+        run: echo "Tests on the database, part ${{ matrix.part }}, for commit $GITHUB_SHA" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Every test that starts a server, on the database
+        run: node app/tests/on-database/run.js --part ${{ matrix.part }}/3
+
   # Python 3.11 to 3.14 on Linux and 3.14 on Windows must pass (the tools handle Windows paths).
   # 3.15 runs as forward-compatibility evidence and does not block a merge.
   python-tools:
@@ -270,6 +292,8 @@ jobs:
           rm -r "$RUNNER_TEMP/packs"/*/ && cp -r "$table/packs/." "$RUNNER_TEMP/packs/"
           docker restart "$CONTAINER-packs"
           docker exec "$CONTAINER-packs" node installer/cli.js probe --expect starter-campaign,winter-wonderland --absent halloween-haunted-mansion
+      - name: To the database and back with Docker, by the guide's own commands (about two minutes; removes what it makes)
+        run: node tools/ci/docker-switch.js
       - name: Container log
         if: always()
         run: |

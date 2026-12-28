@@ -97,7 +97,7 @@ test("the expedition through Sounding Reach and back, with no DM, through a rest
 
   // from here on only the players' own screens do anything
   const latest = who => players[who].messages.filter(x => x.state || x.type === "playerDoorMarkers").map(x => x.state || x).at(-1), state = who => players[who].messages.filter(x => x.state).at(-1).state;
-  const walk = async (who, c, r) => { const k = token(who), a = await act(who, { type: "move", id: k.id, x: (c + 0.5) / 12, y: (r + 0.5) / 12 }); assert.ok(a.status < 300, JSON.stringify(a.body)); await until(who + " stands on " + [c, r] + " and not on " + square(who), () => square(who).join() === [c, r].join()); };
+  const walk = async (who, c, r) => { const k = token(who), a = await act(who, { type: "move", id: k.id, x: (c + 0.5) / 12, y: (r + 0.5) / 12 }); assert.ok(a.status < 300, JSON.stringify(a.body)); await until(who + " stands on " + [c, r] + " and not on " + square(who), () => square(who).join() === [c, r].join()); await until("the screen of " + who + " shows it", () => { const own = state(who).tokens.find(x => x.id === k.id); return own && [Math.floor(own.x * 12), Math.floor(own.y * 12)].join() === [c, r].join(); }); };
   const wayOf = (who, name) => until(who + " sees: " + name, () => (((latest(who).playerExits || {}).exits) || []).find(x => x.name === name && x.travel.here));
   let n = 0; const go = async (who, name, to) => {
     const way = await wayOf(who, name), id = "r" + ++n, told = Environment.tell({ environment: REACH.find(r => r[0] === to)[2], frame: { ...Environment.frameOf(Environment.of(REACH.find(r => r[0] === to)[2])), originElevationFt: REACH.find(r => r[0] === to)[3] } });

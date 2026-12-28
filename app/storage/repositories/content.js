@@ -59,6 +59,16 @@ function create(storage) {
   // One definition of one release, or null. The key alone does not say which.
   const readDefinition = ({ key, releaseId }, { principal, gameId } = {}) => ask("definition.read", { key, releaseId, principal, gameId });
 
+  // The entries of one kind in a game, by name: [{ key, kind, name, dmOnly, releaseId, sourceId, collection, details, lists }]. details has the columns of
+  // the kind's table, lists the rows of the tables beside it. Only from the releases the game uses. role: "dm" or "player"; a player, which is
+  // what it means when missing, never gets an entry that is for the DM only. filters, by kind: spell { level, school, class, ritual,
+  // concentration }, monster { type, size, class, challenge, challengeFrom, challengeTo } with a challenge as "1/4", magic-item { rarity,
+  // attunement }, npc { race, class }, subclass { class }, subrace { race }, weapon and armor { category }. text is a part of the name.
+  const findDefinitions = ({ gameId, role, kind, text, filters, limit, offset }) => ask("definition.find", { gameId, role, kind, text, filters, limit, offset });
+
+  // Whether the detail tables say what the definitions say: { ok, releases, wrong }.
+  const checkDetails = () => ask("content.check", {});
+
   // A release as the pack it was: { pack, text, digest, shareable }, or null. Only for its keeper; being in a game that uses it is
   // not enough. shareable is false when its license or that of one of its files does not let it be passed on.
   async function exportRelease(releaseId, { principal }) {
@@ -98,7 +108,7 @@ function create(storage) {
   }
   const readCampaign = (campaignKey, { principal }) => ask("campaign.read", { campaignKey, principal });
 
-  return Object.freeze({ addCreator, listCreators, recordAsset, publish, readRelease, listCollections, readDefinition, exportRelease, setGameReleases, readGameContent, setCampaign, setCampaignFromManifest, readCampaign });
+  return Object.freeze({ addCreator, listCreators, recordAsset, publish, readRelease, listCollections, readDefinition, findDefinitions, checkDetails, exportRelease, setGameReleases, readGameContent, setCampaign, setCampaignFromManifest, readCampaign });
 }
 
 // The references one reader finds in an entry, in their normal form, or null when it fails or answers something else.

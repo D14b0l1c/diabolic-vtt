@@ -12,6 +12,7 @@ These files give the tabletop its Halloween colors and help the DM run lairs. Us
 | [Trick-or-Treat tables](candy.json) | Looks up candy outcomes and tracks heroes' Treats and the party's Tricks |
 | [Counterplay](counterplay.json) | Gives the DM step-by-step checklists for eight lairs |
 | [Rules catalog](rules-catalog.json) | The campaign's own items for the character builder: the Treats and Tricks of the candy tables |
+| [Collection](collection.json) | People the notes name who have no sheet, for the content collection in the database. For the DM only |
 | [Game start](game-start.json) | What a new game starts with: the DM's sheets for Alistair Drevan and Shadeclaw, and their tokens in the hall |
 | [The night with no DM](no-dm-night.json) | What the table says and does by itself when nobody is the DM: the welcome, the die, the Essences, the clues, the clock and the endings |
 | [Villain powers](villain-powers.json) | What each Essence used for the summoning gives Umbraeth in a final fight the table runs by itself |

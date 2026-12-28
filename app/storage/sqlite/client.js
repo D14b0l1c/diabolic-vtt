@@ -16,9 +16,10 @@ const QUEUE_LIMIT = 256;
 // after one of these the disk or the file cannot be trusted with another change
 const STOPS_WRITES = ["STORAGE_FULL", "STORAGE_IO", "DATABASE_DAMAGED", "COMMIT_UNCERTAIN", "LOCK_LOST"];
 
-// Opens the database in use. migrate: apply pending upgrade steps (after a backup, with nobody playing); without it a
-// database that needs one is refused. workerFile, load and probe are for tests.
-async function open(dataDir, { migrate = false, queueLimit = QUEUE_LIMIT, workerFile = path.join(__dirname, "worker.js"), load = loadSqlite, probe = probeRuntime } = {}) {
+// Opens the database in use. One that needs an upgrade step is refused, unless upgrade is given: then a copy is upgraded and put in
+// use, and upgradedFrom names the one from before, which stays (Generations.upgrade). migrate upgrades it in its place, with no copy.
+// workerFile, load and probe are for tests.
+async function open(dataDir, { migrate = false, upgrade = false, queueLimit = QUEUE_LIMIT, workerFile = path.join(__dirname, "worker.js"), load = loadSqlite, probe = probeRuntime } = {}) {
   const ready = () => {
     const place = Generations.inspect(dataDir);
     if (place.state === "uninitialised") throw new StorageError("NOT_INITIALISED");
@@ -30,7 +31,9 @@ async function open(dataDir, { migrate = false, queueLimit = QUEUE_LIMIT, worker
   if (!runtime.ok) throw new StorageError("RUNTIME_UNSUPPORTED", runtime.reason);
   const lock = Lock.acquire(dataDir, { sqlite: load() }); // held by this thread, so that it outlives a worker that crashes
   try {
+    const made = upgrade ? await Generations.upgrade(lock, dataDir, load()) : null;
     const storage = new Storage({ lock, place: ready(), file: "", queueLimit, workerFile }, dataDir);
+    storage.upgradedFrom = made ? made.from : "";
     await storage.start(migrate);
     return storage;
   } catch (e) { lock.release(); throw e; }

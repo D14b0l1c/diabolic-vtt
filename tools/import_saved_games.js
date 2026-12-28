@@ -22,6 +22,7 @@ const Generations = require("../app/storage/sqlite/generations.js");
 const { discover } = require("../app/storage/compat/discover.js");
 const { importFiles, summary } = require("../app/storage/compat/import.js");
 const { exportFiles, compareFolders } = require("../app/storage/compat/export.js");
+const { NOTES } = require("../app/storage/game-rows.js");
 const { noted } = require("../app/storage/legacy/games-in-database.js");
 
 function parseArgs(argv) {
@@ -61,14 +62,19 @@ function runningServer(folder, proc = "/proc") {
 }
 
 // In a container the new volume stands where the server has its data (DATA_DIR, or /data). It may be filled while it is new: without any
-// file besides a database that was never in use. And one whose games are in the database may be written as files. The lock keeps a server
-// that plays from the database out of it meanwhile, also one in another container.
+// file besides a database that was never in use, and without the folders that a server makes at its start, as one in another container
+// may run on it now and is not seen from here; the image itself makes uploads/. And one whose games are in the database may be written as
+// files. The lock keeps a server that plays from the database out of it meanwhile, also one in another container.
+// Answers null for another folder, "" when it may be used, and otherwise what stands in the way.
 function ownFolder(target, out, env) {
   const dir = realPath(target);
-  if (![env.DATA_DIR, "/data"].some(d => d && realPath(path.resolve(d)) === dir) || !fs.existsSync(dir)) return false;
-  if (out && noted(target)) return true;
-  const file = (at, top) => fs.readdirSync(at, { withFileTypes: true }).some(e => !(top && e.name === "db") && (!e.isDirectory() || file(path.join(at, e.name))));
-  try { return !fs.existsSync(path.join(dir, "db", "active.json")) && !file(dir, true); } catch { return false; }
+  if (![env.DATA_DIR, "/data"].some(d => d && realPath(path.resolve(d)) === dir) || !fs.existsSync(dir)) return null;
+  if (out && noted(target)) return "";
+  const file = at => { const e = fs.lstatSync(at); return !e.isDirectory() || fs.readdirSync(at).some(n => file(path.join(at, n))); };
+  try {
+    if (fs.existsSync(path.join(dir, "db", "active.json"))) return "a database that is in use";
+    return fs.readdirSync(dir).filter(n => !["db", "lost+found"].includes(n) && (n !== "uploads" || file(path.join(dir, n)))).slice(0, 5).join(", ");
+  } catch (e) { return `something that cannot be read (${e.code})`; }
 }
 
 // Why these folders may not be used, or "". Only looks.
@@ -85,8 +91,8 @@ function objection({ source, target, export: out }, { env = process.env } = {}) 
   if (target) {
     // a folder that a server has played on from its database (EXPERIMENTAL_DATABASE) holds the pictures and campaigns too, but no state.json
     const played = out && !live(target, env) && fs.existsSync(path.join(target, "db", "active.json")) && !fs.existsSync(path.join(target, "state.json"));
-    const own = ownFolder(target, out, env), no = played || own ? "" : folderObjection(target, { create: !out, env });
-    if (no) return no;
+    const inWay = ownFolder(target, out, env), own = inWay === "", no = played || own ? "" : folderObjection(target, { create: !out, env });
+    if (no) return no + (inWay && !out ? ` It may be filled only while it is new, and there is: ${inWay}. Perhaps a server has used it, or uses it now. Nothing was changed: give a new, empty folder or volume.` : "");
     if ((played || own) && runningServer(target)) return `A server is using ${target} (process ${runningServer(target)}). Stop it first.`;
     if (out && Generations.inspect(realPath(target)).state === "uninitialised") return `There is no database in ${target}.`;
   }
@@ -101,6 +107,7 @@ function describe(r) {
   const c = r.counts, out = [`files       ${r.files} (${size(r.bytes)}), ${r.source}`];
   for (const kind of Object.keys(r.kinds).sort()) out.push(`  ${kind.padEnd(18)}${r.kinds[kind].files} (${size(r.kinds[kind].bytes)})`);
   out.push(`found       ${c.games} games (${c.states} saved), ${c.setups} room setups, ${c.mapNames} map names, ${c.customEntries} custom entries, ${c.heroes} saved heroes, ${c.backups} backups, ${c.files} files kept as files`);
+  if (r.collections) out.push(`installed   ${installedText(r.collections)}`);
   out.push(`running     ${r.active || "nothing says which game"}`);
   out.push(`given back  ${r.sameBytes} the same to the last byte` + (r.otherSpacing.length ? `, ${r.otherSpacing.length} with another spacing or order of keys: ${few(r.otherSpacing)}` : ""));
   if (r.leftOut.length) out.push(`left out    ${r.leftOut.length} unfinished or empty: ${few(r.leftOut)}`);
@@ -109,8 +116,13 @@ function describe(r) {
     for (const i of list.slice(0, 10)) out.push(`${i.blocking ? "BLOCKS" : "note  "}      ${code}${i.path ? " " + JSON.stringify(i.path) : ""}: ${i.detail}`);
     if (list.length > 10) out.push(`            ${code}: ${list.length - 10} more`);
   }
+  // what a person may want to put right in a character; it stops nothing
+  if (r.asRows?.failed.length) out.push(`note        the characters and fights of these games could not also be written as rows, and they are played all the same: ${few(r.asRows.failed)}`);
+  if (r.asRows?.heroes.length) out.push(`note        the same with the saved heroes ${few(r.asRows.heroes)}`);
+  for (const [code, list] of Map.groupBy(r.asRows?.notes || [], n => n.code)) out.push(`note        ${code} ${list.length} times, as in ${few(list.map(n => n.gameId + " " + n.at), 3)}: ${NOTES[code]}`);
   return out;
 }
+const installedText = c => `${c.versions} versions of ${c.collections} homebrew collections, used by ${c.games} games`;
 const say = lines => { for (const l of lines) console.log(l); };
 
 async function main(argv) {
@@ -121,7 +133,7 @@ async function main(argv) {
     if (no) { console.error("REFUSED: " + no); return 1; }
     if (opts.export) {
       const done = await exportFiles(opts.target, opts.export, { generation: opts.generation || undefined });
-      say([`exported    ${done.files} files (${size(done.bytes)}) of the database ${done.generation} to ${opts.export}`]);
+      say([`exported    ${done.files} files (${size(done.bytes)}) of the database ${done.generation} to ${opts.export}`, ...(done.collections ? [`installed   ${installedText(done.collections)}, in a database for the Workshop beside them`] : [])]);
       if (!opts.source) return 0;
       const c = compareFolders(opts.source, opts.export), lost = [["different", c.different], ["missing", c.missing], ["not in the source", c.extra]].filter(([, l]) => l.length);
       say([`compared    ${c.same} the same to the last byte` + (c.json.length ? `, ${c.json.length} with another spacing or order of keys: ${few(c.json)}` : "") + (c.left.length ? `, ${c.left.length} unfinished or empty left out: ${few(c.left)}` : ""), ...lost.map(([what, l]) => `FAIL        ${what}: ${few(l)}`)]);

@@ -3,6 +3,7 @@
 // through storage/play.js.
 const { StorageError } = require("../contract.js");
 const { rulesetOf, keepRuleset } = require("./content.js");
+const GameRows = require("./game-rows.js");
 
 // Who a receipt belongs to that no browser asked for by an id. Only the newest is kept: it settles one commit whose answer was lost.
 const OWN = "system:commit";
@@ -11,7 +12,7 @@ const COMMAND_HOURS = 24, SWEEP_MS = 600000;
 // Whose the row is that says up to which revision receipts were thrown away. Without it a missing receipt would look like a new command.
 const FORGOTTEN = "system:forgotten";
 // The tables with rows of one game, those that point at another one first.
-const OF_A_GAME = ["receipts", "game_bindings", "game_releases", "custom_entries", "snapshots", "map_configs", "game_maps", "backup_manifests", "kept_files", "games"];
+const OF_A_GAME = [...GameRows.NAMES.toReversed(), "game_rows", "receipts", "game_bindings", "game_releases", "custom_entries", "snapshots", "map_configs", "game_maps", "backup_manifests", "kept_files", "games"];
 const now = () => new Date().toISOString();
 const receiptOf = (db, { gameId, epoch, principal, command }) => {
   const r = db.prepare("SELECT epoch, committed_rev AS rev, request_digest AS digest, result_ref AS result FROM receipts WHERE game_id = ? AND epoch = ? AND principal = ? AND command_id = ?").get(gameId, epoch, principal, command);
@@ -38,8 +39,12 @@ function sweep(db, gameId, epoch, at = Date.now()) {
 
 // The parts of one game that changed. Its row says first whether it is still the game the change was made on.
 function putGame(db, g) {
-  const { gameId, epoch, rev, create, replaced = false } = g;
+  const { gameId, epoch, rev, create, copyOf, replaced = false } = g;
   if (create) db.prepare("INSERT INTO games (game_id, ruleset_id, layout, metadata) VALUES (?, ?, ?, '{}')").run(gameId, keepRuleset(db, rulesetOf(create.ruleset)), create.layout);
+  if (create && copyOf) {
+    db.prepare("INSERT INTO game_releases (game_id, release_id, source_key, ruleset_id) SELECT ?, release_id, source_key, ruleset_id FROM game_releases WHERE game_id = ?").run(gameId, copyOf);
+    db.prepare("INSERT INTO game_bindings (game_id, public_id, release_id, kind) SELECT ?, public_id, release_id, kind FROM game_bindings WHERE game_id = ?").run(gameId, copyOf);
+  }
   const next = db.prepare("UPDATE games SET rev = rev + 1, epoch = epoch + ? WHERE game_id = ? AND epoch = ? AND rev = ? RETURNING epoch, rev").get(Number(replaced), gameId, epoch, rev);
   if (!next) throw new StorageError("REVISION_CONFLICT", gameId + " is not at " + epoch + "." + rev + " any more.");
   if (g.record) db.prepare("UPDATE games SET metadata = ?, join_code = ?, dm_key_hash = ? WHERE game_id = ?").run(g.record.record, g.record.joinCode ?? null, g.record.dmKeyHash ?? null, gameId);
@@ -57,8 +62,10 @@ function putGame(db, g) {
     db.prepare("DELETE FROM custom_entries WHERE game_id = ?").run(gameId);
     const put = db.prepare("INSERT INTO custom_entries (game_id, public_id, position, kind, name, body) VALUES (?, ?, ?, ?, ?, ?)");
     for (const e of g.custom) put.run(gameId, e.key, e.position, e.kind, e.name, e.body);
+    GameRows.matchAgain(db, gameId);
   }
-  return { gameId, ...next };
+  const sound = GameRows.follow(db, gameId, { before: { epoch, rev }, after: next, text: g.state?.text, rows: g.state?.rows });
+  return { gameId, ...next, ...(!sound && g.state && { rowsFailed: true }) };
 }
 // A game and everything of it. What it left in the saved heroes stays, and so do the lists of the import and its stored files.
 function removeGame(db, { gameId, epoch, rev }) {
@@ -73,6 +80,7 @@ function putHero(db, { heroId, removed, picturePath, savedAt, text, seen }) {
   db.prepare("DELETE FROM hero_seen WHERE hero_id = ?").run(heroId);
   const put = db.prepare("INSERT INTO hero_seen (hero_id, game_id, position, hash) VALUES (?, ?, ?, ?)");
   seen.forEach((s, i) => put.run(heroId, s.gameId, i, s.hash));
+  GameRows.writeHero(db, heroId, removed, text);
 }
 
 const HANDLERS = {
