@@ -24,6 +24,7 @@ const GridStyle = require("./client/grid-style.js");
 const BuildSheet = require("./engine/build-sheet.js");
 const PictureUrl = require("./engine/picture-url.js");
 const SavedHeroes = require("./engine/saved-heroes.js");
+const CampaignHeroes = require("./engine/campaign-heroes.js"); // the ready-made heroes a campaign brings
 const HeroFile = require("./engine/hero-file.js"); // a hero as a file for another server (docs/hero-files.md)
 const VisionRuntime = require("./engine/vision-runtime.js");
 const VisionElevation = require("./engine/vision-elevation.js"); // Phase 16D: sight, light and cover with height
@@ -1229,6 +1230,13 @@ function savedHeroList(who, dm) {
 // heroLoad: a saved hero goes into this game, rested, as the hero of whoever chose it. Nothing already in the game is replaced:
 // a hero that is here already is answered with its id, and the screen plays that one.
 function loadHero(a, who, dm) {
+  if (typeof a.ready === "string") { // a ready-made hero of the campaign: each time a hero of its own, kept like any other
+    const text = CampaignHeroes.read(CONTENT, a.ready);
+    if (!text) throw Error("That ready-made hero is no longer there.");
+    if (dm && !clean(a.owner)) throw Error("Say which player this hero is for.");
+    const made = heroFileIn(text, { step: "apply", without: true, who, dm, id: crypto.randomBytes(8).toString("hex") });
+    return loadHero({ id: made.id, owner: a.owner }, who, dm);
+  }
   const entry = savedHeroes.get(a.id);
   if (!entry || (!dm && PROTECTED && !samePlayer(entry.player, who))) throw Error("That saved hero is no longer there.");
   const owner = dm ? clean(a.owner) || entry.player : who;
@@ -1272,9 +1280,9 @@ function heroFileOf(id, who, dm) {
   if (entry.picture) try { picture = { ext: path.extname(entry.picture).slice(1), base64: fs.readFileSync(savedHeroes.pictureFile(entry.picture)).toString("base64") }; } catch { picture = null; }
   return { name: HeroFile.fileName(entry.sheet.name), text: JSON.stringify(HeroFile.write({ sheet: entry.sheet, picture, catalogs: deriveCatalogs(), origin: originOf, app: APP.version, attribution: srdCredit() })) };
 }
-// A hero file, looked at (step "check": nothing is kept) or taken into the saved heroes (step "apply"). What the hero uses and
-// this server does not know is answered in missing; apply refuses such a hero unless the person chose to leave those out.
-function heroFileIn(text, { step, without, who, dm }) {
+// The hero of a hero file as this server would keep it: { s, picture, token, missing, notes }. What it uses and this server does
+// not know is left out of s and named in missing.
+function heroOfFile(text) {
   const file = HeroFile.read(text), missing = HeroFile.missing(file.sheet, deriveCatalogs()), notes = [];
   let raw = file.sheet, s;
   if (missing.length) raw = HeroFile.without(raw, missing);
@@ -1288,14 +1296,121 @@ function heroFileIn(text, { step, without, who, dm }) {
     if (bytes.length > 5e6 || !checked.ext) notes.push("Its picture could not be used, so it comes without one.");
     else picture = { bytes, ext: checked.ext };
   }
+  return { s, picture, token, missing, notes };
+}
+const missingContent = missing => new HeroFile.HeroFileError("MISSING_CONTENT", "This hero uses things this server does not know: " + missing.map(m => m.name).join(", ") + ".");
+// A hero file, looked at (step "check": nothing is kept) or taken into the saved heroes (step "apply"). What the hero uses and
+// this server does not know is answered in missing; apply refuses such a hero unless the person chose to leave those out.
+// id: the id to bring it in under instead of the file's.
+function heroFileIn(text, { step, without, who, dm, id }) {
+  const { s, picture, token, missing, notes } = heroOfFile(text);
+  if (id) s.id = id;
   const answer = { name: s.name, cls: s.cls, level: s.level, picture: !!(picture || token), missing, notes };
   if (step === "check") return answer;
-  if (missing.length && !without) throw new HeroFile.HeroFileError("MISSING_CONTENT", "This hero uses things this server does not know: " + missing.map(m => m.name).join(", ") + ".");
+  if (missing.length && !without) throw missingContent(missing);
   // two heroes are the same when their files would be: what a table keeps for itself does not count
   const same = sheet => { const { id: _id, ...x } = HeroFile.travelling(sheet); return x; };
   const { entry, state: how } = savedHeroes.add({ sheet: s, player: dm ? "" : who, picture, token },
     { newId: () => crypto.randomBytes(8).toString("hex"), same, taken: id => state.sheets.some(x => x.id === id) });
-  return { ...answer, id: entry.id, state: how };
+  return { ...answer, id: entry.id, state: how, updatedAt: entry.updatedAt };
+}
+// ---------- the Character Builder page's own heroes on this server (docs/character-builder.md) ----------
+// Who asks: { name, dm, page } or null. A connected screen as always. Besides, the builder page, which joins no game and says so
+// in a header of its own (x-builder: characters): in protected mode the signed-in person; at a trusted table whoever may open
+// the DM dashboard is the DM, and anybody who may join the running game is a player (its join code, when it has one, comes in
+// x-game-key). The header cannot be sent from another site's page.
+function heroAsker(req, url) {
+  const c = senderConnection(req);
+  if (c) return { name: c.name, dm: c.dm };
+  if (req.headers["x-builder"] !== "characters") return null;
+  const signedIn = principalOf(req);
+  if (PROTECTED) return signedIn && { name: signedIn.name, dm: signedIn.role === "dm", page: true };
+  let name = ""; try { name = clean(decodeURIComponent(req.headers["x-player"] || ""), 30); } catch {}
+  if (dashboardAllowed(req)) return { name, dm: true, page: true };
+  const g = GAME_RECORD;
+  return !g || g.layout === "root" || codeOfGame(req, url, g) ? { name, dm: false, page: true } : null;
+}
+const heroStrangers = "The server keeps heroes for players of the game that is open now. Type that game's join code, or keep the hero in this browser.";
+// May this person put a hero in that game, or change one in it?
+const heroPlace = (req, url, asker, rec) => asker.dm || PROTECTED || (rec.id === GAME_ID ? !asker.page || rec.layout === "root" || codeOfGame(req, url, rec) : codeOfGame(req, url, rec));
+// The games that have a saved hero: the open one, and those that held it when they were last open.
+const knownGames = () => { const all = library.games(); return all.some(g => g.id === GAME_ID) ? all : [{ id: GAME_ID, name: GAME_RECORD ? GAME_RECORD.name : TITLE, layout: "root" }, ...all]; };
+const gamesOfHero = entry => knownGames().filter(g => g.id === GAME_ID ? state.sheets.some(s => s.id === entry.id && !s.role) : g.id in entry.seen);
+// What the page's list says beyond the table's: the games of each hero, what waits for a game, and whether this person may delete it.
+const mayDeleteHero = (entry, who) => who.dm || (PROTECTED ? samePlayer(entry.player, who.name) : !entry.player || samePlayer(entry.player, who.name));
+function heroShelf(asker) {
+  const names = new Map(knownGames().map(g => [g.id, g.name]));
+  return savedHeroList(asker.name, asker.dm).map(h => {
+    const e = savedHeroes.get(h.id);
+    return { ...h, race: String(e.sheet.race || ""), games: gamesOfHero(e).map(g => ({ name: g.name, open: g.id === GAME_ID })), mayDelete: mayDeleteHero(e, asker),
+      waiting: Object.keys(e.waiting || {}).filter(id => names.has(id)).map(id => ({ name: names.get(id), what: e.waiting[id].what })) };
+  });
+}
+// Its picture as this game's token: "" for none, undefined to leave the one the game has (nothing to show, or no room for it).
+const heroTokenOf = e => heroPictureIn(e) || (e.picture ? undefined : "");
+// The hero in the running game becomes the one that was edited: everything the player chose or typed. What play gave it stays as
+// the game has it: hit points lost, used slots, conditions, coins, the party's things, who plays it and where it stands.
+function heroChangedHere(id, { sheet, token }) {
+  const at = state.sheets.findIndex(s => s.id === id && !s.role); if (at < 0) return false;
+  const old = state.sheets[at], copy = v => JSON.parse(JSON.stringify(v)), full = !(old.hp < old.hpMax);
+  let raw = copy(sheet); raw.id = id;
+  for (const k of [...SavedHeroes.LEFT_OUT, "lore", "levelsOwed", "repaired"]) { delete raw[k]; if (old[k] !== undefined) raw[k] = copy(old[k]); }
+  if (raw.build && old.build && Array.isArray(old.loot)) raw.build.equipment = [...(raw.build.equipment || []), ...PartyLedger.onlyLoot(old.build.equipment || [], old.loot)];
+  else if (raw.build && !old.build) raw = PartyLedger.mergeSave(raw, old, null, PARTY_TOOLS).raw; // things a hand-filled hero carried
+  if (full) raw.hp = 9999;
+  const s = cleanSheet(raw);
+  s.hp = full ? s.hpMax : Math.min(old.hp, s.hpMax);
+  s.token = token === undefined ? old.token || "" : token;
+  putSheet(s, false, "", s.owner || old.owner || "");
+  if (Number.isInteger(raw.xp)) s.xp = raw.xp;
+  if (old.level !== s.level) tellLevel([{ sheet: s, text: levelNote(s.name, { to: s.level, hpMaxFrom: old.hpMax, hpMaxTo: s.hpMax, proficiency: 2 + Math.floor((s.level - 1) / 4) }) }]);
+  return true;
+}
+// The hero file of an edited hero over the saved one. games: "change" makes the same change in the games that have it (at once in
+// the open one; the others when they are opened), and is asked for when there are any: otherwise the next change made in such a
+// game would silently bring the older hero back. Answers { updatedAt, changed, later, left }: names of games.
+function heroEdited(id, text, { base, games, without, asker, req, url }) {
+  keepHeroes(); // what was played up to now counts for "changed since"
+  const entry = savedHeroList(asker.name, asker.dm).some(h => h.id === id) ? savedHeroes.get(id) : null;
+  if (!entry) throw refusal(404, "NO_HERO", "That saved hero is no longer there.");
+  if (base && base !== entry.updatedAt) throw refusal(409, "HERO_CHANGED", `${entry.sheet.name} was changed somewhere else in the meantime. Save yours as a new hero, or open it again.`);
+  const { s, picture, token, missing } = heroOfFile(text), places = gamesOfHero(entry);
+  if (missing.length && !without) throw missingContent(missing);
+  if (places.length && games !== "change") throw refusal(409, "HERO_IN_GAMES", `${entry.sheet.name} is in ${places.map(g => g.name).join(", ")}. Change it there too, or save this as a new hero.`);
+  for (const k of ["lore", "levelsOwed"]) if (entry.sheet[k] !== undefined) s[k] = JSON.parse(JSON.stringify(entry.sheet[k])); // not in a file, and not lost by an edit
+  const done = savedHeroes.change(id, { sheet: s, picture, token }), now = done.entry, out = { changed: [], later: [], left: [] };
+  const picked = now.picture !== entry.picture || now.token !== entry.token;
+  for (const g of places) {
+    if (!heroPlace(req, url, asker, g)) { out.left.push(g.name); continue; }
+    if (g.id !== GAME_ID) { savedHeroes.wait(id, g.id, "change"); out.later.push(g.name); continue; }
+    heroChangedHere(id, { sheet: now.sheet, token: picked ? heroTokenOf(now) : undefined });
+    savedHeroes.forget(id, GAME_ID); keepHeroes(); save(); broadcastState(); out.changed.push(g.name);
+  }
+  return { id, name: now.sheet.name, updatedAt: savedHeroes.get(id).updatedAt, ...out };
+}
+// A saved hero into a game: at once when it is open, else when it is opened next.
+function heroIntoGame(id, rec, player, asker) {
+  const entry = savedHeroes.get(id), owner = asker.dm ? player || entry.player : PROTECTED ? asker.name : player || asker.name;
+  if (!owner) throw refusal(400, "NO_PLAYER", "Say who plays it first.");
+  if (rec.id !== GAME_ID) { savedHeroes.wait(id, rec.id, "add", owner); return { state: "later", message: `${entry.sheet.name} goes into ${rec.name} when that game is opened.` }; }
+  const out = PROTECTED && asker.dm ? loadHero({ id, owner }, asker.name, true) : loadHero({ id }, owner, false);
+  save(); broadcastState();
+  return { state: "added", message: out.message || `${entry.sheet.name} is in ${rec.name} now, played by ${owner}.` };
+}
+// A game has just been opened: the heroes that waited for it go in, before the saved heroes look at the game. One that cannot is
+// said in the chat, and stays in the saved heroes.
+function heroesThatWaited() {
+  let any = false;
+  for (const w of savedHeroes.waitingFor(GAME_ID)) {
+    const id = w.entry.id; any = true;
+    try {
+      if (w.what === "add") loadHero({ id, owner: w.player }, PROTECTED ? "The DM" : w.player, PROTECTED);
+      else { const old = state.sheets.find(s => s.id === id), own = old && heroPictureOf(old);
+        heroChangedHere(id, { sheet: w.sheet, token: own || w.picture || w.token ? heroTokenOf(w) : undefined }); savedHeroes.forget(id, GAME_ID); }
+    } catch (e) { console.warn("A saved hero did not go into this game: " + e.message); chat({ sys: true, text: `${w.entry.sheet.name} could not be brought up to date from the Character Builder: ${e.message}` }); }
+    savedHeroes.settle(id, GAME_ID);
+  }
+  if (any) save(true);
 }
 
 // A save waits for a quiet moment, but never longer than SAVE_MAX_WAIT_MS after the first change it holds: during steady play
@@ -11419,6 +11534,17 @@ function body(req, res, limit, cb, tooBig = r => bodyTooBig(r, limit)) {
 function mapBody(req, res, limit, cb, tooBig = "Map request exceeds size limit") {
   return body(req, res, limit, cb, r => fail(r, 413, "TOO_LARGE", tooBig));
 }
+// A request of the saved heroes: what handle answers, or its refusal in words.
+function heroBody(req, res, handle) {
+  return mapBody(req, res, HeroFile.MAX_BYTES, b => {
+    try { const out = JSON.stringify(handle(b)); res.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" }); res.end(out); }
+    catch (e) {
+      if (e && e.refusal) return fail(res, e.refusal.status, e.refusal.code, e.message);
+      if (e instanceof HeroFile.HeroFileError) return fail(res, e.code === "MISSING_CONTENT" ? 409 : 400, e.code, e.message);
+      console.error("The saved heroes could not do that", e); fail(res, 500, "IMPORT_FAILED", "The hero could not be saved. " + (/^The saved heroes are full/.test(e.message) ? e.message : "Try again."));
+    }
+  }, "A hero file may be 8 MB at most.");
+}
 // A refused request: {"error":{"code","message"}} with its status. code is a fixed word a program can test (DM_REQUIRED,
 // UNKNOWN_ACTION...); message is the sentence a person is shown.
 function fail(res, status, code, message) {
@@ -11729,36 +11855,59 @@ function route(req, res, url, p) {
     } catch (e) { return fail(res, 400, "BAD_REQUEST", e.message); }
   }
   // ----- end Phase 16E -----
-  // The saved heroes a connected screen is offered (docs/saved-heroes.md).
+  // The saved heroes a connected screen, or the Character Builder page, is offered (docs/saved-heroes.md).
   if (p === "/api/saved-heroes" && req.method === "GET") {
-    const c = senderConnection(req);
-    if (!c) return fail(res, 403, "JOIN_REQUIRED", "Join the game first.");
+    const c = heroAsker(req, url);
+    if (!c) return fail(res, 403, "JOIN_REQUIRED", req.headers["x-builder"] ? heroStrangers : "Join the game first.");
     res.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" });
-    return res.end(JSON.stringify({ heroes: savedHeroList(c.name, c.dm) }));
+    if (c.page) return res.end(JSON.stringify({ heroes: heroShelf(c), dm: c.dm, ...(PROTECTED ? { player: c.name } : {}) }));
+    const ready = CampaignHeroes.list(CONTENT);
+    return res.end(JSON.stringify({ heroes: savedHeroList(c.name, c.dm), ...(ready.length ? { ready } : {}) }));
   }
   // Hero files: the file of one saved hero, and a file read (step=check) or saved (step=apply) (docs/hero-files.md).
   if (p === "/api/saved-heroes/import" && req.method === "POST") {
-    const c = senderConnection(req), step = url.searchParams.get("step");
-    if (!c) return fail(res, 403, "JOIN_REQUIRED", "Join the game first.");
+    const c = heroAsker(req, url), step = url.searchParams.get("step");
+    if (!c) return fail(res, 403, "JOIN_REQUIRED", req.headers["x-builder"] ? heroStrangers : "Join the game first.");
     if (step !== "check" && step !== "apply") return fail(res, 400, "BAD_STEP", "Unknown step");
-    return mapBody(req, res, HeroFile.MAX_BYTES, b => {
-      try {
-        const out = JSON.stringify(heroFileIn(b.toString("utf8"), { step, without: url.searchParams.get("without") === "1", who: c.name, dm: c.dm }));
-        res.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" }); res.end(out);
-      } catch (e) {
-        if (e instanceof HeroFile.HeroFileError) return fail(res, e.code === "MISSING_CONTENT" ? 409 : 400, e.code, e.message);
-        console.error("Hero file not imported", e); fail(res, 500, "IMPORT_FAILED", "The hero could not be saved. " + (/^The saved heroes are full/.test(e.message) ? e.message : "Try again."));
-      }
-    }, "A hero file may be 8 MB at most.");
+    return heroBody(req, res, b => heroFileIn(b.toString("utf8"), { step, without: url.searchParams.get("without") === "1", who: c.name, dm: c.dm && !(c.page && c.name && !PROTECTED) }));
   }
   const heroFile = p.match(/^\/api\/saved-heroes\/([\w-]{6,40})\/file$/);
   if (heroFile && req.method === "GET") {
-    const c = senderConnection(req);
+    const c = heroAsker(req, url);
     if (!c) return fail(res, 403, "JOIN_REQUIRED", "Join the game first.");
     const out = heroFileOf(heroFile[1], c.name, c.dm);
     if (!out) return fail(res, 404, "NO_HERO", "That saved hero is no longer there.");
     res.writeHead(200, { "Content-Type": "application/json", "Content-Disposition": `attachment; filename="${out.name}"`, "Cache-Control": "no-store" });
     return res.end(out.text);
+  }
+  // One saved hero changed, deleted, or put in a game or a campaign, from the Character Builder page (docs/character-builder.md).
+  const heroOne = p.match(/^\/api\/saved-heroes\/([\w-]{6,40})(\/add)?$/);
+  if (heroOne && ["PUT", "DELETE", "POST"].includes(req.method) && (req.method === "POST") === !!heroOne[2]) {
+    const c = heroAsker(req, url), id = heroOne[1];
+    if (!c) return fail(res, 403, "JOIN_REQUIRED", heroStrangers);
+    if (req.method === "PUT") return heroBody(req, res, b => heroEdited(id, b.toString("utf8"), { base: url.searchParams.get("base"), games: url.searchParams.get("games"), without: url.searchParams.get("without") === "1", asker: c, req, url }));
+    const entry = savedHeroList(c.name, c.dm).some(h => h.id === id) ? savedHeroes.get(id) : null;
+    if (!entry) return fail(res, 404, "NO_HERO", "That saved hero is no longer there.");
+    if (req.method === "DELETE") {
+      if (!mayDeleteHero(entry, c)) return fail(res, 403, "NOT_YOUR_CHARACTER", `${entry.sheet.name} is ${entry.player}'s hero. Its player or the DM can delete it.`);
+      savedHeroes.remove(id); res.writeHead(204); return res.end();
+    }
+    return heroBody(req, res, b => {
+      let a; try { a = JSON.parse(b.toString("utf8")); } catch {} if (!a || typeof a !== "object" || Array.isArray(a)) throw refusal(400, "BAD_REQUEST", "The request could not be read.");
+      if (typeof a.game === "string") {
+        const rec = library.game(a.game) || (a.game === library.ROOT_ID ? library.rootGame() : null);
+        if (!rec) throw refusal(404, "NO_GAME", "That game is no longer there.");
+        if (!heroPlace(req, url, c, rec)) throw refusal(403, "JOIN_CODE", "That is not the join code of " + rec.name + ". Check it with your DM.");
+        return heroIntoGame(id, rec, clean(a.player, 30), c);
+      }
+      const camp = typeof a.campaign === "string" ? library.campaign(a.campaign) : null;
+      if (!c.dm) throw refusal(403, "DM_REQUIRED", "Only the DM can add something to a campaign.");
+      if (!camp) throw refusal(404, "NO_CAMPAIGN", "That campaign is no longer there.");
+      if (camp.kind !== "custom") throw refusal(409, "READ_ONLY_CAMPAIGN", camp.title + " is a built-in campaign and stays as it is. Add the hero to a game of it instead.");
+      const file = heroFileOf(id, c.name, c.dm), closed = HeroFile.notToShare(JSON.parse(file.text)).refused; let made;
+      try { made = CampaignHeroes.add(camp.dir, file.name, file.text); } catch (e) { if (e.code === "CAMPAIGN_FULL") throw refusal(409, e.code, e.message); throw e; }
+      return { state: made.same ? "same" : "added", message: made.same ? `${entry.sheet.name} is in ${camp.title} already.` : `${entry.sheet.name} is a ready-made hero of ${camp.title} now. New games of it offer it under Load a saved hero.${closed.length ? " Do not share that campaign: its maker does not allow passing on " + closed.join(", ") + "." : ""}` };
+    });
   }
   if (p === "/api/hero-preview" && req.method === "GET") {
     if (!mapDM(req)) return fail(res, 403, "DM_REQUIRED", "DM connection required");
@@ -12337,7 +12486,7 @@ function useGame(rec) {
   dropVision(); exploredAt.clear(); carriedTold.clear(); newDmContentKey(); // the DM's content key is the game's own
   if (!fs.existsSync(STATE_FILE)) save(true); // a new game is on disk from its first moment (autosave keeps it there)
   library.setActive(GAME_ID); library.touch(GAME_ID);
-  keepHeroes();
+  heroesThatWaited(); keepHeroes();
   for (const c of [...clients]) { retiredConnections.add(c.id); try { send(c, { type: "gameChanged", game: { id: GAME_ID, title: TITLE } }); c.res.end(); } catch {} clients.delete(c); }
   if (retiredConnections.size > 5000) retiredConnections.clear();
   presence();
@@ -12706,7 +12855,7 @@ for(const url of Object.keys(state.roomLightState||{})){
 return changed;
 }
 if (reconcileRoomStates()) save();
-keepHeroes(); // the heroes of the game now running are in the saved heroes from the start
+heroesThatWaited(); keepHeroes(); // the heroes of the game now running are in the saved heroes from the start
 setInterval(() => broadcast({ type: "ping" }), 25000);
 
 // ----- everybody down with no DM: help comes, so the game goes on -----
