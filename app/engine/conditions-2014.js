@@ -35,27 +35,43 @@ const RULES = {
   exhaustion: "1: disadvantage on ability checks. 2: speed halved. 3: disadvantage on attack rolls and saving throws. 4: hit point maximum halved (the DM's). 5: speed 0. 6: death (the DM's). Each level includes the ones below it."
 };
 
+// ----- conditions of one's own -----
+// A homebrew collection may have conditions. One is on a token as its whole key ("hb-tar:condition:tar-soaked"), and what it does is chosen from
+// a fixed list (engine/homebrew-fields.js DOES), each a thing the conditions above do already. Whoever has the definitions says how to find
+// one: provide(key => ({ name, does: [...] }) or null). Without that, and for a key nobody knows, it is a label and does nothing.
+// What a roll says of it is its name.
+let find = () => null;
+const provide = fn => { find = typeof fn === "function" ? fn : () => null; };
+function ownOf(list) {
+  const out = [];
+  for (const key of list) if (key.startsWith("hb-")) { const c = find(key); if (c && Array.isArray(c.does)) out.push({ name: String(c.name), does: c.does }); }
+  return out;
+}
+// The conditions of one's own in a list that do this, by name.
+const doing = (conds, ...codes) => read(conds).own(...codes);
+
 // { has(name), exhaustion: 0..6 } from a token's list; anything unknown is ignored
 function read(conds) {
   const list = Array.isArray(conds) ? conds.filter(c => typeof c === "string") : [];
   let exhaustion = 0;
   for (const c of list) { const m = /^exhaustion ([1-6])$/.exec(c); if (m) exhaustion = Math.max(exhaustion, Number(m[1])); }
-  const set = new Set(list);
-  return { has: c => set.has(c), any: cs => cs.find(c => set.has(c)) || null, all: cs => cs.filter(c => set.has(c)), exhaustion };
+  const set = new Set(list), mine = ownOf(set);
+  return { has: c => set.has(c), any: cs => cs.find(c => set.has(c)) || null, all: cs => cs.filter(c => set.has(c)), own: (...codes) => mine.filter(c => codes.some(x => c.does.includes(x))).map(c => c.name), exhaustion };
 }
 
 // Speed from a base speed and the conditions: { speed, reasons } (reasons: what changed it, in plain words).
 function speed(conds, base = 30) {
   const c = read(conds), b = Number.isFinite(base) && base >= 0 ? base : 30;
-  const zero = c.all(SPEED_ZERO);
+  const zero = [...c.all(SPEED_ZERO), ...c.own("speed-zero")];
   if (c.exhaustion >= 5) zero.push("exhaustion " + c.exhaustion);
   if (zero.length) return { speed: 0, reasons: zero };
-  if (c.exhaustion >= 2) return { speed: Math.floor(b / 2), reasons: ["exhaustion " + c.exhaustion + " (speed halved)"] };
+  const half = [...(c.exhaustion >= 2 ? ["exhaustion " + c.exhaustion] : []), ...c.own("speed-half")]; // halved once, however many say so
+  if (half.length) return { speed: Math.floor(b / 2), reasons: half.map(r => r + " (speed halved)") };
   return { speed: b, reasons: [] };
 }
 
 // The conditions that stop a creature from taking actions, or null.
-function incapacitated(conds) { return read(conds).any(INCAPACITATING); }
+function incapacitated(conds) { const c = read(conds); return c.any(INCAPACITATING) || c.own("no-actions")[0] || null; }
 
 // A d20 roll under the conditions of the one rolling (self) and, for an attack, its target.
 // kind: attack, check, save, initiative (a Dexterity check) or death-save (a saving throw with no ability).
@@ -72,7 +88,8 @@ function d20({ kind, ability = null, self = [], target = null, near = null, requ
   let autoFail = null, cannotAct = null, critical = null;
   const ex = n => me.exhaustion >= n ? ["exhaustion " + me.exhaustion] : [];
   if (kind === "attack") {
-    cannotAct = me.any(INCAPACITATING);
+    cannotAct = me.any(INCAPACITATING) || me.own("no-actions")[0] || null;
+    advantage.push(...me.own("attack-advantage")); disadvantage.push(...me.own("attack-disadvantage"));
     disadvantage.push(...me.all(["blinded", "frightened", "poisoned", "prone", "restrained"]), ...ex(3));
     if (me.has("invisible")) advantage.push("invisible");
     if (them) {
@@ -85,19 +102,22 @@ function d20({ kind, ability = null, self = [], target = null, near = null, requ
         else if (near === false) disadvantage.push(prone + " beyond 5 feet");
         else notes.push(prone + ": advantage within 5 feet, disadvantage farther away (distance not known)");
       }
-      const crit = them.any(TARGET_CRITICAL);
+      advantage.push(...them.own("attacked-with-advantage").map(c => "target " + c)); disadvantage.push(...them.own("attacked-with-disadvantage").map(c => "target " + c));
+      const crit = them.any(TARGET_CRITICAL) || them.own("critical-within-5")[0] || null;
       if (crit && near === true) critical = "target " + crit + " within 5 feet";
       else if (crit && near === null) notes.push("a hit from within 5 feet is a critical hit (target " + crit + ")");
     }
   } else if (kind === "check" || kind === "initiative") {
-    disadvantage.push(...me.all(["frightened", "poisoned"]), ...ex(1));
+    disadvantage.push(...me.all(["frightened", "poisoned"]), ...ex(1), ...me.own("check-disadvantage")); advantage.push(...me.own("check-advantage"));
   } else { // save, death-save
     if (kind === "save") {
       if (!ABILITIES.includes(ability)) throw new RangeError("A saving throw needs its ability");
       if (ability === "str" || ability === "dex") autoFail = me.any(AUTO_FAIL_STR_DEX);
+      autoFail = autoFail || me.own("fail-save-" + ability)[0] || null;
       if (ability === "dex" && me.has("restrained")) disadvantage.push("restrained");
     }
-    disadvantage.push(...ex(3));
+    const all = m => me.own("save-" + m, ...(kind === "save" ? ["save-" + ability + "-" + m] : []));
+    disadvantage.push(...ex(3), ...all("disadvantage")); advantage.push(...all("advantage"));
   }
   if (extra) {
     for (const r of Array.isArray(extra.advantage) ? extra.advantage : []) if (typeof r === "string" && r) advantage.push(r);
@@ -145,4 +165,4 @@ function kindOf(text) {
   return null;
 }
 
-module.exports = { ABILITIES, KINDS, RULES, INCAPACITATING, SPEED_ZERO, read, speed, incapacitated, d20, kindOf };
+module.exports = { ABILITIES, KINDS, RULES, INCAPACITATING, SPEED_ZERO, provide, doing, read, speed, incapacitated, d20, kindOf };

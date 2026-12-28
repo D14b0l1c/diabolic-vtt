@@ -1,0 +1,10 @@
+DIABOLIC VTT SHEET
+Write behind the colons. What stands in square brackets only explains. Leave a line empty when you do not know it: you are asked, and may skip it. Write - when there is none.
+For another thing copy everything from "Kind" on. Save as text or as a PDF, and choose the file in the Homebrew panel.
+
+Kind: Condition
+
+Name [needed]: 
+What it does [a line for each, any of these: Advantage on its attack rolls; Disadvantage on its attack rolls; Advantage on ability checks; Disadvantage on ability checks; Advantage on saving throws; Disadvantage on saving throws; Advantage on Strength saving throws; Disadvantage on Strength saving throws; Fails Strength saving throws; Advantage on Dexterity saving throws; Disadvantage on Dexterity saving throws; Fails Dexterity saving throws; Advantage on Constitution saving throws; Disadvantage on Constitution saving throws; Fails Constitution saving throws; Advantage on Intelligence saving throws; Disadvantage on Intelligence saving throws; Fails Intelligence saving throws; Advantage on Wisdom saving throws; Disadvantage on Wisdom saving throws; Fails Wisdom saving throws; Advantage on Charisma saving throws; Disadvantage on Charisma saving throws; Fails Charisma saving throws; Attacks against it have advantage; Attacks against it have disadvantage; A hit from within 5 feet is a critical hit; Cannot act; Speed 0; Speed halved]: 
+Description: 
+Only for the DM [yes or no]: 

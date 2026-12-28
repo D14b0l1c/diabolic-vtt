@@ -69,11 +69,11 @@ test("the standard fields are the ones the rules catalog and the database keep, 
   const APART = { spell: [], item: ["contents", "speed", "costMultiplier", "weightMultiplier", "attunementBy", "baseItem", "bonusChoices", "bonusTo", "bonusRarity"], "magic-item": ["attunementBy", "baseItem", "bonusChoices", "bonusTo", "bonusRarity"], armor: ["ac"], feat: ["benefits"], class: ["improvementLevels", "attacksByLevel", "pathLevel", "paths", "gear"], effect: ["stack", "group", "removeOn", "resource"] };
   for (const kind of Fields.KINDS) {
     const kept = Kinds.fieldsOf(kind), asked = Fields.of(kind).map(f => f.key).filter(k => k !== "text"); assert.deepEqual([...asked, ...(APART[kind] || [])].sort(), [...kept].sort(), kind);
-    if (RulesCatalog.FIELDS[kind] && kind !== "class") for (const k of asked) if (!(kind === "item")) assert.ok(k in RulesCatalog.FIELDS[kind], kind + "." + k);
+    if (RulesCatalog.FIELDS[kind] && kind !== "class" && kind !== "condition") for (const k of asked) if (!(kind === "item")) assert.ok(k in RulesCatalog.FIELDS[kind], kind + "." + k);
     for (const f of Fields.of(kind)) {
-      assert.ok(f.label && ["must", "usual", "more"].includes(f.ask) && (f.example || f.options || f.key === "text"), kind + "." + f.key); assert.equal(f.ask === "must", !!f.as, kind + "." + f.key);
+      assert.ok(f.label && ["must", "usual", "more"].includes(f.ask) && (f.example || f.options || f.key === "text"), kind + "." + f.key); if (kind !== "npc") assert.equal(f.ask === "must", !!f.as, kind + "." + f.key); // (somebody without a race is nothing plainer: their notes are the DM's)
       for (const answer of f.options ? f.options.map(o => o[1]) : f.key === "text" ? [] : [f.example]) {
-        const v = Fields.read(kind, f.key, answer), wrong = Kinds.validators[kind]({ name: "x", data: { [f.key]: v } }).filter(x => x.severity === "error" && x.path.startsWith("/data/" + f.key) && x.code !== "FIELD_MISSING" && !/Two|two|nothing at level/.test(x.message)); assert.deepEqual(wrong, [], kind + "." + f.key + ": " + answer);
+        const v = Fields.read(kind, f.key, answer), wrong = Kinds.validators[kind]({ name: "x", data: (d => { Fields.put(d, f.key, v); return d; })({}) }).filter(x => x.severity === "error" && x.path.startsWith("/data/" + f.key) && x.code !== "FIELD_MISSING" && !/Two|two|nothing at level/.test(x.message)); assert.deepEqual(wrong, [], kind + "." + f.key + ": " + answer);
         assert.deepEqual(Fields.read(kind, f.key, Fields.show(kind, f.key, v)), v, "what is shown is read back: " + kind + "." + f.key);
       }
     }

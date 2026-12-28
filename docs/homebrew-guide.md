@@ -34,8 +34,10 @@ you send the file from a page of its own and read there what they want different
 | a feat, a background, a people | `feat`, `background`, `race` | offered in the hero builder, their numbers count |
 | a path of a class the game has | `subclass` | the hero gets each feature's name at its level |
 | a class of its own | `class` | [hit points, saves, slots and features by level](workshop.md#classes) |
-| a condition the DM puts on somebody | `effect` | in the DM's Effects list, with its duration |
-| a creature | `monster` | the DM places it. [The monster builder](monster-builder.md) writes this file for you |
+| something the DM puts on somebody that changes a number or runs out | `effect` | in the DM's Effects list, with its duration |
+| a condition of your own, beside blinded, prone and the others | `condition` | the DM puts it on a token and takes it off. [What it does](workshop.md#conditions-of-your-own) you choose from a list; without that it is a label |
+| a kind of creature | `monster` | the DM places as many as they like. [The monster builder](monster-builder.md) writes this file for you |
+| one person with a name | `npc` | the DM places them once, with [a sheet of their own](workshop.md#npcs) and notes that only the DM sees |
 | a rule everybody should be able to look up | `ability` | a name and a text |
 
 Mark an entry `"dmOnly": true` beside its name when players must not see it. That hides it from their lists. It does not hide it from somebody you give the file to.
@@ -61,7 +63,7 @@ programs or macros in a file, a link to a picture on the internet, and files of 
 - A column named for what it holds is understood: `Name`, `Description`, `Weight (lb)`, `Price`, `Level`, `School`. For any other the DM chooses once what it means, or that it is only a note of yours, like `My notes` in the sample.
 - Say pounds or kilograms, in the column's name or in the cell. Nobody guesses, and an empty cell means "nobody said", not zero.
 - Give things an `Id` column. Without it a thing you rename is a new thing.
-- A table cannot hold monsters, classes or effects. Use JSON for these.
+- A table cannot hold monsters, classes or effects. Use JSON for these. It can hold NPCs, one in a row, and conditions.
 - The table does not say who made it or whether others may have it. The DM is asked, so tell them.
 
 ## Your next version
@@ -69,7 +71,7 @@ programs or macros in a file, a link to a picture on the internet, and files of 
 - Give it another `packVersion`, such as `1.1.0`. An installed version never changes, and the same number with other content is refused.
 - **Keep the `id` of every entry**, also when its name changes. Heroes and other entries find it by that.
 - The DM sees each field before and after, and what your new file no longer has. They choose when a game takes it.
-- A creature that stands on the map stays as it was. A race, background, class or path was copied to the hero on the day it was chosen.
+- A creature or an NPC that was placed stays as it was, and so does a condition somebody has. A race, background, class or path was copied to the hero on the day it was chosen.
 
 ## Things that need other things
 

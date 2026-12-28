@@ -99,6 +99,7 @@ function focusedField() {
 // they are typing in keep what this screen has; everything else takes the server's value, on the sheet and in the form.
 function refreshOpen(srv) {
   if (!cur || !srv || srv.id !== cur.id) return;
+  if (typeof OwnContent === "object") OwnContent.refresh(srv); // its token's own conditions
   const a = focusedField(), before = SheetSync.structKey(cur);
   cur = SheetSync.mergeOpen(cur, srv, [...dirty, ...inflight.keys(), ...(a ? [SheetSync.pathOf(a.dataset.k, cur)] : [])]);
   if (!formIsCur()) return;
@@ -250,7 +251,7 @@ function drawSheet() {
       <button id="closeSheet" type="button" aria-label="Close the sheet" title="Close">✕</button>
     </div>`;
   $("#sheetBody").innerHTML = StandardSheet.html(s, { esc, page: sec, pageList: pages, prof: prof(s), bonus: k => bonus(k, s), slots: {
-    tools, assign: isDM() ? assignControls(s) : "", links: companionLinks(s), player: s.owner || "",
+    tools, assign: isDM() ? assignControls(s) : "", links: companionLinks(s) + (typeof OwnContent === "object" ? OwnContent.sheet(s) : ""), player: s.owner || "",
     items: player && typeof Given === "object" && Given.itemsHtml && SheetRoles.isHero(s) ? `<section id="sheetItems" data-hero="${esc(s.id)}">${Given.itemsHtml(s.id)}</section>` : "",
     picture: typeof heroPic === "function" ? heroPic(s, "ss-pic") : "",
     attack: (a, i, f) => (a.save || (typeof HeroCues !== "undefined" && HeroCues.attackInfo(a).sure) ? saveRow(a, i, f, s) : null),

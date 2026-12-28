@@ -1,0 +1,37 @@
+DIABOLIC VTT SHEET
+Write behind the colons. What stands in square brackets only explains. Leave a line empty when you do not know it: you are asked, and may skip it. Write - when there is none.
+For another thing copy everything from "Kind" on. Save as text or as a PDF, and choose the file in the Homebrew panel.
+
+Kind: NPC
+
+Name [needed]: 
+Race [needed; for example: Half-elf]: 
+Class [for example: wizard]: 
+Level of the class [for example: 3]: 
+Path of the class [for example: School of the Lamp]: 
+Who they are [for example: Keeper of the harbor lamp]: 
+Size [Tiny, Small, Medium, Large, Huge, Gargantuan]: 
+Kind of creature [for example: humanoid]: 
+Alignment [for example: neutral good]: 
+What players may know: 
+Notes for the DM only: 
+Picture [for example: /uploads/lamp-keeper.png]: 
+Uses the numbers of [for example: Mage]: 
+Armor class [for example: 12]: 
+Hit points [for example: 18]: 
+Hit dice [for example: 4d8]: 
+Speed [for example: 30 ft.]: 
+Ability scores [for example: Str 8, Dex 14, Con 11, Int 16, Wis 12, Cha 13]: 
+Saving throws [for example: Int +5, Wis +3]: 
+Skills [for example: Arcana +5]: 
+Vulnerable to [for example: fire]: 
+Resists [for example: cold]: 
+Immune to damage [for example: poison]: 
+Immune to conditions [for example: charmed]: 
+Senses [for example: darkvision 60 ft.]: 
+Languages [for example: Common]: 
+Challenge rating [for example: 1/2]: 
+Traits [a paragraph for each: its name, a full stop, what it does. For example: Lamp Sight. She sees in dim light as if it were bright.]: 
+Actions [a paragraph for each: its name, a full stop, what it does. For example: Dagger. Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 4 (1d4 + 2) piercing damage.]: 
+Reactions [a paragraph for each: its name, a full stop, what it does. For example: Shutter. She closes the lamp when somebody comes near.]: 
+Only for the DM [yes or no]: 

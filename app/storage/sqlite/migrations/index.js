@@ -12,7 +12,9 @@ const STEPS = [
   { version: 2, file: "0002-content.sql", sha256: "799dfeff344d21d1ea845141eac8875a60371cd73bae36bcc6025f99b092a751" },
   { version: 3, file: "0003-saved-games.sql", sha256: "8db4cbba618e7074c3a2be9bf3a5bc8d7ca2756c1ded717a9e065ca92249bcfc" },
   { version: 4, file: "0004-content-details.sql", sha256: "e30610daf577222a72511a5732136ad56120c9e96b0a7231b7a697ae108e85c4" },
-  { version: 5, file: "0005-game-rows.sql", sha256: "ed5f1a1f07cfd7aadda87bd97791569f862c1254389ad53e0207326deab4be2b" }
+  { version: 5, file: "0005-game-rows.sql", sha256: "ed5f1a1f07cfd7aadda87bd97791569f862c1254389ad53e0207326deab4be2b" },
+  { version: 6, file: "0006-own-npcs-and-conditions.sql", sha256: "799ed37ff6649d1056539393f7b59dc5ab7a17dd28b41fab58df08d6a2908e59" },
+  { version: 7, file: "0007-library.sql", sha256: "0d9f8984426fe6a98f026562aace511a6d9e1bda2607a44812f45df6226ce0d2" }
 ];
 
 // A step runs inside the transaction that records it, so it may not end that transaction or change the connection.
