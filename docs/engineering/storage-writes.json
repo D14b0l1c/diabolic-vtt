@@ -66,6 +66,8 @@
     "POST /api/creator/settings": ["creator-settings"],
     "POST /api/creator/creature": ["creator-creature"],
     "POST /api/creator/monsters": ["creator-monsters"],
+    "POST /api/saved-heroes/{id}": ["hero-edit"],
+    "POST /api/saved-heroes/{id}/add": ["hero-place"],
     "POST /api/saved-heroes/import": ["hero-file-import"],
     "POST /api/homebrew-builder/check": ["builder-look"],
     "POST /api/homebrew-builder/open": ["builder-look"],
@@ -264,7 +266,7 @@
     {"file": "app/server.js", "function": "renumberMapConfigs", "operations": ["setups-renumber"], "data": ["room-setup"], "calls": {"roomSetups.move": 1}},
     {"file": "app/server.js", "function": "restoreBackup", "operations": ["backup-restore"], "data": ["backup", "live-state", "explored", "region-map"], "calls": {"fs.rmSync": 1, "SafeWrite.replaceFile": 2, "save(true)": 1, "writeBackup": 1, "mapDrafts.putBack": 1, "BackupParts.begin": 1, "BackupParts.end": 2}},
     {"file": "app/server.js", "function": "retireUploadedMap", "operations": ["map-delete"], "data": ["map-picture", "temporary"], "calls": {"cleanupMapStage": 1, "fs.mkdtempSync": 1, "fs.renameSync": 1}},
-    {"file": "app/server.js", "function": "route", "operations": ["door-darkness", "exit-seal", "room-light", "setups-import", "map-rename", "map-delete", "map-upload", "picture-upload"], "data": ["live-state", "explored", "room-setup", "map-names", "map-picture", "token-picture"], "calls": {"fs.writeFileSync": 1, "save(true)": 4, "roomSetups.remove": 1, "roomSetups.saveNames": 2, "writeUploadedMap": 1, "retireUploadedMap": 1, "mapSetupsApply": 1, "writeMapReleases": 1}},
+    {"file": "app/server.js", "function": "route", "operations": ["door-darkness", "exit-seal", "room-light", "setups-import", "map-rename", "map-delete", "map-upload", "picture-upload", "hero-place", "action-hero-remove"], "data": ["live-state", "explored", "room-setup", "map-names", "map-picture", "token-picture", "saved-hero"], "calls": {"fs.writeFileSync": 1, "save(true)": 4, "roomSetups.remove": 1, "roomSetups.saveNames": 2, "writeUploadedMap": 1, "retireUploadedMap": 1, "mapSetupsApply": 1, "library.rootGame": 1, "savedHeroes.remove": 1, "writeMapReleases": 1}},
     {"file": "app/server.js", "function": "runningGame", "operations": ["game-root-record"], "data": ["game-record"], "calls": {"library.rootGame": 1}},
     {"file": "app/server.js", "function": "save", "operations": ["autosave"], "data": ["live-state", "explored"], "calls": {"writeState": 2}},
     {"file": "app/server.js", "function": "saveAuth", "operations": ["auth-login", "auth-players", "auth-sessions", "auth-touch", "action-kick"], "data": ["sign-in"], "calls": {"fs.writeFileSync": 1, "fs.unlinkSync": 1, "SafeWrite.move": 1}},
@@ -341,6 +343,15 @@
     {"file": "app/engine/map-drafts.js", "function": "copyToWait", "operations": ["map-library-add"], "data": ["map-drawing"], "calls": {"store.saveAsset": 1}},
     {"file": "app/engine/map-draft-database.js", "function": "saveAsset", "operations": ["drawing-picture", "drawing-publish", "drawing-project", "backup-restore"], "data": ["map-drawing"], "calls": {"fs.mkdtempSync": 1, "fs.writeFileSync": 1, "fs.rmSync": 1}},
     {"file": "app/server.js", "function": "putWaitingMaps", "operations": ["map-library-add"], "data": ["map-drawing"], "calls": {"mapDrafts.arrive": 1}},
-    {"file": "app/engine/saved-heroes.js", "function": "bringBack", "operations": ["hero-sync"], "data": ["saved-hero"], "calls": {"keep": 1}}
+    {"file": "app/engine/saved-heroes.js", "function": "bringBack", "operations": ["hero-sync"], "data": ["saved-hero"], "calls": {"keep": 1}},
+    {"file": "app/engine/campaign-heroes.js", "function": "add", "operations": ["hero-place"], "data": ["library-campaign"], "calls": {"fs.mkdirSync": 1, "SafeWrite.replaceFile": 1}},
+    {"file": "app/engine/campaign-heroes.js", "function": "carryOver", "operations": ["game-publish"], "data": ["library-campaign"], "calls": {"fs.mkdirSync": 1, "fs.copyFileSync": 1}},
+    {"file": "app/engine/saved-heroes.js", "function": "change", "operations": ["hero-edit"], "data": ["saved-hero"], "calls": {"fs.mkdirSync": 1, "SafeWrite.replaceFile": 1, "keep": 1, "sweep": 1}},
+    {"file": "app/engine/saved-heroes.js", "function": "wait", "operations": ["hero-edit", "hero-place"], "data": ["saved-hero"], "calls": {"keep": 1, "sweep": 1}},
+    {"file": "app/engine/saved-heroes.js", "function": "settle", "operations": ["hero-waited"], "data": ["saved-hero"], "calls": {"keep": 1, "sweep": 1}},
+    {"file": "app/engine/saved-heroes.js", "function": "forget", "operations": ["hero-edit", "hero-waited"], "data": ["saved-hero"], "calls": {"keep": 1}},
+    {"file": "app/server.js", "function": "heroesThatWaited", "operations": ["hero-waited"], "data": ["live-state"], "calls": {"save(true)": 1}},
+    {"file": "app/server.js", "function": "heroEdited", "operations": ["hero-edit"], "data": ["saved-hero"], "calls": {"keepHeroes": 2}},
+    {"file": "app/server.js", "function": "heroTokenOf", "operations": ["hero-edit", "hero-waited"], "data": ["token-picture"], "calls": {"heroPictureIn": 1}}
   ]
 }
