@@ -24,12 +24,14 @@ function columnsOf(db, table) {
 const put = (db, table, how = "") => { const names = columnsOf(db, table), s = db.prepare("INSERT INTO " + table + " (" + names.join(", ") + ") VALUES (" + names.map(() => "?").join(", ") + ")" + how); return row => s.run(...names.map(n => row[n])); };
 const rows = (db, table, where = "", ...values) => db.prepare("SELECT " + columnsOf(db, table).join(", ") + " FROM " + table + where).iterate(...values);
 
+// The games of a list that use homebrew. The application's own collections alone say nothing: a game played from the database has them anyway (../shipped.js).
+function using(db, games) { const uses = db.prepare("SELECT 1 FROM game_releases JOIN content_sources USING (source_key) WHERE game_id = ? AND source_type = 'homebrew' LIMIT 1"); return games.filter(id => uses.get(id)); }
 // { collections, versions } of homebrew, and how many of the games (a list of ids) use some; made: how much is in the builders' library, when there is some
 function count(db, games) {
-  const one = sql => db.prepare(sql).get(), uses = db.prepare("SELECT 1 FROM game_releases WHERE game_id = ? LIMIT 1");
+  const one = sql => db.prepare(sql).get();
   const { versions, collections } = one("SELECT count(*) AS versions, count(DISTINCT source_key) AS collections FROM releases JOIN content_sources USING (source_key) WHERE source_type = 'homebrew' AND published_at IS NOT NULL");
   const made = one("SELECT (SELECT count(*) FROM library_entries) + (SELECT count(*) FROM library_additions) + (SELECT count(*) FROM map_projects) AS n").n;
-  return { collections, versions, games: games.filter(id => uses.get(id)).length, ...(made ? { made } : {}) };
+  return { collections, versions, games: using(db, games).length, ...(made ? { made } : {}) };
 }
 // The same for the same contents, wherever they stand
 function digest(db, games) {
@@ -38,7 +40,7 @@ function digest(db, games) {
   sorted("creators", "creator_id"); sorted("content_licenses", "license_id"); sorted("content_sources", "source_key"); sorted("releases", "release_id"); sorted("release_dependencies", "release_id, source_id");
   sorted("definitions", "release_id, public_id"); sorted("definition_edges", "release_id, public_id, position"); sorted("asset_refs", "ref_id"); sorted("campaigns", "campaign_key"); sorted("campaign_sources", "campaign_key, source_key"); sorted("receipts", "principal, command_id", LIBRARY);
   for (const [table, by] of [["library_entries", "kind, entry_id"], ["library_additions", "position"], ["map_projects", "project_id"], ["map_drafts", "project_id, board_id, revision"], ["map_edits", "project_id, board_id, revision"], ["map_releases", "project_id, release_id"], ["map_assets", "project_id, digest"]]) sorted(table, by);
-  for (const id of [...games].sort()) { add("game_releases", rows(db, "game_releases", " WHERE game_id = ? ORDER BY release_id", id)); add("game_bindings", rows(db, "game_bindings", " WHERE game_id = ? ORDER BY public_id", id)); }
+  for (const id of using(db, games).sort()) { add("game_releases", rows(db, "game_releases", " WHERE game_id = ? ORDER BY release_id", id)); add("game_bindings", rows(db, "game_bindings", " WHERE game_id = ? ORDER BY public_id", id)); }
   return "sha256:" + hash.digest("hex");
 }
 // null when there is nothing that a person installed: the application's own collections the Workshop puts in by itself
@@ -63,9 +65,9 @@ function copy(from, to, keep) {
     const receipt = put(to, "receipts"); for (const r of rows(from, "receipts", LIBRARY)) receipt(r);
   });
 }
-// What these games use. They are there already.
+// What these games use, for those that use homebrew. They are there already.
 function copyUses(from, to, games) {
-  Connection.transaction(to, () => { for (const table of OF_A_GAME) { const add = put(to, table); for (const id of games) for (const r of rows(from, table, " WHERE game_id = ?", id)) add(r); } });
+  Connection.transaction(to, () => { for (const table of OF_A_GAME) { const add = put(to, table); for (const id of using(from, games)) for (const r of rows(from, table, " WHERE game_id = ?", id)) add(r); } });
 }
 
 // ---------- the database of a data folder that is only read ----------
@@ -99,4 +101,4 @@ function look(dataDir, games, load) { const s = open(dataDir, load); if (!s) ret
 // A stored file of one data folder, for copy(): it goes into the store of another
 const keeper = (from, to) => (digest, bytes) => to.keep(Assets.create(from).pathOf(digest), { digest, bytes });
 
-module.exports = { about, copy, copyUses, stamp, open, look, keeper };
+module.exports = { about, using, copy, copyUses, stamp, open, look, keeper };

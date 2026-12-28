@@ -12,7 +12,7 @@ const Spellcasting = require("../engine/spellcasting-2014.js");
 
 // Raise it with every change of what the rows of a game are: rows of another number are made again when the game is opened. Of a game that is
 // kept in tables they are read first, so parts() must go on reading the rows of every earlier number since 2.
-const FORMAT = 2;
+const FORMAT = 3; // 3: a row may mean an entry by its name (sqlite/game-rows.js); its other columns are those of 2
 const ABILITIES = ["str", "dex", "con", "int", "wis", "cha"], COPPER = { cp: 1, sp: 10, ep: 50, gp: 100, pp: 1000 };
 
 // The tables, each after those it points at. cols: without game_id; key: how many of them are the key. pin: the kinds of definition a

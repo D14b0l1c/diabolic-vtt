@@ -20,6 +20,7 @@ const Direct = require("../../storage/sqlite/direct.js");
 const Games = require("../../storage/repositories/games.js");
 const Heroes = require("../../storage/repositories/saved-heroes.js");
 const Actors = require("../../storage/repositories/actors.js");
+const { creatureOf } = require("../../engine/homebrew-kinds.js");
 const Content = require("../../storage/repositories/content.js");
 const BuiltIn = require("../../storage/built-in.js");
 const Play = require("../../storage/play.js");
@@ -243,8 +244,8 @@ test("an own condition and an NPC are tied to their entries, and a player is tol
   assert.equal((await of(dm, "sheet:wolf"))[1], "hb-pier:npc:snow"); const wolf = await two.readActor("main", "sheet:wolf"); assert.equal(wolf.name, "Snow"); assert.ok(!JSON.stringify(wolf).includes("hb-pier"));
 });
 
-test("an item, a spell or a creature is tied to an exact entry only where the game uses one; a name is never guessed at", { timeout: 120000 }, async t => {
-  const state = game(); state.sheets[0].build.equipment.push({ id: "srd-5-1:weapon:dagger" }, "Dagger"); state.sheets[1].carried = [{ name: "Dagger", qty: 1 }]; state.tokens[3].brew = "custom:monster:rat";
+test("an item, a spell or a creature is tied to an exact entry only where the game uses one, by its id or by exactly its name; nothing is guessed at", { timeout: 120000 }, async t => {
+  const state = game(); state.sheets[0].build.equipment.push({ id: "srd-5-1:weapon:dagger" }, "Dagger", { name: "Dagger" }); state.sheets[1].carried = [{ name: "Dagger", qty: 1 }, { name: "Dagger of my aunt", qty: 1 }, { name: "dagger", qty: 1 }]; state.tokens[3].brew = "custom:monster:rat";
   const { storage, actors, file } = await begun(t, { main: state }), pins = () => Object.fromEntries(tablesOf(file).held_items.filter(i => i.written_id).map(i => [i.written_id, [i.resolution, i.definition_key, i.definition_kind]]));
   assert.ok(Object.values(pins()).every(([r, key]) => ["unmatched", "inline"].includes(r) && key === null));
   const [{ release }] = await BuiltIn.publishAll(storage, BuiltIn.load().filter(c => c.id === "srd-5-1"));
@@ -253,9 +254,12 @@ test("an item, a spell or a creature is tied to an exact entry only where the ga
   const now = pins();
   assert.deepEqual([now.dagger, now["srd-5-1:weapon:dagger"], now["chain-shirt"], now["no-such-thing"], now.Dagger, now["home-blade"], now["custom:item:lamp"]], [["pinned", "srd-5-1:weapon:dagger", "weapon"], ["pinned", "srd-5-1:weapon:dagger", "weapon"], ["pinned", "srd-5-1:armor:chain-shirt", "armor"],
     ["unmatched", null, null], ["unmatched", null, null], ["inline", null, null], ["unmatched", null, null]]);
-  assert.ok(tablesOf(file).held_items.filter(i => i.name === "Dagger").every(i => i.resolution === "free-text"), "only named so");
+  assert.deepEqual(tablesOf(file).held_items.filter(i => /dagger/i.test(i.name)).map(i => [i.list, i.name, i.resolution, i.definition_key, i.written_id]).sort(), [["carried", "Dagger of my aunt", "free-text", null, null], ["carried", "Dagger", "pinned", "srd-5-1:weapon:dagger", null],
+    ["carried", "dagger", "free-text", null, null], ["equipment", "Dagger", "free-text", null, null]], "exactly that name, and in a list; not what somebody typed into the builder");
   assert.deepEqual(tablesOf(file).actor_spells.map(s => [s.written_id, s.resolution, s.definition_key]), [[null, "free-text", null], ["shield", "pinned", "srd-5-1:spell:shield"], ["light", "pinned", "srd-5-1:spell:light"], ["bless", "pinned", "srd-5-1:spell:bless"]]);
   // an entry of this table
+  await save(storage, state, { was: state, custom: [{ key: "custom:weapon:dagger-1", position: 0, kind: "weapon", name: "Dagger", body: "{}" }] }); await sound(actors);
+  assert.deepEqual(tablesOf(file).held_items.filter(i => i.list === "carried" && /dagger/i.test(i.name)).map(i => i.resolution), ["free-text", "free-text", "free-text"], "the table has one of that name too, so it could be either");
   const custom = [{ key: "custom:item:lamp", position: 0, kind: "item", name: "Odd Lamp", body: "{}" }, { key: "custom:monster:rat", position: 1, kind: "monster", name: "Rat", body: "{}" }];
   await save(storage, state, { was: state, custom }); await sound(actors);
   assert.deepEqual([pins()["custom:item:lamp"][0], tablesOf(file).actors.find(a => a.actor_id === "token:t-rat").resolution], ["custom", "custom"]);
@@ -320,4 +324,24 @@ test("an import says what is missing in a character, and refuses nothing for it"
     const r = await importFiles(source, target);
     assert.deepEqual([r.status, r.blocked, r.asRows.failed, r.asRows.heroes, r.asRows.notes.filter(n => n.gameId === "main")], [status, false, [], [], [{ gameId: "main", code: "NAME_MISSING", at: "sheet:oak" }, { gameId: "main", code: "RACE_MISSING", at: "token:t-smith" }]]);
   }
+});
+
+test("which magic items are held and what each does, and who of a fight has which stat block; a player is told of neither what is a secret nor a block", { timeout: 120000 }, async t => {
+  const state = game(); state.party.items.push({ id: "p-3", name: "Bag of Holding", qty: 1, shown: true }, { id: "p-4", name: "Ring of Jumping", qty: 1 }, { id: "p-5", name: "Grey Stone", qty: 1, shown: true });
+  state.sheets[0].build.equipment.push({ id: "hb-pier:magic-item:grey-stone" }); state.tokens[3].brew = creatureOf((m => ({ name: m.name, data: m }))(require("../../catalogs/srd-5.1/monsters.json").find(m => m.id === "giant-rat"))).id;
+  const { storage, actors } = await begun(t, { main: state }), repo = Content.create(storage), dm = actors.dm(), one = actors.player("Player One"), two = actors.player("Player Two");
+  assert.deepEqual([await dm.listMagicItems("main"), await actors.listStatBlocks("main")], [[], []], "without a collection");
+  const [{ release }] = await BuiltIn.publishAll(storage, BuiltIn.load().filter(c => c.id === "srd-5-1")), { creatorId } = await repo.addCreator({ principal: "dm-1", name: "Pier" });
+  const own = await repo.publish({ format: "diabolic-vtt-homebrew", schemaVersion: 1, source: { id: "pier" }, packVersion: "1.0.0", ruleset: "5e-2014", license: { id: "CC0-1.0", redistribution: "allowed" }, entries: [{ kind: "magic-item", id: "grey-stone", name: "Grey Stone", dmOnly: true, data: { text: "It listens." } }] }, { principal: "dm-1", creatorId });
+  assert.equal((await repo.setGameReleases({ gameId: "main", principal: "dm-1", releases: [release, own.release] })).status, "set"); await sound(actors);
+  const all = await dm.listMagicItems("main"), of = list => list.map(i => [i.entry, i.holder ?? i.place, i.attuned]).sort();
+  assert.deepEqual(of(all), [["Bag of Holding", "party", false], ["Grey Stone", "Ember", false], ["Grey Stone", "party", false], ["Ring of Jumping", "party", false], ["Wand of Magic Missiles", "Ember", true]]);
+  assert.deepEqual(all.filter(i => i.dmOnly).map(i => i.entry).sort(), ["Grey Stone", "Grey Stone", "Ring of Jumping"]); const wand = all.find(i => i.entry === "Wand of Magic Missiles");
+  assert.deepEqual([wand.collection, wand.rarities, wand.details.charges_max, wand.data.description.length > 0], ["System Reference Document 5.1", ["uncommon"], 7, true]);
+  assert.deepEqual([of(await one.listMagicItems("main")), of(await two.listMagicItems("main"))], [[["Bag of Holding", "party", false], ["Wand of Magic Missiles", "Ember", true]], [["Bag of Holding", "party", false]]]);
+  // what a player reads of an item whose entry is the DM's alone is what is written in it, and no more
+  const told = JSON.stringify([await one.readActor("main", "sheet:wiz"), await one.listHoldings("main"), await one.listMagicItems("main")]); assert.ok(!told.includes(own.release) && !told.includes("It listens") && !/"definition(_key)?":"hb-pier/.test(told) && !told.includes("dmOnly"));
+  assert.ok((await one.listHoldings("main")).items.filter(i => i.name === "Grey Stone").every(i => i.definition === null && i.resolution === "free-text")); assert.equal((await dm.listHoldings("main")).items.find(i => i.name === "Grey Stone").definition, "hb-pier:magic-item:grey-stone");
+  const blocks = await actors.listStatBlocks("main", HALL); assert.deepEqual(blocks.map(b => [b.name, b.entry, b.map, b.data.type]), [["Giant Rat 3", "Giant Rat", HALL, "beast"]]); assert.deepEqual(await actors.listStatBlocks("main", CAVE), []);
+  assert.ok(!("listStatBlocks" in one) && !("listStatBlocks" in dm)); await save(storage, state, { was: state, custom: [] }); await sound(actors);
 });

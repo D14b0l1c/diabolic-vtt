@@ -1416,8 +1416,8 @@ const WORKSHOP = process.env.WORKSHOP === "1"; // the Workshop for homebrew file
 // What is installed, in the server's database. Off unless WORKSHOP_STORE=1 as well: without it no database is loaded or made.
 const homebrewLibrary = WORKSHOP && process.env.WORKSHOP_STORE === "1" ? WorkshopLibrary.create({ dataDir: DATA, warn: m => console.warn(m), games: () => [...new Set([GAME_ID, ...library.games().map(g => g.id)])], layoutOf: id => id === GameLibrary.ROOT_ID ? "root" : "folder",
   shipped: () => require("./storage/built-in.js").load(process.env.CONTENT_PACKS_DIR ? { campaigns: process.env.CONTENT_PACKS_DIR } : {}),
-  // played from the database it is the same one, opened and locked once
-  ...(PLAY ? { open: PLAY.store, ownGames: false } : {}),
+  // played from the database it is the same one, opened and locked once, and stocked by the server
+  ...(PLAY ? { open: PLAY.store, ownGames: false, stocking: PLAY.stocked } : {}),
   changed: id => { const tell = () => { if (id !== GAME_ID) return; rulesCache.cat = null; for (const kind of HomebrewKinds.KINDS) if (!["effect", "npc", "condition"].includes(kind)) broadcast({ type: "rulesCatalog", kind }); for (const c of clients) tellHomebrewEffects(c, true); if (typeof broadcastCatalog === "function") broadcastCatalog(); };
     if (id === GAME_ID) rulesCache.cat = null;
     return PLAY ? id === GAME_ID && clients.size ? PLAY.turn({ work: tell, must: true }) : undefined : tell(); } }) : null; // between two changes, so that no screen hears of it in the middle of one
@@ -1443,6 +1443,7 @@ function rulesCatalog() { // rebuilt when a custom entry changes or the campaign
     rulesCache.at = Date.now();
   }
   if (!rulesCache.cat) {
+    if (!srdFiles && PLAY && PLAY.rules()) srdFiles = PLAY.rules().files; // the same, out of the database (storage/shipped.js)
     if (!srdFiles) {
       srdFiles = {};
       for (const f of ["weapons", "armor", "gear", "tools", "packs", "mounts-vehicles", "magic-items", "spells", "feats", "conditions"])
@@ -10500,7 +10501,7 @@ function homebrewProfile(id) {
 const SRD_MONSTER = /^srd-5-1:monster:([a-z0-9][a-z0-9-]{0,59})$/;
 let srdMonsters = null;
 function srdCreature(id) {
-  if (!srdMonsters) srdMonsters = new Map(JSON.parse(fs.readFileSync(path.join(SRD, "monsters.json"), "utf8")).map(({ id, ...m }) => [id, m]));
+  if (!srdMonsters) srdMonsters = new Map((PLAY && PLAY.rules() ? PLAY.rules().monsters : JSON.parse(fs.readFileSync(path.join(SRD, "monsters.json"), "utf8"))).map(({ id, ...m }) => [id, m]));
   const m = srdMonsters.get(id), c = m && HomebrewKinds.creatureOf({ name: m.name, data: m });
   if (!c) throw Error("The free rules have no such monster.");
   return c;
@@ -13950,4 +13951,18 @@ for (const sig of ["SIGTERM", "SIGINT"]) process.on(sig, () => {
   setTimeout(go, 2000); // what was installed is safe either way: closing only tidies up
   homebrewLibrary.close().finally(go);
 });
-if (PLAY) PLAY.start({ running: () => GAME_ID, mark: turnMark, write: writeTurn, undo: undoTurn });
+// Which of the two campaigns that come with the program a game is played on, by what its record says it was begun from; null for any other,
+// also for a campaign that somebody made out of one of them.
+function shippedCampaign(gameId) {
+  const Own = Object.keys(require("./engine/built-in-packs.js").COLLECTIONS).slice(1), named = v => Own.find(id => id === v) || null;
+  try {
+    if (gameId === library.ROOT_ID) return named((library.campaigns().find(c => c.dir === CONTENT_DIR) || {}).id) || named(path.basename(CONTENT_DIR));
+    const { ref } = library.game(gameId).campaign, [kind, id] = ref.split("/");
+    return kind === "custom" ? null : named(id) || named(path.basename((library.campaigns().find(c => c.ref === ref) || { dir: "" }).dir));
+  } catch { return null; }
+}
+if (PLAY) {
+  const useRules = r => { srdFiles = r.files; srdMonsters = null; WorkshopLibrary.readMonsters(r.monsters); };
+  if (PLAY.rules()) useRules(PLAY.rules());
+  PLAY.start({ running: () => GAME_ID, mark: turnMark, write: writeTurn, undo: undoTurn, campaignOf: shippedCampaign, campaigns: process.env.CONTENT_PACKS_DIR || undefined, rules: useRules });
+}

@@ -135,6 +135,8 @@ const OPERATIONS = {
   "content.check": { kind: "read", args: {} },
   "game.use": { kind: "write", args: { ...REQUEST, gameId: SLUG, epoch: whole(1, Number.MAX_SAFE_INTEGER), releases: list(200, RELEASE), choose: list(20000, record({ key: KEY, releaseId: RELEASE })) } },
   "game.content": { kind: "read", args: { gameId: SLUG } },
+  // what a game uses of the application's own collections, beside what a person gave it (sqlite/shipped.js)
+  "game.ship": { kind: "write", args: { gameId: SLUG, releases: list(10, RELEASE) } },
   "campaign.set": { kind: "write", args: { ...REQUEST, creatorId: CREATOR, campaignId: SLUG, title: LINE(120), ruleset: RULESET, collections: list(200, record({ sourceKey: SOURCE, releaseId: optional(RELEASE), required: flag })) } },
   "campaign.read": { kind: "read", args: { principal: PRINCIPAL, campaignKey: CAMPAIGN } },
   // Saved games, heroes and files: asked for through the other modules of repositories/. An "add" is refused for what is there already.
@@ -168,7 +170,7 @@ const OPERATIONS = {
   // The running game: asked for through play.js. One commit is everything that one turn changed, with its receipt. Of each game: what
   // it was made on (epoch, rev), and only the parts that changed. A setup without a text is taken away. copyOf: a new game uses the collections that this one uses. rows: what the new live game changes in its rows, if that was worked out; else they are all made again. tables: the game is to be kept in tables; rest: what changes in the part without rows. removed: games that are deleted. passing: the receipt is kept for a time only.
   "game.commit": { kind: "write", args: {
-    games: v => v.length > 0 && list(20, record({ gameId: SLUG, epoch: COUNT, rev: whole(0, Number.MAX_SAFE_INTEGER), replaced: optional(flag), create: optional(record({ ruleset: RULESET, layout: oneOf("root", "folder") })), copyOf: optional(SLUG),
+    games: v => v.length > 0 && list(20, record({ gameId: SLUG, epoch: COUNT, rev: whole(0, Number.MAX_SAFE_INTEGER), replaced: optional(flag), create: optional(record({ ruleset: RULESET, layout: oneOf("root", "folder"), shipped: optional(list(10, RELEASE)) })), copyOf: optional(SLUG),
       record: optional(record({ record: text(1000000), joinCode: optional(WORD), dmKeyHash: optional(WORD) })), state: optional(record({ savedAt: MOMENT, text: FILE_TEXT, rows: optional(ROWS), tables: optional(flag), rest: optional(REST) })),
       setups: optional(list(100000, record({ key: HEX, map: optional(text(100000)), savedAt: MOMENT, text: optional(FILE_TEXT) }))), names: optional(list(100000, record({ file: ANY, name: ANY }))),
       custom: optional(list(100000, record(CUSTOM))) }))(v),
@@ -188,6 +190,8 @@ const OPERATIONS = {
   "actor.read": { kind: "read", args: { ...FOR, actorId: NAME } },
   "holding.list": { kind: "read", args: { ...FOR, actorId: optional(NAME) } },
   "fight.read": { kind: "read", args: { ...FOR, map: optional(NAME) } },
+  "holding.magic": { kind: "read", args: { ...FOR } },
+  "fight.blocks": { kind: "read", args: { gameId: SLUG, map: optional(NAME) } },
   // The builders' library: asked for through repositories/library.js
   "library.list": { kind: "read", args: { kinds: list(100, SLUG), withData: optional(flag) } },
   "library.get": { kind: "read", args: { kind: SLUG, id: ENTRY_ID } },
