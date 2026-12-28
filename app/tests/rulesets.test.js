@@ -22,17 +22,23 @@ const { apiFixture } = require("./api-test-kit.js");
 const APP = path.join(__dirname, ".."), ROOT = path.join(APP, "..");
 const read = rel => fs.readFileSync(path.join(APP, rel), "utf8");
 const tmp = t => { const d = fs.mkdtempSync(path.join(os.tmpdir(), "vtt-rulesets-")); t.after(() => fs.rmSync(d, { recursive: true, force: true })); return d; };
-// not the ruleset's id, though some of them turn into it when read as text
-const UNKNOWN = ["5e-2024", "5E-2014", "5e-2014 ", "", "constructor", "__proto__", 5, true, {}, ["5e-2014"]];
+// not the ruleset's id, though the first is the database's spelling of it and some turn into it when read as text
+const UNKNOWN = ["dnd-5e-2014", "5e-2024", "5E-2014", "5e-2014 ", "", "constructor", "__proto__", 5, true, {}, ["5e-2014"]];
 const manifest = extra => ({ version: 1, ruleset: "5e-2014", id: "test-keep", title: "Test Keep", features: {}, ...extra });
 
 test("the registry: one frozen ruleset, found by its exact id only", () => {
   assert.equal(Rulesets.DEFAULT, "5e-2014");
-  assert.deepEqual(Rulesets.list(), [{ id: "5e-2014", label: "Fifth edition (2014 rules)", coreNamespace: "srd-5-1" }]);
+  assert.deepEqual(Rulesets.list(), [{ id: "5e-2014", label: "Fifth edition (2014 rules)", coreNamespace: "srd-5-1", databaseId: "dnd-5e-2014" }]);
   assert.ok(Object.isFrozen(Rulesets) && Object.isFrozen(Rulesets.list()) && Rulesets.list().every(Object.isFrozen));
   assert.equal(Rulesets.get("5e-2014"), Rulesets.list()[0]);
   assert.equal(Rulesets.isSupported("5e-2014"), true);
   for (const id of [...UNKNOWN, undefined, null]) { assert.equal(Rulesets.get(id), null); assert.equal(Rulesets.isSupported(id), false); }
+  // the content contract alone reads both spellings
+  for (const id of ["5e-2014", "dnd-5e-2014"]) assert.equal(Rulesets.fromAnySpelling(id), Rulesets.list()[0]);
+  for (const id of [...UNKNOWN.slice(1), undefined, null]) assert.equal(Rulesets.fromAnySpelling(id), null);
+  const askers = ["engine", "client"].flatMap(d => fs.readdirSync(path.join(APP, d)).map(f => d + "/" + f)).filter(f => f.endsWith(".js") && read(f).includes("fromAnySpelling"));
+  assert.deepEqual(askers.sort(), ["engine/content-contract.js", "engine/rulesets.js"]);
+  assert.ok(!read("server.js").includes("fromAnySpelling"));
 });
 
 test("every campaign.json that is shipped names a ruleset the registry knows", () => {
