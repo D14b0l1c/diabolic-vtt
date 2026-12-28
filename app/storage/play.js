@@ -146,7 +146,8 @@ function begin(value, dataDir, again) {
     if (opened.placed) console.log("The " + opened.placed + " files that the database had kept were put in their places.");
   })().then(again, e => {
     console.error("\n*** THE SERVER DID NOT START ***\nIt was asked to play from the database (EXPERIMENTAL_DATABASE), and that is not possible.\n" + (e.code ? e.code + ": " : "") + e.message +
-      "\nNo game was changed. Make a database with tools/import_saved_games.js --activate, or start without EXPERIMENTAL_DATABASE to play from the files.\n");
+      "\nNo game was changed. " + (e.code === "INSTALLATION_LOCKED" ? "Stop the other server or command first, and never delete the lock.\n" :
+        "Make a database with tools/import_saved_games.js --activate, or start without EXPERIMENTAL_DATABASE to play from the files.\n"));
     process.exit(1);
   });
 }

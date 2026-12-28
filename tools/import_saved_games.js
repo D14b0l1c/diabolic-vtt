@@ -61,14 +61,19 @@ function runningServer(folder, proc = "/proc") {
 }
 
 // In a container the new volume stands where the server has its data (DATA_DIR, or /data). It may be filled while it is new: without any
-// file besides a database that was never in use. And one whose games are in the database may be written as files. The lock keeps a server
-// that plays from the database out of it meanwhile, also one in another container.
+// file besides a database that was never in use, and without the folders that a server makes at its start, as one in another container
+// may run on it now and is not seen from here; the image itself makes uploads/. And one whose games are in the database may be written as
+// files. The lock keeps a server that plays from the database out of it meanwhile, also one in another container.
+// Answers null for another folder, "" when it may be used, and otherwise what stands in the way.
 function ownFolder(target, out, env) {
   const dir = realPath(target);
-  if (![env.DATA_DIR, "/data"].some(d => d && realPath(path.resolve(d)) === dir) || !fs.existsSync(dir)) return false;
-  if (out && noted(target)) return true;
-  const file = (at, top) => fs.readdirSync(at, { withFileTypes: true }).some(e => !(top && e.name === "db") && (!e.isDirectory() || file(path.join(at, e.name))));
-  try { return !fs.existsSync(path.join(dir, "db", "active.json")) && !file(dir, true); } catch { return false; }
+  if (![env.DATA_DIR, "/data"].some(d => d && realPath(path.resolve(d)) === dir) || !fs.existsSync(dir)) return null;
+  if (out && noted(target)) return "";
+  const file = at => { const e = fs.lstatSync(at); return !e.isDirectory() || fs.readdirSync(at).some(n => file(path.join(at, n))); };
+  try {
+    if (fs.existsSync(path.join(dir, "db", "active.json"))) return "a database that is in use";
+    return fs.readdirSync(dir).filter(n => !["db", "lost+found"].includes(n) && (n !== "uploads" || file(path.join(dir, n)))).slice(0, 5).join(", ");
+  } catch (e) { return `something that cannot be read (${e.code})`; }
 }
 
 // Why these folders may not be used, or "". Only looks.
@@ -85,8 +90,8 @@ function objection({ source, target, export: out }, { env = process.env } = {}) 
   if (target) {
     // a folder that a server has played on from its database (EXPERIMENTAL_DATABASE) holds the pictures and campaigns too, but no state.json
     const played = out && !live(target, env) && fs.existsSync(path.join(target, "db", "active.json")) && !fs.existsSync(path.join(target, "state.json"));
-    const own = ownFolder(target, out, env), no = played || own ? "" : folderObjection(target, { create: !out, env });
-    if (no) return no;
+    const inWay = ownFolder(target, out, env), own = inWay === "", no = played || own ? "" : folderObjection(target, { create: !out, env });
+    if (no) return no + (inWay && !out ? ` It may be filled only while it is new, and there is: ${inWay}. Perhaps a server has used it, or uses it now. Nothing was changed: give a new, empty folder or volume.` : "");
     if ((played || own) && runningServer(target)) return `A server is using ${target} (process ${runningServer(target)}). Stop it first.`;
     if (out && Generations.inspect(realPath(target)).state === "uninitialised") return `There is no database in ${target}.`;
   }

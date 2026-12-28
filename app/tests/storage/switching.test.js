@@ -75,6 +75,8 @@ test("with Docker: the same with a new volume at the server's own data folder, e
   const run = runner(f, places, () => ({ DATA_DIR: volume })), list = commands(docker); assert.equal(list.length, 9);
   assert.match(run(list[0]), /DONE/); assert.match(run(list[1]), /DONE/); assert.match(run(list[2]), /Dry run/);
   assert.throws(() => run(list[3]), /own data folder/, "the volume that is played on is no target"); assert.deepEqual(files(f.data), was);
+  fresh("too-early"); fs.mkdirSync(path.join(volume, "backups")); // a server that has nothing to save yet runs on it in another container
+  assert.throws(() => run(list[5]), /own data folder.*there is: backups/); assert.deepEqual(fs.readdirSync(volume).sort(), ["backups", "uploads"]);
   fresh("database");
   assert.match(run(list[3]), /not in use/); assert.match(run(list[4]), /^compared /m); assert.match(run(list[5]), /unchanged.*, in use/);
   const played = await play(t, f, volume, true, f.seen, "Played from the database.");
@@ -89,6 +91,10 @@ test("with Docker: the same with a new volume at the server's own data folder, e
 });
 
 test("the page and the program use the same names", () => {
+  // tools/ci/docker-switch.js types what the page says for Docker, in real containers: every line of it is known there
+  const { there, back } = require("../../../tools/ci/docker-switch.js").steps(PAGE), typed = [...there, ...back];
+  assert.deepEqual(typed.filter(l => l.startsWith("docker compose run")), commands(docker)); assert.equal(typed.filter(l => /^[A-Z_]+=/.test(l)).length, 3);
+  assert.throws(() => require("../../../tools/ci/docker-switch.js").steps(PAGE.replace("   docker compose up -d\n", "   docker compose up -d; true\n")), /does not know/);
   const compose = fs.readFileSync(path.join(REPO, "docker-compose.yml"), "utf8");
   assert.match(compose, /EXPERIMENTAL_DATABASE: \$\{EXPERIMENTAL_DATABASE:-\}/); assert.match(compose, /DVTT_DATA_VOLUME/);
   for (const [, file] of PAGE.matchAll(/\]\(([^)#]+)(?:#[^)]*)?\)/g)) assert.ok(fs.existsSync(path.join(REPO, "docs/engineering", file)), file);
