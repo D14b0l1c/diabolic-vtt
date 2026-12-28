@@ -8,9 +8,11 @@ const SceneCommands = require("./scene-commands.js");
 const Geometry = require("./scene-geometry.js");
 const MapKits = require("./map-kits.js");
 const SceneCompile = require("./scene-compile.js");
+const VisionRuntime = require("./vision-runtime.js");
+const Elevation = require("./elevation.js");
 
 const LIMITS = Object.freeze({ projects: 100, boards: 100, undo: 100, undoBytes: 4 * 1024 * 1024, receipts: 256, edits: 64, editBytes: 1024 * 1024, open: 8, leaseMs: 60000,
-  assets: 100, assetBytes: 20e6, allAssetBytes: 500e6 });
+  releases: 500, assets: 100, assetBytes: 20e6, allAssetBytes: 500e6 });
 const OPERATION = /^[A-Za-z0-9_-]{1,64}$/, FORMAT = "diabolic-vtt-map-draft";
 
 class DraftError extends Error {
@@ -78,6 +80,8 @@ function create({ store, kits = [], now = Date.now, alive = () => true, warn = (
   }
   function boardOf(project, id) { return project.boards.find(b => b.id === id) || refuse(404, "NO_BOARD", "There is no such board in this project."); }
   const shown = p => ({ id: p.id, name: p.name, revision: p.revision, createdAt: p.createdAt, boards: p.boards.map(b => ({ id: b.id, name: b.name })), assets: assetsOf(p) });
+  const releasesOf = (p, boardId) => (p.releases || []).filter(r => r.boardId === boardId);
+  const told = r => ({ releaseId: r.id, revision: r.revision, version: r.version, name: r.name, url: r.url, publishedAt: r.publishedAt });
   const assetsOf = p => p.assets || [];
   // What an edit names must be there: the kit and its picture, and the project's own picture under the grid.
   function checkNames(project, scene, was) {
@@ -204,7 +208,7 @@ function create({ store, kits = [], now = Date.now, alive = () => true, warn = (
     draft(gameId, projectId, boardId, holder) {
       const project = projectOf(gameId, projectId), board = boardOf(project, boardId), { draft } = opened(project.id, board.id), lease = leaseOf(project.id + "/" + board.id);
       return { projectId: project.id, boardId: board.id, name: board.name, revision: draft.revision, scene: draft.scene, canUndo: !!draft.undo.length, canRedo: !!draft.redo.length,
-        editing: lease ? { here: lease.holder === holder, name: lease.name } : null };
+        published: releasesOf(project, board.id).slice(-1).map(told)[0] || null, editing: lease ? { here: lease.holder === holder, name: lease.name } : null };
     },
 
     // Can the game play the board as it is drawn now? { playable, revision, findings, uses }. Nothing is changed or made.
@@ -221,6 +225,52 @@ function create({ store, kits = [], now = Date.now, alive = () => true, warn = (
       for (const m of MapKits.missing(kits, scene, null).filter(m => m.id)) found("warning", "NO_SUCH_ART", "This server has no " + m.name + ", so a plain shape stands in for it.", [m.id]);
       if (scene.ambient === "dark" && !scene.entities.some(e => e.kind === "light")) found("warning", "NO_LIGHT", "The room is dark and has no light in it.");
       return { playable: !findings.some(f => f.severity === "error"), revision: draft.revision, findings: findings.slice(0, 100), uses };
+    },
+
+    // What somebody standing at a place would see of the board as it is drawn now: { revision, columns, rows, squares }, squares a
+    // row of text for each row of the board: "#" not seen, "d" in dim light, "b" in bright light. Nothing of the game is asked or changed.
+    preview(gameId, projectId, input) {
+      const project = projectOf(gameId, projectId);
+      if (!isRecord(input) || Object.keys(input).some(k => !["boardId", "at", "darkvisionFt"].includes(k))) refuse(400, "BAD_REQUEST", "Send boardId, at and darkvisionFt.");
+      const board = boardOf(project, input.boardId), { draft } = opened(project.id, board.id), { scene } = draft, { columns, rows } = scene.grid, T = Geometry.TICKS, far = input.darkvisionFt === undefined ? 0 : input.darkvisionFt;
+      if (!Array.isArray(input.at) || input.at.length !== 2 || !input.at.every(Number.isInteger) || input.at.some((v, i) => v < 0 || v >= [columns, rows][i])) refuse(400, "BAD_REQUEST", "at is the square to stand on: [column, row], from 0.");
+      if (!Number.isInteger(far) || far < 0 || far > 300) refuse(400, "BAD_REQUEST", "darkvisionFt is 0 to 300.");
+      const { configuration: c } = drawn(() => SceneCompile.compile(scene, { map: "/map-uploads/check.png" })), space = Geometry.createSpace(scene.grid), middle = (x, y) => space.toPicture([(x + 0.5) * T, (y + 0.5) * T]);
+      const areas = (c.terrain || []), engine = VisionRuntime.prepare(c.vision, { width: space.widthPx, height: space.heightPx, ...space.calibration }, areas.filter(a => a.obscured), areas.filter(Elevation.shaped));
+      const from = { position: middle(...input.at), darkvisionFeet: far }, mark = { bright: "b", dim: "d" }, eye = p => engine.heights ? engine.tokenEye({ ...p, size: 1 }) : undefined;
+      if (engine.heights) from.eyeFt = eye(from.position);
+      const look = p => { const z = eye(p); return mark[z === undefined ? engine.classify(from, p) : engine.classify(from, p, z)] || "#"; };
+      return { revision: draft.revision, columns, rows, squares: Array.from({ length: rows }, (_, y) => Array.from({ length: columns }, (_, x) => x === input.at[0] && y === input.at[1] ? "b" : look(middle(x, y))).join("")) };
+    },
+
+    // Puts the board, as it is at expectedRevision, among the running game's maps as a new map. A map made before stays as it is: whoever
+    // plays on it goes on. picture: { bytes, ext, mime, width, height }, drawn by the DM's screen. table.install({ key, name, ext, bytes,
+    // configurationFor, sight, release }) gives the map's address, and does all of it or nothing; for a key it has already, only the address.
+    publish(gameId, projectId, input, picture, table) {
+      const project = projectOf(gameId, projectId);
+      fields(input, ["operationId", "expectedRevision", "boardId"], ["sight"]);
+      const board = boardOf(project, input.boardId), sight = input.sight !== false, sum = b => "sha256:" + crypto.createHash("sha256").update(b).digest("hex");
+      const image = { digest: sum(picture.bytes), mime: picture.mime, width: picture.width, height: picture.height }, request = fingerprint({ ...input, image }), all = project.releases || [], before = all.find(r => r.operationId === input.operationId);
+      if (before) return before.request === request ? { ...told(before), repeated: true } : refuse(409, "OPERATION_REUSED", "That operationId was used for another change.");
+      const { draft } = opened(project.id, board.id), { scene } = draft;
+      if (input.expectedRevision !== draft.revision) refuse(409, "STALE_REVISION", "The board has been changed since that picture of it was drawn.", { revision: draft.revision });
+      const grid = Geometry.playGrid(scene.grid), space = Geometry.createSpace(grid);
+      if (image.width !== space.widthPx || image.height !== space.heightPx) refuse(422, "WRONG_PICTURE", "The picture of this board must be " + space.widthPx + " x " + space.heightPx + " pixels.");
+      const configurationFor = map => drawn(() => SceneCompile.compile({ ...scene, grid }, { map })).configuration;
+      const { map, ...configuration } = configurationFor("/map-uploads/check.png");
+      if (all.length >= LIMITS.releases) refuse(507, "TOO_MANY_RELEASES", "A map project keeps at most " + LIMITS.releases + " published rooms.");
+      // the content alone names the release: no date, name or address in it
+      const content = JSON.stringify(sorted({ format: "diabolic-vtt-map-release", schemaVersion: 1, projectId: project.id, boardId: board.id, scene, configuration, picture: image })), digest = sum(content);
+      const id = "rel_" + crypto.createHash("sha256").update([project.id, board.id, digest].join("\n")).digest("hex").slice(0, 32), same = releasesOf(project, board.id).find(r => r.id === id);
+      const version = same ? same.version : Math.max(0, ...releasesOf(project, board.id).map(r => r.version)) + 1, name = version > 1 ? board.name + " v" + version : board.name;
+      const url = saving(() => {
+        store.saveAsset(image.digest, picture.bytes); store.saveRelease(project.id, id, content);
+        return table.install({ key: id.slice(4, 28), name, ext: picture.ext, bytes: picture.bytes, configurationFor, sight, release: { id, projectId: project.id, boardId: board.id, version } });
+      });
+      const release = { id, boardId: board.id, revision: draft.revision, version, name, url, digest, picture: image, publishedAt: new Date(now()).toISOString(), operationId: input.operationId, request };
+      // The map is there now. Should this fail, the same request finds it again by its key.
+      saving(() => store.saveProject({ ...project, revision: project.revision + 1, releases: [...all.filter(r => r !== same), release] }));
+      return told(release);
     },
 
     // One batch: { operationId, expectedRevision, boardId, commands, takeOver }. commands is a list for engine/scene-commands.js, or

@@ -3984,6 +3984,7 @@
                     "scene",
                     "canUndo",
                     "canRedo",
+                    "published",
                     "editing"
                   ],
                   "properties": {
@@ -4021,6 +4022,37 @@
                         },
                         "name": {
                           "type": "string"
+                        }
+                      }
+                    },
+                    "published": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "description": "The map last made of it. null: none yet.",
+                      "properties": {
+                        "releaseId": {
+                          "type": "string",
+                          "pattern": "^rel_[0-9a-f]{32}$"
+                        },
+                        "revision": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "version": {
+                          "type": "integer",
+                          "minimum": 1
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "url": {
+                          "type": "string"
+                        },
+                        "publishedAt": {
+                          "type": "string",
+                          "format": "date-time"
                         }
                       }
                     }
@@ -4456,6 +4488,416 @@
           },
           "500": {
             "description": "DRAFT_DAMAGED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-auth-need": "dm"
+      }
+    },
+    "/api/map-projects/{id}/preview": {
+      "post": {
+        "tags": [
+          "DM map tools"
+        ],
+        "summary": "What a hero would see of a board",
+        "security": [
+          {
+            "dmConnection": []
+          }
+        ],
+        "description": "From one square of the board as it is drawn now. Nothing of the game is asked or changed. Only on a server started with `MAP_BUILDER=1`; otherwise 404. In every mode the DM's own open screen is needed (`x-connection`).",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The project's id.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "boardId",
+                  "at"
+                ],
+                "properties": {
+                  "boardId": {
+                    "type": "string"
+                  },
+                  "at": {
+                    "type": "array",
+                    "minItems": 2,
+                    "maxItems": 2,
+                    "items": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "description": "Column and row, from 0."
+                  },
+                  "darkvisionFt": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 300
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "`squares` has a text for each row, a character for each square: `#` not seen, `d` dim, `b` bright.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "revision",
+                    "columns",
+                    "rows",
+                    "squares"
+                  ],
+                  "properties": {
+                    "revision": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "columns": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "rows": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "squares": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "BAD_REQUEST.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/DmRequired"
+          },
+          "404": {
+            "description": "NO_PROJECT or NO_BOARD, or NOT_FOUND while the map builder is off.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "413": {
+            "$ref": "#/components/responses/TooLarge"
+          },
+          "409": {
+            "description": "STALE_CONNECTION.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The drawing would not be right: the code says why and `ids` names the things concerned.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ],
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "ids": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "DRAFT_DAMAGED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-auth-need": "dm"
+      }
+    },
+    "/api/map-projects/{id}/publish": {
+      "post": {
+        "tags": [
+          "DM map tools"
+        ],
+        "summary": "Put a drawn room in the game",
+        "security": [
+          {
+            "dmConnection": []
+          }
+        ],
+        "description": "The body is the picture the DM's screen drew of the board. The room becomes a new map of the running game, which players are not told of until it is played; a map made of the board before stays as it is. All of it is done or nothing. Only on a server started with `MAP_BUILDER=1`; otherwise 404. In every mode the DM's own open screen is needed (`x-connection`).",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The project's id.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "operationId",
+            "in": "query",
+            "required": true,
+            "description": "New for each time. The same request again gets the same answer and is done once.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,64}$"
+            }
+          },
+          {
+            "name": "boardId",
+            "in": "query",
+            "required": true,
+            "description": "The board.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "expectedRevision",
+            "in": "query",
+            "required": true,
+            "description": "The revision the picture was drawn from.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "sight",
+            "in": "query",
+            "required": false,
+            "description": "Whether players see only what their heroes see there. On when left out.",
+            "schema": {
+              "enum": [
+                "on",
+                "off"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "image/png": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            },
+            "image/jpeg": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            },
+            "image/webp": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The map's address and its release.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "releaseId",
+                    "revision",
+                    "version",
+                    "name",
+                    "url",
+                    "publishedAt"
+                  ],
+                  "properties": {
+                    "releaseId": {
+                      "type": "string",
+                      "pattern": "^rel_[0-9a-f]{32}$"
+                    },
+                    "revision": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "version": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "url": {
+                      "type": "string"
+                    },
+                    "publishedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "repeated": {
+                      "const": true
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "BAD_REQUEST or BAD_PICTURE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/DmRequired"
+          },
+          "404": {
+            "description": "NO_PROJECT or NO_BOARD, or NOT_FOUND while the map builder is off.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "413": {
+            "$ref": "#/components/responses/TooLarge"
+          },
+          "409": {
+            "description": "Nothing was changed. STALE_REVISION: the board was changed in the meantime, and `revision` is the one it has now. DRAFT_IN_USE: another screen is editing it. OPERATION_REUSED, NOTHING_TO_UNDO, NOTHING_TO_REDO, STALE_CONNECTION.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ],
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "revision": {
+                          "type": "integer",
+                          "minimum": 0
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The drawing would not be right: the code says why and `ids` names the things concerned.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ],
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "ids": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "SAVE_FAILED or DRAFT_DAMAGED: the game's maps are as they were.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "507": {
+            "description": "MAP_STORAGE_FULL, STORAGE_FULL or TOO_MANY_RELEASES.",
             "content": {
               "application/json": {
                 "schema": {

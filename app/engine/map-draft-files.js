@@ -4,6 +4,7 @@
 //   <root>/<project>/project.json                      the project and its boards
 //   <root>/<project>/drafts/<board>/<revision>.json    the whole draft at that revision
 //   <root>/<project>/drafts/<board>/<revision>.jsonl   the edits after it, one line each
+//   <root>/<project>/releases/<release>.json           a room as it was put in the game; never changed
 //   <root>/assets/<first two digits>/<digest>          a picture, kept once however many projects use it
 // One server process writes here. Ids are made by the server and checked before they come into a path.
 const fs = require("node:fs");
@@ -11,6 +12,7 @@ const path = require("node:path");
 const SafeWrite = require("./safe-write.js");
 
 const ID = /^[a-z0-9][a-z0-9-]{0,39}$/;
+const RELEASE = /^rel_[0-9a-f]{32}$/;
 const KEPT = 2; // whole copies of a draft: the newest, and the one before it in case the newest cannot be read
 
 function create({ root, warn = () => {} }) {
@@ -37,6 +39,15 @@ function create({ root, warn = () => {} }) {
       fs.mkdirSync(path.dirname(file), { recursive: true });
       SafeWrite.replaceFile(file, JSON.stringify(project), { mode: 0o600, retries: 20 });
       SafeWrite.flushFolder(root);
+    },
+    // A release is written once: the same id is the same content.
+    saveRelease(project, id, text) {
+      if (!RELEASE.test(id)) throw new Error("Not a release id.");
+      const dir = path.join(root, part(project), "releases"), file = path.join(dir, id + ".json");
+      if (fs.existsSync(file)) return;
+      fs.mkdirSync(dir, { recursive: true });
+      SafeWrite.replaceFile(file, text, { mode: 0o600, retries: 20 });
+      SafeWrite.flushFolder(path.dirname(dir));
     },
     // Pictures by their content. A file in place is whole: it is written beside and renamed.
     saveAsset(digest, bytes) {

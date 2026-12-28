@@ -15,7 +15,7 @@
 .mb-pal button { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 2px; font-size: var(--fs-small); line-height: 1.2; }
 .mb-pal img { width: 52px; height: 52px; object-fit: contain; }
 .mb-pal [data-wall] img, .mb-pal [data-opening] img { height: 20px; }
-#mbSide label:has(> [data-set]) { display: block; margin: 8px 0; } #mbSide [data-set] { width: 100%; } #mbSide .bad { color: var(--bad); }
+#mbSide label:has(> [data-set]) { display: block; margin: 8px 0; } #mbSide [data-set] { width: 100%; } #mbSide label:has(> [data-sight]) { display: flex; gap: 8px; align-items: center; } #mbSide .bad { color: var(--bad); }
 #mbSide form label { display: block; margin: 8px 0; } #mbSide form input:not([type="radio"]), #mbSide form select { width: 100%; }
 #mbSide fieldset { border: 1px solid var(--line); border-radius: var(--radius); } #mbSide details { margin-top: 16px; } #mbSide details label { display: block; margin: 8px 0; }
 #mbView { flex: 1; min-width: 0; overflow: auto; position: relative; background: var(--bg); }

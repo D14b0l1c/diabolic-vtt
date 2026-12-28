@@ -24,8 +24,9 @@
   const turned = (squares, turn) => turn % 180 ? [squares[1], squares[0]] : squares;
 
   // art(name) gives { image, squares, width } or null while it is missing: then a plain shape stands in for it.
+  // play: the picture players get. A secret door is plain wall in it, and any other door an empty doorway, as the game says whether it is open.
   // background: the picture under an imported grid. editing: also draw what only the DM sees (terrain, lights, grid).
-  function draw(ctx, scene, { square, art = () => null, background = null, editing = false, grid = editing } = {}) {
+  function draw(ctx, scene, { square, art = () => null, background = null, editing = false, play = false, grid = editing } = {}) {
     const v = view(scene, square), tile = (a, turn = 0, at = [v.ox, v.oy]) => {
       const p = ctx.createPattern(a.image, "repeat"), k = square * a.squares[0] / a.width, r = turn, c = Math.cos(r) * k, s = Math.sin(r) * k;
       p.setTransform({ a: c, b: s, c: -s, d: c, e: at[0], f: at[1] }); return p;
@@ -36,7 +37,7 @@
     ctx.save();
     ctx.fillStyle = PAPER; ctx.fillRect(0, 0, v.width, v.height);
     if (background) ctx.drawImage(background, 0, 0, v.width, v.height);
-    const openings = new Map(); for (const e of scene.entities) if (e.kind === "opening") { if (!openings.has(e.parentId)) openings.set(e.parentId, []); openings.get(e.parentId).push(e); }
+    const openings = new Map(); for (const e of scene.entities) if (e.kind === "opening" && !(play && e.secret)) { if (!openings.has(e.parentId)) openings.set(e.parentId, []); openings.get(e.parentId).push(e); }
     const byId = new Map(scene.entities.map(e => [e.id, e]));
     for (const e of painted(scene)) {
       if (e.kind === "floor") { const a = art(e.material); outline(e.points); ctx.fillStyle = a ? tile(a) : PLAIN; ctx.fill(); }
@@ -57,8 +58,10 @@
         for (const o of cuts) { piece(from, o.offsetTicks); from = o.offsetTicks + o.widthTicks; }
         piece(from, whole);
       } else if (e.kind === "opening") {
+        if (play && e.secret) continue;
         const w = byId.get(e.parentId), a = e.style && art(e.style), at = t => Geometry.along(w.a, w.b, t);
         along(at(e.offsetTicks), at(e.offsetTicks + e.widthTicks), (long, thick) => {
+          if (play && e.type === "door") { ctx.fillStyle = "#3a2a1d"; ctx.fillRect(0, -thick / 2, long, thick); ctx.fillStyle = "#6d4c30"; for (const x of [0, long - thick / 2]) ctx.fillRect(x, -thick * .7, thick / 2, thick * 1.4); return; }
           if (a) return ctx.drawImage(a.image, 0, -thick / 2, long, thick);
           ctx.fillStyle = e.type === "window" ? "#9cc9d6" : "#94683f"; ctx.strokeStyle = INK; ctx.lineWidth = 1.5; ctx.fillRect(0, -thick * .3, long, thick * .6); ctx.strokeRect(0, -thick * .3, long, thick * .6);
         });

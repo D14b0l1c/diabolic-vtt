@@ -13,6 +13,7 @@
 
   // grid: a checked grid of a scene. Two kinds: a room drawn from nothing ({ columns, rows, pixelsPerSquare }: the picture is
   // exactly its squares) and a room over an imported picture ({ widthPx, heightPx, squareSizePx, offsetXPx, offsetYPx }).
+  const PICTURE_PX = 4096;
   function createSpace(grid) {
     const imported = grid.squareSizePx !== undefined;
     const square = imported ? grid.squareSizePx : grid.pixelsPerSquare;
@@ -29,6 +30,9 @@
     const calibration = { squareSizePx: square, offsetXPx: offsetX, offsetYPx: offsetY };
     return Object.freeze({ widthPx: width, heightPx: height, calibration: Object.freeze(calibration), toPicture, toTicks, inside });
   }
+  // The grid of the picture a room is played on: a drawn room's is at most 4096 pixels on its longer side, a room on a picture
+  // keeps that picture's size.
+  const playGrid = grid => grid.squareSizePx !== undefined ? grid : { ...grid, pixelsPerSquare: Math.max(1, Math.min(grid.pixelsPerSquare, Math.floor(PICTURE_PX / Math.max(grid.columns, grid.rows)))) };
   // How many whole squares an imported picture holds: { columns, rows }, 0 when it holds none.
   function fullSquares({ widthPx, heightPx, squareSizePx, offsetXPx, offsetYPx }) {
     const g = MapGrid.createGrid(widthPx, heightPx, 30, { squareSizePx, offsetXPx, offsetYPx });
@@ -56,5 +60,5 @@
   const localFt = (frame, elevationFt) => (elevationFt - frame.originElevationFt) * frame.axisSign || 0;
   const depthFt = (frame, z) => Math.max(0, -absoluteFt(frame, z)) || 0; // below the frame's 0, such as the sea's surface
 
-  return Object.freeze({ TICKS, FEET_PER_SQUARE, createSpace, fullSquares, snap, length, feet, along, absoluteFt, localFt, depthFt });
+  return Object.freeze({ TICKS, FEET_PER_SQUARE, createSpace, playGrid, fullSquares, snap, length, feet, along, absoluteFt, localFt, depthFt });
 });

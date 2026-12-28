@@ -1,6 +1,6 @@
 # Drawing a room
 
-For the DM. The drawing page makes a room from nothing, or on a picture of your own. It is new and unfinished: a drawn room cannot be put on the table yet. To set up walls on a map you already have, use the [Map Builder](map-builder-guide.md).
+For the DM. The drawing page makes a room from nothing, or on a picture of your own. To set up walls on a map you already have, use the [Map Builder](map-builder-guide.md).
 
 It is off unless the server is started with `MAP_BUILDER=1` (`DVTT_MAP_BUILDER=1` in `.env` with Docker Compose).
 
@@ -18,8 +18,11 @@ It is off unless the server is started with `MAP_BUILDER=1` (`DVTT_MAP_BUILDER=1
 
 **The whole room** says how light it is without lamps. **Can it be played?** checks the drawing against what the game can play: it names what is wrong, and **Show** chooses the thing concerned.
 
+12. **See as a hero:** press where a hero stands. What the hero cannot see from there turns dark.
+13. **Put it in the game:** the room becomes one of the game's maps. Choose it in the Map tab to play on it. [What players get of it](map-publishing.md).
+
 **Look around** drags the view. Ctrl and the mouse wheel zoom, and **Fit** shows the whole room. **Undo** and **Redo** (Ctrl+Z, Ctrl+Y) reach back 100 changes, also on another day. **Layers** locks the floors, things or walls so that a press goes past them.
 
 Every change is saved at once; the word beside **Close** says so. When the connection drops, the page keeps trying to save. If the room is open on another screen, the page says so and offers **Edit it here**.
 
-A project belongs to the game it was made in. Players see nothing of it.
+A project belongs to the game it was made in. Players see nothing of it until a room of it is played.

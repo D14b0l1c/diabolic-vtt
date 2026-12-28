@@ -102,7 +102,7 @@ let GAME_DIR, CONTENT, TITLE, THEME = null, UPLOADS, MAP_UPLOADS, MAP_CONFIGS, M
 let EXTRA_NOTES = [], NAVIGATION_MAPS = new Set(), LIBRARY = null;
 let ROOM_MATERIALS = null; // the pack's content/room-materials.json (engine/room-materials.js); null without the file
 let AREA_EVENTS = null; // the pack's content/area-events.json, checked once (engine/area-events.js); null without the file
-let mapNames = {};
+let mapNames = {}, mapReleases = {}; // file -> the display name; file -> the release of a drawn room (docs/map-publishing.md)
 let CREATURE_FORMS = []; // campaign.json "creatureForms" checked on the disk (engine/creature-forms.js)
 // The campaign pack's optional campaign.json: its feature switches go to every screen with the catalog, and the screens hide
 // what is switched off. No campaign.json (the Halloween pack): no switches are sent and everything shows, as it always has.
@@ -132,6 +132,8 @@ function bindGame(rec) {
   TITLE = rec && rec.layout !== "root" ? (MANIFEST && MANIFEST.title) || rec.campaign.title || DEPLOYMENT_TITLE : DEPLOYMENT_TITLE;
   mapNames = {};
   try { mapNames = JSON.parse(fs.readFileSync(MAP_NAMES, "utf8")); } catch {}
+  mapReleases = {};
+  try { const r = JSON.parse(fs.readFileSync(path.join(GAME_DIR, "map-releases.json"), "utf8")); if (r && typeof r === "object" && !Array.isArray(r)) mapReleases = r; } catch (e) { if (e.code !== "ENOENT") console.error("map-releases.json was not used: " + e.message); }
   fs.mkdirSync(UPLOADS, { recursive: true });
   fs.mkdirSync(MAP_UPLOADS, { recursive: true });
   fs.mkdirSync(MAP_CONFIGS, { recursive: true });
@@ -1677,11 +1679,13 @@ function playerPicture(url, dm) {
 }
 // The rooms not yet revealed (their map urls): the numbered lairs of a Devil's Die table, and, in a pack that has a campaign.json
 // and no such table, every map of the pack (a later map's name or picture gives the story away as a door number does).
-// A pack with neither (an older custom pack) keeps every room open, as before. A map the DM uploaded is never hidden.
+// A pack with neither (an older custom pack) keeps every room open, as before. A map the DM uploaded is never hidden;
+// a room the DM drew is, until the game first goes there.
 function hiddenRooms() {
   const cat = catalog(), lairs = new Set(cat.doors.map(d => d.lair)), seen = new Set(discoveredLists().rooms);
   const all = !cat.doors.length && typeof MANIFEST !== "undefined" && !!MANIFEST;
-  return new Set(cat.maps.filter(m => !m.custom && (all || lairs.has(m.name)) && !seen.has(m.url)).map(m => m.url));
+  const drawn = m => typeof mapReleases !== "undefined" && Object.hasOwn(mapReleases, decodeURIComponent(m.url.slice(13)));
+  return new Set(cat.maps.filter(m => (m.custom ? drawn(m) : all || lairs.has(m.name)) && !seen.has(m.url)).map(m => m.url));
 }
 // The facts Authorization.contentAccess decides a player's file request by, all in lower case.
 // The pictures the campaign keeps for the DM (content/dm-only-pictures.json, engine/authorization.js), read again when the file
@@ -11321,6 +11325,31 @@ function writeMapNames(names) {
   try { fs.writeFileSync(tmp, JSON.stringify(names)); fs.renameSync(tmp, MAP_NAMES); }
   finally { try { fs.unlinkSync(tmp); } catch (e) { if (e.code !== "ENOENT") console.error("Map name staging cleanup failed", e); } }
 }
+function writeMapReleases(all) { SafeWrite.replaceFile(path.join(GAME_DIR, "map-releases.json"), JSON.stringify(all), { retries: 20 }); mapReleases = all; }
+// A drawn room becomes a map of the game (engine/map-drafts.js publish). Everything it needs is on the disk before its picture gets its
+// place among the maps, which is the one step that makes it a map: when anything before that fails, it is all taken back.
+function installDrawnMap({ key, name, ext, bytes, configurationFor, sight, release }) {
+  const files = fs.readdirSync(MAP_UPLOADS, { withFileTypes: true }).filter(f => f.isFile()), there = files.find(f => f.name.startsWith(key + "-"));
+  if (there) return "/map-uploads/" + encodeURIComponent(there.name);
+  const full = m => { throw new MapDrafts.DraftError(507, "MAP_STORAGE_FULL", m + " Delete maps you do not need first."); };
+  if (files.length >= MAP_COUNT_LIMIT) full("The game has " + MAP_COUNT_LIMIT + " maps of its own, which is the most it keeps.");
+  if (files.reduce((sum, f) => sum + fs.statSync(path.join(MAP_UPLOADS, f.name)).size, 0) + bytes.length > MAP_BYTES_LIMIT) full("The game's own maps may take " + mb(MAP_BYTES_LIMIT) + " MB in all.");
+  const shown = nonShadowingMapName(mapName(name), catalog().maps), file = key + "-" + shown + "." + ext, url = "/map-uploads/" + encodeURIComponent(file), before = mapReleases, had = state.visionEnabled[url];
+  try {
+    const configuration = configurationFor(url);
+    writeMapConfiguration(url, configuration);
+    writeMapReleases({ ...mapReleases, [file]: release });
+    if (sight && hasVisionSetup(configuration)) { state.visionEnabled[url] = true; save(true); }
+    writeUploadedMap(path.join(MAP_UPLOADS, file), bytes);
+  } catch (e) {
+    const undo = f => { try { f(); } catch (x) { if (x.code !== "ENOENT") console.error("A map that was not published left something behind", x); } };
+    undo(() => fs.unlinkSync(mapConfigFile(url))); undo(() => { if (mapReleases !== before) writeMapReleases(before); });
+    if (had === undefined) delete state.visionEnabled[url]; undo(() => save());
+    throw e;
+  }
+  dropVision(url); refreshMapClients(false);
+  return url;
+}
 function refreshMapClients(includeState) {
   catCache = null;
   if (includeState) {
@@ -11870,6 +11899,7 @@ function route(req, res, url, p) {
           try { fs.unlinkSync(mapConfigFile(map.url)); } catch(e) { if(e.code!=="ENOENT") console.error("Map configuration cleanup failed",e); }
           mapDimensionCache.delete(full);
           delete mapNames[file];
+          if (typeof mapReleases !== "undefined" && Object.hasOwn(mapReleases, file)) { const { [file]: _gone, ...rest } = mapReleases; try { writeMapReleases(rest); } catch (e) { console.error("Map release cleanup failed", e); } }
           try { writeMapNames(mapNames); } catch (e) { console.error("Map name cleanup failed", e); }
         } else return fail(res, 400, "BAD_ACTION", "Unknown map action");
         refreshMapClients(true);
@@ -11973,6 +12003,14 @@ const MAP_COMMAND_BYTES = 256 * 1024;
 const mapKits = MAP_BUILDER ? MapKits.load(path.join(CLIENT, "map-kits"), { size: imageDimensions, warn: m => console.warn(m) }) : [];
 const mapDrafts = MAP_BUILDER ? MapDrafts.create({ kits: mapKits, store: MapDraftFiles.create({ root: path.join(DATA, "atlas"), warn: m => console.warn(m) }),
   alive: id => [...clients].some(c => c.id === id), warn: m => console.warn(m) }) : null;
+// a picture for the map builder, checked by its bytes: { bytes, ext, mime, width, height }
+function drawnPicture(b) {
+  const ext = tokenImageFormat(b), size = ext && ext !== "gif" ? imageDimensions(b) : null, no = m => { throw new MapDrafts.DraftError(400, "BAD_PICTURE", m); };
+  if (!ext || ext === "gif") no("The picture must be a PNG, JPEG or WebP file.");
+  if (!size || !completeMapImage(b, ext)) no("This picture is damaged or incomplete.");
+  if (Math.max(size.width, size.height) > 16000 || size.width * size.height > 64e6) no("A picture may be at most 16000 px on its longest side and 64 megapixels; this one is " + size.width + " x " + size.height + " px.");
+  return { bytes: b, ext, mime: TYPES["." + ext], width: size.width, height: size.height };
+}
 function mapProjectRoute(req, res, url, p) {
   if (!MAP_BUILDER) return fail(res, 404, "NOT_FOUND", "There is no such API address.");
   const answer = (status, make) => {
@@ -11999,7 +12037,8 @@ function mapProjectRoute(req, res, url, p) {
     if (req.method === "GET") return answer(200, () => ({ projects: mapDrafts.projects(GAME_ID), kits: mapKits }));
     return req.method === "POST" ? post(201, (c, input) => mapDrafts.createProject(GAME_ID, input)) : wrongMethod("GET, POST");
   }
-  const boards = p.match(/^\/api\/map-projects\/([^/]+)\/boards$/), draft = p.match(/^\/api\/map-projects\/([^/]+)\/boards\/([^/]+)\/draft$/), commands = p.match(/^\/api\/map-projects\/([^/]+)\/commands$/), check = p.match(/^\/api\/map-projects\/([^/]+)\/validate$/);
+  const boards = p.match(/^\/api\/map-projects\/([^/]+)\/boards$/), draft = p.match(/^\/api\/map-projects\/([^/]+)\/boards\/([^/]+)\/draft$/), commands = p.match(/^\/api\/map-projects\/([^/]+)\/commands$/), check = p.match(/^\/api\/map-projects\/([^/]+)\/validate$/),
+    look = p.match(/^\/api\/map-projects\/([^/]+)\/preview$/), publish = p.match(/^\/api\/map-projects\/([^/]+)\/publish$/);
   // a picture of the DM's own: the body is the file, the address says what it is called and who made it
   const assets = p.match(/^\/api\/map-projects\/([^/]+)\/assets$/), asset = p.match(/^\/api\/map-projects\/([^/]+)\/assets\/([0-9a-f]{64})$/);
   if (assets) {
@@ -12007,12 +12046,8 @@ function mapProjectRoute(req, res, url, p) {
     const c = senderConnection(req);
     if (!c || !c.dm) return answer(201, null);
     return body(req, res, MapDrafts.LIMITS.assetBytes, b => answer(201, () => {
-      const ext = tokenImageFormat(b), size = ext && ext !== "gif" ? imageDimensions(b) : null, no = m => { throw new MapDrafts.DraftError(400, "BAD_PICTURE", m); };
-      if (!ext || ext === "gif") no("The picture must be a PNG, JPEG or WebP file.");
-      if (!size || !completeMapImage(b, ext)) no("This picture is damaged or incomplete.");
-      if (Math.max(size.width, size.height) > 16000 || size.width * size.height > 64e6) no("A picture may be at most 16000 px on its longest side and 64 megapixels; this one is " + size.width + " x " + size.height + " px.");
-      const q = k => url.searchParams.get(k) || undefined;
-      return mapDrafts.addAsset(GAME_ID, assets[1], { bytes: b, mime: TYPES["." + ext], ...size }, { name: q("name"), creator: q("creator"), license: q("license"), attribution: q("attribution"), redistribution: q("redistribution") });
+      const picture = drawnPicture(b), q = k => url.searchParams.get(k) || undefined;
+      return mapDrafts.addAsset(GAME_ID, assets[1], picture, { name: q("name"), creator: q("creator"), license: q("license"), attribution: q("attribution"), redistribution: q("redistribution") });
     }), r => fail(r, 413, "TOO_LARGE", "A picture may be at most 20 MB."));
   }
   if (asset) {
@@ -12025,6 +12060,18 @@ function mapProjectRoute(req, res, url, p) {
   }
   if (boards) return req.method === "POST" ? post(201, (c, input) => mapDrafts.createBoard(GAME_ID, boards[1], input)) : wrongMethod("POST");
   if (draft) return req.method === "GET" ? answer(200, c => mapDrafts.draft(GAME_ID, draft[1], draft[2], c.id)) : wrongMethod("GET");
+  if (look) return req.method === "POST" ? post(200, (c, input) => mapDrafts.preview(GAME_ID, look[1], input)) : wrongMethod("POST");
+  // the body is the picture the DM's screen drew of the board, the address says of which revision
+  if (publish) {
+    if (req.method !== "POST") return wrongMethod("POST");
+    const c = senderConnection(req);
+    if (!c || !c.dm) return answer(200, null);
+    return body(req, res, MapDrafts.LIMITS.assetBytes, b => answer(200, () => {
+      const q = url.searchParams, names = [...q.keys()], revision = q.get("expectedRevision");
+      if (new Set(names).size !== names.length || !/^\d{1,15}$/.test(revision || "") || ![null, "on", "off"].includes(q.get("sight"))) throw new MapDrafts.DraftError(400, "BAD_REQUEST", "Send operationId, boardId, expectedRevision and sight (on or off) once each.");
+      return mapDrafts.publish(GAME_ID, publish[1], { ...Object.fromEntries(q), expectedRevision: Number(revision), ...(q.has("sight") ? { sight: q.get("sight") === "on" } : {}) }, drawnPicture(b), { install: installDrawnMap });
+    }), r => fail(r, 413, "TOO_LARGE", "A picture may be at most 20 MB."));
+  }
   if (check) return req.method === "POST" ? post(200, (c, input) => mapDrafts.check(GAME_ID, check[1], input)) : wrongMethod("POST");
   if (commands) return req.method === "POST" ? post(200, (c, input) => mapDrafts.run(GAME_ID, commands[1], { holder: c.id, name: c.name }, input)) : wrongMethod("POST");
   return fail(res, 404, "NOT_FOUND", "There is no such API address.");
