@@ -55,10 +55,42 @@ while the server is stopped: only files nobody has used yet are lost.
 | `race` | | its numbers, languages, skills and resistances count; `traits` are names, and what they do is read in `text` |
 | `ability` | | a name and a text in the rules lists; the hero builder does not offer it |
 | `subclass` | `subclassOf`, `featuresByLevel` | a path of one of the game's twelve classes: a list of `{ "level": 3, "name": "Shadow Step", "text": "..." }`, beginning at the level that class chooses its path. The hero gets each feature's name at its level; what it does is read at the table |
+| `class` | `hitDie`, `saves`, `skillCount`, `skills`, `featuresByLevel` | a whole new class with its own paths: see [Classes](#classes). Only in a JSON file |
 | `monster` | a whole stat block | the fields of [the monster builder](monster-builder.md), which also writes such files. Only in a JSON file |
 | `effect` | `operations` | what the DM's Effects list puts on a creature: `operations`, `duration`, `stack`, `group`, `removeOn` and `resource`, as in [the effects engine](effects-engine.md). Only in a JSON file. The preview says when the tabletop cannot run it |
 
-New classes are not read yet.
+### Classes
+
+```json
+{ "kind": "class", "id": "tidecaller", "name": "Tidecaller", "data": {
+  "text": "Keeps the tides.", "hitDie": 8, "saves": ["wis", "con"], "armor": ["light", "shields"], "weapons": ["simple", "trident"],
+  "tools": ["herbalism-kit"], "skillCount": 2, "skills": ["Insight", "Medicine", "Nature", "Survival"],
+  "improvementLevels": [4, 8, 12, 16, 19], "attacksByLevel": [{ "level": 5, "count": 2 }],
+  "featuresByLevel": [{ "level": 1, "name": "Tide Sense", "text": "You feel moving water nearby." }, { "level": 5, "name": "Undertow" }],
+  "casting": { "type": "full", "ability": "wis", "mode": "prepared", "cantrips": [{ "level": 1, "count": 2 }, { "level": 4, "count": 3 }],
+    "lists": ["druid"], "spells": ["srd-5-1:spell:light"] },
+  "pathLevel": 3, "paths": [{ "id": "storm", "name": "Path of Storms", "featuresByLevel": [{ "level": 3, "name": "Thunderhead" }] }],
+  "gear": [{ "id": "srd-5-1:weapon:trident", "quantity": 1 }] } }
+```
+
+| Field | |
+|---|---|
+| `hitDie` | 6, 8, 10 or 12 |
+| `saves` | two abilities |
+| `armor`, `weapons`, `tools` | what the class is trained in: `light`, `medium`, `heavy`, `shields`; `simple`, `martial` or a weapon's id; ids of tools |
+| `skillCount`, `skills` | how many skills are chosen, and from which |
+| `improvementLevels` | when an ability score improvement or a feat comes. Without it: 4, 8, 12, 16 and 19 |
+| `attacksByLevel` | how many attacks the Attack action has from a level on |
+| `casting` | leave it out for a class without spells. `type`: whose slots it has, `full` (a wizard's), `half` (a paladin's) or `pact` (a warlock's). `mode`: `prepared` (level, or half of it, and the ability's modifier) or `known`, which needs `known`, a list like `cantrips`. `lists`: classes whose spells it may take. `spells`: more spells by their ids. A homebrew spell may also name the class's id in its own `classes` |
+| `pathLevel`, `paths` | when a path is chosen, and at least one path. Both or neither |
+| `gear` | what a new hero is given |
+
+The hero builder offers the class with the twelve others, marked homebrew. The numbers above are worked out at every level. **What a
+feature does is read at the table**: the game shows its name and level. A hero keeps a copy of the class it was made with, so another
+version of the collection, or none, changes nothing for it.
+
+Not possible yet: a homebrew class together with a second class, a path for it in another entry or collection, and starting gear to
+choose from.
 
 ## Files of entries
 
@@ -147,7 +179,7 @@ The routes are under `/api/v1/workshop/`, and that is their only name. `/api/wor
 `GET /api/v1/workshop/capabilities` answers a connected screen (`x-connection`) or, in protected mode, a signed-in session:
 
 ```json
-{ "version": 1, "role": "dm", "game": "g-1a2b3c4d5e", "operations": ["capabilities", "imports"], "kinds": ["item", "spell", "weapon", "armor", "magic-item", "feat", "background", "race", "ability", "subclass", "effect", "monster"], "formats": ["homebrew-json", "csv", "rooms-zip"] }
+{ "version": 1, "role": "dm", "game": "g-1a2b3c4d5e", "operations": ["capabilities", "imports"], "kinds": ["item", "spell", "weapon", "armor", "magic-item", "feat", "background", "race", "ability", "subclass", "class", "effect", "monster"], "formats": ["homebrew-json", "csv", "rooms-zip"] }
 ```
 
 `kinds` and `formats` list what this server can really check. Read them instead of guessing from the app's version.

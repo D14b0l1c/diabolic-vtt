@@ -104,7 +104,8 @@ function create({ dataDir, games = () => [], layoutOf = () => "folder", changed 
         if (e.kind === "effect") put.push(Kinds.presetOf(e, key));
         if (e.kind === "monster") { const made = Kinds.creatureOf(e); if (made) monsters.push({ ...made, collection }); }
         const option = Kinds.optionOf(e);
-        if (option) (out[namespace] = out[namespace] || []).push({ ...option, collection });
+        // two versions of a collection may have a class in one and a path in the other by the same id: the first one stays
+        if (option && !(out[namespace] || []).some(o => o.kind === option.kind && o.id === option.id)) (out[namespace] = out[namespace] || []).push({ ...option, collection });
       }
     }
     used.set(gameId, { releases: uses, choose: Object.fromEntries([...times].filter(([k, n]) => n > 1 && from.has(k)).map(([k]) => [k, from.get(k)])), origins });

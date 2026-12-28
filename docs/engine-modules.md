@@ -8,6 +8,7 @@ The rules modules in `app/engine/`; the map, height and campaign modules the ser
 | `abilities-2014.js` | [ability-engine.md](ability-engine.md) | Standard array, point buy, rolled scores, modifiers, layered permanent and temporary scores |
 | `races-2014.js` | [race-engine.md](race-engine.md) | Nine races and four subraces with validated choices |
 | `classes-2014.js` | [class-engine.md](class-engine.md) | Twelve classes: hit dice, saves, proficiencies, level progression, spell slots |
+| `homebrew-class.js` | [workshop.md](workshop.md#classes) | A class made at home: checked, and known to the modules here only while the build that carries it (`custom.classes`) is worked on, with `within(build, fn)` |
 | `subclasses-2014.js` | [subclass-engine.md](subclass-engine.md) | One subclass per class, unlock levels, local extensions |
 | `multiclass-2014.js` | [multiclass-engine.md](multiclass-engine.md) | Prerequisites and ordered advancement (off by default) |
 | `class-options-2014.js` | – | Per-level class resource numbers, option lists with prerequisites (fighting styles, metamagic, invocations, pact boons, lands, hunter options and more), subclass spell lists, choices due per level, starting equipment choices |

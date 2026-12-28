@@ -444,3 +444,20 @@ test("the same collections are found again in another database, with the choice 
   assert.deepEqual(await b.library.putBack("g-a", uses), { changed: false, warnings: [] });
   for (const v of [null, {}, { releases: [], choose: [] }, { releases: [{}], choose: {} }, { releases: [], choose: { "no key": x.releaseId } }]) assert.throws(() => a.library.readUses(v), /cannot be read/);
 });
+
+test("a hero of an installed homebrew class is stored, takes a level, and stays what it is when the game stops using the file and the server starts again", async t => {
+  const s = await table(t), C = require("../client/builder-core.js"), key = "hb-harbor-lab:class:tidecaller";
+  const tide = hitDie => ({ kind: "class", id: "tidecaller", name: "Tidecaller", data: { text: "Tides.", hitDie, saves: ["wis", "con"], skillCount: 1, skills: ["Nature"], featuresByLevel: [{ level: 1, name: "Tide Sense" }, { level: 2, name: "Undertow" }] } });
+  const one = await s.install(packOf("1.0.0", [tide(12)])), two = await s.install(packOf("2.0.0", [tide(6)]));
+  assert.equal((await s.uses([one]))[0], 200);
+  const lists = { class: await s.brew("class", "player") }; assert.deepEqual(lists.class.map(o => [o.id, o.hitDie, o.manual]), [[key, 12, ["what its features do"]]]);
+  const build = C.changeClass(C.newBuild(), "fighter", key, { catalogs: {}, lists }), hero = async () => (await s.screen(null, "role=dm&name=DM")).state().sheets.find(x => x.id === "una-00001");
+  const act = async a => { const [status, why] = await s.act(null, a, s.dm.headers["x-connection"]); assert.ok(status < 300, JSON.stringify(why)); };
+  await act({ type: "sheet", sheet: { id: "una-00001", name: "Una", build } });
+  const first = await hero(); assert.deepEqual([first.classes, first.hpMax, first.build.custom.classes[0].ref], [[{ classId: "tidecaller", level: 1 }], 12 + 2, key]); assert.match(first.cls, /Tidecaller/);
+  assert.equal((await s.uses([two]))[0], 200);
+  await act({ type: "sheetClasses", id: "una-00001", classes: [{ classId: "tidecaller", level: 2 }] });
+  const second = await hero(); assert.deepEqual([second.level, second.hpMax], [2, 14 + 7 + 2], "still by the die it was made with"); assert.match(second.features, /Undertow/);
+  const none = await s.uses([], { evenIfUsed: true }); assert.equal(none[0], 200, JSON.stringify(none[1])); await s.stop(); await s.start(); await s.join();
+  assert.deepEqual(await hero(), second);
+});

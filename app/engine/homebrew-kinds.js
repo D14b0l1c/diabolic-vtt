@@ -5,6 +5,7 @@ const crypto = require("node:crypto");
 const RulesCatalog = require("./rules-catalog.js");
 const Rulesets = require("./rulesets.js");
 const Classes = require("./classes-2014.js");
+const HomebrewClass = require("./homebrew-class.js");
 const Effects = require("./effects.js");
 const Live = require("./effects-live.js");
 const Statblock = require("./monster-statblock.js");
@@ -42,6 +43,8 @@ const KINDS = Object.freeze({
   ability: Object.freeze({ fields: F.ability, required: [] }),
   // a path of one of the game's own classes. The rules catalog lists it as a "class" with subclassOf
   subclass: Object.freeze({ fields: Object.freeze({ subclassOf: F.class.subclassOf, featuresByLevel: features }), required: ["subclassOf", "featuresByLevel"] }),
+  // a whole class with its own paths: homebrew-class.js reads it, field by field
+  class: Object.freeze({ fields: Object.freeze(Object.fromEntries(HomebrewClass.FIELDS.map(k => [k, asIs]))), required: [] }),
   effect: Object.freeze({ fields: EFFECT, required: ["operations"] }),
   monster: Object.freeze({ fields: Object.freeze({}), required: [] }), // read whole by monster-statblock.js (docs/monster-builder.md)
 });
@@ -77,7 +80,7 @@ function check(kind, { name, data }) {
       if (!SIDES.includes(Number(sides)) || Number(count) < 1) { say("error", "BAD_VALUE", at, `There is no die for "${v}": use d${SIDES.join(", d")}.`); break; }
     if (k === "damageType" && !DAMAGE.includes(v)) say("warning", "UNKNOWN_VALUE", at, `"${v}" is not one of the damage types, so nothing resists it.`);
     if (kind === "spell" && k === "school" && !SCHOOLS.includes(v)) say("warning", "UNKNOWN_VALUE", at, `"${v}" is not one of the eight schools of magic.`);
-    if (kind === "spell" && k === "classes") v.forEach((c, i) => { if (!CLASSES.includes(c)) say("warning", "UNKNOWN_VALUE", at + "/" + i, `"${c}" is not a class the game has, so nobody is offered the spell for it.`); });
+    if (kind === "spell" && k === "classes") v.forEach((c, i) => { if (!CLASSES.includes(c)) say("warning", "UNKNOWN_VALUE", at + "/" + i, `"${c}" is not one of the game's twelve classes. The spell is offered to a homebrew class only if that is its id.`); });
   }
   const each = (k, allowed, say2) => Array.isArray(data[k]) && data[k].forEach((v, i) => { if (!allowed.includes(v)) say("warning", "UNKNOWN_VALUE", `/data/${k}/${i}`, say2(v)); });
   if (kind === "weapon") each("properties", PROPERTIES, v => `"${v}" is not a weapon property the game knows, so it changes nothing.`);
@@ -93,6 +96,10 @@ function check(kind, { name, data }) {
       seen.add(same);
     });
     if (!data.featuresByLevel.some(f => f.level === first)) say("error", "BAD_VALUE", "/data/featuresByLevel", `There is nothing at level ${first}, when a ${data.subclassOf} chooses this path.`);
+  }
+  if (kind === "class") {
+    if (data.subclassOf !== undefined && data.subclassOf !== null) say("error", "BAD_VALUE", "/data/subclassOf", 'A path of a class the game has is an entry of the kind "subclass". The paths of a new class go in its "paths".');
+    HomebrewClass.read(data, (at, words) => say("error", / is missing\.$/.test(words) ? "FIELD_MISSING" : "BAD_VALUE", "/data" + at, words));
   }
   if (kind === "effect" && data.operations) {
     // which operation it is, when one of them is the trouble
@@ -114,11 +121,13 @@ function check(kind, { name, data }) {
 }
 
 // The entries an entry cannot do without: [{ ref, path }]. Only asked of an entry that passed its check.
-const refsOf = (kind, data) => kind === "item" && data.contents ? data.contents.map((c, i) => ({ ref: c.id, path: `/data/contents/${i}/id` })) : [];
+const refsOf = (kind, data) => kind === "item" && data.contents ? data.contents.map((c, i) => ({ ref: c.id, path: `/data/contents/${i}/id` }))
+  : kind === "class" ? [...(data.gear || []).map((g, i) => ({ ref: g.id, path: `/data/gear/${i}/id` })), ...((data.casting && data.casting.spells) || []).map((ref, i) => ({ ref, path: `/data/casting/spells/${i}` }))] : [];
 
 // The same for the database, which keeps them as links between entries. What the app's own rules hold is not in there: those are left out.
 const CORE = Rulesets.list().map(r => r.coreNamespace + ":");
-const references = Object.freeze({ item: e => refsOf("item", e.data).filter(r => !CORE.some(c => r.ref.startsWith(c))).map(r => ({ ...r, relation: "contains" })) });
+const linked = (kind, relation) => e => refsOf(kind, e.data).filter(r => !CORE.some(c => r.ref.startsWith(c))).map(r => ({ ...r, relation }));
+const references = Object.freeze({ item: linked("item", "contains"), class: linked("class", "offers") });
 // An installed entry as the rules catalog lists it, or null for a kind it does not have here. What the game does not work out is
 // listed in `manual`, in words, so that somebody at the table can.
 function optionOf({ kind, id, name, dmOnly, data }) {
@@ -128,6 +137,13 @@ function optionOf({ kind, id, name, dmOnly, data }) {
   for (const [k, read] of Object.entries(KINDS[kind].fields)) { if (data[k] == null) continue; const v = read(data[k], false, k); if (v !== undefined) out[k] = v; }
   const words = (v, k) => k === "charges" ? [typeof v === "number" ? v : v.max ?? v.roll, v.recharge && "back at " + v.recharge].filter(x => x !== undefined && x !== "").join(", ") : typeof v === "string" ? v : typeof v === "number" || typeof v === "boolean" ? String(v) : Array.isArray(v) && v.every(x => ["string", "number"].includes(typeof x)) ? v.join(", ") : JSON.stringify(v);
   const manual = Object.entries(data).filter(([k, v]) => v !== null && k !== "text" && (!Object.hasOwn(KINDS[kind].fields, k) || (Object.hasOwn(MANUAL, kind) && MANUAL[kind].includes(k)))).slice(0, 20).map(([k, v]) => (k + ": " + words(v, k)).slice(0, 200));
+  if (kind === "class") {
+    const made = HomebrewClass.read(data); if (!made) return null;
+    const told = (list, of = "") => list.filter(f => f.text).map(f => `${of}Level ${f.level}, ${f.name}. ${f.text}`);
+    for (const k of HomebrewClass.FIELDS) delete out[k];
+    Object.assign(out, made); manual.unshift("what its features do");
+    out.text = [out.text, ...told(data.featuresByLevel), ...(data.paths || []).flatMap(p => told(p.featuresByLevel, p.name + ". "))].filter(Boolean).join("\n\n").slice(0, TEXT);
+  }
   if (kind === "subclass") {
     manual.unshift("what its features do");
     out.kind = "class";

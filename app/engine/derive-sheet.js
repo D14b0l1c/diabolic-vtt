@@ -325,7 +325,8 @@ function cantripNumbers(spell){
 }
 const RECHARGE_BOTH="short-or-long-rest",LONG="long-rest";
 
-function deriveSheet(input,catalogs){
+function deriveSheet(input,catalogs){return E.classes.within(input,()=>derivedSheet(input,catalogs));}
+function derivedSheet(input,catalogs){
  catalogs=obj(catalogs);
  const core=E.build.normalizeBuild(input),summary=E.build.summarizeBuild(input);
  const build=input,custom=obj(build.custom),choices=obj(build.choices),picks=obj(choices.options),overrides=cleanOverrides(build.overrides);
@@ -333,10 +334,10 @@ function deriveSheet(input,catalogs){
  const warn=(code,message,more)=>{warnings.push({code,message,...(more||{})});};
  const cat=indexCatalogs(catalogs,custom);
  const level=summary.totalLevel,pb=summary.proficiencyBonus;
- const unlocks=E.subclasses.subclassUnlocks;
+ const unlockOf=E.subclasses.unlockOf;
  const classes=summary.classes.map(c=>{
-  const early=c.subclassId!=null&&c.level<unlocks[c.id];
-  if(early)warn("subclass-early",title(c.id)+" subclass is chosen at level "+unlocks[c.id],{classId:c.id});
+  const early=c.subclassId!=null&&c.level<unlockOf(c.id);
+  if(early)warn("subclass-early",title(c.id)+" subclass is chosen at level "+unlockOf(c.id),{classId:c.id});
   return {id:c.id,level:c.level,subclassId:early?null:c.subclassId,def:E.classes.getClass(c.id)};
  });
  const firstClass=classes[0];
@@ -705,7 +706,7 @@ function deriveSheet(input,catalogs){
   if(!def){warn("spell-unknown","Unknown spell: "+String(e.id));continue;}
   let classId=typeof e.classId==="string"?e.classId:null;
   if(!classId){
-   const own=castingClasses.filter(id=>arr(def.classes).includes(id)||casting[id].listSource.extraIds.includes(def.id));
+   const own=castingClasses.filter(id=>SC.onList(def,id)||casting[id].listSource.extraIds.includes(def.id));
    classId=castingClasses.length===1?castingClasses[0]:own.length===1?own[0]:null;
   }
   const source=typeof e.source==="string"?e.source:"class";
@@ -718,7 +719,7 @@ function deriveSheet(input,catalogs){
   const arcanum=e.arcanum===true||(classId==="warlock"&&c&&spellLevel>c.maxSpellLevel&&c.arcanum.includes(spellLevel));
   const prepared=spellLevel===0||!c||c.mode==="known"||arcanum||e.prepared===true;
   if(source==="class"){
-   if(arr(def.classes).length&&!arr(def.classes).includes(classId)&&!c.listSource.extraIds.includes(def.id)&&e.anyList!==true)warn("spell-not-on-list",(def.name||def.id)+" is not on the "+title(classId)+" list",{spellId:def.id,classId});
+   if(arr(def.classes).length&&!SC.onList(def,classId)&&!c.listSource.extraIds.includes(def.id)&&e.anyList!==true)warn("spell-not-on-list",(def.name||def.id)+" is not on the "+title(classId)+" list",{spellId:def.id,classId});
    if(spellLevel===0)counts[classId].cantrips++;
    else if(!arcanum){
     counts[classId].known++;
@@ -898,7 +899,7 @@ function deriveSheet(input,catalogs){
      addFeature({id,name,source:"subclass:"+c.id+":"+c.subclassId,level:group.level},classUses,c.id+":"+c.subclassId+":"+id,r,c.id);
     }
    }catch(err){warn("subclass-unknown","Unknown "+title(c.id)+" subclass: "+c.subclassId,{classId:c.id,subclassId:c.subclassId});}
-  }else if(c.level>=unlocks[c.id])pending.push({source:"class:"+c.id,kind:"subclass",count:1});
+  }else if(c.level>=unlockOf(c.id))pending.push({source:"class:"+c.id,kind:"subclass",count:1});
   classOut.push({id:c.id,name:c.def.name,level:c.level,subclassId:c.subclassId,subclassName,hitDie:c.def.hitDie});
  }
  const breathDice=level>=16?5:level>=11?4:level>=6?3:2;
@@ -968,7 +969,8 @@ function deriveSheet(input,catalogs){
 }
 
 // ---- Choices that fall due when the build gains one level of classId.
-function deriveLevelUp(input,classId,catalogs){
+function deriveLevelUp(input,classId,catalogs){return E.classes.within(input,()=>levelUpOf(input,classId,catalogs));}
+function levelUpOf(input,classId,catalogs){
  const core=E.build.normalizeBuild(input);
  if(core.advancement.length>=20)throw new RangeError("Character is already level 20");
  const def=E.classes.getClass(classId),summary=E.build.summarizeBuild(input);

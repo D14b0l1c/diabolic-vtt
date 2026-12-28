@@ -62,7 +62,7 @@ Optional structured fields, by kind. All are numbers or short text the sheet can
 | `spell` | `level` (0 to 9), `school`, `ritual`, `concentration`, `castingTime`, `range`, `components` (list of `V`, `S`, `M`), `material`, `duration`, `classes` (list), `page`; for a cantrip's attack line: `damage` (dice), `damageType`, and `attack` (`ranged`, `melee`) or `save` (an ability key) |
 | `feat` | `prerequisite`, `benefits` (list of up to 12 sentences), `page`; numbers the sheet applies: `abilityBonus` (`{ "con": 1 }`, 0 to 2 each), `acBonus`, `saveBonus`, `initiativeBonus`, `speedBonus`, `hpPerLevel`, `hpMaxBonus` |
 | `race` | `size` (`small`, `medium`, `large`), `speed`, `darkvision`, `abilityBonus` (`{ "dex": 2 }`), `languages`, `skills`, `tools`, `weapons`, `resistances`, `traits` (lists), `hpPerLevel` |
-| `class` | `subclassOf` (a class id: the entry is then a subclass of that class) and `featuresByLevel` (list of `{ "level": 3, "name": "..." }`). Without `subclassOf` the entry is a note |
+| `class` | `subclassOf` (a class id: the entry is then a subclass of that class) and `featuresByLevel` (list of `{ "level": 3, "name": "..." }`). Without `subclassOf` the entry is a note, except a [homebrew class](workshop.md#classes), which has fields of its own |
 | `background` | `skills` (two), `tools`, `toolChoices`, `languageChoices` (tools and choices add up to two), `feature` (its name) |
 | `ability`, `condition` | none: `name` and `text` only |
 
