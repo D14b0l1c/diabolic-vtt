@@ -6,6 +6,7 @@ const path = require("node:path");
 const readline = require("node:readline");
 const Generations = require("../../storage/sqlite/generations.js");
 const Client = require("../../storage/sqlite/client.js");
+const { importFiles } = require("../../storage/compat/import.js");
 const Lock = require("../../storage/sqlite/lock.js");
 const { loadSqlite } = require("../../storage/sqlite/connection.js");
 
@@ -40,6 +41,16 @@ const TASKS = {
     await s.close();
   },
   async initialise() { killAtRename(); await Generations.initialise(dir); },
+  // SOURCE: the data folder to take over. Killed at a rename, or, with the name "commit", at the commit of that number
+  async import() {
+    if (name === "commit") {
+      const { DatabaseSync } = loadSqlite(), { exec } = DatabaseSync.prototype;
+      let left = Number(when);
+      DatabaseSync.prototype.exec = function (sql) { if (sql === "COMMIT" && !--left) process.kill(process.pid, "SIGKILL"); return exec.call(this, sql); };
+    } else killAtRename();
+    const { status } = await importFiles(process.env.SOURCE, dir, { activate: true });
+    say({ status });
+  },
   async activate() {
     const sqlite = loadSqlite(), lock = Lock.acquire(dir, { sqlite }), id = Generations.create(lock, Generations.inspect(dir).installation, sqlite);
     say({ id });

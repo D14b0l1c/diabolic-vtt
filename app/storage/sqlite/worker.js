@@ -2,10 +2,10 @@
 // The one thread that owns the writable connection. It is given a database file that must already be there, checks that it is
 // the right one, claims it, and then answers one named request at a time. client.js starts it and keeps the queue.
 const { parentPort, workerData } = require("node:worker_threads");
-const { OPERATIONS, StorageError, checkRequest, packError } = require("../contract.js");
+const { OPERATIONS, StorageError, packError } = require("../contract.js");
 const { loadSqlite, mapError, openDatabase, configure, transaction } = require("./connection.js");
 const Migrations = require("./migrations/index.js");
-const { HANDLERS, PREPARE } = require("./operations.js");
+const { perform } = require("./operations.js");
 
 let db = null, epoch = 0;
 
@@ -23,16 +23,10 @@ function open({ file, installation, generation, migrate }) {
   return { schemaVersion: migrations.length, applied, writerEpoch: epoch };
 }
 
-function run({ op, args }) {
-  const { kind } = checkRequest(op, args), handler = HANDLERS[op];
-  if (kind !== "write") return handler(db, args);
-  const values = Object.hasOwn(PREPARE, op) ? PREPARE[op](args) : args;
-  return transaction(db, () => {
-    // whoever opened this database last is its writer: this holds even if the lock file was deleted under a running server
-    if (db.prepare("SELECT writer_epoch AS n FROM installation").get().n !== epoch) throw new StorageError("LOCK_LOST");
-    return handler(db, values);
-  });
-}
+const run = ({ op, args }) => perform(db, op, args, () => {
+  // whoever opened this database last is its writer: this holds even if the lock file was deleted under a running server
+  if (db.prepare("SELECT writer_epoch AS n FROM installation").get().n !== epoch) throw new StorageError("LOCK_LOST");
+});
 
 function onMessage(m) {
   if (m.close) {

@@ -1,0 +1,94 @@
+"use strict";
+// Writes a database back as today's files, in a new folder that this version of the server, and an older one, can start on.
+// What the database keeps as rows is put together again here and nowhere else; import.js reads its own work back with the same.
+const fs = require("node:fs");
+const path = require("node:path");
+const crypto = require("node:crypto");
+const SafeWrite = require("../../engine/safe-write.js");
+const { StorageError } = require("../contract.js");
+const Assets = require("../sqlite/assets.js");
+const Direct = require("../sqlite/direct.js");
+const Generations = require("../sqlite/generations.js");
+const Games = require("../repositories/games.js");
+const Setups = require("../repositories/room-setups.js");
+const Files = require("../repositories/files.js");
+const Heroes = require("../repositories/saved-heroes.js");
+const Imports = require("../repositories/imports.js");
+const Documents = require("./documents.js");
+const Json = require("./json-text.js");
+const Layout = require("./layout.js");
+const { look } = require("./discover.js");
+
+// Every file that is made from rows: { path, kind, text, modifiedAt }. modifiedAt is null where the database does not know it.
+async function* rowFiles(storage) {
+  const games = Games.create(storage), setups = Setups.create(storage), heroes = Heroes.create(storage);
+  for (const game of await games.listGames()) {
+    const { gameId } = game, places = Layout.placesOf(game), record = Documents.joinRecord({ ...game, ...await games.readAccess(gameId) }), state = await games.readState(gameId);
+    if (record !== null) yield { path: places.record, kind: "game-record", text: record, modifiedAt: null };
+    if (state) yield { path: places.state, kind: "live-state", text: state.text, modifiedAt: state.savedAt };
+    for (const { key } of await setups.listSetups(gameId)) { const s = await setups.readSetup(gameId, key); yield { path: places.setup(key), kind: "room-setup", text: s.text, modifiedAt: s.savedAt }; }
+    const names = await setups.listNames(gameId);
+    if (names.length) yield { path: places.names, kind: "map-names", text: Documents.joinNames(names), modifiedAt: null };
+  }
+  const { note } = await games.readActive();
+  if (note !== null) yield { path: Layout.ACTIVE, kind: "active-game", text: note, modifiedAt: null };
+  for (const { heroId } of await heroes.listHeroes()) { const h = await heroes.readHero(heroId); yield { path: Layout.heroFile(Documents.heroName(heroId)), kind: "saved-hero", text: Documents.joinHero(h), modifiedAt: h.savedAt }; }
+}
+
+// dataDir: the folder with the database. out: a folder that is not there yet, or is empty. generation: which copy; without it the one in
+// use, or the only one. The folder gets its name when everything is in it. Answers { generation, files, bytes, kinds }.
+async function exportFiles(dataDir, out, { generation, ...runtime } = {}) {
+  const to = path.resolve(out);
+  if (fs.existsSync(to) && fs.readdirSync(to).length) throw new StorageError("PRIOR_DATA", "The folder " + to + " is not empty. An export needs one of its own.");
+  if (Generations.inspect(dataDir).state === "uninitialised") throw new StorageError("NOT_INITIALISED");
+  return Generations.maintain(dataDir, runtime, async (lock, sqlite) => {
+    const place = Generations.inspect(dataDir), id = generation || place.generation || (place.generations.length === 1 ? place.generations[0] : "");
+    if (!id) throw new StorageError("RECOVERY_NEEDED", "Say which copy: " + place.generations.join(", ") + ".");
+    const storage = Direct.open(dataDir, id, sqlite), assets = Assets.create(dataDir), stage = to + ".unfinished-" + crypto.randomBytes(4).toString("hex");
+    const report = { generation: id, files: 0, bytes: 0, kinds: {} }, paths = new Set();
+    fs.mkdirSync(path.dirname(to), { recursive: true });
+    fs.mkdirSync(stage);
+    // a file is never written over another, and never outside the folder
+    const put = ({ path: name, kind, modifiedAt, bytes }, write) => {
+      const file = path.join(stage, ...name.split("/"));
+      if (paths.has(name) || path.relative(stage, file).split(path.sep).join("/") !== name) throw new StorageError("CONSTRAINT", "The path " + JSON.stringify(name) + " cannot be written here.");
+      paths.add(name);
+      fs.mkdirSync(path.dirname(file), { recursive: true });
+      write(file, { flag: "wx", mode: kind === "sign-in" ? 0o600 : 0o666 });
+      if (modifiedAt !== null) fs.utimesSync(file, new Date(), (modifiedAt + 0.01) / 1000); // the list of backups goes by it; a little more, or the disk rounds it down to the millisecond before
+      report.files++; report.bytes += bytes; report.kinds[kind] = (report.kinds[kind] || 0) + 1;
+    };
+    try {
+      const imports = Imports.create(storage), run = await imports.readRun(), dates = new Map();
+      if (run) for await (const f of imports.listFiles(run.id)) dates.set(f.path, f.modifiedAt);
+      for await (const f of rowFiles(storage)) put({ ...f, modifiedAt: f.modifiedAt ?? dates.get(f.path) ?? null, bytes: Buffer.byteLength(f.text) }, (file, how) => fs.writeFileSync(file, f.text, how));
+      for await (const f of Files.create(storage).listFiles()) {
+        if (f.digest && !assets.sound(f.digest, f.bytes)) throw new StorageError("DATABASE_DAMAGED", "The stored file of " + JSON.stringify(f.path) + " is missing or changed.");
+        put(f, (file, how) => { fs.writeFileSync(file, "", how); if (f.digest) fs.copyFileSync(assets.pathOf(f.digest), file); });
+      }
+      if (fs.existsSync(to)) fs.rmdirSync(to);
+      fs.renameSync(stage, to);
+      SafeWrite.flushFolder(path.dirname(to));
+    } catch (e) { fs.rmSync(stage, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 }); throw e; }
+    finally { storage.close(); }
+    return report;
+  });
+}
+
+// Compares two data folders file by file: { same, json, left, different, missing, extra }. same: how many are the same to the last byte; json:
+// those with another spacing or order of keys and nothing else; left: those of the first that an export leaves out, because they
+// say nothing; the other three are lists of paths, and empty when nothing is lost or changed.
+function compareFolders(before, after) {
+  const of = dir => new Map(look(path.resolve(dir)).files.filter(f => !f.database).map(f => [f.path, f])), a = of(before), b = of(after);
+  const out = { same: 0, json: [], left: [], different: [], missing: [], extra: [...b.keys()].filter(p => !a.has(p)) };
+  for (const [name, f] of a) {
+    const { kind } = Layout.classify(name), other = b.get(name), json = ["game-record", "saved-hero", "map-names"].includes(kind);
+    if (!other) { out[kind === "temporary" || (kind === "map-names" && Json.parse(fs.readFileSync(f.from)).text?.replace(/\s/g, "") === "{}") ? "left" : "missing"].push(name); continue; }
+    if (f.bytes === other.bytes && Assets.measure(f.from).digest === Assets.measure(other.from).digest) { out.same++; continue; }
+    const [x, y] = json ? [f, other].map(o => Json.parse(fs.readFileSync(o.from))) : [{ problem: "not kept in parts" }];
+    out[!x.problem && !y.problem && Json.same(x.value, y.value) ? "json" : "different"].push(name);
+  }
+  return out;
+}
+
+module.exports = { exportFiles, compareFolders, rowFiles };

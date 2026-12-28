@@ -14,6 +14,7 @@ const { folder, installed, opened, raw, tree, refusal } = require("./storage-kit
 
 const TABLES = ["asset_blobs", "asset_refs", "campaign_sources", "campaigns", "content_licenses", "content_sources", "creators", "definition_edges", "definitions",
   "game_bindings", "game_releases", "receipts", "release_dependencies", "releases", "rulesets"];
+const PLAY = ["backup_manifests", "custom_entries", "game_maps", "games", "hero_library", "hero_seen", "import_files", "import_runs", "kept_files", "map_configs", "migration_issues", "snapshots"];
 const RULES = "test-rules", hex = (c, n) => c.repeat(n), rel = c => "rel_" + hex(c, 32), sha = c => "sha256:" + hex(c, 64);
 const tables = db => db.prepare("SELECT name FROM sqlite_schema WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name").all().map(r => r.name);
 const dump = db => JSON.stringify([db.prepare("SELECT * FROM sqlite_schema ORDER BY name").all(), tables(db).map(t => db.prepare(`SELECT * FROM ${t}`).all()), Connection.pragma(db, "user_version")]);
@@ -26,9 +27,10 @@ function database(t, steps) {
   return db;
 }
 // Two published releases, the second needing the first, and a draft, written by hand.
-function filled(t) {
-  const db = database(t);
+function filled(t, steps = 3) {
+  const db = database(t, steps);
   db.exec(`INSERT INTO rulesets VALUES ('${RULES}', 'Test', 'test-core'), ('other-rules', 'Other', 'other-core');
+    ${steps > 2 ? `INSERT INTO games (game_id, ruleset_id, layout, metadata) VALUES ('main', '${RULES}', 'root', '{}');` : ""}
     INSERT INTO creators VALUES ('c1', 'dm', 'Harbor Lab', NULL, 'now');
     INSERT INTO content_licenses VALUES ('l1', NULL, NULL, NULL, 'unknown');
     INSERT INTO asset_blobs VALUES ('${sha("1")}', 4, 'image/png', 2, 2, 'sha256/11', 'now'), ('${sha("2")}', 4, 'image/png', 2, 2, 'sha256/22', 'now')`);
@@ -45,17 +47,16 @@ function filled(t) {
 }
 const broken = (db, sql, why) => { const before = dump(db); assert.throws(() => db.exec(sql), e => (e.errcode & 0xff) === 19 && (!why || why.test(e.message)), sql); assert.equal(dump(db), before, sql); };
 
-test("the second step makes these tables and no others, all strict, with an index behind every foreign key", t => {
+test("the second and third step make these tables and no others, all strict, with an index behind every foreign key", t => {
   const db = database(t);
-  assert.deepEqual(tables(db).filter(n => !["installation", "schema_migrations", "storage_jobs"].includes(n)), TABLES);
-  for (const r of db.prepare("PRAGMA table_list").all()) if (TABLES.includes(r.name)) assert.equal(r.strict, 1, r.name);
-  for (const name of TABLES) {
+  assert.deepEqual(tables(db).filter(n => !["installation", "schema_migrations", "storage_jobs"].includes(n)), [...TABLES, ...PLAY].sort());
+  for (const r of db.prepare("PRAGMA table_list").all()) if ([...TABLES, ...PLAY].includes(r.name)) assert.equal(r.strict, 1, r.name);
+  for (const name of [...TABLES, ...PLAY]) {
     const indexes = db.prepare(`PRAGMA index_list(${name})`).all().map(i => db.prepare(`PRAGMA index_info(${i.name})`).all().map(c => c.name)), keys = Map.groupBy(db.prepare(`PRAGMA foreign_key_list(${name})`).all(), f => f.id);
     for (const key of keys.values()) assert.ok(indexes.some(i => i[0] === key[0].from || key.some(k => k.from === i[0] && k.from !== "ruleset_id")), name + ": " + key.map(k => k.from));
   }
   assert.equal(db.prepare("SELECT count(*) AS n FROM rulesets").get().n, 0, "a ruleset's row comes from the registry");
-  const sql = fs.readFileSync(path.join(__dirname, "../../storage/sqlite/migrations/0002-content.sql"), "utf8");
-  for (const r of Rulesets.list()) assert.ok(!sql.includes(r.id));
+  for (const { sql } of Migrations.loadMigrations()) for (const r of Rulesets.list()) assert.ok(!sql.includes(r.id));
 });
 
 test("lists use their index, and a game's key is found by its own", t => {
@@ -164,7 +165,7 @@ test("a database with only the first step: refused until asked, upgraded whole, 
   await assert.rejects(opened(t, dir), refusal("SCHEMA_OUTDATED"));
   assert.deepEqual(tree(dir), before);
   let s = await opened(t, dir, { migrate: true });
-  assert.deepEqual([s.health().applied, s.health().schemaVersion], [[2], 2]);
+  assert.deepEqual([s.health().applied, s.health().schemaVersion], [[2, 3], 3]);
   assert.deepEqual((await s.call("job.list")).map(j => j.id), ["old"]);
   assert.equal((await s.call("database.check")).ok, true);
   await s.close();
@@ -175,8 +176,60 @@ test("a database with only the first step: refused until asked, upgraded whole, 
 });
 
 test("the content step failing at its end leaves the database as it was", t => {
-  const db = database(t, 1), [first, second] = Migrations.loadMigrations(), before = dump(db);
+  const db = database(t, 1), [first, second, third] = Migrations.loadMigrations(), before = dump(db);
   assert.throws(() => Migrations.applyMigrations(db, [first, { ...second, sql: second.sql + "\nINSERT INTO rulesets VALUES ('x', NULL, 'x');" }]), refusal("MIGRATION_FAILED"));
   assert.equal(dump(db), before);
-  assert.deepEqual(Migrations.applyMigrations(db, [first, second]), [2]);
+  assert.deepEqual(Migrations.applyMigrations(db, [first, second, third]), [2, 3]);
+});
+
+test("the step for saved games: what is there stays, what a game uses points at the game, and a row of no game stops it whole", t => {
+  const [first, second, third] = Migrations.loadMigrations(), db = filled(t, 2);
+  assert.ok(!tables(db).includes("games"));
+  db.exec(`INSERT INTO receipts VALUES (7, NULL, NULL, 'dm', 'r1', '${sha("a")}', NULL, 'set', 'x', 'now'); INSERT INTO game_releases VALUES ('main', '${rel("a")}', 'sa', '${RULES}')`);
+  const before = dump(db);
+  assert.throws(() => Migrations.applyMigrations(db, [first, second, third]), refusal("MIGRATION_FAILED"));
+  assert.equal(dump(db), before);
+  db.exec("DELETE FROM game_releases");
+  assert.deepEqual(Migrations.applyMigrations(db, [first, second, third]), [3]);
+  assert.deepEqual(db.prepare("SELECT receipt_id AS id, command_id AS command FROM receipts").all().map(r => ({ ...r })), [{ id: 7, command: "r1" }]);
+  assert.deepEqual(db.prepare("PRAGMA foreign_key_check").all(), []);
+  for (const [name, columns] of [["game_releases", ["game_id", "ruleset_id"]], ["receipts", ["game_id"]]])
+    assert.ok([...Map.groupBy(db.prepare(`PRAGMA foreign_key_list(${name})`).all().filter(f => f.table === "games"), f => f.id).values()].some(k => k.map(c => c.from).sort().join() === columns.join()), name);
+  assert.ok(db.prepare("PRAGMA foreign_key_list(game_bindings)").all().some(f => f.table === "game_releases"));
+  // and nothing of the step's own scaffolding is left
+  assert.ok(!JSON.stringify(db.prepare("SELECT * FROM sqlite_schema").all()).includes("_next"));
+});
+
+test("games, their documents and what an import left: rows that make no sense are refused", t => {
+  const db = filled(t), run = `INSERT INTO import_runs VALUES ('run', '${sha("a")}', 'running', 'now', NULL)`;
+  db.exec(`${run}; INSERT INTO installation (singleton, installation_id, generation_id, created_at) VALUES (1, 'i', 'g', 'now'); INSERT INTO games (game_id, ruleset_id, layout, metadata) VALUES ('g-1', 'other-rules', 'folder', '{}'); INSERT INTO snapshots VALUES ('main', 1, 0, '{}'); INSERT INTO kept_files VALUES ('uploads/a.png', 'token-picture', 'main', '${sha("1")}', 4, 0)`);
+  for (const sql of [
+    `INSERT INTO games (game_id, ruleset_id, layout, metadata) VALUES ('g-2', '${RULES}', 'root', '{}')`, // a second first game
+    `INSERT INTO games (game_id, ruleset_id, layout, metadata) VALUES ('g-2', 'no-rules', 'folder', '{}')`,
+    `INSERT INTO games (game_id, ruleset_id, layout, metadata) VALUES ('g-2', '${RULES}', 'folder', '{"joinCode":"ABCDEF"}')`, // a secret among the rest
+    `INSERT INTO games (game_id, ruleset_id, layout, metadata) VALUES ('g-2', '${RULES}', 'folder', '{"dmKeyHash":"x"}')`,
+    "UPDATE games SET rev = -1", "UPDATE games SET game_id = 'g-3' WHERE game_id = 'g-1'", "DELETE FROM games WHERE game_id = 'main'",
+    "UPDATE installation SET active_game_id = 'g-9'",
+    "INSERT INTO snapshots VALUES ('g-1', 1, 0, '[]')", "INSERT INTO snapshots VALUES ('g-1', 1, 0, '{')", "INSERT INTO snapshots VALUES ('g-9', 1, 0, '{}')", "INSERT INTO snapshots VALUES ('main', 1, 0, '{}')",
+    `INSERT INTO map_configs VALUES ('main', 'short', NULL, 0, '{}')`, `INSERT INTO map_configs VALUES ('main', '${hex("a", 64)}', NULL, 0, 'x')`,
+    "INSERT INTO custom_entries VALUES ('main', 'custom:item:a', 0, 'spell', 'A', '{}')", "INSERT INTO custom_entries VALUES ('g-1', 'custom:item:a', 0, 'item', 'A', '{}')", // the second: no saved game to own it
+    `INSERT INTO kept_files VALUES ('../auth.json', 'other', NULL, '${sha("1")}', 4, 0)`, `INSERT INTO kept_files VALUES ('/etc/x', 'other', NULL, '${sha("1")}', 4, 0)`, `INSERT INTO kept_files VALUES ('a/../../x', 'other', NULL, '${sha("1")}', 4, 0)`,
+    `INSERT INTO kept_files VALUES ('x', 'other', NULL, '${sha("3")}', 4, 0)`, "INSERT INTO kept_files VALUES ('x', 'other', NULL, NULL, 4, 0)",
+    "INSERT INTO backup_manifests VALUES ('backups/none.json', 'main', 'none', 'manual', 1, 0, 1)",
+    "INSERT INTO hero_library VALUES ('h', 0, 'saved-heroes/pictures/none.png', 0, '{}')", "INSERT INTO hero_seen VALUES ('h', 'main', 0, 'x')",
+    "INSERT INTO import_files VALUES ('none', 'x', 'other', NULL, 0, '" + sha("a") + "', 0, 'file', NULL)", "UPDATE import_runs SET state = 'verified'",
+    "INSERT INTO migration_issues VALUES (NULL, 'none', 'X', 1, '', NULL, 'x', NULL, NULL)", `DELETE FROM asset_blobs WHERE digest = '${sha("1")}'`,
+    `INSERT INTO game_releases VALUES ('g-1', '${rel("a")}', 'sa', '${RULES}')`, // the game is of another ruleset
+    `INSERT INTO game_releases VALUES ('g-9', '${rel("a")}', 'sa', '${RULES}')`,
+    `INSERT INTO receipts VALUES (NULL, 'g-9', 1, 'dm', 'r1', '${sha("a")}', NULL, 'set', 'x', 'now')`,
+    `INSERT INTO receipts VALUES (NULL, 'main', 2, 'dm', 'r1', '${sha("a")}', NULL, 'set', 'x', 'now')`, // not the game's epoch
+    `INSERT INTO receipts VALUES (NULL, 'main', 1, 'dm', 'r1', '${sha("a")}', 1, 'set', 'x', 'now')`      // a revision that has not been
+  ]) broken(db, sql);
+  db.exec(`UPDATE games SET rev = 3, epoch = 2 WHERE game_id = 'main'; INSERT INTO receipts VALUES (NULL, 'main', 2, 'dm', 'r1', '${sha("a")}', 3, 'set', 'x', 'now')`);
+  broken(db, "UPDATE games SET rev = 2 WHERE game_id = 'main'"); broken(db, "UPDATE games SET epoch = 1 WHERE game_id = 'main'");
+  // a file that came with an import is measured once
+  db.exec(`INSERT INTO asset_blobs VALUES ('${sha("5")}', 9, 'application/octet-stream', NULL, NULL, 'sha256/55', 'now')`);
+  broken(db, `UPDATE asset_blobs SET bytes = 8 WHERE digest = '${sha("5")}'`);
+  db.exec(`UPDATE asset_blobs SET mime = 'image/png', width = 2, height = 2 WHERE digest = '${sha("5")}'`);
+  broken(db, `UPDATE asset_blobs SET width = 3 WHERE digest = '${sha("5")}'`);
 });

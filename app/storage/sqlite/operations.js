@@ -1,9 +1,10 @@
 "use strict";
 // The SQL behind each operation of contract.js. The worker runs a "write" inside one transaction, so what is here only makes
 // its changes and throws when it must not. Values are always bound, never written into the SQL.
-const { StorageError } = require("../contract.js");
-const { pragma } = require("./connection.js");
+const { StorageError, checkRequest } = require("../contract.js");
+const { pragma, transaction } = require("./connection.js");
 const Content = require("./content.js");
+const SavedGames = require("./saved-games.js");
 
 const now = () => new Date().toISOString();
 
@@ -34,9 +35,18 @@ const HANDLERS = {
     const r = db.prepare("PRAGMA wal_checkpoint(PASSIVE)").get();
     return { waited: r.busy !== 0, pages: r.log, moved: r.checkpointed };
   },
-  ...Content.HANDLERS
+  ...Content.HANDLERS,
+  ...SavedGames.HANDLERS
 };
 // Work on the values of a request that needs no database, done before its transaction begins. Its answer goes to the handler.
 const PREPARE = { ...Content.PREPARE };
 
-module.exports = { HANDLERS, PREPARE };
+// Does one request on a connection: a "write" is one transaction. guard is asked first inside it, and throws to refuse the change.
+function perform(db, op, args, guard = () => {}) {
+  const { kind } = checkRequest(op, args), handler = HANDLERS[op];
+  if (kind !== "write") return handler(db, args);
+  const values = Object.hasOwn(PREPARE, op) ? PREPARE[op](args) : args;
+  return transaction(db, () => { guard(); return handler(db, values); });
+}
+
+module.exports = { HANDLERS, PREPARE, perform };

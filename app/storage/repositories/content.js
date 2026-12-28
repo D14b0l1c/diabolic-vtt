@@ -20,6 +20,9 @@ function create(storage) {
     return { creatorId: (await ask("creator.add", { principal, name, url, request })).ref };
   }
 
+  // The creators a person looks after, the oldest first: [{ creatorId, name, url }].
+  const listCreators = ({ principal }) => ask("creator.list", { principal });
+
   // Says that a file is stored, for the creator who handed it in. Only for what the server has written to the disk, hashed and
   // measured itself: never with values from a pack.
   async function recordAsset({ principal, creatorId, digest, bytes, mime, width, height, request }) {
@@ -84,7 +87,7 @@ function create(storage) {
   }
   const readCampaign = (campaignKey, { principal }) => ask("campaign.read", { campaignKey, principal });
 
-  return Object.freeze({ addCreator, recordAsset, publish, readRelease, listCollections, readDefinition, exportRelease, setGameReleases, readGameContent, setCampaign, readCampaign });
+  return Object.freeze({ addCreator, listCreators, recordAsset, publish, readRelease, listCollections, readDefinition, exportRelease, setGameReleases, readGameContent, setCampaign, readCampaign });
 }
 
 // The references one reader finds in an entry, in their normal form, or null when it fails or answers something else.

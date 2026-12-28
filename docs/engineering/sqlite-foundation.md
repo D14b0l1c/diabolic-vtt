@@ -1,11 +1,14 @@
 # SQLite foundation
 
-The groundwork for keeping games in one SQLite database instead of many JSON files. **It is off.** A normal
-start loads none of it and makes no `db` folder; `app/tests/storage/normal-start.test.js` keeps this true. Games are saved exactly as before, and
-there are no tables for saved games.
+The groundwork for keeping games in one SQLite database instead of many JSON files. **It is off.** A normal start loads none of
+it and makes no `db` folder. It has tables for [content](#content) and for [saved games](#saved-games). Games are saved exactly as before.
+`app/tests/storage/normal-start.test.js` keeps this true. The container image has the files, because `app/storage/legacy/` beside them keeps today's games.
 
-One thing uses it: with both `WORKSHOP=1` and `WORKSHOP_STORE=1` the [Workshop](../workshop.md#installing-and-the-games-that-use-it) keeps what the
-DM installs in the [content](#content) tables, through `app/engine/workshop-library.js`. The database is made at the first such start, beside the saved games.
+What uses it:
+
+- With both `WORKSHOP=1` and `WORKSHOP_STORE=1` the [Workshop](../workshop.md#installing-and-the-games-that-use-it) keeps what the DM installs in the
+  [content](#content) tables, through `app/engine/workshop-library.js`. The database is made at the first such start, beside the saved games.
+- Two commands run by hand: [one](#the-applications-own-collections) for the shipped collections and [one](#copying-a-data-folder) that copies a data folder.
 
 ## What there is
 
@@ -14,12 +17,17 @@ DM installs in the [content](#content) tables, through `app/engine/workshop-libr
 | `contract.js` | The operations that may be asked for, the check of their values, and the error codes |
 | `sqlite/client.js` | `open()`, then `call()`, `health()`, `reopen()` and `close()`: takes the lock, starts the worker, keeps the queue |
 | `sqlite/worker.js` | The one thread that owns the writable connection |
-| `sqlite/operations.js`, `sqlite/content.js` | The SQL behind each operation; the second has those for content |
+| `sqlite/operations.js`, `sqlite/content.js`, `sqlite/saved-games.js` | The SQL behind each operation; the second has those for content, the third those for saved games |
+| `sqlite/direct.js` | The same operations on the connection of a command that fills or reads a database nobody uses |
+| `sqlite/assets.js` | The stored files, each under its digest |
 | `repositories/content.js` | Collections, releases, campaigns and what a game uses, as the rest of the program will ask for them |
+| `repositories/games.js`, `room-setups.js`, `files.js`, `saved-heroes.js`, `imports.js` | The same for games with their live state, room setups and map names, files and backups, heroes, and what an import found |
+| `compat/` | Reads [today's files](#copying-a-data-folder), copies them into a database and writes them again: `discover.js`, `import.js`, `export.js`; `layout.js` knows where each file stands |
+| `built-in.js` | Reads the [application's own collections](#the-applications-own-collections), publishes them and compares the result with the files |
 | `sqlite/connection.js` | Opens a file, sets and reads back the settings, runs a transaction |
 | `sqlite/probe.js` | Tries out the running Node.js and the kind of storage |
 | `sqlite/migrations/` | The numbered upgrade steps and their checksums |
-| `sqlite/generations.js` | Which database is in use; `initialise()` and `recover()` |
+| `sqlite/generations.js` | Which database is in use; `initialise()` and `recover()`; `copyTo()`, the copy for a backup |
 | `sqlite/lock.js` | One server for one data folder |
 
 ```
@@ -29,6 +37,7 @@ DM installs in the [content](#content) tables, through `app/engine/workshop-libr
 <data>/db/generations/<id>/diabolic.sqlite    a complete database, with its -wal and -shm files while it is open
 <data>/db/generations/<id>/generation.json    what that database is, with a checksum
 <data>/db/generations/.staging-<id>/          a copy that was never finished; nothing opens it
+<data>/db/assets/sha256/<ab>/<digest>         a stored file, once for all databases of this folder
 ```
 
 ## Which Node.js
@@ -52,8 +61,7 @@ database. See the [dependency policy](../dependency-policy.md#nodesqlite) for ho
 - **It stops when the disk does.** After a full or failing disk it still reads but refuses changes until `reopen()`.
 - **Upgrades are asked for.** A database that needs an upgrade step is refused unless it is opened with `migrate: true`. Each
   step, its row in `schema_migrations` and `user_version` are one transaction. A changed, missing or newer step is refused,
-  and the file is left as it was. There is no automatic backup before an upgrade yet: copy the data folder first, with the
-  server stopped.
+  and the file is left as it was. There is no automatic backup before an upgrade yet: [make one](../backup-and-restore.md) first.
 - **An empty database is never a fallback.** Only `initialise()` makes one, and only where there is no trace of an earlier one.
 
 `health()` gives the state (`opening`, `open`, `blocked`, `crashed`, `closed`), queue depth and limit, the age of the oldest
@@ -140,11 +148,117 @@ A refusal is an answer, not an error: `status: "refused"` and findings of the co
 | `RULESET_MISMATCH` | The parts are for different rulesets. |
 | `KEY_CONFLICT` | Two collections of a game have this key. Choose one. |
 
-**Not built yet:** anything in the server that uses this; import of the application's own content; storing or serving the files themselves
+**Not built yet:** anything in the server that uses this; storing or serving the files themselves
 (`recordAsset` only takes note of one that is stored); readers of the references inside `data`, which each builder brings; previews and
-drafts; switching a collection off for new games; removing collections, unused files or old receipts. Saved games, heroes and monsters in
-play are not in the database: `game_id` points at no table, no receipt has a game's revision, and a hero that keeps an older release
-than its game does not yet keep it readable.
+drafts; switching a collection off for new games; removing collections, unused files or old receipts. A game has to be in `games` before
+it can use a release, but nothing chooses releases for the games that were copied in, and a hero that keeps an older release than its game
+does not yet keep it readable.
+
+### The application's own collections
+
+The files stay where they are and stay what is edited; the database gets a copy that can be made again at any time.
+
+```sh
+node tools/import_built_in_content.js --dry-run                  # reads, checks and reports; writes nothing
+node tools/import_built_in_content.js --data <folder> --create   # makes a database there if there is none, and fills it
+```
+
+| Collection | Read from | `data` of an entry | License |
+|---|---|---|---|
+| `srd-5-1` | every file of `app/catalogs/srd-5.1/` | the file's row without `id` and `name`, which the entry has | CC BY 4.0 |
+| `winter-wonderland` | `campaigns/winter-wonderland/content/monster-profiles/` | `{ "form": "levels", "profile": ... }` | CC BY-NC 4.0 |
+| `halloween-haunted-mansion` | `app/monster-profiles/` | `{ "form": "formula", "profile": ... }` | CC BY-NC 4.0 |
+
+- **Keys** are those the [rules catalog](../rules-catalog.md) gives today. SRD monsters, which it does not offer, are `srd-5-1:monster:<id>`.
+  A campaign monster's id comes from its file's name. The campaigns' monsters are `dmOnly`.
+- **SRD rows** keep every field as the file writes it, also empty ones. Two things are said in the rules catalog's words: a weapon's `kind` is
+  `weaponKind`, and `tool`, `pack` or `mountOrVehicle` marks an item of those tables. Races, classes and backgrounds are engine code, not
+  entries of a catalog, so they are not in the pack.
+- **Versions** are written by hand in `app/engine/built-in-packs.js`: `5.1-1` is the first extraction of the SRD 5.1. After changing a file,
+  raise the version of its collection before it is published again. Until then a database that has the old contents refuses the new ones
+  (`VERSION_REUSED`), keeps what it has, and the report names the entries that differ. The application's own version would not do: it
+  stays the same while files change, and changes while they do not.
+- **Whole or not at all**, for each collection. A file that cannot be read, a table that is missing or not known, or a campaign profile the
+  tabletop would not play refuses its collection and no other. A campaign that is not installed is left out.
+- **Again** is safe: what is there is `unchanged`. After a crash or `COMMIT_UNCERTAIN`, run the same command again.
+- **Read back.** Each run compares every definition in the database, and the whole pack, with the files, and says whether they are the same.
+- **Where.** The command takes no default folder. It refuses the server's own data folder, any folder with a game in it or above it, and one that
+  holds anything besides `db`.
+- They belong to the creators "Wizards of the Coast LLC" and "Diabolic VTT", which `system:built-in` looks after. The server must never
+  give a person that name.
+
+## Saved games
+
+Step 3 makes the tables. Nothing plays from them yet: they hold a copy of a data folder, made to be compared and written back.
+
+| Table | One row is |
+|---|---|
+| `games` | a game: its record without the join code and the DM key's hash, which have columns of their own; `rev` goes up with each change, `epoch` when an older copy is put in its place |
+| `installation` | (two more columns) which game runs, and the note that said so |
+| `snapshots` | the live game: the whole text of `state.json` |
+| `map_configs`, `game_maps` | a room setup, whole; the name of an uploaded map |
+| `custom_entries` | a rules entry added at the table, to look it up; made from the live game, which still owns it |
+| `kept_files` | a file that stays a file: where it stands, whose it is, its digest |
+| `backup_manifests` | a backup, or a copy made before a reset; the file is in `kept_files` |
+| `hero_library`, `hero_seen` | a saved hero; what each game last held of it |
+| `import_runs`, `import_files`, `migration_issues` | an import, every file it found with size and digest, and what it could not read |
+
+- `game_releases`, `game_bindings` and `receipts` now point at `games`. A request for an earlier `epoch` is `GAME_CHANGED`. A database that
+  already has such rows for a game that does not exist refuses the step and stays as it was.
+- `hero_seen` has the id of a game without a reference, because a game that was deleted leaves its note there.
+- **These stay files:** pictures, each game's copy of its campaign, the campaigns of the library, backups, saves the server had set aside, files
+  it does not know, and the sign-in records (`auth.json`). Their bytes are copied to `db/assets`, readable only by the owner. So the `db`
+  folder has secrets in it, as the data folder does: keep it as private.
+
+### Copying a data folder
+
+```sh
+node tools/import_saved_games.js --source <data> --dry-run                              # looks and reports; writes nothing
+node tools/import_saved_games.js --source <data> --target <folder>                      # copies into a new database there
+node tools/import_saved_games.js --target <folder> --export <new folder> --source <data>  # writes the files again and compares them
+```
+
+Use a copy of the data folder that was made with the server stopped. The source is only read. No folder is guessed, and these are refused: the
+server's own data folder, one that a running server on this machine has (seen on Linux only, and not in another container), and a target
+with anything besides `db`. The exit code is 0 only when all of it was read and is the same.
+
+1. **Look** (`discover`). Both layouts: the first game at the root, and `games/<id>/`. Every file gets a size and a digest.
+2. **Copy** (`importFiles`). Into a new database beside those already there; what was there does not change. It is a staging folder until all is
+   verified. An import that was killed starts again from the beginning.
+3. **Verify.** All rows and stored files are read back and compared with the digests. Then the source is looked at once more; a file that
+   changed meanwhile stops the import (`SOURCE_CHANGED`).
+4. **Put in use**, only with `--activate`, only when nothing blocks, and only where no database is in use yet.
+
+The same files again are `unchanged`: no second database is made. Changed files make another one.
+
+**Text is kept sign for sign**: unknown fields, old versions, numbers and the order of keys. A save of an earlier version is not brought up to
+date here; the server does that when it opens it. Three kinds of files are kept in parts and written again from them: the record of a
+game, a saved hero and the map names. They come back the same to the last byte when they have the spacing the server writes, and otherwise
+with the same contents. One that could not (a key twice, a number too fine) blocks.
+
+**What is not in the copy:** unfinished temporary files, an empty list of map names, empty folders, links, and the owner and
+permissions of files. The report lists the files. The first game reads its campaign from the server's content folder, which is not in the data
+folder: keep that folder too (`FIRST_GAME_CAMPAIGN`).
+
+What cannot be read becomes an issue, and its file is kept whole. It is never dropped or replaced with something empty. These block:
+
+| Code | Meaning |
+|---|---|
+| `GAME_WITHOUT_RECORD`, `RECORD_UNREADABLE`, `GAME_ID_CONFLICT` | A game's folder has no record, one that cannot be read, or that of another game |
+| `STATE_UNREADABLE`, `SETUP_UNREADABLE`, `MAP_NAMES_UNREADABLE` | A saved game, a room setup or the map names cannot be read |
+| `CAMPAIGN_MISSING`, `CAMPAIGN_UNREADABLE`, `RULESET_UNKNOWN` | A game's own copy of its campaign is gone or damaged, or is for a ruleset this version does not play |
+| `ACTIVE_UNREADABLE`, `ACTIVE_MISSING` | The note of which game runs cannot be read, or names one that is not there |
+| `HERO_UNREADABLE`, `HERO_ID_TWICE`, `HERO_FILE_NAME` | A saved hero cannot be read, is there twice, or is in a file of another name |
+| `SIGN_IN_UNREADABLE` | The sign-in records cannot be read |
+| `JSON_AMBIGUOUS` | A file that is kept in parts would not come back the same |
+| `LINK`, `UNREADABLE`, `NAME_UNREADABLE` | A link, a file the disk does not give out, or a name that is not UTF-8 |
+
+These are only told: `NO_FILE`, `DATABASE_THERE`, `UNKNOWN_FILE`, `SET_ASIDE`, `KEY_TWICE`, `NUMBER_INEXACT`, `SETUP_ELSEWHERE`,
+`SETUP_TOO_LARGE`, `BACKUP_UNREADABLE`, `CAMPAIGN_CHANGED`, `CUSTOM_ENTRIES_LEFT`, `PICTURE_MISSING`, `ACTIVE_NOT_SAID` and
+`FIRST_GAME_CAMPAIGN`. No issue repeats what is in a file.
+
+**Not built yet:** saving a game in the database; backups of the database; choosing releases for a copied game; keeping the first game's
+campaign; removing old databases and the files only they had.
 
 ## Error codes
 
@@ -172,6 +286,9 @@ than its game does not yet keep it readable.
 | `STORAGE_IO` | The disk refused to read or write | Check the disk and the folder's permissions, then `reopen()` |
 | `CONSTRAINT` | The change breaks a rule of the database; it was undone | A fault in the request |
 | `NOT_FOUND` | The creator is not there, or belongs to someone else | A fault in the request |
+| `GAME_CHANGED` | An older copy was put in the place of the game since | Read the game again, then decide |
+| `SOURCE_CHANGED` | A file changed while a data folder was being copied; nothing was taken over | Stop the server, copy its folder, and import that copy |
+| `IMPORT_BLOCKED` | The database has an import with something that blocks | Solve what the [report](#copying-a-data-folder) names in the source, then import again |
 | `REQUEST_REUSED` | The id of an earlier request came with other values | Give a new request an id of its own |
 | `UNKNOWN_OPERATION`, `INVALID_ARGUMENT` | The request is not on the list, or has a wrong value | A fault in the caller |
 | `QUEUE_FULL` | 256 requests are waiting; this one was not taken | Try again later |
@@ -183,17 +300,17 @@ than its game does not yet keep it readable.
 
 ## Recovery
 
-There is no command-line tool yet; these steps are functions that a later one will use. In every case, first stop the server
+A [backup of the installation](#backup-of-the-installation) is the first thing to reach for. The steps below have no command yet; they are functions. In every case, first stop the server
 and copy the whole `db` folder, with every `-wal` file. Never delete a `-wal` or `-shm` file.
 
 - **The marker is missing or damaged.** `inspect(dataDir)` lists the complete generations. Choose the right one, normally the
   newest that was in use, and call `recover(dataDir, id)`. It checks the whole database first, and keeps a damaged marker as
   `active.json.replaced-<time>`.
-- **The database in use is missing or damaged.** Restore the `db` folder from a copy. `recover()` can also name another complete
+- **The database in use is missing or damaged.** Restore the newest good backup into a new folder. `recover()` can also name another complete
   generation, but what was saved since that one was in use is then left behind.
 - **The first `initialise()` was interrupted.** Before the database was complete: run it again. After that, just before the marker:
   use `recover()` with the one generation that `inspect()` lists.
-- **`.staging-` folders** are unfinished copies. They may be deleted while the server is stopped.
+- **`.staging-` folders** are unfinished copies. The next import removes them. They may be deleted while the server is stopped.
 
 ### The lock cannot be taken
 
@@ -202,12 +319,36 @@ server; `owner.json` says which it was. If the message is `LOCK_UNUSABLE`, check
 not empty, stop every server that uses the folder, make sure that none is left, and only then delete `lock.sqlite`; the next
 start makes a new one.
 
+## Backup of the installation
+
+`tools/installation_backup.js` has `backup`, `verify`, `drill` and `restore`; [the guide for hosts](../backup-and-restore.md) has the commands. It
+works on the whole data folder, with or without a database, and does not take the lock, because a server may hold it.
+
+- **One moment.** A file is known by its size and its times of change. The folder is looked at, copied and looked at again; only what changed is
+  copied again, until two looks at least 50 ms apart agree and every copy belongs to them. Then all copies were right at one same moment. After 20
+  rounds without that it fails and removes what it made. The state is one that a power cut could have left, no better: a change the server makes in
+  several steps with a pause between them can be caught halfway, as a power cut would.
+- **The database** is copied by `copyTo()` when the files have come to rest, and the files must not change during that either. It opens a second
+  connection, never `fs`, takes all pages in one step, so a busy writer neither waits nor makes it start again, and gives the copy without a write-ahead
+  log, so that checking the copy later writes nothing. Every complete generation is copied. When no server has the database open, closing that connection puts a
+  log left by a crash into the database, as the next start would. A folder in the state `recovery` is refused.
+- **The set** is `data/` and `manifest.json` (format 1): application version, date, source folder, and for each file its path, size, SHA-256 and kind, with the
+  kinds of the [storage inventory](storage-inventory.md#what-each-kind-of-data-becomes). A file in no known place has the kind `unknown`, is copied and is reported.
+  The list has its own sum and is written after the copies were flushed, read back and checked. A new place for data in the data folder should get its line in `KINDS`;
+  a new name for temporary files, in `TEMPORARY`.
+- **Refused:** links and special files anywhere in the data folder, a name that is not UTF-8, a target in the data folder or that is not there.
+- **Restore** checks the set first, copies into `.restoring` in the new folder, compares every file again and only then moves it into place. A folder that has a
+  file, or lies in an installation, is refused.
+- **The drill** starts the server on 127.0.0.1 only, with a passphrase of its own, and opens each saved game as the DM.
+
+When games move into the database, `check()` has to read them there too, and the drill has to find them there.
+
 ## Adding to it
 
 - **An upgrade step:** write the next numbered file in `sqlite/migrations/` and add it to the list in `index.js` with its
   checksum. Never change a released one. A step is SQL only, without transaction commands or `PRAGMA`; foreign keys stay on, and
   a step that leaves a row pointing at nothing is undone.
-- **An operation:** its values go in `OPERATIONS` in `contract.js`, its SQL in `HANDLERS` in `operations.js` or `content.js`. Work
+- **An operation:** its values go in `OPERATIONS` in `contract.js`, its SQL in `HANDLERS` in `operations.js`, `content.js` or `saved-games.js`. Work
   that needs no database, such as making a digest, goes in `PREPARE` and is done before the transaction. What belongs
   together in one action is one operation: two calls are two transactions.
 
@@ -216,4 +357,7 @@ start makes a new one.
 `node --test --test-concurrency=1 app/tests/storage/*.test.js` uses real files and real processes: workers and servers killed
 around a commit and around the change of the marker, several servers at once, a disk that refuses, damaged files and unsupported
 runtimes. For content: the rules of the tables, raw SQL against a published release, a worker that dies at each step of publishing,
-and every example pack out again with its digest. Continuous integration runs it on Node 22, 24 and 26 on Linux. Windows and the Alpine image are not covered yet.
+and every example pack out again with its digest. For the application's own collections: the same keys, kinds, names and fields as today's
+catalogs and files, and the command. For saved games: both layouts and saves of several versions, in and out again with every file compared;
+the unchanged server on the original and on the copy, with the same games, heroes, rooms and pictures; damaged files, odd names, a large
+save, and an import killed at each step. For the backup: files and a database written meanwhile, a kill halfway, spoiled sets, a full disk and odd names. Continuous integration runs it on Node 22, 24 and 26 on Linux. Windows and the Alpine image are not covered yet.

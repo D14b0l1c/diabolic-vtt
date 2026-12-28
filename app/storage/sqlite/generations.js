@@ -6,6 +6,7 @@
 //   <data>/db/generations/<id>/diabolic.sqlite        a complete database (its -wal and -shm files belong to it)
 //   <data>/db/generations/<id>/generation.json        written last, before the folder gets its name: what the copy is
 //   <data>/db/generations/.staging-<id>/              a copy that was never finished; nothing opens it
+//   <data>/db/assets/sha256/<ab>/<digest>              files that stay files, shared by all generations (sqlite/assets.js)
 //
 // A new database is made only by initialise(), and only where there is no trace of an earlier one. A marker that is missing or
 // cannot be trusted beside such a trace means recovery: a person chooses with recover(), and nothing is guessed or made anew.
@@ -19,7 +20,7 @@ const Lock = require("./lock.js");
 const Migrations = require("./migrations/index.js");
 const { probe: probeRuntime } = require("./probe.js");
 
-const MARKER = "active.json", GENERATIONS = "generations", MANIFEST = "generation.json", DATABASE = "diabolic.sqlite", STAGING = ".staging-";
+const MARKER = "active.json", GENERATIONS = "generations", MANIFEST = "generation.json", DATABASE = "diabolic.sqlite", STAGING = ".staging-", ASSETS = "assets";
 const FORMAT = 1;
 const ID = /^\d{8}T\d{6}Z-[0-9a-f]{8}$/, UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 // what the game keeps in a data folder today
@@ -60,8 +61,8 @@ function inspect(dataDir) {
     else Object.assign(out, { state: "ready", installation, generation });
     return out;
   }
-  // the lock, its note, a test folder and copies never finished are no trace of a database that was in use
-  const known = n => [Lock.LOCK, Lock.OWNER, Lock.OWNER + ".tmp", GENERATIONS].includes(n) || n.startsWith(".sqlite-probe-");
+  // the lock, its note, a test folder, stored files that no database names and copies never finished are no trace of a database that was in use
+  const known = n => [Lock.LOCK, Lock.OWNER, Lock.OWNER + ".tmp", GENERATIONS, ASSETS].includes(n) || n.startsWith(".sqlite-probe-");
   const traces = [...top.filter(n => !known(n)), ...inside.filter(n => !n.startsWith(STAGING))];
   if (marker.problem === "missing" && !traces.length) out.state = "uninitialised";
   else out.reason = "The file that names the database in use is " + marker.problem + ".";
@@ -70,6 +71,7 @@ function inspect(dataDir) {
 
 // One generation's own description, and whether its database file is there. { value } or { problem }.
 function describe(dataDir, id) {
+  if (!ID.test(id)) return { problem: "not a generation" };
   const m = readSigned(path.join(dataDir, "db", GENERATIONS, id, MANIFEST));
   if (m.problem) return { problem: m.problem === "missing" ? "missing or incomplete" : m.problem };
   if (m.value.generation !== id) return { problem: "described as another one" };
@@ -78,37 +80,53 @@ function describe(dataDir, id) {
   return stat?.isFile() && stat.size > 0 ? m : { problem: "without its database file" };
 }
 
-// Makes a new, empty, complete generation beside any others. It is not in use until activate() names it.
-function create(lock, installation, sqlite) {
+const failure = e => e.errcode === undefined && e.code && !(e instanceof StorageError) ? new StorageError("STORAGE_IO", "(" + e.code + ")", { cause: e }) : Connection.mapError(e);
+
+// Begins a new generation: an empty database in a staging folder, which no one else opens. Gives { id, db, finish(), abandon() }.
+// finish() closes it and gives the folder its name, so that it is complete, but not in use until activate() names it; abandon()
+// removes it. A process that dies in between leaves the staging folder.
+function begin(lock, installation, sqlite) {
   lock.check();
   const at = new Date().toISOString(), id = at.replace(/[-:]/g, "").replace(/\.\d+/, "") + "-" + crypto.randomBytes(4).toString("hex");
-  const all = path.join(lock.dir, GENERATIONS), staging = path.join(all, STAGING + id);
-  let db;
-  try {
+  const all = path.join(lock.dir, GENERATIONS), staging = path.join(all, STAGING + id), migrations = Migrations.loadMigrations();
+  let db = null;
+  const closed = () => { const open = db; db = null; open?.close(); }; // the last connection to close puts the whole log into the database file
+  const tried = fn => { try { return fn(); } catch (e) { try { closed(); } catch {} throw failure(e); } };
+  return tried(() => {
     fs.mkdirSync(staging, { recursive: true });
-    const migrations = Migrations.loadMigrations();
     db = Connection.openDatabase(sqlite, path.join(staging, DATABASE), { create: true });
     Connection.configure(db);
     Migrations.applyMigrations(db, migrations);
     Connection.transaction(db, () => db.prepare("INSERT INTO installation (singleton, installation_id, generation_id, created_at) VALUES (1, ?, ?, ?)").run(installation, id, at));
-    db.close(); // the last connection to close puts the whole log into the database file
-    db = null;
-    SafeWrite.replaceFile(path.join(staging, MANIFEST), signed({ format: FORMAT, installation, generation: id, createdAt: at, schemaVersion: migrations.length }));
-    fs.renameSync(staging, path.join(all, id));
-    SafeWrite.flushFolder(all);
-    SafeWrite.flushFolder(lock.dir);
-  } catch (e) {
-    try { db?.close(); } catch {}
-    throw e.errcode === undefined && e.code && !(e instanceof StorageError) ? new StorageError("STORAGE_IO", "(" + e.code + ")", { cause: e }) : Connection.mapError(e);
-  }
-  return id;
+    return {
+      id, db,
+      finish: () => tried(() => {
+        lock.check();
+        closed();
+        SafeWrite.replaceFile(path.join(staging, MANIFEST), signed({ format: FORMAT, installation, generation: id, createdAt: at, schemaVersion: migrations.length }));
+        fs.renameSync(staging, path.join(all, id));
+        SafeWrite.flushFolder(all);
+        SafeWrite.flushFolder(lock.dir);
+        return id;
+      }),
+      abandon() { try { closed(); } catch {} fs.rmSync(staging, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 }); }
+    };
+  });
+}
+// Makes a new, empty, complete generation beside any others.
+const create = (lock, installation, sqlite) => begin(lock, installation, sqlite).finish();
+// Removes the copies that were never finished. Only under the lock: no one can be working on one.
+function sweep(lock) {
+  lock.check();
+  const all = path.join(lock.dir, GENERATIONS);
+  for (const n of names(all)) if (n.startsWith(STAGING)) fs.rmSync(path.join(all, n), { recursive: true, force: true, maxRetries: 5, retryDelay: 50 });
 }
 
-// Opens a closed generation, checks every page and link in it, and closes it.
-function verify(dataDir, id, sqlite) {
+// Opens a closed generation, checks every page and link in it, and closes it. readOnly: for a copy made by copyTo.
+function verify(dataDir, id, sqlite, { readOnly = false } = {}) {
   const about = ID.test(id) ? describe(dataDir, id) : { problem: "not a generation" };
   if (about.problem) throw new StorageError("GENERATION_INVALID", String(id).slice(0, 40) + " is " + about.problem + ".");
-  const file = databaseFile(dataDir, id), db = Connection.openDatabase(sqlite, file);
+  const file = databaseFile(dataDir, id), db = Connection.openDatabase(sqlite, file, { readOnly });
   try {
     if (Migrations.schemaStatus(db, Migrations.loadMigrations()).version < 1) throw new StorageError("GENERATION_INVALID", "It has no steps at all.");
     const own = db.prepare("SELECT installation_id, generation_id FROM installation").get();
@@ -122,12 +140,43 @@ function verify(dataDir, id, sqlite) {
   return about.value;
 }
 
+// An import that did not end, or that found something a person must solve first, is not put in use.
+function refuseBlocked(dataDir, id, sqlite) {
+  const db = Connection.openDatabase(sqlite, databaseFile(dataDir, id));
+  try {
+    if (!db.prepare("SELECT 1 FROM sqlite_schema WHERE name = 'migration_issues'").get()) return; // from before there were imports
+    const open = db.prepare("SELECT count(*) AS n FROM migration_issues WHERE blocking = 1 AND resolved_at IS NULL").get().n, running = db.prepare("SELECT 1 FROM import_runs WHERE state = 'running'").get();
+    if (open || running) throw new StorageError("IMPORT_BLOCKED", open ? "Problems left: " + open + "." : "The import did not end.");
+  } catch (e) { throw Connection.mapError(e); }
+  finally { db.close(); }
+}
+
+// Copies the database of a generation to a new file, through SQLite's own backup, so also while a server has it open and
+// changes it: all pages are taken in one step, as they are at one moment, and no server waits for it. The copy is one file that
+// needs no log beside it. The source is not changed, but when nobody else has it open, closing it puts its log into it, as
+// every ordinary close does. The database file itself is never read here with fs (sqlite/lock.js says why).
+const ALL_PAGES = 0x7fffffff;
+async function copyTo(dataDir, id, file, sqlite) {
+  const about = ID.test(id) ? describe(dataDir, id) : { problem: "not a generation" };
+  if (about.problem) throw new StorageError("GENERATION_INVALID", String(id).slice(0, 40) + " is " + about.problem + ".");
+  const from = Connection.openDatabase(sqlite, databaseFile(dataDir, id));
+  let copy;
+  try {
+    from.exec("PRAGMA query_only = ON");
+    await sqlite.backup(from, file, { rate: ALL_PAGES });
+    copy = Connection.openDatabase(sqlite, file);
+    if (Connection.pragma(copy, "journal_mode = DELETE") !== "delete") throw new StorageError("CONNECTION_UNSAFE", "journal_mode");
+  } catch (e) { throw Connection.mapError(e); }
+  finally { try { copy?.close(); } finally { from.close(); } }
+}
+
 // Puts a verified generation in use, with the database closed. The marker is replaced in one step: a crash leaves the old one
 // or the new one. A folder that is in recovery is left alone unless recover is true.
 function activate(lock, dataDir, id, sqlite, { recover = false } = {}) {
   const place = inspect(dataDir), marker = path.join(lock.dir, MARKER);
   if (place.state === "recovery" && !recover) throw new StorageError("RECOVERY_NEEDED", place.reason);
   const { installation } = verify(dataDir, id, sqlite);
+  refuseBlocked(dataDir, id, sqlite);
   if (place.installation && installation !== place.installation) throw new StorageError("GENERATION_INVALID", id + " belongs to another installation.");
   lock.check();
   try {
@@ -137,13 +186,13 @@ function activate(lock, dataDir, id, sqlite, { recover = false } = {}) {
   return { installation, generation: id };
 }
 
-// The checks every maintenance step starts with, and the lock around it.
+// The checks every maintenance step starts with, and the lock around it. step may be async.
 async function maintain(dataDir, { load = Connection.loadSqlite, probe = probeRuntime }, step) {
   if (!fs.existsSync(dataDir)) throw new StorageError("STORAGE_IO", "The data folder " + dataDir + " is not there.");
   const runtime = await probe({ load });
   if (!runtime.ok) throw new StorageError("RUNTIME_UNSUPPORTED", runtime.reason);
   const sqlite = load(), lock = Lock.acquire(dataDir, { sqlite });
-  try { return step(lock, sqlite); } finally { lock.release(); }
+  try { return await step(lock, sqlite); } finally { lock.release(); }
 }
 
 // Makes the first database of an installation. Refused where there is one, where there was one, and, unless
@@ -167,4 +216,4 @@ function recover(dataDir, id, runtime = {}) {
   });
 }
 
-module.exports = { inspect, create, verify, activate, initialise, recover, databaseFile };
+module.exports = { ASSETS, ID, inspect, describe, begin, create, sweep, verify, copyTo, activate, maintain, initialise, recover, databaseFile };

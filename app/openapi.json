@@ -6280,7 +6280,7 @@
             "$ref": "#/components/responses/TooLarge"
           },
           "507": {
-            "description": "SAVE_FAILED",
+            "description": "SAVE_FAILED: the running game goes on and the new game is not kept.",
             "content": {
               "application/json": {
                 "schema": {
@@ -6443,7 +6443,7 @@
             }
           },
           "507": {
-            "description": "SAVE_FAILED",
+            "description": "SAVE_FAILED: the running game goes on, nothing was switched.",
             "content": {
               "application/json": {
                 "schema": {
