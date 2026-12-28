@@ -156,6 +156,14 @@ test("a PDF in three steps: chosen, checked with a box for what it does not say,
   await c.send(file("tide.pdf", pdf)); assert.equal(c.draft.title, "The Tide Book 2"); c.dropDraft(); assert.equal(c.draft, null);
 });
 
+test("after a PDF the last page's number is not taken for the place things go: in a game its name can be given, on the Homebrew Builder the button says your homebrew", () => {
+  const esc = s => String(s ?? ""), entries = () => [{ kind: "item", name: "Drip", data: { text: "It drips." } }], pdf = { how: "pdf", name: "tide.pdf", install: true, pages: 9, from: 2, to: 7 };
+  const game = Draft.html(Draft.create({ entries: entries(), ...pdf }), esc), builder = Draft.html(Draft.create({ entries: entries(), ...pdf, goal: "your homebrew" }), esc);
+  assert.match(game, /ticked things? to this game</); assert.match(game, /name="title"/); assert.match(game, /name="author"/);
+  assert.match(builder, /ticked things? to your homebrew</); assert.doesNotMatch(builder, /name="author"/);
+  for (const page of [game, builder]) assert.match(page, /name="to"[^>]*value="7"/);
+});
+
 test("many at once: one answer for all, everything skipped at once, a thing left out, a text put right and read again, one that was missed", async t => {
   const { c, saved } = await panel(t), cantrip = n => `## Spark ${n}\nEvocation cantrip\nCasting Time: 1 action\nRange: 60 feet\nComponents: V\nDuration: Instantaneous\nA spark flies.`;
   await c.send(file("sparks.pdf", makePdf([column([1, 2, 3, 4].map(cantrip).join("\n"))]))); let d = c.draft; assert.equal(d.entries.length, 4, c.message);
