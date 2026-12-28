@@ -18,7 +18,7 @@ const { folder, installed, opened, raw, tree } = require("./storage-kit.js");
 
 const ROOT = path.join(__dirname, "../../.."), SRD = path.join(ROOT, "app/catalogs/srd-5.1");
 const read = dir => Object.fromEntries((fs.existsSync(dir) ? fs.readdirSync(dir) : []).filter(f => f.endsWith(".json")).map(f => [f.slice(0, -5), JSON.parse(fs.readFileSync(path.join(dir, f), "utf8"))]));
-const srd = read(SRD);
+const { attribution: credit, ...srd } = read(SRD); // the credit goes with the material; every other file is a list of entries
 const MONSTERS = { "winter-wonderland": ["levels", read(path.join(ROOT, "campaigns/winter-wonderland/content/monster-profiles"))], "halloween-haunted-mansion": ["formula", read(path.join(ROOT, "app/monster-profiles"))] };
 const loaded = Object.fromEntries(BuiltIn.load().map(c => [c.id, c]));
 const absent = id => !Object.keys(MONSTERS[id][1]).length && "the campaign is not in this checkout";
@@ -68,6 +68,7 @@ test("ids of monsters: from the file's name, without apostrophes and marks", () 
 
 test("each pack carries the terms that the repository states, and may be passed on with its credit", () => {
   const text = f => fs.readFileSync(path.join(ROOT, f), "utf8");
+  if (credit) assert.equal(credit.attribution, Packs.SRD_CREDIT); // the hero files bring it
   assert.ok(text("LICENSE-SRD.md").includes(Packs.SRD_CREDIT) && text("app/catalogs/srd-5.1/README.md").includes(Packs.SRD_CREDIT));
   for (const { pack } of Object.values(loaded)) if (pack) {
     assert.match(text(pack.source.id === "srd-5-1" ? "LICENSE-SRD.md" : "LICENSE-CONTENT"), new RegExp("License identifier: " + pack.license.id.replaceAll(".", "\\.") + "\\b"));
