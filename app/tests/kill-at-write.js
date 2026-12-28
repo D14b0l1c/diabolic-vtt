@@ -4,7 +4,7 @@
 // written. See map-recovery.test.js.
 const fs = require("node:fs"), path = require("node:path");
 const order = process.env.KILL_AT_WRITE, read = fs.readFileSync, whole = fs.writeFileSync; let left = null;
-if (order && /server\.js$/.test(process.argv[1] || "")) {
+if (order && /(server|on-database.start)\.js$/.test(process.argv[1] || "")) {
   const die = () => { process.kill(process.pid, "SIGKILL"); Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 5000); };
   const last = () => { let n; try { n = Number(read(order, "utf8")); } catch { left = null; return false; } if (left === null) left = n; return --left === 0; };
   for (const name of ["renameSync", "copyFileSync", "linkSync", "unlinkSync", "rmSync", "rmdirSync", "mkdirSync", "appendFileSync", "writeSync", "writeFileSync"]) {

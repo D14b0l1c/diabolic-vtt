@@ -53,7 +53,9 @@ async function readAll(storage) {
   await rowsOf(storage);
   const working = Working.create({ games: rows, active: await games.readActive(), heroes: library });
   const running = working.activeId() ?? Layout.ROOT_ID;
-  if (!working.isOpen(running)) working.put(running, await readGame(storage, running));
+  // Beside a Create session the first game is read too: a server without the Campaign Creator opens that one instead.
+  const wanted = working.records.load(running)?.mode === "authoring" ? [running, Layout.ROOT_ID] : [running];
+  for (const id of wanted) if (!working.isOpen(id)) working.put(id, await readGame(storage, id));
   return working;
 }
 
