@@ -133,3 +133,13 @@ test("only whoever may use the DM's dashboard", async t => {
   const player = await f.screen("player", "Bo"); assert.equal((await f.ask("GET", B, undefined, { ...key, "x-connection": player.id })).status, 403);
   const off = await host(t, { MAP_BUILDER: "0" }); assert.equal((await off.ask("GET", B)).status, 404);
 });
+
+test("the page is made of files that are there, and is offered only where the map builder is on", async t => {
+  const dir = path.join(__dirname, "..", "client"), html = fs.readFileSync(path.join(dir, "maps.html"), "utf8"), f = await host(t);
+  const parts = [...html.matchAll(/<(?:script src|link rel="stylesheet" href)="([^"]+)"/g)].map(m => m[1]); assert.ok(parts.length > 20);
+  for (const p of parts) assert.equal((await fetch(new URL(p, f.base + "/maps.html"))).status, 200, p);
+  assert.match(fs.readFileSync(path.join(dir, "index.html"), "utf8"), /<p[^>]*id="toMaps" hidden><a href="maps.html">/);
+  assert.equal((await f.ok("GET", "/api/games/running")).mapBuilder, true);
+  const off = await apiFixture(t); assert.equal((await (await off.get("/api/games/running")).json()).mapBuilder, undefined);
+  assert.equal((await fetch(off.base + B, { headers: { "x-screen": "page-0001" } })).status, 404);
+});

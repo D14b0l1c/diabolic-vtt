@@ -13047,7 +13047,6 @@ function mapProjectRoute(req, res, url, p) {
   if (!MAP_BUILDER) return fail(res, 404, "NOT_FOUND", "There is no such API address.");
   // The Map Builder's own page works on the maps that belong to no game: the same addresses under /api/builder/map (docs/map-library.md).
   const own = p.startsWith(MAP_LIBRARY), owner = () => own ? MapDrafts.LIBRARY : GAME_ID, table = own ? { releaseOf: () => null, exitsOn: () => [] } : atlasTable;
-  if (own) p = "/api/map-projects" + p.slice(MAP_LIBRARY.length);
   const asker = () => own ? librarian(req) : senderConnection(req);
   const answer = (status, make) => {
     // asked again once the request has been read: by then the screen may be gone or another game running
@@ -13069,12 +13068,13 @@ function mapProjectRoute(req, res, url, p) {
       return answer(status, c => make(c, input));
     });
   };
+  if (p === "/api/builder/map" && req.method === "GET") return answer(200, () => ({ things: mapDrafts.listed(MapDrafts.LIBRARY), projects: mapDrafts.projects(MapDrafts.LIBRARY), kits: mapKits }));
+  if (own && /^\/api\/builder\/map\/(import|sources|take)$|\/(file|add)$/.test(p)) return mapLibraryRoute(req, res, url, p, { answer, post, wrongMethod, asker });
+  if (own) p = "/api/map-projects" + p.slice(MAP_LIBRARY.length);
   if (p === "/api/map-projects") {
-    if (own && req.method === "GET") return answer(200, () => ({ things: mapDrafts.listed(MapDrafts.LIBRARY), projects: mapDrafts.projects(MapDrafts.LIBRARY), kits: mapKits }));
     if (req.method === "GET") return answer(200, () => ({ ...adoptDrawings(), projects: mapDrafts.projects(owner()), kits: mapKits }));
     return req.method === "POST" ? post(201, (c, input) => mapDrafts.createProject(owner(), input)) : wrongMethod("GET, POST");
   }
-  if (own && /^\/api\/map-projects\/(import|sources|take)$|\/(file|add)$/.test(p)) return mapLibraryRoute(req, res, url, p.slice(17), { answer, post, wrongMethod, asker });
   // names, copies and deleting: of a project, or of one of its rooms
   const manage = p.match(/^\/api\/map-projects\/([^/]+)(?:\/boards\/([^/]+))?(?:\/(rename|copy))?$/);
   if (manage) {
@@ -13159,9 +13159,9 @@ function mapPlace(req, url, { game, campaign }) {
 }
 const campaignMaps = c => MapAtlasPack.read(c.dir);
 function mapLibraryRoute(req, res, url, p, { answer, post, wrongMethod, asker }) {
-  const L = MapDrafts.LIBRARY, file = p.match(/^\/([^/]+)\/file$/), add = p.match(/^\/([^/]+)\/add$/);
+  const L = MapDrafts.LIBRARY, file = p.match(/^\/api\/builder\/map\/([^/]+)\/file$/), add = p.match(/^\/api\/builder\/map\/([^/]+)\/add$/);
   // the body is the file: ?check=1 only says what is in it
-  if (p === "/import") {
+  if (p === "/api/builder/map/import") {
     if (req.method !== "POST") return wrongMethod("POST");
     if (!asker()) return answer(201, null);
     const q = url.searchParams, check = q.get("check") === "1";
@@ -13178,7 +13178,7 @@ function mapLibraryRoute(req, res, url, p, { answer, post, wrongMethod, asker })
     return res.end(text);
   }
   // where there are drawings to take a copy of: the games this browser is the DM of, and the campaigns
-  if (p === "/sources") return req.method !== "GET" ? wrongMethod("GET") : answer(200, () => {
+  if (p === "/api/builder/map/sources") return req.method !== "GET" ? wrongMethod("GET") : answer(200, () => {
     const short = x => ({ id: x.id, name: x.name, rooms: x.boards.map(b => b.name) }), out = [];
     const mine = library.games().filter(g => { try { return !!mapPlace(req, url, { game: g.id }); } catch (e) { if (e instanceof MapDrafts.DraftError) return false; throw e; } });
     if (mine.some(g => g.id === GAME_ID)) adoptDrawings();
@@ -13186,7 +13186,7 @@ function mapLibraryRoute(req, res, url, p, { answer, post, wrongMethod, asker })
     for (const c of library.campaigns()) { let maps = []; try { maps = campaignMaps(c).map(short); } catch (e) { console.warn("The drawings of the campaign " + c.ref + " cannot be read: " + e.message); } if (maps.length) out.push({ campaign: c.ref, name: c.title, maps }); }
     return { sources: out };
   });
-  if (p === "/take") return req.method !== "POST" ? wrongMethod("POST") : post(201, (c, input) => {
+  if (p === "/api/builder/map/take") return req.method !== "POST" ? wrongMethod("POST") : post(201, (c, input) => {
     const { operationId, name, map, ...from } = input || {}, place = mapPlace(req, url, from);
     if (place.game) return mapDrafts.copyProject(place.game.id, map, { operationId, name }, L);
     return mapDrafts.takeIn(L, () => checkedDrawing(() => campaignMaps(place.campaign).find(x => x.id === map) || noMap(404, "NO_PROJECT", "That map is not in the campaign any more."), "This map"), { operationId, name });

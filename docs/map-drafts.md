@@ -37,5 +37,5 @@ Limits: 100 projects in a game, 100 boards in a project, 1 MB in one request, 10
 
 ## Not there yet
 
-- Projects and boards cannot be renamed or deleted, and stay when their game is deleted.
+- Projects stay when their game is deleted, and so do the pictures of a deleted project.
 - One server process must own the data folder, as for the games.

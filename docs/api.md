@@ -279,6 +279,27 @@ Rooms being drawn; see [map drafts](map-drafts.md). While the map builder is off
 | GET | `/api/map-projects/{id}/atlas` | DM connection | - | 200 `{projectId,name,revision,atlas,findings,inGame,boards}`: the [region map](region-maps.md) as last saved, what the DM should know of it, and whether the game has it |
 | POST | `/api/map-projects/{id}/atlas` | DM connection | `{operationId,expectedRevision,atlas}` | 200 as GET. 409 `STALE_REVISION` / `OPERATION_REUSED`, 422 when it does not hold together, such as `BAD_INSIDE`, `NO_ANCHOR` or `OFF_BOARD` |
 | POST | `/api/map-projects/{id}/atlas/publish` | DM connection | `{operationId,expectedRevision}` | 200 as GET: the game has it now. 409 `STALE_REVISION`, 422 `NOT_PLAYABLE` with `findings` |
+| POST | `/api/map-projects/{id}/rename` | DM connection | `{name}` | 200 the project. 400 `BAD_NAME` |
+| POST | `/api/map-projects/{id}/copy` | DM connection | `{operationId,name}` | 201 the copy, with rooms, templates, region map and pictures of its own. 409 `OPERATION_REUSED` |
+| DELETE | `/api/map-projects/{id}` | DM connection | - | 200 `{removed}`. Maps of the game made from it stay |
+| POST | `/api/map-projects/{id}/boards/{board}/rename` | DM connection | `{name}` | 200 the project |
+| POST | `/api/map-projects/{id}/boards/{board}/copy` | DM connection | `{operationId,name}` | 201 `{id,name,projectRevision,revision:0}` |
+| DELETE | `/api/map-projects/{id}/boards/{board}` | DM connection | - | 200 `{removed}`. 409 `ON_THE_REGION_MAP` |
+
+#### The Map Builder's own maps (off unless `MAP_BUILDER=1`)
+
+Maps that belong to no game; see [the map library](map-library.md). For whoever may use the DM's dashboard: `x-dm-key` when the server has a `DM_PASSPHRASE`, never from a player's screen. No game has to be open. Every request names the page in `x-screen` (8 to 64 letters, digits or hyphens), else 400 `BAD_REQUEST`.
+
+All addresses of map projects above except the two that end in `publish` are there under `/api/builder/map` too: `/api/builder/map/{id}/commands`, for example. These are new:
+
+| Method | Path | Auth | Request | Response |
+|---|---|---|---|---|
+| GET | `/api/builder/map` | dashboard | - | 200 `{things:[{id,kind:"map",name,rev,updatedAt,rooms:[{id,name}],pictures}],projects,kits}`, the map changed last first |
+| POST | `/api/builder/map/import` | dashboard | a map file (150 MB); query `check=1`, or `operationId` and `name?` | check: 200 `{name,rooms,pictures,templates,regionMap,notCleared,had}`, and nothing is kept; else 201 the new map. 422 `BAD_MAP_FILE` |
+| GET | `/api/builder/map/{id}/file` | dashboard | - | 200 the map as a file, a download |
+| GET | `/api/builder/map/sources` | dashboard | `x-game-key` for games that have a DM key | 200 `{sources:[{game or campaign,name,maps:[{id,name,rooms}]}]}`: where there are maps to take a copy of |
+| POST | `/api/builder/map/take` | dashboard | `{operationId,map,game or campaign,name?}` | 201 the new map; the game or campaign is not changed |
+| POST | `/api/builder/map/{id}/add` | dashboard | `{operationId,game or campaign,pictures:{room id:base64},sight?}` | 200 `{game or campaign,waits,maps}`; once for each `operationId`. 409 `READ_ONLY_CAMPAIGN` / `CREATE_SESSION_OPEN` / `MAP_CHANGED`, 422 `NO_ROOMS` / `NOT_PLAYABLE` |
 
 ### Local AI (optional, DM connection, JSON answers)
 

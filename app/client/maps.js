@@ -72,7 +72,7 @@ const Maps = (() => {
   let bringing = null, bitmap = null; // bringing: { steps } for a picture, or { bytes, id } for a map file
   const canvasBlob = (c, q) => new Promise(done => c.toBlob(done, "image/webp", q));
   const steps = MapImport.controller({
-    async pdf() { for (const src of ["pdf-form.js", "pdf-text.js"]) if (!document.querySelector(`script[src="${src}"]`)) await new Promise((yes, no) => { const s = document.createElement("script"); s.src = src; s.onload = yes; s.onerror = () => { s.remove(); no(new Error("A part of this page could not be loaded. Try again.")); }; document.head.append(s); }); return window.PdfText; },
+    async pdf() { for (const src of ["pdf-form.js", "pdf-text.js"]) if (!document.querySelector(`script[src="${src}"]`)) await new Promise((yes, no) => { const s = document.createElement("script"); Object.assign(s, { src, onload: yes, onerror: () => { s.remove(); no(new Error("A part of this page could not be loaded. Try again.")); } }); document.head.append(s); }); return window.PdfText; },
     async measure(blob) { try { bitmap = await createImageBitmap(blob); } catch { const i = new Image(), url = URL.createObjectURL(blob); i.src = ContentKey.src(url); await i.decode(); bitmap = i; } const s = { width: bitmap.naturalWidth || bitmap.width, height: bitmap.naturalHeight || bitmap.height }; if (!s.width || !s.height) throw new Error("empty"); return s; },
     async smaller(blob, most) {
       const w = bitmap.naturalWidth || bitmap.width, h = bitmap.naturalHeight || bitmap.height, c = document.createElement("canvas");
