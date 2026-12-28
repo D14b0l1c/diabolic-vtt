@@ -41,6 +41,7 @@ async function room(t) {
     assert.equal(r.status, 200, body.type + ": " + await r.text());
   };
   await s.dm({ type: "grid", url: HALL, cols: 20 });
+  await s.dm({ type: "autoFight", on: false }); // timing only: the monsters in view would start a fight that refuses the players' moves
   for (let i = 1; i <= PLAYERS; i++) await s.dm({ type: "sheet", owner: "Player " + i, sheet: sheet("hero-00" + i, "Hero " + i, { darkvision: 60 }) });
   for (let i = 1; i <= MONSTERS; i++) await s.dm({ type: "add", name: "Ghoul " + i, kind: "monster", map: HALL, x: 0.025 + ((i * 7) % 20) * 0.05, y: 0.025 + ((i * 11) % 20) * 0.05, hpMax: 10, url: "" });
   const players = [];
