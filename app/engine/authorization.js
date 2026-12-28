@@ -67,6 +67,8 @@ const ROUTES = Object.freeze([
   { path: "/api/v1/workshop/capabilities", need: "player" },
   { path: "/api/v1/workshop/imports", need: "dm" },
   { prefix: "/api/v1/workshop/imports/", need: "dm" },
+  { path: "/api/v1/workshop/sources", need: "dm" },
+  { prefix: "/api/v1/workshop/games/", need: "dm" },
   { path: "/api/v1/game/state", need: "dm" },
   { path: "/api/v1/game/backups", need: "dm" },
   { prefix: "/api/v1/game/backups/", need: "dm" },

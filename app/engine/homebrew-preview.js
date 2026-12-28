@@ -77,9 +77,9 @@ function preview(value, { known = new Set(), installed = [], select = "all", alr
     }
   }
   (Array.isArray(own(value, "dependencies")) ? value.dependencies : []).forEach((d, i) => {
-    const id = own(d, "source"); if (!pack || [...known].some(k => k.startsWith(id + ":"))) return;
+    const id = own(d, "source"); if (!pack || [...known].some(k => k.startsWith(Contract.namespaceOf(id) + ":"))) return;
     const need = own(d, "required") !== false; if (need) packErrors = true;
-    note({ severity: need ? "error" : "warning", code: "DEPENDENCY_MISSING", path: `/dependencies/${i}/source`, message: `The collection "${id}" is not installed.` + (need ? "" : " The pack works without it.") });
+    note({ severity: need ? "error" : "warning", code: "DEPENDENCY_MISSING", path: `/dependencies/${i}/source`, message: `The collection "${id}" is not installed in a version this one accepts.` + (need ? "" : " The pack works without it.") });
   });
 
   // ----- what is chosen, and what that needs -----
@@ -101,10 +101,11 @@ function preview(value, { known = new Set(), installed = [], select = "all", alr
   });
   const chosen = pack ? pack.entries.filter(e => good.has(placeOf(e)) && wanted(placeOf(e))) : [];
   const usable = !!pack && !packErrors && !needs.length && chosen.length > 0 && !entries.some(e => e.selected && e.status === "blocked");
-  return { usable, summary, needs, entries, findings, ...(pack ? { source: pack.source, packVersion: pack.packVersion, ruleset: pack.ruleset } : {}),
+  return { usable, summary, needs, entries, findings, ...(pack ? { source: pack.source, packVersion: pack.packVersion, ruleset: pack.ruleset, dependencies: pack.dependencies.map(d => ({ source: d.source, versions: d.versions })) } : {}),
     // an entry the file no longer has stays installed until somebody takes it out
     absent: pack ? [...there.keys()].filter(k => !indexOf.has(k)).sort() : [],
-    ...(usable ? { digest: Contract.packDigest({ ...pack, entries: chosen }) } : {}) };
+    // what would be installed, word for word, and the name of exactly that
+    ...(usable ? { digest: Contract.packDigest({ ...pack, entries: chosen }), pack: Contract.canonicalJson({ ...pack, entries: chosen }) } : {}) };
 }
 
 // The entries that come back to themselves: place -> the way round.

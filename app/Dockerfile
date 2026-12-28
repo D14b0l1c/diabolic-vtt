@@ -6,6 +6,7 @@ WORKDIR /app
 COPY package.json version.js server.js openapi.json ./
 COPY client ./client
 COPY engine ./engine
+COPY storage ./storage
 COPY monster-profiles ./monster-profiles
 COPY catalogs ./catalogs
 # The licence notices live at the repository root, outside the ./app build context. They come from the named build

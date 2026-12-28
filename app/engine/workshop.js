@@ -1,6 +1,6 @@
 // The Workshop: the address homebrew files will be checked, reviewed and installed through (docs/workshop.md). It is off unless
-// the server is started with WORKSHOP=1. Today it says what it can do, keeps files apart (import-staging.js) and shows what items
-// and spells in them would add (import-check.js); nothing can be added yet. Pure: no state, no I/O. server.js finds out who
+// the server is started with WORKSHOP=1. Today it says what it can do, keeps files apart (import-staging.js) shows what items
+// and spells in them would add (import-check.js), and with WORKSHOP_STORE=1 installs them (workshop-library.js). Pure: no state, no I/O. server.js finds out who
 // asks and answers.
 "use strict";
 const Kinds = require("./homebrew-kinds.js");
@@ -18,8 +18,8 @@ function actorFor(who, gameId, requestId) {
 }
 
 // What this server's Workshop does for this actor. A kind or a format is listed only once files of it can really be checked.
-function capabilities(actor) {
-  return { version: VERSION, role: actor.role, game: actor.gameId, operations: actor.role === "dm" ? ["capabilities", "imports"] : ["capabilities"], kinds: [...Kinds.KINDS], formats: ["homebrew-json", "csv"] };
+function capabilities(actor, { store = false } = {}) {
+  return { version: VERSION, role: actor.role, game: actor.gameId, operations: actor.role === "dm" ? ["capabilities", "imports", ...(store ? ["install", "sources"] : [])] : ["capabilities"], kinds: [...Kinds.KINDS], formats: ["homebrew-json", "csv"] };
 }
 
 module.exports = { PREFIX, VERSION, owns, actorFor, capabilities };

@@ -1,0 +1,201 @@
+// Run from repository root: node --test app/tests/workshop-library.test.js
+// Installing items and spells (engine/workshop-library.js, docs/workshop.md) into the server's database: exactly what the DM approved and
+// once, whatever is repeated or breaks off; a new version beside the old one; which versions a game uses. No saved game, hero, map or
+// campaign file changes, and without WORKSHOP_STORE=1 there is no database at all.
+"use strict";
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const crypto = require("node:crypto");
+const fs = require("node:fs");
+const path = require("node:path");
+const Contract = require("../engine/content-contract.js");
+const Library = require("../engine/workshop-library.js");
+const Staging = require("../engine/import-staging.js");
+const { StorageError } = require("../storage/contract.js");
+const Client = require("../storage/sqlite/client.js");
+const { folder, installed: madeDatabase, raw } = require("./storage/storage-kit.js");
+const { game, until } = require("./auth-kit.js");
+
+const LICENSE = { id: "CC0-1.0", redistribution: "allowed" };
+const packOf = (version, entries, more = {}) => ({ format: "diabolic-vtt-homebrew", schemaVersion: 1, source: { id: "harbor-lab", author: "Harbor Lab" }, packVersion: version, ruleset: "5e-2014", license: LICENSE, entries, ...more });
+const item = (id, data = {}) => ({ kind: "item", id, name: id, data: { text: "x", ...data } });
+const CALL = { kind: "spell", id: "lantern-call", name: "Lantern Call", data: { level: 1, text: "A lamp flares." } };
+const refusal = (status, code) => e => { if (!(e instanceof Library.LibraryError || e instanceof Staging.ImportError) || e.status !== status || e.code !== code) throw e; return true; };
+const key = () => crypto.randomUUID();
+const DM = { gameId: "g-a", role: "dm", name: "DM" };
+
+// a library on a real database, and a waiting room in front of it
+async function shelf(t, { open } = {}) {
+  const s = { dir: folder(t), warned: [] };
+  s.start = () => { s.library = Library.create({ dataDir: s.dir, warn: m => s.warned.push(m), ...(open ? { open: () => open(s) } : {}) }); return s.library; };
+  s.start(); t.after(() => s.library.close());
+  s.room = Staging.create({ dir: path.join(s.dir, "imports"), current: () => ({ game: "g-a", generation: 0 }), known: () => ["srd-5-1:item:torch"], compare: p => s.library.context(p) });
+  s.check = async pack => { const file = Buffer.from(JSON.stringify(pack)), j = s.room.start(DM, { purpose: "content", fileName: "a.json", declaredBytes: file.length }, key()); s.room.receive(DM, j.id, file); await until("checked", () => s.room.idle()); return s.room.get(DM, j.id); };
+  s.plan = j => s.room.plan(DM, j.id, j.preview.digest, s.room.tag(DM, j.id));
+  s.install = async (pack, k = key()) => s.library.install(s.plan(await s.check(pack)), k);
+  s.count = async table => { await s.library.close(); const file = path.join(s.dir, "db", "generations", fs.readdirSync(path.join(s.dir, "db", "generations")).find(n => !n.startsWith(".")), "diabolic.sqlite"); const n = raw(file, db => db.prepare("SELECT count(*) AS n FROM " + table).get().n); s.start(); return n; };
+  return s;
+}
+
+test("what was approved is installed once: a repeat, a lost answer and a second import of the same file change nothing", async t => {
+  const s = await shelf(t), j = await s.check(packOf("1.0.0", [item("lens"), item("kit", { pack: true, contents: [{ id: "hb-harbor-lab:item:lens", quantity: 1 }, { id: "srd-5-1:item:torch", quantity: 2 }] }), CALL]));
+  assert.deepEqual([j.findings, j.preview.usable, j.preview.against, j.preview.summary.new], [[], true, null, 3]);
+  const plan = s.plan(j), k = key(), first = await s.library.install(plan, k);
+  assert.deepEqual([first.status, first.digest], ["published", j.preview.digest]);
+  assert.deepEqual(await s.library.install(plan, k), first, "the same request again has the same answer");
+  assert.equal((await s.library.install(plan, key())).status, "unchanged");
+  assert.deepEqual(await Promise.all([1, 2, 3].map(async () => (await s.library.install(plan, key())).releaseId)), Array(3).fill(first.releaseId));
+  const again = await s.check(packOf("1.0.0", [CALL, item("lens"), item("kit", { pack: true, contents: [{ id: "hb-harbor-lab:item:lens", quantity: 1 }, { id: "srd-5-1:item:torch", quantity: 2 }] })]));
+  assert.deepEqual([again.preview.summary.unchanged, again.preview.digest, again.preview.against.releaseId], [3, first.digest, first.releaseId]);
+  assert.deepEqual([await s.count("releases"), await s.count("definitions"), await s.count("definition_edges"), await s.count("game_releases")], [1, 3, 1, 0], "installing gives it to no game");
+  assert.deepEqual(s.warned, []);
+});
+
+test("a new version shows what changed, is kept beside the old one, and needs a version label of its own", async t => {
+  const s = await shelf(t), one = await s.install(packOf("1.0.0", [item("lens", { weight: 1 }), item("bell")]));
+  const j = await s.check(packOf("1.1.0", [item("lens", { weight: 2 }), item("rope")]));
+  assert.deepEqual([j.preview.summary.changed, j.preview.summary.new, j.preview.absent, j.preview.against.version], [1, 1, ["item:bell"], "1.0.0"]);
+  assert.deepEqual(s.room.entries(DM, j.id).entries[0].changes, [{ path: "/data/weight", before: 1, after: 2 }]);
+  const two = await s.library.install(s.plan(j), key());
+  assert.equal(two.sourceKey, one.sourceKey);
+  await assert.rejects(s.install(packOf("1.1.0", [item("lens", { weight: 9 })])), e => refusal(422, "INSTALL_REFUSED")(e) && e.detail[0].code === "VERSION_REUSED");
+  const [source] = await s.library.sources({ ruleset: "5e-2014", gameId: "g-a" });
+  assert.deepEqual([source.sourceId, source.creator, source.inGame, source.releases.map(r => r.version)], ["harbor-lab", "Harbor Lab", null, ["1.1.0", "1.0.0"]]);
+});
+
+test("an approval is for what was seen: another digest, a changed choice, a file with errors or a version installed meanwhile is refused", async t => {
+  const s = await shelf(t), a = await s.check(packOf("1.0.0", [item("lens"), item("bell")])), b = await s.check(packOf("2.0.0", [item("lens", { weight: 3 })])), tag = s.room.tag(DM, a.id);
+  assert.throws(() => s.room.plan(DM, a.id, b.preview.digest, tag), refusal(409, "PLAN_STALE"));
+  assert.throws(() => s.room.plan(DM, a.id, a.preview.digest), refusal(428, "REVISION_REQUIRED"));
+  s.room.remap(DM, a.id, { select: ["item:lens"] }, tag); await until("checked", () => s.room.idle());
+  assert.throws(() => s.room.plan(DM, a.id, a.preview.digest, tag), refusal(412, "REVISION_CHANGED"));
+  assert.throws(() => s.room.plan(DM, a.id, a.preview.digest, s.room.tag(DM, a.id)), refusal(409, "PLAN_STALE"));
+  const bad = await s.check(packOf("1", [item("x", { weight: -1 })])); assert.throws(() => s.plan(bad), refusal(409, "NOT_USABLE"));
+  const plan = s.plan(b);
+  await assert.rejects(s.library.install({ ...plan, pack: { ...plan.pack, packVersion: "2.0.1" } }, key()), refusal(409, "PLAN_STALE"));
+  await assert.rejects(s.library.install(plan, "short"), refusal(400, "KEY_REQUIRED"));
+  await s.library.install(s.plan(s.room.get(DM, a.id)), key());
+  await assert.rejects(s.library.install(plan, key()), refusal(409, "PLAN_STALE"), "it was compared with nothing, and now there is a version");
+  assert.deepEqual([await s.count("releases"), await s.count("definitions")], [1, 1], "only the chosen entry");
+});
+
+test("the same collection id from another author is another collection, and no new version of the first", async t => {
+  const s = await shelf(t), a = await s.install(packOf("1.0.0", [item("lens")]));
+  const j = await s.check(packOf("1.0.0", [item("lens", { weight: 50 })], { source: { id: "harbor-lab", author: "Somebody Else" } }));
+  assert.deepEqual([j.preview.against, j.preview.summary.new], [null, 1]);
+  const b = await s.library.install(s.plan(j), key()); assert.notEqual(b.sourceKey, a.sourceKey);
+  const at = await s.library.game("g-a");
+  await assert.rejects(s.library.use({ gameId: "g-a", releases: [a.releaseId, b.releaseId] }, at.tag, key()), e => refusal(422, "USE_REFUSED")(e) && e.detail[0].code === "KEY_CONFLICT");
+  assert.equal((await s.library.use({ gameId: "g-a", releases: [a.releaseId, b.releaseId], choose: { "hb-harbor-lab:item:lens": b.releaseId } }, at.tag, key())).entries, 1);
+});
+
+test("a collection may build on another one that is installed, in a version it accepts", async t => {
+  const s = await shelf(t), needs = versions => packOf("1", [item("chest", { pack: true, contents: [{ id: "hb-harbor-lab:item:lens", quantity: 1 }] })], { source: { id: "deep-lab", author: "Deep" }, dependencies: [{ source: "harbor-lab", versions }] });
+  assert.equal((await s.check(needs("1.0.0"))).findings[0].code, "DEPENDENCY_MISSING");
+  const base = await s.install(packOf("1.0.0", [item("lens")]));
+  assert.equal((await s.check(needs("9"))).preview.usable, false);
+  const top = await s.install(needs(["1.0.0"])), at = await s.library.game("g-a");
+  assert.equal(await s.count("definition_edges"), 1);
+  await assert.rejects(s.library.use({ gameId: "g-a", releases: [top.releaseId] }, at.tag, key()), e => e.detail[0].code === "DEPENDENCY_MISSING");
+  assert.equal((await s.library.use({ gameId: "g-a", releases: [top.releaseId, base.releaseId] }, at.tag, key())).releases.length, 2);
+});
+
+test("each game uses its own versions; going back and taking out are the same step; a stale or repeated request does no harm", async t => {
+  const s = await shelf(t), one = await s.install(packOf("1.0.0", [item("lens")])), two = await s.install(packOf("2.0.0", [item("lens", { weight: 2 }), item("bell")]));
+  const a = await s.library.game("g-a"), b = await s.library.game("g-b"), k = key();
+  assert.deepEqual([a.releases, a.entries], [[], 0]);
+  const used = await s.library.use({ gameId: "g-a", releases: [two.releaseId] }, a.tag, k);
+  assert.deepEqual([used.releases[0].version, used.entries], ["2.0.0", 2]);
+  assert.deepEqual(await s.library.use({ gameId: "g-a", releases: [two.releaseId] }, a.tag, k), used, "the answer was lost and it is asked again");
+  await s.library.use({ gameId: "g-b", releases: [one.releaseId] }, b.tag, key());
+  await assert.rejects(s.library.use({ gameId: "g-a", releases: [] }, a.tag, key()), refusal(412, "REVISION_CHANGED"));
+  await assert.rejects(s.library.use({ gameId: "g-a", releases: [] }, undefined, key()), refusal(428, "REVISION_REQUIRED"));
+  for (const releases of [null, ["x"], [one.releaseId, 1], "all"]) await assert.rejects(s.library.use({ gameId: "g-a", releases }, used.tag, key()), refusal(400, "BAD_REQUEST"));
+  await assert.rejects(s.library.use({ gameId: "g-a", releases: [one.releaseId, two.releaseId] }, used.tag, key()), e => e.detail[0].code === "COLLECTION_TWICE");
+  const back = await s.library.use({ gameId: "g-a", releases: [one.releaseId] }, used.tag, key());
+  assert.equal((await s.library.sources({ ruleset: "5e-2014", gameId: "g-a" }))[0].inGame, one.releaseId);
+  assert.deepEqual((await s.library.use({ gameId: "g-a", releases: [] }, back.tag, key())).releases, []);
+  assert.equal((await s.library.game("g-b")).releases[0].version, "1.0.0", "the other game is as it was");
+});
+
+// ----- when something breaks -----
+test("the answer is lost at the commit: it says so, and the same request again ends with one version", async t => {
+  let lose = false;
+  const s = await shelf(t, { open: async s => { const real = await openReal(s.dir); return { health: () => real.health(), reopen: () => real.reopen(), close: () => real.close(),
+    call: async (op, args) => { const out = await real.call(op, args); if (lose && op === "release.publish") { lose = false; throw new StorageError("COMMIT_UNCERTAIN"); } return out; } }; } });
+  const plan = s.plan(await s.check(packOf("1.0.0", [item("lens")]))), k = key(); lose = true;
+  await assert.rejects(s.library.install(plan, k), e => refusal(503, "OUTCOME_UNKNOWN")(e) && e.retryAfter > 0);
+  assert.equal((await s.library.install(plan, k)).status, "published");
+  assert.equal(await s.count("releases"), 1);
+});
+async function openReal(dir) {
+  const Generations = require("../storage/sqlite/generations.js");
+  if (Generations.inspect(dir).state === "uninitialised") await Generations.initialise(dir);
+  return Client.open(dir);
+}
+
+test("a database that cannot be opened stops only what is installed: files can still be checked", async t => {
+  const { dir } = await madeDatabase(t), held = await Client.open(dir); t.after(() => held.close());
+  const s = await shelf(t, { open: () => Client.open(dir) }); // another server has it
+  const j = await s.check(packOf("1.0.0", [item("lens")]));
+  assert.deepEqual([j.state, j.preview.usable, j.findings.map(f => f.code)], ["ready", true, ["NOT_COMPARED"]]);
+  assert.throws(() => s.plan(j), refusal(409, "NOT_COMPARED"));
+  await assert.rejects(s.library.sources({ ruleset: "5e-2014", gameId: "g-a" }), refusal(503, "STORAGE_UNAVAILABLE"));
+  assert.match(s.warned[0], /INSTALLATION_LOCKED|Another running server/);
+});
+
+test("the largest collection is installed without holding up the table for long", async t => {
+  const s = await shelf(t), plan = s.plan(await s.check(packOf("1", Array.from({ length: 2000 }, (_, i) => item("n-" + i, { text: "word ".repeat(100), weight: 1 })))));
+  let worst = 0, at = performance.now(); const beat = setInterval(() => { const n = performance.now(); worst = Math.max(worst, n - at - 5); at = n; }, 5);
+  assert.equal((await s.library.install(plan, key())).status, "published"); clearInterval(beat);
+  t.diagnostic("longest pause " + Math.round(worst) + " ms"); assert.ok(worst < 2000, worst + " ms");
+});
+
+// ----- on a running server -----
+const W = "/api/v1/workshop";
+function hashes(dir, out = {}, under = "") {
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (["workshop-imports", "db"].includes(e.name)) continue;
+    if (e.isDirectory()) hashes(path.join(dir, e.name), out, under + e.name + "/"); else out[under + e.name] = crypto.createHash("sha256").update(fs.readFileSync(path.join(dir, e.name))).digest("hex");
+  }
+  return out;
+}
+const code = b => b && b.error && b.error.code;
+for (const mode of ["trusted", "protected"]) test(mode + ": the DM installs a file and gives it to the game; it is there after a crash; players see none of it and nothing in play changes", async t => {
+  const s = await game(t, { mode, env: { WORKSHOP: "1", WORKSHOP_STORE: "1" } }), locked = mode === "protected", cookie = locked ? await s.dmLogin() : undefined, ann = locked ? (await s.player(cookie, "Ann")).cookie : undefined;
+  let dm = { cookie, headers: { "x-connection": (await s.screen(cookie, "role=dm&name=DM")).id } }; const player = { cookie: ann, headers: { "x-connection": (await s.screen(ann, "role=player&name=Ann")).id } };
+  await s.act(cookie, { type: "sheet", sheet: s.sheet("hero-000001", "Marin") }, dm.headers["x-connection"]);
+  await until("the hero is saved", () => fs.readdirSync(path.join(s.data, "saved-heroes")).length > 0);
+  const before = [hashes(s.data), hashes(s.content)], send = (method, at, body, headers = {}, who = dm) => s.req(W + at, { ...who, method, headers: { ...who.headers, ...headers }, body });
+  const file = Buffer.from(JSON.stringify(packOf("1.0.0", [item("lens"), CALL]))), [, made] = await send("POST", "/imports", { purpose: "content", fileName: "a.json", declaredBytes: file.length }, { "idempotency-key": key() });
+  await fetch(s.base + W + "/imports/" + made.id + "/file", { method: "PUT", body: file, headers: { ...dm.headers, ...(cookie ? { cookie } : {}) } });
+  const [job, tag] = await until("checked", async () => { const [, j, r] = await s.req(W + "/imports/" + made.id, dm); return j.state === "ready" && [j, r.headers.get("etag")]; });
+  const at = "/imports/" + made.id + "/install", approve = { digest: job.preview.digest }, k = { "if-match": tag, "idempotency-key": key() };
+  assert.deepEqual((await s.req(W + "/capabilities", dm))[1].operations, ["capabilities", "imports", "install", "sources"]);
+  assert.deepEqual([code((await send("POST", at, approve, k, player))[1]), code((await send("GET", "/sources", undefined, {}, player))[1])], ["DM_REQUIRED", "DM_REQUIRED"]);
+  assert.deepEqual([(await send("POST", at, { digest: "sha256:0" }, k))[0], (await send("POST", at, "[]", k))[0], (await send("GET", at))[0]], [409, 400, 405]);
+  const [status, done] = await send("POST", at, approve, k); assert.deepEqual([status, done.status], [201, "published"]);
+  assert.deepEqual((await send("POST", at, approve, k))[1], done);
+  assert.equal((await s.req(W + "/imports/" + made.id, dm))[1].installed.releaseId, done.releaseId);
+
+  const id = (await s.req(W + "/capabilities", dm))[1].game, mine = "/games/" + id + "/sources";
+  assert.equal((await send("GET", "/games/g-other/sources"))[0], 404);
+  const [, none, r] = await send("GET", mine); assert.deepEqual(none, { game: id, releases: [], entries: 0 });
+  const [used, now] = await send("PUT", mine, { releases: [done.releaseId] }, { "if-match": r.headers.get("etag"), "idempotency-key": key() });
+  assert.deepEqual([used, now.entries, now.releases[0].version], [200, 2, "1.0.0"]);
+  assert.equal((await send("PUT", mine, { releases: [] }, { "if-match": r.headers.get("etag"), "idempotency-key": key() }))[0], 412);
+  assert.deepEqual([hashes(s.data), hashes(s.content)], before);
+
+  s.child.kill("SIGKILL"); await s.stop(); await s.start();
+  dm = { cookie, headers: { "x-connection": (await s.screen(cookie, "role=dm&name=DM")).id } };
+  const [, { sources }] = await send("GET", "/sources");
+  assert.deepEqual([sources.length, sources[0].inGame, sources[0].releases.length], [1, done.releaseId, 1]);
+});
+
+test("with the Workshop alone there is no database, no install address and no database code", async t => {
+  const s = await game(t, { mode: "trusted", env: { WORKSHOP: "1" } }), dm = { headers: { "x-connection": (await s.screen(null, "role=dm&name=DM")).id } };
+  for (const [method, p] of [["GET", "/sources"], ["GET", "/games/main/sources"], ["POST", "/imports/imp_x/install"]]) assert.equal((await s.req(W + p, { ...dm, method }))[0], 404, p);
+  assert.equal(fs.existsSync(path.join(s.data, "db")), false);
+  const both = await game(t, { mode: "trusted", env: { WORKSHOP_STORE: "1" } });
+  assert.equal(fs.existsSync(path.join(both.data, "db")), false, "nor with the second switch alone");
+});

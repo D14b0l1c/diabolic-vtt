@@ -2,6 +2,7 @@
 // What the Workshop knows about each kind of homebrew it can check: the fields of an entry's `data`, and the entries it refers to. The
 // fields are the rules catalog's own (rules-catalog.js), so what passes here is what the game already reads. Pure.
 const RulesCatalog = require("./rules-catalog.js");
+const Rulesets = require("./rulesets.js");
 
 const F = RulesCatalog.FIELDS, TEXT = RulesCatalog.LIMITS.packText, NAME = RulesCatalog.LIMITS.name;
 const SCHOOLS = ["abjuration", "conjuration", "divination", "enchantment", "evocation", "illusion", "necromancy", "transmutation"];
@@ -53,5 +54,8 @@ function check(kind, { name, data }) {
 // The entries an entry cannot do without: [{ ref, path }]. Only asked of an entry that passed its check.
 const refsOf = (kind, data) => kind === "item" && data.contents ? data.contents.map((c, i) => ({ ref: c.id, path: `/data/contents/${i}/id` })) : [];
 
+// The same for the database, which keeps them as links between entries. What the app's own rules hold is not in there: those are left out.
+const CORE = Rulesets.list().map(r => r.coreNamespace + ":");
+const references = Object.freeze({ item: e => refsOf("item", e.data).filter(r => !CORE.some(c => r.ref.startsWith(c))).map(r => ({ ...r, relation: "contains" })) });
 const validators = Object.freeze(Object.fromEntries(Object.keys(KINDS).map(k => [k, entry => check(k, entry)])));
-module.exports = { KINDS: Object.freeze(Object.keys(KINDS)), validators, refsOf, fieldsOf: kind => Object.keys(KINDS[kind].fields) };
+module.exports = { KINDS: Object.freeze(Object.keys(KINDS)), validators, refsOf, references, fieldsOf: kind => Object.keys(KINDS[kind].fields) };

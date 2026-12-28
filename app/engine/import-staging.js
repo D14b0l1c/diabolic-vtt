@@ -11,7 +11,6 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const crypto = require("node:crypto");
-const { Worker } = require("node:worker_threads");
 const SafeWrite = require("./safe-write.js");
 const Table = require("./homebrew-csv.js");
 
@@ -25,6 +24,7 @@ const sha = v => crypto.createHash("sha256").update(v).digest("hex");
 
 // Looks at the bytes in a worker with its own memory and time limit. stop() ends it early.
 function inWorker(bytes, { checkMs, checkMb }, options) {
+  const { Worker } = require("node:worker_threads"); // only once a file is sent
   let worker, timer;
   const done = new Promise((resolve, reject) => {
     worker = new Worker(path.join(__dirname, "import-worker.js"), { workerData: { bytes, options }, env: {}, resourceLimits: { maxOldGenerationSizeMb: checkMb } });
@@ -35,10 +35,11 @@ function inWorker(bytes, { checkMs, checkMb }, options) {
 }
 
 // current(): { game, generation } of the running game now; generation changes with every change of game. known(): the keys of the content
-// that comes with the application. check: replaced by tests.
-function create({ dir, current, known = () => [], now = Date.now, limits = {}, check = inWorker, warn = () => {} }) {
+// that comes with the application. compare(preview): what is installed of that collection and of those it needs (workshop-library.js), or null when
+// nothing can be installed here. check: replaced by tests.
+function create({ dir, current, known = () => [], compare = async () => null, now = Date.now, limits = {}, check = inWorker, warn = () => {} }) {
   const L = { ...LIMITS, ...limits }, jobs = new Map(), queue = [];
-  const MAPPINGS = "mappings.json", PARTS = [".json", ".bin", ".preview.json"];
+  const MAPPINGS = "mappings.json", PARTS = [".json", ".bin", ".preview.json", ".pack.json"];
   let running = null, mappings = [];
   const file = (id, ext) => path.join(dir, id + ext);
   const waiting = j => j.state === "queued" || j.state === "checking";
@@ -56,7 +57,7 @@ function create({ dir, current, known = () => [], now = Date.now, limits = {}, c
     let names = []; try { names = fs.readdirSync(dir); } catch { return; }
     try { const m = JSON.parse(fs.readFileSync(path.join(dir, MAPPINGS), "utf8")); if (Array.isArray(m)) mappings = m.filter(x => x && typeof x.game === "string" && typeof x.fingerprint === "string" && x.mapping && Array.isArray(x.mapping.columns)); } catch {}
     names = names.filter(n => n !== MAPPINGS);
-    for (const n of names.filter(n => n.endsWith(".json") && !n.endsWith(".preview.json"))) {
+    for (const n of names.filter(n => n.endsWith(".json") && !/\.(preview|pack)\.json$/.test(n))) {
       try {
         const j = JSON.parse(fs.readFileSync(path.join(dir, n), "utf8"));
         if (!ID.test(j.id) || n !== j.id + ".json" || typeof j.game !== "string" || !Number.isFinite(j.createdAt) || !Number.isFinite(j.touchedAt)) throw new Error("not a job");
@@ -64,7 +65,7 @@ function create({ dir, current, known = () => [], now = Date.now, limits = {}, c
         if (waiting(j)) keep({ ...j, state: "failed", error: { code: "INTERRUPTED", message: "The server stopped before this file was checked. Send it again.", retryable: true } });
       } catch (e) { warn("A Workshop file could not be read and was removed (" + n + "): " + e.message); fs.rmSync(path.join(dir, n), { force: true }); }
     }
-    for (const n of names) if (!jobs.has(n.replace(/(\.preview)?\.json$|\.bin$/, ""))) fs.rmSync(path.join(dir, n), { force: true, recursive: true });
+    for (const n of names) if (!jobs.has(n.replace(/(\.preview|\.pack)?\.json$|\.bin$/, ""))) fs.rmSync(path.join(dir, n), { force: true, recursive: true });
     sweep();
   }
   function sweep() { for (const j of [...jobs.values()]) if (now() >= expiresAt(j)) drop(j); }
@@ -76,10 +77,10 @@ function create({ dir, current, known = () => [], now = Date.now, limits = {}, c
     return j && j.game === actor.gameId ? j : refuse(404, "NOT_FOUND", "There is no such import in this game.");
   }
   function view(j) {
-    const { id, state, game, fileName, declaredBytes, bytes, digest, family, error, table, mapping, select, preview } = j, all = j.findings || [], finished = !waiting(j) && !error;
+    const { id, state, game, fileName, declaredBytes, bytes, digest, family, error, table, mapping, select, preview, installed } = j, all = j.findings || [], finished = !waiting(j) && !error;
     return { id, state, game, fileName, declaredBytes, ...(digest ? { bytes, digest } : {}), createdAt: new Date(j.createdAt).toISOString(), expiresAt: new Date(expiresAt(j)).toISOString(),
       revision: j.revision || 1, ...(mapping ? { mapping } : {}), ...(select ? { select } : {}),
-      ...(finished && family ? { family, findingCount: j.findingCount ?? all.length, findings: all.slice(0, L.findings), ...(table ? { table } : {}), ...(preview ? { preview } : {}) } : {}), ...(error ? { error } : {}) };
+      ...(finished && family ? { family, findingCount: j.findingCount ?? all.length, findings: all.slice(0, L.findings), ...(table ? { table } : {}), ...(preview ? { preview } : {}), ...(installed ? { installed } : {}) } : {}), ...(error ? { error } : {}) };
   }
   const tagOf = j => `"${j.id}.${j.revision || 1}"`; // for If-Match
 
@@ -133,8 +134,8 @@ function create({ dir, current, known = () => [], now = Date.now, limits = {}, c
     if (j.table) { try { mapping = Table.checkMapping(rest, j.table.headers); } catch (e) { if (e instanceof Table.MappingError) refuse(400, "BAD_MAPPING", e.message); throw e; } }
     else if (Object.keys(rest).length) refuse(400, "BAD_MAPPING", "A JSON file explains itself: only select can be chosen.");
     room(j);
-    const { error, findings, findingCount, preview, ...kept } = j;
-    fs.rmSync(file(id, ".preview.json"), { force: true });
+    const { error, findings, findingCount, preview, installed, ...kept } = j;
+    for (const ext of [".preview.json", ".pack.json"]) fs.rmSync(file(id, ext), { force: true });
     const out = keep({ ...kept, state: "queued", mapping, select, revision: (j.revision || 1) + 1, generation: current().generation, touchedAt: now() });
     queue.push(id); next();
     return view(out);
@@ -162,6 +163,18 @@ function create({ dir, current, known = () => [], now = Date.now, limits = {}, c
     return { id, revision: j.revision || 1, total: all.length, from, entries: all.slice(from, from + Math.min(limit, L.entries)) };
   }
 
+  // What the DM approves by naming its digest, as it was frozen when it was shown: { pack, digest, against }. installed(...) notes the outcome.
+  function plan(actor, id, digest, match) {
+    const j = find(actor, id);
+    if (typeof match !== "string" || !match) refuse(428, "REVISION_REQUIRED", "Send the import's ETag as If-Match.");
+    if (match !== tagOf(j)) refuse(412, "REVISION_CHANGED", "This import was changed meanwhile. Read it again first.");
+    if (j.state !== "ready" || !j.preview.usable) refuse(409, "NOT_USABLE", "This file has errors, or its choice is not complete, so there is nothing to install.");
+    if (j.preview.against === undefined) refuse(409, "NOT_COMPARED", "This file was not compared with what is installed. Check it again first.");
+    if (digest !== j.preview.digest) refuse(409, "PLAN_STALE", "This is not what the import would add. Send the digest of its preview.");
+    return { pack: JSON.parse(fs.readFileSync(file(id, ".pack.json"), "utf8")), digest, against: j.preview.against };
+  }
+  function installed(actor, id, { releaseId, sourceKey }) { const j = jobs.get(id); if (j && j.game === actor.gameId) keep({ ...j, installed: { releaseId, sourceKey, digest: j.preview && j.preview.digest } }); }
+
   function next() {
     if (running || !queue.length) return;
     const id = queue.shift(), job = { id, stop: () => {} };
@@ -170,13 +183,22 @@ function create({ dir, current, known = () => [], now = Date.now, limits = {}, c
   }
   async function checkOne(job) {
     const failed = (code, message, retryable) => ({ state: "failed", error: { code, message, retryable } });
-    let out, rows, rest;
+    let out, rows, rest, pack;
     try {
       const j = keep({ ...jobs.get(job.id), state: "checking" }), bytes = fs.readFileSync(file(job.id, ".bin"));
       if ("sha256:" + sha(bytes) !== j.digest) throw new Error("the stored file changed");
-      const work = check(bytes, L, { mapping: j.mapping || j.select ? { ...j.mapping, select: j.select } : null, known: known() }); job.stop = work.stop;
-      const { state = "inspected", family, findings, findingCount, table, preview } = await work.done;
-      if (preview) { ({ entries: rows, ...rest } = preview); }
+      const options = { mapping: j.mapping || j.select ? { ...j.mapping, select: j.select } : null, known: known() };
+      const look = more => { const work = check(bytes, L, { ...options, ...more }); job.stop = work.stop; return work.done; };
+      let done = await look(), against;
+      // which collection it is, is known only now: when it is there already, or needs others, it is looked at once more beside them
+      if (done.preview && done.preview.source) {
+        let beside = null;
+        try { beside = await compare(done.preview); } catch (e) { done.findings = [...done.findings, { severity: "warning", code: "NOT_COMPARED", path: "", message: "What is installed could not be read, so nothing was compared." }]; done.findingCount = (done.findingCount || 0) + 1; }
+        if (!jobs.has(job.id)) return;
+        if (beside) { against = beside.against; if (beside.installed.length || beside.known.length) done = await look({ installed: beside.installed, known: [...options.known, ...beside.known] }); }
+      }
+      const { state = "inspected", family, findings, findingCount, table, preview } = done;
+      if (preview) { ({ entries: rows, pack, ...rest } = preview); delete rest.dependencies; if (against !== undefined) rest.against = against; }
       out = { state, family, findings, findingCount: findingCount ?? findings.length, ...(table ? { table } : {}), ...(rest ? { preview: rest } : {}) };
     } catch (e) {
       const heavy = e.code === "CHECK_TOO_SLOW" || e.code === "ERR_WORKER_OUT_OF_MEMORY";
@@ -188,7 +210,7 @@ function create({ dir, current, known = () => [], now = Date.now, limits = {}, c
     const at = current();
     if (at.game !== j.game || at.generation !== j.generation) out = failed("GAME_CHANGED", "The table changed game while this file was checked. Send it again.", true);
     else if (rows) {
-      try { SafeWrite.replaceFile(file(j.id, ".preview.json"), JSON.stringify(rows), { mode: 0o600 }); }
+      try { SafeWrite.replaceFile(file(j.id, ".preview.json"), JSON.stringify(rows), { mode: 0o600 }); if (pack) SafeWrite.replaceFile(file(j.id, ".pack.json"), pack, { mode: 0o600 }); }
       catch (e) { warn("A Workshop preview could not be saved: " + e.message); out = failed("CHECK_FAILED", "The file could not be checked. Send it again.", true); }
     }
     const kept = keep(withRemembered({ ...j, ...out }));
@@ -199,7 +221,7 @@ function create({ dir, current, known = () => [], now = Date.now, limits = {}, c
   const cancel = (actor, id) => drop(find(actor, id));
   open();
   const tag = (actor, id) => tagOf(find(actor, id));
-  return { start, receive, remap, entries, tag, get, cancel, sweep, idle: () => !running && !queue.length };
+  return { start, receive, remap, entries, plan, installed, tag, get, cancel, sweep, idle: () => !running && !queue.length };
 }
 
 module.exports = { create, ImportError, LIMITS };

@@ -67,7 +67,7 @@ test("a file goes from announced to looked at, in a worker of its own", async t 
   await r.settled();
   const done = r.staging.get(DM, j.id);
   assert.deepEqual([done.state, done.family, done.findingCount, done.findings], ["ready", "homebrew-json", 0, []]);
-  assert.deepEqual(r.files(), [j.id + ".bin", j.id + ".json", j.id + ".preview.json"]);
+  assert.deepEqual(r.files(), [j.id + ".bin", j.id + ".json", j.id + ".pack.json", j.id + ".preview.json"]);
   if (process.platform !== "win32") for (const f of r.files()) assert.equal(fs.statSync(path.join(r.dir, f)).mode & 0o077, 0, "for the server's own user only");
   assert.equal(JSON.stringify(done).includes(r.dir), false);
 });

@@ -2,12 +2,18 @@
 
 The Workshop is where homebrew files (items, spells, monsters and more, made by you or sent by somebody) will be checked,
 reviewed and added to a game. It is still being built. **Today it can read a file of items and spells, tell every problem in
-it and show what it would add. It cannot add anything to a game yet**, and there is no screen for it. It is off unless you switch it on.
+it and show what it would add, and with a second switch install it and say which games use it. Nothing in play reads what is installed
+yet**, so no item or spell appears at the table, and there is no screen for it. It is off unless you switch it on.
 
 ## Switching it on
 
 Set `DVTT_WORKSHOP=1` in `.env` and run `docker compose up -d` again (the server's own setting is `WORKSHOP=1`). Take the line
 out and start again to switch it off. Switching it on or off changes no game, hero or campaign.
+
+**Installing** needs `DVTT_WORKSHOP_STORE=1` as well (`WORKSHOP_STORE=1`). The server then makes a [database](engineering/sqlite-foundation.md)
+in `<DATA_DIR>/db/`. Without this setting none is made or opened. No backup of a game or campaign holds the database yet, so keep the files you
+installed. With the setting taken out again, what is installed stays on the disk and is not used. If the database cannot be opened, the log says
+why, installing answers 503, and the rest of the server runs as always.
 
 ## What happens to a file
 
@@ -57,9 +63,20 @@ does not say who made it or what a column means, so the DM says so once, in the 
 - The mapping is remembered for the game and proposed for its next table with the same columns, without the `packVersion`. It is kept in the same
   folder, for the last 50 tables.
 
-**What it would add.** Each entry is `new`, `changed` (with every field before and after), `unchanged` or `blocked` by an error. Until something can be
-installed there is nothing to compare with, so every good entry is `new`. `select` chooses entries: `"all"`, `"valid"` for those without an error, or
+**What it would add.** Each entry is `new`, `changed` (with every field before and after), `unchanged` or `blocked` by an error. It is compared with the
+newest installed version of the same collection, which `against` names; `absent` lists entries that version has and this file has not. `select` chooses entries: `"all"`, `"valid"` for those without an error, or
 a list such as `["item:signal-lens"]`. When a chosen entry needs another one that is not chosen, `needs` names it; nothing is added to the choice by itself.
+
+## Installing, and the games that use it
+
+- **You approve what you saw.** The preview has a `digest`, the name of exactly the chosen entries. Installing takes that digest and nothing else: after
+  another choice, or when another version was installed meanwhile, it is refused and you look again. Whoever is the DM approves; there is no second person.
+- **A version never changes.** Another content needs another `packVersion`. Older versions stay installed beside it. Installing gives a version to no game.
+- **A collection is its id and its author.** The same id from another author is another collection, never a new version of the first. The author is only
+  what the file says: nobody checks who made it.
+- **Each game uses its own list of versions**, at most one of each collection, with the collections they need. To go back, choose the earlier version. To
+  stop using a collection, leave it out. When two collections have the same entry, say which one counts in `choose`.
+- An installed version cannot be deleted yet. No saved game, hero, map or campaign file is written by any of this.
 
 ## For programs
 
@@ -90,6 +107,15 @@ To send a file, as the DM:
    to step 3. Without `If-Match` it is 428, and 412 when the import was changed meanwhile.
 5. `GET /api/v1/workshop/imports/{id}/entries?from=0&limit=100` for what each entry would add.
 6. `DELETE /api/v1/workshop/imports/{id}` when it is no longer needed: 204.
+
+With `WORKSHOP_STORE=1` (`operations` then has `install` and `sources`). Both changes take an `Idempotency-Key`; after a lost answer or a 503 send the same
+request with the same key, and it is still done once.
+
+1. `POST /api/v1/workshop/imports/{id}/install` with `{"digest": preview.digest}` and the import's `ETag` as `If-Match`: 201, or 200 when exactly this is
+   installed already, with `{status, releaseId, sourceKey, digest, findings}`.
+2. `GET /api/v1/workshop/sources` for every collection with its versions; `inGame` is the version the running game uses.
+3. `GET /api/v1/workshop/games/{game}/sources` for the list of the running game (`game` of the capabilities), and `PUT` with its `ETag` as `If-Match` and
+   `{"releases": ["rel_..."], "choose": {}}` to replace the whole list. Any other game is 404.
 
 | `state` | |
 |---|---|

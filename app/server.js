@@ -25,6 +25,7 @@ const BuildSheet = require("./engine/build-sheet.js");
 const PictureUrl = require("./engine/picture-url.js");
 const SavedHeroes = require("./engine/saved-heroes.js");
 const Workshop = require("./engine/workshop.js");
+const WorkshopLibrary = require("./engine/workshop-library.js");
 const ImportStaging = require("./engine/import-staging.js");
 const VisionRuntime = require("./engine/vision-runtime.js");
 const VisionElevation = require("./engine/vision-elevation.js"); // Phase 16D: sight, light and cover with height
@@ -11977,7 +11978,9 @@ let gameSwitches = 0; // moved on by useGame: a check begun before a change of g
 // (the keys of the rules that come with the app, for what a homebrew entry refers to; they never change while the server runs)
 let shippedKeys = null;
 const shippedRules = () => shippedKeys || (shippedKeys = RulesCatalog.KINDS.flatMap(kind => rulesCatalog().list(kind, { role: "dm" })).filter(o => o.id.startsWith(RulesCatalog.NAMESPACES.srd + ":")).map(o => o.id));
-const imports = ImportStaging.create({ dir: path.join(DATA, "workshop-imports"), known: shippedRules, current: () => ({ game: GAME_ID, generation: gameSwitches }), warn: m => console.warn(m) });
+// What is installed, in the server's database. Off unless WORKSHOP_STORE=1 as well: without it no database is loaded or made.
+const homebrewLibrary = WORKSHOP && process.env.WORKSHOP_STORE === "1" ? WorkshopLibrary.create({ dataDir: DATA, warn: m => console.warn(m) }) : null;
+const imports = ImportStaging.create({ dir: path.join(DATA, "workshop-imports"), known: shippedRules, compare: async preview => homebrewLibrary && homebrewLibrary.context(preview), current: () => ({ game: GAME_ID, generation: gameSwitches }), warn: m => console.warn(m) });
 setInterval(() => imports.sweep(), 3600e3).unref();
 function workshopActor(req, res) {
   const c = senderConnection(req), signedIn = principalOf(req);
@@ -11990,16 +11993,16 @@ function workshopRoute(req, res, p, query) {
   const actor = workshopActor(req, res);
   if (!actor) return fail(res, 403, "JOIN_REQUIRED", "Join the game first.");
   const only = (...methods) => { res.setHeader("Allow", methods.join(", ")); return fail(res, 405, "METHOD_NOT_ALLOWED", "Use " + methods.join(" or ") + "."); };
-  if (p === "/api/v1/workshop/capabilities") return req.method === "GET" ? v1Json(res, 200, Workshop.capabilities(actor)) : only("GET");
+  if (p === "/api/v1/workshop/capabilities") return req.method === "GET" ? v1Json(res, 200, Workshop.capabilities(actor, { store: !!homebrewLibrary })) : only("GET");
   if (actor.role !== "dm") return fail(res, 403, "DM_REQUIRED", "Only the DM can do that.");
-  const answer = act => {
+  const answer = async act => {
     try {
       // the body took time to arrive: the game may have changed or the session ended since the request began
       const now = workshopActor(req, res);
       if (!now || now.gameId !== actor.gameId || now.role !== actor.role) return fail(res, 409, "GAME_CHANGED", "The table changed game meanwhile. Nothing was kept.");
-      return act();
+      return await act();
     } catch (e) {
-      if (e instanceof ImportStaging.ImportError) { if (e.retryAfter) res.setHeader("Retry-After", e.retryAfter); return fail(res, e.status, e.code, e.message); }
+      if (e instanceof ImportStaging.ImportError || e instanceof WorkshopLibrary.LibraryError) { if (e.retryAfter) res.setHeader("Retry-After", e.retryAfter); return v1Json(res, e.status, { error: { code: e.code, message: e.message, ...(e.detail ? { detail: e.detail } : {}) } }); }
       console.error("Workshop request failed", e);
       return e && e.code === "ENOSPC" ? fail(res, 507, "SPACE_REQUIRED", "The server's disk is full.") : fail(res, 500, "SERVER", "The server could not do that.");
     }
@@ -12012,7 +12015,7 @@ function workshopRoute(req, res, p, query) {
       return v1Json(res, 201, job, { Location: "/api/v1/workshop/imports/" + job.id });
     }));
   }
-  const one = p.match(/^\/api\/v1\/workshop\/imports\/([^/]+)(\/file|\/mapping|\/entries)?$/);
+  const one = p.match(/^\/api\/v1\/workshop\/imports\/([^/]+)(\/file|\/mapping|\/entries|\/install)?$/);
   if (one && one[2] === "/file") {
     if (req.method !== "PUT") return only("PUT");
     return body(req, res, ImportStaging.LIMITS.bytes, b => answer(() => v1Json(res, 202, imports.receive(actor, one[1], b))),
@@ -12026,6 +12029,25 @@ function workshopRoute(req, res, p, query) {
       return v1Json(res, 202, job, { ETag: imports.tag(actor, one[1]) });
     }));
   }
+  const readJson = b => { try { const v = JSON.parse(b.toString("utf8")); if (v && typeof v === "object" && !Array.isArray(v)) return v; } catch {} throw new WorkshopLibrary.LibraryError(400, "BAD_JSON", "The request must be a JSON object."); };
+  if (homebrewLibrary && one && one[2] === "/install") {
+    if (req.method !== "POST") return only("POST");
+    return body(req, res, 4096, b => answer(async () => {
+      const plan = imports.plan(actor, one[1], readJson(b).digest, req.headers["if-match"]), done = await homebrewLibrary.install(plan, req.headers["idempotency-key"]);
+      imports.installed(actor, one[1], done);
+      return v1Json(res, done.status === "published" ? 201 : 200, done);
+    }));
+  }
+  if (homebrewLibrary && p === "/api/v1/workshop/sources") return req.method === "GET" ? answer(async () => v1Json(res, 200, { sources: await homebrewLibrary.sources({ ruleset: Rulesets.DEFAULT, gameId: actor.gameId }) })) : only("GET");
+  // only the running game's: another one is not there, whoever asks
+  const at = homebrewLibrary && p.match(/^\/api\/v1\/workshop\/games\/([^/]+)\/sources$/);
+  if (at && at[1] === actor.gameId) {
+    const show = ({ tag, ...out }) => v1Json(res, 200, out, { ETag: tag });
+    if (req.method === "GET") return answer(async () => show(await homebrewLibrary.game(actor.gameId)));
+    if (req.method !== "PUT") return only("GET", "PUT");
+    return body(req, res, 256 * 1024, b => answer(async () => { const { releases, choose } = readJson(b); return show(await homebrewLibrary.use({ gameId: actor.gameId, releases, choose }, req.headers["if-match"], req.headers["idempotency-key"])); }));
+  }
+  if (one && one[2] === "/install") return fail(res, 404, "NOT_FOUND", "There is no such API address.");
   if (one && one[2] === "/entries") {
     if (req.method !== "GET") return only("GET");
     const number = k => query.has(k) ? (/^\d{1,6}$/.test(query.get(k)) ? Number(query.get(k)) : NaN) : undefined;
@@ -13132,4 +13154,10 @@ setInterval(() => { try { autoTick(); } catch (e) { console.error("playing by it
 setInterval(() => { try { followWatch(); } catch (e) { console.error("monsters that follow: " + e.stack); } }, Math.max(50, FOLLOW_MS)).unref();
 setInterval(() => { try { if (awayWatch()) { save(); broadcastState(); } } catch (e) { console.error("a player who left: " + e.stack); } }, Math.max(50, Math.min(1000, AWAY_MS / 4))).unref();
 // Told to stop (docker stop, Ctrl+C): write a save that is still waiting, then go.
-for (const sig of ["SIGTERM", "SIGINT"]) process.on(sig, () => { flushSave(); process.exit(0); });
+for (const sig of ["SIGTERM", "SIGINT"]) process.on(sig, () => {
+  const go = () => { flushSave(); process.exit(0); };
+  if (!homebrewLibrary) go();
+  flushSave();
+  setTimeout(go, 2000); // what was installed is safe either way: closing only tidies up
+  homebrewLibrary.close().finally(go);
+});

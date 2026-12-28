@@ -39,6 +39,8 @@ services:
       ONE_CODE: ${DVTT_ONE_CODE:-}
       # 1 switches on the Workshop for homebrew files, which is still being built (docs/workshop.md)
       WORKSHOP: ${DVTT_WORKSHOP:-}
+      # 1 as well: homebrew can be installed. This makes a database in the data volume, which has no backup of its own yet
+      WORKSHOP_STORE: ${DVTT_WORKSHOP_STORE:-}
       # empty (the default) = local AI off; set in .env only when the local-ai profile is used
       OLLAMA_URL: ${OLLAMA_URL:-}
     volumes:

@@ -1,10 +1,11 @@
 # SQLite foundation
 
-The groundwork for keeping games in one SQLite database instead of many JSON files. **It is off.** Nothing in `server.js` loads
-it, no setting turns it on, and a normal start makes no `db` folder. It has tables for [content](#content), which nothing fills yet, and none
-for saved games. Games are
-saved exactly as before. `app/tests/storage/normal-start.test.js` keeps this true. The container image does not include
-`app/storage/` yet either.
+The groundwork for keeping games in one SQLite database instead of many JSON files. **It is off.** A normal
+start loads none of it and makes no `db` folder; `app/tests/storage/normal-start.test.js` keeps this true. Games are saved exactly as before, and
+there are no tables for saved games.
+
+One thing uses it: with both `WORKSHOP=1` and `WORKSHOP_STORE=1` the [Workshop](../workshop.md#installing-and-the-games-that-use-it) keeps what the
+DM installs in the [content](#content) tables, through `app/engine/workshop-library.js`. The database is made at the first such start, beside the saved games.
 
 ## What there is
 
