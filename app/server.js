@@ -665,6 +665,7 @@ const GAME_START = JSON.stringify(state), freshGame = () => JSON.parse(GAME_STAR
 // logged, and the game starts empty. If it cannot even be set aside the server stops rather than save over it.
 function loadState() {
   let text;
+  if (typeof BackupParts !== "undefined") try { if (BackupParts.settle(GAME_DIR, STATE_FILE, path.join(GAME_DIR, AtlasTravel.FILE))) console.log("A restore had been cut short: the game is as it was before it."); } catch (e) { console.error("An unfinished restore could not be settled", e); }
   try { text = fs.readFileSync(STATE_FILE, "utf8"); } catch (e) { if (e.code === "ENOENT") return null; return setAsideState(e); }
   try {
     const stored = JSON.parse(text);
@@ -12432,7 +12433,11 @@ function drawnPicture(b) {
 let drawingsAdopted = null;
 function adoptDrawings() {
   if (drawingsAdopted === GAME_ID) return {};
-  try { mapDrafts.adopt(GAME_ID, MapAtlasPack.read(CONTENT)); drawingsAdopted = GAME_ID; return {}; }
+  try {
+    const projects = MapAtlasPack.read(CONTENT); // a picture is what the folder says it is before the game keeps it
+    for (const a of projects.flatMap(p => p.pictures)) { const is = drawnPicture(a.read()); if (is.mime !== a.mime || is.width !== a.width || is.height !== a.height) throw new Error("the picture " + a.name + " is not what it is said to be"); }
+    mapDrafts.adopt(GAME_ID, projects); drawingsAdopted = GAME_ID; return {};
+  }
   catch (e) { console.error("The campaign's drawings were not opened", e); return { warning: "The drawings this campaign brought could not be opened: " + e.message }; }
 }
 // for Save to library: with the map builder off, what the campaign has is kept as it is
@@ -12551,7 +12556,7 @@ function writeBackup(prefix, text, parts = {}) {
     const id = prefix + stamp + (i ? "-" + (i + 1) : ""), file = path.join(BACKUPS, id + ".json");
     if (fs.existsSync(file)) continue;
     let held; try { held = BackupParts.write(path.join(BACKUPS, id), parts); } catch (e) { if (e.code === "EEXIST") continue; throw e; }
-    try { fs.writeFileSync(file, text, { flag: "wx" }); }
+    try { SafeWrite.replaceFile(file, text, { retries: 20 }); } // the whole file or none: no other name of this moment was taken above
     catch (e) { if (held.length) try { BackupParts.remove(path.join(BACKUPS, id)); } catch {} if (e.code === "EEXIST") continue; throw e; }
     const [kind, re, , keep] = backupKind(id);
     try {
@@ -12617,12 +12622,14 @@ function restoreBackup(id, { drawings = false } = {}) {
   catch (e) { return [507, "BACKUP_FAILED", "The current game could not be backed up first (" + e.message + "), so nothing was restored."]; }
   const before = { state, explored, ledger: combatMovement.snapshot(state) }, had = regions && fs.existsSync(own) ? fs.readFileSync(own) : null;
   const warnings = [...notes, ...adoptGame(stored)];
-  try { if (regions) SafeWrite.replaceFile(own, JSON.stringify(regions, null, 2) + "\n", { retries: 20 }); save(true); }
+  try { if (regions) { BackupParts.begin(GAME_DIR, STATE_FILE, own); SafeWrite.replaceFile(own, JSON.stringify(regions, null, 2) + "\n", { retries: 20 }); } save(true); }
   catch (e) {
     if (regions) try { if (had) SafeWrite.replaceFile(own, had, { retries: 20 }); else fs.rmSync(own, { force: true }); } catch (x) { console.error("The region maps could not be put back as they were", x); }
+    if (regions) try { BackupParts.end(GAME_DIR); } catch {} // (a mark that stays is settled when the game is next read)
     state = before.state; explored = before.explored; combatMovement.restore(state, before.ledger);
     return [507, "SAVE_FAILED", "The restored game could not be saved (" + e.message + "), so the game was left as it was."];
   }
+  if (regions) try { BackupParts.end(GAME_DIR); } catch (e) { console.error("The mark of a finished restore stays until the next start", e); }
   atlasFile = { key: "", list: [] };
   let boards = 0; if (drawn) try { boards = mapDrafts.putBack(GAME_ID, drawn); } catch (e) { console.error("Drawings were not put back", e); warnings.push("The game was restored, but not all of its drawings. Restore it again to put back the rest. What they were before is in " + safety.id + "."); }
   dropVision(); exploredAt.clear(); rulesCache.cat = null;

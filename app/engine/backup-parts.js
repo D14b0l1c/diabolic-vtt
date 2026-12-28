@@ -4,6 +4,7 @@
 //   { format: "diabolic-vtt-backup-part", schemaVersion: 1, part: "drawings", data }
 const fs = require("node:fs");
 const path = require("node:path");
+const crypto = require("node:crypto");
 const SafeWrite = require("./safe-write.js");
 
 const FORMAT = "diabolic-vtt-backup-part", NAME = /^[a-z][a-z0-9-]{0,39}$/;
@@ -37,4 +38,19 @@ function remove(dir) {
   try { fs.rmdirSync(dir); } catch (e) { if (!["ENOENT", "ENOTEMPTY", "ENOTDIR", "EEXIST"].includes(e.code)) throw e; }
 }
 
-module.exports = { write, names, read, remove };
+// A backup is put back into two files: the region maps the game plays (own) and then the game (game). Between the two a mark lies in
+// the game's folder, with the region maps as they were. A server that finds it when it reads the game was stopped on the way: while
+// the game is still the old one its region maps are put back too, so the two are always of one time.
+const MARK = "restore-unfinished.json";
+const print = file => { try { return crypto.createHash("sha256").update(fs.readFileSync(file)).digest("hex"); } catch (e) { if (e.code === "ENOENT") return null; throw e; } };
+const begin = (dir, game, own) => SafeWrite.replaceFile(path.join(dir, MARK), JSON.stringify({ schemaVersion: 1, game: print(game), own: fs.existsSync(own) ? fs.readFileSync(own, "utf8") : null }), { mode: 0o600, retries: 20 });
+const end = dir => fs.rmSync(path.join(dir, MARK), { force: true });
+// true: a restore had been cut short before the game was written, and is undone
+function settle(dir, game, own) {
+  let text; try { text = fs.readFileSync(path.join(dir, MARK), "utf8"); } catch (e) { if (e.code === "ENOENT") return false; throw e; }
+  const was = JSON.parse(text), undo = was.game === print(game);
+  if (undo) { if (was.own === null) fs.rmSync(own, { force: true }); else SafeWrite.replaceFile(own, was.own, { retries: 20 }); }
+  end(dir); return undo;
+}
+
+module.exports = { MARK, write, names, read, remove, begin, end, settle };

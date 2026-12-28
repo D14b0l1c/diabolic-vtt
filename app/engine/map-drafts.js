@@ -339,6 +339,8 @@ function create({ store, kits = [], now = Date.now, alive = () => true, warn = (
       } catch (e) { if (!(e instanceof SceneModel.SceneError)) throw e; found("error", e.code, e.message, e.ids); }
       for (const m of MapKits.missing(kitsOf(project), scene, null).filter(m => m.id)) found("warning", "NO_SUCH_ART", "This server has no " + m.name + ", so a plain shape stands in for it.", [m.id]);
       for (const name of MapReach.lost(scene)) found("warning", "NO_WAY_IN", "“" + name + "” cannot be reached from “" + scene.generated.spots[0].name + "”. Look for a wall, a locked door or a secret one in the way.");
+      const full = [[scene.entities.length, SceneModel.LIMITS.entities, n => n + " things"], [Buffer.byteLength(JSON.stringify(scene)), SceneModel.LIMITS.bytes, n => (n / 1048576).toFixed(1) + " MB"]].find(([n, most]) => n >= most * 0.8);
+      if (full) found("warning", "NEARLY_FULL", "This drawing has " + full[2](full[0]) + " of the " + full[2](full[1]) + " a room may have. Go on in a second room, joined to this one by a way.");
       if (scene.ambient === "dark" && !scene.entities.some(e => e.kind === "light")) found("warning", "NO_LIGHT", "The room is dark and has no light in it.");
       return { playable: !findings.some(f => f.severity === "error"), revision: draft.revision, findings: findings.slice(0, 100), uses };
     },

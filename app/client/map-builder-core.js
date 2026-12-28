@@ -102,7 +102,7 @@
       const [w, h] = (e.kind === "light" ? [.5, .5] : squaresOf(e.asset) || [1, 1]).map(n => n * (e.percent || 100) / 100), [x, y] = e.at, a = w * T / 2, b = h * T / 2, r = (e.turn || 0) * Math.PI / 180, c = Math.round(Math.cos(r) * 1e9) / 1e9, s = Math.round(Math.sin(r) * 1e9) / 1e9;
       const at = [[-a, -b], [a, -b], [a, b], [-a, b]].map(([p, q]) => [x + p * c - q * s, y + p * s + q * c]); return at;
     }
-    const wall = e.kind === "wall" ? e : scene.entities.find(w => w.id === e.parentId), at = t => Geometry.along(wall.a, wall.b, t);
+    const wall = e.kind === "wall" ? e : SceneDraw.thing(scene, e.parentId), at = t => Geometry.along(wall.a, wall.b, t);
     const [a, b] = e.kind === "wall" ? [e.a, e.b] : [at(e.offsetTicks), at(e.offsetTicks + e.widthTicks)], n = SceneDraw.WALL * T / 2 / Geometry.length(a, b), dx = (b[0] - a[0]) * n, dy = (b[1] - a[1]) * n;
     return [[a[0] - dx + dy, a[1] - dy - dx], [b[0] + dx + dy, b[1] + dy - dx], [b[0] + dx - dy, b[1] + dy + dx], [a[0] - dx - dy, a[1] - dy + dx]];
   }
@@ -111,9 +111,10 @@
     const locked = new Set(scene.layers.filter(l => l.locked).map(l => l.id));
     return SceneDraw.painted(scene).reverse().find(e => {
       if (locked.has(e.layerId) || (hidden && hidden.has(e.layerId))) return false;
+      if (e.at) { const [w, h] = (e.kind === "prop" && squaresOf(e.asset)) || [1, 1], far = (w + h) * T / 2 * (e.percent || 100) / 100; if (Math.abs(point[0] - e.at[0]) > far || Math.abs(point[1] - e.at[1]) > far) return false; } // most things are nowhere near
       if (e.kind === "path") return e.points.some((p, i) => i && nearLine(point, e.points[i - 1], p) <= Math.max(reach, e.widthTicks / 2));
       if (e.kind === "wall") return nearLine(point, e.a, e.b) <= reach + SceneDraw.WALL * T / 2;
-      if (e.kind === "opening") { const w = scene.entities.find(x => x.id === e.parentId); return nearLine(point, Geometry.along(w.a, w.b, e.offsetTicks), Geometry.along(w.a, w.b, e.offsetTicks + e.widthTicks)) <= reach + SceneDraw.WALL * T / 2; }
+      if (e.kind === "opening") { const w = SceneDraw.thing(scene, e.parentId); return nearLine(point, Geometry.along(w.a, w.b, e.offsetTicks), Geometry.along(w.a, w.b, e.offsetTicks + e.widthTicks)) <= reach + SceneDraw.WALL * T / 2; }
       return insideShape(point, outline(scene, e, squaresOf));
     }) || null;
   }

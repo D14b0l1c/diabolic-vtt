@@ -28,7 +28,7 @@
 #mbView:focus-visible { outline-offset: -2px; }
 #mbCanvas { position: sticky; top: 0; left: 0; display: block; } #mbRoom { position: absolute; top: 0; left: 0; pointer-events: none; }
 #mbView { cursor: crosshair; } #mbView[data-tool="choose"] { cursor: default; } #mbView[data-tool="look"] { cursor: grab; }
-#mbView:not([data-tool="look"]) { touch-action: none; }
+#mbView { touch-action: none; } /* one finger draws, two move and zoom (map-builder.js) */
 @media (pointer: coarse) { :is(#mapBuilder, #regionBuilder) :is(button, select, input) { min-height: var(--target-touch); } }
 @media (max-width: 700px) { .mb-body { flex-direction: column-reverse; } .mb-tray { flex: 0 0 40%; border-right: 0; border-top: 1px solid var(--line); } }
 /* the region map page (region-builder.js); the map itself is drawn in style.css (.rm-chart) */

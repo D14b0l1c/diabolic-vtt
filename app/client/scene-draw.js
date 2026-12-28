@@ -16,7 +16,11 @@
       xy: p => [ox + p[0] * square / T, oy + p[1] * square / T], ticks: (x, y) => [Math.round((x - ox) * T / square), Math.round((y - oy) * T / square)] };
   }
   // the things in the order they are painted: by layer, then by what they are, then as they are listed
-  function painted(scene) {
+  // A drawing is never changed in place, so its order is worked out once; every caller gets a list of its own.
+  const orders = new WeakMap();
+  function painted(scene) { let list = orders.get(scene); if (!list) orders.set(scene, list = sorted(scene)); return list.slice(); }
+  const names = new WeakMap(), thing = (scene, id) => { let m = names.get(scene); if (!m) names.set(scene, m = new Map(scene.entities.map(e => [e.id, e]))); return m.get(id); };
+  function sorted(scene) {
     const order = new Map(scene.layers.map((l, i) => [l.id, [l.order, i]]));
     return scene.entities.map((e, i) => ({ e, i, l: order.get(e.layerId) })).sort((a, b) => a.l[0] - b.l[0] || a.l[1] - b.l[1] || DEPTH[a.e.kind] - DEPTH[b.e.kind] || a.i - b.i).map(x => x.e);
   }
@@ -34,8 +38,9 @@
   // art(name) gives { image, squares, width } or null while it is missing: then a plain shape stands in for it.
   // play: the picture players get. A secret door is plain wall in it, and any other door an empty doorway, as the game says whether it is open.
   // background: the picture under an imported grid. editing: also draw what only the DM sees (terrain, lights, grid).
+  // window: [left, top, right, bottom] in canvas pixels: things wholly outside of it are passed over.
   // roofs: draw them too, whole in the picture players get and half see-through while editing. hidden: ids of layers left out.
-  function draw(ctx, scene, { square, art = () => null, background = null, editing = false, play = false, grid = editing, roofs = editing, hidden = null } = {}) {
+  function draw(ctx, scene, { square, art = () => null, background = null, editing = false, play = false, grid = editing, roofs = editing, hidden = null, window: seen = null } = {}) {
     const v = view(scene, square), tile = (a, turn = 0, at = [v.ox, v.oy]) => {
       const p = ctx.createPattern(a.image, "repeat"), k = square * a.squares[0] / a.width, r = turn, c = Math.cos(r) * k, s = Math.sin(r) * k;
       p.setTransform({ a: c, b: s, c: -s, d: c, e: at[0], f: at[1] }); return p;
@@ -43,13 +48,18 @@
     const outline = pts => { ctx.beginPath(); pts.forEach((p, i) => { const [x, y] = v.xy(p); if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); }); ctx.closePath(); };
     // something lying along a wall, from a to b
     const along = (a, b, paint) => { const [x, y] = v.xy(a), [x2, y2] = v.xy(b); ctx.save(); ctx.translate(x, y); ctx.rotate(Math.atan2(y2 - y, x2 - x)); paint(Math.hypot(x2 - x, y2 - y), square * WALL); ctx.restore(); };
+    // how far a thing may be painted beyond the points that say where it is
+    const beyond = e => e.kind === "prop" ? (Math.hypot(...((art(e.asset) || {}).squares || [1, 1])) / 2 * (e.percent || 100) / 100) * square : e.kind === "path" ? e.widthTicks / 2 * square / T + 1 : square * WALL + 2;
+    const outside = e => {
+      const points = e.points || (e.at ? [e.at] : e.kind === "wall" ? [e.a, e.b] : null); if (!points) return false; let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+      for (const [x, y] of points) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } const m = beyond(e), k = square / T; return v.ox + x1 * k + m < seen[0] || v.ox + x0 * k - m > seen[2] || v.oy + y1 * k + m < seen[1] || v.oy + y0 * k - m > seen[3];
+    };
     ctx.save(); ctx.beginPath(); ctx.rect(0, 0, v.width, v.height); ctx.clip();
     ctx.fillStyle = PAPER; ctx.fillRect(0, 0, v.width, v.height);
     if (background) ctx.drawImage(background, 0, 0, v.width, v.height);
     const openings = new Map(); for (const e of scene.entities) if (e.kind === "opening" && !(play && e.secret)) { if (!openings.has(e.parentId)) openings.set(e.parentId, []); openings.get(e.parentId).push(e); }
-    const byId = new Map(scene.entities.map(e => [e.id, e]));
     for (const e of painted(scene)) {
-      if (hidden && hidden.has(e.layerId)) continue;
+      if ((hidden && hidden.has(e.layerId)) || (seen && outside(e))) continue;
       if (e.kind === "floor" || (e.kind === "roof" && roofs)) {
         const a = art(e.material); trace(ctx, e.points.map(v.xy), true, e.smooth); ctx.globalAlpha = e.kind === "roof" && !play ? .7 : 1; ctx.fillStyle = a ? tile(a) : PLAIN; ctx.fill(); ctx.globalAlpha = 1;
         if (e.kind === "roof") { ctx.strokeStyle = INK; ctx.lineWidth = Math.max(1.5, square * .06); ctx.stroke(); }
@@ -72,7 +82,7 @@
         piece(from, whole);
       } else if (e.kind === "opening") {
         if (play && e.secret) continue;
-        const w = byId.get(e.parentId), a = e.style && art(e.style), at = t => Geometry.along(w.a, w.b, t);
+        const w = thing(scene, e.parentId), a = e.style && art(e.style), at = t => Geometry.along(w.a, w.b, t);
         along(at(e.offsetTicks), at(e.offsetTicks + e.widthTicks), (long, thick) => {
           if (play && e.type === "door") { ctx.fillStyle = "#3a2a1d"; ctx.fillRect(0, -thick / 2, long, thick); ctx.fillStyle = "#6d4c30"; for (const x of [0, long - thick / 2]) ctx.fillRect(x, -thick * .7, thick / 2, thick * 1.4); return; }
           if (a) return ctx.drawImage(a.image, 0, -thick / 2, long, thick);
@@ -90,5 +100,5 @@
     }
     ctx.restore();
   }
-  return Object.freeze({ WALL, view, painted, turned, trace, draw });
+  return Object.freeze({ WALL, view, painted, thing, turned, trace, draw });
 });

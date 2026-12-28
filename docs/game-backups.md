@@ -2,7 +2,7 @@
 
 For the DM. **Saved-game backups** on the DM's page keeps copies of the game being played, to go back to after a mistake. Press **Back up now** before a session.
 
-**Restore** backs up the game as it is, then puts the chosen one in its place on every screen. If anything is wrong with a backup, nothing changes.
+**Restore** backs up the game as it is, then puts the chosen one in its place on every screen. If anything is wrong with a backup, nothing changes. If the power goes while one is made or put back, see [here](map-builder-release.md#if-the-power-goes).
 
 ## What a backup holds
 
@@ -36,4 +36,4 @@ In `backups/` of the game:
 | `<the same name>/region-maps.json` | The game's `map-atlas.json` |
 | `<the same name>/drawings.json` | Its map projects, without undo |
 
-Each file in the folder is `{ format: "diabolic-vtt-backup-part", schemaVersion: 1, part, data }` (`app/engine/backup-parts.js`). A backup without a folder is restored as ever, and an older server restores the game and ignores the folder. The folder goes when its backup does.
+Each file in the folder is `{ format: "diabolic-vtt-backup-part", schemaVersion: 1, part, data }` (`app/engine/backup-parts.js`). A backup without a folder is restored as ever, and an older server restores the game and ignores the folder. The folder goes when its backup does. While a restore writes the game and its region maps, `restore-unfinished.json` lies beside `state.json`; the next start settles what was cut short and removes it.

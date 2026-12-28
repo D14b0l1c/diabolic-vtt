@@ -82,13 +82,13 @@ const MapBuilder = (() => {
     for (const k of arts.keys()) if (k.startsWith(MINE + "/")) arts.delete(k);
     const p = project(), assets = p ? p.assets.filter(a => a.art).map(a => ({ id: artId(a.digest), name: a.name, kind: a.art.kind, digest: a.digest, width: a.width, height: a.height, squares: a.art.squares })) : [], mine = { id: MINE, version: "1.0.0", assets };
     kits = assets.length ? [...served, mine] : served;
-    for (const a of assets) { const image = new Image(), entry = { ...a, kit: mine, image, ready: false }; arts.set(MINE + "/" + a.id + "@1.0.0", entry); entry.loading = thumb(a.digest).done.then(url => { image.src = ContentKey.src(url); return image.decode(); }).then(() => { entry.ready = true; paint(); }).catch(() => {}); }
+    for (const a of assets) { const image = new Image(), entry = { ...a, kit: mine, image, ready: false }; arts.set(MINE + "/" + a.id + "@1.0.0", entry); entry.loading = thumb(a.digest).done.then(url => { image.src = ContentKey.src(url); return image.decode(); }).then(() => { entry.ready = true; fresh++; paint(); }).catch(() => {}); }
   }
   function loadArt() {
     for (const kit of served) for (const a of kit.assets) {
       const name = kit.id + "/" + a.id + "@" + kit.version; if (arts.has(name)) continue;
       const image = new Image(), entry = { ...a, kit, image, ready: false }; arts.set(name, entry);
-      image.onload = () => { entry.ready = true; paint(); }; image.src = ContentKey.src(a.url);
+      image.onload = () => { entry.ready = true; fresh++; paint(); }; image.src = ContentKey.src(a.url);
     }
   }
   const known = (name, of = scene) => { const [kit] = String(name).split("/"), p = of && of.packRefs.find(x => x.id === kit), k = p || kits.find(x => x.id === kit); return k ? arts.get(name + "@" + k.version) || null : null; };
@@ -104,6 +104,7 @@ const MapBuilder = (() => {
   const picked = (id, kinds) => { const all = kindOf(kinds); return all.find(x => x.a.id === id) || all[0]; };
 
   // ----- the board on the screen: the canvas is as large as the window onto it, however large the board is -----
+  const still = { canvas: document.createElement("canvas"), scene: null, look: "", art: 0 }; let fresh = 0; // fresh counts pictures that have come in since
   function paint() {
     if (drawing || el.hidden) return; drawing = true;
     requestAnimationFrame(() => {
@@ -112,7 +113,13 @@ const MapBuilder = (() => {
       room.style.width = v.width + "px"; room.style.height = v.height + "px";
       if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) { canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); canvas.style.width = w + "px"; canvas.style.height = h + "px"; }
       const ctx = canvas.getContext("2d"); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, canvas.width, canvas.height); ctx.setTransform(dpr, 0, 0, dpr, -box.scrollLeft * dpr, -box.scrollTop * dpr);
-      SceneDraw.draw(ctx, offer && !before ? offer.scene : scene, { square, art, background: picture, editing: true, hidden });
+      // the board itself is painted again only when it looks different: not for each step of the pointer
+      const shown = offer && !before ? offer.scene : scene, left = box.scrollLeft, top = box.scrollTop, look = [square, left, top, canvas.width, canvas.height, [...hidden].join()].join("/");
+      if (still.scene !== shown || still.look !== look || still.art !== fresh) {
+        const c = still.canvas; if (c.width !== canvas.width || c.height !== canvas.height) { c.width = canvas.width; c.height = canvas.height; } const k = c.getContext("2d"); k.setTransform(1, 0, 0, 1, 0, 0); k.clearRect(0, 0, c.width, c.height); k.setTransform(dpr, 0, 0, dpr, -left * dpr, -top * dpr);
+        SceneDraw.draw(k, shown, { square, art, background: picture, editing: true, hidden, window: [left, top, left + w, top + h] }); Object.assign(still, { scene: shown, look, art: fresh });
+      }
+      ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(still.canvas, 0, 0); ctx.restore();
       const mark = (points, fill) => { ctx.beginPath(); points.forEach((p, i) => { const [x, y] = v.xy(p); if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); }); ctx.closePath(); if (fill) { ctx.fillStyle = "rgba(255,255,255,.35)"; ctx.fill(); } ctx.lineWidth = 4; ctx.strokeStyle = "rgba(0,0,0,.7)"; ctx.stroke(); ctx.lineWidth = 2; ctx.strokeStyle = getComputedStyle(el).getPropertyValue("--gold"); ctx.stroke(); };
       const line = (points, closed, round) => { SceneDraw.trace(ctx, points.map(v.xy), closed, round); ctx.lineWidth = 4; ctx.strokeStyle = "rgba(0,0,0,.7)"; ctx.stroke(); ctx.lineWidth = 2; ctx.strokeStyle = getComputedStyle(el).getPropertyValue("--gold"); ctx.stroke(); };
       const e = chosen && scene.entities.find(x => x.id === chosen);
@@ -144,7 +151,7 @@ const MapBuilder = (() => {
       if (tool === "door" && hover) { const o = Core.openingPlace(scene, hover); if (o) mark(Core.outline(scene, { kind: "opening", parentId: o.wall.id, offsetTicks: o.offsetTicks, widthTicks: o.widthTicks }, squaresOf), true); }
       if (tool === "light" && hover) { const [x, y] = v.xy(Core.middle(scene, hover)), [bright, dim] = Core.LIGHTS[light]; for (const [r, f] of [[dim, "rgba(255,224,138,.18)"], [bright, "rgba(255,224,138,.25)"]]) { ctx.beginPath(); ctx.arc(x, y, r / 5 * square, 0, 7); ctx.fillStyle = f; ctx.fill(); } }
       if (e && e.kind === "light") { const [x, y] = v.xy(e.at); for (const r of [e.brightFt, e.dimFt]) { ctx.beginPath(); ctx.arc(x, y, r / 5 * square, 0, 7); ctx.strokeStyle = "rgba(255,224,138,.9)"; ctx.lineWidth = 1.5; ctx.stroke(); } }
-      if (tool === "place" && !spray && hover && !press) {
+      if (tool === "place" && !spray && hover && (!press || press.tap)) {
         const p = picked(prop, ["prop"]); if (p) { const spot = Core.propPlace(scene, hover, p.a.squares, facing), [x, y] = v.xy(spot), entry = art(p.kit.id + "/" + p.a.id);
           if (entry) { ctx.save(); ctx.globalAlpha = .65; ctx.translate(x, y); ctx.rotate(facing * Math.PI / 180); ctx.scale((flipped ? -1 : 1) * percent / 100, percent / 100); ctx.drawImage(entry.image, -p.a.squares[0] * square / 2, -p.a.squares[1] * square / 2, p.a.squares[0] * square, p.a.squares[1] * square); ctx.restore(); }
           mark(Core.outline(scene, { kind: "prop", asset: p.kit.id + "/" + p.a.id, at: spot, turn: facing, percent }, squaresOf)); }
@@ -154,11 +161,12 @@ const MapBuilder = (() => {
   function point(ev) { const box = $("#mbView"), r = box.getBoundingClientRect(), v = SceneDraw.view(scene, square); return v.ticks(ev.clientX - r.left + box.scrollLeft, ev.clientY - r.top + box.scrollTop); }
   const onBoard = p => p[0] >= 0 && p[1] >= 0 && p[0] < scene.grid.columns * T && p[1] < scene.grid.rows * T;
   const whole = d => d.map(n => Math.round(n / T) * T); // things move by whole squares
-  function zoom(to) {
+  // about: the spot of the window, in its own pixels, that stays where it is; without it the middle
+  function zoom(to, about) {
     const box = $("#mbView"), was = square; square = Math.max(MIN, Math.min(MAX, Math.round(to))); if (!scene) return;
-    const mid = [(box.scrollLeft + box.clientWidth / 2) / was, (box.scrollTop + box.clientHeight / 2) / was], v = SceneDraw.view(scene, square);
+    const [ax, ay] = about || [box.clientWidth / 2, box.clientHeight / 2], mid = [(box.scrollLeft + ax) / was, (box.scrollTop + ay) / was], v = SceneDraw.view(scene, square);
     $("#mbRoom").style.width = v.width + "px"; $("#mbRoom").style.height = v.height + "px";
-    box.scrollLeft = mid[0] * square - box.clientWidth / 2; box.scrollTop = mid[1] * square - box.clientHeight / 2; paint();
+    box.scrollLeft = mid[0] * square - ax; box.scrollTop = mid[1] * square - ay; paint();
   }
   function fit() { const box = $("#mbView"), one = SceneDraw.view(scene, 1); zoom(Math.floor(Math.min((box.clientWidth - 4) / one.width, (box.clientHeight - 4) / one.height))); }
 
@@ -187,6 +195,26 @@ const MapBuilder = (() => {
   }
   async function putTemplate(p) { if (!template) return say("Pick a template first.", true); let c; try { c = Core.placeTemplate(scene, template, Core.crossing(scene, p)); } catch (e) { return say(e.message, true); } if (edit(c)) choose(c.filter(x => x.type === "addEntity" && x.entity.kind !== "opening").map(x => x.entity.id)); }
 
+  // ----- fingers: one draws, two move the board and make it larger or smaller -----
+  const fingers = new Map(); let pinch = null;
+  const spread = () => { const [a, b] = [...fingers.values()], r = $("#mbView").getBoundingClientRect(); return { far: Math.max(20, Math.hypot(a[0] - b[0], a[1] - b[1])), at: [(a[0] + b[0]) / 2 - r.left, (a[1] + b[1]) / 2 - r.top] }; };
+  // what a tool does at once on a press waits, under a finger, until it is lifted: it may be the first of two
+  const atOnce = () => ["template", "door", "eyes", "light"].includes(tool) || (tool === "place" && !spray) || (["floor", "area", "roof"].includes(tool) && ["corners", "line"].includes(how) && !(tool !== "floor" && how === "line"));
+  function touched(ev) {
+    if (ev.pointerType !== "touch") return down(ev); fingers.set(ev.pointerId, [ev.clientX, ev.clientY]); try { $("#mbView").setPointerCapture(ev.pointerId); } catch (e) {}
+    if (fingers.size === 2) { press = null; pinch = { ...spread(), square }; hover = null; paint(); } else if (fingers.size > 2 || pinch) return;
+    else if (scene && atOnce()) { press = { tap: true }; moved(ev); } else down(ev);
+    ev.preventDefault();
+  }
+  function slid(ev) {
+    if (ev.pointerType !== "touch") return moved(ev); if (fingers.has(ev.pointerId)) fingers.set(ev.pointerId, [ev.clientX, ev.clientY]);
+    if (!pinch) return moved(ev); if (fingers.size !== 2 || !scene) return;
+    const now = spread(), box = $("#mbView"); box.scrollLeft += pinch.at[0] - now.at[0]; box.scrollTop += pinch.at[1] - now.at[1]; pinch.at = now.at; const to = Math.round(pinch.square * now.far / pinch.far); if (to !== square) zoom(to, now.at); paint();
+  }
+  function lifted(ev) {
+    if (ev.pointerType !== "touch") return up(); fingers.delete(ev.pointerId); if (pinch) { if (!fingers.size) pinch = null; return; }
+    if (press && press.tap) { press = null; down({ button: 0, pointerType: "touch", pointerId: ev.pointerId, clientX: ev.clientX, clientY: ev.clientY, shiftKey: ev.shiftKey, target: ev.target, preventDefault() {} }); press = null; hover = null; paint(); } else up();
+  }
   function down(ev) {
     if (!scene || ev.button) return; const p = point(ev); $("#mbView").focus({ preventScroll: true });
     if (tool === "look") { const box = $("#mbView"); press = { look: [ev.clientX, ev.clientY, box.scrollLeft, box.scrollTop] }; }
@@ -483,7 +511,7 @@ const MapBuilder = (() => {
     drop(); const other = !at || at.board !== board; if (other) { recipe.area = null; recipe.picking = false; } at = { project, board }; scene = d.scene; revision = d.revision; canUndo = d.canUndo; canRedo = d.canRedo; published = d.published; seen = verdict = null; queue = []; halted = false; press = null; if (other) { choose([]); picture = null; corners = null; hidden = new Set(); layer = ""; template = null; roofs = false; takeUp(); } takeKits();
     if (d.editing && !d.editing.here) say("Another screen" + (d.editing.name ? " (" + d.editing.name + ")" : "") + " is editing this board.");
     refresh(); if (other) fit();
-    if (scene.background && !picture) { const b = await createImageBitmap(await ask("GET", "/" + project + "/assets/" + scene.background.digest.slice(7), undefined, "blob")); if (mine === opened) { picture = b; paint(); } }
+    if (scene.background && !picture) { const b = await createImageBitmap(await ask("GET", "/" + project + "/assets/" + scene.background.digest.slice(7), undefined, "blob")); if (mine === opened) { picture = b; fresh++; paint(); } }
   }
   async function list() { const d = await ask("GET", ""); if (d.warning) say(d.warning, true); projects = d.projects; served = kits = d.kits; loadArt(); if (at) takeKits(); }
   let making = null; // the ids of a room being made, kept so that pressing the button again after a lost answer makes one room
@@ -565,9 +593,9 @@ const MapBuilder = (() => {
     else if (t.name === "from") { $("#mbBlank").hidden = t.value !== "blank"; $("#mbPicture").hidden = t.value !== "picture"; }
   });
   const box = $("#mbView");
-  box.addEventListener("pointerdown", down); box.addEventListener("pointermove", moved); box.addEventListener("pointerup", up); box.addEventListener("pointercancel", () => { press = null; paint(); });
+  box.addEventListener("pointerdown", touched); box.addEventListener("pointermove", slid); box.addEventListener("pointerup", lifted); box.addEventListener("pointercancel", ev => { fingers.delete(ev.pointerId); if (!fingers.size) pinch = null; press = null; paint(); });
   box.addEventListener("pointerleave", () => { hover = null; paint(); }); box.addEventListener("scroll", paint);
-  box.addEventListener("wheel", ev => { if (ev.ctrlKey || ev.metaKey) { ev.preventDefault(); zoom(square * (ev.deltaY < 0 ? 1.15 : 1 / 1.15)); } }, { passive: false });
+  box.addEventListener("wheel", ev => { if (ev.ctrlKey || ev.metaKey) { ev.preventDefault(); const r = box.getBoundingClientRect(); zoom(square * (ev.deltaY < 0 ? 1.15 : 1 / 1.15), [ev.clientX - r.left, ev.clientY - r.top]); } }, { passive: false });
   el.addEventListener("toggle", ev => { if (ev.target.matches && ev.target.matches("[data-fold]") && ev.target.isConnected) unfolded = ev.target.open; }, true);
   el.addEventListener("keydown", key); addEventListener("resize", paint);
 
