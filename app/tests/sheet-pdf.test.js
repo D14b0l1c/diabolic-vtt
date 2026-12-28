@@ -1,5 +1,5 @@
 // Run from repository root: node --test app/tests/sheet-pdf.test.js
-// A hero from the fillable 5e character sheet PDF (docs/sheet-pdf.md): the form's boxes are read however the file was saved,
+// A hero from the fillable 5e character sheet PDF or a D&D Beyond export (docs/sheet-pdf.md): the form's boxes are read however the file was saved,
 // land in the same boxes of the app's sheet, and what is not such a sheet is refused in words. The PDFs are made here: the form
 // itself belongs to its publisher and is not in the repository. Every hero is invented.
 "use strict";
@@ -23,6 +23,25 @@ function pdf(fields, { packed = false, trailer = "", more = "" } = {}) {
   } else parts.push(Buffer.from(objs.map(([n, t]) => `${n} 0 obj\n${t}\nendobj\n`).join("") + `trailer << /Root 1 0 R ${trailer} >>\n`, "latin1"));
   return new Uint8Array(Buffer.concat([...parts, Buffer.from(more + "%%EOF", "latin1")]));
 }
+// a PDF as D&D Beyond writes it: the boxes lie on the pages, and nothing in the file lists them as a form
+function beyondPdf(...pages) {
+  const objs = [], kids = []; let n = 10;
+  for (const fields of pages) { const page = n++, ids = Object.entries(fields).map(([k, v]) => { objs.push([n, field(k, v).replace("<< ", "<< /Subtype /Widget ")]); return n++ + " 0 R"; }); objs.unshift([page, `<< /Type /Page /Annots [${ids.join(" ")}] >>`]); kids.push(page + " 0 R"); }
+  return new Uint8Array(Buffer.from("%PDF-1.7\n" + [[1, "<< /Type /Catalog /Pages 2 0 R >>"], [2, `<< /Type /Pages /Kids [${kids.join(" ")}] >>`], ...objs].map(([i, t]) => `${i} 0 obj\n${t}\nendobj\n`).join("") + "trailer << /Root 1 0 R >>\n%%EOF", "latin1"));
+}
+// an invented hero in the boxes of D&D Beyond's export (its layout of late 2024)
+const BEYOND = [{ CharacterName: "Tamsin Reed", "CLASS  LEVEL": "Bard 5", "PLAYER NAME": "someplayer", RACE: "Halfling", BACKGROUND: "Entertainer", "EXPERIENCE POINTS": "(Milestone)",
+  STR: "8", STRmod: "-1", DEX: "14", "DEXmod ": "+2", CON: "12", CONmod: "+1", INT: "10", INTmod: "+0", WIS: "13", WISmod: "+1", CHA: "17", CHamod: "+3",
+  StrProf: "", "ST Strength": "-1", DexProf: "\u2022", "ST Dexterity": "+5", ConProf: "", "ST Constitution": "+1", ChaProf: "\u2022", "ST Charisma": "+6", Defenses: "Resistances - Fire",
+  AcrobaticsProf: "P", Acrobatics: "+5", AcrobaticsMod: "DEX", AnimalHandlingProf: "", Animal: "+1", ArcanaProf: "H", Arcana: "+1", PerformanceProf: "E", Performance: "+9", SleightOfHandProf: "P", SleightofHand: "+5",
+  AdditionalSenses: "Darkvision 60 ft.", CustomSkill1: "Cooking", "Custom Skill Bonus 1": "+4", AC: "14", ProfBonus: "+3", Speed: "25 ft. (Walking)", MaxHP: "33", CurrentHP: "7", Total: "5d8", HD: "", ProficienciesLang: "=== ARMOR === \nLight Armor", Actions1: "=== ACTIONS === \nStandard Actions",
+  "Wpn Name": "Rapier", "Wpn1 AtkBonus": "+5", "Wpn1 Damage": "1d8+2 Piercing", "Wpn Notes 1": "Martial, Finesse", "Wpn Name 2": "Vicious Mockery", "Wpn2 AtkBonus ": "WIS 14", "Wpn2 Damage ": "2d4 Psychic", "Wpn Name 6": "Dagger", "Wpn6 AtkBonus": "+5", "Wpn6 Damage": "1d4+2 Piercing" },
+{ CharacterName2: "Tamsin Reed", FeaturesTraits1: "=== BARD FEATURES ===", FeaturesTraits2: "* Song of Rest", FeaturesTraits3: "", GP: "1,204", "Eq Name0": "Rapier", "Eq Qty0": "1", "Eq Weight0": "2 lb.", "Eq Name1": "Torch", "Eq Qty1": "10", "Attuned Name1": "Lute of Echoes", "Attuned Qty1": "1" },
+{ FeaturesTraits4: "* Lucky", "Eq Name26": "Bell", "Eq Qty26": "2" },
+{ AGE: "31", ALIGNMENT: "Chaotic Good", HAIR: "Red", GENDER: "", FAITH: "The Road", AlliesOrganizations: "The Players", "PersonalityTraits ": "Hums", Backstory: "Ran away twice.", AdditionalNotes1: "Owes a favor" },
+{ spellCastingAbility0: "CHA", spellSaveDC0: "14", spellAtkBonus0: "+6", spellCastingClass0: "Bard", spellNameHeader0: "SPELL NAME", spellHeader0: "=== CANTRIPS ===", spellSlotHeader0: "(At Will)", spellPrepared0: "O", spellName0: "Vicious Mockery", spellSource0: "Bard",
+  spellNameBlankHeader1: "", spellHeader1: "=== 1st LEVEL ===", spellSlotHeader1: "4 Slots OOOO", spellName1: "Healing Word", spellName2: "Sleep" },
+{ spellHeader2: "=== 2nd LEVEL ===", spellSlotHeader2: "3 Slots OOO", spellName3: "Shatter", SpellName34: "" }];
 const SHEET = { CharacterName: "Zoë \"Quill\" (the Quick)", ClassLevel: "Rogue (Thief) 3 / Wizard 2", "Race ": "Half-Elf", PlayerName: "A Player", XP: "6,500 XP", Alignment: "CG", Background: "Spy",
   STR: "8", STRmod: "-1", DEX: "+4", "DEXmod ": "18", CON: "14", CONmod: "+2", INT: "16", INTmod: "", WIS: "", WISmod: "+1", CHA: "", CHamod: "",
   AC: "16", HPMax: "33", HPCurrent: "20", Speed: "30 ft.", HDTotal: "3d8+2d6", "ST Dexterity": "+7", "ST Strength": "+2", "Check Box 11": false, "Check Box 18": true, "Check Box 20": true, "Check Box 23": true, "Check Box 24": false, "Check Box 12": true,
@@ -72,6 +91,29 @@ test("each box lands in the same box of the app's sheet", async () => {
   assert.ok(!JSON.stringify(s).includes("A Player"), "whose hero it is stays behind");
 });
 
+test("a D&D Beyond export: boxes without a form, its marks, lists over several pages and spells by level", async () => {
+  const { sheet: s, notes } = await SheetPdf.read(beyondPdf(...BEYOND));
+  assert.deepEqual([s.name, s.cls, s.level, s.race, s.background, s.xp, s.ac, s.hpMax, s.speed, s.hitDice, s.alignment, s.age, s.hair], ["Tamsin Reed", "Bard 5", 5, "Halfling", "Entertainer", undefined, 14, 33, 25, "5d8", "Chaotic Good", "31", "Red"]);
+  assert.deepEqual(s.abil, { str: 8, dex: 14, con: 12, int: 10, wis: 13, cha: 17 });
+  assert.deepEqual(s.saves, { str: false, dex: true, con: false, int: false, wis: false, cha: true });
+  assert.deepEqual(s.skills, { Acrobatics: 1, Performance: 2, "Sleight of Hand": 1 }, "half a bonus has no dot, and is said");
+  assert.ok(notes.some(n => /Arcana \+1/.test(n)) && !notes.some(n => /check it/.test(n)), JSON.stringify(notes));
+  assert.deepEqual(s.attacks, [{ name: "Rapier", hit: 5, dmg: "1d8+2 Piercing" }, { name: "Vicious Mockery", hit: 0, dmg: "2d4 Psychic", save: { dc: 14, abil: "wis" } }, { name: "Dagger", hit: 5, dmg: "1d4+2 Piercing" }]);
+  assert.equal(s.spells, "Bard, save DC 14, attack +6\nCantrips: Vicious Mockery\nLevel 1 (4 slots): Healing Word, Sleep\nLevel 2 (3 slots): Shatter");
+  assert.equal(s.inventory, "Lute of Echoes (attuned)\nRapier\nTorch x10\nBell x2\nCoins on the sheet: 1,204 gp");
+  assert.equal(s.features, "=== BARD FEATURES ===\n* Song of Rest\n* Lucky");
+  assert.deepEqual([s.spellAbil, s.traits, s.allies, s.backstory], ["cha", "Hums", "The Players", "Ran away twice."]);
+  for (const said of ["Resistances - Fire", "Darkvision 60 ft.", "Faith: The Road", "Cooking +4", "Martial, Finesse", "Standard Actions", "Owes a favor"]) assert.ok(s.notes.includes(said), said);
+  assert.ok(!JSON.stringify(s).includes("someplayer"));
+});
+
+test("long features go on in the second box, and what still does not fit is said", async () => {
+  const line = "* " + "word ".repeat(39) + "\n", long = n => ({ ...BEYOND[1], FeaturesTraits1: line.repeat(n) });
+  const two = await SheetPdf.read(beyondPdf(BEYOND[0], long(40)));
+  assert.ok(two.sheet.features.length <= 6000 && two.sheet.features2.length > 1000 && /^\* word/.test(two.sheet.features2)); assert.ok(!two.notes.some(n => /left out/.test(n)));
+  assert.ok((await SheetPdf.read(beyondPdf(BEYOND[0], long(90)))).notes.some(n => /left out: more features/.test(n)));
+});
+
 test("a class the app does not know, and numbers that are none, stay words", () => {
   const { sheet: s, notes } = SheetPdf.hero({ CharacterName: "", ClassLevel: "Artificer 4", AC: "see notes", HPMax: "", STR: "45" });
   assert.deepEqual([s.name, s.cls, s.level, s.classes, s.ac, s.hpMax, s.abil.str], ["New hero", "Artificer 4", 4, undefined, undefined, undefined, 10]);
@@ -88,4 +130,7 @@ test("the PDF goes into a server's saved heroes and a game; twice is one hero; a
   const s = (await f.screen("dm", "Test DM")).hello.state.sheets.find(x => x.id === id);
   assert.deepEqual([s.name, s.cls, s.level, s.ac, s.hp, s.hpMax, s.abil.dex, s.skills.Stealth, s.attacks[0].hit, s.attacks[1].save.dc, s.traits, s.xp], ["Zoë \"Quill\" (the Quick)", "Rogue 3 / Wizard 2", 5, 16, 33, 33, 18, 2, 7, 14, "Curious", 6500]);
   assert.deepEqual(await SheetPdf.asHeroFile(new Blob([text]), HeroFile), { text, notes: [] });
+  // the export of D&D Beyond goes the same way
+  const other = await SheetPdf.asHeroFile(new Blob([beyondPdf(...BEYOND)]), HeroFile), r = await f.post("/api/saved-heroes/import?step=check", other.text, h), said = await r.json();
+  assert.deepEqual([r.status, said.name, said.cls, said.level, said.missing], [200, "Tamsin Reed", "Bard 5", 5, []]);
 });

@@ -1,5 +1,6 @@
-// Diabolic VTT - a hero from the fillable 5e character sheet PDF (docs/sheet-pdf.md). pdf-form.js reads what was typed into the
-// form; this file puts each box into the box of the same name on the app's own sheet, which has the same layout. The result is a
+// Diabolic VTT - a hero from a character sheet PDF (docs/sheet-pdf.md): the fillable 5e sheet, or the sheet D&D Beyond exports,
+// which has many boxes of the same names. pdf-form.js reads what was typed into the form; this file puts each box into the box
+// of the same name on the app's own sheet, which has the same layout. The result is a
 // hand-filled hero: its numbers are the ones on the paper, and nothing is looked up or guessed by name. What does not fit a box
 // goes to the hero's notes, and what the player should look at is said in notes[].
 // Pure: no page, no network.
@@ -22,8 +23,11 @@
   const within = (n, lo, hi) => (n !== null && n >= lo && n <= hi ? n : null);
   const modOf = score => Math.floor((score - 10) / 2);
 
-  // Is this the form this file knows? (its boxes, by name)
-  const known = fields => { const has = new Set(Object.keys(fields).map(key)); return ["charactername", "classlevel", "hpmax", "strmod", "wpnname", "checkbox23"].every(k => has.has(k)); };
+  // Which form is this, by the names of its boxes? "sheet", "beyond" (D&D Beyond's export) or "".
+  const FORMS = { sheet: ["charactername", "classlevel", "hpmax", "strmod", "wpnname", "checkbox23"], beyond: ["charactername", "classlevel", "maxhp", "strmod", "wpnname", "strprof", "featurestraits1", "eqname0"] };
+  const known = fields => { const has = new Set(Object.keys(fields).map(key)); return Object.keys(FORMS).find(f => FORMS[f].every(k => has.has(k))) || ""; };
+  const MARK = { p: 1, "\u2022": 1, e: 2 }; // beside a save or skill on D&D Beyond's sheet; "H" is half the bonus, which has no dot here
+  const range = (from, to) => Array.from({ length: to - from + 1 }, (_, i) => from + i);
 
   // People write the score in the large box and the modifier in the small one, or the other way round.
   function score(big, small) {
@@ -47,12 +51,31 @@
     return rows.length && rows.reduce((n, r) => n + r.level, 0) <= 20 ? rows : null;
   }
 
+  const LONGEST = { traits: 600, ideals: 600, bonds: 600, flaws: 600, profs: 1500, backstory: 6000, allies: 3000, treasure: 3000 }; // sheet-sync.js STORY
+  const BOX = { features2: "more features", inventory: "equipment", traits: "personality", profs: "proficiencies and languages" };
+  // text in two parts, cut at the end of a line where there is one
+  const halves = (t, max) => { if (t.length <= max) return [t, ""]; const at = t.lastIndexOf("\n", max), cut = at > max / 2 ? at : max; return [t.slice(0, cut).trim(), t.slice(cut).trim()]; };
+  const spellLine = (level, slots, names) => (names.length || slots ? `${level === null ? "Spells" : level ? "Level " + level : "Cantrips"}${slots ? ` (${slots} slot${slots === 1 ? "" : "s"})` : ""}: ${names.join(", ")}`.trim() : "");
+  // D&D Beyond's spells: one list down the pages, with a heading before each level ("=== 1st LEVEL ===", "4 Slots OOOO")
+  function listed(fields) {
+    const rows = []; let row = null;
+    for (const [name, v] of Object.entries(fields)) {
+      if (typeof v !== "string" || !v) continue;
+      if (/^spellHeader\d+$/i.test(name)) rows.push(row = { level: /cantrip/i.test(v) ? 0 : within(number(v), 1, 9), slots: null, names: [] });
+      else if (/^spellSlotHeader\d+$/i.test(name) && row) row.slots = /slot/i.test(v) ? number(v) : null;
+      else if (/^spellName\d+$/i.test(name)) { if (!row) rows.push(row = { level: null, slots: null, names: [] }); row.names.push(v); }
+    }
+    return rows.map(r => spellLine(r.level, r.slots, r.names)).filter(Boolean);
+  }
+
   // fields: what PdfForm.read answered. Answers { sheet, notes: [words for the player] }.
   function hero(fields) {
     const box = new Map(Object.entries(fields).map(([k, v]) => [key(k), v]));
+    const beyond = known(fields) === "beyond";
     const text = k => { const v = box.get(key(k)); return typeof v === "string" ? v.trim() : ""; }, tick = n => { const v = box.get("checkbox" + n); return v === true || (typeof v === "string" && v !== "" && v !== "Off"); };
     const sheet = { name: text("CharacterName") || text("CharacterName 2") }, notes = [], more = [], look = [];
     if (!sheet.name) sheet.name = "New hero";
+    const all = (name, from, to) => range(from, to).map(n => text(name + n)).filter(Boolean);
     const cls = text("ClassLevel"), rows = classesOf(cls);
     if (rows) {
       sheet.classes = rows; sheet.level = rows.reduce((n, r) => n + r.level, 0); sheet.cls = rows.map(r => r.classId[0].toUpperCase() + r.classId.slice(1) + " " + r.level).join(" / ");
@@ -67,42 +90,53 @@
     // trained: the circle is filled in, or the bonus written there is the one a trained hero has
     const prof = 2 + Math.floor((sheet.level - 1) / 4), other = [];
     const training = (dot, written, ability, most, name) => {
-      const plain = modOf(sheet.abil[ability]), n = number(written), is = [0, 1, 2].slice(0, most + 1).find(x => n === plain + x * prof), got = dot ? (is === 2 ? 2 : 1) : is || 0;
+      const plain = modOf(sheet.abil[ability]), n = number(written), is = [0, 1, 2].slice(0, most + 1).find(x => n === plain + x * prof), got = beyond ? Math.min(dot, most) : dot ? (is === 2 ? 2 : 1) : is || 0;
       if (n !== null && n !== plain + got * prof) other.push(`${name} ${sign(n)}`);
       return got;
     };
-    sheet.saves = {}; for (const k of ABILS) sheet.saves[k] = training(tick(SAVE_DOT[k]), text("ST " + NAMES[k]), k, 1, NAMES[k] + " save") > 0;
-    sheet.skills = {}; SKILLS.forEach(([name, ability, own], i) => { const t = training(tick(23 + i), text(own || name), ability, 2, name); if (t) sheet.skills[name] = t; });
+    const mark = k => MARK[text(k + "Prof").toLowerCase()] || 0;
+    sheet.saves = {}; for (const k of ABILS) sheet.saves[k] = training(beyond ? mark(k) : tick(SAVE_DOT[k]), text("ST " + NAMES[k]), k, 1, NAMES[k] + " save") > 0;
+    sheet.skills = {}; SKILLS.forEach(([name, ability, own], i) => { const t = training(beyond ? mark(name) : tick(23 + i), text(own || name), ability, 2, name); if (t) sheet.skills[name] = t; });
     if (other.length) { notes.push("These bonuses on the sheet differ from what the table works out: " + other.join(", ") + ". They are in the hero's notes."); more.push("Other bonuses on the sheet: " + other.join(", ")); }
 
     const put = (k, box, lo, hi, name) => { const n = within(number(text(box)), lo, hi); if (n !== null) sheet[k] = n; else if (name) look.push(name); };
-    put("ac", "AC", 0, 40, "Armor Class"); put("hpMax", "HPMax", 1, 999, "hit points"); put("speed", "Speed", 0, 200); put("xp", "XP", 0, 1e6);
-    if (text("HDTotal") || text("HD")) sheet.hitDice = (text("HDTotal") || text("HD")).slice(0, 40);
+    put("ac", "AC", 0, 40, "Armor Class"); put("hpMax", beyond ? "MaxHP" : "HPMax", 1, 999, "hit points"); put("speed", "Speed", 0, 200); put("xp", beyond ? "EXPERIENCE POINTS" : "XP", 0, 1e6);
+    const dice = beyond ? text("Total") : text("HDTotal") || text("HD"); if (dice) sheet.hitDice = dice.slice(0, 40);
 
     // a row with no number in it, or more than fits the row, is kept in words
     sheet.attacks = [];
-    for (const [n, h, d] of [["Wpn Name", "Wpn1 AtkBonus", "Wpn1 Damage"], ["Wpn Name 2", "Wpn2 AtkBonus", "Wpn2 Damage"], ["Wpn Name 3", "Wpn3 AtkBonus", "Wpn3 Damage"]]) {
-      const name = text(n), hit = text(h), dmg = text(d); if (!name && !hit && !dmg) continue;
+    for (const i of range(1, beyond ? 6 : 3)) {
+      const name = text("Wpn Name" + (i > 1 ? i : "")), hit = text(`Wpn${i} AtkBonus`), dmg = text(`Wpn${i} Damage`), said = text("Wpn Notes" + i); if (!name && !hit && !dmg) continue;
       const save = /\bdc\s*(\d{1,2})\s*(str|dex|con|int|wis|cha)|\b(str|dex|con|int|wis|cha)\w*\s*(?:save\s*)?(?:dc\s*)?(\d{1,2})\b/i.exec(hit);
       sheet.attacks.push({ name: (name || "Attack").slice(0, 40), hit: save ? 0 : within(number(hit), -10, 30) ?? 0, dmg: dmg.slice(0, 40), ...(save ? { save: { dc: Number(save[1] || save[4]), abil: (save[2] || save[3]).toLowerCase() } } : {}) });
-      if (name.length > 40 || dmg.length > 40) more.push(`Attack: ${name}, ${hit}, ${dmg}`);
+      if (name.length > 40 || dmg.length > 40 || said) more.push(`Attack: ${[name, hit, dmg, said].filter(Boolean).join(", ")}`);
     }
     if (text("AttacksSpellcasting")) more.push("Attacks & spellcasting:\n" + text("AttacksSpellcasting"));
 
     for (const [k, b] of Object.entries({ background: "Background", alignment: "Alignment", traits: "PersonalityTraits", ideals: "Ideals", bonds: "Bonds", flaws: "Flaws", profs: "ProficienciesLang", age: "Age", height: "Height", weight: "Weight",
       eyes: "Eyes", skin: "Skin", hair: "Hair", backstory: "Backstory", features: "Features and Traits", features2: "Feat+Traits", treasure: "Treasure" })) if (text(b)) sheet[k] = text(b);
-    const allies = [text("FactionName"), text("Allies")].filter(Boolean).join("\n"); if (allies) sheet.allies = allies;
+    if (beyond) {
+      // the features run on over six boxes: what one box of the app cannot hold goes on in the next
+      const [first, rest] = halves(all("FeaturesTraits", 1, 6).join("\n"), 6000); if (first) sheet.features = first; if (rest) sheet.features2 = rest;
+      for (const [label, words] of [["Defenses", text("Defenses")], ["Save modifiers", text("SaveModifiers")], ["Senses", text("AdditionalSenses")], ["Gender", text("GENDER")], ["Size", text("SIZE")], ["Faith", text("FAITH")]]) if (words) more.push(`${label}: ${words}`);
+      for (const [label, words] of [["Appearance", text("Appearance")], ["", all("Actions", 1, 2).join("\n")], ["Additional notes", all("AdditionalNotes", 1, 2).join("\n")]]) if (words) more.push((label ? label + ":\n" : "") + words);
+      for (const n of range(1, 3)) if (text("CustomSkill" + n)) more.push(`Skill: ${text("CustomSkill" + n)} ${text("Custom Skill Bonus" + n)}`);
+    }
+    const allies = [text("FactionName"), text(beyond ? "AlliesOrganizations" : "Allies")].filter(Boolean).join("\n"); if (allies) sheet.allies = allies;
     const coins = ["PP", "GP", "EP", "SP", "CP"].filter(k => number(text(k))).map(k => `${text(k)} ${k.toLowerCase()}`).join(", ");
-    sheet.inventory = [text("Equipment"), coins && "Coins on the sheet: " + coins].filter(Boolean).join("\n");
+    const thing = (name, qty, worn) => { const n = number(text(qty)); return text(name) && text(name) + (n > 1 ? " x" + n : "") + worn; };
+    const things = beyond ? [...range(1, 3).map(n => thing("Attuned Name" + n, "Attuned Qty" + n, " (attuned)")), ...range(0, 55).map(n => thing("Eq Name" + n, "Eq Qty" + n, ""))].filter(Boolean).join("\n") : text("Equipment");
+    sheet.inventory = [things, coins && "Coins on the sheet: " + coins].filter(Boolean).join("\n");
 
-    const ability = ABILS.find(k => key(text("SpellcastingAbility 2")).startsWith(k)); if (ability) sheet.spellAbil = ability;
-    const lines = SPELL_FROM.map((from, level) => {
+    const ability = ABILS.find(k => key(text(beyond ? "spellCastingAbility0" : "SpellcastingAbility 2")).startsWith(k)); if (ability) sheet.spellAbil = ability;
+    const lines = beyond ? listed(fields) : SPELL_FROM.map((from, level) => {
       const ids = level ? [...(level === 1 ? [15] : []), ...Array.from({ length: (SPELL_FROM[level + 1] || LAST_SPELL + 1) - from }, (_, i) => from + i)] : CANTRIPS;
-      const names = ids.map(n => text(spellBox(n))).filter(Boolean), slots = level ? number(text("SlotsTotal " + (18 + level))) : null;
-      return names.length || slots ? `${level ? "Level " + level : "Cantrips"}${slots ? ` (${slots} slot${slots === 1 ? "" : "s"})` : ""}: ${names.join(", ")}`.trim() : "";
+      return spellLine(level, level ? number(text("SlotsTotal " + (18 + level))) : null, ids.map(n => text(spellBox(n))).filter(Boolean));
     }).filter(Boolean);
-    if (lines.length) { const head = [text("Spellcasting Class 2"), text("SpellSaveDC 2") && "save DC " + text("SpellSaveDC 2"), text("SpellAtkBonus 2") && "attack " + text("SpellAtkBonus 2")].filter(Boolean).join(", "); sheet.spells = [head, ...lines].filter(Boolean).join("\n"); }
+    if (lines.length) { const n = beyond ? 0 : 2, head = [text("SpellcastingClass" + n), text("SpellSaveDC" + n) && "save DC " + text("SpellSaveDC" + n), text("SpellAtkBonus" + n) && "attack " + text("SpellAtkBonus" + n)].filter(Boolean).join(", "); sheet.spells = [head, ...lines].filter(Boolean).join("\n"); }
     if (more.length) sheet.notes = more.join("\n\n");
+    const long = Object.entries({ features: 6000, features2: 6000, inventory: 6000, spells: 6000, notes: 6000, ...LONGEST }).filter(([k, max]) => String(sheet[k] || "").length > max).map(([k]) => k);
+    if (long.length) notes.push("Longer than the table's sheet can hold, so the end is left out: " + long.map(k => BOX[k] || k).join(", ") + ".");
     if (look.length) notes.unshift("Could not be read for certain, so check it: " + look.join("; ") + ".");
     notes.push("The hero comes in with the numbers on the sheet. Spells and equipment come as text: they are not buttons yet.");
     return { sheet, notes };
@@ -118,7 +152,7 @@
   // A PDF as a hero: { sheet, notes }. Throws with words for the person.
   async function read(data) {
     const { fields } = await PdfForm.read(data);
-    if (!known(fields)) throw new PdfForm.PdfError("OTHER_FORM", "This PDF is a form, but not the fillable 5e character sheet, so its boxes are not known here.");
+    if (!known(fields)) throw new PdfForm.PdfError("OTHER_FORM", "This PDF is a form, but not the fillable 5e character sheet or a D&D Beyond export, so its boxes are not known here.");
     if (!Object.values(fields).some(v => typeof v === "string" && v.trim())) throw new PdfForm.PdfError("EMPTY_FORM", "This character sheet is empty: nothing is typed in its boxes.");
     const { sheet, notes } = hero(fields); return { sheet: { id: idOf(fields), ...sheet }, notes };
   }
