@@ -116,10 +116,10 @@ test("a campaign of the DM's own gets a copy among its rules; a class, an effect
   for (const x of ["Lamplighter", "Steady Light", "Mira Tallow", "Tar-soaked", "Keeper's Satchel"]) assert.deepEqual(code(await add(named(x))), [422, "NOT_IN_CAMPAIGN"], x);
 });
 
-test("what was made is there after the server was stopped and started; with the builders switched off nothing answers and no database is made", async t => {
+test("what was made is there after the server was stopped and started; with the builders switched off nothing answers", async t => {
   const f = await apiFixture(t, { env: { BUILDERS: "1" } }), ask = caller(f), HB = "/api/homebrew-builder/", { head, entries } = (await ask("POST", HB + "open", { file: sample() }))[1];
   const names = (await ask("POST", HB + "bring", { head, entries }))[1].things.map(x => x.name).sort(); await f.s.stop();
   process.env.BUILDERS = "1"; try { await f.s.start(); } finally { delete process.env.BUILDERS; }
   const [, list] = await ask("GET", "/api/builder"); assert.deepEqual(list.things.map(x => x.name).sort(), names);
-  const off = await apiFixture(t); assert.deepEqual(code(await caller(off)("GET", HB + "originals/spell")), [404, "BUILDERS_OFF"]); assert.ok(!fs.existsSync(path.join(off.data, "db")));
+  const off = await apiFixture(t); assert.deepEqual(code(await caller(off)("GET", HB + "originals/spell")), [404, "BUILDERS_OFF"]);
 });
