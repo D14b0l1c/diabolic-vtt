@@ -113,15 +113,28 @@ The Map Builder draws walls, doors, lights and heights: ledges, pits, stairs, ba
 | You have | Where it goes |
 | :--- | :--- |
 | A character sheet PDF, or a hero file | [Load a saved hero](docs/sheet-pdf.md) in a game, or the [Character Builder](docs/character-builder.md) page, which needs no game |
-| A monster's stat block | [Build or paste it](docs/monster-builder.md) in the Campaign Creator |
+| A monster's stat block, as text, a PDF or a filled in sheet | [Build or bring it in](docs/monster-builder.md) in the Campaign Creator |
 | A map as a picture, a PDF or a Universal VTT file | [Bring in a map](docs/map-import.md) on the Map tab |
 | Homebrew as a PDF, text or a table | [The Workshop](docs/workshop.md), after you switch it on. Each kind has [one standard format](docs/import-formats.md) and a blank sheet to fill in |
 
 Nothing is saved before you have seen what was read and filled in what was missing.
 
+### Build without a game
+
+The builders are tools of their own. Make something, keep it on your server, save it as a file, or add a copy to a campaign or a game when you like.
+
+| Builder | What it makes |
+| :--- | :--- |
+| [Character Builder](docs/character-builder.md) | Heroes. Always on |
+| [Monster Builder](docs/monster-builder.md#the-monster-builder-page) | Whole stat blocks |
+| [Homebrew Builder](docs/homebrew-builder.md) | Spells, items, races, classes, feats, NPCs, conditions and more |
+| [Map Builder](docs/map-library.md) | Maps with walls, doors and lights, and region maps |
+
+`DVTT_BUILDERS=1` in `.env` switches on the last three, and keeps what you make in the server's SQLite database.
+
 ### Still being tried out
 
-These work, and are off until you switch them on in `.env`: [the Workshop](docs/workshop.md) for homebrew, [drawing rooms](docs/map-builder-draw.md) from nothing with [region maps](docs/region-maps.md) and [maps the computer makes](docs/map-generators.md), and, for test installations only, [saving in a database](docs/engineering/switching-to-the-database.md).
+These work, and are off until you switch them on in `.env`: [the Workshop](docs/workshop.md) for homebrew, [drawing rooms](docs/map-builder-draw.md) from nothing with [region maps](docs/region-maps.md) and [maps the computer makes](docs/map-generators.md), and, for test installations only, [saving in a database](docs/engineering/switching-to-the-database.md), which the server can move your games into and out of by itself.
 
 ## Need help?
 

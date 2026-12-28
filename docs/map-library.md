@@ -64,4 +64,4 @@ With `BUILDERS=1` every map, of the Map Builder and of the games, is kept in the
 
 Keep a [backup of the whole installation](backup-and-restore.md) before you switch it on.
 
-The addresses are in [the API](api.md#the-map-builders-own-maps-off-unless-map_builder1).
+The addresses are in [the API](api.md#the-map-builders-own-maps-off-unless-map_builder1-or-builders1).

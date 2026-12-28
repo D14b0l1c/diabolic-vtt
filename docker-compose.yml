@@ -46,7 +46,7 @@ services:
       # empty (the default) = the complete application; or the tools to offer, with commas between them: play, maps, characters,
       # creator. DVTT_TOOLS=play is a table to play at and nothing else (docs/dm-dashboard.md, Choosing the tools)
       SERVER_TOOLS: ${DVTT_TOOLS:-}
-      # 1: the map builder being made, reached only through the API so far (docs/map-drafts.md)
+      # 1: the map builder alone, for drawing rooms, with its maps kept as files (docs/map-builder-draw.md)
       MAP_BUILDER: ${DVTT_MAP_BUILDER:-}
       # 1: all the builders, the Map Builder too, with a library that needs no game. This makes a database in the data volume, and maps kept as files are copied into it once (docs/map-library.md, In the database)
       BUILDERS: ${DVTT_BUILDERS:-}

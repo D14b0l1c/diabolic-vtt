@@ -1,6 +1,6 @@
 # The library of the builders
 
-What is made with a builder is kept on the server, apart from every game and campaign, until somebody adds a copy of it to one. The [Monster Builder](monster-builder.md#the-monster-builder-page) uses it. Heroes are kept with the [saved heroes](saved-heroes.md), which the same switch puts in the database too, and rooms with the map builder.
+What is made with a builder is kept on the server, apart from every game and campaign, until somebody adds a copy of it to one. The [Monster Builder](monster-builder.md#the-monster-builder-page) and the [Homebrew Builder](homebrew-builder.md) use it. Heroes are kept with the [saved heroes](saved-heroes.md), which the same switch puts in the database too, and maps in [the map library](map-library.md).
 
 It is off unless the server is started with `BUILDERS=1` (`DVTT_BUILDERS=1` in `.env` with Docker Compose). Switching it on makes the server's [database](engineering/sqlite-foundation.md) in the data folder, or uses the one that is there, whether the games are kept in files or in the database. When the database cannot be opened, the builders say that nothing can be kept, and games run as before. [A backup of the whole installation](backup-and-restore.md) holds the library.
 

@@ -192,10 +192,10 @@ The campaign library and the game instances ([DM dashboard](dm-dashboard.md)). E
 | POST | `/api/library/campaigns/duplicate` | dashboard + DM of the running game | `{"ref","title"?}` | 201 `{"campaign"}`: a custom campaign with its own id, from any campaign of the library. 404 `NO_CAMPAIGN`; 409 `BAD_CAMPAIGN` (its campaign.json cannot be used). |
 | POST | `/api/library/campaigns/delete` | dashboard + DM of the running game | `{"ref"}` | 200 `{"deleted":{"ref","title"}}`. It cannot be undone. 409 `READ_ONLY_CAMPAIGN`, `CAMPAIGN_IN_USE` (the message says how many saved games use it, and their names); 404 `NO_CAMPAIGN`. |
 | GET | `/api/builder` | dashboard | `?kinds=monster,spell` | 200 `{"things":[{"kind","id","name","rev","createdAt","updatedAt"}]}`: what is in the [builders' library](builder-library.md). A player's screen is refused, here and below: 403 `DM_REQUIRED`. Without `BUILDERS=1`: 404 `BUILDERS_OFF`. 503 `STORAGE_UNAVAILABLE` when the database cannot be opened. |
-| GET, POST | `/api/builder/{kind}` | dashboard | `{"name","data","own"?,"origin"?,"dmOnly"?}`, or `{"things":[...]}` | 200 the list, whole with `?data=1`. 201 what was made. 400 `NOT_USABLE` with `findings`; 404 `UNKNOWN_KIND`; 507 `LIBRARY_FULL`. |
+| GET, POST | `/api/builder/{kind}` | dashboard | `{"name","data","own"?,"origin"?,"dmOnly"?}`, or `{"things":[...]}` | 200 the list, whole with `?data=1`. 201 what was made. 400 `NOT_USABLE` with `findings`; 404 `UNKNOWN_KIND`; 507 `LIBRARY_FULL`. Maps have [addresses of their own](#the-map-builders-own-maps-off-unless-map_builder1-or-builders1) under `/api/builder/map`. |
 | GET, PUT, DELETE | `/api/builder/{kind}/{id}` | dashboard | PUT `{"rev","name"?,"data"?,"own"?}`; DELETE `?rev=` | 200. 404 `NOT_FOUND`; 409 `CHANGED_MEANWHILE` when it was saved since that `rev`. |
 | POST | `/api/builder/{kind}/{id}/copy` | dashboard | - | 201 the copy. |
-| POST | `/api/builder/{kind}/{id}/add` | dashboard + the game's DM key, or DM of the running game for a campaign | `{"operationId","campaign" or "game","replace"?}` | 200 `{"status":"added" or "waiting","name","target","sameName"?}`; `sameName`: the open game's campaign has a monster of that name too. 409 `NAME_TAKEN`, `READ_ONLY_CAMPAIGN`, `OPERATION_REUSED`; 403 `DM_KEY_REQUIRED`. |
+| POST | `/api/builder/{kind}/{id}/add` | dashboard + the game's DM key, or DM of the running game for a campaign | `{"operationId","campaign" or "game","replace"?}` | 200 `{"status":"added" or "waiting","name","target","sameName"?}`; `sameName`: the open game's campaign has a monster of that name too. 409 `NAME_TAKEN`, `READ_ONLY_CAMPAIGN`, `OPERATION_REUSED`; 403 `DM_KEY_REQUIRED`; 400 `TARGET_NEEDED` without a campaign or game, or with both; 409 `NOT_THERE` when such a thing cannot be added there. |
 
 With `ONE_CODE=1` ([one code for everybody](dm-dashboard.md#one-code-for-everybody)) a game's join code is accepted wherever its DM key is, and Start, Resume, rename, duplicate and delete answer 409 `DM_SEATED` while another browser is the game's DM (`x-device` says which browser asks; on the event stream, `device=`). A second DM's event stream gets one `refused` message (`DM_SEATED`) and is closed.
 
@@ -285,9 +285,9 @@ unless the row names a code.
 | POST | `/api/map-manage` | DM connection | JSON `{type:"rename", url, name}` or `{type:"delete", url}` (uploaded maps only), 10000 bytes | 204; 404 `NO_MAP`; 409 `NAME_TAKEN` / `NO_START_MAP`; 400 `BAD_ACTION` / `MAP_MANAGE_FAILED`; 500 `MAP_DELETE_FAILED` |
 | POST | `/api/map-upload` | DM connection | body: PNG, JPEG or WebP, 20 MB cap, at most 16000 px a side and 64 megapixels; header `x-map-name` | 200 the new catalog map entry; 400 `BAD_MAP` type, damaged or too large; 409 `NAME_TAKEN`; 413 `TOO_LARGE`; 507 map storage full (`MAP_COUNT_LIMIT`, `MAP_BYTES_LIMIT`); 500 `STORE_FAILED` |
 
-#### Map projects (off unless `MAP_BUILDER=1`)
+#### Map projects (off unless `MAP_BUILDER=1` or `BUILDERS=1`)
 
-Rooms being drawn; see [map drafts](map-drafts.md). While the map builder is off these addresses are 404 `NOT_FOUND`. They need the DM's own open screen (`x-connection`); the older `x-role` headers are not taken. Another game's project is 404 `NO_PROJECT`. Bodies: 1 MB cap, a picture 20 MB.
+Rooms being drawn; see [map drafts](map-drafts.md). While the map builder is off these addresses are 404 `NOT_FOUND`. They need the DM's own open screen (`x-connection`); the older `x-role` headers are not taken. Another game's project is 404 `NO_PROJECT`. Bodies: 1 MB cap, a picture 20 MB. With `BUILDERS=1` the maps are [in the database](map-library.md#in-the-database); while it cannot be read, every address here and under `/api/builder/map` is 503 `TRY_AGAIN`, and nothing was changed.
 
 | Method | Path | Auth | Request | Response |
 |---|---|---|---|---|
@@ -315,7 +315,7 @@ Rooms being drawn; see [map drafts](map-drafts.md). While the map builder is off
 | POST | `/api/map-projects/{id}/boards/{board}/copy` | DM connection | `{operationId,name}` | 201 `{id,name,projectRevision,revision:0}` |
 | DELETE | `/api/map-projects/{id}/boards/{board}` | DM connection | - | 200 `{removed}`. 409 `ON_THE_REGION_MAP` |
 
-#### The Map Builder's own maps (off unless `MAP_BUILDER=1`)
+#### The Map Builder's own maps (off unless `MAP_BUILDER=1` or `BUILDERS=1`)
 
 Maps that belong to no game; see [the map library](map-library.md). For whoever may use the DM's dashboard: `x-dm-key` when the server has a `DM_PASSPHRASE`, never from a player's screen. No game has to be open. Every request names the page in `x-screen` (8 to 64 letters, digits or hyphens), else 400 `BAD_REQUEST`.
 
@@ -362,7 +362,7 @@ Off unless the server has `OLLAMA_URL`; see [the local AI walkthrough](local-ai-
 
 | type | To | Body | When |
 |---|---|---|---|
-| `hello` | the new screen (and every screen after a backup restore) | `you:{name, connection}`, `game:{id, name, mode}` (and, on the DM's screen only, `joinCode`, and `mapBuilder:true` where the map builder is on), `catalog` (`catalogFor`), `state` (`viewFor` plus `chat` from `chatHistory`) | on connect; after `POST /api/v1/game/backups/{id}/restore` |
+| `hello` | the new screen (and every screen after a backup restore) | `you:{name, connection}`, `game:{id, name, mode}` (and, on the DM's screen only, `joinCode`, `mapBuilder:true` where the map builder is on, and `storageNotice:{id, text}` when the games could not be [moved into the database](engineering/switching-to-the-database.md#when-it-is-not-possible)), `catalog` (`catalogFor`), `state` (`viewFor` plus `chat` from `chatHistory`) | on connect; after `POST /api/v1/game/backups/{id}/restore` |
 | `refused` | the screen that asked to connect, then the stream is closed | `code` (`JOIN_CODE`, `DM_KEY`, `AUTHORING`), `message` | a player without the running game's join code, a DM without its DM key, a player of an authoring game |
 | `gameChanged` | every screen, then every stream is closed | `game:{id, title}` | the server left this game for another (Start or Resume on the DM dashboard) |
 | `state` | every screen, each its own view | `state`: `viewFor(c)` | after most actions |

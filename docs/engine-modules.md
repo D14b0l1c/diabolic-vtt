@@ -53,7 +53,9 @@ calls them. A few are also served to the pages under `/engine/` (`vision.js`, `v
 | `map-generators.js`, `map-noise.js`, `map-reach.js` | Maps made by the computer from a number, and the check that every part of one can be reached | [Making a map](map-generators.md) |
 | `scene-model.js`, `scene-geometry.js`, `scene-commands.js`, `scene-compile.js` | A drawn room: its document, its places and heights, its edits, and the room setup made from it | [Drawn rooms](map-scenes.md) |
 | `map-kits.js` | The art kits for drawn rooms, checked | [Art kits](map-kits.md) |
-| `map-drafts.js`, `map-draft-files.js` | Rooms being drawn: projects, edits, undo, pictures, putting a room in the game, and their files. Off unless `MAP_BUILDER=1` | [Map drafts](map-drafts.md), [Map publishing](map-publishing.md) |
+| `map-drafts.js`, `map-draft-files.js` | Rooms being drawn: projects, edits, undo, pictures, putting a room in the game, and their files. Off unless `MAP_BUILDER=1` or `BUILDERS=1` | [Map drafts](map-drafts.md), [Map publishing](map-publishing.md) |
+| `map-draft-database.js`, `map-draft-carry.js` | With `BUILDERS=1`: the same maps in the server's database, held in memory while they are used, and bringing those kept as files over once | [The map library](map-library.md#in-the-database) |
+| `map-file.js`, `campaign-map.js` | One map as a file for another server, and a map put into a campaign made here | [The map library](map-library.md) |
 | `map-atlas-pack.js` | The drawings in a campaign's folder: written by Save to library, checked when read | [Map publishing](map-publishing.md#in-a-campaign) |
 | `backup-parts.js` | What a saved-game backup holds beside the game: drawings and region maps | [Saved-game backups](game-backups.md) |
 | `environment-rules.js` | Breath, and the time that passes for each hero | [What water and empty space do](environment-rules.md) |
@@ -66,6 +68,7 @@ calls them. A few are also served to the pages under `/engine/` (`vision.js`, `v
 | `campaign-collections.js` | Whether the content collections a campaign names (`campaign.json` `collections`) are there | [Content contract](engineering/content-contract.md#the-collections-a-campaign-names) |
 | `homebrew-fields.js` | The standard fields of each kind of homebrew: names, how a typed answer is read, what is asked for and what skipping does | [Homebrew from a PDF](homebrew-pdf.md) |
 | `homebrew-text.js` | Finds spells, items, monsters, classes and more in the lines of a text | [Homebrew from a PDF](homebrew-pdf.md) |
+| `builder-library.js`, `builder-kinds.js` | What is made with a builder, kept apart from every game: versions, copies and adding once; and for each kind its check and how a copy goes into a campaign or a game. Off unless `BUILDERS=1` | [The library of the builders](builder-library.md) |
 | `homebrew-builder.js` | What the Homebrew Builder needs from the server: a check, copies of the free rules, files read and made, and what a game or a campaign is given | [The Homebrew Builder](homebrew-builder.md) |
 | `import-formats.js` | The standard format of every kind that can be imported, its blank sheet, and the reader of a filled one | [Standard formats](import-formats.md) |
 | `creature-profiles.js` | A pack's own creature statistics by level and party size | [Campaign authoring: creature profiles](campaign-authoring.md#creature-profiles) |
@@ -87,6 +90,7 @@ What the 2014 rules above become at the table, with or without a DM. Pure: the s
 | `beast-forms.js` | The beasts a druid may turn into, from the SRD | – |
 | `play-powers.js` | What class, people and feats do in play, boons and timed conditions, rests, and the monsters' special moves | – |
 | `effects-live.js` | Which effects the tabletop applies in play, and the words for the others | [Effects engine](effects-engine.md) |
+| `campaign-heroes.js` | The ready-made heroes in a campaign's own folder, which its games offer | [Character Builder](character-builder.md) |
 | `saved-heroes.js` | The heroes this server keeps, for any of its games | [Saved heroes](saved-heroes.md) |
 
 ## Fights and exploration without a DM

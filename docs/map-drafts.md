@@ -2,7 +2,7 @@
 
 A **map project** belongs to one game and holds **boards**; each board has a **draft**, the [drawing](map-scenes.md) as the DM last saved it. A draft is private: players are never told of it, and the game's own rooms do not change. [Putting it in the game](map-publishing.md) makes a map of it.
 
-It is off unless the server is started with `MAP_BUILDER=1` (`DVTT_MAP_BUILDER=1` in `.env` with Docker Compose). The DM uses it through [the drawing page](map-builder-draw.md), which uses the [API](api.md#map-projects-off-unless-map_builder1).
+It is off unless the server is started with `MAP_BUILDER=1` (`DVTT_MAP_BUILDER=1` in `.env` with Docker Compose). The DM uses it through [the drawing page](map-builder-draw.md), which uses the [API](api.md#map-projects-off-unless-map_builder1-or-builders1).
 
 ## Who may
 

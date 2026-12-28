@@ -2,8 +2,8 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Diabolic VTT HTTP API",
-    "version": "1.9.0",
-    "description": "The HTTP API of a self-hosted Diabolic VTT server, as docs/api.md describes it.\n\n**Versioned names.** Every `/api/<path>` below also answers as `/api/v1/<path>` with the same handler, so the same status, headers and body (for example `/api/v1/map-configuration`, `/api/v1/events`, `/api/v1/action`, `/api/v1/openapi.json`). `/api/v1/game/...` and `/api/v1/workshop/...` are v1's own routes and have no other name.\n\n**DM requests** carry `x-connection: <id>`, the id the DM's screen was given in its event-stream `hello` (`hello.you.connection`), or, on a trusted table whose server has `DM_PASSPHRASE`, the passphrase as `x-dm-key`; without either a DM-only route answers 403.\n\n**Errors.** Every refusal of every `/api` route is JSON `{\"error\":{\"code\",\"message\"}}` (`components/schemas/Error`): `code` is a fixed upper-case word a program tests (`DM_REQUIRED`, `ACTION_REFUSED`, `TOO_LARGE`...), `message` the sentence a person is shown; a few add `details`. The status says the kind: 400 the request cannot be used, 401 nobody is signed in (protected mode), 403 not allowed, 404 no such thing, 405 the route takes another method (with `Allow`), 409 a conflict with the game as it is, 413 too large, 415 wrong media type, 422 a package that fails its checks, 429 too many tries, 500 the server failed, 503 not healthy, 507 storage full. An `/api` address no route answers is 404 `NOT_FOUND`. An address that cannot be read is 400 `BAD_ADDRESS`; a handler that fails unexpectedly is 500 `SERVER`. The files outside `/api` (pages, campaign files, pictures) answer an empty or plain-text 403 or 404.\n\n**Protected mode.** A server started with `AUTH_MODE=protected` (and `DM_PASSPHRASE`) asks everybody to sign in (`/api/auth/...`). Every route is then checked on the server before it runs: the sign-in routes, health, version, this description and the page's own files are open; everything else needs a session (`sessionCookie` or `bearerSession`), and the DM's routes, marked `dmConnection` here, need the DM's session. Nobody signed in is 401 `AUTH_REQUIRED`; a player on a DM route is 403 `DM_REQUIRED`; a player acting on another player's character is 403 `NOT_YOUR_CHARACTER`; a changing request from another site is 403 `CROSS_SITE`. In trusted mode (the default) none of this applies. See docs/security-model.md.\n\n**Versions.** `info.version` is the revision of this description, in SemVer: its major is the HTTP API generation (the `1` of `/api/v1/` and `\"api\":\"1\"` in `GET /api/version`), and its minor and patch count revisions of the description within that generation. It is not the application version (`version` in `GET /api/version`). Every `/api` answer carries the header `API-Version: 1`. Within v1 nothing is removed or changed in a way an existing client would notice; a deprecated feature (marked `deprecated: true` here) keeps working, and a request that uses one is answered with `Deprecation: true` and a `Warning` that says what to send instead. A change that breaks clients comes only with `/api/v2/`, served beside v1 for at least one minor application release. See docs/versioning.md.\n\n**Who may call an operation.** `x-auth-need` on every operation is what it needs in protected mode, as `app/engine/authorization.js` decides it: `public`, `player` (any signed-in person) or `dm`. In trusted mode (the default) the `security` of the operation says what the route checks itself."
+    "version": "1.10.0",
+    "description": "The HTTP API of a self-hosted Diabolic VTT server, as docs/api.md describes it.\n\n**Versioned names.** Every `/api/<path>` below also answers as `/api/v1/<path>` with the same handler, so the same status, headers and body (for example `/api/v1/map-configuration`, `/api/v1/events`, `/api/v1/action`, `/api/v1/openapi.json`). `/api/v1/game/...` and `/api/v1/workshop/...` are v1's own routes and have no other name.\n\n**DM requests** carry `x-connection: <id>`, the id the DM's screen was given in its event-stream `hello` (`hello.you.connection`), or, on a trusted table whose server has `DM_PASSPHRASE`, the passphrase as `x-dm-key`; without either a DM-only route answers 403.\n\n**Errors.** Every refusal of every `/api` route is JSON `{\"error\":{\"code\",\"message\"}}` (`components/schemas/Error`): `code` is a fixed upper-case word a program tests (`DM_REQUIRED`, `ACTION_REFUSED`, `TOO_LARGE`...), `message` the sentence a person is shown; a few add `details`. The status says the kind: 400 the request cannot be used, 401 nobody is signed in (protected mode), 403 not allowed, 404 no such thing, 405 the route takes another method (with `Allow`), 409 a conflict with the game as it is, 413 too large, 415 wrong media type, 422 a package that fails its checks, 429 too many tries, 500 the server failed, 503 not healthy, or `PREPARING` while the server moves its games into or out of its database at its start (only `GET /api/health` answers then), 507 storage full. An `/api` address no route answers is 404 `NOT_FOUND`. An address that cannot be read is 400 `BAD_ADDRESS`; a handler that fails unexpectedly is 500 `SERVER`. The files outside `/api` (pages, campaign files, pictures) answer an empty or plain-text 403 or 404.\n\n**Protected mode.** A server started with `AUTH_MODE=protected` (and `DM_PASSPHRASE`) asks everybody to sign in (`/api/auth/...`). Every route is then checked on the server before it runs: the sign-in routes, health, version, this description and the page's own files are open; everything else needs a session (`sessionCookie` or `bearerSession`), and the DM's routes, marked `dmConnection` here, need the DM's session. Nobody signed in is 401 `AUTH_REQUIRED`; a player on a DM route is 403 `DM_REQUIRED`; a player acting on another player's character is 403 `NOT_YOUR_CHARACTER`; a changing request from another site is 403 `CROSS_SITE`. In trusted mode (the default) none of this applies. See docs/security-model.md.\n\n**Versions.** `info.version` is the revision of this description, in SemVer: its major is the HTTP API generation (the `1` of `/api/v1/` and `\"api\":\"1\"` in `GET /api/version`), and its minor and patch count revisions of the description within that generation. It is not the application version (`version` in `GET /api/version`). Every `/api` answer carries the header `API-Version: 1`. Within v1 nothing is removed or changed in a way an existing client would notice; a deprecated feature (marked `deprecated: true` here) keeps working, and a request that uses one is answered with `Deprecation: true` and a `Warning` that says what to send instead. A change that breaks clients comes only with `/api/v2/`, served beside v1 for at least one minor application release. See docs/versioning.md.\n\n**Who may call an operation.** `x-auth-need` on every operation is what it needs in protected mode, as `app/engine/authorization.js` decides it: `public`, `player` (any signed-in person) or `dm`. In trusted mode (the default) the `security` of the operation says what the route checks itself."
   },
   "servers": [
     {
@@ -3799,7 +3799,7 @@
             "dmConnection": []
           }
         ],
-        "description": "Rooms being drawn (docs/map-drafts.md). Another game's projects are not listed. Only on a server started with `MAP_BUILDER=1`; otherwise 404. In every mode the DM's own open screen is needed (`x-connection`).",
+        "description": "Rooms being drawn (docs/map-drafts.md). Another game's projects are not listed. Only on a server started with `MAP_BUILDER=1` or `BUILDERS=1`; otherwise 404. In every mode the DM's own open screen is needed (`x-connection`).",
         "responses": {
           "200": {
             "description": "The projects.",
@@ -4086,6 +4086,9 @@
                 }
               }
             }
+          },
+          "503": {
+            "$ref": "#/components/responses/MapsNotRead"
           }
         },
         "x-auth-need": "dm"
@@ -4100,7 +4103,7 @@
             "dmConnection": []
           }
         ],
-        "description": "An empty project in the running game. Only on a server started with `MAP_BUILDER=1`; otherwise 404. In every mode the DM's own open screen is needed (`x-connection`).",
+        "description": "An empty project in the running game. Only on a server started with `MAP_BUILDER=1` or `BUILDERS=1`; otherwise 404. In every mode the DM's own open screen is needed (`x-connection`).",
         "requestBody": {
           "required": true,
           "content": {
@@ -4360,6 +4363,9 @@
                 }
               }
             }
+          },
+          "503": {
+            "$ref": "#/components/responses/MapsNotRead"
           }
         },
         "x-auth-need": "dm"
@@ -4376,7 +4382,7 @@
             "dmConnection": []
           }
         ],
-        "description": "A board of five-foot squares with nothing drawn on it, on plain paper or on a picture of the project. Only on a server started with `MAP_BUILDER=1`; otherwise 404. In every mode the DM's own open screen is needed (`x-connection`).",
+        "description": "A board of five-foot squares with nothing drawn on it, on plain paper or on a picture of the project. Only on a server started with `MAP_BUILDER=1` or `BUILDERS=1`; otherwise 404. In every mode the DM's own open screen is needed (`x-connection`).",
         "parameters": [
           {
             "name": "id",
@@ -4606,6 +4612,9 @@
                 }
               }
             }
+          },
+          "503": {
+            "$ref": "#/components/responses/MapsNotRead"
           }
         },
         "x-auth-need": "dm"
@@ -4622,7 +4631,7 @@
             "dmConnection": []
           }
         ],
-        "description": "The body is the file: PNG, JPEG or WebP, at most 20 MB, 16000 px a side and 64 megapixels. The same picture again changes nothing. Only on a server started with `MAP_BUILDER=1`; otherwise 404. In every mode the DM's own open screen is needed (`x-connection`).",
+        "description": "The body is the file: PNG, JPEG or WebP, at most 20 MB, 16000 px a side and 64 megapixels. The same picture again changes nothing. Only on a server started with `MAP_BUILDER=1` or `BUILDERS=1`; otherwise 404. In every mode the DM's own open screen is needed (`x-connection`).",
         "parameters": [
           {
             "name": "id",
@@ -4861,6 +4870,9 @@
                 }
               }
             }
+          },
+          "503": {
+            "$ref": "#/components/responses/MapsNotRead"
           }
         },
         "x-auth-need": "dm"
@@ -4877,7 +4889,7 @@
             "dmConnection": []
           }
         ],
-        "description": "Only the project's own pictures: knowing a digest gives no access. Only on a server started with `MAP_BUILDER=1`; otherwise 404. In every mode the DM's own open screen is needed (`x-connection`).",
+        "description": "Only the project's own pictures: knowing a digest gives no access. Only on a server started with `MAP_BUILDER=1` or `BUILDERS=1`; otherwise 404. In every mode the DM's own open screen is needed (`x-connection`).",
         "parameters": [
           {
             "name": "id",
@@ -4948,6 +4960,9 @@
                 }
               }
             }
+          },
+          "503": {
+            "$ref": "#/components/responses/MapsNotRead"
           }
         },
         "x-auth-need": "dm"
@@ -4962,7 +4977,7 @@
             "dmConnection": []
           }
         ],
-        "description": "A campaign with a picture nobody has cleared cannot be exported. Only on a server started with `MAP_BUILDER=1`; otherwise 404. In every mode the DM's own open screen is needed (`x-connection`).",
+        "description": "A campaign with a picture nobody has cleared cannot be exported. Only on a server started with `MAP_BUILDER=1` or `BUILDERS=1`; otherwise 404. In every mode the DM's own open screen is needed (`x-connection`).",
         "parameters": [
           {
             "name": "id",
@@ -5211,6 +5226,9 @@
                 }
               }
             }
+          },
+          "503": {
+            "$ref": "#/components/responses/MapsNotRead"
           }
         },
         "x-auth-need": "dm"
@@ -5227,7 +5245,7 @@
             "dmConnection": []
           }
         ],
-        "description": "`scene` is the drawing (docs/map-scenes.md). Only on a server started with `MAP_BUILDER=1`; otherwise 404. In every mode the DM's own open screen is needed (`x-connection`).",
+        "description": "`scene` is the drawing (docs/map-scenes.md). Only on a server started with `MAP_BUILDER=1` or `BUILDERS=1`; otherwise 404. In every mode the DM's own open screen is needed (`x-connection`).",
         "parameters": [
           {
             "name": "id",
@@ -5375,6 +5393,9 @@
                 }
               }
             }
+          },
+          "503": {
+            "$ref": "#/components/responses/MapsNotRead"
           }
         },
         "x-auth-need": "dm"
@@ -5391,7 +5412,7 @@
             "dmConnection": []
           }
         ],
-        "description": "1 to 2,500 commands, done together or not at all (docs/map-scenes.md lists them), or `[{\"type\":\"undo\"}]` or `[{\"type\":\"redo\"}]` alone. At most 1 MB. Only on a server started with `MAP_BUILDER=1`; otherwise 404. In every mode the DM's own open screen is needed (`x-connection`).",
+        "description": "1 to 2,500 commands, done together or not at all (docs/map-scenes.md lists them), or `[{\"type\":\"undo\"}]` or `[{\"type\":\"redo\"}]` alone. At most 1 MB. Only on a server started with `MAP_BUILDER=1` or `BUILDERS=1`; otherwise 404. In every mode the DM's own open screen is needed (`x-connection`).",
         "parameters": [
           {
             "name": "id",
@@ -5597,6 +5618,9 @@
                 }
               }
             }
+          },
+          "503": {
+            "$ref": "#/components/responses/MapsNotRead"
           }
         },
         "x-auth-need": "dm"
@@ -5613,7 +5637,7 @@
             "dmConnection": []
           }
         ],
-        "description": "Whether the game can play the board as it is drawn now, and what stands in the way. Nothing is changed. Only on a server started with `MAP_BUILDER=1`; otherwise 404. In every mode the DM's own open screen is needed (`x-connection`).",
+        "description": "Whether the game can play the board as it is drawn now, and what stands in the way. Nothing is changed. Only on a server started with `MAP_BUILDER=1` or `BUILDERS=1`; otherwise 404. In every mode the DM's own open screen is needed (`x-connection`).",
         "parameters": [
           {
             "name": "id",
@@ -5784,6 +5808,9 @@
                 }
               }
             }
+          },
+          "503": {
+            "$ref": "#/components/responses/MapsNotRead"
           }
         },
         "x-auth-need": "dm"
@@ -5800,7 +5827,7 @@
             "dmConnection": []
           }
         ],
-        "description": "From one square of the board as it is drawn now. Nothing of the game is asked or changed. Only on a server started with `MAP_BUILDER=1`; otherwise 404. In every mode the DM's own open screen is needed (`x-connection`).",
+        "description": "From one square of the board as it is drawn now. Nothing of the game is asked or changed. Only on a server started with `MAP_BUILDER=1` or `BUILDERS=1`; otherwise 404. In every mode the DM's own open screen is needed (`x-connection`).",
         "parameters": [
           {
             "name": "id",
@@ -5958,6 +5985,9 @@
                 }
               }
             }
+          },
+          "503": {
+            "$ref": "#/components/responses/MapsNotRead"
           }
         },
         "x-auth-need": "dm"
@@ -5974,7 +6004,7 @@
             "dmConnection": []
           }
         ],
-        "description": "The body is the picture the DM's screen drew of the board. The room becomes a new map of the running game, which players are not told of until it is played; a map made of the board before stays as it is. All of it is done or nothing. Only on a server started with `MAP_BUILDER=1`; otherwise 404. In every mode the DM's own open screen is needed (`x-connection`).",
+        "description": "The body is the picture the DM's screen drew of the board. The room becomes a new map of the running game, which players are not told of until it is played; a map made of the board before stays as it is. All of it is done or nothing. Only on a server started with `MAP_BUILDER=1` or `BUILDERS=1`; otherwise 404. In every mode the DM's own open screen is needed (`x-connection`).",
         "parameters": [
           {
             "name": "id",
@@ -6194,6 +6224,9 @@
                 }
               }
             }
+          },
+          "503": {
+            "$ref": "#/components/responses/MapsNotRead"
           }
         },
         "x-auth-need": "dm"
@@ -6210,7 +6243,7 @@
             "dmConnection": []
           }
         ],
-        "description": "Only on a server started with `MAP_BUILDER=1`; otherwise 404. In every mode the DM's own open screen is needed (`x-connection`).",
+        "description": "Only on a server started with `MAP_BUILDER=1` or `BUILDERS=1`; otherwise 404. In every mode the DM's own open screen is needed (`x-connection`).",
         "parameters": [
           {
             "name": "id",
@@ -6258,6 +6291,9 @@
                 }
               }
             }
+          },
+          "503": {
+            "$ref": "#/components/responses/MapsNotRead"
           }
         },
         "x-auth-need": "dm"
@@ -6272,7 +6308,7 @@
             "dmConnection": []
           }
         ],
-        "description": "The whole region map, in place of the one at `expectedRevision`. The same request again gets the same answer. Only on a server started with `MAP_BUILDER=1`; otherwise 404. In every mode the DM's own open screen is needed (`x-connection`).",
+        "description": "The whole region map, in place of the one at `expectedRevision`. The same request again gets the same answer. Only on a server started with `MAP_BUILDER=1` or `BUILDERS=1`; otherwise 404. In every mode the DM's own open screen is needed (`x-connection`).",
         "parameters": [
           {
             "name": "id",
@@ -6392,6 +6428,9 @@
                 }
               }
             }
+          },
+          "503": {
+            "$ref": "#/components/responses/MapsNotRead"
           }
         },
         "x-auth-need": "dm"
@@ -6408,7 +6447,7 @@
             "dmConnection": []
           }
         ],
-        "description": "From then on heroes can take its ways. It replaces the one the game had of this project. Only on a server started with `MAP_BUILDER=1`; otherwise 404. In every mode the DM's own open screen is needed (`x-connection`).",
+        "description": "From then on heroes can take its ways. It replaces the one the game had of this project. Only on a server started with `MAP_BUILDER=1` or `BUILDERS=1`; otherwise 404. In every mode the DM's own open screen is needed (`x-connection`).",
         "parameters": [
           {
             "name": "id",
@@ -6524,6 +6563,9 @@
                 }
               }
             }
+          },
+          "503": {
+            "$ref": "#/components/responses/MapsNotRead"
           }
         },
         "x-auth-need": "dm"
@@ -17766,7 +17808,7 @@
             "dmConnection": []
           }
         ],
-        "description": "Checked as a drawing is. The same operationId again keeps one. Only on a server started with `MAP_BUILDER=1`; otherwise 404. In every mode the DM's own open screen is needed (`x-connection`).",
+        "description": "Checked as a drawing is. The same operationId again keeps one. Only on a server started with `MAP_BUILDER=1` or `BUILDERS=1`; otherwise 404. In every mode the DM's own open screen is needed (`x-connection`).",
         "parameters": [
           {
             "name": "id",
@@ -17970,6 +18012,9 @@
                 }
               }
             }
+          },
+          "503": {
+            "$ref": "#/components/responses/MapsNotRead"
           }
         },
         "x-auth-need": "dm"
@@ -17986,7 +18031,7 @@
             "dmConnection": []
           }
         ],
-        "description": "The things in it, to be put into a drawing with new ids. Only on a server started with `MAP_BUILDER=1`; otherwise 404. In every mode the DM's own open screen is needed (`x-connection`).",
+        "description": "The things in it, to be put into a drawing with new ids. Only on a server started with `MAP_BUILDER=1` or `BUILDERS=1`; otherwise 404. In every mode the DM's own open screen is needed (`x-connection`).",
         "parameters": [
           {
             "name": "id",
@@ -18098,6 +18143,9 @@
                 }
               }
             }
+          },
+          "503": {
+            "$ref": "#/components/responses/MapsNotRead"
           }
         },
         "x-auth-need": "dm"
@@ -18112,7 +18160,7 @@
             "dmConnection": []
           }
         ],
-        "description": "Rooms it was put down in keep what they got. Only on a server started with `MAP_BUILDER=1`; otherwise 404. In every mode the DM's own open screen is needed (`x-connection`).",
+        "description": "Rooms it was put down in keep what they got. Only on a server started with `MAP_BUILDER=1` or `BUILDERS=1`; otherwise 404. In every mode the DM's own open screen is needed (`x-connection`).",
         "parameters": [
           {
             "name": "id",
@@ -18229,6 +18277,9 @@
                 }
               }
             }
+          },
+          "503": {
+            "$ref": "#/components/responses/MapsNotRead"
           }
         },
         "x-auth-need": "dm"
@@ -20161,7 +20212,7 @@
             "dmConnection": []
           }
         ],
-        "description": "Its rooms, templates and region map go with it. Maps of the game that were made from it stay. Only on a server started with `MAP_BUILDER=1`; otherwise 404. In every mode the DM's own open screen is needed (`x-connection`).",
+        "description": "Its rooms, templates and region map go with it. Maps of the game that were made from it stay. Only on a server started with `MAP_BUILDER=1` or `BUILDERS=1`; otherwise 404. In every mode the DM's own open screen is needed (`x-connection`).",
         "parameters": [
           {
             "name": "id",
@@ -20217,6 +20268,9 @@
                 }
               }
             }
+          },
+          "503": {
+            "$ref": "#/components/responses/MapsNotRead"
           }
         },
         "x-auth-need": "dm"
@@ -20233,7 +20287,7 @@
             "dmConnection": []
           }
         ],
-        "description": "Maps already in the game keep their name. Only on a server started with `MAP_BUILDER=1`; otherwise 404. In every mode the DM's own open screen is needed (`x-connection`).",
+        "description": "Maps already in the game keep their name. Only on a server started with `MAP_BUILDER=1` or `BUILDERS=1`; otherwise 404. In every mode the DM's own open screen is needed (`x-connection`).",
         "parameters": [
           {
             "name": "id",
@@ -20484,6 +20538,9 @@
                 }
               }
             }
+          },
+          "503": {
+            "$ref": "#/components/responses/MapsNotRead"
           }
         },
         "x-auth-need": "dm"
@@ -20500,7 +20557,7 @@
             "dmConnection": []
           }
         ],
-        "description": "The copy has its own rooms, templates, region map and pictures. Only on a server started with `MAP_BUILDER=1`; otherwise 404. In every mode the DM's own open screen is needed (`x-connection`).",
+        "description": "The copy has its own rooms, templates, region map and pictures. Only on a server started with `MAP_BUILDER=1` or `BUILDERS=1`; otherwise 404. In every mode the DM's own open screen is needed (`x-connection`).",
         "parameters": [
           {
             "name": "id",
@@ -20767,6 +20824,9 @@
                 }
               }
             }
+          },
+          "503": {
+            "$ref": "#/components/responses/MapsNotRead"
           }
         },
         "x-auth-need": "dm"
@@ -20783,7 +20843,7 @@
             "dmConnection": []
           }
         ],
-        "description": "A room on the region map has to be taken off it first. Only on a server started with `MAP_BUILDER=1`; otherwise 404. In every mode the DM's own open screen is needed (`x-connection`).",
+        "description": "A room on the region map has to be taken off it first. Only on a server started with `MAP_BUILDER=1` or `BUILDERS=1`; otherwise 404. In every mode the DM's own open screen is needed (`x-connection`).",
         "parameters": [
           {
             "name": "id",
@@ -20848,6 +20908,9 @@
                 }
               }
             }
+          },
+          "503": {
+            "$ref": "#/components/responses/MapsNotRead"
           }
         },
         "x-auth-need": "dm"
@@ -20864,7 +20927,7 @@
             "dmConnection": []
           }
         ],
-        "description": "The map made of it before keeps its name. Only on a server started with `MAP_BUILDER=1`; otherwise 404. In every mode the DM's own open screen is needed (`x-connection`).",
+        "description": "The map made of it before keeps its name. Only on a server started with `MAP_BUILDER=1` or `BUILDERS=1`; otherwise 404. In every mode the DM's own open screen is needed (`x-connection`).",
         "parameters": [
           {
             "name": "id",
@@ -21124,6 +21187,9 @@
                 }
               }
             }
+          },
+          "503": {
+            "$ref": "#/components/responses/MapsNotRead"
           }
         },
         "x-auth-need": "dm"
@@ -21140,7 +21206,7 @@
             "dmConnection": []
           }
         ],
-        "description": "The copy starts at revision 0, with nothing to undo. Only on a server started with `MAP_BUILDER=1`; otherwise 404. In every mode the DM's own open screen is needed (`x-connection`).",
+        "description": "The copy starts at revision 0, with nothing to undo. Only on a server started with `MAP_BUILDER=1` or `BUILDERS=1`; otherwise 404. In every mode the DM's own open screen is needed (`x-connection`).",
         "parameters": [
           {
             "name": "id",
@@ -21265,6 +21331,9 @@
                 }
               }
             }
+          },
+          "503": {
+            "$ref": "#/components/responses/MapsNotRead"
           }
         },
         "x-auth-need": "dm"
@@ -21277,7 +21346,7 @@
         ],
         "summary": "Your maps",
         "security": [],
-        "description": "Maps that belong to no game. Only on a server started with `MAP_BUILDER=1`; otherwise 404. For whoever may use the DM's dashboard; no game has to be open (docs/map-library.md).",
+        "description": "Maps that belong to no game. Only on a server started with `MAP_BUILDER=1` or `BUILDERS=1`; otherwise 404. For whoever may use the DM's dashboard; no game has to be open (docs/map-library.md).",
         "responses": {
           "200": {
             "description": "things is the list of the page; projects has the same maps with their pictures and templates.",
@@ -21634,6 +21703,9 @@
                 }
               }
             }
+          },
+          "503": {
+            "$ref": "#/components/responses/MapsNotRead"
           }
         },
         "x-auth-need": "dm",
@@ -21665,7 +21737,7 @@
         ],
         "summary": "Make a map",
         "security": [],
-        "description": "An empty project in the running game. Only on a server started with `MAP_BUILDER=1`; otherwise 404. For whoever may use the DM's dashboard; no game has to be open (docs/map-library.md).",
+        "description": "An empty project in the running game. Only on a server started with `MAP_BUILDER=1` or `BUILDERS=1`; otherwise 404. For whoever may use the DM's dashboard; no game has to be open (docs/map-library.md).",
         "requestBody": {
           "required": true,
           "content": {
@@ -21932,6 +22004,9 @@
                 }
               }
             }
+          },
+          "503": {
+            "$ref": "#/components/responses/MapsNotRead"
           }
         },
         "x-auth-need": "dm",
@@ -21965,7 +22040,7 @@
         ],
         "summary": "Add an empty board",
         "security": [],
-        "description": "A board of five-foot squares with nothing drawn on it, on plain paper or on a picture of the project. Only on a server started with `MAP_BUILDER=1`; otherwise 404. For whoever may use the DM's dashboard; no game has to be open (docs/map-library.md).",
+        "description": "A board of five-foot squares with nothing drawn on it, on plain paper or on a picture of the project. Only on a server started with `MAP_BUILDER=1` or `BUILDERS=1`; otherwise 404. For whoever may use the DM's dashboard; no game has to be open (docs/map-library.md).",
         "parameters": [
           {
             "name": "x-screen",
@@ -22221,6 +22296,9 @@
                 }
               }
             }
+          },
+          "503": {
+            "$ref": "#/components/responses/MapsNotRead"
           }
         },
         "x-auth-need": "dm"
@@ -22233,7 +22311,7 @@
         ],
         "summary": "Add a picture of the DM's own to a project",
         "security": [],
-        "description": "The body is the file: PNG, JPEG or WebP, at most 20 MB, 16000 px a side and 64 megapixels. The same picture again changes nothing. Only on a server started with `MAP_BUILDER=1`; otherwise 404. For whoever may use the DM's dashboard; no game has to be open (docs/map-library.md).",
+        "description": "The body is the file: PNG, JPEG or WebP, at most 20 MB, 16000 px a side and 64 megapixels. The same picture again changes nothing. Only on a server started with `MAP_BUILDER=1` or `BUILDERS=1`; otherwise 404. For whoever may use the DM's dashboard; no game has to be open (docs/map-library.md).",
         "parameters": [
           {
             "name": "x-screen",
@@ -22498,6 +22576,9 @@
                 }
               }
             }
+          },
+          "503": {
+            "$ref": "#/components/responses/MapsNotRead"
           }
         },
         "x-auth-need": "dm"
@@ -22510,7 +22591,7 @@
         ],
         "summary": "A picture of a project",
         "security": [],
-        "description": "Only the project's own pictures: knowing a digest gives no access. Only on a server started with `MAP_BUILDER=1`; otherwise 404. For whoever may use the DM's dashboard; no game has to be open (docs/map-library.md).",
+        "description": "Only the project's own pictures: knowing a digest gives no access. Only on a server started with `MAP_BUILDER=1` or `BUILDERS=1`; otherwise 404. For whoever may use the DM's dashboard; no game has to be open (docs/map-library.md).",
         "parameters": [
           {
             "name": "x-screen",
@@ -22617,6 +22698,9 @@
                 }
               }
             }
+          },
+          "503": {
+            "$ref": "#/components/responses/MapsNotRead"
           }
         },
         "x-auth-need": "dm"
@@ -22627,7 +22711,7 @@
         ],
         "summary": "Say what a picture is, who made it and who may have it",
         "security": [],
-        "description": "A campaign with a picture nobody has cleared cannot be exported. Only on a server started with `MAP_BUILDER=1`; otherwise 404. For whoever may use the DM's dashboard; no game has to be open (docs/map-library.md).",
+        "description": "A campaign with a picture nobody has cleared cannot be exported. Only on a server started with `MAP_BUILDER=1` or `BUILDERS=1`; otherwise 404. For whoever may use the DM's dashboard; no game has to be open (docs/map-library.md).",
         "parameters": [
           {
             "name": "x-screen",
@@ -22902,6 +22986,9 @@
                 }
               }
             }
+          },
+          "503": {
+            "$ref": "#/components/responses/MapsNotRead"
           }
         },
         "x-auth-need": "dm"
@@ -22914,7 +23001,7 @@
         ],
         "summary": "A board as it is drawn now",
         "security": [],
-        "description": "`scene` is the drawing (docs/map-scenes.md). Only on a server started with `MAP_BUILDER=1`; otherwise 404. For whoever may use the DM's dashboard; no game has to be open (docs/map-library.md).",
+        "description": "`scene` is the drawing (docs/map-scenes.md). Only on a server started with `MAP_BUILDER=1` or `BUILDERS=1`; otherwise 404. For whoever may use the DM's dashboard; no game has to be open (docs/map-library.md).",
         "parameters": [
           {
             "name": "x-screen",
@@ -23098,6 +23185,9 @@
                 }
               }
             }
+          },
+          "503": {
+            "$ref": "#/components/responses/MapsNotRead"
           }
         },
         "x-auth-need": "dm"
@@ -23110,7 +23200,7 @@
         ],
         "summary": "Change a board",
         "security": [],
-        "description": "1 to 2,500 commands, done together or not at all (docs/map-scenes.md lists them), or `[{\"type\":\"undo\"}]` or `[{\"type\":\"redo\"}]` alone. At most 1 MB. Only on a server started with `MAP_BUILDER=1`; otherwise 404. For whoever may use the DM's dashboard; no game has to be open (docs/map-library.md).",
+        "description": "1 to 2,500 commands, done together or not at all (docs/map-scenes.md lists them), or `[{\"type\":\"undo\"}]` or `[{\"type\":\"redo\"}]` alone. At most 1 MB. Only on a server started with `MAP_BUILDER=1` or `BUILDERS=1`; otherwise 404. For whoever may use the DM's dashboard; no game has to be open (docs/map-library.md).",
         "parameters": [
           {
             "name": "x-screen",
@@ -23342,6 +23432,9 @@
                 }
               }
             }
+          },
+          "503": {
+            "$ref": "#/components/responses/MapsNotRead"
           }
         },
         "x-auth-need": "dm"
@@ -23354,7 +23447,7 @@
         ],
         "summary": "Can a board be played?",
         "security": [],
-        "description": "Whether the game can play the board as it is drawn now, and what stands in the way. Nothing is changed. Only on a server started with `MAP_BUILDER=1`; otherwise 404. For whoever may use the DM's dashboard; no game has to be open (docs/map-library.md).",
+        "description": "Whether the game can play the board as it is drawn now, and what stands in the way. Nothing is changed. Only on a server started with `MAP_BUILDER=1` or `BUILDERS=1`; otherwise 404. For whoever may use the DM's dashboard; no game has to be open (docs/map-library.md).",
         "parameters": [
           {
             "name": "x-screen",
@@ -23551,6 +23644,9 @@
                 }
               }
             }
+          },
+          "503": {
+            "$ref": "#/components/responses/MapsNotRead"
           }
         },
         "x-auth-need": "dm"
@@ -23563,7 +23659,7 @@
         ],
         "summary": "What a hero would see of a board",
         "security": [],
-        "description": "From one square of the board as it is drawn now. Nothing of the game is asked or changed. Only on a server started with `MAP_BUILDER=1`; otherwise 404. For whoever may use the DM's dashboard; no game has to be open (docs/map-library.md).",
+        "description": "From one square of the board as it is drawn now. Nothing of the game is asked or changed. Only on a server started with `MAP_BUILDER=1` or `BUILDERS=1`; otherwise 404. For whoever may use the DM's dashboard; no game has to be open (docs/map-library.md).",
         "parameters": [
           {
             "name": "x-screen",
@@ -23747,6 +23843,9 @@
                 }
               }
             }
+          },
+          "503": {
+            "$ref": "#/components/responses/MapsNotRead"
           }
         },
         "x-auth-need": "dm"
@@ -23759,7 +23858,7 @@
         ],
         "summary": "The region map of a map project",
         "security": [],
-        "description": "Only on a server started with `MAP_BUILDER=1`; otherwise 404. For whoever may use the DM's dashboard; no game has to be open (docs/map-library.md).",
+        "description": "Only on a server started with `MAP_BUILDER=1` or `BUILDERS=1`; otherwise 404. For whoever may use the DM's dashboard; no game has to be open (docs/map-library.md).",
         "parameters": [
           {
             "name": "x-screen",
@@ -23843,6 +23942,9 @@
                 }
               }
             }
+          },
+          "503": {
+            "$ref": "#/components/responses/MapsNotRead"
           }
         },
         "x-auth-need": "dm"
@@ -23853,7 +23955,7 @@
         ],
         "summary": "Save the region map",
         "security": [],
-        "description": "The whole region map, in place of the one at `expectedRevision`. The same request again gets the same answer. Only on a server started with `MAP_BUILDER=1`; otherwise 404. For whoever may use the DM's dashboard; no game has to be open (docs/map-library.md).",
+        "description": "The whole region map, in place of the one at `expectedRevision`. The same request again gets the same answer. Only on a server started with `MAP_BUILDER=1` or `BUILDERS=1`; otherwise 404. For whoever may use the DM's dashboard; no game has to be open (docs/map-library.md).",
         "parameters": [
           {
             "name": "x-screen",
@@ -23999,6 +24101,9 @@
                 }
               }
             }
+          },
+          "503": {
+            "$ref": "#/components/responses/MapsNotRead"
           }
         },
         "x-auth-need": "dm"
@@ -24011,7 +24116,7 @@
         ],
         "summary": "Keep things to be put down again",
         "security": [],
-        "description": "Checked as a drawing is. The same operationId again keeps one. Only on a server started with `MAP_BUILDER=1`; otherwise 404. For whoever may use the DM's dashboard; no game has to be open (docs/map-library.md).",
+        "description": "Checked as a drawing is. The same operationId again keeps one. Only on a server started with `MAP_BUILDER=1` or `BUILDERS=1`; otherwise 404. For whoever may use the DM's dashboard; no game has to be open (docs/map-library.md).",
         "parameters": [
           {
             "name": "x-screen",
@@ -24241,6 +24346,9 @@
                 }
               }
             }
+          },
+          "503": {
+            "$ref": "#/components/responses/MapsNotRead"
           }
         },
         "x-auth-need": "dm"
@@ -24253,7 +24361,7 @@
         ],
         "summary": "A template",
         "security": [],
-        "description": "The things in it, to be put into a drawing with new ids. Only on a server started with `MAP_BUILDER=1`; otherwise 404. For whoever may use the DM's dashboard; no game has to be open (docs/map-library.md).",
+        "description": "The things in it, to be put into a drawing with new ids. Only on a server started with `MAP_BUILDER=1` or `BUILDERS=1`; otherwise 404. For whoever may use the DM's dashboard; no game has to be open (docs/map-library.md).",
         "parameters": [
           {
             "name": "x-screen",
@@ -24401,6 +24509,9 @@
                 }
               }
             }
+          },
+          "503": {
+            "$ref": "#/components/responses/MapsNotRead"
           }
         },
         "x-auth-need": "dm"
@@ -24411,7 +24522,7 @@
         ],
         "summary": "Remove a template",
         "security": [],
-        "description": "Rooms it was put down in keep what they got. Only on a server started with `MAP_BUILDER=1`; otherwise 404. For whoever may use the DM's dashboard; no game has to be open (docs/map-library.md).",
+        "description": "Rooms it was put down in keep what they got. Only on a server started with `MAP_BUILDER=1` or `BUILDERS=1`; otherwise 404. For whoever may use the DM's dashboard; no game has to be open (docs/map-library.md).",
         "parameters": [
           {
             "name": "x-screen",
@@ -24554,6 +24665,9 @@
                 }
               }
             }
+          },
+          "503": {
+            "$ref": "#/components/responses/MapsNotRead"
           }
         },
         "x-auth-need": "dm"
@@ -24566,7 +24680,7 @@
         ],
         "summary": "Delete a map project",
         "security": [],
-        "description": "Its rooms, templates and region map go with it. Maps of the game that were made from it stay. Only on a server started with `MAP_BUILDER=1`; otherwise 404. For whoever may use the DM's dashboard; no game has to be open (docs/map-library.md).",
+        "description": "Its rooms, templates and region map go with it. Maps of the game that were made from it stay. Only on a server started with `MAP_BUILDER=1` or `BUILDERS=1`; otherwise 404. For whoever may use the DM's dashboard; no game has to be open (docs/map-library.md).",
         "parameters": [
           {
             "name": "x-screen",
@@ -24658,6 +24772,9 @@
                 }
               }
             }
+          },
+          "503": {
+            "$ref": "#/components/responses/MapsNotRead"
           }
         },
         "x-auth-need": "dm"
@@ -24670,7 +24787,7 @@
         ],
         "summary": "Rename a map project",
         "security": [],
-        "description": "Maps already in the game keep their name. Only on a server started with `MAP_BUILDER=1`; otherwise 404. For whoever may use the DM's dashboard; no game has to be open (docs/map-library.md).",
+        "description": "Maps already in the game keep their name. Only on a server started with `MAP_BUILDER=1` or `BUILDERS=1`; otherwise 404. For whoever may use the DM's dashboard; no game has to be open (docs/map-library.md).",
         "parameters": [
           {
             "name": "x-screen",
@@ -24947,6 +25064,9 @@
                 }
               }
             }
+          },
+          "503": {
+            "$ref": "#/components/responses/MapsNotRead"
           }
         },
         "x-auth-need": "dm"
@@ -24959,7 +25079,7 @@
         ],
         "summary": "Copy a map project",
         "security": [],
-        "description": "The copy has its own rooms, templates, region map and pictures. Only on a server started with `MAP_BUILDER=1`; otherwise 404. For whoever may use the DM's dashboard; no game has to be open (docs/map-library.md).",
+        "description": "The copy has its own rooms, templates, region map and pictures. Only on a server started with `MAP_BUILDER=1` or `BUILDERS=1`; otherwise 404. For whoever may use the DM's dashboard; no game has to be open (docs/map-library.md).",
         "parameters": [
           {
             "name": "x-screen",
@@ -25252,6 +25372,9 @@
                 }
               }
             }
+          },
+          "503": {
+            "$ref": "#/components/responses/MapsNotRead"
           }
         },
         "x-auth-need": "dm"
@@ -25264,7 +25387,7 @@
         ],
         "summary": "Delete a room",
         "security": [],
-        "description": "A room on the region map has to be taken off it first. Only on a server started with `MAP_BUILDER=1`; otherwise 404. For whoever may use the DM's dashboard; no game has to be open (docs/map-library.md).",
+        "description": "A room on the region map has to be taken off it first. Only on a server started with `MAP_BUILDER=1` or `BUILDERS=1`; otherwise 404. For whoever may use the DM's dashboard; no game has to be open (docs/map-library.md).",
         "parameters": [
           {
             "name": "x-screen",
@@ -25365,6 +25488,9 @@
                 }
               }
             }
+          },
+          "503": {
+            "$ref": "#/components/responses/MapsNotRead"
           }
         },
         "x-auth-need": "dm"
@@ -25377,7 +25503,7 @@
         ],
         "summary": "Rename a room",
         "security": [],
-        "description": "The map made of it before keeps its name. Only on a server started with `MAP_BUILDER=1`; otherwise 404. For whoever may use the DM's dashboard; no game has to be open (docs/map-library.md).",
+        "description": "The map made of it before keeps its name. Only on a server started with `MAP_BUILDER=1` or `BUILDERS=1`; otherwise 404. For whoever may use the DM's dashboard; no game has to be open (docs/map-library.md).",
         "parameters": [
           {
             "name": "x-screen",
@@ -25663,6 +25789,9 @@
                 }
               }
             }
+          },
+          "503": {
+            "$ref": "#/components/responses/MapsNotRead"
           }
         },
         "x-auth-need": "dm"
@@ -25675,7 +25804,7 @@
         ],
         "summary": "Copy a room",
         "security": [],
-        "description": "The copy starts at revision 0, with nothing to undo. Only on a server started with `MAP_BUILDER=1`; otherwise 404. For whoever may use the DM's dashboard; no game has to be open (docs/map-library.md).",
+        "description": "The copy starts at revision 0, with nothing to undo. Only on a server started with `MAP_BUILDER=1` or `BUILDERS=1`; otherwise 404. For whoever may use the DM's dashboard; no game has to be open (docs/map-library.md).",
         "parameters": [
           {
             "name": "x-screen",
@@ -25826,6 +25955,9 @@
                 }
               }
             }
+          },
+          "503": {
+            "$ref": "#/components/responses/MapsNotRead"
           }
         },
         "x-auth-need": "dm"
@@ -25838,7 +25970,7 @@
         ],
         "summary": "Bring in a map file",
         "security": [],
-        "description": "With `check=1` nothing is kept: the answer says what is in the file. Without it the map is added beside the others, never over one. Only on a server started with `MAP_BUILDER=1`; otherwise 404. For whoever may use the DM's dashboard; no game has to be open (docs/map-library.md).",
+        "description": "With `check=1` nothing is kept: the answer says what is in the file. Without it the map is added beside the others, never over one. Only on a server started with `MAP_BUILDER=1` or `BUILDERS=1`; otherwise 404. For whoever may use the DM's dashboard; no game has to be open (docs/map-library.md).",
         "parameters": [
           {
             "name": "x-screen",
@@ -26221,6 +26353,9 @@
                 }
               }
             }
+          },
+          "503": {
+            "$ref": "#/components/responses/MapsNotRead"
           }
         },
         "x-auth-need": "dm"
@@ -26233,7 +26368,7 @@
         ],
         "summary": "One map as a file",
         "security": [],
-        "description": "Its rooms, templates, region map and own pictures. Only on a server started with `MAP_BUILDER=1`; otherwise 404. For whoever may use the DM's dashboard; no game has to be open (docs/map-library.md).",
+        "description": "Its rooms, templates, region map and own pictures. Only on a server started with `MAP_BUILDER=1` or `BUILDERS=1`; otherwise 404. For whoever may use the DM's dashboard; no game has to be open (docs/map-library.md).",
         "parameters": [
           {
             "name": "x-screen",
@@ -26327,6 +26462,9 @@
                 }
               }
             }
+          },
+          "503": {
+            "$ref": "#/components/responses/MapsNotRead"
           }
         },
         "x-auth-need": "dm"
@@ -26339,7 +26477,7 @@
         ],
         "summary": "Where there are maps to take a copy of",
         "security": [],
-        "description": "The games this browser is the DM of, and the campaigns of the library. Only on a server started with `MAP_BUILDER=1`; otherwise 404. For whoever may use the DM's dashboard; no game has to be open (docs/map-library.md).",
+        "description": "The games this browser is the DM of, and the campaigns of the library. Only on a server started with `MAP_BUILDER=1` or `BUILDERS=1`; otherwise 404. For whoever may use the DM's dashboard; no game has to be open (docs/map-library.md).",
         "responses": {
           "200": {
             "description": "The places with maps.",
@@ -26434,6 +26572,9 @@
                 }
               }
             }
+          },
+          "503": {
+            "$ref": "#/components/responses/MapsNotRead"
           }
         },
         "x-auth-need": "dm",
@@ -26476,7 +26617,7 @@
         ],
         "summary": "Take a copy of a map from a game or a campaign",
         "security": [],
-        "description": "The game or campaign is not changed. Name one of the two. Only on a server started with `MAP_BUILDER=1`; otherwise 404. For whoever may use the DM's dashboard; no game has to be open (docs/map-library.md).",
+        "description": "The game or campaign is not changed. Name one of the two. Only on a server started with `MAP_BUILDER=1` or `BUILDERS=1`; otherwise 404. For whoever may use the DM's dashboard; no game has to be open (docs/map-library.md).",
         "requestBody": {
           "required": true,
           "content": {
@@ -26758,6 +26899,9 @@
                 }
               }
             }
+          },
+          "503": {
+            "$ref": "#/components/responses/MapsNotRead"
           }
         },
         "x-auth-need": "dm",
@@ -26800,7 +26944,7 @@
         ],
         "summary": "Put a copy of a map in a game or a campaign",
         "security": [],
-        "description": "Name one of the two. The running game and a campaign get each room as a map that can be played; a game that is not running gets them when it is next opened. Your map and the copy have nothing to do with each other afterwards. A repeated request adds nothing. Only on a server started with `MAP_BUILDER=1`; otherwise 404. For whoever may use the DM's dashboard; no game has to be open (docs/map-library.md).",
+        "description": "Name one of the two. The running game and a campaign get each room as a map that can be played; a game that is not running gets them when it is next opened. Your map and the copy have nothing to do with each other afterwards. A repeated request adds nothing. Only on a server started with `MAP_BUILDER=1` or `BUILDERS=1`; otherwise 404. For whoever may use the DM's dashboard; no game has to be open (docs/map-library.md).",
         "parameters": [
           {
             "name": "x-screen",
@@ -26986,6 +27130,9 @@
                 }
               }
             }
+          },
+          "503": {
+            "$ref": "#/components/responses/MapsNotRead"
           }
         },
         "x-auth-need": "dm"
@@ -27485,16 +27632,46 @@
           },
           "dataWritable": {
             "const": false
+          },
+          "preparing": {
+            "type": "object",
+            "description": "Only while the server moves its games into or out of its database at its start (`GAME_STORAGE`); then the answer has `ok`, `uptimeS` and this alone, and every other route answers 503 `PREPARING`.",
+            "properties": {
+              "step": {
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              },
+              "sinceS": {
+                "type": "integer"
+              }
+            }
+          },
+          "database": {
+            "type": "object",
+            "description": "Only when the games are played from the database. Well means that both words are `open`.",
+            "properties": {
+              "state": {
+                "type": "string"
+              },
+              "database": {
+                "type": "string"
+              },
+              "lastCommitAt": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
           }
         },
         "required": [
           "ok",
-          "uptimeS",
-          "clients",
-          "dmConnected",
-          "lastSaveOk",
-          "lastSaveAt"
-        ]
+          "uptimeS"
+        ],
+        "description": "All of `clients`, `dmConnected`, `lastSaveOk` and `lastSaveAt` are there, except while the answer has `preparing`."
       },
       "Backup": {
         "type": "object",
@@ -35129,6 +35306,29 @@
                       "enum": [
                         "AUTH_REQUIRED"
                       ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "MapsNotRead": {
+        "description": "TRY_AGAIN: with `BUILDERS=1` the maps are in the server's database, and it cannot be read at the moment. Nothing was changed.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Error"
+                }
+              ],
+              "properties": {
+                "error": {
+                  "properties": {
+                    "code": {
+                      "const": "TRY_AGAIN"
                     }
                   }
                 }

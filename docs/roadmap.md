@@ -667,14 +667,15 @@ Built after the release of 1.0.0. The suites cover every line here. A table has 
 | Playing with no DM: fights, exploration, story, level-ups and travel run by the table | [Without a DM](getting-started.md#playing-with-no-dm) | on |
 | Character Builder without a game, and as one file that needs no server | [Character Builder](character-builder.md), [one file](character-builder-file.md) | on |
 | Hero files, and heroes from a character sheet PDF | [Hero files](hero-files.md), [sheet PDF](sheet-pdf.md) | on |
-| Whole monsters, built or pasted | [Monster builder](monster-builder.md) | on |
+| The builders as tools of their own: heroes, monsters, homebrew and maps made, kept and saved as files with no game, and added to a campaign or a game | [Library of the builders](builder-library.md), [Homebrew Builder](homebrew-builder.md), [map library](map-library.md) | heroes on; the others off: `BUILDERS` |
+| Whole monsters, built, pasted, or read from a PDF or a filled in sheet | [Monster builder](monster-builder.md) | on |
 | Maps from a picture, a PDF or a Universal VTT file | [Bring in a map](map-import.md) | on |
 | Lighting and surface effects over the map; speed on real tablets and phones is not measured yet | [Lighting and surfaces](map-effects.md) | off: each screen chooses in Settings |
 | Backup of the whole installation, checked and tried out | [Back up everything](backup-and-restore.md) | on |
 | A server that offers only some tools, or no campaign | [DM dashboard](dm-dashboard.md#choosing-the-tools) | as set |
 | Homebrew: checked, installed, chosen for each game, passed on; from a PDF, text or a table | [Workshop](workshop.md), [standard formats](import-formats.md), [acceptance](engineering/homebrew-acceptance.md) | off: `WORKSHOP`, `WORKSHOP_STORE`, `WORKSHOP_CREATORS` |
-| Drawn rooms, art kits, region maps, water and empty space, maps made by number | [Drawing a room](map-builder-draw.md), [switching it on](map-builder-release.md) | off: `MAP_BUILDER` |
-| Playing from a SQLite database, together with homebrew and drawings; the heroes, monsters, gear and spells of each game are also kept as rows, which nothing plays from yet | [Switching to the database](engineering/switching-to-the-database.md), [the game in rows](engineering/sqlite-foundation.md#the-game-in-rows) | off, for test installations: `EXPERIMENTAL_DATABASE` |
+| Drawn rooms, art kits, region maps, water and empty space, maps made by number | [Drawing a room](map-builder-draw.md), [switching it on](map-builder-release.md) | off: `MAP_BUILDER` or `BUILDERS` |
+| Playing from a SQLite database, together with homebrew and drawings; the server can move its games there and back by itself, and can keep them in tables | [Switching to the database](engineering/switching-to-the-database.md), [the game in rows](engineering/sqlite-foundation.md#the-game-in-rows) | off: `GAME_STORAGE`; for test installations `EXPERIMENTAL_DATABASE`, `EXPERIMENTAL_DATABASE_TABLES` |
 | A ready-made image, campaign ZIPs and an installer | [Selected campaigns](selected-campaigns.md), [release downloads](release-downloads.md) | built, not published |
 
 Not built: the local assistants (Phases 8 and 9), and more than one game at once.
