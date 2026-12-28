@@ -779,6 +779,7 @@ button:disabled { opacity: .4; cursor: default; }
 /* Find, above the menu tabs (lookup.js): the box in a row with its word, the matches below it in a scrolling list */
 .find-row { display: flex; align-items: center; gap: 6px; font-weight: 600; color: var(--accent); } .find-row input { flex: 1; min-width: 0; }
 #lookupOut { max-height: 45vh; overflow-y: auto; } #lookupOut:empty, #lookupOut:empty + #lookupNote { display: none; }
+#srdCredit { margin-top: 4px; font-size: var(--fs-small); color: var(--dim); overflow-wrap: anywhere; } #srdCredit summary { cursor: pointer; } #srdCredit p { margin: 4px 0; } #srdCredit a { color: var(--accent); }
 #findBtn { margin: 4px 8px 4px 0; }
 #lookupQ { width: 100%; font-size: var(--fs-player); padding: 7px; } .lk { border-bottom: 1px solid var(--tint-line); padding: 3px 0; } .lk summary small { color: var(--dim); } .lk .note-body { font-size: var(--fs-compact); max-height: 50vh; overflow: auto; }
 .lk-own { border-left: 3px solid var(--acc, var(--accent)); padding-left: 6px; }

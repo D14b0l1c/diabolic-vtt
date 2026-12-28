@@ -79,3 +79,14 @@ test("the notices name no local paths", () => {
     assert.doesNotMatch(text, /[A-Za-z]:\\|\/Users\/|\/home\/|\\Users\\/, f + " names a local path");
   }
 });
+
+test("the page shows the SRD 5.1 attribution of LICENSE-SRD.md by the Find box, with its links", () => {
+  const statement = read("LICENSE-SRD.md").split("\n").find(l => l.startsWith("This work includes material"));
+  const credit = read("app/client/index.html").match(/<details id="srdCredit">([\s\S]*?)<\/details>/);
+  assert.ok(credit, "a fold-out, closed by default, for both roles");
+  const text = credit[1].match(/<p>(This work includes[\s\S]*?)<\/p>/)[1].replace(/<[^>]+>/g, "");
+  assert.equal(text, statement);
+  const links = [...credit[1].matchAll(/<a href="([^"]+)" target="_blank" rel="noopener noreferrer">/g)].map(m => m[1]);
+  assert.deepEqual(links, ["https://dnd.wizards.com/resources/systems-reference-document",
+    "https://creativecommons.org/licenses/by/4.0/legalcode", "/srd/SRD_CC_v5.1.pdf", "https://www.dndbeyond.com/srd"]);
+});
