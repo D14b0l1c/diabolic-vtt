@@ -85,7 +85,9 @@
     "POST /api/v1/workshop/imports/{id}": ["workshop-import"],
     "POST /api/v1/workshop/imports/{id}/file": ["workshop-import"],
     "POST /api/v1/workshop/imports/{id}/mapping": ["workshop-import"],
+    "POST /api/v1/workshop/imports/{id}/parts": ["workshop-import"],
     "POST /api/v1/workshop/imports/{id}/install": ["workshop-install", "workshop-rooms"],
+    "POST /api/v1/workshop/export": ["workshop-out"],
     "POST /api/v1/workshop/rooms/export": ["workshop-rooms-out"],
     "POST /api/v1/workshop/games/{game}/sources": ["workshop-use"]
   },

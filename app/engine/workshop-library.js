@@ -161,6 +161,35 @@ function create({ dataDir, games = () => [], layoutOf = () => "folder", changed 
     const used = new Map((await usedBy(gameId)).releases.map(r => [r.sourceKey, r.releaseId]));
     return (await collections(repo, { ruleset, gameId })).filter(c => !own(c)).map(c => ({ ...c, inGame: used.get(c.sourceKey) || null }));
   });
+  // A release and the homebrew it needs, what is needed first: [{ releaseId, pack, digest, shareable, needs }].
+  async function withHomebrew(id, got = new Map()) {
+    if (got.has(id)) return got;
+    const r = await repo.readRelease(id, { principal: KEEPER }), whole = r && r.type === "homebrew" && await repo.exportRelease(id, { principal: KEEPER });
+    if (!whole) refuse(404, "NOT_FOUND", "There is no such collection here any more. Open the list again.");
+    const needs = [];
+    for (const d of r.dependencies) if (d.releaseId) {
+      const app = own({ sourceId: d.source }); if (!app) await withHomebrew(d.releaseId, got);
+      const { version, digest } = await repo.readRelease(d.releaseId, { principal: KEEPER }); needs.push({ source: d.source, version, digest, withApp: app });
+    }
+    return got.set(id, { releaseId: id, pack: whole.pack, digest: whole.digest, shareable: whole.shareable, needs });
+  }
+  const nameOf = c => c.pack.source.id + " " + c.pack.packVersion;
+  const heldBy = all => { const no = [...all.values()].find(c => !c.shareable); return no ? `${nameOf(no)} does not say that it may be passed on. Whoever made it says so in the file's license.` : null; };
+  // Every installed version, and whether it may be passed on: only when its license and those of all it needs say so.
+  const outgoing = told(async (repo, { ruleset }) => {
+    const out = [];
+    for (const c of (await collections(repo, { ruleset })).filter(c => !own(c))) for (const { releaseId } of c.releases) {
+      const all = await withHomebrew(releaseId), { pack, needs } = all.get(releaseId);
+      out.push({ releaseId, id: pack.source.id, author: pack.source.author || NO_AUTHOR, version: pack.packVersion, entries: pack.entries.length, dmOnly: pack.entries.filter(e => e.dmOnly).length, needs: needs.filter(d => !d.withApp).map(d => d.source + " " + d.version), held: heldBy(all) });
+    }
+    return out;
+  });
+  // These versions with all the homebrew they need, for engine/homebrew-bundle.js.
+  const packed = told(async (repo, ids) => {
+    const all = new Map(); for (const id of ids) await withHomebrew(id, all);
+    const held = heldBy(all); if (held) refuse(409, "NOT_SHAREABLE", held);
+    return [...all.values()];
+  });
   const view = (gameId, { releases, bindings }) => ({ game: gameId, releases, entries: bindings.length, tag: `"${sha(JSON.stringify([gameId, releases.map(r => r.releaseId), bindings])).slice(0, 32)}"` });
   const game = told(async (repo, gameId) => view(gameId, await usedBy(gameId)));
 
@@ -218,7 +247,7 @@ function create({ dataDir, games = () => [], layoutOf = () => "folder", changed 
   }));
 
   const close = async () => { await stocked; if (storage) await storage.close(); };
-  return { context, install, sources, game, use, copy, contentOf, effectsOf, creaturesOf, originOf, usesOf, readUses, putBack, close, opened: started };
+  return { context, install, sources, outgoing, packed, game, use, copy, contentOf, effectsOf, creaturesOf, originOf, usesOf, readUses, putBack, close, opened: started };
 }
 
 module.exports = { create, LibraryError };

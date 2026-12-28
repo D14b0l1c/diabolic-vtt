@@ -70,6 +70,7 @@ const ROUTES = Object.freeze([
   { path: "/api/v1/workshop/capabilities", need: "player" },
   { path: "/api/v1/workshop/imports", need: "dm" },
   { prefix: "/api/v1/workshop/imports/", need: "dm" },
+  { path: "/api/v1/workshop/export", need: "dm" },
   { path: "/api/v1/workshop/rooms", need: "dm" },
   { path: "/api/v1/workshop/rooms/export", need: "dm" },
   { path: "/api/v1/workshop/sources", need: "dm" },

@@ -19,7 +19,7 @@ function actorFor(who, gameId, requestId) {
 
 // What this server's Workshop does for this actor. A kind or a format is listed only once files of it can really be checked.
 function capabilities(actor, { store = false } = {}) {
-  return { version: VERSION, role: actor.role, game: actor.gameId, operations: actor.role === "dm" ? ["capabilities", "imports", ...(store ? ["install", "sources"] : [])] : ["capabilities"], kinds: [...Kinds.KINDS], formats: ["homebrew-json", "csv", "rooms-zip"] };
+  return { version: VERSION, role: actor.role, game: actor.gameId, operations: actor.role === "dm" ? ["capabilities", "imports", ...(store ? ["install", "sources"] : [])] : ["capabilities"], kinds: [...Kinds.KINDS], formats: ["homebrew-json", "csv", "rooms-zip", "bundle-zip"] };
 }
 
 module.exports = { PREFIX, VERSION, owns, actorFor, capabilities };

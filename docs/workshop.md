@@ -148,7 +148,7 @@ Tick the rooms you want and press **Add to this game**. This needs no database, 
 - All the chosen rooms are added, or none when the game has no space for them. Exits to other rooms are not in these files.
 - A ZIP carries the pictures it was given. Send on only what you may.
 
-**Passing rooms on.** Under **Pass rooms on to another game**, tick rooms of this game and save them as `rooms.zip`, which the Homebrew panel of another
+**Passing rooms on.** Under **Pass homebrew on to another game**, tick rooms of this game and save them as `rooms.zip`, which the Homebrew panel of another
 game or server takes as above. Finished rooms and drawings go in ZIPs of their own.
 
 - A finished room goes with its picture, walls, doors, lights, areas and scale, as they are now. An open door stays open.
@@ -158,6 +158,24 @@ game or server takes as above. Finished rooms and drawings go in ZIPs of their o
   uploaded yourself: that is yours to know.
 - A campaign's own maps are not in the list. They go with the campaign.
 - Together at most 60 MB, which is what another game takes at once.
+
+## One file with everything
+
+Under **Pass homebrew on to another game** the DM ticks installed collections, finished rooms and drawings, and saves them as one ZIP,
+`homebrew.zip`. (Rooms of one kind alone are a `rooms.zip`, as above.) It needs no network on either side: carry it on a stick if you like.
+
+- **A collection goes exactly as it is installed**, one version of it, so the other server knows it for the same one. The homebrew it needs goes along. What
+  comes with the app, such as the basic rules, does not: the other server has it.
+- **Only what may be passed on.** The file's `license` must say `"redistribution": "allowed"`, or `"with-attribution"` with the credit in `attribution`;
+  the same for all it needs. Saying nothing is not a yes. For a table, choose it at **May others have it?** when you explain the columns. An
+  installed version never changes, so to clear one, install a new version that says so.
+- **Everything written in a collection goes along**, also entries for the DM only and fields the app does not know. The list counts the entries for the DM
+  only; they stay marked so. Nothing about this server, its games, heroes or players is in the file.
+- **Taking it in:** choose the ZIP in the Homebrew panel. It lists its parts, what is needed first at the top. **Look at it** shows a part like
+  any file you were sent, and you install it there or leave it. Nothing is installed by itself, and no game uses a collection until you say so.
+- A part that was changed or damaged on the way is named and cannot be used; the others can. `homebrew.json` in the ZIP says of each collection which
+  versions of others it was made with, each by its digest. Each file in the ZIP can also be sent by itself.
+- Heroes are not in it. At most 60 MB together.
 
 ## Installing, and the games that use it
 
@@ -194,7 +212,7 @@ The routes are under `/api/v1/workshop/`, and that is their only name. `/api/wor
 `GET /api/v1/workshop/capabilities` answers a connected screen (`x-connection`) or, in protected mode, a signed-in session:
 
 ```json
-{ "version": 1, "role": "dm", "game": "g-1a2b3c4d5e", "operations": ["capabilities", "imports"], "kinds": ["item", "spell", "weapon", "armor", "magic-item", "feat", "background", "race", "ability", "subclass", "class", "effect", "monster"], "formats": ["homebrew-json", "csv", "rooms-zip"] }
+{ "version": 1, "role": "dm", "game": "g-1a2b3c4d5e", "operations": ["capabilities", "imports"], "kinds": ["item", "spell", "weapon", "armor", "magic-item", "feat", "background", "race", "ability", "subclass", "class", "effect", "monster"], "formats": ["homebrew-json", "csv", "rooms-zip", "bundle-zip"] }
 ```
 
 `kinds` and `formats` list what this server can really check. Read them instead of guessing from the app's version.

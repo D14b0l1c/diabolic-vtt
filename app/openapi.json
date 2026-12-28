@@ -9947,6 +9947,135 @@
         "x-auth-need": "dm"
       }
     },
+    "/api/v1/workshop/imports/{id}/parts": {
+      "post": {
+        "tags": [
+          "Workshop"
+        ],
+        "summary": "One file of a ZIP with several, as an import of its own",
+        "security": [
+          {
+            "dmConnection": []
+          }
+        ],
+        "description": "Only on a server started with `WORKSHOP=1`; otherwise 404. The DM's. The part is checked like a file that was sent, and then looked at, chosen from and installed like one.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The import's id.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "required": true,
+            "description": "8 to 100 letters, digits or `. : _ -`, new for every file.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "part"
+                ],
+                "properties": {
+                  "part": {
+                    "type": "integer",
+                    "description": "The part's `n`."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The new import, waiting to be looked at.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkshopImport"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`BAD_JSON` or `KEY_REQUIRED`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/DmRequired"
+          },
+          "404": {
+            "description": "`NOT_FOUND`: the Workshop is off, or no such import in this game.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`NOT_READY`: the import does not hold several files. `BAD_PART`: there is no such part, or it cannot be used. `KEY_REUSED`, `STALE_CONNECTION` or `GAME_CHANGED`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "`LIMIT_EXCEEDED`: the part is larger than such a file may be. `TOO_LARGE`: the request itself is over 4096 bytes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`QUEUE_FULL`: other files are still being checked.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "507": {
+            "description": "`SPACE_REQUIRED`: too many imports are kept, or the disk is full.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-auth-need": "dm"
+      }
+    },
     "/api/v1/workshop/imports/{id}/install": {
       "post": {
         "tags": [
@@ -10283,6 +10412,258 @@
           },
           "507": {
             "description": "`SPACE_REQUIRED`: the disk is full, or the game keeps no more maps. `MAP_STORAGE_FULL`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-auth-need": "dm"
+      }
+    },
+    "/api/v1/workshop/export": {
+      "get": {
+        "tags": [
+          "Workshop"
+        ],
+        "summary": "The installed collections, and which may be passed on",
+        "security": [
+          {
+            "dmConnection": []
+          }
+        ],
+        "description": "Only on a server started with `WORKSHOP=1`; otherwise 404. The DM's. Without `WORKSHOP_STORE=1` the list is empty.",
+        "responses": {
+          "200": {
+            "description": "Every installed version.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "collections"
+                  ],
+                  "properties": {
+                    "collections": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "releaseId",
+                          "id",
+                          "author",
+                          "version",
+                          "entries",
+                          "dmOnly",
+                          "needs",
+                          "held"
+                        ],
+                        "properties": {
+                          "releaseId": {
+                            "type": "string"
+                          },
+                          "id": {
+                            "type": "string"
+                          },
+                          "author": {
+                            "type": "string"
+                          },
+                          "version": {
+                            "type": "string"
+                          },
+                          "entries": {
+                            "type": "integer"
+                          },
+                          "dmOnly": {
+                            "type": "integer",
+                            "description": "How many of the entries are for the DM only."
+                          },
+                          "needs": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "Homebrew that goes along."
+                          },
+                          "held": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "description": "Why it cannot be passed on."
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/DmRequired"
+          },
+          "404": {
+            "description": "`NOT_FOUND`: the Workshop is off.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "`METHOD_NOT_ALLOWED`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`STALE_CONNECTION` or `GAME_CHANGED`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "`STORAGE_BUSY` or `STORAGE_UNAVAILABLE`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-auth-need": "dm"
+      },
+      "post": {
+        "tags": [
+          "Workshop"
+        ],
+        "summary": "Collections and rooms together as a ZIP",
+        "security": [
+          {
+            "dmConnection": []
+          }
+        ],
+        "description": "Only on a server started with `WORKSHOP=1`; otherwise 404. The DM's. The ZIP is one that `POST /api/v1/workshop/imports` takes with `purpose: rooms`. The homebrew a collection needs goes along. Nothing is written.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "At least one id in all.",
+                "properties": {
+                  "collections": {
+                    "type": "array",
+                    "maxItems": 100,
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "`releaseId`s."
+                  },
+                  "maps": {
+                    "type": "array",
+                    "maxItems": 100,
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Ids of rooms with `as` `map`."
+                  },
+                  "drawings": {
+                    "type": "array",
+                    "maxItems": 100,
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Ids of rooms with `as` `drawing`."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The ZIP.",
+            "content": {
+              "application/zip": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`BAD_JSON` or `BAD_REQUEST`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/DmRequired"
+          },
+          "404": {
+            "description": "`NOT_FOUND`: the Workshop is off, or there is no such collection or room.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "`METHOD_NOT_ALLOWED`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`NOT_SHAREABLE`: the license of a collection, or of one it needs, does not say that it may be passed on. `PICTURE_NOT_CLEARED`, `STALE_CONNECTION` or `GAME_CHANGED`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "`LIMIT_EXCEEDED`: over 60 MB together. `TOO_LARGE`: the request itself is over 256 KB.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "`STORAGE_BUSY` or `STORAGE_UNAVAILABLE`.",
             "content": {
               "application/json": {
                 "schema": {
@@ -20042,6 +20423,7 @@
               "inspected",
               "needs_mapping",
               "ready",
+              "opened",
               "failed"
             ]
           },
@@ -20072,6 +20454,7 @@
               "homebrew-json",
               "csv",
               "rooms-zip",
+              "bundle-zip",
               "zip",
               "map-setup",
               "saved-game",
@@ -20173,6 +20556,79 @@
                   "kinds": {
                     "type": "object"
                   }
+                }
+              }
+            }
+          },
+          "parts": {
+            "type": "array",
+            "description": "Only of a ZIP with several files (`opened`): each can become an import of its own. `digest` is that of the collection, `needs` the versions it was made with, `fault` why the part cannot be used.",
+            "items": {
+              "type": "object",
+              "required": [
+                "n",
+                "as",
+                "name"
+              ],
+              "properties": {
+                "n": {
+                  "type": "integer"
+                },
+                "as": {
+                  "enum": [
+                    "collection",
+                    "maps",
+                    "drawings",
+                    "unknown"
+                  ]
+                },
+                "name": {
+                  "type": "string"
+                },
+                "version": {
+                  "type": "string"
+                },
+                "author": {
+                  "type": "string"
+                },
+                "digest": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "needs": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "source": {
+                        "type": "string"
+                      },
+                      "version": {
+                        "type": "string"
+                      },
+                      "digest": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "withApp": {
+                        "type": "boolean",
+                        "description": "It comes with the app."
+                      }
+                    }
+                  }
+                },
+                "rooms": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "fault": {
+                  "type": "string"
                 }
               }
             }

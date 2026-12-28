@@ -12270,6 +12270,17 @@ function homebrewRoomsZip({ as, rooms: ids }) {
     return { name: mapName(r.name), ext: drawnPicture(picture).ext, picture, configuration: MapConfiguration.resolveConfiguration(r.id, () => roomSetups.load(GAME_ID, r.id), () => null).configuration }; }));
   return zip.length > most ? large() : zip;
 }
+// Installed collections with the homebrew they need, and rooms of the running game, in one ZIP (engine/homebrew-bundle.js).
+async function homebrewBundle({ collections = [], maps = [], drawings = [] }) {
+  const no = (status, code, message) => { throw new ImportStaging.ImportError(status, code, message); }, some = v => Array.isArray(v) && v.length <= 100 && v.every(x => typeof x === "string") && new Set(v).size === v.length;
+  if (![collections, maps, drawings].every(some) || !(collections.length + maps.length + drawings.length)) no(400, "BAD_REQUEST", "Send { collections, maps, drawings }: lists of ids, at most 100 of each, and at least one id.");
+  if (collections.length && !homebrewLibrary) no(404, "NOT_FOUND", "This server installs no collections (WORKSHOP_STORE is off).");
+  // (the rooms first: they are the running game's, which may be another one once the database has answered)
+  const rooms = (as, ids) => ids.length ? { names: homebrewRoomsHere().filter(r => r.as === as && ids.includes(r.id)).map(r => r.name), zip: homebrewRoomsZip({ as, rooms: ids }) } : null;
+  const parts = { maps: rooms("map", maps), drawings: rooms("drawing", drawings) }, zip = require("./engine/homebrew-bundle.js").pack({ ...parts, collections: collections.length ? await homebrewLibrary.packed(collections) : [] });
+  if (zip.length > ImportStaging.LIMITS.roomBytes) no(413, "LIMIT_EXCEEDED", "Together this is larger than the " + Math.floor(ImportStaging.LIMITS.roomBytes / 1048576) + " MB another game takes at once. Choose less.");
+  return zip;
+}
 function workshopActor(req, res) {
   const c = senderConnection(req), signedIn = principalOf(req);
   const who = signedIn ? (req.headers["x-connection"] && !c ? null : { dm: signedIn.role === "dm", name: signedIn.name }) : c;
@@ -12303,7 +12314,7 @@ function workshopRoute(req, res, p, query) {
       return v1Json(res, 201, job, { Location: "/api/v1/workshop/imports/" + job.id });
     }));
   }
-  const one = p.match(/^\/api\/v1\/workshop\/imports\/([^/]+)(\/file|\/mapping|\/entries|\/install)?$/);
+  const one = p.match(/^\/api\/v1\/workshop\/imports\/([^/]+)(\/file|\/mapping|\/entries|\/parts|\/install)?$/);
   if (one && one[2] === "/file") {
     if (req.method !== "PUT") return only("PUT");
     const most = imports.limitOf(actor, one[1]);
@@ -12319,11 +12330,22 @@ function workshopRoute(req, res, p, query) {
     }));
   }
   const readJson = b => { try { const v = JSON.parse(b.toString("utf8")); if (v && typeof v === "object" && !Array.isArray(v)) return v; } catch {} throw new WorkshopLibrary.LibraryError(400, "BAD_JSON", "The request must be a JSON object."); };
+  const sendZip = (zip, name) => {
+    res.writeHead(200, { "Content-Type": "application/zip", "Content-Length": zip.length, "Cache-Control": "no-store", "Content-Disposition": 'attachment; filename="' + name + '"', "X-Content-Type-Options": "nosniff" }); return res.end(zip);
+  };
   if (p === "/api/v1/workshop/rooms") return req.method === "GET" ? answer(() => v1Json(res, 200, { rooms: homebrewRoomsHere().map(({ as, id, name, stays, held }) => ({ as, id, name, stays, held })) })) : only("GET");
   if (p === "/api/v1/workshop/rooms/export") {
     if (req.method !== "POST") return only("POST");
-    return body(req, res, 256 * 1024, b => answer(() => { const zip = homebrewRoomsZip(readJson(b));
-      res.writeHead(200, { "Content-Type": "application/zip", "Content-Length": zip.length, "Cache-Control": "no-store", "Content-Disposition": 'attachment; filename="rooms.zip"', "X-Content-Type-Options": "nosniff" }); return res.end(zip); }));
+    return body(req, res, 256 * 1024, b => answer(() => sendZip(homebrewRoomsZip(readJson(b)), "rooms.zip")));
+  }
+  if (p === "/api/v1/workshop/export") {
+    if (req.method === "GET") return answer(async () => v1Json(res, 200, { collections: homebrewLibrary ? await homebrewLibrary.outgoing({ ruleset: Rulesets.DEFAULT }) : [] }));
+    if (req.method !== "POST") return only("GET", "POST");
+    return body(req, res, 256 * 1024, b => answer(async () => sendZip(await homebrewBundle(readJson(b)), "homebrew.zip")));
+  }
+  if (one && one[2] === "/parts") {
+    if (req.method !== "POST") return only("POST");
+    return body(req, res, 4096, b => answer(() => { const job = imports.take(actor, one[1], readJson(b).part, req.headers["idempotency-key"]); return v1Json(res, 201, job, { Location: "/api/v1/workshop/imports/" + job.id }); }));
   }
   if (one && one[2] === "/install") {
     if (req.method !== "POST") return only("POST");

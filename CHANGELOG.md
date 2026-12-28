@@ -42,6 +42,7 @@ Campaign packs have their own versions and notes in their folders under `campaig
 - A homebrew file can hold [a whole new class](docs/workshop.md#classes) with paths of its own: hit die, saves, training, features by level, spells and starting gear. The hero builder offers it, and a hero of it is built, saved and levelled from 1 to 20 like any other, also in a game that no longer has the file. What its features do is read at the table.
 - A homebrew file can [depend on the basic rules or on a shipped campaign's monsters](docs/workshop.md#installing-and-the-games-that-use-it) in the version it names.
 - The DM can [pass rooms on](docs/workshop.md#rooms): rooms of a game, finished or as they were drawn, are saved as a ZIP from the Homebrew panel, and another game takes it there. The list says what stays behind.
+- Homebrew [goes from one server to another in one file](docs/workshop.md#one-file-with-everything): collections with all the homebrew they need, rooms and drawings. What nobody has cleared for passing on stays out, and the other DM looks at each part before it is installed.
 
 ### Changed
 

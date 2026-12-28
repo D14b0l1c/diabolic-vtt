@@ -1,6 +1,6 @@
 "use strict";
 // The DM's Homebrew panel: a file is sent, its problems and what it would add are shown, and what was shown is installed; below it,
-// which version of each collection this game uses, and the game's own rooms to pass on as a ZIP (docs/workshop.md; /api/v1/workshop, DM connection only). It fills
+// which version of each collection this game uses, and what can be passed on as a ZIP (docs/workshop.md; /api/v1/workshop, DM connection only). It fills
 // <details id="workshop">, which stays hidden while the server's Workshop is off. controller(host) is the part without a page, for tests.
 (function (root, factory) {
   const api = factory();
@@ -19,7 +19,7 @@
 
   // host: fetch, headers(), confirm(text), wait(ms), newKey(), render(), save(blob, name)
   function controller(host) {
-    const c = { able: null, busy: "", message: "", bad: false, file: null, tag: "", entries: [], total: 0, sources: null, game: null, picked: {}, clash: null, rooms: null };
+    const c = { able: null, busy: "", message: "", bad: false, file: null, tag: "", entries: [], total: 0, sources: null, game: null, picked: {}, clash: null, bundle: null, done: [], rooms: null, collections: null };
     const can = op => !!c.able && c.able.operations.includes(op);
     const run = async (doing, work) => {
       if (c.busy) return false;
@@ -50,34 +50,40 @@
     // Waits until the server has looked at the file, then reads what it would add.
     async function settled() {
       for (let i = 0; ; i++) {
-        const r = await call("/imports/" + c.file.id); c.file = await r.json(); c.tag = r.headers.get("etag");
-        if (["needs_mapping", "ready", "inspected", "failed"].includes(c.file.state)) break;
+        const r = await call("/imports/" + c.file.id); c.file = { ...await r.json(), part: c.file.part }; c.tag = r.headers.get("etag");
+        if (["needs_mapping", "ready", "opened", "inspected", "failed"].includes(c.file.state)) break;
         if (i >= WAITS) throw Error("The server is still checking the file. Press Check again in a moment."); await host.wait(i < 10 ? 200 : 1000);
       }
       c.entries = []; c.total = 0; if (c.file.state === "ready") await more();
     }
     async function more() { const p = await (await call(`/imports/${c.file.id}/entries?from=${c.entries.length}&limit=${PAGE}`)).json(); c.entries = [...c.entries, ...p.entries]; c.total = p.total; }
     const drop = async () => { const old = c.file; Object.assign(c, { file: null, tag: "", entries: [], total: 0 }); if (old) await call("/imports/" + old.id, { method: "DELETE" }).catch(() => {}); };
+    const dropBundle = async () => { const old = c.bundle; Object.assign(c, { bundle: null, done: [] }); if (old) await call("/imports/" + old.id, { method: "DELETE" }).catch(() => {}); };
     c.send = file => run("Checking the file...", async () => {
-      await drop();
+      await drop(); await dropBundle();
       c.file = await (await send("POST", "/imports", { purpose: /\.zip$/i.test(file.name) ? "rooms" : "content", fileName: file.name, declaredBytes: file.size }, { "Idempotency-Key": host.newKey() })).json();
       try { await call(`/imports/${c.file.id}/file`, { method: "PUT", body: file }); } catch (e) { await drop(); throw e; }
-      await settled();
+      await opened();
     });
-    c.again = () => run("Checking the file...", settled);
+    // A file with several in it stays, and each of them becomes the file that is looked at.
+    async function opened() { await settled(); if (c.file.state === "opened") Object.assign(c, { bundle: c.file, file: null, tag: "", done: [] }); }
+    c.part = n => run("Checking the file...", async () => { await drop(); c.file = { ...await (await send("POST", `/imports/${c.bundle.id}/parts`, { part: n }, { "Idempotency-Key": host.newKey() })).json(), part: n }; await settled(); });
+    c.closeBundle = () => run("Closing...", async () => { await drop(); await dropBundle(); });
+    c.again = () => run("Checking the file...", opened);
     c.more = () => run("Reading...", more);
     c.close = () => run("Closing...", drop);
     // mapping: a table's columns, as docs/workshop.md writes them; select: "all", "valid" or a list of "kind:id"
     c.map = mapping => run("Checking the table...", async () => { await send("PUT", `/imports/${c.file.id}/mapping`, mapping, { "If-Match": c.tag }); await settled(); });
     c.choose = select => c.map({ ...(c.file.mapping || {}), select });
     c.install = () => run("Installing...", async () => {
+      const part = c.file.part, finished = async () => { await drop(); if (part !== undefined) c.done.push(part); };
       if (c.file.preview.rooms) {
         const done = await once("POST", `/imports/${c.file.id}/install`, { digest: c.file.preview.digest }, c.tag), some = as => done.rooms.filter(r => r.as === as).map(r => r.name).join(", ");
-        await drop(); c.message = (done.status === "unchanged" ? "This game has them already. " : "") + [some("map") && "On the Map tab, in the list of maps: " + some("map") + ".", some("drawing") && "On the drawing page, to look at and put in the game: " + some("drawing") + "."].filter(Boolean).join(" ") + " Players see none of it yet."; return;
+        await finished(); c.message = (done.status === "unchanged" ? "This game has them already. " : "") + [some("map") && "On the Map tab, in the list of maps: " + some("map") + ".", some("drawing") && "On the drawing page, to look at and put in the game: " + some("drawing") + "."].filter(Boolean).join(" ") + " Players see none of it yet."; return;
       }
       const name = c.file.preview.source.id + " " + c.file.preview.packVersion;
       const done = await once("POST", `/imports/${c.file.id}/install`, { digest: c.file.preview.digest }, c.tag);
-      await drop(); await readGame();
+      const picked = c.picked; await finished(); await readGame(); Object.assign(c.picked, picked); // (what was chosen and not used yet stays chosen)
       const mine = c.sources.find(s => s.releases.some(r => r.releaseId === done.releaseId)); if (mine) c.picked[mine.sourceKey] = done.releaseId;
       c.message = `${name} is installed. Press "Use these in this game" to play with it.`;
     });
@@ -104,12 +110,14 @@
       }
       await readGame(); c.message = releases.length ? "The game uses these now." : "The game uses no homebrew now.";
     });
-    // The game's own rooms, to be saved as a ZIP that another game takes. as: "map" (finished) or "drawing".
-    c.readRooms = () => run("Reading...", async () => { c.rooms = (await (await call("/rooms")).json()).rooms; });
-    c.saveRooms = (as, rooms) => run("Making the ZIP...", async () => {
-      if (!rooms.length) throw Error("Tick the rooms you want first.");
-      const r = await send("POST", "/rooms/export", { as, rooms }); host.save(await r.blob(), "rooms.zip");
-      c.message = count(rooms.length, "room") + " saved as rooms.zip. Exits, creatures, pins, notes and what has happened there stay in this game. Pass on only pictures you may.";
+    // What can be passed on: installed collections, and the game's own rooms and drawings.
+    c.readOwn = () => run("Reading...", async () => { const list = async path => (await call(path)).json(), { rooms } = await list("/rooms"), { collections } = await list("/export"); Object.assign(c, { rooms, collections }); });
+    // ticked: { collections, maps, drawings }, lists of ids. Rooms of one kind alone are a ZIP of rooms; anything else is one file with several in it.
+    c.save = ({ collections = [], maps = [], drawings = [] }) => run("Making the ZIP...", async () => {
+      const n = collections.length + maps.length + drawings.length, alone = !collections.length && !(maps.length && drawings.length); if (!n) throw Error("Tick what you want first.");
+      const r = await (alone ? send("POST", "/rooms/export", { as: maps.length ? "map" : "drawing", rooms: [...maps, ...drawings] }) : send("POST", "/export", { collections, maps, drawings })), name = alone ? "rooms.zip" : "homebrew.zip"; host.save(await r.blob(), name);
+      c.message = [collections.length && count(collections.length, "collection"), maps.length + drawings.length && count(maps.length + drawings.length, "room")].filter(Boolean).join(" and ") + " saved as " + name + "."
+        + (maps.length + drawings.length ? " Exits, creatures, pins, notes and what has happened there stay in this game. Pass on only pictures you may." : "") + (collections.length ? " Everything written in a collection goes along, also what only a DM sees." : "");
     });
     return c;
   }
@@ -136,7 +144,7 @@
       (c.file.findingCount > all.length ? `<p class="hint">These are the first ${all.length} of ${c.file.findingCount}.</p>` : "");
   }
   function table(c) {
-    const t = c.file.table, was = c.file.mapping || {}, guess = t.proposal, kinds = t.choices.kinds, columns = was.columns || guess.columns, unit = (was.units || guess.units || {}).weight || "", kind = was.kind || guess.kind || "";
+    const t = c.file.table, was = c.file.mapping || {}, guess = t.proposal, kinds = t.choices.kinds, columns = was.columns || guess.columns, unit = (was.units || guess.units || {}).weight || "", kind = was.kind || guess.kind || "", pass = ((was.license || guess.license || {}).redistribution || "").replace("unknown", "");
     const field = i => { const at = columns.find(x => x.column === t.headers[i]); return (at && at.field) || ""; };
     const fields = [...new Set([...t.choices.common, ...Object.values(kinds).flat()])];
     return `<form data-w="table"><p>${count(t.rows, "row")}. Say what the table is and what its columns mean.</p>
@@ -145,6 +153,7 @@
       <label>Version <input name="packVersion" required maxlength="40" value="${esc(was.packVersion || "")}" placeholder="1.0.0"></label>
       <label>Each row is <select name="kind">${option("", "said by a column", kind)}${Object.keys(kinds).map(k => option(k, words(k), kind)).join("")}</select></label>
       <label>Weights are in <select name="unit">${option("", "not said", unit)}${option("lb", "pounds", unit)}${option("kg", "kilograms", unit)}</select></label>
+      <label>May others have it? <select name="pass">${option("", "I don't know", pass)}${option("allowed", "yes", pass)}${option("with-attribution", "yes, with its maker's name", pass)}${option("not-allowed", "no", pass)}</select></label>
       <table><thead><tr><th>Column</th><th>First value</th><th>Means</th></tr></thead><tbody>${t.headers.map((h, i) => `<tr><td>${esc(h)}</td><td>${esc((guess.samples || [])[i] || "")}</td>
         <td><select name="column" aria-label="${esc("What " + h + " means")}">${option("", "leave it out", field(i))}${fields.map(f => option(f, words(f), field(i))).join("")}</select></td></tr>`).join("")}</tbody></table>
       <button class="mini" type="submit">Check the table</button></form>`;
@@ -168,23 +177,34 @@
       ${c.clash ? `<label class="bad">${count(c.clash.keys.length, "entry is", "entries are")} in two collections. Take them from <select data-w="favour">${using.map(s => option(c.picked[s.sourceKey], named(c.picked[s.sourceKey]), "")).join("")}</select></label>` : ""}
       <button type="button" data-w="use"${c.changed() ? "" : " disabled"}>Use these in this game</button>`}`;
   }
-  function rooms(c) {
-    const list = (as, title, hint) => { const some = c.rooms.filter(r => r.as === as); return !some.length ? "" : `<h4>${esc(title)}</h4><p class="hint">${esc(hint)}</p>
-      <ul class="ws-entries">${some.map(r => `<li><label><input type="checkbox" data-w="room" data-as="${as}" value="${esc(r.id)}"${r.held ? " disabled" : ""}> <b>${esc(r.name)}</b></label>${r.held ? ` <small class="bad">${esc(r.held)}</small>` : r.stays.length ? ` <small>stays here: ${esc(r.stays.join(", "))}</small>` : ""}</li>`).join("")}</ul>
-      <button type="button" class="mini" data-w="save" data-as="${as}">Save the ticked rooms as a ZIP</button>`; };
-    return `<details data-w="rooms"${c.rooms ? " open" : ""}><summary>Pass rooms on to another game</summary>${!c.rooms ? "" : !c.rooms.length ? `<p class="hint">This game has no rooms of its own. A campaign's rooms go with the campaign.</p>` :
-      list("map", "Finished rooms", "With their picture, walls, doors, lights and areas, ready to play.") + list("drawing", "Drawings", "To go on drawing them. The other server needs the map builder.")}</details>`;
+  function passOn(c) {
+    const list = (as, some, title, hint) => !some.length ? "" : `<h4>${esc(title)}</h4><p class="hint">${esc(hint)}</p>
+      <ul class="ws-entries">${some.map(r => `<li><label><input type="checkbox" data-w="own" data-as="${as}" value="${esc(r.value)}"${r.held ? " disabled" : ""}> <b>${esc(r.name)}</b></label>${r.held ? ` <small class="bad">${esc(r.held)}</small>` : r.about ? ` <small>${esc(r.about)}</small>` : ""}</li>`).join("")}</ul>`;
+    const rooms = as => c.rooms.filter(r => r.as === as).map(r => ({ value: r.id, name: r.name, held: r.held, about: r.stays.length ? "stays here: " + r.stays.join(", ") : "" }));
+    const some = c.rooms && [list("collections", (c.collections || []).map(s => ({ value: s.releaseId, name: s.id + " " + s.version, held: s.held, about: [count(s.entries, "entry", "entries"), s.dmOnly && s.dmOnly + " for the DM only", s.needs.length && "brings " + s.needs.join(", ")].filter(Boolean).join(", ") })), "Collections", "Exactly as they are installed here, with the homebrew they need."),
+      list("maps", rooms("map"), "Finished rooms", "With their picture, walls, doors, lights and areas, ready to play."), list("drawings", rooms("drawing"), "Drawings", "To go on drawing them. The other server needs the map builder.")].join("");
+    return `<details data-w="mine"${c.rooms ? " open" : ""}><summary>Pass homebrew on to another game</summary>${!c.rooms ? "" : some ? some + `<button type="button" class="mini" data-w="save">Save the ticked as a ZIP</button>` : `<p class="hint">There is nothing to pass on: no installed collection, and no room of this game's own. A campaign's rooms go with the campaign.</p>`}</details>`;
   }
-  const HTML = c => `<p class="hint">Items, spells, monsters and more from a JSON or CSV file, and rooms from a ZIP. Nothing is added before you have seen it.</p>
+  // a file with several in it: each is looked at and installed by itself, in this order
+  function bundle(c) {
+    const here = p => c.done.includes(p.n) || (p.digest && (c.sources || []).some(s => s.releases.some(r => r.digest === p.digest)));
+    const TITLE = { maps: "Finished rooms", drawings: "Drawings" };
+    return `<section class="ws-file"><h4>${esc(c.bundle.fileName)} <button type="button" class="mini" data-w="closeBundle">Put it away</button></h4>
+      <p>${count(c.bundle.parts.length, "part")}. Look at each and install it, from the top down.</p>${(c.bundle.findings || []).length ? `<ul>${c.bundle.findings.map(f => `<li${f.severity === "error" ? ` class="bad"` : ""}>${esc(f.message)}</li>`).join("")}</ul>` : ""}
+      <ol class="ws-entries">${c.bundle.parts.map(p => `<li><b>${esc(TITLE[p.as] || (p.name || "Unknown") + (p.version ? " " + p.version : ""))}</b> <small>${esc([p.author && "by " + p.author, (p.rooms || []).join(", "), here(p) && (p.digest ? "installed" : "done")].filter(Boolean).join(" · "))}</small>
+        ${p.fault ? "" : `<button type="button" class="mini" data-w="part" data-n="${p.n}">Look at it</button>`}</li>`).join("")}</ol></section>`;
+  }
+  const HTML = c => `<p class="hint">Items, spells, monsters and more from a JSON or CSV file, and rooms or all of these together from a ZIP. Nothing is added before you have seen it.</p>
     <label class="upload">Choose a file <input type="file" data-w="file" accept=".json,.csv,.tsv,.txt,.zip,application/json,text/csv,application/zip"></label>
     <p data-w="message" role="status" class="${c.bad ? "bad" : "hint"}">${esc(c.busy || c.message)}</p>
-    ${c.file && !c.busy ? `<section class="ws-file"><h4>${esc(c.file.fileName)} <button type="button" class="mini" data-w="close">Put it away</button></h4>${c.file.error ? `<p class="bad">${esc(c.file.error.message)}</p>` : ""}${problems(c)}${
+    ${c.bundle && !c.busy ? bundle(c) : ""}${c.file && !c.busy ? `<section class="ws-file"><h4>${esc(c.file.fileName)} <button type="button" class="mini" data-w="close">Put it away</button></h4>${c.file.error ? `<p class="bad">${esc(c.file.error.message)}</p>` : ""}${problems(c)}${
       c.file.state === "needs_mapping" ? table(c) : ""}${c.file.state === "ready" ? preview(c) + (c.file.table ? `<details><summary>Change the columns</summary>${table(c)}</details>` : "") : ""}${["queued", "checking"].includes(c.file.state) ? `<button type="button" class="mini" data-w="again">Check again</button>` : ""}</section>` : ""}
-    ${installed(c)}${rooms(c)}`;
+    ${installed(c)}${passOn(c)}`;
   // a table's form as the mapping the server takes
   function mappingOf(form, headers) {
     const v = new FormData(form), text = k => String(v.get(k) || "").trim(), fields = v.getAll("column");
-    return { source: { id: text("id"), ...(text("author") ? { author: text("author") } : {}) }, packVersion: text("packVersion"), ...(text("kind") ? { kind: text("kind") } : {}), ...(text("unit") ? { units: { weight: text("unit") } } : {}),
+    const pass = text("pass"), credit = text("id") + (text("author") ? " by " + text("author") : "");
+    return { source: { id: text("id"), ...(text("author") ? { author: text("author") } : {}) }, packVersion: text("packVersion"), ...(text("kind") ? { kind: text("kind") } : {}), ...(text("unit") ? { units: { weight: text("unit") } } : {}), ...(pass ? { license: { redistribution: pass, ...(pass === "with-attribution" ? { attribution: credit } : {}) } } : {}),
       columns: headers.map((column, i) => ({ column, field: fields[i] || null })) };
   }
 
@@ -207,13 +227,14 @@
       }
     });
     box.addEventListener("toggle", e => { if (e.target === box && box.open && !c.busy) c.refresh();
-      const list = e.target.dataset && e.target.dataset.w === "rooms"; if (list && e.target.open && !c.rooms && !c.busy) c.readRooms(); if (list && !e.target.open && !c.busy) c.rooms = null; }, true); // (read again each time it is opened)
+      const list = e.target.dataset && e.target.dataset.w === "mine"; if (list && e.target.open && !c.rooms && !c.busy) c.readOwn(); if (list && !e.target.open && !c.busy) c.rooms = null; }, true); // (read again each time it is opened)
     box.addEventListener("click", e => {
       const k = e.target.dataset && e.target.dataset.w;
-      if (["again", "more", "close", "install"].includes(k)) c[k]();
+      if (["again", "more", "close", "closeBundle", "install"].includes(k)) c[k]();
       if (k === "all" || k === "valid") c.choose(k);
       if (k === "choose") c.choose([...body.querySelectorAll('[data-w="entry"]:checked')].map(i => i.value));
-      if (k === "save") c.saveRooms(e.target.dataset.as, [...body.querySelectorAll(`[data-w="room"][data-as="${e.target.dataset.as}"]:checked`)].map(i => i.value));
+      if (k === "part") c.part(Number(e.target.dataset.n));
+      if (k === "save") c.save(Object.fromEntries(["collections", "maps", "drawings"].map(as => [as, [...body.querySelectorAll(`[data-w="own"][data-as="${as}"]:checked`)].map(i => i.value)])));
       if (k === "use") { const f = body.querySelector('[data-w="favour"]'); c.use(f && f.value); }
     });
     box.addEventListener("change", e => {

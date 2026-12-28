@@ -5,6 +5,7 @@
 //   created -> queued -> checking -> inspected      (the file cannot be used; its findings say why)
 //                                 -> needs_mapping  (a table whose columns nobody has explained yet)
 //                                 -> ready          (<id>.preview.json says what it would add; its findings, what is wrong)
+//                                 -> opened         (several files in one: each of its `parts` becomes an import of its own)
 //                                 -> failed         (the look itself did not finish: { code, message, retryable })
 // A new mapping or choice of entries sends a job back to the queue as its next revision. One file is checked at a time. A job belongs to
 // the game it was made in, and is no job at all in another. mappings.json remembers how each game explained a table, to propose it again.
@@ -78,10 +79,10 @@ function create({ dir, current, known = () => [], compare = async () => null, ro
     return j && j.game === actor.gameId ? j : refuse(404, "NOT_FOUND", "There is no such import in this game.");
   }
   function view(j) {
-    const { id, state, game, fileName, declaredBytes, bytes, digest, family, error, table, mapping, select, preview, installed } = j, all = j.findings || [], finished = !waiting(j) && !error;
+    const { id, state, game, fileName, declaredBytes, bytes, digest, family, error, table, parts, mapping, select, preview, installed } = j, all = j.findings || [], finished = !waiting(j) && !error;
     return { id, state, game, fileName, declaredBytes, ...(digest ? { bytes, digest } : {}), createdAt: new Date(j.createdAt).toISOString(), expiresAt: new Date(expiresAt(j)).toISOString(),
       revision: j.revision || 1, ...(mapping ? { mapping } : {}), ...(select ? { select } : {}),
-      ...(finished && family ? { family, findingCount: j.findingCount ?? all.length, findings: all.slice(0, L.findings), ...(table ? { table } : {}), ...(preview ? { preview } : {}), ...(installed ? { installed } : {}) } : {}), ...(error ? { error } : {}) };
+      ...(finished && family ? { family, findingCount: j.findingCount ?? all.length, findings: all.slice(0, L.findings), ...(table ? { table } : {}), ...(parts ? { parts } : {}), ...(preview ? { preview } : {}), ...(installed ? { installed } : {}) } : {}), ...(error ? { error } : {}) };
   }
   const tagOf = j => `"${j.id}.${j.revision || 1}"`; // for If-Match
 
@@ -123,6 +124,16 @@ function create({ dir, current, known = () => [], compare = async () => null, ro
     const out = view(keep({ ...rest, state: "queued", digest, bytes: bytes.length, generation: current().generation, touchedAt: now() }));
     queue.push(id); next();
     return out;
+  }
+
+  // One file of a bundle as an import of its own, checked like any other. The same key again is answered with the same import.
+  function take(actor, id, n, key) {
+    const j = find(actor, id);
+    if (j.state !== "opened") refuse(409, "NOT_READY", "This import does not hold several files.");
+    const bytes = fs.readFileSync(file(id, ".bin")), part = "sha256:" + sha(bytes) === j.digest ? require("./homebrew-bundle.js").part(bytes, n) : null;
+    if (!part) refuse(409, "BAD_PART", "This part cannot be used, or there is none.");
+    const had = new Set(jobs.keys()), made = start(actor, { purpose: part.rooms ? "rooms" : "content", fileName: part.name, declaredBytes: part.data.length }, key);
+    try { return receive(actor, made.id, part.data); } catch (e) { if (!had.has(made.id)) drop(jobs.get(made.id)); throw e; }
   }
 
   // How the columns of a table are to be read, and which entries are wanted: the whole of it every time. match: the If-Match header, the
@@ -206,9 +217,9 @@ function create({ dir, current, known = () => [], compare = async () => null, ro
         if (beside) { against = beside.against; if (beside.installed.length || beside.known.length || (done.preview.dependencies || []).length) done = await look({ installed: beside.installed, matched: beside.matched, known: [...options.known, ...beside.known] }); }
       }
       if (done.preview && done.preview.rooms) { against = null; settleRooms(done, bytes, j.select); }
-      const { state = "inspected", family, findings, findingCount, table, preview } = done;
+      const { state = "inspected", family, findings, findingCount, table, parts, preview } = done;
       if (preview) { ({ entries: rows, pack, ...rest } = preview); delete rest.dependencies; if (against !== undefined) rest.against = against; }
-      out = { state, family, findings, findingCount: findingCount ?? findings.length, ...(table ? { table } : {}), ...(rest ? { preview: rest } : {}) };
+      out = { state, family, findings, findingCount: findingCount ?? findings.length, ...(table ? { table } : {}), ...(parts ? { parts } : {}), ...(rest ? { preview: rest } : {}) };
     } catch (e) {
       const heavy = e.code === "CHECK_TOO_SLOW" || e.code === "ERR_WORKER_OUT_OF_MEMORY";
       out = heavy ? failed("CHECK_TOO_LARGE", "The file is too large or too complicated to check here.", false) : failed("CHECK_FAILED", "The file could not be checked. Send it again.", true);
@@ -244,7 +255,7 @@ function create({ dir, current, known = () => [], compare = async () => null, ro
   const cancel = (actor, id) => drop(find(actor, id));
   open();
   const tag = (actor, id) => tagOf(find(actor, id));
-  return { start, receive, limitOf, remap, entries, plan, installed, tag, get, cancel, sweep, idle: () => !running && !queue.length };
+  return { start, receive, take, limitOf, remap, entries, plan, installed, tag, get, cancel, sweep, idle: () => !running && !queue.length };
 }
 
 module.exports = { create, ImportError, LIMITS };
