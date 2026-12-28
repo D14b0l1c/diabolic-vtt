@@ -674,7 +674,7 @@ Built after the release of 1.0.0. The suites cover every line here. A table has 
 | A server that offers only some tools, or no campaign | [DM dashboard](dm-dashboard.md#choosing-the-tools) | as set |
 | Homebrew: checked, installed, chosen for each game, passed on; from a PDF, text or a table | [Workshop](workshop.md), [standard formats](import-formats.md), [acceptance](engineering/homebrew-acceptance.md) | off: `WORKSHOP`, `WORKSHOP_STORE`, `WORKSHOP_CREATORS` |
 | Drawn rooms, art kits, region maps, water and empty space, maps made by number | [Drawing a room](map-builder-draw.md), [switching it on](map-builder-release.md) | off: `MAP_BUILDER` |
-| Playing from a SQLite database | [Switching to the database](engineering/switching-to-the-database.md) | off, for test installations: `EXPERIMENTAL_DATABASE` |
+| Playing from a SQLite database, together with homebrew and drawings; the heroes, monsters, gear and spells of each game are also kept as rows, which nothing plays from yet | [Switching to the database](engineering/switching-to-the-database.md), [the game in rows](engineering/sqlite-foundation.md#the-game-in-rows) | off, for test installations: `EXPERIMENTAL_DATABASE` |
 | A ready-made image, campaign ZIPs and an installer | [Selected campaigns](selected-campaigns.md), [release downloads](release-downloads.md) | built, not published |
 
 Not built: the local assistants (Phases 8 and 9), and more than one game at once.

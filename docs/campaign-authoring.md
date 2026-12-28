@@ -415,6 +415,8 @@ Steps play in order. Each waits for what it names: `items` the heroes hold, a cr
 
 Four more optional files in `content/`, each with `"version": 1`. A campaign without the file has nothing of it. Players are never sent the files. A file that cannot be used is left out, and the server's log says why.
 
+The two campaigns that come with the application also have a `collection.json`: people and relics for their [collection in the database](engineering/sqlite-foundation.md#the-applications-own-collections). It is read for those two only, and a campaign of your own does not need it.
+
 ### Random encounters: `encounters.json`
 
 The server rolls when a group sets out for a map and puts the creatures down as it arrives.

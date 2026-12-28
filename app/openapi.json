@@ -1799,6 +1799,37 @@
           }
         ],
         "description": "Who sent it, and whether it is the DM, is taken from the `x-connection` header (the sender's event-stream connection), never from the body. Without a known connection the sender is a player under the body's `who`. Body cap 1e5 bytes; over it the connection is dropped. One operation for every action: the body is one of the action types below, told apart by `type`.",
+        "parameters": [
+          {
+            "name": "x-command-id",
+            "in": "header",
+            "required": false,
+            "description": "Read only by a server that plays from the database (`EXPERIMENTAL_DATABASE=1`). Your own name for this action. The same name with the same body gets the first answer again, with `X-Command-Repeated: 1`, and the action is done once.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{7,79}$"
+            }
+          },
+          {
+            "name": "x-game-at",
+            "in": "header",
+            "required": false,
+            "description": "Goes with `x-command-id`: where the game stood, as `hello.game.at` or the `X-Game-At` of an earlier answer says it. Sent again, an action keeps its first one.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-game-revision",
+            "in": "header",
+            "required": false,
+            "description": "Goes with `x-command-id`: the action is done only if the game is still at this revision.",
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{1,15}$"
+            }
+          }
+        ],
         "requestBody": {
           "required": true,
           "description": "One action.",
@@ -1825,7 +1856,7 @@
             "description": "No body."
           },
           "400": {
-            "description": "`BAD_REQUEST` (not a JSON object), `UNKNOWN_ACTION`, or `ACTION_REFUSED`: the action's own reason, in `message`.",
+            "description": "`BAD_REQUEST` (not a JSON object), `UNKNOWN_ACTION`, or `ACTION_REFUSED`: the action's own reason, in `message`. `BAD_COMMAND`: the headers that name an action cannot be read (only when playing from the database).",
             "content": {
               "application/json": {
                 "schema": {
@@ -1841,7 +1872,8 @@
                           "enum": [
                             "BAD_REQUEST",
                             "UNKNOWN_ACTION",
-                            "ACTION_REFUSED"
+                            "ACTION_REFUSED",
+                            "BAD_COMMAND"
                           ]
                         }
                       }
@@ -1881,7 +1913,7 @@
             }
           },
           "409": {
-            "description": "`FEATURE_OFF`: the campaign switched that part off. `STALE_CONNECTION`: a screen of a game the server has left. `NO_FLY_SPEED` / `CANNOT_FLY` (`tokenFly`). `TOOL_DISABLED`: the tool the action belongs to is switched off on this server.",
+            "description": "`FEATURE_OFF`: the campaign switched that part off. `STALE_CONNECTION`: a screen of a game the server has left. `NO_FLY_SPEED` / `CANNOT_FLY` (`tokenFly`). `TOOL_DISABLED`: the tool the action belongs to is switched off on this server. Only when playing from the database: `GAME_CHANGED`: another game, or an older copy, is there since; nothing was done. `REQUEST_REUSED`: the name came with another body. `COMMAND_EXPIRED`: nobody can say any more whether it was done, so it is not done. `STALE_REVISION`: the game moved on.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1899,7 +1931,11 @@
                             "STALE_CONNECTION",
                             "NO_FLY_SPEED",
                             "CANNOT_FLY",
-                            "TOOL_DISABLED"
+                            "TOOL_DISABLED",
+                            "GAME_CHANGED",
+                            "REQUEST_REUSED",
+                            "COMMAND_EXPIRED",
+                            "STALE_REVISION"
                           ]
                         }
                       }
@@ -1911,6 +1947,35 @@
           },
           "413": {
             "$ref": "#/components/responses/TooLarge"
+          },
+          "503": {
+            "description": "Only when playing from the database. `SAVE_FAILED`: the change could not be saved and was taken back. `SAVE_UNCERTAIN`, `GAME_PAUSED`: it is not known yet whether a change was saved. `TOO_BUSY`, `STOPPING`: nothing was done.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ],
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "SAVE_FAILED",
+                            "SAVE_UNCERTAIN",
+                            "GAME_PAUSED",
+                            "TOO_BUSY",
+                            "STOPPING"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "x-auth-need": "player"

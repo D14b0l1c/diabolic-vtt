@@ -48,6 +48,12 @@ fails when a route or an action type is missing here, so a new one is documented
   `guest` and `who` the request names are ignored, and an `x-connection` counts only for the session that opened it. In
   trusted mode (the default) none of this applies and everything is as described in the rest of this document.
 - **Successes** are JSON (`application/json`, `Cache-Control: no-store` on live data) or **204** with no body.
+- **Playing from the database** (`EXPERIMENTAL_DATABASE=1`, for test installations): the routes and their answers are the same, but an answer
+  comes only when the change is saved, and any route that needs the game may also answer **503** `SAVE_FAILED` (the change was taken back),
+  `SAVE_UNCERTAIN`, `GAME_PAUSED`, `TOO_BUSY` or `STOPPING`, or **409** `GAME_CHANGED` (another game or an older copy took its place; nothing
+  was done). `hello.game.at` says where the game stands. An action that is named with `x-command-id` and `x-game-at` may be sent
+  again without being done twice; an unreadable name is **400** `BAD_COMMAND`, and the refusals `REQUEST_REUSED`, `COMMAND_EXPIRED` and `STALE_REVISION` are **409**.
+  See [one turn after another](engineering/sqlite-foundation.md#one-turn-after-another).
 - Unknown addresses fall through to the static client files (`app/client/`); a path that leaves a served folder is **403**,
   a missing file **404**.
 - Any request whose address cannot be read is **400** `BAD_ADDRESS` (`That address cannot be read.`); a handler that fails
