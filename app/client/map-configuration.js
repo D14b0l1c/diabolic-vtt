@@ -17,6 +17,7 @@ async function refreshMapConfiguration(url, force = false) {
     if(seq!==configRequest||viewMap()!==url) return;
     exitSealSetup={url,marked:!!v.configuration?.vision.doors.some(d=>d.exitSealed)};renderExitSeal(url);
     if(typeof RoomLightPanel==="object") RoomLightPanel.configurationLoaded(url,v);
+    if(typeof MapEffects==="object") MapEffects.configurationLoaded(url,v); // its lights and walls, for the lighting effects
     if(typeof MapEditorPanel==="object") MapEditorPanel.configurationLoaded(url,v); // the DM's door markers use what was just read
     status.textContent=(v.visionSetup ? (v.enabled?"Vision: switched on":"Vision: set up, switched off") : v.configuration?.grid ? "Grid aligned; vision not set up" : "Vision: not set up for this map")+(v.warnings.length?" · "+v.warnings.join("; "):"");
     toggle.checked=v.enabled; toggle.disabled=!v.visionSetup;
