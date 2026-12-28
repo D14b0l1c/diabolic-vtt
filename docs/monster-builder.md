@@ -23,7 +23,11 @@ A power that recharges ("Recharge 5-6") can be used once; the DM rolls the d6 at
 - a **monster file** (`.json`): what **Export** writes, one monster's fields, a list of them, or one [profile file](campaign-authoring.md#creature-profiles) of a campaign;
 - **pasted stat blocks** in the layout of the SRD 5.1, one or many: the name, a line like "Small humanoid (goblinoid), neutral evil", then Armor Class and the rest. Text copied from a PDF may have its lines broken anywhere.
 
-Nothing is saved by reading. Each monster found is listed with what is wrong or was filled in; one that cannot be used yet says why. Tick those to add, or open one in the builder first. A creature of the same name is replaced only when **Replace creatures of the same name** is ticked.
+The screen has three steps: choose, check, add. Nothing is saved before the last one.
+
+In the second step each monster is **Ready**, or shows a box for every spot that could not be read, with a plain name and an example. Fill in what you know and press **Save answers**. A box left empty is skipped, and beside it stands what happens then: a number gets a stand-in (10 for an armor class), anything else is left out. **Skip all of these** does that for all of them. What was skipped is listed, and is written in the monster's notes so you can put it right later. An answer that will not do stays in its box with the reason. The other standard fields of a 2014 stat block that were not found, such as saving throws or senses, are folded away under **Not found, and not needed**: many monsters have none.
+
+Untick a monster you do not want, or open it with **See or change everything**. Those that still have open spots stay on the screen when you add the others. A creature of the same name is replaced only when **Replace creatures of the same name** is ticked.
 
 **Export** writes the campaign's monsters to one file: a full monster as its stat block, any other creature with attacks or powers as its profile. Token pictures and the DM's own notes are not in it. The files of other programs are not read.
 

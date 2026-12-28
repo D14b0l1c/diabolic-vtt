@@ -2,9 +2,9 @@
 // (creator.js) shows these two views on its Monsters and NPCs tab and sends what they hold; every reading, check and preview is
 // engine/monster-statblock.js, the code the server checks with again when it saves. No inline style or handler.
 (function (root, factory) {
-  if (typeof module === "object" && module.exports) module.exports = factory(require("../engine/monster-statblock.js"));
-  else root.MonsterBuilder = factory(root.MonsterStatblock);
-})(typeof globalThis === "object" ? globalThis : this, function (S) {
+  if (typeof module === "object" && module.exports) module.exports = factory(require("../engine/monster-statblock.js"), require("./import-gaps.js"));
+  else root.MonsterBuilder = factory(root.MonsterStatblock, root.ImportGaps);
+})(typeof globalThis === "object" ? globalThis : this, function (S, Gaps) {
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   const SRD = Object.freeze({ name: "System Reference Document 5.1", license: "CC-BY-4.0",
     attribution: 'This work includes material taken from the System Reference Document 5.1 ("SRD 5.1") by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.' });
@@ -121,14 +121,44 @@
     const p = d.profile, n = (p.powers || []).length;
     return (p.type ? esc(p.type) + ", " : "") + (p.statLines.length > 1 ? "numbers that change with the party's level, " : "a ready profile, ") + p.attacks.length + (p.attacks.length === 1 ? " attack" : " attacks") + " and " + n + (n === 1 ? " power" : " powers");
   }
+  // The spots of a monster from a file that are still open, the standard fields it can do without among them: not those the person skipped,
+  // unless the monster cannot be used without them.
+  const openGaps = m => S.gaps(m.raw, m.findings).filter(g => !(m.passed || []).includes(g.path) || m.findings.some(f => f.path === g.path && f.severity === "error"));
+  // The monster at this place of a read file, with the person's answers ({ path: text }) in it and checked again. An empty answer is a skipped spot.
+  function answered(monsters, at, answers) {
+    const m = monsters[at], open = openGaps(m), { raw, skipped } = S.fill(m.raw, m.findings.filter(f => open.some(g => f.path === g.path || g.path.startsWith(f.path + "/"))), answers);
+    const empty = open.filter(g => !g.optional && !String(answers[g.path] || "").trim()).map(g => g.path);
+    if (empty.includes("/name")) { const taken = new Set(monsters.filter(x => x !== m).map(x => String(x.name).toLowerCase())), base = raw.name; for (let n = 2; taken.has(raw.name.toLowerCase()); n++) raw.name = base + " " + n; }
+    const next = { ...m, raw, ...S.check(raw), passed: [...(m.passed || []), ...empty], skipped: [...(m.skipped || []), ...skipped], typed: {} };
+    next.name = next.data ? next.data.name : S.clean(raw.name).slice(0, 80) || m.name;
+    for (const g of openGaps(next)) if (answers[g.path]) next.typed[g.path] = answers[g.path]; // an answer that will not do stays in its box
+    return next;
+  }
+  // what the DM's notes say about the spots nobody filled in
+  const skippedNote = m => (m.skipped || []).length ? "Not read at import, check these: " + m.skipped.join(" ") : "";
+  const typedAt = (m, path) => String((m.typed || {})[path] || "").trim();
+  const gapBoxes = (list, m) => Gaps.html(list.map(g => { const f = typedAt(m, g.path) && m.findings.find(x => x.path === g.path && x.severity === "error"); return f ? { ...g, why: f.message } : g; }), m.typed, esc);
+  function foundHtml(m, i, names) {
+    const all = openGaps(m), open = all.filter(g => !g.optional), count = open.length + (open.length === 1 ? " spot" : " spots"), covered = f => open.some(g => g.path === f.path || g.path.startsWith(f.path + "/"));
+    const stuck = m.findings.filter(f => f.severity === "error" && !covered(f)), also = m.findings.filter(f => f.severity === "warning" && !covered(f) && !(m.passed || []).includes(f.path));
+    const state = m.data ? (open.length ? "Ready. " + count + " can still be filled in" : "Ready") : stuck.length ? "Cannot be used" : count + " to fill in or skip";
+    return `<li class="monster-found"><span><label><input type="checkbox" name="pick" value="${i}"${m.data ? (m.off ? "" : " checked") : " disabled"}> ${esc(m.name)}</label> <b class="${m.data ? "" : "bad"}">${state}</b>
+      ${m.data ? `<small>${factsOf(m.data)}${names.has(m.data.name.toLowerCase()) ? ". <b>Already in the campaign</b>" : ""}</small>` : ""}
+      ${stuck.length ? `<ul class="monster-findings">${stuck.map(f => `<li class="bad">${esc(f.message)}</li>`).join("")}</ul><p class="hint">This one is left out. The others can still be added.</p>` : ""}
+      ${also.length ? `<ul class="monster-findings">${also.map(f => `<li class="hint">${esc(f.message)}</li>`).join("")}</ul>` : ""}
+      ${(m.skipped || []).length ? `<p class="hint">Skipped, and written in the monster's notes. ${esc(m.skipped.join(" "))}</p>` : ""}
+      ${all.length && !stuck.length ? `<details class="monster-gaps" data-gaps="${i}"${m.data ? "" : " open"}><summary>${m.data ? "Fill in more" : "Fill in what you know"}</summary>${gapBoxes(all, m)}
+        <button type="button" data-act="monsterFill" data-index="${i}">Save answers</button>${open.length ? ` <button type="button" class="ghost" data-act="monsterSkip" data-index="${i}">Skip all of these</button>` : ""}</details>` : ""}</span>
+      ${m.data && !m.data.form ? ` <button type="button" class="mini" data-act="monsterOpen" data-index="${i}">See or change everything</button>` : ""}</li>`;
+  }
   function importHtml(im, here) {
     const names = new Set(here.map(c => c.name.toLowerCase())), r = im.result;
-    return `<form data-form="monsterRead"><p class="hint">Bring in monsters from a monster file (.json) this app exported, or paste stat blocks in the layout of the free rules: the name, a line like "Small humanoid (goblinoid), neutral evil", Armor Class, and so on. Bring in only what you may use.</p>
-      <label>Monster file <input type="file" id="monsterFile" accept=".json,.txt,.md,application/json,text/plain" data-act="monsterFile"></label>
-      <label>Or paste here <textarea name="text" rows="8">${esc(im.text)}</textarea></label><button>Read</button> <button type="button" class="ghost" data-act="mbClose">Back to the list</button></form>
+    return `<form data-form="monsterRead"><h4>1. Choose your monsters</h4><p class="hint">Pick a file you saved with Export, or copy a monster's text from a document and paste it. Start at its name. Use only what you are allowed to use.</p>
+      <label>A file <input type="file" id="monsterFile" accept=".json,.txt,.md,application/json,text/plain" data-act="monsterFile"></label>
+      <label>Or paste the text here <textarea name="text" rows="8">${esc(im.text)}</textarea></label><button>Read it</button> <button type="button" class="ghost" data-act="mbClose">Back to the list</button></form>
       ${!r ? "" : `${r.findings.length ? `<ul class="${r.monsters.length ? "hint" : "bad"}">${r.findings.map(f => `<li>${esc(f.message)}</li>`).join("")}</ul>` : ""}${r.skipped.length ? `<p class="hint">Not monsters, passed over: ${esc(r.skipped.slice(0, 20).join(", "))}${r.skipped.length > 20 ? " and " + (r.skipped.length - 20) + " more" : ""}.</p>` : ""}
-      ${r.monsters.length ? `<form data-form="monsterImport"><h4>${r.monsters.length} found</h4><ul class="creator-list">${r.monsters.map((m, i) => `<li><span><label><input type="checkbox" name="pick" value="${i}"${m.data ? " checked" : " disabled"}> ${esc(m.name)}</label> <small>${m.data ? factsOf(m.data) + (names.has(m.data.name.toLowerCase()) ? ". <b>Already in the campaign</b>" : "") : "cannot be used yet"}</small>${m.findings.length ? `<ul class="monster-findings">${m.findings.map(f => `<li class="${f.severity === "error" ? "bad" : "hint"}">${esc(f.message)}</li>`).join("")}</ul>` : ""}</span>${m.data && !m.data.form ? ` <button type="button" class="mini" data-act="monsterOpen" data-index="${i}">Open in the builder</button>` : ""}</li>`).join("")}</ul>
-      <label><input type="checkbox" name="replace"${im.replace ? " checked" : ""}> Replace creatures of the same name</label><button>Add the ticked monsters</button></form>` : ""}`}`;
+      ${r.monsters.length ? `<form data-form="monsterImport"><h4>2. Check what was found (${r.monsters.length})</h4><p class="hint">Nothing is saved yet. Untick what you do not want.</p><ul class="creator-list">${r.monsters.map((m, i) => foundHtml(m, i, names)).join("")}</ul>
+      <h4>3. Add them</h4><label><input type="checkbox" name="replace"${im.replace ? " checked" : ""}> Replace creatures of the same name</label><button>Add the ticked monsters</button></form>` : ""}`}`;
   }
-  return { SRD, SECTIONS, blank, readForm, rowsOf, dataFromForm, creditFor, builderHtml, previewHtml, importHtml, openWith, valuesOf };
+  return { SRD, SECTIONS, blank, readForm, rowsOf, dataFromForm, creditFor, builderHtml, previewHtml, importHtml, openGaps, answered, skippedNote, openWith, valuesOf };
 });

@@ -198,6 +198,22 @@
 
   function saveFile(blob, name) { const url = URL.createObjectURL(blob), a = document.createElement("a"); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 5000); }
   // what the builder's form holds, kept before the panel is drawn again
+  // the import list as the person left it: ticks, and answers typed but not saved yet
+  function keepImport(form) {
+    bring.replace = form.elements.replace.checked;
+    for (const i of form.querySelectorAll('input[name="pick"]')) bring.result.monsters[Number(i.value)].off = !i.disabled && !i.checked;
+    for (const el of form.querySelectorAll("[data-gaps]")) bring.result.monsters[Number(el.dataset.gaps)].typed = ImportGaps.read(el);
+  }
+  function fillGaps(form, index, skip) {
+    keepImport(form); const list = bring.result.monsters, m = list[index] = MonsterBuilder.answered(list, index, skip ? {} : list[index].typed || {});
+    render(); say(m.data ? m.name + " is ready." : m.name + ": " + MonsterBuilder.openGaps(m).filter(g => !g.optional).length + " more to fill in or skip.");
+    const next = $(m.data ? "#creatorPanel [data-gaps][open] [data-gap]" : `#creatorPanel [data-gaps="${index}"] [data-gap]`); if (next) next.focus();
+  }
+  // what was skipped goes under the DM's own notes, after what a creature of that name says there now
+  function withNote(m) {
+    const said = MonsterBuilder.skippedNote(m), old = data.creatures.find(c => c.name.toLowerCase() === m.data.name.toLowerCase());
+    return said ? { description: [old && old.description, said].filter(Boolean).join("\n\n") } : {};
+  }
   function keepForm(form) { const v = formValues(form), { out, rows } = MonsterBuilder.readForm(v); build = { ...build, data: out, rows, role: v.role, description: v.description }; }
   let previewSoon = 0;
   function preview(form) { clearTimeout(previewSoon); previewSoon = setTimeout(() => { const at = $("#monsterPreview"); if (at && build && form.isConnected) at.innerHTML = MonsterBuilder.previewHtml(MonsterBuilder.dataFromForm(formValues(form), build.source, build.base)); }, 250); }
@@ -222,9 +238,11 @@
     }
     if (kind === "monsterRead") { bring = { ...bring, text: v.text, result: MonsterStatblock.readFile(v.text) }; note = ""; return render(); }
     if (kind === "monsterImport") {
-      const picked = [...form.querySelectorAll('input[name="pick"]:checked')].map(i => bring.result.monsters[Number(i.value)].data); bring.replace = form.elements.replace.checked;
+      const at = document.activeElement, spot = at && at.form === form && at.dataset.gap && at.closest("[data-gaps]"); if (spot) return fillGaps(form, Number(spot.dataset.gaps), false); // Enter in a box saves that monster's answers
+      keepImport(form); const all = bring.result.monsters, picked = all.filter(m => m.data && !m.off), left = all.filter(m => !m.data && MonsterBuilder.openGaps(m).length);
       if (!picked.length) return say("Tick at least one monster.", true);
-      return run(() => api("POST", "/api/creator/monsters", { monsters: picked.map(d => ({ role: "monster", data: d })), replace: bring.replace }), picked.length === 1 ? picked[0].name + " added." : picked.length + " monsters added.", () => { bring = null; });
+      return run(() => api("POST", "/api/creator/monsters", { monsters: picked.map(m => ({ role: "monster", data: m.data, ...withNote(m) })), replace: bring.replace }), (picked.length === 1 ? picked[0].name + " added." : picked.length + " monsters added.") + (left.length ? " " + left.length + " still " + (left.length === 1 ? "has" : "have") + " spots to fill in or skip." : ""),
+        () => { bring = left.length ? { ...bring, text: "", result: { monsters: left, skipped: [], findings: [] } } : null; });
     }
     if (kind === "goal") return run(() => api("POST", "/api/creator/goal", goalFromForm(v, goal && goal.id)), "Goal saved.", () => { goal = null; });
     if (kind === "house") return run(() => api("POST", "/api/creator/handout", { name: v.name, text: v.text, houseRule: true }), "House rule saved.", () => { house = null; });
@@ -262,7 +280,8 @@
     if (act === "mbNew") { build = MonsterBuilder.openWith(MonsterBuilder.blank()); note = ""; render(); if (!srd) { srd = await (await fetch("/srd/monsters.json")).json(); if (build) { const f = $('#creatorPanel form[data-form="statblock"]'); if (f) keepForm(f); render(); } } return; }
     if (act === "monsterBring") { bring = { text: "", result: null, replace: false }; note = ""; return render(); }
     if (act === "mbClose") { build = bring = null; note = ""; return render(); }
-    if (act === "monsterOpen") { build = MonsterBuilder.openWith(bring.result.monsters[Number(d.index)].data); bring = null; return render(); }
+    if (act === "monsterFill" || act === "monsterSkip") return fillGaps(b.form, Number(d.index), act === "monsterSkip");
+    if (act === "monsterOpen") { const m = bring.result.monsters[Number(d.index)]; build = MonsterBuilder.openWith(m.data, withNote(m)); bring = null; return render(); }
     if (act === "mbSrd") {
       const want = $("#mbSrd").value.trim().toLowerCase(), m = want && (srd || []).find(x => x.name.toLowerCase() === want); if (!m) return say("Choose a monster from the list.", true);
       build = MonsterBuilder.openWith({ ...MonsterStatblock.check(m).data, source: { ...MonsterBuilder.SRD } }, { role: build.role }); say(m.name + " filled in. Change what you like, then add it."); return render();
