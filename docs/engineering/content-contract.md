@@ -47,6 +47,24 @@ A pack is one JSON file that holds one collection.
 
 A field the contract does not know is kept and reported as a warning. `null` in an optional field is the same as leaving it out.
 
+## Monsters
+
+The `data` of a `monster` entry has one of three forms. The contract carries all three unchanged; the check for monsters reads them.
+
+| `data` | What it is |
+|---|---|
+| no `form` | A stat block: one set of numbers for every level. |
+| `{ "form": "levels", "profile": { ... } }` | Numbers that grow with the party. `profile` is a whole [creature profile](../campaign-authoring.md#creature-profiles), as a campaign keeps in `content/monster-profiles/`: stat lines by level, numbers by the count of heroes, powers, pools and forms. `CreatureProfiles.check` reads it. |
+| `{ "form": "formula", "profile": { ... } }` | A profile as in `app/monster-profiles/`, which `app/client/scaling.js` builds for a level. Only for collections that come with the application. |
+
+- `profile` is the file as it is. Nothing is worked out, rounded or left out, so a creature taken from a pack plays exactly like the one in the campaign.
+- `profile.name` and the entry's `name` are the same.
+- A `form` a reader does not know is an error, never read as a stat block.
+- A picture is an asset of the pack. A path inside `profile`, such as `token`, still means a file of the campaign and is a hint, as `file` is.
+- Lore, loot, encounters and the names of a creature's forms stay with the campaign, which names the collection as something it needs.
+
+*(Not built: checking the last two forms in the monster builder, and playing any monster from a pack.)*
+
 ## Checking a pack
 
 `checkPack(value, { validators })` answers `{ pack, findings }`. `pack` is a normal copy, or null when there is an error; the input is never changed. In the normal copy the defaults are filled in, texts of the envelope are trimmed, the ruleset and kinds have one spelling, and entries, dependencies, assets and `versions` are sorted by their identity. Lists inside `data` keep their order.
