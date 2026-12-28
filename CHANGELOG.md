@@ -52,6 +52,8 @@ Campaign packs have their own versions and notes in their folders under `campaig
 - Homebrew [goes from one server to another in one file](docs/workshop.md#one-file-with-everything): collections with all the homebrew they need, rooms and drawings. What nobody has cleared for passing on stays out, and the other DM looks at each part before it is installed.
 - In protected mode the DM can [invite people to send homebrew](docs/workshop.md#invited-creators) (`WORKSHOP_CREATORS=1`, off by default). Their key opens one page, where they send files and read the answers, and nothing of a game.
 - [A guide for making homebrew](docs/homebrew-guide.md) with a working sample file for each format, and what a server's owner should know about space, backups and going back ([the Workshop](docs/workshop.md#looking-after-it)). A value a homebrew file may not have is now answered with the ones it may have.
+- A creature that keeps to its chamber is no longer put down outside it when another creature stands on its square: it takes the nearest free square inside, and stands outside only when the chamber is full.
+- What a victory leaves in a room, such as the Ashes of the First Winter, is laid out as soon as the room's last monster falls. It never came when that monster had stood too far off to be part of the fight and fell outside one.
 
 ### Changed
 

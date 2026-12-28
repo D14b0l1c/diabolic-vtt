@@ -9,6 +9,7 @@ const Classes = require("../engine/classes-2014.js");
 const Rules = require("../engine/hero-options.js");
 const { HALL, fixture, sheet } = require("./darkness-kit");
 const { actionHeaders, fetchTimed } = require("./server-test-kit");
+const { diceEnv } = require("./seeded-dice");
 
 test("leaving a reach, surprise, smite dice and what a quiet monster sees", () => {
   const grid = { width: 1000, height: 1000, squaresAcross: 20 }, at = (x, y = 0.525) => ({ x, y, size: 1 });
@@ -35,8 +36,8 @@ const reply = async (f, a, who, screen) => {
   const r = await fetchTimed(f.base + "/api/action", { method: "POST", headers: await actionHeaders(f.base, "player", who), body: JSON.stringify({ who, role: "player", connection: screen.id, ...a }) });
   return r.status === 200 ? r.json() : {};
 };
-async function table(t, cls, level, { auto = true } = {}) {
-  const f = await fixture(t, { configuration: null });
+async function table(t, cls, level, { auto = true, env } = {}) {
+  const f = await fixture(t, { configuration: null, env });
   if (!auto) await f.dm({ type: "autoFight", on: false });
   await f.dm({ type: "sheet", owner: "Player One", sheet: made("hero-00a", "Hero A", cls, level) });
   f.one = await f.screen("player", "Player One", "hero-00a");
@@ -139,15 +140,13 @@ test("walking out of reach is swung at by itself, and Step away safely stops it"
 });
 
 test("a rogue is asked about a hit before it lands", async t => {
-  const f = await table(t, "rogue", 5);
+  // the hero's armor comes from its build, so typing a lower one changes nothing, and left to chance the monster could miss
+  // turn after turn: every d20 of this server shows 15, a hit and not a critical one
+  const f = await table(t, "rogue", 5, { env: diceEnv(1, { 20: 15 }) });
   const m = await f.fight();
-  await f.dm({ type: "sheetPatch", id: "hero-00a", patch: { ac: 1 } });
-  for (let i = 0; i < 8; i++) {
-    await f.turnTo(m.id);
-    await f.dm({ type: "monsterGo", map: HALL });
-    await f.sync2();
-    if (f.one.state().fightAsk?.defend) break;
-  }
+  await f.turnTo(m.id);
+  await f.dm({ type: "monsterGo", map: HALL });
+  await f.sync2();
   const ask = f.one.state().fightAsk.defend;
   assert.deepEqual(ask.options.map(o => o.label), ["Uncanny Dodge", "Take the hit"]);
   const hp = f.watcher.state().sheets.find(s => s.id === "hero-00a").hp;

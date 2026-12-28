@@ -9,6 +9,7 @@ const os = require("node:os");
 const path = require("node:path");
 const Encounters = require("../engine/encounters.js");
 const { serve, sheet } = require("./darkness-kit.js");
+const { diceEnv } = require("./seeded-dice.js");
 
 const names = ["00 Hall", "02 Road"];
 const url = name => "/content/Lairs/images/" + encodeURIComponent(name + " map.png");
@@ -36,12 +37,12 @@ test("the dice: each hero going adds half a die, something always comes, the sid
   assert.equal(Encounters.tableFor(data, HALL), null);
 });
 
-async function game(t, table, auto = false, more = []) {
+async function game(t, table, auto = false, more = [], env) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "vtt-enc-")), data = path.join(root, "data"), content = path.join(root, "content");
   fs.mkdirSync(data); fs.mkdirSync(path.join(content, "Lairs", "images"), { recursive: true }); fs.mkdirSync(path.join(content, "content", "monster-profiles"), { recursive: true });
   for (const name of names) fs.writeFileSync(path.join(content, "Lairs", "images", name + " map.png"), png());
   for (const [f, v] of [["map-exits", EXITS], ["village-paths", PATHS], ["encounters", table], ["monster-profiles/Road Imp", PROFILE], ...more.map(p => ["monster-profiles/" + p.name, p])]) fs.writeFileSync(path.join(content, "content", f + ".json"), JSON.stringify(v));
-  const f = await serve(t, { root, data, content });
+  const f = await serve(t, { root, data, content, env });
   f.watcher = await f.screen("dm", "Test DM");
   if (!auto) await f.dm({ type: "autoFight", on: false }); // most of these tests are about the dice alone: nothing comes or starts by itself
   for (const map of names.map(url)) await f.dm({ type: "grid", url: map, cols: 20 });
@@ -160,6 +161,31 @@ test("several creatures share a map: one hero still meets one or two, each with 
   assert.deepEqual((await inHall(f)).map(k => k.id).sort(), met.map(k => k.id).sort(), "rolled once");
   await f.sync(one);
   assert.equal(told(one).filter(e => e.at === HALL).length, 1, "and told once");
+});
+
+test("a chamber's own creature stays inside it when its square is taken, and stands beside it only when the chamber is full", async t => {
+  const arrives = async (area, fixed, before) => {
+    const table = mixed(); table.tables.at(-1).maps["00 Hall"].area = area;
+    const f = await game(t, table, true, [OGRE, WISP], diceEnv(1, fixed));
+    await f.dm({ type: "room", id: "hero-00a", url: ROAD });
+    for (const [c, r] of before || []) await f.dm({ type: "add", map: HALL, url: "", name: "Statue", kind: "npc", x: (c - 0.5) / 20, y: (r - 0.5) / 20 });
+    await f.dm({ type: "room", id: "hero-00a", url: HALL });
+    await f.sync(f.watcher);
+    const all = f.watcher.state().tokens.filter(k => k.map === HALL).map(k => ({ name: k.name, waits: k.waits, at: [Math.floor(k.x * 20) + 1, Math.floor(k.y * 20) + 1] }));
+    assert.equal(new Set(all.map(k => k.at.join())).size, all.length, "no two on one square: " + JSON.stringify(all));
+    return { all, wisp: all.find(k => k.name === "Vault Wisp") };
+  };
+  // the group's first square is the 35th of the hall's 324 (column 18, row 3), at the chamber's right edge, and the wisp rolls that one too
+  const pushed = await arrives([15, 3, 18, 6], { 4: 1, 324: 35, 16: 4 });
+  assert.ok(pushed.all.some(k => /Road Imp|Hall Ogre/.test(k.name) && k.at.join() === "18,3"), "one of the group stands on the wisp's square: " + JSON.stringify(pushed.all));
+  assert.deepEqual(pushed.wisp.at, [17, 3], "the nearest free square of its chamber");
+  // the only free square of the chamber is its far one: still inside
+  const far = await arrives([10, 3, 14, 3], { 4: 1, 324: 324, 5: 5 }, [[11, 3], [12, 3], [13, 3], [14, 3]]);
+  assert.deepEqual(far.wisp.at, [10, 3]);
+  // a full chamber: the nearest free square outside, and it still keeps to its chamber
+  const full = await arrives([15, 3, 16, 3], { 4: 1, 324: 324, 2: 2 }, [[15, 3], [16, 3]]);
+  assert.deepEqual(full.wisp.at, [17, 3]);
+  assert.deepEqual(full.wisp.waits, [14 / 20, 2 / 20, 16 / 20, 3 / 20]);
 });
 
 test("a creature that keeps to its chamber starts nothing until a hero steps into the chamber", async t => {

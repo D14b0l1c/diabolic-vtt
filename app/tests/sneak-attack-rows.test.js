@@ -7,6 +7,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const Play = require("../engine/encounter-play.js");
 const { HALL, fixture, sheet, until } = require("./darkness-kit");
+const { diceEnv } = require("./seeded-dice");
 const { actionHeaders, fetchTimed, forgetDM } = require("./server-test-kit");
 
 test("a row used with Dexterity is a finesse weapon whatever it is called; a Strength weapon and a row of other numbers are not", () => {
@@ -37,9 +38,11 @@ const FAST = { AUTO_STEP_MS: "100", AUTO_GONE_MS: "300", AUTO_ANSWER_MS: "1200",
 test("in a fight with no DM: the custom-named blade gets its sneak attack beside an ally, and the Sneak Attack row is not a button", async t => {
   const rogue = sheet("hero-00a", "Hero A", { cls: "Rogue 7", classes: [{ classId: "rogue", level: 7 }], level: 7, hp: 500, hpMax: 500, ac: 30, hitDice: "7d8", abil: { str: 10, dex: 18, con: 14, int: 12, wis: 12, cha: 10 },
     attacks: [{ name: "Gloomsteel Blade (main)", hit: 37, dmg: "1d8+4 piercing" }, { name: "Sneak Attack (once a turn)", hit: 0, dmg: "4d6" }], features: "Typed by the player.", spells: "" });
-  // the blade's bonus is typed far above the rule so that it always hits; a second row is exactly proficiency and Dexterity
+  // the off-hand row is exactly proficiency and Dexterity, so the dice decide whether it hits: every d20 of this server shows
+  // 15, a hit and not a critical one. Left to chance, a fight could miss (or land a critical, told in other words) in every
+  // round there was time for.
   rogue.attacks.unshift({ name: "Gloomsteel Blade (off-hand)", hit: 7, dmg: "1d8+4 piercing" });
-  const f = await fixture(t, { configuration: null, env: FAST });
+  const f = await fixture(t, { configuration: null, env: { ...FAST, ...diceEnv(1, { 20: 15 }) } });
   await f.dm({ type: "sheet", owner: "Player One", sheet: rogue });
   await f.dm({ type: "sheet", owner: "Player Two", sheet: sheet("hero-00b", "Hero B", { hp: 500, hpMax: 500, ac: 30 }) });
   await f.dm({ type: "add", map: HALL, url: "", name: "Grumble", kind: "monster", x: 0.275, y: 0.525, hpMax: 5000 });
@@ -59,7 +62,7 @@ test("in a fight with no DM: the custom-named blade gets its sneak attack beside
       const card = (await send({ type: "fightCard", targetId: token("Grumble").id })).card;
       if (card) {
         labels = labels || card.choices.map(c => c.label);
-        const hit = card.choices.find(c => c.label === "Attack with Gloomsteel Blade (off-hand)" && !c.off) || card.choices.find(c => /^End/.test(c.label) && !c.off);
+        const hit = card.choices.find(c => c.label === "Attack with Gloomsteel Blade (off-hand)" && !c.off);
         if (hit) await send({ type: "fightDo", targetId: token("Grumble").id, key: hit.key });
       }
     }
@@ -68,6 +71,7 @@ test("in a fight with no DM: the custom-named blade gets its sneak attack beside
   assert.ok(labels, "the card was drawn");
   assert.ok(labels.includes("Attack with Gloomsteel Blade (off-hand)") && labels.includes("Attack with Gloomsteel Blade (main)"), labels.join(" | "));
   assert.ok(!labels.some(l => /sneak attack/i.test(l)), "the Sneak Attack row is not offered as an attack: " + labels.join(" | "));
+  assert.equal(chat().filter(x => x === "Hero A: Gloomsteel Blade (off-hand) to hit").length, 1, "one swing is enough");
   const hits = chat().filter(x => /hits .* with Gloomsteel Blade \(off-hand\) for \d+ damage!/.test(x));
   assert.ok(hits.length, chat().slice(-8).join(" | "));
   assert.match(hits[0], /Sneak Attack!/, "a hit with an ally next to the target adds the sneak attack");

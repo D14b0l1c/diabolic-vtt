@@ -190,7 +190,6 @@ test("sight over the low walls: a hero sees past the lab console and the patch's
 async function table(t) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "vtt-hw-elev-")), data = path.join(root, "data");
   fs.mkdirSync(data);
-  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const s = await serve(t, { root, data, content });
   const dm = await s.screen("dm", "Test DM");
   return { s, dm, cat: dm.hello.catalog };
