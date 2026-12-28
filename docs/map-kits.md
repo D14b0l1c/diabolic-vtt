@@ -4,6 +4,8 @@ A kit is a folder of pictures the [drawing page](map-builder-draw.md) offers: `a
 
 The **harbor kit** 1.0.0 has five grounds (grass, sand, earth, shallow and deep water), three floors, two walls, two doors, a window and 18 things to place. All of it is drawn by `tools/draw_map_kit.js` from its own shapes and noise.
 
+The **expedition kit** 1.0.0 is for places away from the harbor: starry space, clouds, snow, ice, two sea beds, cave floor, glowing rock and moss, a metal deck, a rock wall and a ship's hull, a pressure hatch, a porthole and 14 things such as coral, a pine tree, an asteroid and a small shuttle. `tools/draw_expedition_kit.js` draws it in the same way. A room can use both kits. No two kits share the id of a picture.
+
 ## kit.json, format version 1
 
 | Field | What it holds |

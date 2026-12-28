@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Diabolic VTT HTTP API",
-    "version": "1.7.0",
+    "version": "1.8.0",
     "description": "The HTTP API of a self-hosted Diabolic VTT server, as docs/api.md describes it.\n\n**Versioned names.** Every `/api/<path>` below also answers as `/api/v1/<path>` with the same handler, so the same status, headers and body (for example `/api/v1/map-configuration`, `/api/v1/events`, `/api/v1/action`, `/api/v1/openapi.json`). `/api/v1/game/...` and `/api/v1/workshop/...` are v1's own routes and have no other name.\n\n**DM requests** carry `x-connection: <id>`, the id the DM's screen was given in its event-stream `hello` (`hello.you.connection`); without it a DM-only route answers 403.\n\n**Errors.** Every refusal of every `/api` route is JSON `{\"error\":{\"code\",\"message\"}}` (`components/schemas/Error`): `code` is a fixed upper-case word a program tests (`DM_REQUIRED`, `ACTION_REFUSED`, `TOO_LARGE`...), `message` the sentence a person is shown; a few add `details`. The status says the kind: 400 the request cannot be used, 401 nobody is signed in (protected mode), 403 not allowed, 404 no such thing, 405 the route takes another method (with `Allow`), 409 a conflict with the game as it is, 413 too large, 415 wrong media type, 422 a package that fails its checks, 429 too many tries, 500 the server failed, 503 not healthy, 507 storage full. An `/api` address no route answers is 404 `NOT_FOUND`. An address that cannot be read is 400 `BAD_ADDRESS`; a handler that fails unexpectedly is 500 `SERVER`. The files outside `/api` (pages, campaign files, pictures) answer an empty or plain-text 403 or 404.\n\n**Protected mode.** A server started with `AUTH_MODE=protected` (and `DM_PASSPHRASE`) asks everybody to sign in (`/api/auth/...`). Every route is then checked on the server before it runs: the sign-in routes, health, version, this description and the page's own files are open; everything else needs a session (`sessionCookie` or `bearerSession`), and the DM's routes, marked `dmConnection` here, need the DM's session. Nobody signed in is 401 `AUTH_REQUIRED`; a player on a DM route is 403 `DM_REQUIRED`; a player acting on another player's character is 403 `NOT_YOUR_CHARACTER`; a changing request from another site is 403 `CROSS_SITE`. In trusted mode (the default) none of this applies. See docs/security-model.md.\n\n**Versions.** `info.version` is the revision of this description, in SemVer: its major is the HTTP API generation (the `1` of `/api/v1/` and `\"api\":\"1\"` in `GET /api/version`), and its minor and patch count revisions of the description within that generation. It is not the application version (`version` in `GET /api/version`). Every `/api` answer carries the header `API-Version: 1`. Within v1 nothing is removed or changed in a way an existing client would notice; a deprecated feature (marked `deprecated: true` here) keeps working, and a request that uses one is answered with `Deprecation: true` and a `Warning` that says what to send instead. A change that breaks clients comes only with `/api/v2/`, served beside v1 for at least one minor application release. See docs/versioning.md.\n\n**Who may call an operation.** `x-auth-need` on every operation is what it needs in protected mode, as `app/engine/authorization.js` decides it: `public`, `player` (any signed-in person) or `dm`. In trusted mode (the default) the `security` of the operation says what the route checks itself."
   },
   "servers": [
@@ -447,12 +447,30 @@
                     "at": {
                       "type": "string",
                       "format": "date-time"
+                    },
+                    "parts": {
+                      "type": "array",
+                      "items": {
+                        "enum": [
+                          "drawings",
+                          "region-maps"
+                        ]
+                      },
+                      "description": "What it holds beside the game."
+                    },
+                    "warnings": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
                     }
                   },
                   "required": [
                     "id",
                     "bytes",
-                    "at"
+                    "at",
+                    "parts",
+                    "warnings"
                   ]
                 }
               }
@@ -747,7 +765,7 @@
             "dmConnection": []
           }
         ],
-        "description": "No body.",
+        "description": "No body. The region maps in play come back with the game.",
         "parameters": [
           {
             "name": "id",
@@ -757,6 +775,15 @@
             "schema": {
               "type": "string",
               "pattern": "^[\\w.-]{1,80}$"
+            }
+          },
+          {
+            "name": "drawings",
+            "in": "query",
+            "required": false,
+            "description": "`yes`: the map builder's drawings in the backup replace those there are now.",
+            "schema": {
+              "const": "yes"
             }
           }
         ],
@@ -779,6 +806,10 @@
                       "items": {
                         "type": "string"
                       }
+                    },
+                    "drawings": {
+                      "type": "integer",
+                      "description": "How many drawings were put back, when asked for."
                     }
                   },
                   "required": [
@@ -791,7 +822,7 @@
             }
           },
           "400": {
-            "description": "BAD_ID",
+            "description": "BAD_ID or BAD_REQUEST",
             "content": {
               "application/json": {
                 "schema": {
@@ -805,7 +836,8 @@
                       "properties": {
                         "code": {
                           "enum": [
-                            "BAD_ID"
+                            "BAD_ID",
+                            "BAD_REQUEST"
                           ]
                         }
                       }
@@ -847,7 +879,7 @@
             "$ref": "#/components/responses/MethodNotAllowed"
           },
           "409": {
-            "description": "BAD_BACKUP: not a game; nothing changed.",
+            "description": "BAD_BACKUP: not a game. NO_DRAWINGS or MAP_BUILDER_OFF: its drawings cannot be put back. Nothing changed.",
             "content": {
               "application/json": {
                 "schema": {
@@ -861,7 +893,9 @@
                       "properties": {
                         "code": {
                           "enum": [
-                            "BAD_BACKUP"
+                            "BAD_BACKUP",
+                            "NO_DRAWINGS",
+                            "MAP_BUILDER_OFF"
                           ]
                         }
                       }
@@ -11385,6 +11419,11 @@
                       }
                     },
                     "description": "A picture of the project to draw on."
+                  },
+                  "environmentId": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9][a-z0-9-]{0,39}$",
+                    "description": "What is round the room, one of `app/engine/environment.js`. It describes the place and has no rules."
                   }
                 }
               }
@@ -13023,6 +13062,496 @@
         },
         "x-auth-need": "public"
       }
+    },
+    "/api/map-projects/{id}/atlas": {
+      "get": {
+        "tags": [
+          "DM map tools"
+        ],
+        "summary": "The region map of a map project",
+        "security": [
+          {
+            "dmConnection": []
+          }
+        ],
+        "description": "Only on a server started with `MAP_BUILDER=1`; otherwise 404. In every mode the DM's own open screen is needed (`x-connection`).",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The project's id.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The region map, what the DM should know of it, and the project's rooms.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RegionMapDraft"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/DmRequired"
+          },
+          "404": {
+            "description": "NO_PROJECT, or NOT_FOUND while the map builder is off.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          }
+        },
+        "x-auth-need": "dm"
+      },
+      "post": {
+        "tags": [
+          "DM map tools"
+        ],
+        "summary": "Save the region map",
+        "security": [
+          {
+            "dmConnection": []
+          }
+        ],
+        "description": "The whole region map, in place of the one at `expectedRevision`. The same request again gets the same answer. Only on a server started with `MAP_BUILDER=1`; otherwise 404. In every mode the DM's own open screen is needed (`x-connection`).",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The project's id.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "operationId",
+                  "expectedRevision",
+                  "atlas"
+                ],
+                "properties": {
+                  "operationId": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]{1,64}$"
+                  },
+                  "expectedRevision": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "atlas": {
+                    "$ref": "#/components/schemas/RegionMap"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The region map, what the DM should know of it, and the project's rooms.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RegionMapDraft"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "BAD_REQUEST.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/DmRequired"
+          },
+          "404": {
+            "description": "NO_PROJECT, or NOT_FOUND while the map builder is off.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "409": {
+            "description": "STALE_CONNECTION, STALE_REVISION or OPERATION_REUSED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "$ref": "#/components/responses/TooLarge"
+          },
+          "422": {
+            "description": "What does not hold together, such as BAD_INSIDE, NO_ANCHOR or OFF_BOARD.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "SAVE_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "507": {
+            "description": "STORAGE_FULL.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-auth-need": "dm"
+      }
+    },
+    "/api/map-projects/{id}/atlas/publish": {
+      "post": {
+        "tags": [
+          "DM map tools"
+        ],
+        "summary": "Put the region map in the game",
+        "security": [
+          {
+            "dmConnection": []
+          }
+        ],
+        "description": "From then on heroes can take its ways. It replaces the one the game had of this project. Only on a server started with `MAP_BUILDER=1`; otherwise 404. In every mode the DM's own open screen is needed (`x-connection`).",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The project's id.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "operationId",
+                  "expectedRevision"
+                ],
+                "properties": {
+                  "operationId": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]{1,64}$"
+                  },
+                  "expectedRevision": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The region map, what the DM should know of it, and the project's rooms.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RegionMapDraft"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "BAD_REQUEST.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/DmRequired"
+          },
+          "404": {
+            "description": "NO_PROJECT, or NOT_FOUND while the map builder is off.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "409": {
+            "description": "STALE_CONNECTION, STALE_REVISION or OPERATION_REUSED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "$ref": "#/components/responses/TooLarge"
+          },
+          "422": {
+            "description": "NOT_PLAYABLE: `findings` says why.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "SAVE_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "507": {
+            "description": "STORAGE_FULL.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-auth-need": "dm"
+      }
+    },
+    "/engine/atlas.js": {
+      "get": {
+        "tags": [
+          "Files"
+        ],
+        "summary": "Engine module",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "The file.",
+            "content": {
+              "text/javascript": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFoundText"
+          }
+        },
+        "x-auth-need": "public"
+      }
+    },
+    "/engine/environment.js": {
+      "get": {
+        "tags": [
+          "Files"
+        ],
+        "summary": "Engine module",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "The file.",
+            "content": {
+              "text/javascript": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFoundText"
+          }
+        },
+        "x-auth-need": "public"
+      }
+    },
+    "/api/play/atlas": {
+      "get": {
+        "tags": [
+          "Files"
+        ],
+        "security": [],
+        "x-auth-need": "player",
+        "summary": "The region maps, as far as this screen may know them",
+        "description": "The places the party has found or knows from the start, numbered for this answer only, and their outlines. Nothing says that there are more. The DM gets them all. `x-connection` is needed.",
+        "responses": {
+          "200": {
+            "description": "The maps.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "maps"
+                  ],
+                  "properties": {
+                    "maps": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "name",
+                          "places",
+                          "outlines"
+                        ],
+                        "properties": {
+                          "name": {
+                            "type": "string"
+                          },
+                          "places": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "required": [
+                                "id",
+                                "name",
+                                "kind"
+                              ],
+                              "properties": {
+                                "id": {
+                                  "type": "integer"
+                                },
+                                "name": {
+                                  "type": "string"
+                                },
+                                "kind": {
+                                  "type": "string"
+                                },
+                                "inside": {
+                                  "type": "integer"
+                                },
+                                "here": {
+                                  "const": true
+                                },
+                                "about": {
+                                  "type": "string",
+                                  "description": "What it is like there, when the DM has said so."
+                                }
+                              }
+                            }
+                          },
+                          "outlines": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "required": [
+                                "on",
+                                "place",
+                                "points"
+                              ],
+                              "properties": {
+                                "on": {
+                                  "type": "integer"
+                                },
+                                "place": {
+                                  "type": "integer"
+                                },
+                                "points": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "array",
+                                    "minItems": 2,
+                                    "maxItems": 2,
+                                    "items": {
+                                      "type": "integer",
+                                      "minimum": 0,
+                                      "maximum": 1000
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "No connected screen: `JOIN_REQUIRED`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -13134,13 +13663,24 @@
               "before-restore",
               "before-reset"
             ]
+          },
+          "parts": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "drawings",
+                "region-maps"
+              ]
+            },
+            "description": "What it holds beside the game."
           }
         },
         "required": [
           "id",
           "at",
           "bytes",
-          "kind"
+          "kind",
+          "parts"
         ]
       },
       "Catalog": {
@@ -13697,6 +14237,9 @@
             "$ref": "#/components/schemas/Action_farewell"
           },
           {
+            "$ref": "#/components/schemas/Action_atlasTravel"
+          },
+          {
             "$ref": "#/components/schemas/Action_exitAnswer"
           },
           {
@@ -13878,7 +14421,8 @@
             "exploreDo": "#/components/schemas/Action_exploreDo",
             "joinAnswer": "#/components/schemas/Action_joinAnswer",
             "levelMine": "#/components/schemas/Action_levelMine",
-            "sheetAdd": "#/components/schemas/Action_sheetAdd"
+            "sheetAdd": "#/components/schemas/Action_sheetAdd",
+            "atlasTravel": "#/components/schemas/Action_atlasTravel"
           }
         }
       },
@@ -19661,6 +20205,414 @@
                 },
                 "before": {},
                 "after": {}
+              }
+            }
+          }
+        }
+      },
+      "Action_atlasTravel": {
+        "title": "atlasTravel",
+        "description": "A hero takes a way of the region map (docs/region-maps.md) it stands at. The way's `id` is that of `playerExits.exits[].travel`. On a way taken together, `now` goes without those who have not answered and `stay` takes a yes back.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "atlasTravel"
+          },
+          "heroId": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "requestId": {
+            "type": "string",
+            "maxLength": 64,
+            "description": "New for each press. The same one again gets the same answer, and nobody goes twice."
+          },
+          "key": {
+            "type": "string",
+            "enum": [
+              "now",
+              "stay"
+            ]
+          }
+        },
+        "required": [
+          "type",
+          "heroId",
+          "id",
+          "requestId"
+        ],
+        "x-who": "player"
+      },
+      "RegionMap": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schemaVersion",
+          "places",
+          "regions",
+          "anchors",
+          "links",
+          "start"
+        ],
+        "properties": {
+          "schemaVersion": {
+            "const": 1
+          },
+          "places": {
+            "type": "array",
+            "maxItems": 200,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "kind",
+                "name",
+                "discovery"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "kind": {
+                  "enum": [
+                    "world",
+                    "region",
+                    "settlement",
+                    "ocean",
+                    "island",
+                    "vessel",
+                    "building",
+                    "room",
+                    "other"
+                  ]
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80
+                },
+                "discovery": {
+                  "enum": [
+                    "known",
+                    "visit"
+                  ]
+                },
+                "parentId": {
+                  "type": "string"
+                },
+                "boardId": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "regions": {
+            "type": "array",
+            "maxItems": 400,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "overviewId",
+                "placeId",
+                "points"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "overviewId": {
+                  "type": "string"
+                },
+                "placeId": {
+                  "type": "string"
+                },
+                "points": {
+                  "type": "array",
+                  "minItems": 3,
+                  "maxItems": 100,
+                  "items": {
+                    "type": "array",
+                    "minItems": 2,
+                    "maxItems": 2,
+                    "items": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 1000
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "anchors": {
+            "type": "array",
+            "maxItems": 400,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "boardId",
+                "name",
+                "at",
+                "size"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "boardId": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80
+                },
+                "at": {
+                  "type": "array",
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "items": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 500
+                  }
+                },
+                "size": {
+                  "type": "array",
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "items": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 20
+                  }
+                }
+              }
+            }
+          },
+          "links": {
+            "type": "array",
+            "maxItems": 800,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "from",
+                "to",
+                "name",
+                "minutes",
+                "party"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "from": {
+                  "type": "string"
+                },
+                "to": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80
+                },
+                "minutes": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 525600
+                },
+                "party": {
+                  "enum": [
+                    "one",
+                    "together"
+                  ]
+                },
+                "secret": {
+                  "const": true
+                },
+                "needs": {
+                  "type": "array",
+                  "maxItems": 4,
+                  "items": {
+                    "oneOf": [
+                      {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "kind",
+                          "doorId"
+                        ],
+                        "properties": {
+                          "kind": {
+                            "const": "doorOpen"
+                          },
+                          "doorId": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "kind",
+                          "placeId"
+                        ],
+                        "properties": {
+                          "kind": {
+                            "const": "beenTo"
+                          },
+                          "placeId": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "start": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "description": "The region map of a map project (docs/region-maps.md)."
+      },
+      "RegionMapDraft": {
+        "type": "object",
+        "required": [
+          "projectId",
+          "name",
+          "revision",
+          "atlas",
+          "findings",
+          "inGame",
+          "boards"
+        ],
+        "properties": {
+          "projectId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "atlas": {
+            "$ref": "#/components/schemas/RegionMap"
+          },
+          "findings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "severity",
+                "code",
+                "message",
+                "ids"
+              ],
+              "properties": {
+                "severity": {
+                  "enum": [
+                    "error",
+                    "warning"
+                  ]
+                },
+                "code": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                },
+                "ids": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          "inGame": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "description": "Whether the game has it, and as it is here. null: the game has none of this project.",
+            "properties": {
+              "current": {
+                "type": "boolean"
+              }
+            }
+          },
+          "boards": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "name",
+                "columns",
+                "rows",
+                "doors"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "columns": {
+                  "type": "integer"
+                },
+                "rows": {
+                  "type": "integer"
+                },
+                "doors": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "id",
+                      "secret",
+                      "locked"
+                    ],
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "secret": {
+                        "type": "boolean"
+                      },
+                      "locked": {
+                        "type": "boolean"
+                      }
+                    }
+                  }
+                }
               }
             }
           }

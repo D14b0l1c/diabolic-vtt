@@ -19,18 +19,21 @@ const { HALL, fixture, until } = require("./darkness-kit.js");
 const T = 1024, ROOT = path.join(__dirname, "..", "client", "map-kits"), KIT_DIR = path.join(ROOT, "harbor-kit", "1.0.0");
 const size = b => ({ width: b.readUInt32BE(16), height: b.readUInt32BE(20) }); // PNG
 const load = (root = ROOT) => { const warnings = []; return { kits: Kits.load(root, { size, warn: m => warnings.push(m) }), warnings }; };
-const kit = load().kits[0], asset = id => kit.assets.find(a => a.id === id), squaresOf = name => (asset(name.split("/")[1]) || {}).squares;
+const kit = load().kits.find(k => k.id === "harbor-kit"), asset = id => kit.assets.find(a => a.id === id), squaresOf = name => (asset(name.split("/")[1]) || {}).squares;
 const blank = () => Scene.validateScene({ schemaVersion: 1, boardId: "b", role: "tactical", grid: { columns: 20, rows: 10, feetPerSquare: 5, pixelsPerSquare: 64 }, frame: { datumId: "ground", originElevationFt: 0, axisSign: 1 }, packRefs: [],
   layers: [{ id: "ground", order: 0 }, { id: "furniture", order: 10 }, { id: "structure", order: 20 }], entities: [] });
 const run = (scene, commands) => apply(scene, commands).scene;
 const floor = (s, from, to, id = "planks") => run(s, Core.fillFloor(s, kit, id, Core.rectangle(s, from, to)));
 const put = (s, id, at, turn = 0) => run(s, Core.placeProp(s, kit, asset(id), Core.propPlace(s, at, asset(id).squares, turn), turn));
 
-test("the harbor kit is whole: every file is there, is the one kit.json describes, and nothing else is", () => {
-  const { kits, warnings } = load(); assert.deepEqual(warnings, []); assert.equal(kits.length, 1);
-  assert.deepEqual(fs.readdirSync(KIT_DIR).sort(), ["kit.json", ...kit.assets.map(a => a.id + ".png")].sort());
-  assert.ok(Kits.KINDS.every(k => kit.assets.some(a => a.kind === k)));
-  assert.ok(kit.license.attribution && kit.license.redistribution === "with-attribution");
+test("each kit is whole: every file is there, is the one kit.json describes, and nothing else is", () => {
+  const { kits, warnings } = load(); assert.deepEqual(warnings, []); assert.deepEqual(kits.map(k => k.id), ["expedition-kit", "harbor-kit"]);
+  for (const kit of kits) {
+    assert.deepEqual(fs.readdirSync(path.join(ROOT, kit.id, kit.version)).sort(), ["kit.json", ...kit.assets.map(a => a.id + ".png")].sort());
+    assert.ok(Kits.KINDS.every(k => kit.assets.some(a => a.kind === k)));
+    assert.ok(kit.license.attribution && kit.license.redistribution === "with-attribution");
+  }
+  const ids = kits.flatMap(k => k.assets.map(a => a.id)); assert.equal(new Set(ids).size, ids.length, "the page picks art by its id, so two kits share none");
 });
 
 test("a kit that is wrong is left out and said, and the others still load", t => {

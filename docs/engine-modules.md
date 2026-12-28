@@ -49,6 +49,9 @@ calls them. A few are also served to the pages under `/engine/` (`vision.js`, `v
 | `map-kits.js` | The art kits for drawn rooms, checked | [Art kits](map-kits.md) |
 | `map-drafts.js`, `map-draft-files.js` | Rooms being drawn: projects, edits, undo, pictures, putting a room in the game, and their files. Off unless `MAP_BUILDER=1` | [Map drafts](map-drafts.md), [Map publishing](map-publishing.md) |
 | `map-atlas-pack.js` | The drawings in a campaign's folder: written by Save to library, checked when read | [Map publishing](map-publishing.md#in-a-campaign) |
+| `backup-parts.js` | What a saved-game backup holds beside the game: drawings and region maps | [Saved-game backups](game-backups.md) |
+| `environment.js` | What is round a drawn room: the choices, the art each starts with and what players read. No rules | [Surroundings](map-surroundings.md) |
+| `atlas.js`, `atlas-travel.js` | The region map of a map project, checked, and what players may know of it; which way a hero may take and where everybody arrives | [Region maps](region-maps.md) |
 | `map-regions.js`, `creature-forms.js` | Named regions of a map, and creatures with forms (`campaign.json` `creatureForms`): a token is a form's creature by its picture or by its identity, its name, so a neutral token of the creature can be placed and takes a form on entering a region | [Campaign authoring: creatures with forms](campaign-authoring.md#creatures-with-forms) |
 | `area-events.js`, `goal-rules.js` | A campaign's area events, and goals that open (`opensWhen`) or resolve (`doneWhen`) by themselves when their conditions hold | [Campaign authoring: area events](campaign-authoring.md#area-events), [Campaign Creator: goals](campaign-creator.md#goals) |
 | `monster-statblock.js` | A monster as a stat block: checked, read from pasted text or a file, and made into a creature profile | [Monster builder](monster-builder.md) |

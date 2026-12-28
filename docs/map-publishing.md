@@ -30,6 +30,7 @@ An exported campaign is for another DM. It holds every secret of it, drawings in
 |---|---|
 | `content/atlas/atlas.json` | The projects, their boards, which map was made of each, and what is known of the pictures |
 | `content/atlas/boards/*.json` | The [drawings](map-scenes.md) |
+| `content/atlas/travel.json` | The [region maps](region-maps.md) its games play |
 | `content/atlas/pictures/*` | The DM's own pictures, by digest |
 
 These files are checked whole before a campaign is imported or its drawings opened. A server older than this ignores them, and plays the maps.

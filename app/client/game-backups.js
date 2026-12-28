@@ -23,6 +23,8 @@
   function controller(host){
     let list=[],message="",busy=false;
     const c={list:()=>list,message:()=>message,busy:()=>busy};
+    c.holdsDrawings=id=>{const b=list.find(x=>x.id===id);return !!(b&&(b.parts||[]).includes("drawings"));};
+    const notes=(w,intro)=>w&&w.length?intro+w.join(" "):"";
     const run=async work=>{
       if(busy)return false;
       busy=true;message="";host.render();
@@ -39,15 +41,16 @@
     c.backupNow=()=>run(async()=>{
       const b=await (await call(BASE,{method:"POST"})).json();
       list=await (await call(BASE)).json();
-      message="Backed up as "+b.id+".";
+      message="Backed up as "+b.id+((b.parts||[]).includes("drawings")?", with your drawings.":".")+notes(b.warnings," ");
     });
-    c.restore=id=>{
+    c.restore=(id,drawings=false)=>{
       if(!list.some(b=>b.id===id))return Promise.resolve(false);
-      if(!host.confirm("Restore backup "+id+"? The game now being played is backed up first, then replaced on every screen."))return Promise.resolve(false);
+      drawings=drawings&&c.holdsDrawings(id);
+      if(!host.confirm("Restore backup "+id+"? The game now being played is backed up first, then replaced on every screen."+(drawings?" The drawings in the backup replace what you have drawn on those boards since.":"")))return Promise.resolve(false);
       return run(async()=>{
-        const out=await (await call(BASE+"/"+encodeURIComponent(id)+"/restore",{method:"POST"})).json();
+        const out=await (await call(BASE+"/"+encodeURIComponent(id)+"/restore"+(drawings?"?drawings=yes":""),{method:"POST"})).json();
         list=await (await call(BASE)).json();
-        message="Restored "+out.restored+". The game before it was kept as "+out.before+"."+(out.warnings&&out.warnings.length?" Left out or repaired: "+out.warnings.join("; "):"");
+        message="Restored "+out.restored+(out.drawings?", with "+out.drawings+(out.drawings===1?" drawing":" drawings"):"")+". The game before it was kept as "+out.before+"."+(out.warnings&&out.warnings.length?" Left out or repaired: "+out.warnings.join("; "):"");
       });
     };
     c.download=id=>run(async()=>{
@@ -69,6 +72,7 @@
       '<p class="hint">Back the game up before a session, restore it after a mistake. A restore backs up the current game first.</p>'+
       '<button type="button" class="mini" data-b="now">Back up now</button> <button type="button" class="mini" data-b="refresh">Refresh</button>'+
       '<div><select data-b="list" aria-label="Backups"></select></div>'+
+      '<label data-b="drawn"><input type="checkbox" data-b="drawings"> Also put the drawings back as they were then</label>'+
       '<button type="button" class="mini" data-b="restore">Restore</button> <button type="button" class="mini" data-b="download">Download</button>'+
       '<label class="upload">Import a saved game <input type="file" data-b="import" accept="application/json,.json"></label>'+
       '<p class="hint" data-b="message" role="status"></p>';
@@ -84,10 +88,11 @@
         sel.textContent="";
         for(const b of c.list()){
           const o=doc.createElement("option");o.value=b.id;
-          o.textContent=(KIND[b.kind]||b.kind)+" · "+new Date(b.at).toLocaleString()+" · "+Math.max(1,Math.round(b.bytes/1024))+" KB";
+          o.textContent=(KIND[b.kind]||b.kind)+" · "+new Date(b.at).toLocaleString()+" · "+Math.max(1,Math.round(b.bytes/1024))+" KB"+(c.holdsDrawings(b.id)?" · with drawings":"");
           sel.appendChild(o);
         }
         if(c.list().some(b=>b.id===keep))sel.value=keep;
+        q("drawn").hidden=!c.holdsDrawings(sel.value);
         for(const k of ["now","refresh","restore","download","import"])q(k).disabled=c.busy()||((k==="restore"||k==="download")&&!c.list().length);
         q("message").textContent=c.message();
       }
@@ -97,9 +102,10 @@
       const k=e.target.dataset&&e.target.dataset.b;
       if(k==="now")c.backupNow();
       else if(k==="refresh")c.refresh();
-      else if(k==="restore")c.restore(q("list").value);
+      else if(k==="restore")c.restore(q("list").value,q("drawings").checked);
       else if(k==="download")c.download(q("list").value);
     });
+    q("list").addEventListener("change",()=>{q("drawn").hidden=!c.holdsDrawings(q("list").value);q("drawings").checked=false;});
     q("import").addEventListener("change",async e=>{
       const f=e.target.files&&e.target.files[0];e.target.value="";
       if(f)c.importText(await f.text());

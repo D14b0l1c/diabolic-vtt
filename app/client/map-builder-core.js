@@ -102,10 +102,10 @@
     return commands.length ? (kit ? withKit(scene, kit, commands) : commands) : null;
   }
   const drawWall = (scene, a, b, style, random) => wallLines(scene, [[a, b]], style, random);
-  // Four walls round a rectangle of squares, with a floor in it when style.floor is one.
+  // Four walls round a rectangle of squares, with a floor in it when style.floor is one: an asset's id of the walls' kit, or { kit, a }.
   function drawRoom(scene, points, style, random) {
-    const walls = wallLines(scene, points.map((p, i) => [p, points[(i + 1) % 4]]), style, random) || [], floor = style.floor ? fillFloor(scene, style.kit, style.floor, points, random) : [];
-    const all = [...floor, ...walls].filter((c, i, list) => c.type !== "setPacks" || list.findIndex(x => x.type === "setPacks") === i);
+    const under = style.floor && style.floor.kit ? style.floor : { kit: style.kit, a: { id: style.floor } }, floor = style.floor ? fillFloor(scene, under.kit, under.a.id, points, random) : [], packs = floor.find(c => c.type === "setPacks");
+    const walls = wallLines(packs ? { ...scene, packRefs: packs.packRefs } : scene, points.map((p, i) => [p, points[(i + 1) % 4]]), style, random) || [], all = [...floor, ...walls];
     return all.length ? all : null;
   }
   // The crossing nearest to a point, on the board
@@ -135,8 +135,22 @@
     const set = Object.fromEntries(names.filter(k => fields[k] !== undefined).map(k => [k, fields[k]])), unset = names.filter(k => fields[k] === undefined);
     return [{ type: "changeEntity", id: e.id, ...(Object.keys(set).length ? { set } : {}), ...(unset.length ? { unset } : {}) }];
   }
+  // What a room with these surroundings (engine/environment.js) begins with: its ground, a few shapes on it and a few things.
+  // Art this server lacks is left out. null: there is none of it.
+  function starter(scene, preset, kits, random) {
+    const art = name => { const [k, id] = name.split("/"), kit = kits.find(x => x.id === k), a = kit && kit.assets.find(x => x.id === id); return a ? { kit, a } : null; };
+    const max = size(scene), point = p => p.map((v, i) => Math.round(v / 100 * max[i] / T) * T), commands = []; let s = scene;
+    const put = list => { for (const c of list) { commands.push(c); if (c.type === "setPacks") s = { ...s, packRefs: c.packRefs }; else if (c.type === "addEntity") s = { ...s, entities: [...s.entities, c.entity] }; } };
+    const ground = art(preset.ground); if (ground) put(fillFloor(s, ground.kit, ground.a.id, rectangle(s, [0, 0], max.map(v => v - 1)), random));
+    for (const [name, corners] of preset.shapes) { const x = art(name); if (x) put(withKit(s, x.kit, [add(s, "floor", { points: corners.map(point), material: name }, random)])); }
+    for (const [name, x, y] of preset.things) {
+      const p = art(name); if (!p) continue;
+      const at = [x, y].map((v, i) => { const half = p.a.squares[i] * T / 2; return Math.max(half, Math.min(max[i] - half, v / 100 * max[i])); }); put(placeProp(s, p.kit, p.a, propPlace(s, at, p.a.squares, 0), 0, random));
+    }
+    return commands.length ? commands : null;
+  }
   // with what hangs on it: a wall's doors and windows first
   const remove = (scene, e) => [...scene.entities.filter(o => o.kind === "opening" && o.parentId === e.id), e].map(x => ({ type: "removeEntity", id: x.id }));
 
-  return Object.freeze({ newId, withKit, rectangle, fillFloor, propPlace, placeProp, KINDS_OF_WALL, LIGHTS, uncovered, drawWall, drawRoom, crossing, openingPlace, placeOpening, middle, placeLight, placeArea, change, outline, thingAt, move, turn, remove, within });
+  return Object.freeze({ newId, withKit, rectangle, fillFloor, propPlace, placeProp, KINDS_OF_WALL, LIGHTS, uncovered, drawWall, drawRoom, crossing, openingPlace, placeOpening, middle, placeLight, placeArea, starter, change, outline, thingAt, move, turn, remove, within });
 });

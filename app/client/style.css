@@ -716,7 +716,7 @@ aside .tab.chat #log { contain: size; }
 .mh-abils, .mh-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; } .mh-abils b { color: var(--accent); }
 .mh-big { width: 100%; } .go { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: bold; }
 .mh-atk { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; } .mh-atk b, .mh-atk .mh-wide { grid-column: 1 / -1; } .mh-atk b small { font-weight: normal; }
-#wiz, #savedHeroes, #healAsk { position: fixed; inset: 0; background: var(--scrim); display: grid; place-items: center; z-index: 40; }
+#wiz, #savedHeroes, #healAsk, #regionMap { position: fixed; inset: 0; background: var(--scrim); display: grid; place-items: center; z-index: 40; }
 #savedHeroes .tm-card { width: min(460px, 96vw); } #savedHeroes .sh-row { display: flex; gap: 6px; align-items: stretch; } #savedHeroes .sh-row > button:first-child { flex: 1; } #savedHeroes .sh-row > .danger { flex: none; }
 .wz { display: flex; flex-direction: column; gap: 6px; font-size: var(--fs-field); } .wz input { font-size: var(--fs-large); padding: 10px; }
 .wz-cls { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; } .wz-cls button { min-height: 44px; }
@@ -1176,6 +1176,12 @@ body.self-run #npcCard .npc-do button { min-height: 52px; font-size: 1.15rem; } 
 #workshop ul { margin: 6px 0; padding-left: 18px; } #workshop .ws-entries, #workshop .ws-sources { list-style: none; padding-left: 0; }
 #workshop li { overflow-wrap: anywhere; } #workshop .ws-entries { max-height: 340px; overflow: auto; }
 #workshop h4 { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0 6px; overflow-wrap: anywhere; } #workshop .ws-row { display: flex; flex-wrap: wrap; gap: 6px; }
+/* the region map (region-map.js) */
+#regionMap .tm-card { display: block; width: min(720px, 96vw); max-height: 94vh; overflow: auto; } #regionMap ul { padding-left: 20px; } #regionMap li { margin: 6px 0; }
+.rm-chart { display: block; width: 100%; max-width: 600px; aspect-ratio: 1; margin: 8px 0; background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius); }
+.rm-lines path { stroke: var(--line); stroke-width: 1; opacity: .5; } .rm-place { cursor: pointer; } .rm-place polygon { fill: var(--accent); fill-opacity: .25; stroke: var(--gold); stroke-width: 4; }
+.rm-place text { fill: var(--ink); font-size: 34px; paint-order: stroke; stroke: var(--bg); stroke-width: 8px; } .rm-place circle { fill: var(--gold); } .rm-place:is(.chosen, .here) polygon { fill-opacity: .5; }
+.rm-place:focus-visible polygon { stroke: var(--ink); stroke-width: 9; } .rm-draft { fill: none; stroke: var(--gold); stroke-width: 5; stroke-dasharray: 14 10; } .rm-corner { fill: var(--gold); }
 /* the DM's preview of one hero (hero-preview-panel.js): a plain bar over the map, and dimmed tokens that hero cannot see */
 #heroPreviewBanner { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); z-index: 6; max-width: calc(100% - 20px); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; background: var(--bg); color: var(--ink); border: 2px solid var(--accent); border-radius: 8px; padding: 6px 10px; font-weight: 600; }
 #heroPreview { margin-top: 6px; } #heroPreview small { display: block; margin: 4px 0; }
