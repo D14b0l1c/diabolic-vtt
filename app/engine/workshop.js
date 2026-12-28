@@ -1,5 +1,6 @@
 // The Workshop: the address homebrew files will be checked, reviewed and installed through (docs/workshop.md). It is off unless
-// the server is started with WORKSHOP=1, and today it only says what it can do. Pure: no state, no I/O. server.js finds out who
+// the server is started with WORKSHOP=1, and today it says what it can do and
+// keeps files apart until they can be checked (import-staging.js). Pure: no state, no I/O. server.js finds out who
 // asks and answers.
 "use strict";
 
@@ -18,7 +19,7 @@ function actorFor(who, gameId, requestId) {
 // What this server's Workshop does for this actor. A kind or a format is listed only once files of it can really be checked, so
 // both lists are empty until then.
 function capabilities(actor) {
-  return { version: VERSION, role: actor.role, game: actor.gameId, operations: ["capabilities"], kinds: [], formats: [] };
+  return { version: VERSION, role: actor.role, game: actor.gameId, operations: actor.role === "dm" ? ["capabilities", "imports"] : ["capabilities"], kinds: [], formats: [] };
 }
 
 module.exports = { PREFIX, VERSION, owns, actorFor, capabilities };

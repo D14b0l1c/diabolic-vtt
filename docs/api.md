@@ -117,6 +117,10 @@ For homebrew files; see [the Workshop](workshop.md). While it is off its address
 | Method | Path | Auth | Request | Response |
 |---|---|---|---|---|
 | GET | `/api/v1/workshop/capabilities` | a connected screen (`x-connection`); protected mode: a signed-in session | - | 200 `{version, role, game, operations, kinds, formats}`: what this server can check today. 403 `JOIN_REQUIRED`, 405 `METHOD_NOT_ALLOWED`, 409 `STALE_CONNECTION` |
+| POST | `/api/v1/workshop/imports` | DM connection | JSON `{purpose:"content", fileName, declaredBytes}`, 4096 bytes, and an `Idempotency-Key` header | 201 the import `{id, state, game, fileName, declaredBytes, createdAt, expiresAt}` with `Location`. 400 `BAD_JSON`, `BAD_REQUEST`, `BAD_PURPOSE`, `KEY_REQUIRED`; 409 `KEY_REUSED`, `GAME_CHANGED`; 413 `LIMIT_EXCEEDED`, `TOO_LARGE`; 507 `SPACE_REQUIRED` |
+| PUT | `/api/v1/workshop/imports/{id}/file` | DM connection | the file, 10 MB | 202 the import, its file waiting to be looked at. 400 `SIZE_MISMATCH`, 404, 409 `FILE_FIXED`, `GAME_CHANGED`, 413 `LIMIT_EXCEEDED`, 429 `QUEUE_FULL` with `Retry-After`, 507 `SPACE_REQUIRED` |
+| GET | `/api/v1/workshop/imports/{id}` | DM connection | - | 200 the import, with `family`, `findings` (the first 100) and `findingCount` once it was looked at, or `error`. 404 `NOT_FOUND`, also for another game's |
+| DELETE | `/api/v1/workshop/imports/{id}` | DM connection | - | 204: the import and its file are gone. 404 |
 
 ### Game state and backups (`/api/v1`, DM connection)
 

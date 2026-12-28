@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Diabolic VTT HTTP API",
-    "version": "1.3.0",
+    "version": "1.4.0",
     "description": "The HTTP API of a self-hosted Diabolic VTT server, as docs/api.md describes it.\n\n**Versioned names.** Every `/api/<path>` below also answers as `/api/v1/<path>` with the same handler, so the same status, headers and body (for example `/api/v1/map-configuration`, `/api/v1/events`, `/api/v1/action`, `/api/v1/openapi.json`). `/api/v1/game/...` and `/api/v1/workshop/...` are v1's own routes and have no other name.\n\n**DM requests** carry `x-connection: <id>`, the id the DM's screen was given in its event-stream `hello` (`hello.you.connection`); without it a DM-only route answers 403.\n\n**Errors.** Every refusal of every `/api` route is JSON `{\"error\":{\"code\",\"message\"}}` (`components/schemas/Error`): `code` is a fixed upper-case word a program tests (`DM_REQUIRED`, `ACTION_REFUSED`, `TOO_LARGE`...), `message` the sentence a person is shown; a few add `details`. The status says the kind: 400 the request cannot be used, 401 nobody is signed in (protected mode), 403 not allowed, 404 no such thing, 405 the route takes another method (with `Allow`), 409 a conflict with the game as it is, 413 too large, 415 wrong media type, 422 a package that fails its checks, 429 too many tries, 500 the server failed, 503 not healthy, 507 storage full. An `/api` address no route answers is 404 `NOT_FOUND`. An address that cannot be read is 400 `BAD_ADDRESS`; a handler that fails unexpectedly is 500 `SERVER`. The files outside `/api` (pages, campaign files, pictures) answer an empty or plain-text 403 or 404.\n\n**Protected mode.** A server started with `AUTH_MODE=protected` (and `DM_PASSPHRASE`) asks everybody to sign in (`/api/auth/...`). Every route is then checked on the server before it runs: the sign-in routes, health, version, this description and the page's own files are open; everything else needs a session (`sessionCookie` or `bearerSession`), and the DM's routes, marked `dmConnection` here, need the DM's session. Nobody signed in is 401 `AUTH_REQUIRED`; a player on a DM route is 403 `DM_REQUIRED`; a player acting on another player's character is 403 `NOT_YOUR_CHARACTER`; a changing request from another site is 403 `CROSS_SITE`. In trusted mode (the default) none of this applies. See docs/security-model.md.\n\n**Versions.** `info.version` is the revision of this description, in SemVer: its major is the HTTP API generation (the `1` of `/api/v1/` and `\"api\":\"1\"` in `GET /api/version`), and its minor and patch count revisions of the description within that generation. It is not the application version (`version` in `GET /api/version`). Every `/api` answer carries the header `API-Version: 1`. Within v1 nothing is removed or changed in a way an existing client would notice; a deprecated feature (marked `deprecated: true` here) keeps working, and a request that uses one is answered with `Deprecation: true` and a `Warning` that says what to send instead. A change that breaks clients comes only with `/api/v2/`, served beside v1 for at least one minor application release. See docs/versioning.md.\n\n**Who may call an operation.** `x-auth-need` on every operation is what it needs in protected mode, as `app/engine/authorization.js` decides it: `public`, `player` (any signed-in person) or `dm`. In trusted mode (the default) the `security` of the operation says what the route checks itself."
   },
   "servers": [
@@ -1007,6 +1007,347 @@
           }
         },
         "x-auth-need": "player"
+      }
+    },
+    "/api/v1/workshop/imports": {
+      "post": {
+        "tags": [
+          "Workshop"
+        ],
+        "summary": "Announce a homebrew file",
+        "security": [
+          {
+            "dmConnection": []
+          }
+        ],
+        "description": "Only on a server started with `WORKSHOP=1`; otherwise 404. The DM's. Nothing is added to a game. The same key and request again is answered with the same import.",
+        "parameters": [
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "required": true,
+            "description": "8 to 100 letters, digits or `. : _ -`, new for every file.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "purpose",
+                  "fileName",
+                  "declaredBytes"
+                ],
+                "properties": {
+                  "purpose": {
+                    "const": "content"
+                  },
+                  "fileName": {
+                    "type": "string"
+                  },
+                  "declaredBytes": {
+                    "type": "integer"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The import, waiting for its file.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkshopImport"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`BAD_JSON`, `BAD_REQUEST`, `BAD_PURPOSE` or `KEY_REQUIRED`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/DmRequired"
+          },
+          "404": {
+            "description": "`NOT_FOUND`: the Workshop is off, or no such import in this game.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`KEY_REUSED`: the key was used for another file. `STALE_CONNECTION` or `GAME_CHANGED`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "`LIMIT_EXCEEDED`: over 10 MB. `TOO_LARGE`: the request itself is over 4096 bytes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "507": {
+            "description": "`SPACE_REQUIRED`: too many imports are kept, or the disk is full.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-auth-need": "dm"
+      }
+    },
+    "/api/v1/workshop/imports/{id}": {
+      "get": {
+        "tags": [
+          "Workshop"
+        ],
+        "summary": "How far an import is",
+        "security": [
+          {
+            "dmConnection": []
+          }
+        ],
+        "description": "Only on a server started with `WORKSHOP=1`; otherwise 404. The DM's. `findings` holds the first 100 of `findingCount`.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The import's id.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The import.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkshopImport"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/DmRequired"
+          },
+          "404": {
+            "description": "`NOT_FOUND`: the Workshop is off, or no such import in this game.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`STALE_CONNECTION`, or `GAME_CHANGED`: the table changed game while the request was read.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-auth-need": "dm"
+      },
+      "delete": {
+        "tags": [
+          "Workshop"
+        ],
+        "summary": "Delete an import and its file",
+        "security": [
+          {
+            "dmConnection": []
+          }
+        ],
+        "description": "Only on a server started with `WORKSHOP=1`; otherwise 404. The DM's. ",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The import's id.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Deleted."
+          },
+          "403": {
+            "$ref": "#/components/responses/DmRequired"
+          },
+          "404": {
+            "description": "`NOT_FOUND`: the Workshop is off, or no such import in this game.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`STALE_CONNECTION`, or `GAME_CHANGED`: the table changed game while the request was read.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-auth-need": "dm"
+      }
+    },
+    "/api/v1/workshop/imports/{id}/file": {
+      "put": {
+        "tags": [
+          "Workshop"
+        ],
+        "summary": "Send an import's file",
+        "security": [
+          {
+            "dmConnection": []
+          }
+        ],
+        "description": "Only on a server started with `WORKSHOP=1`; otherwise 404. The DM's. The file is looked at in the background: ask for the import to see the outcome.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The import's id.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "The file is kept and waits for its check.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkshopImport"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`SIZE_MISMATCH`: not the announced size.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/DmRequired"
+          },
+          "404": {
+            "description": "`NOT_FOUND`: the Workshop is off, or no such import in this game.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`FILE_FIXED`: the import has another file already. `STALE_CONNECTION` or `GAME_CHANGED`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "`LIMIT_EXCEEDED`: over 10 MB.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`QUEUE_FULL`, with `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "507": {
+            "description": "`SPACE_REQUIRED`: the disk is full.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-auth-need": "dm"
       }
     },
     "/api/guest-name": {
@@ -15233,6 +15574,120 @@
           "op"
         ],
         "x-who": "player"
+      },
+      "WorkshopImport": {
+        "type": "object",
+        "required": [
+          "id",
+          "state",
+          "game",
+          "fileName",
+          "declaredBytes",
+          "createdAt",
+          "expiresAt"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "created",
+              "queued",
+              "checking",
+              "inspected",
+              "failed"
+            ]
+          },
+          "game": {
+            "type": "string"
+          },
+          "fileName": {
+            "type": "string"
+          },
+          "declaredBytes": {
+            "type": "integer"
+          },
+          "bytes": {
+            "type": "integer"
+          },
+          "digest": {
+            "type": "string",
+            "description": "`sha256:` and the file's hash."
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "type": "string"
+          },
+          "family": {
+            "enum": [
+              "homebrew-json",
+              "csv",
+              "zip",
+              "map-setup",
+              "saved-game",
+              "campaign-rules",
+              "unknown"
+            ]
+          },
+          "findingCount": {
+            "type": "integer"
+          },
+          "findings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkshopFinding"
+            }
+          },
+          "error": {
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "retryable"
+            ],
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              },
+              "retryable": {
+                "type": "boolean"
+              }
+            }
+          }
+        }
+      },
+      "WorkshopFinding": {
+        "type": "object",
+        "required": [
+          "severity",
+          "code",
+          "path",
+          "message"
+        ],
+        "properties": {
+          "severity": {
+            "enum": [
+              "error",
+              "warning"
+            ]
+          },
+          "code": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string",
+            "description": "A JSON Pointer to the value, empty for the whole file."
+          },
+          "message": {
+            "type": "string"
+          }
+        }
       }
     },
     "responses": {

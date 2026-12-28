@@ -25,6 +25,7 @@ const BuildSheet = require("./engine/build-sheet.js");
 const PictureUrl = require("./engine/picture-url.js");
 const SavedHeroes = require("./engine/saved-heroes.js");
 const Workshop = require("./engine/workshop.js");
+const ImportStaging = require("./engine/import-staging.js");
 const VisionRuntime = require("./engine/vision-runtime.js");
 const VisionElevation = require("./engine/vision-elevation.js"); // Phase 16D: sight, light and cover with height
 const Flight = require("./engine/flight.js"), Area3d = require("./engine/area-3d.js"); // Phase 16E: flying, climbing and areas in 3D
@@ -11968,6 +11969,11 @@ function route(req, res, url, p) {
 // Off unless WORKSHOP=1: every address of it is 404 then. Who asks is the open screen (x-connection) or, in
 // protected mode, the signed-in session; a screen named by its connection must be one of the running game.
 const WORKSHOP = process.env.WORKSHOP === "1";
+// Files waiting for review are the server's, outside every game's folder. They are opened, and the old ones deleted, also while the
+// Workshop is off, so that switching it off leaves nobody's file lying about.
+let gameSwitches = 0; // moved on by useGame: a check begun before a change of game is not kept
+const imports = ImportStaging.create({ dir: path.join(DATA, "workshop-imports"), current: () => ({ game: GAME_ID, generation: gameSwitches }), warn: m => console.warn(m) });
+setInterval(() => imports.sweep(), 3600e3).unref();
 function workshopActor(req, res) {
   const c = senderConnection(req), signedIn = principalOf(req);
   const who = signedIn ? (req.headers["x-connection"] && !c ? null : { dm: signedIn.role === "dm", name: signedIn.name }) : c;
@@ -11978,9 +11984,39 @@ function workshopRoute(req, res, p) {
   if (retiredConnections.has(req.headers["x-connection"])) return fail(res, ...staleAction(req));
   const actor = workshopActor(req, res);
   if (!actor) return fail(res, 403, "JOIN_REQUIRED", "Join the game first.");
-  if (p === "/api/v1/workshop/capabilities") {
-    if (req.method !== "GET") { res.setHeader("Allow", "GET"); return fail(res, 405, "METHOD_NOT_ALLOWED", "Use GET."); }
-    return v1Json(res, 200, Workshop.capabilities(actor));
+  const only = (...methods) => { res.setHeader("Allow", methods.join(", ")); return fail(res, 405, "METHOD_NOT_ALLOWED", "Use " + methods.join(" or ") + "."); };
+  if (p === "/api/v1/workshop/capabilities") return req.method === "GET" ? v1Json(res, 200, Workshop.capabilities(actor)) : only("GET");
+  if (actor.role !== "dm") return fail(res, 403, "DM_REQUIRED", "Only the DM can do that.");
+  const answer = act => {
+    try {
+      // the body took time to arrive: the game may have changed or the session ended since the request began
+      const now = workshopActor(req, res);
+      if (!now || now.gameId !== actor.gameId || now.role !== actor.role) return fail(res, 409, "GAME_CHANGED", "The table changed game meanwhile. Nothing was kept.");
+      return act();
+    } catch (e) {
+      if (e instanceof ImportStaging.ImportError) { if (e.retryAfter) res.setHeader("Retry-After", e.retryAfter); return fail(res, e.status, e.code, e.message); }
+      console.error("Workshop request failed", e);
+      return e && e.code === "ENOSPC" ? fail(res, 507, "SPACE_REQUIRED", "The server's disk is full.") : fail(res, 500, "SERVER", "The server could not do that.");
+    }
+  };
+  if (p === "/api/v1/workshop/imports") {
+    if (req.method !== "POST") return only("POST");
+    return body(req, res, 4096, b => answer(() => {
+      let input; try { input = JSON.parse(b.toString("utf8")); } catch { return fail(res, 400, "BAD_JSON", "The request could not be read."); }
+      const job = imports.start(actor, input, req.headers["idempotency-key"]);
+      return v1Json(res, 201, job, { Location: "/api/v1/workshop/imports/" + job.id });
+    }));
+  }
+  const one = p.match(/^\/api\/v1\/workshop\/imports\/([^/]+)(\/file)?$/);
+  if (one && one[2]) {
+    if (req.method !== "PUT") return only("PUT");
+    return body(req, res, ImportStaging.LIMITS.bytes, b => answer(() => v1Json(res, 202, imports.receive(actor, one[1], b))),
+      r => fail(r, 413, "LIMIT_EXCEEDED", "A homebrew file may be 10 MB at most."));
+  }
+  if (one) {
+    if (req.method === "GET") return answer(() => v1Json(res, 200, imports.get(actor, one[1])));
+    if (req.method === "DELETE") return answer(() => { imports.cancel(actor, one[1]); res.writeHead(204, { "Cache-Control": "no-store" }); res.end(); });
+    return only("GET", "DELETE");
   }
   return fail(res, 404, "NOT_FOUND", "There is no such API address.");
 }
@@ -12281,6 +12317,7 @@ function useGame(rec) {
     adoptGame(loadState());
     throw e;
   }
+  gameSwitches++;
   dropVision(); exploredAt.clear(); carriedTold.clear(); newDmContentKey(); // the DM's content key is the game's own
   if (!fs.existsSync(STATE_FILE)) save(true); // a new game is on disk from its first moment (autosave keeps it there)
   library.setActive(GAME_ID); library.touch(GAME_ID);

@@ -65,6 +65,8 @@ const ROUTES = Object.freeze([
   { path: "/api/join", need: "dm" },
   // the Workshop (docs/workshop.md, off unless WORKSHOP=1): what it can do is told to anybody in the game; the rest of it is the DM's
   { path: "/api/v1/workshop/capabilities", need: "player" },
+  { path: "/api/v1/workshop/imports", need: "dm" },
+  { prefix: "/api/v1/workshop/imports/", need: "dm" },
   { path: "/api/v1/game/state", need: "dm" },
   { path: "/api/v1/game/backups", need: "dm" },
   { prefix: "/api/v1/game/backups/", need: "dm" },
