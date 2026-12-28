@@ -15,12 +15,13 @@ const original = title => ({ id: "CC-BY-NC-4.0", url: "https://creativecommons.o
 
 // version: the label of what the files say now. It is written here by hand, and raised by hand when the files change and are to be
 // published again. Until then a database that has the label with other contents refuses them (VERSION_REUSED).
+// inCampaign: its files lie in the folder of the campaign of the same id, so it is there only with that campaign.
 // SRD: the edition of the document, a hyphen, and the number of this extraction of it. A campaign's monsters: MAJOR.MINOR.PATCH.
 const COLLECTIONS = Object.freeze({
   "srd-5-1": { version: "5.1-1", name: "System Reference Document 5.1", author: "Wizards of the Coast LLC", entries: srdEntries,
     license: { id: "CC-BY-4.0", url: "https://creativecommons.org/licenses/by/4.0/legalcode", redistribution: "with-attribution",
       attribution: SRD_CREDIT + "\n\nChanges: extracted from the document and reformatted as data. These changes are not endorsed by Wizards of the Coast LLC." } },
-  "winter-wonderland": { version: "1.0.0", name: "Winter Wonderland", author: "Diabolic VTT", entries: monsterEntries("levels"), license: original("Winter Wonderland") },
+  "winter-wonderland": { version: "1.0.0", inCampaign: true, name: "Winter Wonderland", author: "Diabolic VTT", entries: monsterEntries("levels"), license: original("Winter Wonderland") },
   "halloween-haunted-mansion": { version: "1.0.0", name: "Halloween Haunted Mansion", author: "Diabolic VTT", entries: monsterEntries("formula"), license: original("Halloween Haunted Mansion") }
 });
 
