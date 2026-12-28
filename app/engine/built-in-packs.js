@@ -29,10 +29,13 @@ const COLLECTIONS = Object.freeze({
 const SRD_FILES = Object.freeze({ weapons: ["weapon"], armor: ["armor"], gear: ["item"], tools: ["item", { tool: true }], packs: ["item", { pack: true }], "mounts-vehicles": ["item", { mountOrVehicle: true }],
   "magic-items": ["magic-item"], spells: ["spell"], feats: ["feat"], conditions: ["condition"], monsters: ["monster"] });
 
+// Beside them: the credit that goes with what is taken out of them, which is no list of entries.
+const SRD_BESIDE = Object.freeze(["attribution"]);
+
 // data is the file's own row without its id and name, which the entry has. A weapon's "kind" is called weaponKind, as in the rules catalog.
 function srdEntries(files) {
   for (const f of Object.keys(SRD_FILES)) if (!Array.isArray(files[f])) throw new TypeError(`The file ${f}.json is missing or is not a list.`);
-  for (const f of Object.keys(files)) if (!Object.hasOwn(SRD_FILES, f)) throw new TypeError(`Nothing says what kind of entries ${f}.json holds.`);
+  for (const f of Object.keys(files)) if (!Object.hasOwn(SRD_FILES, f) && !SRD_BESIDE.includes(f)) throw new TypeError(`Nothing says what kind of entries ${f}.json holds.`);
   return Object.entries(SRD_FILES).flatMap(([f, [kind, mark]]) => files[f].map(({ id, name, ...row }) => {
     if (kind === "weapon") { const { kind: weaponKind, ...rest } = row; row = { weaponKind, ...rest }; }
     return { kind, id, name, data: { ...row, ...mark } };
