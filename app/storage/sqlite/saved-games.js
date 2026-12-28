@@ -34,7 +34,8 @@ const HANDLERS = {
   "game.active": db => plain(db.prepare("SELECT active_game_id AS gameId, active_note AS note FROM installation").get()),
   "game.activate": (db, { gameId, note = null }) => { db.prepare("UPDATE installation SET active_game_id = ?, active_note = ?").run(gameId, note); return { gameId }; },
   "state.add": (db, { gameId, format, savedAt, text }) => { db.prepare("INSERT INTO snapshots (game_id, format, saved_at, payload) VALUES (?, ?, ?, ?)").run(gameId, format, savedAt, text); GameRows.whole(db, gameId, db.prepare("SELECT epoch, rev FROM games WHERE game_id = ?").get(gameId), text); return { gameId }; },
-  "state.read": (db, { gameId }) => { const r = db.prepare("SELECT g.rev, g.epoch, s.format, s.saved_at AS savedAt, s.payload AS text FROM snapshots s JOIN games g USING (game_id) WHERE s.game_id = ?").get(gameId); return r ? plain(r) : null; },
+  "state.read": (db, { gameId }) => { const live = GameRows.readLive(db, gameId); return live && { ...db.prepare("SELECT rev, epoch FROM games WHERE game_id = ?").get(gameId), ...live }; },
+  "state.saved": (db, { gameId }) => { const r = db.prepare("SELECT format, saved_at AS savedAt FROM snapshots WHERE game_id = ?").get(gameId); return r ? plain(r) : null; },
   "custom.add": (db, { gameId, entries }) => {
     const put = db.prepare("INSERT INTO custom_entries (game_id, public_id, position, kind, name, body) VALUES (?, ?, ?, ?, ?, ?)");
     for (const e of entries) put.run(gameId, e.key, e.position, e.kind, e.name, e.body);

@@ -6,7 +6,7 @@ const path = require("node:path");
 const { execFileSync } = require("node:child_process");
 const Layout = require("../../storage/compat/layout.js");
 const Documents = require("../../storage/compat/documents.js");
-const { HANDLERS: GameRows } = require("../../storage/sqlite/game-rows.js");
+const { HANDLERS: GameRows, readLive } = require("../../storage/sqlite/game-rows.js");
 
 const real = { ...fs }; // before hook.js puts its own in their place
 const ROWS = new Set(["live-state", "game-record", "active-game", "room-setup", "map-names", "saved-hero"]);
@@ -21,7 +21,7 @@ function databaseOf(data) {
 // A connection of its own for each look, that cannot write: fn(all, db) with all(sql, ...values)
 function look(data, fn) {
   const { DatabaseSync } = require("node:sqlite"), db = new DatabaseSync(databaseOf(data), { readOnly: true });
-  try { db.exec("PRAGMA busy_timeout = 5000; BEGIN"); return fn((sql, ...values) => db.prepare(sql).all(...values), db); } finally { db.close(); }
+  try { db.exec("PRAGMA busy_timeout = 5000; BEGIN"); return fn(Object.assign((sql, ...values) => db.prepare(sql).all(...values), { live: gameId => readLive(db, gameId).text }), db); } finally { db.close(); }
 }
 // Every such file with its text not read yet: { path, at (its date or null), text() }
 function files(all) {
@@ -29,7 +29,7 @@ function files(all) {
   for (const g of all("SELECT game_id AS gameId, layout, metadata AS record, join_code AS joinCode, dm_key_hash AS dmKeyHash FROM games ORDER BY game_id")) {
     const places = Layout.placesOf(g), record = Documents.joinRecord(g), names = all("SELECT file_name AS file, name FROM game_maps WHERE game_id = ? ORDER BY position", g.gameId);
     if (record !== null) put(places.record, null, () => record);
-    for (const s of all("SELECT saved_at AS at FROM snapshots WHERE game_id = ?", g.gameId)) put(places.state, s.at, () => all("SELECT payload FROM snapshots WHERE game_id = ?", g.gameId)[0].payload);
+    for (const s of all("SELECT saved_at AS at FROM snapshots WHERE game_id = ?", g.gameId)) put(places.state, s.at, () => all.live(g.gameId));
     for (const s of all("SELECT config_key AS key, saved_at AS at FROM map_configs WHERE game_id = ? ORDER BY config_key", g.gameId))
       put(places.setup(s.key), s.at, () => all("SELECT document FROM map_configs WHERE game_id = ? AND config_key = ?", g.gameId, s.key)[0].document);
     if (names.length) put(places.names, null, () => Documents.joinNames(names));
@@ -46,12 +46,14 @@ const names = data => look(data, all => files(all).map(f => f.path));
 
 // What a server that has ended must not leave: [text]. A game's file beside the database that the database does not know of, rows that
 // point at nothing, a list of the table's own rules entries that is not the one in the game, or characters and fights as rows that are not.
-function faults(data) {
+function faults(data, tables = false) { // tables: games were to be kept in tables, so the one that ran is
   if (!databaseOf(data)) return [];
   const out = real.readdirSync(data, { recursive: true }).filter(n => !/^db([\\/]|$)/.test(n) && isRow(n) && !/(^|[\\/])campaign[\\/]/.test(n)).map(n => "A file that belongs in the database: " + n);
   look(data, (all, db) => {
     if (all("PRAGMA foreign_key_check").length) out.push("Rows in the database point at nothing.");
-    for (const { id, text } of all("SELECT game_id AS id, payload AS text FROM snapshots")) {
+    if (tables && all("SELECT payload FROM snapshots JOIN installation ON game_id = ifnull(active_game_id, 'main') WHERE format <> 2").some(r => JSON.stringify(JSON.parse(r.payload)) === r.payload)) out.push("The game that ran is not kept in tables.");
+    for (const { id } of all("SELECT game_id AS id FROM snapshots")) {
+      let text; try { text = all.live(id); } catch (e) { out.push(e.message); continue; }
       const want = Documents.customEntries(JSON.parse(text).customContent), have = all("SELECT public_id AS key, position, kind, name, body FROM custom_entries WHERE game_id = ? ORDER BY position", id).map(r => ({ ...r }));
       if (JSON.stringify(want) !== JSON.stringify(have)) out.push("The rules entries of game " + id + " are not those in the game.");
       const rows = GameRows["rows.check"](db, { gameId: id });

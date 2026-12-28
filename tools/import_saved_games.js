@@ -9,6 +9,9 @@
 //       copies it. <folder> is new, empty, or holds a database (db/) and nothing else. --activate puts the new database in use there
 //   node tools/import_saved_games.js --target <folder> --export <new folder> [--generation <id>] [--source <data folder>]
 //       writes the files again, into a folder that is not there yet; with --source it compares them with those
+//   node tools/import_saved_games.js --target <folder> --put-back <game> [--from copy|rows]
+//       for a game that the server refused as GAME_DAMAGED: says what there is, and with --from puts its last whole copy, or what its
+//       tables still give, in its place. The damaged one is first written to a file beside the game
 //
 // docs/engineering/switching-to-the-database.md has the whole way there and back. There is no default folder, and the source is only
 // read. Use a copy of the data folder that was made with the server stopped: the server's own (DATA_DIR, or /data) and one that a running
@@ -22,20 +25,27 @@ const Generations = require("../app/storage/sqlite/generations.js");
 const { discover } = require("../app/storage/compat/discover.js");
 const { importFiles, summary } = require("../app/storage/compat/import.js");
 const { exportFiles, compareFolders } = require("../app/storage/compat/export.js");
+const { putBack } = require("../app/storage/compat/put-back.js");
 const { NOTES } = require("../app/storage/game-rows.js");
 const { noted } = require("../app/storage/legacy/games-in-database.js");
 
 function parseArgs(argv) {
-  const opts = { source: "", target: "", export: "", generation: "", dryRun: false, activate: false };
+  const opts = { source: "", target: "", export: "", generation: "", putBack: "", from: "", dryRun: false, activate: false };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i], value = what => { const v = argv[++i]; if (!v || v.startsWith("--")) throw new Error(`${a} needs ${what}`); return v; };
     if (a === "--source" || a === "--target" || a === "--export") opts[a.slice(2)] = path.resolve(value("a folder"));
     else if (a === "--generation") opts.generation = value("the id of a database");
+    else if (a === "--put-back") opts.putBack = value("the id of a game");
+    else if (a === "--from") { opts.from = value("copy or rows"); if (!["copy", "rows"].includes(opts.from)) throw new Error("--from is copy or rows"); }
     else if (a === "--dry-run") opts.dryRun = true;
     else if (a === "--activate") opts.activate = true;
     else throw new Error(`unknown argument: ${a}`);
   }
-  if (opts.export) {
+  if (opts.from && !opts.putBack) throw new Error("--from goes with --put-back");
+  if (opts.putBack) {
+    if (!opts.target) throw new Error("say which folder has the database with --target <folder>");
+    if (opts.source || opts.export || opts.generation || opts.dryRun || opts.activate) throw new Error("--put-back goes with --target and --from only");
+  } else if (opts.export) {
     if (!opts.target) throw new Error("say which folder has the database with --target <folder>");
     if (opts.dryRun || opts.activate) throw new Error("--export goes with neither --dry-run nor --activate");
   } else {
@@ -129,6 +139,15 @@ async function main(argv) {
   let opts;
   try { opts = parseArgs(argv); } catch (e) { console.error(`usage error: ${e.message}`); return 2; }
   try {
+    if (opts.putBack) {
+      const pid = runningServer(opts.target);
+      if (pid) { console.error(`REFUSED: A server is using ${opts.target} (process ${pid}). Stop it first.`); return 1; }
+      const r = await putBack(opts.target, opts.putBack, opts.from);
+      if (!r.damaged) { say([`game        ${opts.putBack} comes back as it was saved. Nothing was changed.`]); return 0; }
+      if (r.keptAs) { say([`damaged     what there was is kept in ${r.keptAs}`, `put back    ${r.from === "copy" ? "the whole copy of " + new Date(r.copiedAt).toISOString() : "what its tables give. Look it over before you play on"}`]); return 0; }
+      say([`damaged     game ${opts.putBack}. Nothing was changed yet`, `--from copy ${r.copiedAt === null ? "there is none" : "puts back the whole copy of " + new Date(r.copiedAt).toISOString() + ", revision " + r.rev}`, `--from rows ${r.asItIs ? "takes what its tables give now, with whatever is wrong in it" : "is not possible: they do not give a game any more"}`]);
+      return 1;
+    }
     const no = objection(opts);
     if (no) { console.error("REFUSED: " + no); return 1; }
     if (opts.export) {

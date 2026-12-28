@@ -1,6 +1,7 @@
 // Run from repository root: node --test app/tests/storage/game-rows-play.test.js
 // An evening in each campaign that comes with the application, played on a server with the database: after each thing that is done, the rows of
 // the characters, gear, fights and effects are those of the saved game, and the game can be put together again from them (storage/game-rows.js).
+// Then the same evening with games that their tables own (EXPERIMENTAL_DATABASE_TABLES=1).
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
@@ -13,7 +14,7 @@ const { diceEnv } = require("../seeded-dice.js");
 const { listFiles } = require("../storage-fixture-kit.js");
 const Folder = require("../on-database/folder.js");
 const Build = require("../../engine/build-sheet.js");
-const { HANDLERS, readTables } = require("../../storage/sqlite/game-rows.js");
+const { HANDLERS, readLive, readTables } = require("../../storage/sqlite/game-rows.js");
 const Rows = require("../../storage/game-rows.js");
 const { tool } = require("./play-server-kit.js");
 
@@ -31,10 +32,10 @@ function wizard() {
   return s;
 }
 
-async function table(t, pack) {
+async function table(t, pack, tables) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "vtt-rows-")), data = path.join(root, "data");
   fs.mkdirSync(data); await Folder.intoDatabase(data);
-  const s = server(t, { root, data, content: path.join(ROOT, pack), env: { ...diceEnv(77), EXPERIMENTAL_DATABASE: "1", AUTH_MODE: "", DM_PASSPHRASE: "", ONE_CODE: "", CONTENT_PACKS_DIR: "" } }), f = { s, root, data, looks: 0 };
+  const s = server(t, { root, data, content: path.join(ROOT, pack), env: { ...diceEnv(77), EXPERIMENTAL_DATABASE: "1", EXPERIMENTAL_DATABASE_TABLES: tables ? "1" : "", AUTH_MODE: "", DM_PASSPHRASE: "", ONE_CODE: "", CONTENT_PACKS_DIR: "" } }), f = { s, root, data, looks: 0 };
   await s.start();
   f.screen = (role, name, query = "") => s.connect(s.base + "/api/events?role=" + role + "&name=" + encodeURIComponent(name) + query, (res, done) => {
     const c = { res }; let rest = "", in_ = false; res.setEncoding("utf8"); res.on("error", () => {});
@@ -47,8 +48,8 @@ async function table(t, pack) {
     const db = new DatabaseSync(Folder.databaseOf(data), { readOnly: true });
     try {
       db.exec("PRAGMA busy_timeout = 5000; BEGIN");
-      const found = HANDLERS["rows.check"](db, { gameId }), state = JSON.parse(db.prepare("SELECT payload FROM snapshots WHERE game_id = ?").get(gameId).payload), rows = readTables(db, gameId);
-      assert.deepEqual([found.state, found.wrong], ["ready", []], what);
+      const found = HANDLERS["rows.check"](db, { gameId }), state = JSON.parse(readLive(db, gameId).text), rows = readTables(db, gameId);
+      assert.deepEqual([found.state, found.wrong], ["ready", []], what); if (tables) assert.equal(readLive(db, gameId).format, 2, what);
       assert.deepEqual(Rows.parts(rows).sheets, state.sheets, what);
       // a thing is in one place: no id twice, and as many as the game has
       const lists = state.sheets.reduce((n, x) => n + (x.carried?.length ?? 0) + (x.build?.equipment?.length ?? 0), 0) + (state.party?.items?.length ?? 0);
@@ -60,8 +61,8 @@ async function table(t, pack) {
   return f;
 }
 
-for (const [name, pack] of Object.entries(CAMPAIGNS)) test("an evening in " + name + ": no step of it is lost in the rows", { timeout: 300000, skip: !fs.existsSync(path.join(ROOT, pack, "Lairs")) && "the campaign is not here" }, async t => {
-  const f = await table(t, pack), dm = await f.screen("dm", "Test DM");
+for (const tables of [false, true]) for (const [name, pack] of Object.entries(CAMPAIGNS)) test("an evening in " + name + (tables ? ", in tables" : "") + ": no step of it is lost in the rows", { timeout: 300000, skip: !fs.existsSync(path.join(ROOT, pack, "Lairs")) && "the campaign is not here" }, async t => {
+  const f = await table(t, pack, tables), dm = await f.screen("dm", "Test DM");
   let one = await f.screen("player", ONE), two = await f.screen("player", TWO), g = f.look("a new game");
   const map = g.state.map, by = (id, of = g) => of.state.tokens.find(k => k.sheetId === id), slot = (id, counted = "sheet") => g.rows.slot_pools.find(p => p.actor_id === "sheet:" + id && p.pool === "slot:1" && p.counted === counted);
   await f.act(dm, { type: "autoFight", on: false });
@@ -155,7 +156,7 @@ for (const [name, pack] of Object.entries(CAMPAIGNS)) test("an evening in " + na
 
   // stopped: nothing is wrong, the saved heroes are there as rows too, and the files written back are the texts in the database
   await f.s.stop();
-  assert.deepEqual(Folder.faults(f.data), []);
+  assert.deepEqual(Folder.faults(f.data, tables), []); assert.doesNotMatch(f.s.output, /whole text|written anew|read back/);
   const text = Folder.read(f.data, "state.json").text, out = path.join(f.root, "files");
   tool("--target", f.data, "--export", out);
   assert.equal(fs.readFileSync(path.join(out, "state.json"), "utf8"), text);

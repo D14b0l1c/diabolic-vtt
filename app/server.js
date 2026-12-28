@@ -201,11 +201,11 @@ function databaseHealth(res) {
 function turnMark() { return { clients: [...clients].map(c => [c, { ...c }]), key: dmContentKey, due: [...appearedTell.due || []] }; }
 // The running game as it is now, for the commit; its heroes go to the saved heroes in the same one.
 function writeTurn() {
-  const text = stateText(), changed = text !== PLAY.textNow(GAME_ID);
+  const game = savedGame(), text = PLAY.textFor(game), changed = text !== PLAY.textNow(GAME_ID);
   gameStates.save(GAME_ID, text);
   if (!changed) return;
   PLAY.custom(GAME_ID, state.customContent);
-  PLAY.rows(GAME_ID, state);
+  PLAY.rows(GAME_ID, game);
   keepHeroes();
 }
 // Save to library while playing from the database: the setups and names are there, and the campaign's earlier version stays beside the new
@@ -1053,10 +1053,11 @@ function forgetExplored(map, heroId) {
 // Movement history is server-private, saved atomically with initiative.
 function restoreLedger(mover) { mover.restore(state,state.movementLedger); delete state.movementLedger; }
 restoreLedger(combatMovement);
-const stateText = () => {
+const savedGame = () => {
   const movementLedger=combatMovement.snapshot(state);
-  return JSON.stringify({...state,...(Object.keys(explored.maps).length?{exploration:ExplorationStore.toJSON(explored)}:{}),...(movementLedger.length?{movementLedger}:{})});
+  return {...state,...(Object.keys(explored.maps).length?{exploration:ExplorationStore.toJSON(explored)}:{}),...(movementLedger.length?{movementLedger}:{})};
 };
+const stateText = () => JSON.stringify(savedGame());
 // a hero with no picture gets a lettered token: first letter of the name, colour picked from the name
 const letterUrl = PictureUrl.letterUrl;
 // Pictures saved before addresses were checked (engine/picture-url.js): a token whose picture is not one the tabletop serves
