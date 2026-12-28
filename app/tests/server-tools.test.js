@@ -77,6 +77,10 @@ const PLAY_ROUTES = [
   "POST /api/games/{id}/duplicate", "POST /api/games/{id}/delete", "POST /api/games/{id}/dm-key", "GET /api/library/validate",
   "GET /api/library/export", "POST /api/library/import", "GET /api/saved-heroes",
   "POST /api/saved-heroes/import", "GET /api/saved-heroes/{id}/file",
+  // the Workshop has a switch of its own (WORKSHOP), and is off without it
+  "GET /api/v1/workshop/capabilities", "POST /api/v1/workshop/imports", "GET+DELETE /api/v1/workshop/imports/{id}",
+  "PUT /api/v1/workshop/imports/{id}/file", "PUT /api/v1/workshop/imports/{id}/mapping", "GET /api/v1/workshop/imports/{id}/entries",
+  "POST /api/v1/workshop/imports/{id}/install", "GET /api/v1/workshop/sources", "GET+PUT /api/v1/workshop/games/{game}/sources",
 ].flatMap(r => { const [m, p] = r.split(" "); return m.split("+").map(x => x + " " + p); });
 const PLAY_ACTIONS = ("map room place add move tokenFly tokenLevel fallResolve playerDoorMarkers thingLook thingTake npcCard fightCard fightDo " +
   "monsterGo fightReact fightLost fightDefend exitAnswer storyGo joinAnswer exploreDo farewell fightSeen doorTry pause " +

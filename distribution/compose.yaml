@@ -17,6 +17,8 @@ services:
       CONTENT_PACKS_DIR: /packs
       DM_PASSPHRASE: ${DVTT_PASSPHRASE:-}
       ONE_CODE: ${DVTT_ONE_CODE:-}
+      WORKSHOP: ${DVTT_WORKSHOP:-}
+      WORKSHOP_STORE: ${DVTT_WORKSHOP_STORE:-}
       SERVER_TOOLS: ${DVTT_TOOLS:-}
       OLLAMA_URL: ${OLLAMA_URL:-}
     volumes:

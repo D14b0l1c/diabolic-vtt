@@ -39,7 +39,7 @@ services:
       ONE_CODE: ${DVTT_ONE_CODE:-}
       # 1 switches on the Workshop for homebrew files, which is still being built (docs/workshop.md)
       WORKSHOP: ${DVTT_WORKSHOP:-}
-      # 1 as well: homebrew can be installed. This makes a database in the data volume, which has no backup of its own yet
+      # 1 as well: homebrew can be installed. This makes a database in the data volume; a backup of the whole installation holds it (docs/backup-and-restore.md)
       WORKSHOP_STORE: ${DVTT_WORKSHOP_STORE:-}
       # empty (the default) = the complete application; or the tools to offer, with commas between them: play, maps, characters,
       # creator. DVTT_TOOLS=play is a table to play at and nothing else (docs/dm-dashboard.md, Choosing the tools)
