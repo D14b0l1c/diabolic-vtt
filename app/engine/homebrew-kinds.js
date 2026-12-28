@@ -11,11 +11,7 @@ const Live = require("./effects-live.js");
 const Statblock = require("./monster-statblock.js");
 
 const F = RulesCatalog.FIELDS, TEXT = RulesCatalog.LIMITS.packText, NAME = RulesCatalog.LIMITS.name;
-const SCHOOLS = ["abjuration", "conjuration", "divination", "enchantment", "evocation", "illusion", "necromancy", "transmutation"];
-const DAMAGE = ["acid", "bludgeoning", "cold", "fire", "force", "lightning", "necrotic", "piercing", "poison", "psychic", "radiant", "slashing", "thunder"];
-const CLASSES = ["barbarian", "bard", "cleric", "druid", "fighter", "monk", "paladin", "ranger", "rogue", "sorcerer", "warlock", "wizard"];
-const SKILLS = Object.keys(require("./derive-sheet.js").SKILLS);
-const PROPERTIES = ["ammunition", "finesse", "heavy", "light", "loading", "reach", "special", "thrown", "two-handed", "versatile"];
+const { SCHOOLS, DAMAGE, CLASSES, SKILLS, PROPERTIES } = require("./homebrew-fields.js");
 const SIDES = [4, 6, 8, 10, 12, 20, 100];
 
 // A plain number of charges is the most the item holds.

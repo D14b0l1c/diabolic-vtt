@@ -1,0 +1,171 @@
+// Diabolic VTT - the standard 5e fields of every kind of homebrew: what an import looks for, what each is called on a page, and how an
+// answer somebody types is read. One list for every way in: a PDF, pasted text, a table, a file with errors (docs/homebrew-pdf.md).
+// The fields are those the rules catalog and the database keep (rules-catalog.js FIELDS); a test holds the two together. A monster's are
+// in monster-statblock.js.
+//   of(kind)                       the fields, in the order a rulebook has them: { key, label, how, ask, example, help, options, skip }
+//                                  ask: "must" the game cannot use the entry without it, "usual" a rulebook always says it, "more" the rest
+//   read(kind, key, text)          the value, or a FieldError in words for the person
+//   show(kind, key, value)         a value as the text a person would type
+//   gaps(raw, findings)            the boxes of an entry: [{ path, label, help, box, options, value, skip, why, optional }]
+//   fill(raw, findings, answers)   { raw, skipped, wrong } with the answers put in; an empty answer leaves its field out
+//   stuck(raw, findings)           what is wrong with an entry and no box can put right, in words
+// raw is an entry of a homebrew file: { kind, id, name, dmOnly, data }. Pure: no page, no files; the browser and the server use the same.
+(function (root, factory) {
+  if (typeof module === "object" && module.exports) module.exports = factory(require("./monster-statblock.js"));
+  else root.HomebrewFields = factory(root.MonsterStatblock);
+})(typeof globalThis === "object" ? globalThis : this, function (Statblock) {
+  "use strict";
+  class FieldError extends Error {}
+  const ABILITIES = { strength: "str", dexterity: "dex", constitution: "con", intelligence: "int", wisdom: "wis", charisma: "cha" };
+  const SCHOOLS = ["abjuration", "conjuration", "divination", "enchantment", "evocation", "illusion", "necromancy", "transmutation"];
+  const DAMAGE = ["acid", "bludgeoning", "cold", "fire", "force", "lightning", "necrotic", "piercing", "poison", "psychic", "radiant", "slashing", "thunder"];
+  const CLASSES = ["barbarian", "bard", "cleric", "druid", "fighter", "monk", "paladin", "ranger", "rogue", "sorcerer", "warlock", "wizard"];
+  const SKILLS = ["Acrobatics", "Animal Handling", "Arcana", "Athletics", "Deception", "History", "Insight", "Intimidation", "Investigation", "Medicine", "Nature", "Perception", "Performance", "Persuasion", "Religion", "Sleight of Hand", "Stealth", "Survival"];
+  const PROPERTIES = ["ammunition", "finesse", "heavy", "light", "loading", "reach", "special", "thrown", "two-handed", "versatile"];
+  const RARITIES = ["common", "uncommon", "rare", "very rare", "legendary", "artifact"];
+  const plain = v => String(v).normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+  const slug = v => String(v).normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase().replace(/['\u2019]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+
+  // ---------- reading one answer: the value, or a FieldError that says what was expected ----------
+  const bad = message => { throw new FieldError(message); };
+  const decimal = v => /^[+-]?\d+(\.\d+)?$/.test(v) ? Number(v) : bad(/^\d+,\d+$/.test(v) ? `"${v}" could be a decimal or thousands. Write it with a point, or without a separator.` : `"${v}" is not a number.`);
+  const parts = v => v.split(/[,;|]/).map(x => x.trim()).filter(Boolean);
+  const READ = {
+    line: v => v.replace(/\s+/g, " "),
+    text: v => v.replace(/\r\n?/g, "\n"),
+    word: v => v.toLowerCase(),
+    bool: v => /^(yes|y|true|1|x)$/i.test(v) ? true : /^(no|n|false|0)$/i.test(v) ? false : bad(`"${v}" is not yes or no.`),
+    whole: v => /^[+-]?\d{1,9}$/.test(v) ? Number(v) : bad(`"${v}" is not a whole number.`),
+    number: decimal,
+    list: v => parts(v).map(x => x.toLowerCase()),
+    levels: v => v.split(/[;|\n]/).map(x => x.trim()).filter(Boolean).map(x => { const m = /^(?:level\s*)?(\d{1,2})\s*[:.)-]\s*(.+)$/is.exec(x) || bad(`"${x.slice(0, 60)}" is not a level and a feature, such as 3: Shadow Step.`); return { level: Number(m[1]), name: m[2] }; }),
+    names: parts,
+    skills: v => parts(v).map(x => SKILLS.find(s => plain(s) === plain(x)) || bad(`"${x.slice(0, 40)}" is not one of the skills.`)),
+    reach: v => { const m = /^(\d{1,4})\s*\/\s*(\d{1,4})(\s*(ft\.?|feet))?$/i.exec(v); return m ? [Number(m[1]), Number(m[2])] : bad(`"${v}" is not a weapon's range: write the normal and the long range in feet, such as 20/60.`); },
+    dex: v => { const k = plain(v); return ["full", "yes", "all"].includes(k) ? "full" : ["none", "no"].includes(k) ? "none" : ["max2", "2"].includes(k) ? "max2" : bad(`"${v}" does not say how much Dexterity counts: write full, max2 or none.`); },
+    abilities: v => Object.fromEntries(parts(v).map(x => { // "Dex +2, wis +1"
+      const m = /^([a-z]+)\s*([+-]?\d{1,2})$/i.exec(x) || bad(`"${x.slice(0, 40)}" is not an ability and a number, such as dex +2.`); return [READ.ability(m[1]), Number(m[2])]; })),
+    level: v => /^cantrip$/i.test(v) ? 0 : /^(\d)(st|nd|rd|th)?( level)?$/i.test(v) ? Number(v[0]) : bad(`"${v}" is not a spell level: write 0 to 9, or cantrip.`),
+    dice: v => v.replace(/\s/g, "").toLowerCase(),
+    ability: v => { const a = v.toLowerCase(); return Object.values(ABILITIES).includes(a) ? a : Object.hasOwn(ABILITIES, a) ? ABILITIES[a] : bad(`"${v}" is not an ability.`); },
+    cost: v => { const m = /^([\d.,]+)\s*(cp|sp|ep|gp|pp)$/i.exec(v); return m ? { amount: decimal(m[1]), unit: m[2].toLowerCase() } : bad(`"${v}" is not a price: write an amount and a coin, such as 5 gp.`); },
+    components: v => { // "V, S, M (a feather)": the letters, and the material in brackets
+      const m = /^([^()]*)(?:\((.*)\))?\s*$/s.exec(v), letters = m ? m[1].split(/[,;|\s]+/).filter(Boolean).map(x => x.toUpperCase()) : [];
+      if (!letters.length || letters.some(x => !["V", "S", "M"].includes(x))) bad(`"${v.slice(0, 80)}" is not a list of V, S and M.`);
+      return { letters: [...new Set(letters)], material: m[2] && m[2].trim() };
+    },
+    charges: v => { // "3", or "3, back at dawn"
+      const m = /^(\d{1,3})(?:\s*[,;:]?\s*(?:back at |regained? )?(.{1,80}))?$/i.exec(v) || bad(`"${v.slice(0, 40)}" does not start with a number of charges, such as 3 or 3, back at dawn.`); return m[2] ? { max: Number(m[1]), recharge: m[2].trim() } : Number(m[1]); },
+    pounds: v => { const m = /^(.*?)\s*(lbs?\.?|pounds?)?$/i.exec(v); return decimal(m[1]); },
+  };
+  // the same values as the text somebody would type
+  const signed = n => (n < 0 ? "" : "+") + n, joined = v => Array.isArray(v) ? v.join(", ") : v;
+  const SHOW = {
+    bool: v => v === true ? "yes" : v === false ? "no" : String(v), list: joined, names: joined, skills: joined, components: joined, reach: v => Array.isArray(v) ? v.join("/") : v,
+    levels: v => Array.isArray(v) ? v.map(f => f && f.level + ": " + f.name).join("\n") : v, abilities: v => v && typeof v === "object" ? Object.entries(v).map(([k, n]) => k + " " + signed(n)).join(", ") : v,
+    cost: v => v && typeof v === "object" ? v.amount + " " + v.unit : v, charges: v => v && typeof v === "object" ? [v.max ?? v.roll, v.recharge].filter(x => x !== undefined).join(", ") : v,
+  };
+
+  // ---------- the list ----------
+  const YES = [["yes", "Yes"], ["no", "No"]], pick = list => list.map(v => [v, v[0].toUpperCase() + v.slice(1)]), ABILITY = Object.entries(ABILITIES).map(([k, v]) => [v, k[0].toUpperCase() + k.slice(1)]);
+  const f = (key, label, how, ask, example, more = {}) => Object.freeze({ key, label, how, ask, example, ...(how === "bool" ? { options: YES } : {}), ...more });
+  const TEXT = f("text", "Description", "text", "usual", "", { skip: "Players see only the numbers." });
+  const PAGE = f("page", "Page in the book", "whole", "more", "12"), COST = f("cost", "Price", "cost", "usual", "5 gp", { skip: "It has no price." }), WEIGHT = f("weight", "Weight in pounds", "weight", "usual", "3", { skip: "Its weight does not count." });
+  const BONUS = { acBonus: "Bonus to armor class", attackBonus: "Bonus to attack rolls", damageBonus: "Bonus to damage", saveBonus: "Bonus to saving throws", abilityCheckBonus: "Bonus to ability checks", spellAttackBonus: "Bonus to spell attacks", spellDcBonus: "Bonus to spell save DC", initiativeBonus: "Bonus to initiative" };
+  const bonuses = (...keys) => keys.map(k => f(k, BONUS[k], "whole", "more", "1"));
+  const without = (as, says) => ({ as, skip: says });
+  const FIELDS = {
+    spell: [
+      f("level", "Spell level", "level", "must", "", { options: [["0", "Cantrip"], ...[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => [String(n), "Level " + n])], ...without("ability", "Without a level it is kept as a rule to look up, not as a spell to cast.") }),
+      f("school", "School of magic", "word", "usual", "", { options: pick(SCHOOLS) }),
+      f("castingTime", "Casting time", "line", "usual", "1 action"), f("range", "Range", "line", "usual", "60 feet"),
+      f("components", "Components", "components", "usual", "V, S, M (a feather)", { help: "V for voice, S for gestures, M for a material." }), f("material", "Material", "line", "more", "a feather"),
+      f("duration", "Duration", "line", "usual", "Up to 1 minute"), f("concentration", "Needs concentration", "bool", "more"), f("ritual", "Can be cast as a ritual", "bool", "more"),
+      f("classes", "Classes that can learn it", "list", "usual", "wizard, sorcerer", { help: "With commas between them.", skip: "No class is offered it. The DM can still give it to a hero." }),
+      f("damage", "Damage", "dice", "more", "2d6"), f("damageType", "Damage type", "word", "more", "", { options: pick(DAMAGE) }),
+      f("attack", "Spell attack", "word", "more", "", { options: [["ranged", "Ranged"], ["melee", "Melee"]] }), f("save", "Saving throw", "ability", "more", "", { options: ABILITY }), TEXT, PAGE],
+    item: [COST, WEIGHT, f("group", "Group", "line", "more", "Adventuring gear"), f("tool", "Is a tool", "bool", "more"), f("pack", "Is a pack of several things", "bool", "more"), f("mountOrVehicle", "Is a mount or vehicle", "bool", "more"), f("capacity", "Carries, in pounds", "number", "more", "480"),
+      f("type", "Kind of magic item", "line", "more", "Wondrous item"), f("category", "Category", "line", "more", "wondrous item"), f("rarity", "Rarity", "list", "more", "uncommon"), f("attunement", "Needs attunement", "bool", "more"), f("charges", "Charges", "charges", "more", "3, back at dawn"), f("consumable", "Is used up", "bool", "more"),
+      ...bonuses("acBonus", "attackBonus", "damageBonus", "saveBonus", "abilityCheckBonus", "spellAttackBonus", "spellDcBonus"), TEXT, PAGE],
+    "magic-item": [f("type", "Kind of magic item", "line", "usual", "Wondrous item"), f("category", "Category", "line", "more", "wondrous item"), f("rarity", "Rarity", "list", "usual", "", { options: pick(RARITIES) }), f("attunement", "Needs attunement", "bool", "usual", "", { skip: "It counts as one that needs none." }),
+      f("charges", "Charges", "charges", "more", "3, back at dawn"), f("consumable", "Is used up", "bool", "more"), f("weight", "Weight in pounds", "weight", "more", "3"), ...bonuses("acBonus", "attackBonus", "damageBonus", "saveBonus", "abilityCheckBonus", "spellAttackBonus", "spellDcBonus"), TEXT, PAGE],
+    weapon: [
+      f("category", "Simple or martial", "word", "must", "", { options: pick(["simple", "martial"]), ...without("item", "Without it the weapon is kept as a thing to carry, with no attack.") }), f("weaponKind", "Melee or ranged", "word", "must", "", { options: pick(["melee", "ranged"]), ...without("item", "Without it the weapon is kept as a thing to carry, with no attack.") }),
+      f("damage", "Damage", "dice", "must", "1d8", without("item", "Without damage it is kept as a thing to carry, with no attack.")), f("damageType", "Damage type", "word", "must", "", { options: pick(DAMAGE), ...without("item", "Without it the weapon is kept as a thing to carry, with no attack.") }),
+      f("properties", "Properties", "list", "usual", "finesse, light", { help: "With commas between them.", skip: "It has none." }), f("range", "Range, normal and long, in feet", "reach", "more", "20/60"), f("versatile", "Damage with two hands", "dice", "more", "1d10"), ...bonuses("attackBonus", "damageBonus"), COST, WEIGHT, { ...TEXT, ask: "more" }],
+    armor: [
+      f("category", "Kind of armor", "word", "must", "", { options: pick(["light", "medium", "heavy", "shield"]), ...without("item", "Without it the armor is kept as a thing to carry that does not protect.") }), f("baseAc", "Armor class without Dexterity (a shield: 2)", "whole", "must", "14", without("item", "Without an armor class it is kept as a thing to carry that does not protect.")),
+      f("dex", "Dexterity that counts", "dex", "usual", "", { options: [["full", "All of it"], ["max2", "2 at most"], ["none", "None"]], skip: "The sheet goes by the kind of armor." }), f("strength", "Strength needed", "whole", "more", "13"), f("stealthDisadvantage", "Disadvantage on Stealth", "bool", "more"), ...bonuses("acBonus"), COST, WEIGHT, { ...TEXT, ask: "more" }],
+    feat: [f("prerequisite", "Prerequisite", "line", "more", "Dexterity 13 or higher"), f("abilityBonus", "Ability scores that go up", "abilities", "more", "dex +1"), ...bonuses("acBonus", "saveBonus", "initiativeBonus"),
+      f("speedBonus", "Feet of speed more", "whole", "more", "10"), f("hpPerLevel", "Hit points more for each level", "whole", "more", "2"), f("hpMaxBonus", "Hit points more", "whole", "more", "5"), TEXT, PAGE],
+    background: [f("skills", "Two skills it teaches", "skills", "must", "Insight, Religion", { help: "Two, with a comma between them.", ...without("ability", "Without its two skills it is kept as a rule to look up, not offered to new heroes.") }),
+      f("toolChoices", "Tools to choose", "whole", "usual", "", { options: [["0", "None"], ["1", "One"], ["2", "Two"]], help: "Tools and languages come to two together.", skip: "The hero builder decides." }), f("languageChoices", "Languages to choose", "whole", "usual", "", { options: [["0", "None"], ["1", "One"], ["2", "Two"]], skip: "The hero builder decides." }),
+      f("tools", "Tools it names", "names", "more", "Forgery kit"), f("feature", "Its feature", "line", "usual", "Shelter of the Faithful"), TEXT],
+    race: [f("abilityBonus", "Ability scores that go up", "abilities", "usual", "dex +2, wis +1"), f("size", "Size", "word", "usual", "", { options: pick(["small", "medium", "large"]), skip: "It counts as medium." }), f("speed", "Speed in feet", "whole", "usual", "30", { skip: "It counts as 30 feet." }),
+      f("darkvision", "Darkvision in feet", "whole", "more", "60"), f("languages", "Languages", "names", "usual", "Common, Elvish"), f("traits", "Names of its traits", "names", "usual", "Keen Senses, Trance"), f("skills", "Skills it knows", "skills", "more", "Perception"), f("tools", "Tools it knows", "names", "more", "Smith's tools"),
+      f("weapons", "Weapons it knows", "names", "more", "Longsword, shortbow"), f("resistances", "Damage it resists", "list", "more", "poison"), f("hpPerLevel", "Hit points more for each level", "whole", "more", "1"), TEXT],
+    subclass: [f("subclassOf", "Path of which class", "word", "must", "", { options: pick(CLASSES), ...without("ability", "Without its class it is kept as a rule to look up, not offered to heroes.") }),
+      f("featuresByLevel", "Features and their levels", "levels", "must", "3: Shadow Step", { long: true, help: "One in a line: the level, a colon, the name.", ...without("ability", "Without its features it is kept as a rule to look up, not offered to heroes.") }), TEXT],
+    ability: [TEXT],
+  };
+  for (const list of Object.values(FIELDS)) Object.freeze(list); Object.freeze(FIELDS);
+  const CALLED = { spell: "Spell", item: "Item", "magic-item": "Magic item", weapon: "Weapon", armor: "Armor", feat: "Feat", background: "Background", race: "Race", subclass: "Path of a class", ability: "Rule or feature", monster: "Monster", class: "Class", effect: "Effect" };
+  const of = kind => Object.hasOwn(FIELDS, kind) ? FIELDS[kind] : [], fieldOf = (kind, key) => of(kind).find(x => x.key === key);
+  function read(kind, key, text) {
+    const d = fieldOf(kind, key) || bad("This kind has no such field."), v = String(text).trim();
+    const out = d.how === "weight" ? READ.pounds(v) : d.how === "components" ? READ.components(v).letters : READ[d.how](v);
+    if (d.options && !["list", "level", "whole", "bool", "dex"].includes(d.how) && !d.options.some(([x]) => x === out)) bad(`Choose one of: ${d.options.map(o => o[1]).join(", ")}.`);
+    if (d.how === "dice" && !/^(\d{1,2}d\d{1,3}|\d{1,3})([+-](\d{1,2}d\d{1,3}|\d{1,3})){0,3}$/.test(out)) bad(`"${v.slice(0, 40)}" is not dice, such as 2d6 or 1d8+2.`);
+    return out;
+  }
+  const show = (kind, key, v) => { const d = fieldOf(kind, key); if (v === undefined || v === null) return ""; const s = d && Object.hasOwn(SHOW, d.how) ? SHOW[d.how](v) : v; return typeof s === "object" ? JSON.stringify(s) : String(s); };
+
+  // ---------- the boxes of an entry ----------
+  const NAME = Object.freeze({ key: "", label: "Name", how: "line", ask: "must", example: "", skip: "Without a name it cannot be added." });
+  const isObject = v => !!v && typeof v === "object" && !Array.isArray(v), dataOf = raw => isObject(raw.data) ? raw.data : {};
+  const errors = findings => (findings || []).filter(x => x.severity === "error"), rootOf = path => { const m = /^(\/name|\/data\/[^/]+)/.exec(path || ""); return m ? m[1] : path || ""; };
+  const empty = v => v === undefined || v === null || v === "" || Array.isArray(v) && !v.length;
+  // set aside (raw.left): the paths somebody chose to leave empty, so that they are not asked for again
+  function gaps(raw, findings = []) {
+    if (raw.kind === "monster") return Statblock.gaps ? Statblock.gaps(raw, findings) : [];
+    const said = new Map(errors(findings).map(x => [rootOf(x.path), x.message])), data = dataOf(raw), left = raw.left || [];
+    return [NAME, ...of(raw.kind)].map(d => {
+      const path = d.key ? "/data/" + d.key : "/name", v = d.key ? data[d.key] : raw.name, why = said.get(path), missing = empty(v), open = !!why || (missing && d.ask !== "more" && !left.includes(path));
+      const now = d.key ? show(raw.kind, d.key, v) : String(v || ""), known = !d.options || !now || d.options.some(([x]) => x === now);
+      return { path, label: d.label, help: [d.help, d.example && "For example: " + d.example].filter(Boolean).join(" "), box: d.options && known ? "choice" : d.how === "text" || d.long ? "long" : ["whole", "number"].includes(d.how) ? "number" : "text",
+        ...(d.options && known ? { options: d.options } : {}), value: now, skip: d.skip || "It is left empty.", ...(why && !missing ? { why } : {}), ...(open ? {} : { optional: true }) };
+    });
+  }
+  // Why an entry cannot be used, whatever is typed: an effect, a class or a reference has no boxes.
+  function stuck(raw, findings = []) {
+    const boxes = new Set(gaps(raw, findings).map(g => g.path)); return [...new Set(errors(findings).filter(x => !boxes.has(raw.kind === "monster" ? x.path : rootOf(x.path))).map(x => x.message))];
+  }
+  function fill(raw, findings = [], answers = {}) {
+    if (raw.kind === "monster") return Statblock.fill ? Statblock.fill(raw, findings, answers) : { raw, skipped: [] };
+    const boxes = gaps(raw, findings), out = { ...raw, data: { ...dataOf(raw) }, left: [...(raw.left || [])] }, skipped = [], wrong = {}; let as = null;
+    for (const g of boxes) {
+      if (!Object.hasOwn(answers, g.path)) continue;
+      const text = String(answers[g.path] ?? "").trim(), key = g.path === "/name" ? "" : g.path.slice(6), d = key ? fieldOf(raw.kind, key) : NAME;
+      if (g.optional && text === g.value.trim()) continue;
+      out.left = out.left.filter(p => p !== g.path);
+      if (!text) {
+        if (!key) { wrong[g.path] = "It needs a name."; continue; }
+        delete out.data[key]; if (d.ask !== "more") out.left.push(g.path); if (!g.optional || d.ask === "must") skipped.push(d.label + ": " + g.skip); if (d.as) as = d.as; continue;
+      }
+      try {
+        if (!key) out.name = READ.line(text).slice(0, 80); else out.data[key] = read(raw.kind, key, text);
+        if (d.how === "components") { const m = READ.components(text).material; if (m) out.data.material = m; }
+      } catch (e) { if (!(e instanceof FieldError)) throw e; wrong[g.path] = e.message; }
+    }
+    if (as && !Object.keys(wrong).length) return { raw: turned(out, as), skipped, wrong };
+    if (!out.left.length) delete out.left;
+    return { raw: out, skipped, wrong };
+  }
+  // The same thing as a plainer kind, with whatever that one has room for. What it has no room for goes into its text.
+  function turned(raw, kind) {
+    const data = {}, lost = []; for (const [k, v] of Object.entries(raw.data)) if (fieldOf(kind, k)) data[k] = v; else if (!empty(v)) lost.push(((fieldOf(raw.kind, k) || {}).label || k) + ": " + show(raw.kind, k, v).replace(/\n/g, "; "));
+    if (lost.length) data.text = [lost.join(". ") + ".", data.text].filter(Boolean).join("\n\n");
+    const { left, ...rest } = raw; return { ...rest, kind, data, ...(left && kind !== "ability" ? { left: of(kind).filter(d => d.ask !== "more" && empty(data[d.key])).map(d => "/data/" + d.key) } : { left: ["/data/text"] }) };
+  }
+  return { of, read, show, gaps, fill, stuck, turned, READ, FieldError, plain, slug, called: k => CALLED[k] || k, KINDS: Object.freeze(Object.keys(FIELDS)), SKILLS, SCHOOLS, DAMAGE, CLASSES, PROPERTIES, RARITIES, ABILITIES };
+});
