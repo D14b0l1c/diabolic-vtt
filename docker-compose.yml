@@ -47,6 +47,8 @@ services:
       MAP_BUILDER: ${DVTT_MAP_BUILDER:-}
       # EXPERIMENTAL, for test installations only: 1 plays from the database (docs/engineering/switching-to-the-database.md). Leave it empty
       EXPERIMENTAL_DATABASE: ${EXPERIMENTAL_DATABASE:-}
+      # EXPERIMENTAL as well: 1 keeps those games in tables (docs/engineering/sqlite-foundation.md, A game kept in tables). Leave it empty
+      EXPERIMENTAL_DATABASE_TABLES: ${EXPERIMENTAL_DATABASE_TABLES:-}
       # empty (the default) = local AI off; set in .env only when the local-ai profile is used
       OLLAMA_URL: ${OLLAMA_URL:-}
     volumes:

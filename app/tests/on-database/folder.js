@@ -46,12 +46,13 @@ const names = data => look(data, all => files(all).map(f => f.path));
 
 // What a server that has ended must not leave: [text]. A game's file beside the database that the database does not know of, rows that
 // point at nothing, a list of the table's own rules entries that is not the one in the game, or characters and fights as rows that are not.
-function faults(data, tables = false) { // tables: games were to be kept in tables, so the one that ran is
+function faults(data, tables = false) { // tables: games were to be kept in tables, so those that were saved are
   if (!databaseOf(data)) return [];
   const out = real.readdirSync(data, { recursive: true }).filter(n => !/^db([\\/]|$)/.test(n) && isRow(n) && !/(^|[\\/])campaign[\\/]/.test(n)).map(n => "A file that belongs in the database: " + n);
   look(data, (all, db) => {
     if (all("PRAGMA foreign_key_check").length) out.push("Rows in the database point at nothing.");
-    if (tables && all("SELECT payload FROM snapshots JOIN installation ON game_id = ifnull(active_game_id, 'main') WHERE format <> 2").some(r => JSON.stringify(JSON.parse(r.payload)) === r.payload)) out.push("The game that ran is not kept in tables.");
+    // one that was only opened stays as the import brought it, and so does the copy of a file with another spacing
+    if (tables && all("SELECT payload AS text, saved_at AS at, (SELECT max(finished_at) FROM import_runs) AS came FROM snapshots WHERE format <> 2").some(r => r.at > Date.parse(r.came) && JSON.stringify(JSON.parse(r.text)) === r.text)) out.push("A game that was saved is not kept in tables.");
     for (const { id } of all("SELECT game_id AS id FROM snapshots")) {
       let text; try { text = all.live(id); } catch (e) { out.push(e.message); continue; }
       const want = Documents.customEntries(JSON.parse(text).customContent), have = all("SELECT public_id AS key, position, kind, name, body FROM custom_entries WHERE game_id = ? ORDER BY position", id).map(r => ({ ...r }));

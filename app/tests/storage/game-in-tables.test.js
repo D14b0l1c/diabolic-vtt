@@ -112,6 +112,13 @@ test("a start on a game that is in tables already writes nothing, and one with a
   const f = await table(t, b.dir, true); await f.step(s => { s.chat = ["x"]; }); assert.equal(raw(b.file, formatOf), 2); assert.equal(out.length, 2);
 });
 
+test("a text with another spacing that a commit brings, such as the copy of an imported game, stays whole, and its first change puts it into tables", async t => {
+  const { dir } = await begun(t), s = await opened(t, dir), at = await Games.create(s).readGame("main"), text = JSON.stringify(game(), null, 1), format = async () => (await Games.create(s).readState("main")).format;
+  const { games: [made] } = await s.call("game.commit", { games: [{ gameId: "main", epoch: at.epoch, rev: at.rev, state: { savedAt: 1, text, tables: true } }], receipt: { ...RECEIPT, gameId: "main", command: "command-spaced" } });
+  assert.match(made.whole, /another spacing/); assert.equal((await Games.create(s).readState("main")).text, text); assert.equal(await format(), 1);
+  assert.equal((await commit(s, { ...game(), chat: ["x"] })).whole, undefined); assert.equal(await format(), 2);
+});
+
 test("only 1 turns the switch on, and what is neither on nor off stops the start", async t => {
   const { dir, file } = await begun(t), was = process.env.EXPERIMENTAL_DATABASE_TABLES; t.after(() => { if (was === undefined) delete process.env.EXPERIMENTAL_DATABASE_TABLES; else process.env.EXPERIMENTAL_DATABASE_TABLES = was; });
   for (const [value, format] of [["", 1], ["0", 1], ["1", 2]]) { process.env.EXPERIMENTAL_DATABASE_TABLES = value; await (await Play.open(dir)).close(); assert.equal(raw(file, formatOf), format); }

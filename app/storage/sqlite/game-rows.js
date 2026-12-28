@@ -175,7 +175,7 @@ function save(db, gameId, { before, after, state }) {
     }
     notTabled = intoTables(db, gameId, after, state);
     if (!notTabled) return { sound: true, ...(anew && { anew }) };
-    given.add(gameId);
+    if (notTabled !== OTHER_SPACING) given.add(gameId);
   }
   put(db, gameId, WHOLE, state.savedAt, state.text);
   if (was === TABLED) dropTabled(db, gameId);

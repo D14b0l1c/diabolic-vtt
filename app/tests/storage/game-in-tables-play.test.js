@@ -45,7 +45,7 @@ test("the switch on, off and on at each start with play, an older copy and a dup
     const [{ id }] = await (await fetchTimed(f.s.base + "/api/v1/game/backups", { headers: head })).json(); await post("/api/v1/game/backups/" + id + "/restore", {});
     assert.equal(live(f).format, value === "1" ? 2 : 1); assert.deepEqual([lines(JSON.parse(live(f).text), "Start " + i), lines(JSON.parse(live(f).text), "To be forgotten")], [1, 0]);
     const copy = await post("/api/games/main/duplicate", { name: "Copy " + i }); ids.push(copy.game.id); assert.equal(live(f, copy.game.id).format, value === "1" ? 2 : 1); assert.equal(live(f, copy.game.id).text, live(f).text);
-    await f.close(...Object.values(c)); await f.s.stop(); assert.deepEqual(Folder.faults(f.data, value === "1"), []); assert.doesNotMatch(f.server.output, /written anew|could not be read back/);
+    await f.close(...Object.values(c)); await f.s.stop(); assert.deepEqual(Folder.faults(f.data), []); assert.doesNotMatch(f.server.output, /written anew|could not be read back/);
   }
   assert.deepEqual(ids.map(id => live(f, id).format), [2, 1, 2, 1], "each game says itself how it is kept");
   const out = path.join(f.root, "written"); tool("--target", f.data, "--export", out); for (const id of ["main", ...ids]) assert.equal(fs.readFileSync(path.join(out, id === "main" ? "" : "games/" + id, "state.json"), "utf8"), live(f, id).text);
