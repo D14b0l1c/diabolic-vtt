@@ -2,7 +2,7 @@
 
 One file format, one way to name things and one way to name an exact version of them, for everything people make for the tabletop: weapons, spells, monsters, maps and whole collections. The code is `app/engine/content-contract.js`; its tests are `app/tests/content-contract.test.js`, with example packs in `app/tests/fixtures/content-contract/`.
 
-**Status.** The module exists and is tested. Nothing in the server uses it yet: there is no import, export or install. The [database](sqlite-foundation.md#content) can keep packs, but it is switched off. Parts marked *(not built)* describe what is planned.
+**Status.** The module exists and is tested. Nothing in the server uses it yet: there is no import, export or install. The [database](sqlite-foundation.md#content) can keep packs, and the application's own collections can be [made into packs](sqlite-foundation.md#the-applications-own-collections) for it, but it is switched off. Parts marked *(not built)* describe what is planned.
 
 ## A pack
 

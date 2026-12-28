@@ -257,6 +257,7 @@ const HANDLERS = {
     db.prepare("INSERT INTO creators (creator_id, principal, name, url, created_at) VALUES (?, ?, ?, ?, ?)").run(id, args.principal, args.name, args.url ?? null, now());
     return { status: "added", ref: id, findings: [] };
   }),
+  "creator.list": (db, { principal }) => db.prepare("SELECT creator_id AS creatorId, name, url FROM creators WHERE principal = ? ORDER BY created_at, creator_id").all(principal).map(c => ({ ...c })),
   // The bytes are on the disk already, and were read and measured by the server: nothing here is taken from a pack.
   "asset.record": (db, args) => {
     const { creatorId, digest, bytes, mime, width = null, height = null } = args;

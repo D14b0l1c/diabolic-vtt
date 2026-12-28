@@ -1,8 +1,8 @@
 # SQLite foundation
 
 The groundwork for keeping games in one SQLite database instead of many JSON files. **It is off.** Nothing in `server.js` loads
-it, no setting turns it on, and a normal start makes no `db` folder. It has tables for [content](#content), which nothing fills yet, and none
-for saved games. Games are
+it, no setting turns it on, and a normal start makes no `db` folder. It has tables for [content](#content), which only a
+[command](#the-applications-own-collections) run by hand fills, and none for saved games. Games are
 saved exactly as before. `app/tests/storage/normal-start.test.js` keeps this true. The container image does not include
 `app/storage/` yet either.
 
@@ -15,6 +15,7 @@ saved exactly as before. `app/tests/storage/normal-start.test.js` keeps this tru
 | `sqlite/worker.js` | The one thread that owns the writable connection |
 | `sqlite/operations.js`, `sqlite/content.js` | The SQL behind each operation; the second has those for content |
 | `repositories/content.js` | Collections, releases, campaigns and what a game uses, as the rest of the program will ask for them |
+| `built-in.js` | Reads the [application's own collections](#the-applications-own-collections), publishes them and compares the result with the files |
 | `sqlite/connection.js` | Opens a file, sets and reads back the settings, runs a transaction |
 | `sqlite/probe.js` | Tries out the running Node.js and the kind of storage |
 | `sqlite/migrations/` | The numbered upgrade steps and their checksums |
@@ -139,11 +140,44 @@ A refusal is an answer, not an error: `status: "refused"` and findings of the co
 | `RULESET_MISMATCH` | The parts are for different rulesets. |
 | `KEY_CONFLICT` | Two collections of a game have this key. Choose one. |
 
-**Not built yet:** anything in the server that uses this; import of the application's own content; storing or serving the files themselves
+**Not built yet:** anything in the server that uses this; storing or serving the files themselves
 (`recordAsset` only takes note of one that is stored); readers of the references inside `data`, which each builder brings; previews and
 drafts; switching a collection off for new games; removing collections, unused files or old receipts. Saved games, heroes and monsters in
 play are not in the database: `game_id` points at no table, no receipt has a game's revision, and a hero that keeps an older release
 than its game does not yet keep it readable.
+
+### The application's own collections
+
+The files stay where they are and stay what is edited; the database gets a copy that can be made again at any time.
+
+```sh
+node tools/import_built_in_content.js --dry-run                  # reads, checks and reports; writes nothing
+node tools/import_built_in_content.js --data <folder> --create   # makes a database there if there is none, and fills it
+```
+
+| Collection | Read from | `data` of an entry | License |
+|---|---|---|---|
+| `srd-5-1` | every file of `app/catalogs/srd-5.1/` | the file's row without `id` and `name`, which the entry has | CC BY 4.0 |
+| `winter-wonderland` | `campaigns/winter-wonderland/content/monster-profiles/` | `{ "form": "levels", "profile": ... }` | CC BY-NC 4.0 |
+| `halloween-haunted-mansion` | `app/monster-profiles/` | `{ "form": "formula", "profile": ... }` | CC BY-NC 4.0 |
+
+- **Keys** are those the [rules catalog](../rules-catalog.md) gives today. SRD monsters, which it does not offer, are `srd-5-1:monster:<id>`.
+  A campaign monster's id comes from its file's name. The campaigns' monsters are `dmOnly`.
+- **SRD rows** keep every field as the file writes it, also empty ones. Two things are said in the rules catalog's words: a weapon's `kind` is
+  `weaponKind`, and `tool`, `pack` or `mountOrVehicle` marks an item of those tables. Races, classes and backgrounds are engine code, not
+  entries of a catalog, so they are not in the pack.
+- **Versions** are written by hand in `app/engine/built-in-packs.js`: `5.1-1` is the first extraction of the SRD 5.1. After changing a file,
+  raise the version of its collection before it is published again. Until then a database that has the old contents refuses the new ones
+  (`VERSION_REUSED`), keeps what it has, and the report names the entries that differ. The application's own version would not do: it
+  stays the same while files change, and changes while they do not.
+- **Whole or not at all**, for each collection. A file that cannot be read, a table that is missing or not known, or a campaign profile the
+  tabletop would not play refuses its collection and no other. A campaign that is not installed is left out.
+- **Again** is safe: what is there is `unchanged`. After a crash or `COMMIT_UNCERTAIN`, run the same command again.
+- **Read back.** Each run compares every definition in the database, and the whole pack, with the files, and says whether they are the same.
+- **Where.** The command takes no default folder. It refuses the server's own data folder, any folder with a game in it or above it, and one that
+  holds anything besides `db`.
+- They belong to the creators "Wizards of the Coast LLC" and "Diabolic VTT", which `system:built-in` looks after. The server must never
+  give a person that name.
 
 ## Error codes
 
@@ -182,7 +216,7 @@ than its game does not yet keep it readable.
 
 ## Recovery
 
-There is no command-line tool yet; these steps are functions that a later one will use. In every case, first stop the server
+There is no command-line tool for this yet; these steps are functions that a later one will use. In every case, first stop the server
 and copy the whole `db` folder, with every `-wal` file. Never delete a `-wal` or `-shm` file.
 
 - **The marker is missing or damaged.** `inspect(dataDir)` lists the complete generations. Choose the right one, normally the
@@ -215,4 +249,5 @@ start makes a new one.
 `node --test --test-concurrency=1 app/tests/storage/*.test.js` uses real files and real processes: workers and servers killed
 around a commit and around the change of the marker, several servers at once, a disk that refuses, damaged files and unsupported
 runtimes. For content: the rules of the tables, raw SQL against a published release, a worker that dies at each step of publishing,
-and every example pack out again with its digest. Continuous integration runs it on Node 22, 24 and 26 on Linux. Windows and the Alpine image are not covered yet.
+and every example pack out again with its digest. For the application's own collections: the same keys, kinds, names and fields as today's
+catalogs and files, and the command. Continuous integration runs it on Node 22, 24 and 26 on Linux. Windows and the Alpine image are not covered yet.

@@ -80,6 +80,7 @@ const OPERATIONS = {
   "database.checkpoint": { kind: "care", args: {} },
   // Content: asked for through repositories/content.js, which checks a pack first.
   "creator.add": { kind: "write", args: { ...REQUEST, name: LINE(120), url: optional(URL) } },
+  "creator.list": { kind: "read", args: { principal: PRINCIPAL } },
   "asset.record": { kind: "write", args: { ...REQUEST, creatorId: CREATOR, digest: DIGEST, bytes: whole(1, Number.MAX_SAFE_INTEGER), mime: LINE(120), width: optional(whole(1, 65535)), height: optional(whole(1, 65535)) } },
   "release.publish": { kind: "write", args: { ...REQUEST, creatorId: CREATOR, builtIn: flag, pack: text(64000000), choose: list(2000, record({ source: SLUG, releaseId: RELEASE })),
     edges: list(20000, record({ from: KEY, relation: SLUG, to: KEY, path: optional(text(1000)) })) } },
