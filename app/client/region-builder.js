@@ -3,6 +3,7 @@
 // it, and the ways from a spot in one room to a spot in another. Every change is checked here with the server's own code
 // (engine/atlas.js) and saved as a whole. Loaded with the room drawing page (map-builder-load.js).
 const RegionBuilder = (() => {
+  const HOST = globalThis.MapBuilderHost || { base: "/api/v1/map-projects", headers: () => ({ "x-connection": connection }) }; // see map-builder.js
   const T = SceneGeometry.TICKS, esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   const el = document.createElement("div"); el.id = "regionBuilder"; el.hidden = true; document.body.append(el);
   const $ = s => el.querySelector(s), newId = p => p + "-" + [...crypto.getRandomValues(new Uint8Array(6))].map(n => n.toString(16).padStart(2, "0")).join("");
@@ -10,7 +11,7 @@ const RegionBuilder = (() => {
   const KIND = { world: "World", region: "Region", settlement: "Town or village", ocean: "Sea", island: "Island", vessel: "Ship", building: "Building", room: "Room", cave: "Cave or mine", sky: "Sky", station: "Ship or station in space", system: "Stars and planets", other: "Other" };
   const say = (text, bad) => { const n = $("#rbSay"); n.textContent = text; n.classList.toggle("bad", !!bad); };
   async function ask(method, path, body) {
-    const r = await fetch("/api/v1/map-projects/" + project + path, { method, cache: "no-store", headers: { "x-connection": connection, ...(body ? { "Content-Type": "application/json" } : {}) }, body: body && JSON.stringify(body) }), out = await r.json().catch(() => null);
+    const r = await fetch(HOST.base + "/" + project + path, { method, cache: "no-store", headers: { ...HOST.headers(), ...(body ? { "Content-Type": "application/json" } : {}) }, body: body && JSON.stringify(body) }), out = await r.json().catch(() => null);
     if (!r.ok) throw Object.assign(new Error((out && out.error && out.error.message) || "The server could not do that."), { code: (out && out.error && out.error.code) || "SERVER" });
     return out;
   }
@@ -92,8 +93,8 @@ const RegionBuilder = (() => {
       <p><button type="button" data-do="newLink" ${data.boards.length < 2 ? "disabled" : ""}>New way</button></p>${data.boards.length < 2 ? '<p class="hint">A way needs two rooms. Draw a second one first.</p>' : ""}
       ${locks()}<h3>Rules</h3><label>Under water and without air <select id="rbRules">${option("", "Say what it is like, no rules", atlas.rules || "")}${option("warn", "Count the breath and warn", atlas.rules)}${option("apply", "Count the breath, and act when it is gone", atlas.rules)}</select></label>
       <p class="hint">${{ "": "Nobody drowns. You decide what happens.", warn: "Heroes read how long their breath lasts. What happens then is yours to say.", apply: "Out of breath, a hero falls to 0 hit points. Swimming takes twice the movement." }[atlas.rules || ""]}</p>
-      <h3>Into the game</h3><div role="status">${wrong.map(f => `<p class="${f.severity === "error" ? "bad" : "hint"}">${esc(f.message)}</p>`).join("")}${data.inGame ? `<p class="hint">${data.inGame.current ? "The game has the region map as it is here." : "The game has an older region map."}</p>` : ""}</div>
-      <p><button type="button" data-do="put" ${wrong.some(f => f.severity === "error") || (data.inGame && data.inGame.current) ? "disabled" : ""}>Put it in the game</button></p>`;
+      <h3>${HOST.own ? "What is still missing" : "Into the game"}</h3><div role="status">${wrong.map(f => `<p class="${f.severity === "error" ? "bad" : "hint"}">${esc(f.message)}</p>`).join("")}${data.inGame ? `<p class="hint">${data.inGame.current ? "The game has the region map as it is here." : "The game has an older region map."}</p>` : ""}</div>
+      ${HOST.own ? (wrong.length ? "" : '<p>Nothing.</p>') + '<p class="hint">It goes with the map. In a game, put the rooms in first and then the region map, on the drawing page of the Map tab.</p>' : `<p><button type="button" data-do="put" ${wrong.some(f => f.severity === "error") || (data.inGame && data.inGame.current) ? "disabled" : ""}>Put it in the game</button></p>`}`;
   }
   function main() {
     if (ship) return shipForm();

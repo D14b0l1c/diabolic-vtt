@@ -13,8 +13,8 @@ const path = require("node:path");
 const { assuranceServer, mapUrl, PNG } = require("../performance/assurance-kit.js");
 
 const CLIENT = path.join(__dirname, "..", "..", "client");
-const PAGES = ["index.html", "characters.html", "api-docs.html", "send-homebrew.html", "homebrew.html"];
-const ADDRESS = { "index.html": "/", "characters.html": "/characters.html", "api-docs.html": "/api/docs" };
+const PAGES = ["index.html", "characters.html", "maps.html", "api-docs.html", "send-homebrew.html", "homebrew.html"];
+const ADDRESS = { "index.html": "/", "characters.html": "/characters.html", "maps.html": "/maps.html", "api-docs.html": "/api/docs" };
 const directives = csp => Object.fromEntries(csp.split(";").map(d => d.trim().split(/\s+/)).filter(d => d[0]).map(([k, ...v]) => [k, v]));
 
 function assertHeaders(headers, what) {

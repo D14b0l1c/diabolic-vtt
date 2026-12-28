@@ -75,7 +75,7 @@ const CampaignExport = require("./engine/campaign-export.js");
 const BuilderLibrary = require("./engine/builder-library.js"), BuilderKinds = require("./engine/builder-kinds.js"), HomebrewBuilder = require("./engine/homebrew-builder.js"); // what is made with the builders (docs/builder-library.md)
 const Creator = require("./engine/campaign-creator.js"), CampaignPackage = require("./engine/campaign-package.js"); // the Campaign Creator (docs/campaign-creator.md)
 const CampaignTheme = require("./engine/campaign-theme.js");
-const MapDrafts = require("./engine/map-drafts.js"), MapDraftFiles = require("./engine/map-draft-files.js"), MapKits = require("./engine/map-kits.js"), MapAtlasPack = require("./engine/map-atlas-pack.js"), AirRules = require("./engine/environment-rules.js"), VerticalMovement = require("./engine/vertical-movement.js"), BackupParts = require("./engine/backup-parts.js"), Atlas = require("./engine/atlas.js"), AtlasTravel = require("./engine/atlas-travel.js"), Environment = require("./engine/environment.js"); // rooms being drawn (docs/map-drafts.md)
+const MapDrafts = require("./engine/map-drafts.js"), MapDraftFiles = require("./engine/map-draft-files.js"), MapKits = require("./engine/map-kits.js"), MapAtlasPack = require("./engine/map-atlas-pack.js"), AirRules = require("./engine/environment-rules.js"), VerticalMovement = require("./engine/vertical-movement.js"), BackupParts = require("./engine/backup-parts.js"), MapFile = require("./engine/map-file.js"), CampaignMap = require("./engine/campaign-map.js"), Atlas = require("./engine/atlas.js"), AtlasTravel = require("./engine/atlas-travel.js"), Environment = require("./engine/environment.js"); // rooms being drawn (docs/map-drafts.md)
 
 // EXPERIMENTAL, off unless EXPERIMENTAL_DATABASE=1: play from the database (docs/engineering/sqlite-foundation.md). The database is opened
 // first and this file is then loaded once more, with PLAY. Everything else about it is under "playing from the database" below.
@@ -157,7 +157,7 @@ function inTurn(req, res, p, sent, work) {
       const d = Authorization.decide({ mode: AUTH_MODE, need: Authorization.requirement(req.method, p, AUTH_OPTIONS), principal: principalOf(req) });
       if (!d.ok) return no(d.status, d.code, d.message);
     }
-    if (!/^\/api\/(join|games|library|auth|v1\/workshop\/inbox)(\/|$)/.test(p) && (GAME_ID !== req.asked.game || PLAY.at().epoch !== req.asked.epoch)) return no(409, "GAME_CHANGED", "The game was changed for another one, or for an older copy, since this was sent. Nothing was done.");
+    if (!/^\/api\/(join|games|library|auth|builder|v1\/workshop\/inbox)(\/|$)/.test(p) && (GAME_ID !== req.asked.game || PLAY.at().epoch !== req.asked.epoch)) return no(409, "GAME_CHANGED", "The game was changed for another one, or for an older copy, since this was sent. Nothing was done.");
     return req.asked.dm && !mapDM(req) ? no(403, "DM_REQUIRED", "DM connection required") : null;
   };
   // the documents of a game that does not run are read before the turn that looks at them or opens it
@@ -12121,7 +12121,9 @@ function installDrawnMap({ key, name, ext, bytes, configurationFor, sight, relea
   const full = m => { throw new MapDrafts.DraftError(507, "MAP_STORAGE_FULL", m + " Delete maps you do not need first."); };
   if (files.length >= MAP_COUNT_LIMIT) full("The game has " + MAP_COUNT_LIMIT + " maps of its own, which is the most it keeps.");
   if (files.reduce((sum, f) => sum + fs.statSync(path.join(MAP_UPLOADS, f.name)).size, 0) + bytes.length > MAP_BYTES_LIMIT) full("The game's own maps may take " + mb(MAP_BYTES_LIMIT) + " MB in all.");
-  const shown = nonShadowingMapName(mapName(name), catalog().maps), file = key + "-" + shown + "." + ext, url = "/map-uploads/" + encodeURIComponent(file), before = mapReleases, had = state.visionEnabled[url];
+  const all = catalog().maps, named = nonShadowingMapName(mapName(name), all), taken = n => all.some(m => m.name.toLowerCase() === n.toLowerCase()); let shown = named;
+  for (let i = 2; taken(shown); i++) shown = nonShadowingMapName(mapName(named.slice(0, 75) + " " + i), all); // another drawing of the same name is there
+  const file = key + "-" + shown + "." + ext, url = "/map-uploads/" + encodeURIComponent(file), before = mapReleases, had = state.visionEnabled[url];
   try {
     const configuration = configurationFor(url);
     writeMapConfiguration(url, configuration);
@@ -12446,7 +12448,7 @@ function route(req, res, url, p) {
   if (p === "/api/creator" || p.startsWith("/api/creator/")) return creatorRoute(req, res, url, p);
   if (p === "/api/library/validate" || p === "/api/library/export" || p === "/api/library/import") return libraryPackageRoute(req, res, url, p);
   // Map projects (docs/map-drafts.md): rooms being drawn, off unless MAP_BUILDER=1.
-  if (p === "/api/map-projects" || p.startsWith("/api/map-projects/")) return mapProjectRoute(req, res, url, p);
+  if (/^\/api\/(map-projects|builder\/map)(\/|$)/.test(p)) return mapProjectRoute(req, res, url, p);
   // The game as it is now, read only (DM connection only): view=dm the whole game with exploration; view=player exactly the
   // state message a player's screen is sent, for the hero given (none: the table's view). Nothing is recorded or saved.
   if (p === "/api/v1/game/state") {
@@ -13115,7 +13117,7 @@ const MAP_BUILDER = process.env.MAP_BUILDER === "1";
 const MAP_COMMAND_BYTES = 1024 * 1024;
 const mapKits = MAP_BUILDER ? MapKits.load(path.join(CLIENT, "map-kits"), { size: imageDimensions, warn: m => console.warn(m) }) : [];
 const mapDrafts = MAP_BUILDER ? MapDrafts.create({ kits: mapKits, store: MapDraftFiles.create({ root: path.join(DATA, "atlas"), before: (file, made) => { if (drawingsKept) keepFiles(file, made); }, warn: m => console.warn(m) }),
-  alive: id => [...clients].some(c => c.id === id), warn: m => console.warn(m) }) : null;
+  alive: id => id.startsWith("page:") || [...clients].some(c => c.id === id), warn: m => console.warn(m) }) : null;
 // a picture for the map builder, checked by its bytes: { bytes, ext, mime, width, height }
 function drawnPicture(b) {
   const ext = tokenImageFormat(b), size = ext && ext !== "gif" ? imageDimensions(b) : null, no = m => { throw new MapDrafts.DraftError(400, "BAD_PICTURE", m); };
@@ -13132,19 +13134,28 @@ function adoptDrawings() {
   try {
     const projects = MapAtlasPack.read(CONTENT); // a picture is what the folder says it is before the game keeps it
     for (const a of projects.flatMap(p => p.pictures)) { const is = drawnPicture(a.read()); if (is.mime !== a.mime || is.width !== a.width || is.height !== a.height) throw new Error("the picture " + a.name + " is not what it is said to be"); }
-    mapDrafts.adopt(GAME_ID, projects); drawingsAdopted = GAME_ID; return {};
+    mapDrafts.adopt(GAME_ID, projects, { deleted: "stays" }); drawingsAdopted = GAME_ID; return {};
   }
   catch (e) { console.error("The campaign's drawings were not opened", e); return { warning: "The drawings this campaign brought could not be opened: " + e.message }; }
+}
+// Maps that were added to this game while it was not open (docs/map-library.md) go in now. Nothing that goes wrong with them keeps the game shut.
+function mapsArrive() {
+  if (!mapDrafts) return;
+  try { const made = withDrawings(() => mapDrafts.arrive(GAME_ID, { install: installDrawnMap })); if (made.length) console.log("Maps that waited for this game were put in: " + made.join(", ") + "."); }
+  catch (e) { console.error("The maps that wait for this game were not put in", e); }
 }
 // for Save to library: with the map builder off, what the campaign has is kept as it is
 const drawingsToLibrary = () => !mapDrafts ? undefined : (folder, addressOf) => { const { warning } = adoptDrawings(); if (warning) throw new Error(warning); MapAtlasPack.write(folder, mapDrafts.pack(GAME_ID, addressOf), gameAtlases().map(r => AtlasTravel.follow(r, addressOf))); };
 function mapProjectRoute(req, res, url, p) {
   if (!MAP_BUILDER) return fail(res, 404, "NOT_FOUND", "There is no such API address.");
+  // The Map Builder's own page works on the maps that belong to no game: the same addresses under /api/builder/map (docs/map-library.md).
+  const own = p.startsWith(MAP_LIBRARY), owner = () => own ? MapDrafts.LIBRARY : GAME_ID, table = own ? { releaseOf: () => null, exitsOn: () => [] } : atlasTable;
+  const asker = () => own ? librarian(req) : senderConnection(req);
   const answer = (status, make) => {
     // asked again once the request has been read: by then the screen may be gone or another game running
-    if (retiredConnections.has(req.headers["x-connection"])) return fail(res, ...staleAction(req));
-    const c = senderConnection(req);
-    if (!c || !c.dm) return fail(res, 403, "DM_REQUIRED", "DM connection required");
+    if (!own && retiredConnections.has(req.headers["x-connection"])) return fail(res, ...staleAction(req));
+    const c = asker();
+    if (!c || !c.dm) return own ? fail(res, ...librarianRefusal(req)) : fail(res, 403, "DM_REQUIRED", "DM connection required");
     try { return v1Json(res, status, make(c)); }
     catch (e) {
       if (!(e instanceof MapDrafts.DraftError)) throw e;
@@ -13153,16 +13164,28 @@ function mapProjectRoute(req, res, url, p) {
   };
   const wrongMethod = allow => { res.setHeader("Allow", allow); return fail(res, 405, "METHOD_NOT_ALLOWED", "Use " + allow.replace(", ", " or ") + "."); };
   const post = (status, make) => {
-    const c = senderConnection(req);
+    const c = asker();
     if (!c || !c.dm) return answer(status, null); // refused before anything is read
     return body(req, res, MAP_COMMAND_BYTES, b => {
       let input; try { input = JSON.parse(b.toString("utf8")); } catch { return fail(res, 400, "BAD_REQUEST", "The request could not be read."); }
       return answer(status, c => make(c, input));
     });
   };
+  if (p === "/api/builder/map" && req.method === "GET") return answer(200, () => ({ things: mapDrafts.listed(MapDrafts.LIBRARY), projects: mapDrafts.projects(MapDrafts.LIBRARY), kits: mapKits }));
+  if (own && /^\/api\/builder\/map\/(import|sources|take)$|\/(file|add)$/.test(p)) return mapLibraryRoute(req, res, url, p, { answer, post, wrongMethod, asker });
+  if (own) p = "/api/map-projects" + p.slice(MAP_LIBRARY.length);
   if (p === "/api/map-projects") {
-    if (req.method === "GET") return answer(200, () => ({ ...adoptDrawings(), projects: mapDrafts.projects(GAME_ID), kits: mapKits }));
-    return req.method === "POST" ? post(201, (c, input) => mapDrafts.createProject(GAME_ID, input)) : wrongMethod("GET, POST");
+    if (req.method === "GET") return answer(200, () => ({ ...adoptDrawings(), projects: mapDrafts.projects(owner()), kits: mapKits }));
+    return req.method === "POST" ? post(201, (c, input) => mapDrafts.createProject(owner(), input)) : wrongMethod("GET, POST");
+  }
+  // names, copies and deleting: of a project, or of one of its rooms
+  const manage = p.match(/^\/api\/map-projects\/([^/]+)(?:\/boards\/([^/]+))?(?:\/(rename|copy))?$/);
+  if (manage) {
+    const [, id, board, what] = manage;
+    if (!what) return req.method === "DELETE" ? answer(200, () => board ? mapDrafts.removeBoard(owner(), id, board, { remove: true }) : mapDrafts.removeProject(owner(), id, { remove: true })) : wrongMethod("DELETE");
+    if (req.method !== "POST") return wrongMethod("POST");
+    if (what === "rename") return post(200, (c, input) => mapDrafts.rename(owner(), id, board ? { ...input, boardId: board } : input));
+    return post(201, (c, input) => board ? mapDrafts.copyBoard(owner(), id, board, input) : mapDrafts.copyProject(owner(), id, input));
   }
   const boards = p.match(/^\/api\/map-projects\/([^/]+)\/boards$/), draft = p.match(/^\/api\/map-projects\/([^/]+)\/boards\/([^/]+)\/draft$/), commands = p.match(/^\/api\/map-projects\/([^/]+)\/commands$/), check = p.match(/^\/api\/map-projects\/([^/]+)\/validate$/),
     look = p.match(/^\/api\/map-projects\/([^/]+)\/preview$/), publish = p.match(/^\/api\/map-projects\/([^/]+)\/publish$/), atlas = p.match(/^\/api\/map-projects\/([^/]+)\/atlas$/), release = p.match(/^\/api\/map-projects\/([^/]+)\/atlas\/publish$/);
@@ -13170,47 +13193,142 @@ function mapProjectRoute(req, res, url, p) {
   const assets = p.match(/^\/api\/map-projects\/([^/]+)\/assets$/), asset = p.match(/^\/api\/map-projects\/([^/]+)\/assets\/([0-9a-f]{64})$/);
   if (assets) {
     if (req.method !== "POST") return wrongMethod("POST");
-    const c = senderConnection(req);
+    const c = asker();
     if (!c || !c.dm) return answer(201, null);
     return body(req, res, MapDrafts.LIMITS.assetBytes, b => answer(201, () => {
       const picture = drawnPicture(b), q = k => url.searchParams.get(k) || undefined;
-      return mapDrafts.addAsset(GAME_ID, assets[1], picture, { name: q("name"), creator: q("creator"), license: q("license"), attribution: q("attribution"), redistribution: q("redistribution") });
+      return mapDrafts.addAsset(owner(), assets[1], picture, { name: q("name"), creator: q("creator"), license: q("license"), attribution: q("attribution"), redistribution: q("redistribution") });
     }), r => fail(r, 413, "TOO_LARGE", "A picture may be at most 20 MB."));
   }
   if (asset) {
-    if (req.method === "POST") return post(200, (c, input) => mapDrafts.aboutAsset(GAME_ID, asset[1], "sha256:" + asset[2], input));
+    if (req.method === "POST") return post(200, (c, input) => mapDrafts.aboutAsset(owner(), asset[1], "sha256:" + asset[2], input));
     if (req.method !== "GET") return wrongMethod("GET, POST");
-    let found; const c = senderConnection(req);
+    let found; const c = asker();
     if (!c || !c.dm) return answer(200, null);
-    try { found = mapDrafts.asset(GAME_ID, asset[1], "sha256:" + asset[2]); } catch (e) { return answer(200, () => { throw e; }); }
+    try { found = mapDrafts.asset(owner(), asset[1], "sha256:" + asset[2]); } catch (e) { return answer(200, () => { throw e; }); }
     res.writeHead(200, { "Content-Type": found.mime, "Content-Length": found.bytes.length, "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" });
     return res.end(found.bytes);
   }
   const templates = p.match(/^\/api\/map-projects\/([^/]+)\/templates$/), template = p.match(/^\/api\/map-projects\/([^/]+)\/templates\/([^/]+)$/);
-  if (templates) return req.method === "POST" ? post(201, (c, input) => mapDrafts.addTemplate(GAME_ID, templates[1], input)) : wrongMethod("POST");
-  if (template) return req.method === "GET" ? answer(200, () => mapDrafts.template(GAME_ID, template[1], template[2])) : req.method === "POST" ? post(200, (c, input) => mapDrafts.dropTemplate(GAME_ID, template[1], template[2], input)) : wrongMethod("GET, POST");
-  if (boards) return req.method === "POST" ? post(201, (c, input) => mapDrafts.createBoard(GAME_ID, boards[1], input)) : wrongMethod("POST");
-  if (draft) return req.method === "GET" ? answer(200, c => mapDrafts.draft(GAME_ID, draft[1], draft[2], c.id)) : wrongMethod("GET");
-  if (look) return req.method === "POST" ? post(200, (c, input) => mapDrafts.preview(GAME_ID, look[1], input)) : wrongMethod("POST");
+  if (templates) return req.method === "POST" ? post(201, (c, input) => mapDrafts.addTemplate(owner(), templates[1], input)) : wrongMethod("POST");
+  if (template) return req.method === "GET" ? answer(200, () => mapDrafts.template(owner(), template[1], template[2])) : req.method === "POST" ? post(200, (c, input) => mapDrafts.dropTemplate(owner(), template[1], template[2], input)) : wrongMethod("GET, POST");
+  if (boards) return req.method === "POST" ? post(201, (c, input) => mapDrafts.createBoard(owner(), boards[1], input)) : wrongMethod("POST");
+  if (draft) return req.method === "GET" ? answer(200, c => mapDrafts.draft(owner(), draft[1], draft[2], c.id)) : wrongMethod("GET");
+  if (look) return req.method === "POST" ? post(200, (c, input) => mapDrafts.preview(owner(), look[1], input)) : wrongMethod("POST");
   // the body is the picture the DM's screen drew of the board, the address says of which revision
+  if (own && (publish || release)) return fail(res, 404, "NOT_FOUND", "There is no such API address."); // no game has these maps: see add
   if (publish) {
     if (req.method !== "POST") return wrongMethod("POST");
-    const c = senderConnection(req);
+    const c = asker();
     if (!c || !c.dm) return answer(200, null);
     return body(req, res, MapDrafts.LIMITS.assetBytes, b => answer(200, () => {
       const q = url.searchParams, names = [...q.keys()], revision = q.get("expectedRevision");
       if (new Set(names).size !== names.length || !/^\d{1,15}$/.test(revision || "") || ![null, "on", "off"].includes(q.get("sight"))) throw new MapDrafts.DraftError(400, "BAD_REQUEST", "Send operationId, boardId, expectedRevision and sight (on or off) once each.");
-      return withDrawings(() => mapDrafts.publish(GAME_ID, publish[1], { ...Object.fromEntries(q), expectedRevision: Number(revision), ...(q.has("sight") ? { sight: q.get("sight") === "on" } : {}) }, drawnPicture(b), { install: installDrawnMap }));
+      return withDrawings(() => mapDrafts.publish(owner(), publish[1], { ...Object.fromEntries(q), expectedRevision: Number(revision), ...(q.has("sight") ? { sight: q.get("sight") === "on" } : {}) }, drawnPicture(b), { install: installDrawnMap }));
     }), r => fail(r, 413, "TOO_LARGE", "A picture may be at most 20 MB."));
   }
   if (atlas) {
-    if (req.method === "GET") return answer(200, () => mapDrafts.atlas(GAME_ID, atlas[1], atlasTable));
-    return req.method === "POST" ? post(200, (c, input) => mapDrafts.saveAtlas(GAME_ID, atlas[1], input, atlasTable)) : wrongMethod("GET, POST");
+    if (req.method === "GET") return answer(200, () => mapDrafts.atlas(owner(), atlas[1], table));
+    return req.method === "POST" ? post(200, (c, input) => mapDrafts.saveAtlas(owner(), atlas[1], input, table)) : wrongMethod("GET, POST");
   }
-  if (release) return req.method === "POST" ? post(200, (c, input) => withDrawings(() => mapDrafts.publishAtlas(GAME_ID, release[1], input, atlasTable))) : wrongMethod("POST");
-  if (check) return req.method === "POST" ? post(200, (c, input) => mapDrafts.check(GAME_ID, check[1], input)) : wrongMethod("POST");
-  if (commands) return req.method === "POST" ? post(200, (c, input) => mapDrafts.run(GAME_ID, commands[1], { holder: c.id, name: c.name }, input)) : wrongMethod("POST");
+  if (release) return req.method === "POST" ? post(200, (c, input) => withDrawings(() => mapDrafts.publishAtlas(owner(), release[1], input, table))) : wrongMethod("POST");
+  if (check) return req.method === "POST" ? post(200, (c, input) => mapDrafts.check(owner(), check[1], input)) : wrongMethod("POST");
+  if (commands) return req.method === "POST" ? post(200, (c, input) => mapDrafts.run(owner(), commands[1], { holder: c.id, name: c.name }, input)) : wrongMethod("POST");
   return fail(res, 404, "NOT_FOUND", "There is no such API address.");
+}
+// ----- the Map Builder's own page: /api/builder/map... (docs/map-library.md) -----
+// Maps that belong to no game. For whoever may use the DM's dashboard, and not from a player's screen; no game has to be open and nobody
+// has to have joined. x-screen is the page's own name for itself: it holds a room while it is edited, and as no other site can send it,
+// no other site can ask for anything here.
+const MAP_LIBRARY = "/api/builder/map";
+const librarian = req => dashboardAllowed(req) && notAPlayersScreen(req) && /^[A-Za-z0-9-]{8,64}$/.test(req.headers["x-screen"] || "") ? { id: "page:" + req.headers["x-screen"], name: "", dm: true } : null;
+const librarianRefusal = req => !dashboardAllowed(req) ? dashboardRefusal(req) : !notAPlayersScreen(req) ? [403, "DM_REQUIRED", "Only the DM can use the Map Builder."] : [400, "BAD_REQUEST", "Send x-screen, 8 to 64 letters and digits that name the page."];
+const noMap = (status, code, message, details) => { throw new MapDrafts.DraftError(status, code, message, details); };
+// a map from a file or a campaign, its pictures checked by their bytes
+function checkedDrawing(read, what) {
+  try {
+    const project = read(); mapDrafts.readable(project);
+    for (const a of project.pictures) { const is = drawnPicture(a.read()); if (is.mime !== a.mime || is.width !== a.width || is.height !== a.height) throw new Error("the picture " + a.name + " is not what it is said to be"); }
+    return project;
+  } catch (e) { return noMap(422, "BAD_MAP_FILE", what + " cannot be used: " + e.message.replace(/\.$/, "") + "."); }
+}
+// the game or campaign that a map goes to or comes from; it throws when this request has no say in it
+function mapPlace(req, url, { game, campaign }) {
+  if ((game === undefined) === (campaign === undefined)) noMap(400, "BAD_REQUEST", "Name a game or a campaign.");
+  if (campaign !== undefined) return { campaign: library.campaigns().find(c => c.ref === campaign) || noMap(404, "NO_CAMPAIGN", "There is no such campaign in the library.") };
+  const g = library.game(game) || noMap(404, "NO_GAME", "There is no such game.");
+  if (!dmOfGame(req, url, g) || (!g.dmKeyHash && !mayLeaveRunningGame(req, url))) noMap(403, "DM_KEY_REQUIRED", "This needs the DM key of " + g.name + ".");
+  return { game: g };
+}
+const campaignMaps = c => MapAtlasPack.read(c.dir);
+function mapLibraryRoute(req, res, url, p, { answer, post, wrongMethod, asker }) {
+  const L = MapDrafts.LIBRARY, file = p.match(/^\/api\/builder\/map\/([^/]+)\/file$/), add = p.match(/^\/api\/builder\/map\/([^/]+)\/add$/);
+  // the body is the file: ?check=1 only says what is in it
+  if (p === "/api/builder/map/import") {
+    if (req.method !== "POST") return wrongMethod("POST");
+    if (!asker()) return answer(201, null);
+    const q = url.searchParams, check = q.get("check") === "1";
+    return body(req, res, MapFile.LIMITS.bytes, b => answer(check ? 200 : 201, () => {
+      const project = checkedDrawing(() => MapFile.read(b), "This file");
+      return check ? { ...MapFile.about(project), had: mapDrafts.projects(L).some(x => x.name === project.name) } : mapDrafts.takeIn(L, () => project, { operationId: q.get("operationId"), name: q.get("name") || project.name });
+    }), r => fail(r, 413, "TOO_LARGE", "A map file may be at most " + MapFile.LIMITS.bytes / 1e6 + " MB."));
+  }
+  if (file) {
+    if (req.method !== "GET") return wrongMethod("GET");
+    if (!asker()) return answer(200, null);
+    let text, name; try { const project = mapDrafts.one(L, file[1]); name = project.name; text = MapFile.write(project); } catch (e) { return answer(200, () => { if (e instanceof MapDrafts.DraftError) throw e; noMap(413, "TOO_LARGE", e.message + "."); }); }
+    res.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "Content-Disposition": "attachment; filename*=UTF-8''" + encodeURIComponent(name.replace(/[\\/:*?"<>|]/g, "-")).replace(/['()]/g, c => "%" + c.charCodeAt(0).toString(16)) + ".dvttmap.json" });
+    return res.end(text);
+  }
+  // where there are drawings to take a copy of: the games this browser is the DM of, and the campaigns
+  if (p === "/api/builder/map/sources") return req.method !== "GET" ? wrongMethod("GET") : answer(200, () => {
+    const short = x => ({ id: x.id, name: x.name, rooms: x.boards.map(b => b.name) }), out = [];
+    const mine = library.games().filter(g => { try { return !!mapPlace(req, url, { game: g.id }); } catch (e) { if (e instanceof MapDrafts.DraftError) return false; throw e; } });
+    if (mine.some(g => g.id === GAME_ID)) adoptDrawings();
+    for (const g of mine) { const maps = mapDrafts.projects(g.id).map(short); if (maps.length) out.push({ game: g.id, name: g.name, maps }); }
+    for (const c of library.campaigns()) { let maps = []; try { maps = campaignMaps(c).map(short); } catch (e) { console.warn("The drawings of the campaign " + c.ref + " cannot be read: " + e.message); } if (maps.length) out.push({ campaign: c.ref, name: c.title, maps }); }
+    return { sources: out };
+  });
+  if (p === "/api/builder/map/take") return req.method !== "POST" ? wrongMethod("POST") : post(201, (c, input) => {
+    const { operationId, name, map, ...from } = input || {}, place = mapPlace(req, url, from);
+    if (place.game) return mapDrafts.copyProject(place.game.id, map, { operationId, name }, L);
+    return mapDrafts.takeIn(L, () => checkedDrawing(() => campaignMaps(place.campaign).find(x => x.id === map) || noMap(404, "NO_PROJECT", "That map is not in the campaign any more."), "This map"), { operationId, name });
+  });
+  // A copy in a game or a campaign. pictures: { room id: base64 }, as this page drew the rooms.
+  if (add) {
+    if (req.method !== "POST") return wrongMethod("POST");
+    if (!asker()) return answer(200, null);
+    return body(req, res, MapFile.LIMITS.bytes, b => answer(200, () => {
+      let input; try { input = JSON.parse(b.toString("utf8")); } catch {} if (!input || typeof input !== "object" || Array.isArray(input)) noMap(400, "BAD_REQUEST", "The request could not be read.");
+      return addMapTo(req, url, mapPlace(req, url, input), add[1], input);
+    }), r => fail(r, 413, "TOO_LARGE", "The pictures of this map's rooms are too large to send at once."));
+  }
+  return fail(res, 404, "NOT_FOUND", "There is no such API address.");
+}
+function addMapTo(req, url, { game, campaign }, id, { operationId, pictures = {}, sight = true }) {
+  const L = MapDrafts.LIBRARY, map = mapDrafts.projects(L).find(x => x.id === id) || noMap(404, "NO_PROJECT", "There is no such map any more.");
+  if (typeof operationId !== "string" || !/^[A-Za-z0-9_-]{1,56}$/.test(operationId) || !pictures || typeof pictures !== "object" || Array.isArray(pictures) || typeof sight !== "boolean") noMap(400, "BAD_REQUEST", "operationId is 1 to 56 letters, digits, hyphens or underscores; pictures has one for each room; sight is true or false.");
+  if (!map.boards.length) noMap(422, "NO_ROOMS", "This map has no room yet. Open it and make one first.");
+  const drawn = new Map();
+  for (const b of map.boards) {
+    const told = mapDrafts.check(L, id, { boardId: b.id }), wrong = told.findings.find(f => f.severity === "error"); if (wrong) noMap(422, "NOT_PLAYABLE", "“" + b.name + "” cannot be played yet: " + wrong.message, { boardId: b.id });
+    const text = Object.hasOwn(pictures, b.id) ? pictures[b.id] : null; if (typeof text !== "string" || !/^[A-Za-z0-9+/]+={0,2}$/.test(text)) noMap(400, "NO_PICTURE", "The picture of “" + b.name + "” is missing.");
+    const bytes = Buffer.from(text, "base64"); if (bytes.length > MapDrafts.LIMITS.assetBytes) noMap(413, "TOO_LARGE", "The picture of “" + b.name + "” is larger than 20 MB."); drawn.set(b.id, drawnPicture(bytes));
+  }
+  if (game && game.id !== GAME_ID) { mapDrafts.copyToWait(L, id, { operationId, name: map.name }, game.id, drawn, sight); return { game: game.id, waits: true, maps: [] }; }
+  if (game) return withDrawings(() => {
+    adoptDrawings(); const made = mapDrafts.copyProject(L, id, { operationId, name: map.name }, game.id), maps = [];
+    // asked again after a lost answer, or after it stopped halfway: what is there already is found by its name for the change
+    for (const b of made.boards) maps.push(mapDrafts.publish(game.id, made.id, { operationId: operationId + "-" + b.id.slice(-6), boardId: b.id, expectedRevision: 0, sight }, drawn.get(b.id) || noMap(409, "MAP_CHANGED", "The map was changed while it was being added. Try again."), { install: installDrawnMap }).name);
+    return { game: game.id, waits: false, maps };
+  });
+  if (!mayLeaveRunningGame(req, url)) noMap(403, "DM_KEY_REQUIRED", "Changing the campaign library needs the DM key of the game being played.");
+  if (campaign.kind !== "custom") noMap(409, "READ_ONLY_CAMPAIGN", "This campaign cannot be changed. Make a copy of it in the library first.");
+  const making = library.games().find(g => g.mode === "authoring" && g.campaign.ref === campaign.ref && (g.campaign.templateVersion ?? 0) === (campaign.templateVersion ?? 0));
+  if (making) noMap(409, "CREATE_SESSION_OPEN", "“" + making.name + "” is a Create session of this campaign. Add the map there and save it to the library, or its work could not be saved any more.");
+  let out; try { out = CampaignMap.addMap({ target: campaign.dir, map: mapDrafts.forCampaign(L, id, "map-" + crypto.createHash("sha256").update(operationId + "\n" + id).digest("hex").slice(0, 32), drawn) }); }
+  catch (e) { if (e instanceof MapDrafts.DraftError) throw e; console.error("A map could not be added to the campaign " + campaign.ref, e); noMap(e.code === "ENOSPC" ? 507 : 500, "SAVE_FAILED", "The map could not be added. The campaign is as it was. The server's log says why."); }
+  return { campaign: campaign.ref, waits: false, maps: out.maps, templateVersion: out.templateVersion };
 }
 // ----- saved-game backups: /api/v1/game/backups (DM only) -----
 // Three kinds, all whole games as stateText() writes them: "manual" (data/backups/game-<time>.json: Back up now, or a file the DM
@@ -13567,7 +13685,7 @@ function useGame(rec) {
   gameSwitches++;
   dropVision(); exploredAt.clear(); carriedTold.clear(); newDmContentKey(); // the DM's content key is the game's own
   playedNow(GAME_ID);
-  keepHeroes();
+  keepHeroes(); if (typeof mapsArrive === "function") mapsArrive();
   for (const c of [...clients]) { retiredConnections.add(c.id); try { send(c, { type: "gameChanged", game: { id: GAME_ID, title: TITLE } }); c.res.end(); } catch {} clients.delete(c); }
   if (retiredConnections.size > 5000) retiredConnections.clear();
   presence();
@@ -13626,7 +13744,7 @@ function dashboardRoute(req, res, url, p) {
   if (p === "/api/games/running") {
     if (req.method !== "GET") return refuse(405, "METHOD_NOT_ALLOWED", "Use GET.");
     const g = runningGame();
-    return json(200, { id: g.id, name: g.name, title: TITLE, mode: g.mode, needsCode: g.layout !== "root", dmProtected: !!g.dmKeyHash || !!process.env.DM_PASSPHRASE, oneCode: ONE_CODE, ...(BUILDERS ? { builders: true } : {}), ...(PROTECTED ? { session: true } : {}) }); // Phase 10: session: the DM's signed-in session is the DM's authority (protected mode)
+    return json(200, { id: g.id, name: g.name, title: TITLE, mode: g.mode, needsCode: g.layout !== "root", dmProtected: !!g.dmKeyHash || !!process.env.DM_PASSPHRASE, oneCode: ONE_CODE, ...(BUILDERS ? { builders: true } : {}), ...(MAP_BUILDER && TOOLS_ON.has("maps") ? { mapBuilder: true } : {}), ...(PROTECTED ? { session: true } : {}) }); // Phase 10: session: the DM's signed-in session is the DM's authority (protected mode)
   }
   // A player's code: which game it is and whether that game is the one running now.
   if (p === "/api/join") {

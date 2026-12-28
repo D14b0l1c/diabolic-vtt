@@ -134,6 +134,7 @@
   async function loadRunning() {
     try { running = await (await fetch("/api/games/running")).json(); } catch { running = null; }
     for (const id of ["#toMonsters", "#toHomebrew"]) if ($(id)) $(id).hidden = !(running && running.builders); // the server's BUILDERS switch
+    if ($("#toMaps")) $("#toMaps").hidden = !(running && running.mapBuilder);
     // the code box is never on the first screen: it shows under Join as Player, Join a game. The DM's button opens the DM's games.
     if (oneCode()) {
       $("#joinCode").placeholder = "Game code"; $("#joinCode").setAttribute("aria-label", "Game code");

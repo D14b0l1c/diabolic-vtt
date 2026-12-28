@@ -4,6 +4,8 @@ For the DM. The drawing page makes a room from nothing, or on a picture of your 
 
 It is off unless the server is started with `MAP_BUILDER=1` (`DVTT_MAP_BUILDER=1` in `.env` with Docker Compose). [Switching it on and off](map-builder-release.md) says how to try it safely.
 
+You can draw in a game, as below, or without one on [the Map Builder's own page](map-library.md). The tools are the same.
+
 1. In a Create session, open the **Map** tab, press **Build**, and press **Open the drawing page**.
 2. Name the room. Choose **An empty board** and its size (a square is 5 feet), or **A picture of mine** and how many squares it is across. **Surroundings** says what the place is like, from a forest to the floor of the sea, and lays the ground for it. [More](map-surroundings.md).
 3. On a picture, check that the squares line up and change the numbers under **Line up the squares** if they do not. Do this first: the squares are fixed once something is drawn.
@@ -36,4 +38,6 @@ To start from a map the computer draws, press **Make a map**: [a dungeon, a town
 
 Every change is saved at once; the word beside **Close** says so. When the connection drops, the page keeps trying to save. If the room is open on another screen, the page says so and offers **Edit it here**.
 
-A project belongs to the game it was made in. Players see nothing of it until a room of it is played.
+**Rename, copy or delete** does that for this room or the whole project, and **Save as a picture** saves the room as it is drawn.
+
+A project belongs to the game it was made in, or to [your own maps](map-library.md) when it was made there. Players see nothing of it until a room of it is played.
