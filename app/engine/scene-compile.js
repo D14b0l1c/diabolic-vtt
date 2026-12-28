@@ -71,7 +71,7 @@ function compile(drawing, { map }) {
   }
   let configuration;
   try {
-    configuration = MapConfiguration.validateEnvelope({ version: 1, map, vision, doorIds, lightIds, grid: { ...space.calibration }, ...(terrain.length ? { terrain } : {}) }, map);
+    configuration = MapConfiguration.validateEnvelope({ version: 1, map, vision, doorIds, lightIds, grid: { ...space.calibration }, wallArt: .5, ...(terrain.length ? { terrain } : {}) }, map);
     MapConfiguration.validatePlay(configuration);
   } catch (e) { fail("NOT_PLAYABLE", "The game cannot play this room as drawn: " + e.message); }
   const bytes = Buffer.byteLength(JSON.stringify(configuration));

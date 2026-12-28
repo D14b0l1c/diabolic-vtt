@@ -80,7 +80,7 @@
     if (typed && !(across >= LIMITS.least && across <= (d.vtt ? 500 : LIMITS.most) && (d.vtt || Number.isInteger(across)))) wrong["/across"] = `Write a whole number from ${LIMITS.least} to ${LIMITS.most}.`;
     if (Object.keys(wrong).length) return { wrong };
     const ambient = LIGHT[text("ambient")] || "bright", use = !!inside(d) && text("setup") !== LEAVE, v = use ? d.vtt : { walls: [], doors: [], windows: [], lights: [] };
-    const setup = use || ambient !== "bright" ? { version: 1, ...(exact && d.vtt ? { grid: { squareSizePx: d.width / exact, offsetXPx: 0, offsetYPx: 0 } } : {}), vision: { ambient, walls: v.walls, doors: v.doors, windows: v.windows, lights: v.lights }, doorIds: v.doors.map((_, i) => "door-" + (i + 1)), lightIds: v.lights.map((_, i) => "light-" + (i + 1)) } : null;
+    const setup = use || ambient !== "bright" ? { version: 1, ...(d.vtt ? { wallArt: .5 } : {}), ...(exact && d.vtt ? { grid: { squareSizePx: d.width / exact, offsetXPx: 0, offsetYPx: 0 } } : {}), vision: { ambient, walls: v.walls, doors: v.doors, windows: v.windows, lights: v.lights }, doorIds: v.doors.map((_, i) => "door-" + (i + 1)), lightIds: v.lights.map((_, i) => "light-" + (i + 1)) } : null;
     return { name: titleOf(text("name") || d.name), across: exact, setup, sight: !!setup && (use && barriers(d) ? text("sight") !== "No" : ambient !== "bright") };
   }
 

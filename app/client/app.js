@@ -416,10 +416,22 @@ function renderMap(newMap) {
   } else renderTokens();
   // the room's name follows the catalog: a renamed map shows its new name at once, not at the next room change
   const m = catalog.maps.find(m => m.url === vm); $("#roomName").textContent = m ? m.title || m.name : ""; // title: the name a player is shown (server.js catalogFor)
-  $("#gridCols").value = cols();
+  // squares that were lined up with the picture (a drawn room, a map file) are not a number to type here: it would change nothing on
+  // the map, and the server would forget what the heroes explored
+  const lined = m && m.calibration && m.calibration.squareSizePx > 0 && m.width > 0 ? Math.round(m.width / m.calibration.squareSizePx) : 0;
+  $("#gridCols").value = lined || cols(); $("#gridCols").disabled = !!lined;
+  $("#gridCols").title = lined ? "The squares of this map are lined up with its picture. Change them under \u201cLine the grid up with the map art\u201d." : "";
+  noMapYet(vm);
   if (typeof refreshMapConfiguration === "function") refreshMapConfiguration(vm);
   if (typeof refreshGridAlignment === "function") refreshGridAlignment(vm);
   if (typeof isDM === "function" && $("#mapManage")) $("#mapManage").hidden = !isDM() || !catalog.maps.some(m => m.url === vm && m.custom);
+}
+// No map on the table: say what to do, instead of an empty board.
+function noMapYet(vm) {
+  const p = $("#mapNone"); if (!p) return;
+  p.hidden = !!vm;
+  if (!vm) p.textContent = !isDM() ? "The DM has not put a map on the table yet." : catalog.maps.length ? "No map is on the table yet. Choose one in the Map tab."
+    : typeof DmModes === "object" && DmModes.canBuild && DmModes.canBuild() ? "This campaign has no map yet. Press Build in the Map tab: draw a room, or bring in a map." : "This campaign has no map yet.";
 }
 // A map image that failed to load: the board becomes a plain rectangle of the map's size (the catalog's, or a square), the
 // tokens are drawn on it and a line says the picture could not be shown.
@@ -494,6 +506,8 @@ function drawGrid() {
     // A thinner or thicker line keeps the middle of the ordinary one-pixel line. Not while the alignment preview is painted instead.
     if (shift && box.backgroundImage === drawn) { const g = currentMapGrid(); box.backgroundPosition = `${g.offsetXPx + shift}px ${g.offsetYPx + shift}px`; }
   }
+  // A line keeps at least its own width on the screen when a large picture is shown small (--unzoom: apply); it was too thin to see.
+  if (on && box.backgroundImage === drawn) box.backgroundImage = box.backgroundImage.replace(/([\d.]+)px/g, "calc($1px * max(1, var(--unzoom, 1)))");
   $("#gridOn").checked = on;
   // a navigation map (campaign.json "navigationMaps": a travel overview) is drawn with no grid, whatever the Grid box says
   if (typeof catalog === "object" && catalog && (catalog.maps || []).some(m => m.url === viewMap() && m.grid === false)) box.backgroundImage = "none";

@@ -100,6 +100,7 @@
   function forget(id) { const k = allKeys(); delete k[id]; localStorage.setItem(KEYS, JSON.stringify(k)); }
   function remember(id, key) { const k = allKeys(); k[id] = key; localStorage.setItem(KEYS, JSON.stringify(k)); }
   const oneCode = () => !!(running && running.oneCode); // the server's ONE_CODE: the join code is the DM's code too
+  const titleOf = game => (game && game.campaign && game.campaign.title) || ""; // the campaign of the game just opened, not of the one before it
   let running = null, onEnter = null, saved = [], camps = []; // the saved games and the campaigns as last listed
   function headers(ids = []) {
     const h = { "Content-Type": "application/json" }, pass = sessionStorage.getItem("dvtt-dm-key") || "", ks = keysFor(allKeys(), ids);
@@ -213,7 +214,7 @@
   }
   // a game is running for this DM now: keep its key, show its key and code once when it is new, then enter
   function entered(game, dmKey) {
-    running = { ...(running || {}), ...game }; // the game the page joins now, whose key goes with the DM's screen
+    running = { ...(running || {}), ...game, title: titleOf(game) }; // the game the page joins now, whose key goes with the DM's screen
     if (dmKey) {
       $("#dashRunning").textContent = openLine(running, [game]);
       remember(game.id, dmKey);
@@ -237,7 +238,7 @@
     const went = await withPassphrase(into);
     if (went.code === "GAME_IN_PROGRESS") return "Another game is being played now. Ask its DM to leave it first, or open it with its own code.";
     if (!went.ok) return went.message;
-    running = { ...(running || {}), ...went.out.game };
+    running = { ...(running || {}), ...went.out.game, title: titleOf(went.out.game) };
     enter();
     return "";
   }
@@ -427,7 +428,7 @@
     if (r.code === "GAME_IN_PROGRESS" || r.code === "DM_SEATED") return { message: "Another game is being played now. Join it with its code, or wait until it is over." };
     if (!r.ok) return { message: r.message };
     if (r.out.dmKey) remember(r.out.game.id, r.out.dmKey);
-    running = { ...(running || {}), ...r.out.game, needsCode: true };
+    running = { ...(running || {}), ...r.out.game, title: titleOf(r.out.game), needsCode: true };
     return { game: r.out.game };
   }
   // A player's code: the game is opened if it is not the one running. Answers what went wrong, or "".
@@ -436,10 +437,16 @@
     if (r.ok) running = { ...(running || {}), id: r.out.id, name: r.out.name, needsCode: true };
     return r.ok ? "" : r.message;
   }
+  // Vision switched on here is not what a new game starts with, unless the campaign says so: else its players would see whole rooms.
+  async function visionNote() {
+    if (typeof state !== "object" || !state || !Object.keys(state.visionOn || {}).length) return "";
+    const r = await fetch("/api/creator", { headers: { ...headers([running && running.id]), "X-Connection": connection } }).then(async a => ({ ok: a.ok, out: await a.json() }), () => ({ ok: false }));
+    return r.ok && r.out.campaign && r.out.campaign.visionAtStart === false ? " New games of it start with vision off, so players see whole maps: to change that, open the Creator, tick \u201cStart every map with vision on\u201d and save again." : "";
+  }
   // In the tabletop: Save to library, for the DM of a Create session
   async function saveToLibrary(game) {
     const r = await call("POST", "/api/games/" + encodeURIComponent(game.id) + "/save-to-library", undefined, [game.id]);
-    return r.ok ? { ok: true, text: "Saved to the library as version " + r.out.templateVersion + ": " + r.out.maps + " uploaded map(s), " + r.out.sheets + " monster and NPC sheet(s), " + r.out.tokens + " placed token(s). It is now under Start." } : { ok: false, text: r.message };
+    return r.ok ? { ok: true, text: "Saved to the library as version " + r.out.templateVersion + ": " + r.out.maps + " uploaded map(s), " + r.out.sheets + " monster and NPC sheet(s), " + r.out.tokens + " placed token(s). It is now under Start." + await visionNote() } : { ok: false, text: r.message };
   }
   return { ...pure, open, close, wire, loadRunning, keyOf, remember, forget, enterByCode, playCampaigns, playStart, playOpen, running: () => running, saveToLibrary };
 });

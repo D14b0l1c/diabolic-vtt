@@ -125,6 +125,8 @@ small { font-size: max(var(--fs-small), .85em); } h5 { font-size: max(var(--fs-s
 #tokens > .player-door-marker { z-index: 10; }
 /* a map image that did not load: the tokens are still drawn, on a plain background of the map's size */
 #board.nomap { background: var(--control); outline: 1px dashed var(--line); } #board.nomap #map { visibility: hidden; }
+#map:not([src]), #map[src=""] { visibility: hidden; }
+#mapNone { position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%); margin: 0; padding: 0 16px; max-width: 32em; text-align: center; color: var(--dim); } #mapNone[hidden] { display: none; }
 #mapError { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); z-index: 6; margin: 0; background: var(--overlay); border: 1px solid var(--blood); border-radius: 8px; padding: 6px 12px; pointer-events: none; }
 .token { position: absolute; transform: translate(-50%, -50%); cursor: move; touch-action: none; }
 .token img { width: 100%; height: 100%; border-radius: 50%; pointer-events: none; box-shadow: 0 2px 8px var(--shadow); }
@@ -358,7 +360,7 @@ body:not(.dm) .map-pin { min-width: calc(28px * var(--unzoom, 1)); min-height: c
 #stage.sketching, #stage.sketching .token { cursor: crosshair; }
 #sketchTools { margin-top: 6px; } #sketchTools > div, #sketchLabelForm { margin: 4px 0; } #sketchTools small { display: block; margin: 4px 0; }
 #sketchTools button.on { background: var(--accent); color: var(--accent-ink); }
-#mapSetups { margin-top: 10px; } #mapSetups small { display: block; margin: 4px 0; } #mapSetupsSummary, #mapSetupsStepSummary { white-space: pre-line; }
+#mapSetups { margin-top: 10px; } #mapSetups input[type="file"] { max-width: 100%; box-sizing: border-box; } #mapSetups small { display: block; margin: 4px 0; } #mapSetupsSummary, #mapSetupsStepSummary { white-space: pre-line; }
 #mapSetupsControls { display: grid; gap: 8px; min-width: 0; max-width: 100%; overflow-wrap: anywhere; margin: 8px 0; }
 #mapSetupsControls .setup-control-group { min-width: 0; max-width: 100%; padding: 6px; border: 1px solid var(--line); border-radius: 6px; }
 #mapSetupsControls .setup-control-heading { display: block; margin-bottom: 4px; font-size: var(--fs-small); }

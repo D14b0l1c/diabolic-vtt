@@ -199,7 +199,10 @@ function foldMyHero(box, fighting) {
   }
 }
 
-const rollDeathSave = s => send({ type: "roll", expr: "1d20", label: `${s.name}: Death save` });
+const rollDeathSave = s => {
+  for (const c of HeroCues.turnCues(state, screenName(), s.id)) if (c.hero.id === s.id) deathRolled.add(c.key); // this turn's save, whichever button rolled it
+  return send({ type: "roll", expr: "1d20", label: `${s.name}: Death save` });
+};
 // at 0 health: the death saving throws, explained
 function downBox(s) {
   const d = s.death || { s: 0, f: 0 }, pips = (n, cls) => [0, 1, 2].map(i => `<i class="pip ${i < n ? cls : ""}"></i>`).join("");
@@ -231,7 +234,7 @@ $("#myHero").addEventListener("click", e => {
   if ("adv" in d) { mhAdv = d.adv; return renderMyHero(); }
   if (a === "crit") { mhCrit = !mhCrit; return renderMyHero(); }
   if (a === "death") { // only for the hero shown, and only at 0 health
-    if (!HeroCues.canDeathSave(s)) { toast("Death saves are only rolled at 0 health.", "bad"); return renderMyHero(); }
+    const no = HeroCues.noDeathSave(state, s, deathRolled); if (no) { toast(no, "bad"); return renderMyHero(); }
     return rollDeathSave(s);
   }
   if (a === "rest") { if (state.night && state.night.rest) return toast(state.night.rest, "bad"); // a night that plays by itself: its own rule for rests
@@ -521,7 +524,7 @@ function renderTurnCues() {
   b.innerHTML = rows.map(c => c.request ? `<div class="cue ask"><span>The DM asks ${esc(c.hero.name)} to roll: ${esc(c.request.label)}</span><button data-request="${esc(c.request.id)}">Roll</button><button class="cue-x" data-x="${esc(c.key)}" title="Hide this banner" aria-label="Hide this banner">✕</button></div>`
     : c.sent ? `<div class="cue other sent"><span>${esc(HeroCues.sentText(c))}</span><button data-switch="${esc(c.hero.id)}">Switch to ${esc(c.hero.name)}</button><button class="cue-x" data-x="${esc(c.key)}" title="Hide this banner" aria-label="Hide this banner">✕</button></div>`
     : c.ask ? `<div class="cue${here(c) ? "" : " other"} ask"><span>${esc(HeroCues.askText(c, here(c)))}</span><button data-roll="${esc(c.hero.id)}">Roll initiative</button><button class="cue-x" data-x="${esc(c.key)}" title="Hide this banner" aria-label="Hide this banner">✕</button></div>`
-    : `<div class="cue${here(c) ? "" : " other"}${c.hero.hp <= 0 ? " down" : ""}"><span>${esc(HeroCues.cueText(c, here(c), room(c)))}</span>${here(c) && HeroCues.canDeathSave(c.hero) && !deathRolled.has(c.key) ? `<button data-death="${esc(c.key)}">Roll a death save</button>` : ""}<button data-end="${esc(c.hero.id)}" data-map="${esc(c.map)}">End my turn</button>${
+    : `<div class="cue${here(c) ? "" : " other"}${c.hero.hp <= 0 ? " down" : ""}"><span>${esc(HeroCues.cueText(c, here(c), room(c)))}</span>${here(c) && !HeroCues.noDeathSave(state, c.hero, deathRolled) ? `<button data-death="${esc(c.key)}">Roll a death save</button>` : ""}<button data-end="${esc(c.hero.id)}" data-map="${esc(c.map)}">End my turn</button>${
     here(c) ? "" : `<button data-switch="${esc(c.hero.id)}">Switch to ${esc(c.hero.name)}</button>`}<button class="cue-x" data-x="${esc(c.key)}" title="Hide this banner" aria-label="Hide this banner">✕</button>${c.hero.hp > 0 && typeof TurnHelper === "object" ? TurnHelper.chips(TurnHelper.find(state, c.map, c.hero.id)) : ""}</div>`).join("");
 }
 $("#turn").addEventListener("click", e => {
@@ -529,7 +532,7 @@ $("#turn").addEventListener("click", e => {
   if (b.dataset.switch) return switchHero(b.dataset.switch);
   if (b.dataset.end) return endMyTurn(b.dataset.map, b.dataset.end);
   if (b.dataset.roll) return rollMyInitiative(b.dataset.roll);
-  if (b.dataset.death) { const s = playing(); if (!HeroCues.canDeathSave(s)) return renderTurnCues(); deathRolled.add(b.dataset.death); renderTurnCues(); return rollDeathSave(s); }
+  if (b.dataset.death) { const s = playing(); if (HeroCues.noDeathSave(state, s, deathRolled)) return renderTurnCues(); rollDeathSave(s); return renderTurnCues(); }
   if (b.dataset.request) return encounterSend({ type: "encounterRespond", id: b.dataset.request }, b);
   if (b.dataset.x) { cueGone.add(b.dataset.x); renderTurnCues(); }
 });

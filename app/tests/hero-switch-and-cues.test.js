@@ -573,3 +573,15 @@ test("the hero being played is never marked with Their turn; another hero of min
   q.run("renderMyHero()");
   assert.match(q.box.innerHTML, /<button class="mh-big" data-a="init">Roll initiative <small>\(practice roll: no fight yet\)<\/small><\/button>/);
 });
+
+test("in a fight a death save is rolled once, on the hero's own turn, whichever button rolls it", () => {
+  const down = { id: "hb", name: "Hero B", hp: 0 }, at = (turn, extra = {}) => ({ sheets: [down], tokens: [{ id: "t", sheetId: "hb", map: "m" }, { id: "g", map: "m" }],
+    init: { m: { round: 2, turn, order: [{ tokenId: "g" }, { tokenId: "t", ...extra }] } } });
+  assert.equal(Cues.noDeathSave({ sheets: [down], tokens: [] }, down), "", "no fight: as before");
+  assert.match(Cues.noDeathSave(at(0), down), /^Wait for Hero B's turn/);
+  assert.equal(Cues.noDeathSave(at(1), down, new Set()), "");
+  assert.match(Cues.noDeathSave(at(1), down, new Set(["m|2|1|hb"])), /^You have rolled/, "rolled on this screen");
+  assert.match(Cues.noDeathSave(at(1, { deathRolled: true }), down), /^You have rolled/, "rolled elsewhere");
+  assert.equal(Cues.noDeathSave(at(1), down, new Set(["m|1|1|hb"])), "", "an earlier round");
+  assert.match(Cues.noDeathSave(at(1), { ...down, hp: 3 }), /only rolled at 0/);
+});
