@@ -19,7 +19,7 @@
 
   // host: fetch, headers(), confirm(text), wait(ms), newKey(), render(), save(blob, name)
   function controller(host) {
-    const c = { able: null, busy: "", message: "", bad: false, file: null, tag: "", entries: [], total: 0, sources: null, game: null, picked: {}, clash: null, bundle: null, done: [], rooms: null, collections: null, people: null, key: null, peopleOpen: false };
+    const c = { able: null, busy: "", message: "", bad: false, file: null, tag: "", entries: [], total: 0, sources: null, game: null, picked: {}, clash: null, bundle: null, draft: null, done: [], rooms: null, collections: null, people: null, key: null, peopleOpen: false };
     const can = op => !!c.able && c.able.operations.includes(op);
     const run = async (doing, work) => {
       if (c.busy) return false;
@@ -60,21 +60,82 @@
     async function more() { const p = await (await call(`/imports/${c.file.id}/entries?from=${c.entries.length}&limit=${PAGE}`)).json(); c.entries = [...c.entries, ...p.entries]; c.total = p.total; }
     const drop = async () => { const old = c.file; Object.assign(c, { file: null, tag: "", entries: [], total: 0 }); if (old) await call("/imports/" + old.id, { method: "DELETE" }).catch(() => {}); };
     const dropBundle = async () => { const old = c.bundle; Object.assign(c, { bundle: null, done: [] }); if (old) await call("/imports/" + old.id, { method: "DELETE" }).catch(() => {}); };
+    // ----- the Check step (homebrew-draft.js): a PDF, pasted text, or a file with errors a person can put right here -----
+    const say = text => { c.busy = text; host.render(); }, titleOf = name => name.replace(/\.[a-z0-9]{1,5}$/i, "").replace(/[_-]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 60);
+    let pdf = null; // the opened PDF, so that other pages can be read. It never leaves this browser.
+    const upload = async (blob, name) => {
+      await drop(); c.file = await (await send("POST", "/imports", { purpose: "content", fileName: name, declaredBytes: blob.size }, { "Idempotency-Key": host.newKey() })).json();
+      try { await call(`/imports/${c.file.id}/file`, { method: "PUT", body: blob }); await settled(); } catch (e) { await drop(); throw e; }
+    };
+    // Asks the server what it makes of the draft. ticked: only what is to be added, which then waits as the file to install.
+    async function ask(ticked) {
+      const { Draft } = await host.tools(), d = c.draft; if (!d.entries.length) return; say("Checking...");
+      await upload(new Blob([JSON.stringify(Draft.pack(d, ticked))], { type: "application/json" }), (titleOf(d.name) || "homebrew") + ".json");
+      if (c.file.state !== "ready") { const f = (c.file.findings || [])[0], m = f ? f.message : (c.file.error || {}).message; await drop(); throw Error(m || "The server could not read this."); }
+      while (c.entries.length < c.total) await more();
+      if (!ticked) { Draft.told(d, c.entries); await drop(); }
+    }
+    async function begin(d) {
+      const { Draft } = await host.tools(); c.drawDraft = Draft.html; c.draft = Draft.create({ install: can("install"), ...d }); await ask(); c.draft.open = Draft.next(c.draft, -1);
+      const mine = (c.sources || []).filter(s => s.sourceId === Draft.pack(c.draft).source.id); if (mine.length && !c.draft.head) c.draft.title = freeTitle(c.draft.title);
+    }
+    // a collection of its own for everything that is read, so that nothing installed is replaced by it
+    const freeTitle = title => { const taken = new Set((c.sources || []).map(s => s.sourceId)), slug = t => t.toLowerCase().replace(/['\u2019]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, ""); let t = title, n = 2; while (taken.has(slug(t))) t = title.slice(0, 55) + " " + n++; return t; };
+    async function readPages(from, to) {
+      const { Pdf, Reader } = await host.tools(true), pages = []; let lost = 0, letters = 0, pictures = 0; to = Math.min(to, pdf.doc.count);
+      for (let n = from; n <= to; n++) { const p = await pdf.doc.page(n); pages.push({ ...p, n }); lost += p.lost; pictures += p.pictures; letters += p.lines.reduce((s, l) => s + l.text.length, 0); if (n % 20 === 0) { say(`Reading page ${n} of ${to}...`); await host.wait(0); } }
+      if (letters < 40) throw Error(pictures ? "This PDF holds pictures of pages and no text, so there is nothing to read. Use a PDF whose text you can mark and copy, or type the text of one thing below." : "There is no text on these pages.");
+      const found = Reader.find(Pdf.tidy(pages).flatMap(p => p.lines.map(l => ({ ...l, page: p.n })))); if (lost > letters * 0.02) found.notes.unshift(`${lost} letters of this PDF do not say what they are, so look closely at the texts.`);
+      await begin({ ...found, how: "pdf", name: pdf.name, title: (c.draft && c.draft.name === pdf.name && c.draft.title) || titleOf(pdf.doc.title.length > 3 && !/^(microsoft word|untitled)|\.(docx?|indd|pages)\b/i.test(pdf.doc.title) ? pdf.doc.title : pdf.name) || "My homebrew", author: pdf.doc.author, pages: pdf.doc.count, from, to });
+    }
+    const act = (doing, work) => run(doing, async () => { const { Draft } = await host.tools(); await work(Draft, c.draft); });
+    c.dropDraft = () => { c.draft = null; pdf = null; c.message = ""; host.render(); };
+    c.readPages = (from, to) => { from = Math.round(Number(from)); to = Math.round(Number(to)); return run("Reading the PDF...", async () => { if (!(from >= 1 && to >= from && from <= pdf.doc.count)) throw Error(`Say pages from 1 to ${pdf.doc.count}, the smaller number first.`); await readPages(from, to); }); };
+    c.paste = (text, kind) => run("Reading the text...", async () => {
+      const { Reader } = await host.tools(); if (!String(text).trim()) throw Error("Paste the text first."); const found = Reader.find(Reader.linesOf(text), { as: kind || "" });
+      if (!found.entries.length) throw Error("Nothing in this text looks like something the game knows. Say below what it is, with its name in the first line, and read it again."); c.pasted = null; await drop(); await dropBundle(); pdf = null; await begin({ ...found, how: "text", name: "Pasted text", title: "My homebrew" });
+    });
+    c.answers = (i, answers) => act("Checking...", async (Draft, d) => { if (Draft.answer(d, i, answers)) { await ask(); } d.open = Draft.openIn(d.entries[i]).some(g => g.why) ? i : Draft.next(d, i); });
+    c.skip = i => act("Checking...", async (Draft, d) => { Draft.skip(d, i); await ask(); d.open = Draft.next(d, i); });
+    c.skipAll = () => act("Checking...", async (Draft, d) => { Draft.skipAll(d); await ask(); d.open = null; });
+    c.answerAll = (kind, path, text) => act("Checking...", async (Draft, d) => { const wrong = Draft.answerAll(d, kind, path, text); d.allWrong = wrong ? [kind + path, wrong, text] : null; if (!wrong) { await ask(); d.open = Draft.next(d, -1); } });
+    c.reread = (i, text, kind) => act("Reading the text...", async (Draft, d) => { if (!Draft.reread(d, i, text, kind)) throw Error("This text could not be read as that. The name comes first, in a line of its own."); await ask(); d.open = i; });
+    c.addText = (text, kind) => act("Reading the text...", async (Draft, d) => { const n = d.entries.length; if (!Draft.add(d, text, kind)) throw Error("Nothing was found in this text. Say what it is, and put its name in the first line."); await ask(); d.open = n; });
+    c.saveDraft = () => act("Making the file...", async (Draft, d) => { host.save(new Blob([JSON.stringify(Draft.pack(d, true), null, 2)], { type: "application/json" }), (Draft.pack(d).source.id || "homebrew") + ".json"); c.message = "Saved. The file can be sent here again, or to another DM if it is yours to give."; });
+    // The last step: what is ticked is installed as it was checked, and this game uses it.
+    c.addDraft = () => act("Adding...", async (Draft, d) => {
+      const n = Draft.ticked(d).length; await ask(true); const part = d.part;
+      if (!c.file.preview.usable) { const m = (c.file.findings.find(f => f.severity === "error") || {}).message || (c.file.preview.needs[0] ? `"${c.file.preview.needs[0].neededBy}" needs "${c.file.preview.needs[0].entry}", which is not ticked.` : ""); await drop(); throw Error("This cannot be added yet. " + m); }
+      if (c.file.preview.absent.length || c.file.preview.summary.changed) { c.draft = null; c.message = "A version of this collection is installed already. Below is what would change. Install it if that is right."; return; }
+      say("Adding..."); const before = c.changed(), done = await once("POST", `/imports/${c.file.id}/install`, { digest: c.file.preview.digest }, c.tag); await drop(); c.draft = null; pdf = null; if (part !== undefined) c.done.push(part); const picked = c.picked; await readGame(); Object.assign(c.picked, picked);
+      const mine = c.sources.find(s => s.releases.some(r => r.releaseId === done.releaseId)); if (mine) c.picked[mine.sourceKey] = done.releaseId;
+      if (before) { c.message = `${count(n, "thing is", "things are")} installed. Press "Use these in this game" to play with ${n === 1 ? "it" : "them"}.`; return; } // (a choice somebody had not finished is theirs to finish)
+      c.added = n;
+    }).then(async ok => { const n = c.added; delete c.added; if (!ok || !n) return ok; const used = await c.use(); if (used && !c.changed()) { c.message = `${count(n, "thing is", "things are")} in this game now.`; host.render(); } return used; });
+    // A file with errors opens the same step, if what is wrong is in its entries. original: the entries as the file has them, where the page knows.
+    async function mend() {
+      const p = c.file && c.file.state === "ready" && c.file.preview; if (!host.tools || !p || p.rooms || !p.source || c.file.from || // (what an invited creator sent is answered, not changed)
+         !c.entries.some(e => e.status === "blocked" && (e.problems || []).length && (e.selected || p.summary.notChosen === 0))) return; while (c.entries.length < c.total) await more();
+      const { Draft } = await host.tools(); c.drawDraft = Draft.html; const notes = (c.file.findings || []).filter(f => f.index === undefined || f.severity === "warning").slice(0, 100).map(f => where(f, c.entries) + ": " + f.message);
+      const d = Draft.create({ install: can("install"), how: c.file.table ? "table" : "file", name: c.file.fileName, notes, part: c.file.part, from: c.file.from, head: { source: p.source, packVersion: p.packVersion, ruleset: p.ruleset, ...(p.license ? { license: p.license } : {}), ...(p.dependencies && p.dependencies.length ? { dependencies: p.dependencies } : {}) }, entries: c.entries.map(e => ({ ...e, data: e.data || e.given, off: !e.selected })) });
+      Draft.told(d, c.entries); d.open = Draft.next(d, -1); if (d.entries.some(e => Draft.stateOf(e) === "open")) c.draft = d;
+    }
     c.send = file => run("Checking the file...", async () => {
-      await drop(); await dropBundle();
+      await drop(); await dropBundle(); c.draft = null; pdf = null; c.pasted = null;
+      if (/\.pdf$/i.test(file.name) || file.type === "application/pdf") { say("Reading the PDF..."); const { Pdf } = await host.tools(true); pdf = { name: file.name, doc: await Pdf.open(new Uint8Array(await file.arrayBuffer())) }; return readPages(1, pdf.doc.count); }
       c.file = await (await send("POST", "/imports", { purpose: /\.zip$/i.test(file.name) ? "rooms" : "content", fileName: file.name, declaredBytes: file.size }, { "Idempotency-Key": host.newKey() })).json();
       try { await call(`/imports/${c.file.id}/file`, { method: "PUT", body: file }); } catch (e) { await drop(); throw e; }
       await opened();
     });
     // A file with several in it stays, and each of them becomes the file that is looked at.
-    async function opened() { await settled(); if (c.file.state === "opened") Object.assign(c, { bundle: c.file, file: null, tag: "", done: [] }); }
-    c.part = n => run("Checking the file...", async () => { await drop(); c.file = { ...await (await send("POST", `/imports/${c.bundle.id}/parts`, { part: n }, { "Idempotency-Key": host.newKey() })).json(), part: n }; await settled(); });
+    async function opened() { await settled(); await mend(); if (c.file.state === "opened") Object.assign(c, { bundle: c.file, file: null, tag: "", done: [] }); }
+    c.part = n => run("Checking the file...", async () => { await drop(); c.file = { ...await (await send("POST", `/imports/${c.bundle.id}/parts`, { part: n }, { "Idempotency-Key": host.newKey() })).json(), part: n }; await settled(); await mend(); });
     c.closeBundle = () => run("Closing...", async () => { await drop(); await dropBundle(); });
     c.again = () => run("Checking the file...", opened);
     c.more = () => run("Reading...", more);
-    c.close = () => run("Closing...", drop);
+    c.close = () => run("Closing...", async () => { c.draft = null; await drop(); });
     // mapping: a table's columns, as docs/workshop.md writes them; select: "all", "valid" or a list of "kind:id"
-    c.map = mapping => run("Checking the table...", async () => { await send("PUT", `/imports/${c.file.id}/mapping`, mapping, { "If-Match": c.tag }); await settled(); });
+    c.map = mapping => run("Checking the table...", async () => { await send("PUT", `/imports/${c.file.id}/mapping`, mapping, { "If-Match": c.tag }); await settled(); if (mapping.columns && !mapping.select) await mend(); });
     c.choose = select => c.map({ ...(c.file.mapping || {}), select });
     c.install = () => run("Installing...", async () => {
       const part = c.file.part, finished = async () => { await drop(); if (part !== undefined) c.done.push(part); };
@@ -88,6 +149,7 @@
       const mine = c.sources.find(s => s.releases.some(r => r.releaseId === done.releaseId)); if (mine) c.picked[mine.sourceKey] = done.releaseId;
       c.message = `${name} is installed. Press "Use these in this game" to play with it.`;
     });
+    c.redraw = () => host.render();
     c.pick = (sourceKey, releaseId) => { c.picked[sourceKey] = releaseId; c.clash = null; host.render(); };
     c.changed = () => !!c.sources && c.sources.some(s => (s.inGame || "") !== (c.picked[s.sourceKey] || ""));
     // favour: the version whose entries count where two collections have the same ones
@@ -218,12 +280,14 @@
       <ol class="ws-entries">${c.bundle.parts.map(p => `<li><b>${esc(TITLE[p.as] || (p.name || "Unknown") + (p.version ? " " + p.version : ""))}</b> <small>${esc([p.author && "by " + p.author, (p.rooms || []).join(", "), here(p) && (p.digest ? "installed" : "done")].filter(Boolean).join(" · "))}</small>
         ${p.fault ? "" : `<button type="button" class="mini" data-w="part" data-n="${p.n}">Look at it</button>`}</li>`).join("")}</ol></section>`;
   }
-  const HTML = c => `<p class="hint">Items, spells, monsters and more from a JSON or CSV file, and rooms or all of these together from a ZIP. Nothing is added before you have seen it.</p>
-    <label class="upload">Choose a file <input type="file" data-w="file" accept=".json,.csv,.tsv,.txt,.zip,application/json,text/csv,application/zip"></label>
+  const HTML = c => `<p class="hint">Bring in your own spells, monsters, items, classes and more. Choose a file, check what was found, add it. Nothing is added before you have seen it.</p>
+    ${c.draft ? "" : `<h4>1. Choose</h4><label class="upload">A PDF, a homebrew file (JSON), a table (CSV) or rooms (ZIP) <input type="file" data-w="file" accept=".pdf,.json,.csv,.tsv,.txt,.zip,application/pdf,application/json,text/csv,application/zip"></label>
+    <details data-w="paste"${c.pasted ? " open" : ""}><summary>Or paste the text</summary><form data-w="paste"><label>From a web page or a document, the name first <textarea name="text" rows="6"></textarea></label><label>It is <select name="kind">${option("", "see for yourself", "")}${PASTE.map(([k, t]) => option(k, t, "")).join("")}</select></label><button type="submit" class="mini">Read it</button></form></details>`}
     <p data-w="message" role="status" class="${c.bad ? "bad" : "hint"}">${esc(c.busy || c.message)}</p>
-    ${c.bundle && !c.busy ? bundle(c) : ""}${c.file && !c.busy ? `<section class="ws-file"><h4>${esc(c.file.fileName)} <button type="button" class="mini" data-w="close">Put it away</button></h4>${c.file.error ? `<p class="bad">${esc(c.file.error.message)}</p>` : ""}${problems(c)}${
+    ${c.bundle && !c.busy ? bundle(c) : ""}${c.draft && c.drawDraft ? c.drawDraft(c.draft, esc) : ""}${c.file && !c.busy && !c.draft ? `<section class="ws-file"><h4>${esc(c.file.fileName)} <button type="button" class="mini" data-w="close">Put it away</button></h4>${c.file.error ? `<p class="bad">${esc(c.file.error.message)}</p>` : ""}${problems(c)}${
       c.file.state === "needs_mapping" ? table(c) : ""}${c.file.state === "ready" ? preview(c) + (c.file.table ? `<details><summary>Change the columns</summary>${table(c)}</details>` : "") : ""}${["queued", "checking"].includes(c.file.state) ? `<button type="button" class="mini" data-w="again">Check again</button>` : ""}</section>` : ""}
     ${people(c)}${installed(c)}${passOn(c)}`;
+  const PASTE = [["spell", "a spell"], ["magic-item", "a magic item"], ["item", "an item"], ["weapon", "a weapon"], ["armor", "armor"], ["monster", "a monster"], ["feat", "a feat"], ["background", "a background"], ["race", "a race"], ["subclass", "a path of a class"], ["class", "a class"], ["ability", "a rule or feature"]];
   // a table's form as the mapping the server takes
   function mappingOf(form, headers) {
     const v = new FormData(form), text = k => String(v.get(k) || "").trim(), fields = v.getAll("column");
@@ -235,11 +299,17 @@
   function mount(doc) {
     const box = typeof doc.getElementById === "function" ? doc.getElementById("workshop") : null; if (!box || box.dataset.ready) return null;
     box.dataset.ready = "1"; box.innerHTML = `<summary><b>Homebrew</b></summary><div data-w="body"></div>`;
-    let drawn = "", typed = null;
+    let drawn = "", typed = null, lastOpen; const loaded = new Set();
     const body = box.querySelector('[data-w="body"]');
     const c = controller({
       fetch: (u, o) => fetch(u, o), headers: () => ({ "X-Connection": typeof connection === "string" ? connection : "" }), confirm: t => window.confirm(t), wait: ms => new Promise(r => setTimeout(r, ms)),
       save: (blob, name) => { const a = doc.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; doc.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); },
+      // the readers are fetched when they are first needed: most screens never need them
+      async tools(withPdf) {
+        const files = ["/engine/homebrew-fields.js", "/engine/homebrew-text.js", "homebrew-draft.js", ...(withPdf ? ["pdf-form.js", "pdf-text.js"] : [])];
+        for (const f of files) if (!loaded.has(f)) { await new Promise((yes, no) => { const s = doc.createElement("script"); s.src = f; s.onload = yes; s.onerror = () => { s.remove(); no(Error("A part of this page could not be loaded. Try again.")); }; doc.head.appendChild(s); }); loaded.add(f); }
+        return { Draft: window.HomebrewDraft, Reader: window.HomebrewText, Pdf: window.PdfText };
+      },
       newKey: () => "ws-" + (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2, 14)),
       render() {
         box.hidden = !c.able || !c.able.operations.includes("imports"); if (box.hidden) return;
@@ -247,7 +317,9 @@
         const fields = () => [...body.querySelectorAll('form[data-w="table"] [name], [data-w="entry"]')], of = c.file ? c.file.id + " " + c.file.revision : "", old = !typed ? fields().map(f => [f.value, f.checked]) : typed;
         const answer = body.querySelector('[data-w="said"]'), wrote = answer && answer.value !== answer.defaultValue ? answer.value : null, same = drawn === of; body.innerHTML = HTML(c); const now = fields(); typed = null;
         if (same && old.length) { if (now.length) now.forEach((f, i) => { if (!old[i]) return; if (f.type === "checkbox") f.checked = old[i][1]; else f.value = old[i][0]; }); else typed = old; } // (not drawn while the server is asked)
-        const word = body.querySelector('[data-w="said"]'); if (word && wrote !== null) word.value = wrote; drawn = of; for (const x of body.querySelectorAll("button, input, select")) if (c.busy) x.disabled = true;
+        const word = body.querySelector('[data-w="said"]'); if (word && wrote !== null) word.value = wrote; drawn = of;
+        const first = c.draft && !c.busy && lastOpen !== c.draft.open && body.querySelector('form[data-d="answers"]'); if (first && lastOpen !== undefined && first.scrollIntoView) first.closest("li").scrollIntoView({ block: "nearest" }); if (!c.busy) lastOpen = c.draft ? c.draft.open : undefined;
+        for (const x of body.querySelectorAll("button, input, select, textarea")) if (c.busy) x.disabled = true;
       }
     });
     box.addEventListener("toggle", e => { if (e.target.dataset && e.target.dataset.w === "people") c.peopleOpen = e.target.open; if (e.target === box && box.open && !c.busy) c.refresh();
@@ -262,6 +334,30 @@
       if (k === "part") c.part(Number(e.target.dataset.n));
       if (k === "save") c.save(Object.fromEntries(["collections", "maps", "drawings"].map(as => [as, [...body.querySelectorAll(`[data-w="own"][data-as="${as}"]:checked`)].map(i => i.value)])));
       if (k === "use") { const f = body.querySelector('[data-w="favour"]'); c.use(f && f.value); }
+    });
+    // ----- the Check step -----
+    const near = (e, k) => e.target.closest ? e.target.closest(`[data-d="${k}"]`) : null, answersIn = form => ImportGaps.read(form);
+    // what is typed in the open row and not saved yet stays while something else is pressed
+    const hold = () => { const f = body.querySelector('form[data-d="answers"]'); if (f && c.draft) { const x = c.draft.entries[Number(f.dataset.i)]; if (x) x.typed = { ...x.typed, ...Object.fromEntries([...f.querySelectorAll("[data-gap]")].filter(el => el.value !== (el.tagName === "SELECT" ? ([...el.options].find(o => o.defaultSelected) || { value: "" }).value : el.defaultValue)).map(el => [el.dataset.gap, el.value])) }; } };
+    box.addEventListener("click", e => {
+      const el = e.target.closest && e.target.closest("button[data-d]"); if (!el || !c.draft || c.busy) return; const k = el.dataset.d, i = Number(el.dataset.i), d = c.draft;
+      if (k === "close") return c.dropDraft(); if (k === "open") { hold(); d.open = d.open === i ? null : i; return c.redraw(); }
+      if (k === "skip") return c.skip(i); if (k === "skipAll") return c.skipAll(); if (k === "allSkip") return c.answerAll(el.dataset.kind, el.dataset.path, "");
+      if (k === "tickAll" || k === "tickNone") { hold(); for (const x of d.entries) if (x.raw.kind === el.dataset.kind) x.off = k === "tickNone"; return c.redraw(); }
+      if (k === "reread") { const f = el.closest("form"); return c.reread(i, f.querySelector('[data-d="text"]').value, f.querySelector('[data-d="kind"]').value); }
+      if (k === "file") return c.saveDraft(); if (k === "add") return c.addDraft();
+    });
+    box.addEventListener("toggle", e => { const g = e.target.dataset && e.target.dataset.d === "group" && c.draft; if (g && !c.busy) { const k = e.target.dataset.kind, was = !!e.target.querySelector(".hd-row"); g.folded[k] = !e.target.open; if (e.target.open && !was) { hold(); c.redraw(); } } }, true);
+    box.addEventListener("change", e => {
+      const k = e.target.dataset && e.target.dataset.d, x = c.draft && c.draft.entries[Number(e.target.dataset && e.target.dataset.i)];
+      if (k === "tick" && x) { x.off = !e.target.checked; hold(); c.redraw(); } if (k === "secret" && x) { if (e.target.checked) x.raw.dmOnly = true; else delete x.raw.dmOnly; }
+      const about = near(e, "about"); if (about && c.draft) { c.draft.title = about.elements.title.value; c.draft.author = about.elements.author.value; }
+    });
+    box.addEventListener("submit", e => {
+      const f = e.target, k = f.dataset.d || (f.dataset.w === "paste" ? "paste" : ""); if (!k) return; e.preventDefault(); if (c.busy) return; const v = new FormData(f);
+      if (k === "paste") { c.pasted = true; const text = String(v.get("text")), kind = String(v.get("kind")); c.paste(text, kind).then(ok => { const again = !ok && body.querySelector('form[data-w="paste"]'); if (again) { again.elements.text.value = text; again.elements.kind.value = kind; } }); }
+      if (k === "answers") c.answers(Number(f.dataset.i), answersIn(f)); if (k === "all") c.answerAll(f.dataset.kind, f.dataset.path, String(answersIn(f)[f.dataset.path] || "").trim());
+      if (k === "pages") c.readPages(v.get("from"), v.get("to")); if (k === "add") c.addText(String(v.get("text")), String(v.get("kind")));
     });
     box.addEventListener("change", e => {
       const k = e.target.dataset && e.target.dataset.w;

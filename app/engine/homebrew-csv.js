@@ -12,7 +12,7 @@ const { READ, plain, slug } = Fields;
 const LB_PER_KG = 2.2046226218;
 // field -> how its cell is read
 const COMMON = { id: "id", name: "line", kind: "kind", text: "text", dmOnly: "bool" };
-const KINDS = Object.fromEntries(Fields.KINDS.map(k => [k, Object.fromEntries(Fields.of(k).filter(f => f.key !== "text").map(f => [f.key, f.how]))]));
+const KINDS = Object.fromEntries(Fields.KINDS.filter(k => k !== "class").map(k => [k, Object.fromEntries(Fields.of(k).filter(f => f.key !== "text").map(f => [f.key, f.how]))]));
 // the same name may be read another way for another kind (a spell's range is words, a weapon's two numbers)
 const FIELDS = Object.assign({}, ...Object.values(KINDS), KINDS.spell, KINDS.item, COMMON);
 // Other names people give the columns, written as `plain` leaves them.

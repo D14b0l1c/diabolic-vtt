@@ -4,7 +4,7 @@
 const Contract = require("./content-contract.js");
 const Kinds = require("./homebrew-kinds.js");
 
-const LIMITS = Object.freeze({ findings: 1000, changes: 50, shown: 300 });
+const LIMITS = Object.freeze({ findings: 1000, changes: 50, shown: 300, given: 60000 });
 const isObject = v => !!v && typeof v === "object" && !Array.isArray(v);
 const own = (o, k) => isObject(o) && Object.hasOwn(o, k) ? o[k] : undefined;
 const placeOf = e => own(e, "kind") + ":" + own(e, "id");
@@ -97,21 +97,28 @@ function preview(value, { known = new Set(), matched = null, installed = [], sel
   // ----- compared with what is there -----
   const there = new Map(installed.map(e => [placeOf(e), e])), summary = { new: 0, changed: 0, unchanged: 0, blocked: 0, unchecked: 0, notChosen: 0 };
   // ("unchecked": the pack itself has an error, which is to be put right first)
+  const wrong = new Map(); for (const f of findings) if (f.severity === "error" && f.index !== undefined) wrong.set(f.index, [...(wrong.get(f.index) || []), f]);
   const entries = input.map((e, index) => {
     const place = placeOf(e), g = blocked.has(index) ? null : good.get(place), selected = select === "all" || wanted(place);
     const changes = g && there.has(place) ? changesBetween(there.get(place), g) : null;
     const status = !g ? (blocked.has(index) ? "blocked" : "unchecked") : !changes ? "new" : changes.length ? "changed" : "unchanged", word = v => typeof v === "string" ? v.slice(0, 120) : null;
     if (!selected) summary.notChosen++; else summary[status]++;
-    return { index, kind: word(own(e, "kind")), id: word(own(e, "id")), name: g ? g.name : word(own(e, "name")), status, selected, ...(g ? { ...(g.dmOnly ? { dmOnly: true } : {}), data: g.data } : {}),
+    return { index, kind: word(own(e, "kind")), id: word(own(e, "id")), name: g ? g.name : word(own(e, "name")), status, selected, ...(g ? { ...(g.dmOnly ? { dmOnly: true } : {}), data: g.data } : blocked.has(index) ? asGiven(e, wrong.get(index) || []) : {}),
       ...(changes && changes.length ? { changes: changes.slice(0, LIMITS.changes), changeCount: changes.length } : {}) };
   });
   const chosen = pack ? pack.entries.filter(e => good.has(placeOf(e)) && wanted(placeOf(e))) : [];
   const usable = !!pack && !packErrors && !needs.length && chosen.length > 0 && !entries.some(e => e.selected && e.status === "blocked");
-  return { usable, summary, needs, entries, findings, ...(pack ? { source: pack.source, packVersion: pack.packVersion, ruleset: pack.ruleset, dependencies: pack.dependencies.map(d => ({ source: d.source, versions: d.versions })) } : {}),
+  return { usable, summary, needs, entries, findings, ...(pack ? { source: pack.source, packVersion: pack.packVersion, ruleset: pack.ruleset, license: pack.license, dependencies: pack.dependencies.map(d => ({ source: d.source, versions: d.versions })) } : {}),
     // an entry the file no longer has stays installed until somebody takes it out
     absent: pack ? [...there.keys()].filter(k => !indexOf.has(k)).sort() : [],
     // what would be installed, word for word, and the name of exactly that
     ...(usable ? { digest: Contract.packDigest({ ...pack, entries: chosen }), pack: Contract.canonicalJson({ ...pack, entries: chosen }) } : {}) };
+}
+
+// An entry with errors, as the file has it, with what is wrong: the page asks for just that (client/homebrew-draft.js).
+function asGiven(e, errors) {
+  const data = own(e, "data"), fits = isObject(data) && JSON.stringify(data).length <= LIMITS.given;
+  return { ...(own(e, "dmOnly") === true ? { dmOnly: true } : {}), ...(fits ? { given: data } : {}), problems: errors.slice(0, 30).map(({ code, path, message }) => ({ code, path, message })) };
 }
 
 // The entries that come back to themselves: place -> the way round.

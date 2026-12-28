@@ -21959,6 +21959,32 @@
           "data": {
             "type": "object"
           },
+          "given": {
+            "type": "object",
+            "description": "The fields of an entry with errors, as the file has them."
+          },
+          "problems": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "code",
+                "path",
+                "message"
+              ],
+              "properties": {
+                "code": {
+                  "type": "string"
+                },
+                "path": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                }
+              }
+            }
+          },
           "changeCount": {
             "type": "integer"
           },

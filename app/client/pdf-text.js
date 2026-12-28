@@ -109,7 +109,7 @@
       return latin(b);
     }
 
-    const fonts = new Map();
+    const fonts = new Map(), usual = {}; // usual.x: where the strip between two columns was on the pages before
     async function font(ref) {
       const f = map(ref); if (!f) return null; if (fonts.has(f)) return fonts.get(f);
       const type = nameOf(at(f.get("Subtype"))), base = nameOf(at(f.get("BaseFont"))).replace(/^[A-Z]{6}\+/, ""), wide = type === "Type0", kid = wide ? map(list(f.get("DescendantFonts"))[0]) : f, about = kid && map(kid.get("FontDescriptor"));
@@ -181,7 +181,7 @@
       let code = ""; for (const x of parts) code += await unpack(map(x)) + "\n";
       await draw(code, p.Resources, start, out, 0);
       const inside = g => box.length !== 4 || turn || g.x > Math.min(box[0], box[2]) - 2 && g.x < Math.max(box[0], box[2]) + 2 && g.y > Math.min(box[1], box[3]) - 2 && g.y < Math.max(box[1], box[3]) + 2;
-      return { lines: lines(out.glyphs.filter(inside)), lost: out.lost, pictures: out.pictures };
+      return { lines: lines(out.glyphs.filter(inside), usual), lost: out.lost, pictures: out.pictures };
     }
     return { count: pageList.length, title: said("Title"), author: said("Author"), page };
   }
@@ -217,22 +217,25 @@
   }
   const middle = list => list.length ? [...list].sort((a, b) => a - b)[list.length >> 1] : 0;
   // Where a page has an empty strip between two columns of running text, or null. In a table the pieces beside such a strip are short.
-  function strip(some) {
+  function strip(some, usual) {
     if (some.length < 12) return null; const x0 = Math.min(...some.map(p => p.x)), x1 = Math.max(...some.map(p => p.to)), wide = x1 - x0; let best = null, from = null;
     for (let x = x0 + wide * 0.25; x <= x0 + wide * 0.75; x += 1.5) {
       const cross = some.filter(p => p.x < x - 0.5 && p.to > x + 0.5).length;
       if (!best || cross < best.cross) { best = { cross, x, end: x }; from = x; } else if (cross === best.cross && x - best.end < 1.6) best.end = x;
     }
+    if (usual && usual.x) { const over = some.filter(p => p.x < usual.x - 1 && p.to > usual.x + 1).length, l = some.filter(p => p.to <= usual.x + 1).length; if (over <= some.length * 0.08 && l > 4 && some.length - over - l > 4) return usual.x; } // lists and tables are short; the pages before say where the strip is
     const x = (from + best.end) / 2, left = some.filter(p => p.to <= x + 0.5), right = some.filter(p => p.x >= x - 0.5), full = (list, w) => list.filter(p => p.to - p.x > w * 0.6).length;
     if (best.cross > some.length * 0.2 || left.length < 5 || right.length < 5) return null;
-    const enough = full(left, x - x0) >= Math.min(8, left.length * 0.3) && full(right, x1 - x) >= Math.min(8, right.length * 0.3) || middle(left.map(p => p.text.length)) > 24 && middle(right.map(p => p.text.length)) > 24;
-    return enough ? x : null;
+    const long = (list, w) => list.filter(p => p.to - p.x > w * 0.6 && p.text.length > 26).length, a = long(left, x - x0), b = long(right, x1 - x); // (names in the first column of a table are shorter than that)
+    const enough = Math.min(a, b) > 2 && a + b > 9 || full(left, x - x0) >= Math.min(8, left.length * 0.3) && full(right, x1 - x) >= Math.min(8, right.length * 0.3) || middle(left.map(p => p.text.length)) > 24 && middle(right.map(p => p.text.length)) > 24;
+    if (enough && usual) usual.x = x; return enough ? x : null;
   }
   // A table as wide as the page has several cells left of the strip and short ones right of it, in three rows or more.
   function wideTables(some, x) {
     const right = Math.max(...some.map(p => p.to)) - x, rows = [], bands = [];
     for (const p of [...some].sort((a, b) => b.y - a.y)) { const r = rows.at(-1); if (r && Math.abs(r[0].y - p.y) < p.size * 0.45) r.push(p); else rows.push([p]); }
-    const across = rows.map(r => { const l = r.filter(p => p.to <= x + 0.5), o = r.filter(p => p.x >= x - 0.5); return l.length > 1 && o.length > 0 && l.length !== o.length && o.every(p => p.to - p.x < right * 0.6) || r.length > 2 && l.length + o.length < r.length; });
+    const across = rows.map(r => { const l = r.filter(p => p.to <= x + 0.5), o = r.filter(p => p.x >= x - 0.5); const like = h => h.map(p => /\d/.test(p.text) ? "n" : /\p{L}/u.test(p.text) ? "t" : "-").join(""), price = /\d ?[csegp]p\b/, two = l.length > 1 && like(l) === like(o) || [l, o].every(h => h.some(p => price.test(p.text))); // (two tables side by side have the same columns)
+      return !two && l.length > 1 && o.length > 0 && o.every(p => p.to - p.x < right * 0.6) || !two && r.length > 2 && l.length + o.length < r.length; });
     for (let i = 0; i < rows.length; i++) {
       if (!across[i]) continue; let end = i, n = 1;
       for (let k = i + 1; k < rows.length && k - end < 4; k++) if (across[k]) { end = k; n++; } else if (rows[k].reduce((w, p) => w + p.to - p.x, 0) > right * 0.9) break;
@@ -240,30 +243,37 @@
     }
     return bands;
   }
-  function ordered(some, depth = 0) {
-    const x = depth < 3 ? strip(some) : null; if (x === null) return [some];
+  function ordered(some, usual, depth = 0) {
+    const x = depth < 3 ? strip(some, depth ? null : usual) : null; if (x === null) return [some];
     const tables = wideTables(some, x), first = tables.length && Math.max(...tables[0].map(p => p.y));
-    if (tables.length) { const part = f => some.filter(p => !tables[0].includes(p) && f(p)); return [part(p => p.y > first), tables[0], part(p => p.y <= first)].filter(b => b.length).flatMap(b => b === tables[0] ? [b] : ordered(b, depth)); }
+    if (tables.length) { const part = f => some.filter(p => !tables[0].includes(p) && f(p)); return [part(p => p.y > first), tables[0], part(p => p.y <= first)].filter(b => b.length).flatMap(b => b === tables[0] ? [b] : ordered(b, usual, depth)); }
     const over = some.filter(p => p.x < x - 0.5 && p.to > x + 0.5).sort((a, b) => b.y - a.y), out = []; let top = Infinity;
     for (const end of [...over, null]) { // what runs across both columns parts the page into an upper and a lower half
       const y = end ? end.y : -Infinity, band = some.filter(p => !over.includes(p) && p.y < top && p.y >= y), left = band.filter(p => p.to <= x + 0.5), right = band.filter(p => p.x >= x - 0.5);
-      if (left.length) out.push(...ordered(left, depth + 1)); if (right.length) out.push(...ordered(right, depth + 1)); if (end) { out.push([end]); top = y; }
+      if (left.length) out.push(...ordered(left, null, depth + 1)); if (right.length) out.push(...ordered(right, null, depth + 1)); if (end) { out.push([end]); top = y; }
     }
     return out;
   }
-  function lines(glyphs) {
+  function lines(glyphs, usual) {
     const out = [];
-    for (const column of ordered(pieces(glyphs))) {
+    for (const column of ordered(pieces(glyphs), usual)) {
       const rows = []; for (const p of [...column].sort((a, b) => b.y - a.y || a.x - b.x)) { const r = rows.at(-1); if (r && Math.abs(r[0].y - p.y) < Math.min(r[0].size, p.size) * 0.45) r.push(p); else rows.push([p]); }
       for (const r of rows) { r.sort((a, b) => a.x - b.x); const main = [...r].sort((a, b) => b.n - a.n)[0]; out.push({ cells: r.map(p => p.text.replace(/\s+/g, " ").trim()).filter(Boolean), text: r.map(p => p.text).join(" ").replace(/\s+/g, " ").trim(), size: main.size, bold: r.every(p => p.bold), x: Math.round(r[0].x * 10) / 10, y: Math.round(r[0].y * 10) / 10 }); }
     }
     return out.filter(l => l.text);
   }
-  // pages: [{ lines }]; the lines that stand at the same edge of several pages go, whatever number is in them
+  // pages: [{ lines }]; what stands apart at the upper or lower edge of several pages goes, whatever number is in it, and so do page numbers
   function tidy(pages) {
-    const plain = l => l.text.toLowerCase().replace(/\d+/g, "#").replace(/\s+/g, " "), edge = p => { const ys = p.lines.map(l => l.y), top = Math.max(...ys), low = Math.min(...ys), near = (top - low) * 0.06; return p.lines.filter(l => l.y > top - near || l.y < low + near); }, seen = new Map();
-    for (const p of pages) for (const k of new Set(edge(p).map(plain))) seen.set(k, (seen.get(k) || 0) + 1);
-    return pages.map(p => { const at = new Set(edge(p)); return { ...p, lines: p.lines.filter(l => !at.has(l) || !(/^#$|^page #$|^# of #$/.test(plain(l)) || seen.get(plain(l)) >= Math.max(3, Math.min(6, pages.length * 0.3)))) }; });
+    const plain = l => l.text.toLowerCase().replace(/\d+/g, "#").replace(/\s+/g, " "), seen = new Map(), sizes = new Map();
+    for (const p of pages) for (const l of p.lines) sizes.set(l.size, (sizes.get(l.size) || 0) + l.text.length);
+    const body = [...sizes].sort((a, b) => b[1] - a[1]).map(x => x[0])[0];
+    const edge = p => { // the outermost row at each end, if there is room between it and the next, or it is set in another size
+      const ys = [...new Set(p.lines.map(l => l.y))].sort((a, b) => b - a), out = [];
+      for (const [end, near] of [[ys[0], ys.find(y => ys[0] - y > 2)], [ys.at(-1), ys.findLast(y => y - ys.at(-1) > 2)]]) for (const l of p.lines) if (Math.abs(l.y - end) <= 2 && (near === undefined || Math.abs(end - near) > l.size * 1.8 || Math.abs(l.size - body) > 0.4)) out.push(l);
+      return out;
+    };
+    const edges = pages.map(edge); for (const e of edges) for (const k of new Set(e.map(plain))) seen.set(k, (seen.get(k) || 0) + 1);
+    return pages.map((p, i) => ({ ...p, lines: p.lines.filter(l => !edges[i].includes(l) || !(/^#$|^page #$|^# of #$/.test(plain(l)) || seen.get(plain(l)) > 2 || l.size < body - 0.9 && l.text.length < 80 && l.y < p.lines[0].y && !p.lines.some(o => o.y < l.y - 2))) }));
   }
   return { open, tidy, lines, PdfError, LIMITS };
 });
