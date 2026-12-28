@@ -1,0 +1,158 @@
+"use strict";
+// The library of the builders (docs/builder-library.md): what somebody makes with a builder is kept here, apart from every game and
+// campaign, until it is changed, saved as a file, or added to a campaign or a game as a copy. This has the rules; the records
+// themselves are in the store it is given, and each kind (a monster, a spell) brings its own check. No files, no SQL, no HTTP.
+//
+// A record is { kind, id, name, dmOnly?, data, own?, origin?, rev, createdAt, updatedAt }: data is the data of one entry of a homebrew file, and
+// id can be that entry's id. own is what its maker keeps with it and what never goes in a file (notes, for one).
+//
+//   store   list({ kinds, withData })            the records by name, without data and own unless they are asked for
+//           get({ kind, id })                    one, whole, or null
+//           put([record])                        all of them or none, and answers them. rev: the one each was read with, 0 for a new
+//                                                one; fails with the code REVISION_CONFLICT when another one is stored
+//           remove({ kind, id, rev })            true, or false when there is none; the same failure
+//           added({ operationId })               what was added under this name, or null
+//           add({ operationId, kind, id, name, target, copy, waiting })   notes it; target: { type: "game" | "campaign", id }; copy: the
+//                                                record as it was then
+//           waiting({ gameId })                  what still waits for that game, oldest first
+//           arrived({ operationId })             it waits no longer
+//   kinds   { monster: { check({ id, name, dmOnly, data }) } }: { name, data, findings }, data null when it cannot be kept
+const crypto = require("node:crypto");
+
+class BuilderError extends Error {
+  constructor(status, code, message, findings) { super(message); this.name = "BuilderError"; this.status = status; this.code = code; if (findings) this.findings = findings; }
+}
+const no = (status, code, message, findings) => { throw new BuilderError(status, code, message, findings); };
+const record = v => v !== null && typeof v === "object" && !Array.isArray(v);
+const line = (v, max) => String(v ?? "").replace(/[\u0000-\u001f\u007f]+/g, " ").trim().slice(0, max);
+const ID = /^[a-z0-9][a-z0-9-]{0,63}$/, OPERATION = /^[A-Za-z0-9][A-Za-z0-9._-]{7,79}$/;
+// an id a homebrew file can use as it is: the first name and six characters by chance. A rename does not change it.
+const SIX = "abcdefghjkmnpqrstuvwxyz23456789";
+const idFor = name => (line(name, 120).normalize("NFKD").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+/, "").slice(0, 53).replace(/-+$/, "") || "thing") + "-" + Array.from({ length: 6 }, () => SIX[crypto.randomInt(SIX.length)]).join("");
+const LIMITS = Object.freeze({ each: 5000, atOnce: 500, bytes: 512 * 1024 });
+const CHANGED = "This was changed on another screen since you opened it. Nothing was saved: open it again to see what it is now, or save yours as a copy.";
+
+function create({ store, kinds, newId = idFor }) {
+  const kindOf = kind => (typeof kind === "string" && Object.hasOwn(kinds, kind) ? kinds[kind] : no(404, "UNKNOWN_KIND", "The builders make no such thing."));
+  const head = ({ kind, id, name, dmOnly, rev, createdAt, updatedAt, origin }) => ({ kind, id, name, ...(dmOnly ? { dmOnly: true } : {}), rev, createdAt, updatedAt, ...(origin ? { origin } : {}) });
+  const whole = r => ({ ...head(r), data: r.data, ...(r.own ? { own: r.own } : {}) });
+
+  // what is asked to be kept, checked: { record, findings }
+  function checked(kind, { id, name, dmOnly, data, own, origin }) {
+    const r = kindOf(kind).check({ id, name: line(name, 120), ...(dmOnly === true ? { dmOnly: true } : {}), data }), error = r.findings.find(f => f.severity === "error");
+    if (!r.data || !line(r.name, 120)) no(400, "NOT_USABLE", error ? error.message : "This cannot be kept as it is.", r.findings);
+    const out = { kind, id, name: line(r.name, 120), ...(dmOnly === true ? { dmOnly: true } : {}), data: r.data, ...(ownOf(own) ? { own: ownOf(own) } : {}), ...(origin ? { origin } : {}) };
+    if (Buffer.byteLength(JSON.stringify(out)) > LIMITS.bytes) no(413, "TOO_LARGE", "This is too large to keep.");
+    return { record: out, findings: r.findings };
+  }
+  // the maker's own notes and the part it plays: plain text
+  function ownOf(v) {
+    if (!record(v)) return undefined;
+    const notes = typeof v.notes === "string" ? v.notes.replace(/\r\n?/g, "\n").replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, "").trim().slice(0, 20000) : "", role = line(v.role, 20);
+    return notes || role ? { ...(role ? { role } : {}), ...(notes ? { notes } : {}) } : undefined;
+  }
+  // where a thing comes from, as its file said: words only
+  function originOf(v) {
+    if (!record(v)) return undefined;
+    const out = {}; for (const k of ["source", "author", "license", "attribution"]) if (line(v[k], 1000)) out[k] = line(v[k], k === "attribution" ? 1000 : 200);
+    return Object.keys(out).length ? out : undefined;
+  }
+  async function put(list) {
+    try { return await store.put(list); }
+    catch (e) { if (e.code === "REVISION_CONFLICT") no(409, "CHANGED_MEANWHILE", CHANGED); throw e; }
+  }
+  const revision = rev => (Number.isSafeInteger(rev) && rev > 0 ? rev : no(400, "REVISION_NEEDED", "Say which version was opened (rev)."));
+  async function found(kind, id) {
+    kindOf(kind); const r = typeof id === "string" && ID.test(id) ? await store.get({ kind, id }) : null;
+    return r || no(404, "NOT_FOUND", "This is not in the library any more.");
+  }
+
+  async function list({ kinds: wanted = [], withData = false } = {}) {
+    const of = wanted.length ? [...new Set(wanted)] : Object.keys(kinds); of.forEach(kindOf);
+    return (await store.list({ kinds: of, withData: withData === true })).map(withData === true ? whole : head);
+  }
+  const get = async (kind, id) => whole(await found(kind, id));
+  // Several new ones at once, all or none: [{ kind, name, dmOnly?, data, own?, origin? }] -> the records, each with its findings.
+  async function make(things) {
+    if (!Array.isArray(things) || !things.length || things.length > LIMITS.atOnce) no(400, "BAD_REQUEST", "Give 1 to " + LIMITS.atOnce + " things to keep.");
+    const ready = things.map(t => (record(t) ? checked(t.kind, { ...t, id: newId(t.name), origin: originOf(t.origin) }) : no(400, "BAD_REQUEST", "Give the things to keep as a list.")));
+    for (const kind of new Set(ready.map(r => r.record.kind)))
+      if ((await store.list({ kinds: [kind] })).length + ready.filter(r => r.record.kind === kind).length > LIMITS.each) no(507, "LIBRARY_FULL", "The library holds up to " + LIMITS.each + " of these. Delete some first.");
+    return (await put(ready.map(r => ({ ...r.record, rev: 0 })))).map((r, i) => ({ ...whole(r), findings: ready[i].findings }));
+  }
+  // Saves a changed one. rev: the version that was opened. What is not given stays as it is, so a name alone is a rename.
+  async function save({ kind, id, rev, ...change }) {
+    const old = await found(kind, id); revision(rev);
+    if (change.name !== undefined && !line(change.name, 120)) no(400, "NAME_NEEDED", "Give it a name.");
+    const given = Object.fromEntries(["name", "dmOnly", "data", "own"].filter(k => change[k] !== undefined).map(k => [k, change[k]])), c = checked(kind, { ...old, ...given, id });
+    return { ...whole((await put([{ ...c.record, rev }]))[0]), findings: c.findings };
+  }
+  async function copy(kind, id) {
+    const old = await found(kind, id), names = new Set((await store.list({ kinds: [kind] })).map(r => r.name.toLowerCase()));
+    const base = old.name.replace(/ copy( \d+)?$/i, "").slice(0, 50).trim() + " copy"; let name = base;
+    for (let n = 2; names.has(name.toLowerCase()); n++) name = base + " " + n;
+    return (await make([{ ...old, name }]))[0];
+  }
+  async function remove(kind, id, rev) {
+    const old = await found(kind, id);
+    try { await store.remove({ kind, id, rev: revision(rev) }); }
+    catch (e) { if (e.code === "REVISION_CONFLICT") no(409, "CHANGED_MEANWHILE", CHANGED); throw e; }
+    return head(old);
+  }
+
+  // Adds a copy to a campaign or a game. target: { type, id, name, place(copy), later }: place puts the copy there and is not called
+  // for a game that is not open (later), whose copy waits here. The same operationId is done once, however often it is sent.
+  const doing = new Map();
+  function add(kind, id, operationId, target) {
+    if (typeof operationId !== "string" || !OPERATION.test(operationId)) no(400, "OPERATION_NEEDED", "Adding needs an operationId of 8 to 80 letters and digits.");
+    const before = doing.get(operationId) || Promise.resolve();
+    const now = before.catch(() => {}).then(() => addOnce(kind, id, operationId, target)).finally(() => { if (doing.get(operationId) === now) doing.delete(operationId); });
+    doing.set(operationId, now); return now;
+  }
+  async function addOnce(kind, id, operationId, target) {
+    kindOf(kind);
+    const say = (r, repeated) => ({ status: r.waiting ? "waiting" : "added", name: r.name, target: { ...r.target }, ...(repeated ? { repeated: true } : {}) });
+    const had = await store.added({ operationId });
+    if (had) {
+      if (had.kind !== kind || had.id !== id || had.target.type !== target.type || had.target.id !== target.id) no(409, "OPERATION_REUSED", "This operationId was used for something else.");
+      return say(had, true);
+    }
+    const r = await found(kind, id), copyOf = { operationId, ...whole(r) };
+    if (!target.later) await target.place(copyOf);
+    const noted = { operationId, kind, id, name: r.name, copy: whole(r), target: { type: target.type, id: target.id }, waiting: !!target.later };
+    await store.add(noted);
+    return say(noted, false);
+  }
+  // What waits for a game that has just been opened. place(copy) must do nothing when it did it before: the note that it arrived may
+  // have been lost. One that cannot be placed stays waiting, and failed is told.
+  async function deliver(gameId, place, failed = () => {}) {
+    const done = [];
+    for (const w of await store.waiting({ gameId })) {
+      try { await place({ operationId: w.operationId, ...w.copy }); await store.arrived({ operationId: w.operationId }); done.push(w.name); }
+      catch (e) { failed(w, e); }
+    }
+    return done;
+  }
+  return Object.freeze({ list, get, create: make, put: save, copy, remove, add, deliver, kinds: Object.keys(kinds) });
+}
+
+// A store in memory, for tests and for trying the pages out: it keeps nothing.
+function memoryStore({ now = () => new Date().toISOString() } = {}) {
+  const things = new Map(), adds = new Map(), clone = v => (v === undefined ? undefined : JSON.parse(JSON.stringify(v))), at = (kind, id) => kind + "/" + id;
+  const conflict = () => Object.assign(new Error("Another version is stored."), { code: "REVISION_CONFLICT" });
+  return {
+    list: async ({ kinds, withData }) => [...things.values()].filter(r => kinds.includes(r.kind)).map(({ data, own, ...r }) => clone(withData ? { ...r, data, own } : r)).sort((a, b) => a.name.localeCompare(b.name) || (a.id < b.id ? -1 : 1)),
+    get: async ({ kind, id }) => clone(things.get(at(kind, id))) || null,
+    put: async list => {
+      for (const r of list) { const old = things.get(at(r.kind, r.id)); if ((old ? old.rev : 0) !== r.rev) throw conflict(); }
+      return list.map(r => { const old = things.get(at(r.kind, r.id)), next = clone({ ...r, rev: r.rev + 1, createdAt: old ? old.createdAt : now(), updatedAt: now() }); things.set(at(r.kind, r.id), next); return clone(next); });
+    },
+    remove: async ({ kind, id, rev }) => { const old = things.get(at(kind, id)); if (!old) return false; if (old.rev !== rev) throw conflict(); return things.delete(at(kind, id)); },
+    added: async ({ operationId }) => clone(adds.get(operationId)) || null,
+    add: async r => { adds.set(r.operationId, clone(r)); },
+    waiting: async ({ gameId }) => [...adds.values()].filter(r => r.waiting && r.target.type === "game" && r.target.id === gameId).map(clone),
+    arrived: async ({ operationId }) => { adds.get(operationId).waiting = false; }
+  };
+}
+
+module.exports = { create, memoryStore, BuilderError, LIMITS };

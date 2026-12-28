@@ -61,6 +61,8 @@ const ROUTES = Object.freeze([
   // the campaign library and the Campaign Creator (docs/campaign-creator.md): making, saving, uploading, exporting and importing
   { prefix: "/api/creator", need: "dm" },
   { prefix: "/api/library/", need: "dm" },
+  { path: "/api/builder", need: "dm" },            // what is made with the builders (docs/builder-library.md)
+  { prefix: "/api/builder/", need: "dm" },
   // the DM dashboard's games (Start, Resume, rename, duplicate, delete, DM key, save to library) and the trusted table's join
   // code routes: the DM's in protected mode, where everybody signs in instead (they were the DM's by the default row before)
   { path: "/api/games", need: "dm" },
