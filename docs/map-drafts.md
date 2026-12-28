@@ -31,10 +31,12 @@ Under `atlas/` in the data folder, which no address serves:
 
 A change is answered only once its line is flushed to the disk. After 64 changes or 1 MB a new whole copy is written, and the newest two are kept with the changes between them. After a crash the server reads the newest copy and does its changes again. A last line that was cut short was never answered for, and is dropped. If the newest copy cannot be read the one before it is used. If changes are missing in between, the draft is refused as `DRAFT_DAMAGED` and its files are left alone, rather than opening an older drawing without saying so.
 
-Limits: 100 projects on a server, 100 boards in a project, 256 KB in one request, 8 MB for one drawing.
+A copy of a game has its own copy of the drawings.
+
+Limits: 100 projects in a game, 100 boards in a project, 256 KB in one request, 8 MB for one drawing.
 
 ## Not there yet
 
 - Projects and boards cannot be renamed or deleted, and stay when their game is deleted.
-- Saved-game backups and campaign exports do not hold them. Copy the data folder to keep them.
+- Saved-game backups do not hold them. Copy the data folder, or [save the campaign to the library and export it](map-publishing.md#in-a-campaign). Restoring a backup changes no drawing.
 - One server process must own the data folder, as for the games.

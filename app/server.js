@@ -65,7 +65,7 @@ const GameLibrary = require("./engine/game-library.js");
 const CampaignExport = require("./engine/campaign-export.js");
 const Creator = require("./engine/campaign-creator.js"), CampaignPackage = require("./engine/campaign-package.js"); // the Campaign Creator (docs/campaign-creator.md)
 const CampaignTheme = require("./engine/campaign-theme.js");
-const MapDrafts = require("./engine/map-drafts.js"), MapDraftFiles = require("./engine/map-draft-files.js"), MapKits = require("./engine/map-kits.js"); // rooms being drawn (docs/map-drafts.md)
+const MapDrafts = require("./engine/map-drafts.js"), MapDraftFiles = require("./engine/map-draft-files.js"), MapKits = require("./engine/map-kits.js"), MapAtlasPack = require("./engine/map-atlas-pack.js"); // rooms being drawn (docs/map-drafts.md)
 
 const PORT = Number(process.env.PORT || 3000);
 const CONTENT_DIR = path.resolve(process.env.CONTENT_DIR || "/content"); // the deployment's campaign pack (read-only)
@@ -337,7 +337,7 @@ function campaignFileProblem(rel) {
   let root; try { root = fs.realpathSync(CONTENT); } catch { root = CONTENT; }
   const full = safeJoin(CONTENT, rel), blocked = path.join(CONTENT, "content", "map-configs");
   if (!full) return "it is outside the campaign folder";
-  if (full.toLowerCase() === blocked.toLowerCase() || full.toLowerCase().startsWith(blocked.toLowerCase() + path.sep)) return "it is in a private folder";
+  if ([blocked, path.join(CONTENT, "content", "atlas")].some(d => full.toLowerCase() === d.toLowerCase() || full.toLowerCase().startsWith(d.toLowerCase() + path.sep))) return "it is in a private folder";
   let real; try { real = fs.realpathSync(full); } catch { return "there is no such file"; }
   if (!within(real, root)) return "it leads outside the campaign folder";
   try { if (!fs.statSync(real).isFile()) return "it is not a file"; } catch { return "there is no such file"; }
@@ -11963,7 +11963,8 @@ function route(req, res, url, p) {
     const f=safeJoin(CONTENT,p.slice(9)), privateDir=path.join(CONTENT,"content","map-configs");
     // Reject case aliases on every platform, including case-insensitive volumes.
     const candidate=f?.toLowerCase(),blocked=privateDir.toLowerCase();
-    if(!f||candidate===blocked||candidate.startsWith(blocked+path.sep)){res.writeHead(403);return res.end();}
+    const drawn=path.join(CONTENT,"content","atlas").toLowerCase(); // the drawings behind the campaign's rooms: nobody's to load, the DM's page gets them its own way
+    if(!f||[blocked,drawn].some(d=>candidate===d||candidate.startsWith(d+path.sep))){res.writeHead(403);return res.end();}
     // which campaign files a player's screen may have: engine/authorization.js contentAccess, in both modes (a refusal is a 404)
     const d=Authorization.contentAccess({mode:AUTH_MODE,path:url.pathname,principal:principalOf(req),dm:!PROTECTED&&hasDmContentKey(url),facts:contentFacts()});
     if(!d.ok){res.writeHead(d.status,{"Cache-Control":"no-store"});return res.end(d.status===404?"not found":"");}
@@ -12011,6 +12012,16 @@ function drawnPicture(b) {
   if (Math.max(size.width, size.height) > 16000 || size.width * size.height > 64e6) no("A picture may be at most 16000 px on its longest side and 64 megapixels; this one is " + size.width + " x " + size.height + " px.");
   return { bytes: b, ext, mime: TYPES["." + ext], width: size.width, height: size.height };
 }
+// The drawings the running game's campaign brought become the game's own the first time they are asked for. When they cannot be used
+// the DM is told, and what the game has drawn itself is there as ever.
+let drawingsAdopted = null;
+function adoptDrawings() {
+  if (drawingsAdopted === GAME_ID) return {};
+  try { mapDrafts.adopt(GAME_ID, MapAtlasPack.read(CONTENT)); drawingsAdopted = GAME_ID; return {}; }
+  catch (e) { console.error("The campaign's drawings were not opened", e); return { warning: "The drawings this campaign brought could not be opened: " + e.message }; }
+}
+// for Save to library: with the map builder off, what the campaign has is kept as it is
+const drawingsToLibrary = () => !mapDrafts ? undefined : (folder, addressOf) => { const { warning } = adoptDrawings(); if (warning) throw new Error(warning); MapAtlasPack.write(folder, mapDrafts.pack(GAME_ID, addressOf)); };
 function mapProjectRoute(req, res, url, p) {
   if (!MAP_BUILDER) return fail(res, 404, "NOT_FOUND", "There is no such API address.");
   const answer = (status, make) => {
@@ -12034,7 +12045,7 @@ function mapProjectRoute(req, res, url, p) {
     });
   };
   if (p === "/api/map-projects") {
-    if (req.method === "GET") return answer(200, () => ({ projects: mapDrafts.projects(GAME_ID), kits: mapKits }));
+    if (req.method === "GET") return answer(200, () => ({ ...adoptDrawings(), projects: mapDrafts.projects(GAME_ID), kits: mapKits }));
     return req.method === "POST" ? post(201, (c, input) => mapDrafts.createProject(GAME_ID, input)) : wrongMethod("GET, POST");
   }
   const boards = p.match(/^\/api\/map-projects\/([^/]+)\/boards$/), draft = p.match(/^\/api\/map-projects\/([^/]+)\/boards\/([^/]+)\/draft$/), commands = p.match(/^\/api\/map-projects\/([^/]+)\/commands$/), check = p.match(/^\/api\/map-projects\/([^/]+)\/validate$/),
@@ -12051,7 +12062,8 @@ function mapProjectRoute(req, res, url, p) {
     }), r => fail(r, 413, "TOO_LARGE", "A picture may be at most 20 MB."));
   }
   if (asset) {
-    if (req.method !== "GET") return wrongMethod("GET");
+    if (req.method === "POST") return post(200, (c, input) => mapDrafts.aboutAsset(GAME_ID, asset[1], "sha256:" + asset[2], input));
+    if (req.method !== "GET") return wrongMethod("GET, POST");
     let found; const c = senderConnection(req);
     if (!c || !c.dm) return answer(200, null);
     try { found = mapDrafts.asset(GAME_ID, asset[1], "sha256:" + asset[2]); } catch (e) { return answer(200, () => { throw e; }); }
@@ -12509,7 +12521,7 @@ function dashboardRoute(req, res, url, p) {
     const c = library.campaign(g.campaign.ref);
     if (!c || c.kind !== "custom") return refuse(409, "READ_ONLY_CAMPAIGN", "Only a custom campaign can be saved to the library.");
     let out;
-    try { out = CampaignExport.exportCampaign({ base: CONTENT, gameDir: GAME_DIR, target: c.dir, state, expectVersion: g.campaign.templateVersion ?? 0, startedAs: g.campaign.title }); }
+    try { out = CampaignExport.exportCampaign({ base: CONTENT, gameDir: GAME_DIR, target: c.dir, state, expectVersion: g.campaign.templateVersion ?? 0, startedAs: g.campaign.title, drawings: drawingsToLibrary() }); }
     catch (e) {
       if (e.code === "TEMPLATE_CHANGED") return refuse(409, "TEMPLATE_CHANGED", e.message);
       console.error("Save to library failed", e); return refuse(500, "SAVE_FAILED", "The campaign could not be saved (" + e.message + "). The library is as it was.");
@@ -12615,6 +12627,7 @@ function manageRoute(req, res, url, p, post) {
       try { save(true); } catch (e) { console.error("The game was not saved", e); return refuse(507, "SAVE_FAILED", "The open game could not be saved, so it was not duplicated."); }
     }
     const { game, dmKey } = library.duplicateGame(g.id, input.name);
+    if (mapDrafts) try { mapDrafts.adopt(game.id, mapDrafts.pack(g.id, u => u)); } catch (e) { console.error("The rooms being drawn were not copied with the game", e); }
     console.log("Game " + game.id + " made as a copy of " + g.id + ".");
     return json(201, { game: GameLibrary.publicGame(game, { withCode: true }), ...(PROTECTED ? {} : { dmKey }) }); // Phase 10: no key to keep in protected mode
   });
@@ -12715,6 +12728,8 @@ function libraryPackageRoute(req, res, url, p) {
   const c = library.campaign(String(url.searchParams.get("ref") || ""));
   if (!c) return refuse(404, "NO_CAMPAIGN", "There is no such campaign in the library.");
   if (p === "/api/library/validate") return json(200, Creator.validatePack(c.dir));
+  let own = []; try { own = MapAtlasPack.withheld(MapAtlasPack.read(c.dir)); } catch (e) { return refuse(409, "BAD_DRAWINGS", "The drawings of this campaign's rooms cannot be read: " + e.message + "."); }
+  if (own.length) return refuse(409, "PICTURE_NOT_CLEARED", "Nobody has said that these pictures may be passed on: " + own.slice(0, 5).join(", ") + (own.length > 5 ? " and " + (own.length - 5) + " more" : "") + ". Say so on the drawing page of a Create session and save it to the library, then export.");
   const tmp = path.join(DATA, ".export-" + crypto.randomBytes(6).toString("hex") + ".zip");
   // a pack without campaign.json (the Halloween campaign) plays with every feature on: its export says so, as a copy of it does
   const manifest = { version: 1, ruleset: "5e-2014", id: c.id, title: c.title, ...(c.description ? { description: c.description } : {}), schemaVersion: GameLibrary.SCHEMA_VERSION,

@@ -3170,6 +3170,10 @@
                           }
                         }
                       }
+                    },
+                    "warning": {
+                      "type": "string",
+                      "description": "Why the drawings this campaign brought could not be opened."
                     }
                   }
                 }
@@ -3932,6 +3936,201 @@
           },
           "405": {
             "$ref": "#/components/responses/MethodNotAllowed"
+          }
+        },
+        "x-auth-need": "dm"
+      },
+      "post": {
+        "tags": [
+          "DM map tools"
+        ],
+        "summary": "Say who made a picture and who may have it",
+        "security": [
+          {
+            "dmConnection": []
+          }
+        ],
+        "description": "A campaign with a picture nobody has cleared cannot be exported. Only on a server started with `MAP_BUILDER=1`; otherwise 404. In every mode the DM's own open screen is needed (`x-connection`).",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The project's id.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "digest",
+            "in": "path",
+            "required": true,
+            "description": "The digest's 64 hex digits, without `sha256:`.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "redistribution"
+                ],
+                "properties": {
+                  "creator": {
+                    "type": "string",
+                    "maxLength": 80,
+                    "description": "Needed for `with-attribution`."
+                  },
+                  "redistribution": {
+                    "enum": [
+                      "allowed",
+                      "with-attribution",
+                      "not-allowed",
+                      "unknown"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "What is now known of the picture.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "digest",
+                    "mime",
+                    "bytes",
+                    "width",
+                    "height",
+                    "name",
+                    "license"
+                  ],
+                  "properties": {
+                    "digest": {
+                      "type": "string"
+                    },
+                    "mime": {
+                      "type": "string"
+                    },
+                    "bytes": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "width": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "height": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "creator": {
+                      "type": "string"
+                    },
+                    "license": {
+                      "type": "object",
+                      "required": [
+                        "id",
+                        "redistribution"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "url": {
+                          "type": "string"
+                        },
+                        "attribution": {
+                          "type": "string"
+                        },
+                        "redistribution": {
+                          "enum": [
+                            "allowed",
+                            "with-attribution",
+                            "not-allowed",
+                            "unknown"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "BAD_REQUEST, BAD_NAME or BAD_LICENSE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/DmRequired"
+          },
+          "404": {
+            "description": "NO_PROJECT or NO_PICTURE, or NOT_FOUND while the map builder is off.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "409": {
+            "description": "STALE_CONNECTION.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "$ref": "#/components/responses/TooLarge"
+          },
+          "500": {
+            "description": "SAVE_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "507": {
+            "description": "STORAGE_FULL.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           }
         },
         "x-auth-need": "dm"
@@ -10437,6 +10636,16 @@
           },
           "405": {
             "description": "METHOD_NOT_ALLOWED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "PICTURE_NOT_CLEARED: a picture in the campaign's drawings may not be passed on, or nobody has said that it may. BAD_DRAWINGS: the drawings cannot be read.",
             "content": {
               "application/json": {
                 "schema": {

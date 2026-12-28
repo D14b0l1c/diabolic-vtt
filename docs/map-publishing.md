@@ -18,6 +18,22 @@ A map in the game never changes because its drawing does. Putting the room in ag
 
 The server checks that the picture belongs to the drawing as it is now and that the game can play it. The room setup and the sight setting are written first and the picture takes its place among the maps last, which is what makes it a map. If anything fails before that, it is taken back. The same request sent again makes no second map.
 
+## In a campaign
+
+**Save to library** in a Create session writes the drawings into the campaign beside its maps, and **Export** puts them in the ZIP. Imported on another server, the rooms can be played at once, and in a Create session of that campaign the drawing page opens the same drawings. No internet is needed. What does not go along is the undo history, and the art kits: a server that lacks one shows plain shapes while drawing, and the maps already made look as they did.
+
+A picture of the DM's own goes along only when it may. While somebody has said "No" or "I don't know" of one, the campaign can be saved to the library but not exported. Say it on the drawing page under **Your picture** and save to the library again.
+
+An exported campaign is for another DM. It holds every secret of it, drawings included, so it is nothing to give to players. In a game nobody can load the drawings from the campaign's files, the DM neither.
+
+| File in the campaign | What it holds |
+|---|---|
+| `content/atlas/atlas.json` | The projects, their boards, which map was made of each, and what is known of the pictures |
+| `content/atlas/boards/*.json` | The [drawings](map-scenes.md) |
+| `content/atlas/pictures/*` | The DM's own pictures, by digest |
+
+These files are checked whole before a campaign is imported or its drawings opened. A server older than this ignores them, and plays the maps.
+
 ## Files
 
 | File | What it holds |

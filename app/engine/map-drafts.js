@@ -83,6 +83,7 @@ function create({ store, kits = [], now = Date.now, alive = () => true, warn = (
   const releasesOf = (p, boardId) => (p.releases || []).filter(r => r.boardId === boardId);
   const told = r => ({ releaseId: r.id, revision: r.revision, version: r.version, name: r.name, url: r.url, publishedAt: r.publishedAt });
   const assetsOf = p => p.assets || [];
+  const sourceOf = p => p.from || p.id; // the project it was first drawn in: the same drawing keeps its release ids from one server to the next
   // What an edit names must be there: the kit and its picture, and the project's own picture under the grid.
   function checkNames(project, scene, was) {
     const gone = MapKits.missing(kits, scene, was);
@@ -92,6 +93,14 @@ function create({ store, kits = [], now = Date.now, alive = () => true, warn = (
     const asset = assetsOf(project).find(a => a.digest === digest);
     if (!asset) refuse(422, "NO_PICTURE", "That picture is not in this project.");
     if (asset.width !== scene.grid.widthPx || asset.height !== scene.grid.heightPx) refuse(422, "BAD_GRID", "The grid was made for a picture of another size.");
+  }
+
+  // A picture to be passed on with its maker's name needs the name.
+  function licenseOf({ license, attribution, redistribution, creator }) {
+    if (redistribution === "with-attribution" && !attribution && !creator) refuse(400, "BAD_LICENSE", "Say who made the picture, so that they can be named.");
+    const named = attribution || (redistribution === "with-attribution" ? creator : undefined);
+    try { return MapKits.checkLicense({ id: license || "not stated", ...(named ? { attribution: named } : {}), ...(redistribution ? { redistribution } : {}) }); }
+    catch (e) { return refuse(400, "BAD_LICENSE", "The license cannot be used: " + e.message + "."); }
   }
 
   // ----- reading a draft back -----
@@ -149,9 +158,9 @@ function create({ store, kits = [], now = Date.now, alive = () => true, warn = (
 
     createProject(gameId, input) {
       fields(input, ["operationId", "name"]);
-      const name = nameOf(input.name), all = store.projects(), before = all.find(p => p.gameId === gameId && p.operationId === input.operationId);
+      const name = nameOf(input.name), all = store.projects().filter(p => p.gameId === gameId), before = all.find(p => p.operationId === input.operationId);
       if (before) return before.name === name ? shown(before) : refuse(409, "OPERATION_REUSED", "That operationId was used for another change.");
-      if (all.length >= LIMITS.projects) refuse(507, "TOO_MANY_PROJECTS", "This server keeps at most " + LIMITS.projects + " map projects.");
+      if (all.length >= LIMITS.projects) refuse(507, "TOO_MANY_PROJECTS", "A game holds at most " + LIMITS.projects + " map projects.");
       const project = { version: 1, id: newId("map"), gameId, name, revision: 0, createdAt: new Date(now()).toISOString(), operationId: input.operationId, boards: [] };
       saving(() => store.saveProject(project));
       return shown(project);
@@ -163,14 +172,22 @@ function create({ store, kits = [], now = Date.now, alive = () => true, warn = (
       const project = projectOf(gameId, projectId), digest = "sha256:" + crypto.createHash("sha256").update(bytes).digest("hex");
       const before = assetsOf(project).find(a => a.digest === digest); if (before) return before;
       const name = nameOf(about.name), creator = about.creator ? nameOf(about.creator) : undefined;
-      let license; try { license = MapKits.checkLicense({ id: about.license || "not stated", ...(about.attribution ? { attribution: about.attribution } : {}), ...(about.redistribution ? { redistribution: about.redistribution } : {}) }); }
-      catch (e) { refuse(400, "BAD_LICENSE", "The license cannot be used: " + e.message + "."); }
+      const license = licenseOf({ ...about, creator });
       if (assetsOf(project).length >= LIMITS.assets) refuse(507, "TOO_MANY_PICTURES", "A map project holds at most " + LIMITS.assets + " pictures.");
       const all = new Map(store.projects().flatMap(p => assetsOf(p).map(a => [a.digest, a.bytes])));
       if (!all.has(digest) && [...all.values()].reduce((n, b) => n + b, bytes.length) > LIMITS.allAssetBytes) refuse(507, "STORAGE_FULL", "The pictures of all map projects may take " + LIMITS.allAssetBytes / 1e6 + " MB together.");
       const asset = { digest, mime, bytes: bytes.length, width, height, name, ...(creator ? { creator } : {}), license };
       saving(() => { store.saveAsset(digest, bytes); store.saveProject({ ...project, revision: project.revision + 1, assets: [...assetsOf(project), asset] }); });
       return asset;
+    },
+    // What the DM says of a picture later: who made it, and whether others may have it.
+    aboutAsset(gameId, projectId, digest, input) {
+      const project = projectOf(gameId, projectId), asset = assetsOf(project).find(a => a.digest === digest); if (!asset) refuse(404, "NO_PICTURE", "That picture is not in this project.");
+      if (!isRecord(input) || Object.keys(input).some(k => !["creator", "redistribution"].includes(k)) || input.redistribution === undefined) refuse(400, "BAD_REQUEST", "Send redistribution and, when it is known, creator.");
+      const { creator: _was, ...rest } = asset, creator = input.creator ? nameOf(input.creator) : undefined;
+      const next = { ...rest, ...(creator ? { creator } : {}), license: licenseOf({ ...input, creator }) };
+      saving(() => store.saveProject({ ...project, revision: project.revision + 1, assets: assetsOf(project).map(a => a === asset ? next : a) }));
+      return next;
     },
     // knowing a digest gives nothing: it has to be one of the project's own
     asset(gameId, projectId, digest) {
@@ -208,7 +225,7 @@ function create({ store, kits = [], now = Date.now, alive = () => true, warn = (
     draft(gameId, projectId, boardId, holder) {
       const project = projectOf(gameId, projectId), board = boardOf(project, boardId), { draft } = opened(project.id, board.id), lease = leaseOf(project.id + "/" + board.id);
       return { projectId: project.id, boardId: board.id, name: board.name, revision: draft.revision, scene: draft.scene, canUndo: !!draft.undo.length, canRedo: !!draft.redo.length,
-        published: releasesOf(project, board.id).slice(-1).map(told)[0] || null, editing: lease ? { here: lease.holder === holder, name: lease.name } : null };
+        published: releasesOf(project, board.id).slice(-1).filter(r => r.revision !== null).map(told)[0] || null, editing: lease ? { here: lease.holder === holder, name: lease.name } : null };
     },
 
     // Can the game play the board as it is drawn now? { playable, revision, findings, uses }. Nothing is changed or made.
@@ -260,8 +277,8 @@ function create({ store, kits = [], now = Date.now, alive = () => true, warn = (
       const { map, ...configuration } = configurationFor("/map-uploads/check.png");
       if (all.length >= LIMITS.releases) refuse(507, "TOO_MANY_RELEASES", "A map project keeps at most " + LIMITS.releases + " published rooms.");
       // the content alone names the release: no date, name or address in it
-      const content = JSON.stringify(sorted({ format: "diabolic-vtt-map-release", schemaVersion: 1, projectId: project.id, boardId: board.id, scene, configuration, picture: image })), digest = sum(content);
-      const id = "rel_" + crypto.createHash("sha256").update([project.id, board.id, digest].join("\n")).digest("hex").slice(0, 32), same = releasesOf(project, board.id).find(r => r.id === id);
+      const content = JSON.stringify(sorted({ format: "diabolic-vtt-map-release", schemaVersion: 1, projectId: sourceOf(project), boardId: board.id, scene, configuration, picture: image })), digest = sum(content);
+      const id = "rel_" + crypto.createHash("sha256").update([sourceOf(project), board.id, digest].join("\n")).digest("hex").slice(0, 32), same = releasesOf(project, board.id).find(r => r.id === id);
       const version = same ? same.version : Math.max(0, ...releasesOf(project, board.id).map(r => r.version)) + 1, name = version > 1 ? board.name + " v" + version : board.name;
       const url = saving(() => {
         store.saveAsset(image.digest, picture.bytes); store.saveRelease(project.id, id, content);
@@ -271,6 +288,33 @@ function create({ store, kits = [], now = Date.now, alive = () => true, warn = (
       // The map is there now. Should this fail, the same request finds it again by its key.
       saving(() => store.saveProject({ ...project, revision: project.revision + 1, releases: [...all.filter(r => r !== same), release] }));
       return told(release);
+    },
+
+    // The projects of a game to take elsewhere, as engine/map-atlas-pack.js writes them. addressOf(url): the address a map of the game gets
+    // there, or null when the game has it no more.
+    pack(gameId, addressOf) {
+      return store.projects().filter(p => p.gameId === gameId).map(p => ({ id: sourceOf(p), name: p.name,
+        pictures: assetsOf(p).map(({ digest, mime, bytes, width, height, name, creator, license }) => ({ digest, mime, bytes, width, height, name, ...(creator ? { creator } : {}), license, read: () => store.readAsset(digest) || refuse(500, "DRAFT_DAMAGED", "The picture " + name + " is missing from the server's data.") })),
+        boards: p.boards.map(b => {
+          const { draft } = opened(p.id, b.id), r = releasesOf(p, b.id).slice(-1)[0], map = r && addressOf(r.url);
+          return { id: b.id, name: b.name, scene: draft.scene, ...(map ? { published: { releaseId: r.id, version: r.version, name: r.name, map, current: r.revision === draft.revision } } : {}) };
+        }) }));
+    },
+    // Projects from a campaign, or from the game this one is a copy of, become this game's own. One it has already is left alone.
+    adopt(gameId, projects) {
+      const had = new Set(store.projects().filter(p => p.gameId === gameId).map(sourceOf)); let taken = 0;
+      for (const p of projects) {
+        if (had.has(p.id)) continue;
+        const id = newId("map"), operation = { operationId: "adopted", request: "" };
+        saving(() => {
+          for (const a of p.pictures) store.saveAsset(a.digest, a.read());
+          for (const b of p.boards) store.saveCopy(id, b.id, copyOf(newDraft(b.scene)));
+          store.saveProject({ version: 1, id, from: p.id, gameId, name: p.name, revision: 0, createdAt: new Date(now()).toISOString(), operationId: "", boards: p.boards.map(b => ({ id: b.id, name: b.name, ...operation })), assets: p.pictures.map(({ read, ...a }) => a),
+            releases: p.boards.filter(b => b.published).map(({ id: boardId, published: r }) => ({ id: r.releaseId, boardId, revision: r.current ? 0 : null, version: r.version, name: r.name, url: r.map, publishedAt: new Date(now()).toISOString(), ...operation })) });
+        });
+        taken++;
+      }
+      return taken;
     },
 
     // One batch: { operationId, expectedRevision, boardId, commands, takeOver }. commands is a list for engine/scene-commands.js, or

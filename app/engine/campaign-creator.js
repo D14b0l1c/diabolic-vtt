@@ -24,6 +24,7 @@ const CreatureProfiles = require("./creature-profiles.js");
 const AreaEvents = require("./area-events.js");
 const RoomMaterials = require("./room-materials.js");
 const MapConfiguration = require("./map-configuration.js");
+const MapAtlasPack = require("./map-atlas-pack.js");
 const RulesCatalog = require("./rules-catalog.js");
 const GoalRules = require("./goal-rules.js");
 
@@ -679,6 +680,7 @@ function validatePack(dir) {
       if (!mapUrls.has(env.map)) warn("The map setup " + f + " is for a map the campaign does not have (" + short(env.map, 120) + ").");
     } catch (e) { err("The map setup " + f + " cannot be used: " + e.message); }
   }
+  try { MapAtlasPack.read(dir); } catch (e) { err("The drawings of its rooms (content/atlas) cannot be used: " + e.message + "."); }
   // creatures and profiles
   const creatures = listCreatures(dir); summary.monsters = creatures.filter(c => c.role === "monster").length; summary.npcs = creatures.filter(c => c.role === "npc").length;
   const profileNames = new Set();

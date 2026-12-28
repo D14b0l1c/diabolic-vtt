@@ -215,6 +215,11 @@ const MapBuilder = (() => {
     if (e.kind === "terrain" && e.elevationFt !== undefined) return `<label>Height in feet <input data-set="of:elevationFt" type="number" min="-500" max="500" value="${e.elevationFt}"></label>`;
     return "";
   }
+  const own = () => { const p = scene.background && projects.find(x => x.id === at.project); return p && p.assets.find(a => a.digest === scene.background.digest); };
+  async function aboutPicture() {
+    const v = Object.fromEntries([...el.querySelectorAll("[data-own]")].map(n => [n.dataset.own, n.value.trim()])), a = await ask("POST", "/" + at.project + "/assets/" + own().digest.slice(7), { redistribution: v.redistribution, ...(v.creator ? { creator: v.creator } : {}) });
+    const p = projects.find(x => x.id === at.project); p.assets = p.assets.map(x => x.digest === a.digest ? a : x); say("Saved.");
+  }
   // a choice made round the board: about the next thing drawn, the whole room, or (of:) the thing that is chosen
   function setting(name, value) {
     const n = Number(value), e = scene.entities.find(x => x.id === chosen);
@@ -244,6 +249,7 @@ const MapBuilder = (() => {
         <label>Square size <input name="squareSizePx" type="number" min="1" step="any" value="${+g.squareSizePx.toFixed(3)}" required></label><label>From the left <input name="offsetXPx" type="number" min="0" step="any" value="${g.offsetXPx}" required></label><label>From the top <input name="offsetYPx" type="number" min="0" step="any" value="${g.offsetYPx}" required></label><button>Set the squares</button></form>` : "")
       + `<h3>The whole room</h3>` + pick("Without lamps it is", "ambient", { bright: "Bright", dim: "Dim", dark: "Dark" }, scene.ambient)
       + '<p><button type="button" data-do="check">Can it be played?</button></p>' + (verdict ? `<div role="status">${verdict.findings.map(f => `<p class="${f.severity === "error" ? "bad" : "hint"}">${esc(f.message)}${f.ids.length ? ` <button type="button" class="mini" data-show="${esc(f.ids[0])}">Show</button>` : ""}</p>`).join("")}${verdict.playable ? `<p>Yes: ${verdict.uses.walls} walls, ${verdict.uses.doors} doors, ${verdict.uses.windows} windows and ${verdict.uses.lights} lights.</p>` : ""}</div>` : "")
+      + (own() ? `<h3>Your picture</h3><label>Who made it <input data-own="creator" maxlength="80" value="${esc(own().creator || "")}"></label><label>May it be shared with others? <select data-own="redistribution">${Object.entries({ unknown: "I don't know", allowed: "Yes", "with-attribution": "Yes, naming who made it", "not-allowed": "No" }).map(([v, t]) => `<option value="${v}" ${own().license.redistribution === v ? "selected" : ""}>${t}</option>`).join("")}</select></label><p class="hint">A campaign with a picture that may not be shared, or that nobody knows of, cannot be exported.</p>` : "")
       + `<h3>Into the game</h3><label><input type="checkbox" data-sight ${sight ? "checked" : ""}> Players see only what their heroes see</label><p><button type="button" data-do="put">Put it in the game</button></p>`
       + (published ? `<p class="hint">${published.revision === revision ? "The game has the room as it is here" : "The game has an older drawing of it"}: “${esc(published.name)}”. Putting it in again makes a new map and leaves that one alone.</p>` : "")
       + `<details><summary>Layers</summary>${[...scene.layers].sort((a, b) => b.order - a.order).map(l => `<label><input type="checkbox" data-lock="${esc(l.id)}" ${l.locked ? "checked" : ""}> Lock ${esc(({ ground: "floors", furniture: "things", structure: "walls and doors" })[l.id] || l.id)}</label>`).join("")}</details>`;
@@ -276,7 +282,7 @@ const MapBuilder = (() => {
     refresh(); if (other) fit();
     if (scene.background && !picture) { const b = await createImageBitmap(await ask("GET", "/" + project + "/assets/" + scene.background.digest.slice(7), undefined, "blob")); if (mine === opened) { picture = b; paint(); } }
   }
-  async function list() { const d = await ask("GET", ""); projects = d.projects; kits = d.kits; loadArt(); }
+  async function list() { const d = await ask("GET", ""); if (d.warning) say(d.warning, true); projects = d.projects; kits = d.kits; loadArt(); }
   let making = null; // the ids of a room being made, kept so that pressing the button again after a lost answer makes one room
   async function make(f) {
     const v = Object.fromEntries(new FormData(f)), id = () => crypto.getRandomValues(new Uint32Array(4)).join("-"); making = making || { project: id(), board: id() };
@@ -331,6 +337,7 @@ const MapBuilder = (() => {
     const t = ev.target;
     if (t.id === "mbBoards" && t.value) { const [p, b] = t.value.split("/"); try { await idle(); if (queue.length) { refresh(); return say("Your last change is not saved yet.", true); } forming = false; await openBoard(p, b); } catch (e) { failed(e); refresh(); } }
     else if (t.dataset.lock) { if (!edit([{ type: "changeLayer", id: t.dataset.lock, set: { locked: t.checked } }])) t.checked = !t.checked; else if (chosen) { chosen = null; refresh(); } }
+    else if (t.dataset.own) { try { await aboutPicture(); } catch (e) { failed(e); } }
     else if ("sight" in t.dataset) sight = t.checked;
     else if (t.dataset.set) setting(t.dataset.set, t.value);
     else if (t.name === "project") $("#mbNewProject").hidden = !!t.value;
