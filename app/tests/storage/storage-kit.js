@@ -11,9 +11,13 @@ const Migrations = require("../../storage/sqlite/migrations/index.js");
 
 const FAULTY = path.join(__dirname, "faulty-worker.js"), CHILD = path.join(__dirname, "storage-child.js");
 
-function folder(t) {
+// Removed when all tests of the file are over, because Windows removes nothing that is open: a test closes its databases after itself,
+// and what it asks for with t.after runs in the order it was asked.
+const made = [];
+process.on("exit", () => { for (const dir of made) fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }); });
+function folder() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "vtt-storage-"));
-  t.after(() => fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }));
+  made.push(dir);
   return dir;
 }
 // steps: how many upgrade steps the database has had, for one made by an earlier version of the program

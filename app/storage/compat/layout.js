@@ -57,4 +57,18 @@ function placesOf({ gameId, layout }) {
 }
 const ACTIVE = "games/active.json", heroFile = name => "saved-heroes/" + name + ".json", heroPicture = name => "saved-heroes/pictures/" + name;
 
-module.exports = { ROOT_ID, ACTIVE, classify, placesOf, heroFile, heroPicture };
+// Whether files can have these paths in one folder of this system. Gives a function that is asked for one path after another and answers
+// why not, or "": what a Linux disk holds can be more than a Windows disk does, which would write "a:b" and "a." into other files.
+function placer(platform = process.platform) {
+  const had = new Set();
+  return name => {
+    if (platform !== "win32") return "";
+    if (name.split("/").some(p => /[<>:"|?*\\\x00-\x1f]|[. ]$/.test(p) || /^(con|prn|aux|nul|com\d|lpt\d)(\.|$)/i.test(p))) return "is not a name that Windows allows";
+    const same = name.toUpperCase();
+    if (had.has(same)) return "is the same as another but for capitals, and Windows keeps only one of them";
+    had.add(same);
+    return "";
+  };
+}
+
+module.exports = { placer, ROOT_ID, ACTIVE, classify, placesOf, heroFile, heroPicture };

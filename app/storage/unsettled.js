@@ -24,7 +24,7 @@ const discard = dir => fs.rmSync(dir, { recursive: true, force: true, maxRetries
 function note(dataDir, what) {
   if (!good(what)) throw new TypeError("This cannot be noted as unsettled.");
   fs.mkdirSync(path.join(dataDir, "games"), { recursive: true });
-  SafeWrite.replaceFile(fileOf(dataDir, what.game), JSON.stringify(what) + "\n");
+  SafeWrite.replaceFile(fileOf(dataDir, what.game), JSON.stringify(what) + "\n", { retries: 20 });
 }
 const beforeOf = campaign => "." + campaign + ".before-" + crypto.randomBytes(4).toString("hex");
 
@@ -33,11 +33,11 @@ function settle(dataDir, what, stands) {
   if (what.publish) {
     const dir = library(dataDir), now = path.join(dir, what.publish.campaign), before = path.join(dir, what.publish.before);
     if (stands) discard(before);
-    else if (fs.existsSync(before)) { discard(now); fs.renameSync(before, now); }
+    else if (fs.existsSync(before)) { discard(now); SafeWrite.move(before, now); }
     if (fs.existsSync(dir)) SafeWrite.flushFolder(dir);
   } else if (!stands) {
     const dir = path.join(dataDir, "games", what.game), gone = path.join(dataDir, "games", ".deleted-" + what.game + "-" + crypto.randomBytes(4).toString("hex")); // out of the list in one step, as the game library does it
-    if (fs.existsSync(dir)) { fs.renameSync(dir, gone); discard(gone); }
+    if (fs.existsSync(dir)) { SafeWrite.move(dir, gone); discard(gone); }
   }
   fs.rmSync(fileOf(dataDir, what.game), { force: true });
 }
@@ -61,7 +61,11 @@ function flushTree(dir) {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
     const at = path.join(dir, e.name);
     if (e.isDirectory()) flushTree(at);
-    else if (e.isFile()) { const fd = fs.openSync(at, "r+"); try { fs.fsyncSync(fd); } catch (x) { if (!NO_FLUSH.includes(x.code)) throw x; } finally { fs.closeSync(fd); } }
+    else if (e.isFile()) {
+      // Windows flushes only a file that may be written, and a copy of a read-only file (a campaign from a CD or a ZIP) is read-only too
+      const windows = process.platform === "win32"; if (windows) fs.chmodSync(at, 0o666);
+      const fd = fs.openSync(at, windows ? "r+" : "r"); try { fs.fsyncSync(fd); } catch (x) { if (!NO_FLUSH.includes(x.code)) throw x; } finally { fs.closeSync(fd); }
+    }
   }
   SafeWrite.flushFolder(dir);
 }

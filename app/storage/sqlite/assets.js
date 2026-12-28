@@ -38,7 +38,7 @@ function create(dataDir) {
       let found;
       try { found = measure(file, piece => { for (let at = 0; at < piece.length;) at += fs.writeSync(fd, piece, at); }); fs.fsyncSync(fd); } finally { fs.closeSync(fd); }
       if (found.digest !== digest || found.bytes !== bytes) throw new StorageError("SOURCE_CHANGED");
-      fs.renameSync(tmp, to);
+      SafeWrite.move(tmp, to);
     } catch (e) { try { fs.unlinkSync(tmp); } catch {} throw e; }
     changed.add(dir);
   }

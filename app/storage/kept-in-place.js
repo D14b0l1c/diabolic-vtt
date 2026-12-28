@@ -8,6 +8,7 @@ const SafeWrite = require("../engine/safe-write.js");
 const { StorageError } = require("./contract.js");
 const Files = require("./repositories/files.js");
 const Assets = require("./sqlite/assets.js");
+const Layout = require("./compat/layout.js");
 
 const JOB = "place-files";
 const state = async storage => (await storage.call("job.list", { limit: 100 })).find(j => j.id === JOB)?.state ?? "none";
@@ -29,6 +30,8 @@ async function place(storage, dataDir) {
   let need = 20e6; for (const f of files) need += f.bytes;
   try { const s = fs.statfsSync(dataDir), free = s.bavail * s.bsize; if (free < need) throw new StorageError("STORAGE_FULL", "Putting the files in their places takes about " + Math.ceil(need / 1e6) + " MB and there are " + Math.floor(free / 1e6) + " MB."); }
   catch (e) { if (e instanceof StorageError) throw e; } // not every system says
+  const unfit = Layout.placer();
+  for (const f of files) { const no = unfit(f.path); if (no) throw new StorageError("CONSTRAINT", "The path " + JSON.stringify(f.path) + " " + no + "."); }
   for (const f of files) {
     const file = path.join(dataDir, ...f.path.split("/")), tmp = file + ".placing.tmp";
     if (path.relative(dataDir, file).split(path.sep).join("/") !== f.path || f.path.split("/")[0] === "db") throw new StorageError("CONSTRAINT", "The path " + JSON.stringify(f.path) + " cannot be written here.");
@@ -41,7 +44,7 @@ async function place(storage, dataDir) {
     }
     const fd = fs.openSync(tmp, "r+"); try { fs.fsyncSync(fd); } finally { fs.closeSync(fd); }
     fs.utimesSync(tmp, new Date(), (f.modifiedAt + 0.01) / 1000); // the list of backups goes by it
-    fs.renameSync(tmp, file);
+    SafeWrite.move(tmp, file);
     folders.add(path.dirname(file));
   }
   for (const dir of folders) SafeWrite.flushFolder(dir);

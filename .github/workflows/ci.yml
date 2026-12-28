@@ -97,7 +97,7 @@ jobs:
         run: echo "Database on Windows for commit $GITHUB_SHA" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Storage suite
         shell: bash
-        run: node --test --test-concurrency=4 app/tests/storage/*.test.js app/tests/named-actions.test.js app/tests/passing-actions.test.js
+        run: node --test --test-concurrency=4 --test-timeout=300000 app/tests/storage/*.test.js app/tests/named-actions.test.js app/tests/passing-actions.test.js
       - name: The guide to the database and back, in PowerShell
         if: ${{ !cancelled() }}
         shell: powershell

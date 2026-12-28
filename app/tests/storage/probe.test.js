@@ -76,5 +76,6 @@ test("shared storage is refused, and storage that cannot be judged is said to be
   const windows = dir => checkFilesystem(dir, { platform: "win32" });
   assert.equal(windows("\\\\server\\games").ok, false);
   assert.equal(windows("\\\\?\\UNC\\server\\games").ok, false);
+  for (const at of ["\\\\server\\games", "\\\\?\\UNC\\server\\games"]) assert.equal(checkFilesystem("Z:\\games", { platform: "win32", real: () => at }).ok, false, "a drive letter for " + at);
   for (const dir of ["C:\\games", "\\\\?\\C:\\games"]) assert.deepEqual([windows(dir).ok, windows(dir).verified], [true, false], dir);
 });

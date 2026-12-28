@@ -23,9 +23,11 @@ const SHARED = { 0x6969: "NFS", 0x517b: "SMB", 0xff534d42: "SMB (CIFS)", 0xfe534
 const DISK = ["temporary folder", "wal", "transaction on disk"]; // when these fail it may be the disk and not the Node.js
 const FUSE = 0x65735546;
 // { ok, verified, detail } for the storage a folder is on. verified false: it may be fine, but this program cannot tell.
-function checkFilesystem(dir, { platform = process.platform, statfs = fs.statfsSync } = {}) {
+function checkFilesystem(dir, { platform = process.platform, statfs = fs.statfsSync, real = fs.realpathSync.native } = {}) {
   if (platform === "win32") {
-    if (/^\\\\(?![?.]\\[A-Za-z]:)/.test(path.win32.resolve(dir))) return { ok: false, verified: true, detail: "It is a network path (" + dir.slice(0, 2) + "...)." };
+    let at = path.win32.resolve(dir);
+    try { at = real(at); } catch {} // a drive letter, or a link, that stands for a folder of another computer: this gives its name there
+    if (/^\\\\(?![?.]\\[A-Za-z]:)/.test(at) || /^\\\\(?![?.]\\[A-Za-z]:)/.test(path.win32.resolve(dir))) return { ok: false, verified: true, detail: "It is a network path (" + dir.slice(0, 2) + "...)." };
     return { ok: true, verified: false, detail: "Windows does not say here whether a drive letter is a network drive." };
   }
   if (platform !== "linux") return { ok: true, verified: false, detail: "The kind of storage is not checked on this system." };

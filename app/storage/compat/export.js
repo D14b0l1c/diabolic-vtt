@@ -47,13 +47,15 @@ async function exportFiles(dataDir, out, { generation, ...runtime } = {}) {
     const place = Generations.inspect(dataDir), id = generation || place.generation || (place.generations.length === 1 ? place.generations[0] : "");
     if (!id) throw new StorageError("RECOVERY_NEEDED", "Say which copy: " + place.generations.join(", ") + ".");
     const storage = Direct.open(dataDir, id, sqlite), assets = Assets.create(dataDir), stage = to + ".unfinished-" + crypto.randomBytes(4).toString("hex");
-    const report = { generation: id, files: 0, bytes: 0, kinds: {} }, paths = new Set();
+    const report = { generation: id, files: 0, bytes: 0, kinds: {} }, paths = new Set(), unfit = Layout.placer();
     fs.mkdirSync(path.dirname(to), { recursive: true });
     fs.mkdirSync(stage);
     // a file is never written over another, and never outside the folder
     const put = ({ path: name, kind, modifiedAt, bytes }, write) => {
       const file = path.join(stage, ...name.split("/"));
       if (paths.has(name) || path.relative(stage, file).split(path.sep).join("/") !== name) throw new StorageError("CONSTRAINT", "The path " + JSON.stringify(name) + " cannot be written here.");
+      const no = unfit(name);
+      if (no) throw new StorageError("CONSTRAINT", "The path " + JSON.stringify(name) + " " + no + ".");
       paths.add(name);
       fs.mkdirSync(path.dirname(file), { recursive: true });
       write(file, { flag: "wx", mode: kind === "sign-in" ? 0o600 : 0o666 });
@@ -81,7 +83,7 @@ async function exportFiles(dataDir, out, { generation, ...runtime } = {}) {
         put(f, (file, how) => { fs.writeFileSync(file, "", how); if (f.digest) fs.copyFileSync(assets.pathOf(f.digest), file); });
       }
       if (fs.existsSync(to)) fs.rmdirSync(to);
-      fs.renameSync(stage, to);
+      SafeWrite.move(stage, to);
       SafeWrite.flushFolder(path.dirname(to));
     } catch (e) { fs.rmSync(stage, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 }); throw e; }
     finally { storage.close(); }

@@ -103,8 +103,8 @@ function begin(lock, installation, sqlite) {
       finish: () => tried(() => {
         lock.check();
         closed();
-        SafeWrite.replaceFile(path.join(staging, MANIFEST), signed({ format: FORMAT, installation, generation: id, createdAt: at, schemaVersion: migrations.length }));
-        fs.renameSync(staging, path.join(all, id));
+        SafeWrite.replaceFile(path.join(staging, MANIFEST), signed({ format: FORMAT, installation, generation: id, createdAt: at, schemaVersion: migrations.length }), { retries: 20 });
+        SafeWrite.move(staging, path.join(all, id));
         SafeWrite.flushFolder(all);
         SafeWrite.flushFolder(lock.dir);
         return id;

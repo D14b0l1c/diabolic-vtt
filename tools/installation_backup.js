@@ -34,6 +34,7 @@ const { probe } = require("../app/storage/sqlite/probe.js");
 const Direct = require("../app/storage/sqlite/direct.js");
 const Assets = require("../app/storage/sqlite/assets.js");
 const Repositories = { games: require("../app/storage/repositories/games.js"), files: require("../app/storage/repositories/files.js") };
+const Layout = require("../app/storage/compat/layout.js");
 const { inPlace } = require("../app/storage/kept-in-place.js");
 const { NOTE } = require("../app/storage/legacy/games-in-database.js"); // in a set that has it, the games are in its database
 const { SEMVER } = require("../app/version.js");
@@ -152,13 +153,13 @@ function drop(root, rel) {
 const discard = dir => fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 });
 
 // The path with its links followed, also when the last parts of it are not there yet.
-function realPath(p) { try { return fs.realpathSync(p); } catch { return path.dirname(p) === p ? p : path.join(realPath(path.dirname(p)), path.basename(p)); } }
+function realPath(p) { try { return fs.realpathSync.native(p); } catch { return path.dirname(p) === p ? p : path.join(realPath(path.dirname(p)), path.basename(p)); } }
 const inside = (dir, parent) => { const r = path.relative(parent, dir); return r === "" || (r !== ".." && !r.startsWith(".." + path.sep) && !path.isAbsolute(r)); };
 function folder(p, what) {
   let s;
   try { s = fs.statSync(p); } catch (e) { refuse(e.code === "ENOENT" ? `There is no folder ${p} (${what}).` : `${p} cannot be read (${e.code}).`); }
   if (!s.isDirectory()) refuse(`${p} is not a folder (${what}).`);
-  return fs.realpathSync(p);
+  return fs.realpathSync.native(p);
 }
 function room(dir, bytes) {
   let s;
@@ -193,7 +194,9 @@ async function snapshot(data, to) {
       try { c = copy(at(data, rel), at(to, rel), rel); }
       catch (e) {
         if (e instanceof Refusal) throw e;
-        if (!["ENOENT", "ENOTDIR", "ELOOP", "EISDIR"].includes(e.code)) refuse(`${shown(rel)} cannot be read (${e.code}). Run this command as the account that runs the server.`);
+        // Windows gives out no file that is being written or deleted at this moment: it is tried again with what changed
+        const busy = process.platform === "win32" && ["EBUSY", "EPERM", "EACCES"].includes(e.code) && round < ROUNDS / 2;
+        if (!busy && !["ENOENT", "ENOTDIR", "ELOOP", "EISDIR"].includes(e.code)) refuse(`${shown(rel)} cannot be read (${e.code}). Run this command as the account that runs the server.`);
       }
       if (c && c.key === f.key) copied.set(rel, c); else { drop(to, rel); changed.add(rel); }
     }
@@ -251,7 +254,7 @@ async function backup({ data, to, keep }, say = console.log) {
     if (checked.problems.length) refuse("The set is not as it should be: " + checked.problems.slice(0, 5).join(" "));
     body.unreadableGames = checked.unreadable;
     flushFolders(path.join(set, DATA));
-    writing(() => SafeWrite.replaceFile(path.join(set, MANIFEST), JSON.stringify({ ...body, sha256: sumOf(body) }, null, 1) + "\n", { flag: "wx", mode: 0o600 }), MANIFEST);
+    writing(() => SafeWrite.replaceFile(path.join(set, MANIFEST), JSON.stringify({ ...body, sha256: sumOf(body) }, null, 1) + "\n", { flag: "wx", mode: 0o600, retries: 20 }), MANIFEST);
     SafeWrite.flushFolder(target);
 
     const total = files.reduce((n, f) => n + f.bytes, 0), unknown = files.filter(f => f.kind === "unknown").map(f => f.path);
@@ -290,8 +293,7 @@ function sets(target) {
 // Why a path in a list may not be used on this system, or "".
 function pathProblem(rel, platform = process.platform) {
   if (typeof rel !== "string" || !rel || rel.includes("\0") || rel.split("/").some(p => !p || p === "." || p === "..")) return "leads out of the folder";
-  if (platform === "win32" && rel.split("/").some(p => /[<>:"|?*\\\x00-\x1f]|[. ]$/.test(p) || /^(con|prn|aux|nul|com\d|lpt\d)(\.|$)/i.test(p))) return "is not a name that Windows allows";
-  return "";
+  return Layout.placer(platform)(rel);
 }
 function manifestOf(set) {
   let raw;
@@ -394,7 +396,7 @@ async function restore({ set, to }, say = console.log) {
   } catch (e) { discard(existed ? stage : target); throw e; }
   for (const name of fs.readdirSync(stage)) {
     if (fs.existsSync(path.join(target, name))) discard(path.join(target, name)); // a folder with no file in it
-    fs.renameSync(path.join(stage, name), path.join(target, name));
+    SafeWrite.move(path.join(stage, name), path.join(target, name));
   }
   fs.rmdirSync(stage);
   SafeWrite.flushFolder(target);
