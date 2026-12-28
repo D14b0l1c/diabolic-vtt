@@ -9846,13 +9846,24 @@ function chamberWake() {
     if (provoked) for (const o of state.tokens) if (o.map === t.map && o.encounter === t.encounter && o.waits) delete o.waits;
   }
 }
+// Where one of an encounter's creatures is put down: its rolled square, or the nearest free one when that is taken. A creature
+// that keeps to a chamber takes a free square inside it as long as there is one (inside: the chamber's squares, nearest
+// first); in a full chamber it stands on the nearest free square of the map, and still waits for its chamber.
+function encounterSquare(map, spot, inside) {
+  const taken = state.tokens.filter(o => o.map === map);
+  for (const p of inside || []) {
+    const own = freeSquare(map, p.x, p.y, []), got = freeSquare(map, p.x, p.y, taken);
+    if (got.x === own.x && got.y === own.y) return got;
+  }
+  return freeSquare(map, spot.x, spot.y, taken);
+}
 function encounterPlaced(ahead) {
   const { table, map, level, rolled } = ahead, label = publicRoomLabel(map, "this road");
   const say = text => chat({ sys: true, secret: true, text: "🔒 " + text });
-  for (const spot of rolled.squares) {
+  for (const [i, spot] of rolled.squares.entries()) {
     roomFor("tokens", state.tokens.length);
     const t = { id: crypto.randomUUID(), url: require("./engine/picture-url.js").pictureUrl(table.token), name: table.creature, kind: "monster", owner: "", sheetId: "", map,
-      ...freeSquare(map, spot.x, spot.y, state.tokens.filter(o => o.map === map)), size: 1, hidden: rolled.group === "ambush", ...(rolled.group === "ambush" ? { ambush: true } : {}), conds: [], encounter: table.name, ...(rolled.passive && rolled.box ? { waits: rolled.box } : {}) };
+      ...encounterSquare(map, spot, rolled.chamber && rolled.chamber[i]), size: 1, hidden: rolled.group === "ambush", ...(rolled.group === "ambush" ? { ambush: true } : {}), conds: [], encounter: table.name, ...(rolled.passive && rolled.box ? { waits: rolled.box } : {}) };
     state.tokens.push(t);
     // a creature with forms takes the form of the ground it stands on, quietly: nothing changed that anyone had seen
     const forms = typeof CREATURE_FORMS !== "undefined" ? CREATURE_FORMS : [], who = forms.length ? CreatureForms.identify(t, forms) : null;
