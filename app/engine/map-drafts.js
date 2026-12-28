@@ -10,6 +10,7 @@ const MapKits = require("./map-kits.js");
 const SceneCompile = require("./scene-compile.js");
 const VisionRuntime = require("./vision-runtime.js");
 const Elevation = require("./elevation.js");
+const Atlas = require("./atlas.js");
 
 const LIMITS = Object.freeze({ projects: 100, boards: 100, undo: 100, undoBytes: 4 * 1024 * 1024, receipts: 256, edits: 64, editBytes: 1024 * 1024, open: 8, leaseMs: 60000,
   releases: 500, assets: 100, assetBytes: 20e6, allAssetBytes: 500e6 });
@@ -37,6 +38,7 @@ function nameOf(v) {
 }
 const sceneRefusal = e => new DraftError(e.code === "BAD_COMMAND" ? 400 : e.code === "TOO_LARGE" || e.code === "TOO_MANY" ? 413 : 422, e.code, e.message, { ids: e.ids });
 function drawn(make) { try { return make(); } catch (e) { if (e instanceof SceneModel.SceneError) throw sceneRefusal(e); throw e; } }
+function mapped(make) { try { return make(); } catch (e) { if (e instanceof Atlas.AtlasError) refuse(e.code === "TOO_MANY" ? 413 : 422, e.code, e.message, { ids: e.ids }); throw e; } }
 
 // ----- one draft: what it is, and what one saved edit makes of it. Reading the edits back after a restart takes the same steps. -----
 const newDraft = scene => ({ revision: 0, scene, undo: [], redo: [], receipts: [] });
@@ -84,6 +86,42 @@ function create({ store, kits = [], now = Date.now, alive = () => true, warn = (
   const told = r => ({ releaseId: r.id, revision: r.revision, version: r.version, name: r.name, url: r.url, publishedAt: r.publishedAt });
   const assetsOf = p => p.assets || [];
   const sourceOf = p => p.from || p.id; // the project it was first drawn in: the same drawing keeps its release ids from one server to the next
+  // ----- the region map (engine/atlas.js), kept with the project: { revision, atlas, receipts } -----
+  const atlasOf = p => p.atlas || { revision: 0, atlas: Atlas.EMPTY, receipts: [] };
+  const gridsOf = p => new Map(p.boards.map(b => [b.id, opened(p.id, b.id).draft.scene.grid]));
+  // What the game would get of it: { findings, release (null while there is an error) }. exitsOn(url): the areas of a map that lead
+  // away by themselves already.
+  function atlasRelease(project, exitsOn) {
+    const { atlas } = atlasOf(project), nameOfBoard = id => boardOf(project, id).name, sceneOf = id => opened(project.id, id).draft.scene, T = Geometry.TICKS;
+    const at = new Map(atlas.anchors.map(a => [a.id, a])), ends = new Set([...atlas.links.flatMap(l => [l.from, l.to]), ...(atlas.start ? [atlas.start] : [])]), used = new Set([...ends].map(id => at.get(id).boardId));
+    const doorsOf = id => new Map(sceneOf(id).entities.filter(e => e.kind === "opening" && e.type === "door").map(e => [e.id, e])), doors = new Map([...used].flatMap(id => [...doorsOf(id)].map(([door, e]) => [door, { board: id, e }])));
+    const findings = Atlas.findings(atlas, nameOfBoard, new Set([...doors].filter(([, d]) => d.e.locked).map(([id]) => id))), say = (code, message, ids) => findings.push({ severity: "error", code, message, ids });
+    const maps = {}, areas = {}, points = {}, spaces = new Map();
+    for (const id of used) {
+      const r = releasesOf(project, id).slice(-1)[0], { revision } = opened(project.id, id).draft;
+      if (!r) say("NOT_IN_GAME", "“" + nameOfBoard(id) + "” is not in the game yet. Open it and put it in the game first.", [id]);
+      else if (r.revision !== revision) say("OUT_OF_DATE", "“" + nameOfBoard(id) + "” has been changed since it was put in the game. Put it in the game again first.", [id]);
+      else { maps[id] = r.url; spaces.set(id, Geometry.createSpace(Geometry.playGrid(sceneOf(id).grid))); }
+    }
+    for (const id of ends) {
+      const a = at.get(id), space = spaces.get(a.boardId); if (!space) continue;
+      const p = space.toPicture(a.at.map(v => v * T)), q = space.toPicture(a.at.map((v, i) => (v + a.size[i]) * T)); areas[id] = [p.x, p.y, q.x, q.y].map(v => Math.max(0, Math.min(1, v)));
+      if (exitsOn(maps[a.boardId]).some(e => e[0] < areas[id][2] && areas[id][0] < e[2] && e[1] < areas[id][3] && areas[id][1] < e[3])) say("OVERLAPS_EXIT", "“" + a.name + "” lies on a way out that map has already.", [id]);
+    }
+    for (const l of atlas.links) for (const n of l.needs || []) if (n.kind === "doorOpen") {
+      const d = doors.get(n.doorId); if (!d || d.board !== at.get(l.from).boardId) { say("NO_DOOR", "The door that “" + l.name + "” needs is not in the room it leaves from.", [l.id]); continue; }
+      const space = spaces.get(d.board); if (!space) continue;
+      const w = sceneOf(d.board).entities.find(e => e.id === d.e.parentId), part = (d.e.offsetTicks + d.e.widthTicks / 2) / Geometry.length(w.a, w.b), m = space.toPicture(w.a.map((v, i) => v + (w.b[i] - v) * part)); points[n.doorId] = [m.x, m.y];
+    }
+    if (findings.some(f => f.severity === "error")) return { findings, release: null };
+    const keep = a => ends.has(a.id), body = { id: sourceOf(project), name: project.name, atlas: { ...atlas, anchors: atlas.anchors.filter(keep), places: atlas.places.map(({ boardId, ...p }) => used.has(boardId) ? { ...p, boardId } : p) }, maps, areas, doors: points };
+    return { findings, release: { ...body, releaseId: "atl_" + fingerprint(body).slice(0, 32) } };
+  }
+  function atlasShown(project, table) {
+    const { revision, atlas } = atlasOf(project), { findings, release } = atlasRelease(project, table.exitsOn), there = table.releaseOf(sourceOf(project));
+    return { projectId: project.id, name: project.name, revision, atlas, findings, inGame: !there ? null : { current: !!release && release.releaseId === there },
+      boards: project.boards.map(b => { const { scene } = opened(project.id, b.id).draft; return { id: b.id, name: b.name, columns: scene.grid.columns, rows: scene.grid.rows, doors: scene.entities.filter(e => e.kind === "opening" && e.type === "door").map(e => ({ id: e.id, secret: !!e.secret, locked: !!e.locked })) }; }) };
+  }
   // What an edit names must be there: the kit and its picture, and the project's own picture under the grid.
   function checkNames(project, scene, was) {
     const gone = MapKits.missing(kits, scene, was);
@@ -290,10 +328,33 @@ function create({ store, kits = [], now = Date.now, alive = () => true, warn = (
       return told(release);
     },
 
+    // The region map as the DM last saved it, and what the game has of it. table: { releaseOf(id): the release in the game or null,
+    // exitsOn(url), install(release) }.
+    atlas: (gameId, projectId, table) => atlasShown(projectOf(gameId, projectId), table),
+    // The whole region map again, checked, in place of revision expectedRevision.
+    saveAtlas(gameId, projectId, input, table) {
+      const project = projectOf(gameId, projectId); fields(input, ["operationId", "expectedRevision", "atlas"]);
+      const was = atlasOf(project), request = fingerprint(input), done = was.receipts.find(r => r.operationId === input.operationId);
+      if (done && done.request !== request) refuse(409, "OPERATION_REUSED", "That operationId was used for another change.");
+      if (done) return atlasShown(project, table);
+      if (input.expectedRevision !== was.revision) refuse(409, "STALE_REVISION", "The region map was changed on another screen. Load it again before you go on.", { revision: was.revision });
+      const atlas = mapped(() => Atlas.validate(input.atlas, gridsOf(project)));
+      const next = { ...project, revision: project.revision + 1, atlas: { revision: was.revision + 1, atlas, receipts: [...was.receipts, { operationId: input.operationId, request }].slice(-32) } };
+      saving(() => store.saveProject(next)); return atlasShown(next, table);
+    },
+    // The game gets the region map as it is at expectedRevision, in place of the one it had of this project. The same again changes nothing.
+    publishAtlas(gameId, projectId, input, table) {
+      const project = projectOf(gameId, projectId); fields(input, ["operationId", "expectedRevision"]);
+      if (input.expectedRevision !== atlasOf(project).revision) refuse(409, "STALE_REVISION", "The region map was changed on another screen. Load it again before you go on.", { revision: atlasOf(project).revision });
+      const { findings, release } = atlasRelease(project, table.exitsOn); if (!release) refuse(422, "NOT_PLAYABLE", findings.find(f => f.severity === "error").message, { findings });
+      if (table.releaseOf(release.id) !== release.releaseId) saving(() => table.install(release));
+      return atlasShown(project, table);
+    },
+
     // The projects of a game to take elsewhere, as engine/map-atlas-pack.js writes them. addressOf(url): the address a map of the game gets
     // there, or null when the game has it no more.
     pack(gameId, addressOf) {
-      return store.projects().filter(p => p.gameId === gameId).map(p => ({ id: sourceOf(p), name: p.name,
+      return store.projects().filter(p => p.gameId === gameId).map(p => ({ id: sourceOf(p), name: p.name, ...(p.atlas ? { atlas: p.atlas.atlas } : {}),
         pictures: assetsOf(p).map(({ digest, mime, bytes, width, height, name, creator, license }) => ({ digest, mime, bytes, width, height, name, ...(creator ? { creator } : {}), license, read: () => store.readAsset(digest) || refuse(500, "DRAFT_DAMAGED", "The picture " + name + " is missing from the server's data.") })),
         boards: p.boards.map(b => {
           const { draft } = opened(p.id, b.id), r = releasesOf(p, b.id).slice(-1)[0], map = r && addressOf(r.url);
@@ -309,7 +370,7 @@ function create({ store, kits = [], now = Date.now, alive = () => true, warn = (
         saving(() => {
           for (const a of p.pictures) store.saveAsset(a.digest, a.read());
           for (const b of p.boards) store.saveCopy(id, b.id, copyOf(newDraft(b.scene)));
-          store.saveProject({ version: 1, id, from: p.id, gameId, name: p.name, revision: 0, createdAt: new Date(now()).toISOString(), operationId: "", boards: p.boards.map(b => ({ id: b.id, name: b.name, ...operation })), assets: p.pictures.map(({ read, ...a }) => a),
+          store.saveProject({ version: 1, id, from: p.id, gameId, name: p.name, revision: 0, createdAt: new Date(now()).toISOString(), operationId: "", ...(p.atlas ? { atlas: { revision: 0, atlas: p.atlas, receipts: [] } } : {}), boards: p.boards.map(b => ({ id: b.id, name: b.name, ...operation })), assets: p.pictures.map(({ read, ...a }) => a),
             releases: p.boards.filter(b => b.published).map(({ id: boardId, published: r }) => ({ id: r.releaseId, boardId, revision: r.current ? 0 : null, version: r.version, name: r.name, url: r.map, publishedAt: new Date(now()).toISOString(), ...operation })) });
         });
         taken++;

@@ -41,6 +41,7 @@ const ROUTES = Object.freeze([
   { path: "/api/rules-catalog", need: "player" },
   { path: "/api/rules-catalog/entry", need: "player" },
   { path: "/api/upload", need: "player" },
+  { path: "/api/play/atlas", need: "player" },   // the region maps, as far as the asking screen may know them
   { path: "/api/saved-heroes", need: "player" },  // which of them a player is offered is decided by the server (savedHeroList)
   // the DM's own routes
   { prefix: "/api/local-ai/", need: "dm" },

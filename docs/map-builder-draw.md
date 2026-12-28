@@ -20,6 +20,7 @@ It is off unless the server is started with `MAP_BUILDER=1` (`DVTT_MAP_BUILDER=1
 
 12. **See as a hero:** press where a hero stands. What the hero cannot see from there turns dark.
 13. **Put it in the game:** the room becomes one of the game's maps. Choose it in the Map tab to play on it. [What players get of it](map-publishing.md).
+14. **Region map:** ties the rooms of the project together, so that heroes can go from one to another. [How](region-maps.md).
 
 **Look around** drags the view. Ctrl and the mouse wheel zoom, and **Fit** shows the whole room. **Undo** and **Redo** (Ctrl+Z, Ctrl+Y) reach back 100 changes, also on another day. **Layers** locks the floors, things or walls so that a press goes past them.
 

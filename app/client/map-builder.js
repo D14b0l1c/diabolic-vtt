@@ -76,7 +76,7 @@ const MapBuilder = (() => {
       image.onload = () => { entry.ready = true; paint(); }; image.src = ContentKey.src(a.url);
     }
   }
-  const known = name => { const [kit] = String(name).split("/"), p = scene && scene.packRefs.find(x => x.id === kit), k = p || kits.find(x => x.id === kit); return k ? arts.get(name + "@" + k.version) || null : null; };
+  const known = (name, of = scene) => { const [kit] = String(name).split("/"), p = of && of.packRefs.find(x => x.id === kit), k = p || kits.find(x => x.id === kit); return k ? arts.get(name + "@" + k.version) || null : null; };
   const art = name => { const a = known(name); return a && a.ready ? a : null; };
   const squaresOf = name => { const a = known(name); return a && a.squares; };
   const kindOf = kinds => kits.flatMap(k => k.assets.filter(a => kinds.includes(a.kind)).map(a => ({ kit: k, a })));
@@ -301,7 +301,7 @@ const MapBuilder = (() => {
   }
   const failed = e => say(e.message || "That could not be done.", true);
 
-  el.innerHTML = `<header><h2>Draw a room</h2><label>Room <select id="mbBoards"></select></label><button type="button" data-do="new">New room</button>
+  el.innerHTML = `<header><h2>Draw a room</h2><label>Room <select id="mbBoards"></select></label><button type="button" data-do="new">New room</button><button type="button" data-do="region">Region map</button>
       <button type="button" id="mbUndo" data-do="undo">Undo</button><button type="button" id="mbRedo" data-do="redo">Redo</button>
       <span class="mb-zoom"><button type="button" data-do="out" aria-label="Smaller">−</button><button type="button" data-do="fit">Fit</button><button type="button" data-do="in" aria-label="Larger">+</button></span>
       <span id="mbSaved" role="status"></span><button type="button" id="mbClose" data-do="close">Close</button></header>
@@ -317,6 +317,7 @@ const MapBuilder = (() => {
       else if (d.do === "check") { await idle(); if (!queue.length) { verdict = await ask("POST", "/" + at.project + "/validate", { boardId: at.board }); refresh(); } }
       else if (d.do === "put") { b.disabled = true; try { await put(); } finally { if (b.isConnected) b.disabled = false; } }
       else if (d.do === "new" || d.do === "cancel") { forming = d.do === "new"; making = null; refresh(); if (forming) $("#mbNew input").focus(); }
+      else if (d.do === "region") { await idle(); if (queue.length) return say("Your last change is not saved yet.", true); if (at) await RegionBuilder.open(at.project); else say("Make a room first.", true); }
       else if (d.do === "undo" || d.do === "redo") await back(d.do);
       else if (d.do === "in") zoom(square * 1.25); else if (d.do === "out") zoom(square / 1.25); else if (d.do === "fit") { if (scene) fit(); }
       else if (d.do === "turn") spin(); else if (d.do === "remove") remove();
@@ -354,5 +355,5 @@ const MapBuilder = (() => {
     try { await idle(); await list(); say(""); if (at && !queue.length) await openBoard(at.project, at.board); else if (!at) { const p = projects.find(x => x.boards.length); if (p) await openBoard(p.id, p.boards[p.boards.length - 1].id); else forming = true; } refresh(); }
     catch (e) { failed(e); }
   }
-  return { open };
+  return { open, artOf: of => name => { const a = known(name, of); return a && a.ready ? a : null; } };
 })();

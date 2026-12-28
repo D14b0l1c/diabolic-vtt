@@ -65,7 +65,7 @@ const GameLibrary = require("./engine/game-library.js");
 const CampaignExport = require("./engine/campaign-export.js");
 const Creator = require("./engine/campaign-creator.js"), CampaignPackage = require("./engine/campaign-package.js"); // the Campaign Creator (docs/campaign-creator.md)
 const CampaignTheme = require("./engine/campaign-theme.js");
-const MapDrafts = require("./engine/map-drafts.js"), MapDraftFiles = require("./engine/map-draft-files.js"), MapKits = require("./engine/map-kits.js"), MapAtlasPack = require("./engine/map-atlas-pack.js"); // rooms being drawn (docs/map-drafts.md)
+const MapDrafts = require("./engine/map-drafts.js"), MapDraftFiles = require("./engine/map-draft-files.js"), MapKits = require("./engine/map-kits.js"), MapAtlasPack = require("./engine/map-atlas-pack.js"), Atlas = require("./engine/atlas.js"), AtlasTravel = require("./engine/atlas-travel.js"); // rooms being drawn (docs/map-drafts.md)
 
 const PORT = Number(process.env.PORT || 3000);
 const CONTENT_DIR = path.resolve(process.env.CONTENT_DIR || "/content"); // the deployment's campaign pack (read-only)
@@ -3101,6 +3101,7 @@ function viewFor(c, sight = sightFor(c)) {
   const base = { map: state.map, sheets: c.dm ? state.sheets : playerSheets(sight, c), grid: state.grid, gridStyle: state.gridStyle, groups: state.groups.filter(g => g && Array.isArray(g.members) && g.members.includes(c.name)), teams: teamsView(), ...carriedLightsFor(c), ...pinsFor(c, sight), ...drawingsFor(c, sight) };
   if (typeof foeHpShown === "function" && !foeHpShown()) base.monsterHp = false; // the DM's switch "Players see monster HP" is off
   if (typeof paused === "function" && paused()) base.paused = true;
+  if (typeof gameAtlases === "function" && gameAtlases().length) base.regionMap = true; // the page asks for it when it is opened (/api/play/atlas)
   if (typeof partyView === "function") Object.assign(base, partyView(c));
   if (typeof sneakView === "function") Object.assign(base, sneakView(c)); // badges on heroes out of sight: the DM's, and a player's own
   if (typeof grantedFor === "function" && !c.dm) Object.assign(base, grantedFor(c), itemCardsFor(c));
@@ -3146,7 +3147,7 @@ function viewFor(c, sight = sightFor(c)) {
 function send(c, msg) { c.res.write(`data: ${JSON.stringify(msg)}\n\n`); }
 function broadcast(msg, dmOnly) { for (const c of clients) if (!dmOnly || c.dm) send(c, msg); }
 // each screen gets its own view; the maps with vision are looked up once for all of them
-function broadcastState() { if(typeof combatMovement!=="undefined")combatMovement.reconcile(state); if (typeof recordVisits === "function") recordVisits(); if (typeof recordDiscoveries === "function" && recordDiscoveries()) broadcastCatalog(); if (typeof runGoalRules === "function") runGoalRules(); if (typeof storyRun === "function") storyRun(); if (typeof guidedRun === "function") guidedRun(); const maps = visionMaps(); explore(maps); const veiled = typeof veiledTokens === "function" ? veiledTokens() : new Set(); veilSent = [...veiled].join(); for (const c of clients) send(c, { type: "state", state: viewFor(c, sightFor(c, maps, veiled)) }); }
+function broadcastState() { if(typeof combatMovement!=="undefined")combatMovement.reconcile(state); if (typeof recordVisits === "function") recordVisits(); if (typeof recordDiscoveries === "function" && recordDiscoveries()) broadcastCatalog(); if (typeof atlasDiscover === "function" && atlasDiscover()) save(); if (typeof runGoalRules === "function") runGoalRules(); if (typeof storyRun === "function") storyRun(); if (typeof guidedRun === "function") guidedRun(); const maps = visionMaps(); explore(maps); const veiled = typeof veiledTokens === "function" ? veiledTokens() : new Set(); veilSent = [...veiled].join(); for (const c of clients) send(c, { type: "state", state: viewFor(c, sightFor(c, maps, veiled)) }); }
 
 // who may see a chat entry: public, DM-only (secret rolls), to the DM, private to people, or a group
 function canSee(e, c) {
@@ -4811,7 +4812,7 @@ const noDM = () => ![...clients].some(c => c.dm) || Date.now() - dmActed > DM_ID
 // and what a player would do to the game waits. The DM can still move tokens and correct hit points. It holds only while a
 // DM's screen is connected, so a table whose DM has gone is never stuck.
 const paused = () => state.paused === true && !screenless();
-const PAUSE_HOLDS = new Set(["move", "tokenFly", "fightDo", "fightReact", "fightLost", "fightDefend", "initDone", "initDash", "turnMark", "exploreDo", "npcDo", "thingTake", "doorTry", "playerDoor", "exitAnswer", "joinAnswer", "storyGo", "sheetHeal", "sheetRest", "castSpell", "candyUse", "essenceUse"]);
+const PAUSE_HOLDS = new Set(["move", "tokenFly", "fightDo", "fightReact", "fightLost", "fightDefend", "initDone", "initDash", "turnMark", "exploreDo", "npcDo", "thingTake", "doorTry", "playerDoor", "exitAnswer", "atlasTravel", "joinAnswer", "storyGo", "sheetHeal", "sheetRest", "castSpell", "candyUse", "essenceUse"]);
 // The players are guided (asked what they would like to do in a room, asked whether they come along when a friend walks out)
 // whenever the table lets things happen by themselves: the DM's switch "Monsters and fights come by themselves" is on (it is
 // unless the DM unticks it), or no DM is at work. A DM who is busy never takes these questions away by pressing something:
@@ -7746,7 +7747,7 @@ function act(a) {
   if (!dm && typeof paused === "function" && paused() && PAUSE_HOLDS.has(a.type)) { broadcastState(); return { message: "The game is paused." }; }
   let reply; // what the sender is told in the answer to its request; most actions answer with nothing
   // Track departures across every room-changing action, independent of how the DM moves heroes.
-  const priorRooms = ["move", "map", "room", "teamRoom", "travel", "embark", "lairGroupOpen", "sheetDelete", "campaignReset"].includes(a.type)
+  const priorRooms = ["move", "atlasTravel", "map", "room", "teamRoom", "travel", "embark", "lairGroupOpen", "sheetDelete", "campaignReset"].includes(a.type)
     ? new Set(state.sheets.filter(sh => !sh.role).map(sh => sh.room)) : null;
   switch (a.type) {
     case "map": if (dm && validMap(a.url)) { if(typeof sealedDepartures==="function"&&sealedDepartures(state.sheets.filter(s=>!s.role),a.url)){reply={message:LairExitSeal.MESSAGE};break;} const meet = typeof encounterSent === "function" ? encounterSent(a.url, state.sheets.filter(s => !s.role)) : () => {}; state.map = a.url; state.sheets.filter(s => !s.role).forEach(s => moveHero(s, a.url)); chat({ sys: true, text: `The whole party moves to ${publicRoomLabel(a.url, "a new room")}.` }); meet(); } break;
@@ -7826,6 +7827,7 @@ function act(a) {
     case "fightReact": { if (dm) return; reply = fightReact(a, who); break; }
     case "fightLost": { if (dm) return; reply = fightLost(a, who); break; }
     case "fightDefend": { reply = fightDefend(a, who, dm); break; }
+    case "atlasTravel": { reply = atlasTravel(a, sender); break; }
     case "exitAnswer": { if (dm) return; reply = exitAnswer(a, who); break; }
     case "storyGo": { if (dm) return; const c = clientsForDoor(a.connection, who), sh = c && doorHero(c); if (!sh) return; reply = storyGo(sh); break; }
     case "joinAnswer": { if (dm) return; reply = joinAnswer(a, who); break; }
@@ -8823,7 +8825,7 @@ function act(a) {
       if (typeof forgetExplored === "function") forgetExplored(); // a new night: nothing is explored yet
       const first = (catalog().maps[0] || {}).url || state.map;
       state.campaign = { round: 0, trust: 0, essences: [], clues: [false, false, false, false, false], lockL: null };
-      state.expedition = null; for (const k of ["sneak", "night", "rolledRooms", "reactions", "pendingHit", "monsterTurn", "monsterMove", "moveRound", "fall", "rescue", "leftSaid", "behind", "askedOf", "placeShut", "onward", "counted", "bands", "exitAsk", "leaveAsks", "joinAsks", "loreDone", "guided", "guidedDue", "catalogNotes", "boons", "shapes", "timed", "hitDice", "picked", "dmAsks", "ammoUsed", "potionsUsed", "inspired"]) delete state[k]; state.visits = {}; state.progress = {}; state.counterplay = {}; state.init = {}; state.encounterRolls = []; state.monsterCombatRolls = [];
+      state.expedition = null; for (const k of ["sneak", "night", "rolledRooms", "reactions", "pendingHit", "monsterTurn", "monsterMove", "moveRound", "fall", "rescue", "leftSaid", "behind", "askedOf", "placeShut", "onward", "counted", "bands", "exitAsk", "leaveAsks", "joinAsks", "loreDone", "guided", "guidedDue", "catalogNotes", "boons", "shapes", "timed", "hitDice", "picked", "dmAsks", "ammoUsed", "potionsUsed", "inspired", "atlas"]) delete state[k]; state.visits = {}; state.progress = {}; state.counterplay = {}; state.init = {}; state.encounterRolls = []; state.monsterCombatRolls = [];
       // every active effect ends with the campaign, and so does the record of ended ones
       if (state.effects && state.effects.concentration) for (const k of Object.keys(state.effects.concentration.by)) { const t = effectToken(k); if (t && Array.isArray(t.conds)) t.conds = t.conds.filter(c => c !== "concentrating"); }
       if (state.effects) { const n = state.effects.ledger.effects.length; delete state.effects; if (n) chat({ sys: true, secret: true, text: `🔒 ${n} active ${n === 1 ? "effect" : "effects"} ended: the campaign was reset.` }); }
@@ -9920,9 +9922,8 @@ function walkTravel(sh, stop, map, at, going) {
 // A passage the story has not opened (exit.after) is left out, and so is a spot with no door while the lair seal holds.
 function playerExitsFor(ctx) {
   if (state.autoTravel === false || !ctx || !ctx.hero) return [];
-  const data = exitData(); if (!data) return [];
-  const out = [];
-  for (const exit of data.exits) {
+  const data = exitData(), out = typeof atlasWaysFor === "function" ? atlasWaysFor(ctx) : [];
+  if (data) for (const exit of data.exits) {
     if (exit.map !== ctx.url) continue;
     if (exit.after && !((state.ending || {}).done || []).includes(exit.after)) continue;
     let map = exit.to;
@@ -10091,6 +10092,150 @@ function leaveFor(sh, stop, map, at, came = [], quiet = false) {
   }
   encounterArrives(ahead);
   return { went: sh.id };
+}
+// ----- going from one drawn room to another (engine/atlas-travel.js; docs/region-maps.md) -----
+// The region maps the running game plays: its own file once the DM has put one in the game, else those its campaign brought. Read
+// again when the file or the maps change. A room whose map is gone is left out, with the ways to it.
+let atlasFile = { key: "", list: [] };
+function gameAtlases() {
+  if (typeof CONTENT === "undefined" || typeof AtlasTravel === "undefined") return []; // (tests run parts of this file on their own)
+  const own = path.join(GAME_DIR, AtlasTravel.FILE), mine = fs.existsSync(own), file = mine ? own : path.join(CONTENT, ...MapAtlasPack.FOLDER.split("/"), "travel.json");
+  let at = -1; try { at = fs.statSync(file).mtimeMs; } catch {}
+  const urls = new Set(catalog().maps.map(m => m.url)), key = [file, at, ...urls].join("|");
+  if (atlasFile.key === key) return atlasFile.list;
+  let list = [];
+  if (at >= 0) try { list = (mine ? AtlasTravel.read(JSON.parse(fs.readFileSync(file, "utf8"))) : MapAtlasPack.travel(CONTENT)).map(r => AtlasTravel.follow(r, url => (urls.has(url) ? url : null))); }
+    catch (e) { console.error("The region maps were not used: " + e.message); }
+  atlasFile = { key, list };
+  return list;
+}
+// for engine/map-drafts.js: what the game has, and putting a region map in it
+const atlasTable = {
+  releaseOf: id => (gameAtlases().find(r => r.id === id) || {}).releaseId || null,
+  exitsOn: map => ((exitData() || {}).exits || []).filter(e => e.map === map).map(e => e.area),
+  install(release) {
+    const own = path.join(GAME_DIR, AtlasTravel.FILE); if (fs.existsSync(own)) AtlasTravel.read(JSON.parse(fs.readFileSync(own, "utf8"))); // one that cannot be read is not written over
+    SafeWrite.replaceFile(own, AtlasTravel.write([...gameAtlases().filter(r => r.id !== release.id), release]), { retries: 20 });
+    atlasFile = { key: "", list: [] }; broadcastState();
+  }
+};
+const atlasWayId = (release, link) => doorHandle(release.id, "way:" + release.releaseId + ":" + link.id); // tells nothing of the way
+const atlasRoom = map => { for (const r of gameAtlases()) { const board = AtlasTravel.boardOn(r, map); if (board) return { release: r, board }; } return null; };
+function atlasSquares(map) {
+  const room = catalog().maps.find(m => m.url === map), g = placementGrid(room, state.grid[map] || (room && room.cols) || 30); if (!g) return null;
+  const size = g.squareSizePx;
+  return { map, columns: g.lastCol + 1, rows: g.lastRow + 1, x0: (g.offsetXPx || 0) / g.width, y0: (g.offsetYPx || 0) / g.height, dx: size / g.width, dy: size / g.height };
+}
+// The rooms the heroes stand in become places they have been. Answers whether anything is new.
+function atlasDiscover() {
+  if (!gameAtlases().length) return false;
+  let kept = state.atlas || {}, news = false;
+  for (const sh of state.sheets) {
+    const at = !sh.role && sheetToken(sh) && atlasRoom(mapOfHero(sh)); if (!at) continue;
+    const had = (Object.hasOwn(kept.found || {}, at.release.id) && kept.found[at.release.id]) || [], more = Atlas.placesOf(at.release.atlas, at.board).filter(id => !had.includes(id));
+    if (more.length) { kept = { ...kept, found: { ...kept.found, [at.release.id]: [...had, ...more] } }; news = true; }
+  }
+  if (news) state.atlas = kept;
+  return news;
+}
+const atlasFound = release => new Set((Object.hasOwn((state.atlas || {}).found || {}, release.id) && state.atlas.found[release.id]) || []);
+// why a hero cannot take a way now, in words that do not say where it leads; { hide: true }: nothing is said of it at all
+function atlasStops(release, way, map) {
+  const found = atlasFound(release); let hide = false;
+  const words = AtlasTravel.refusal(release, way.link, { been: id => found.has(id), door: id => {
+    const d = Object.hasOwn(release.doors, id) && exitDoor(map, release.doors[id]); if (!d) { hide = true; return null; }
+    if (d.state !== "open" && d.secret) hide = true;
+    return d.state === "open" ? "open" : d.locked ? "locked" : "closed";
+  } });
+  return { words, hide };
+}
+const atlasAt = (way, t, squares) => !!t && !!squares && AtlasTravel.standsAt(squares, way.area, t, moveBlocker(t));
+const atlasGoes = sh => !isAway(sh) && sh.hp !== 0;
+const inAFight = t => !!t && ((state.init[t.map] || {}).order || []).some(o => o.tokenId === t.id);
+// The ways a player's hero can see from where it is, among the ways out (playerExitsFor): a spot in sight, or the one it stands at.
+// The place it leads to is named only when the way is not a secret or the place has been found.
+function atlasWaysFor(ctx) {
+  const at = atlasRoom(ctx.url), t = at && sheetToken(ctx.hero), squares = t && t.map === ctx.url && atlasSquares(ctx.url); if (!squares) return [];
+  const out = [];
+  for (const way of AtlasTravel.waysFrom(at.release, ctx.url)) {
+    const stops = atlasStops(at.release, way, ctx.url); if (stops.hide) continue;
+    const here = atlasAt(way, t, squares), x = (way.area[0] + way.area[2]) / 2, y = (way.area[1] + way.area[3]) / 2;
+    let seen = here; if (!seen && ctx.grid && !way.link.secret) try { seen = AtlasTravel.squaresIn(squares, way.area).some(([c, r]) => thingSeen(ctx, { x: squares.x0 + (c + 0.5) * squares.dx, y: squares.y0 + (r + 0.5) * squares.dy })); } catch { seen = false; }
+    if (!seen) continue;
+    const id = atlasWayId(at.release, way.link), place = at.release.atlas.places.find(p => p.boardId === way.to.boardId), told = place && (!way.link.secret || atlasFound(at.release).has(place.id));
+    const said = way.link.party === "together" ? atlasReady(way, id, squares) : [];
+    out.push({ name: way.link.name, to: told ? place.name : "an unknown place", x, y, area: way.area, ...(stops.words ? { shut: stops.words } : {}),
+      travel: { id, here, minutes: way.link.minutes, ...(way.link.party === "together" ? { together: true, ready: said.map(s => s.name), said: said.includes(ctx.hero) } : {}) } });
+  }
+  return out;
+}
+// who has said yes to a way taken together, and still stands there
+const atlasReady = (way, id, squares) => (((state.atlas || {}).ready || {})[id] || []).map(h => state.sheets.find(s => s.id === h && !s.role)).filter(s => s && atlasGoes(s) && sheetToken(s) && sheetToken(s).map === squares.map && atlasAt(way, sheetToken(s), squares));
+
+// One hero takes a way (action atlasTravel): { heroId, id: the way's, requestId, key? "now": without those who have not answered,
+// "stay": it has thought better of it }. Everything is decided here from what the game knows; the screen only says which way. All
+// that changes is on the disk before anybody is told, and the same request again gets the same answer.
+function atlasTravel(a, sender) {
+  const sh = state.sheets.find(s => s.id === a.heroId && !s.role), text = (v, max) => typeof v === "string" && v.length > 0 && v.length <= max;
+  if (!text(a.id, 64) || !text(a.requestId, 64) || (a.key !== undefined && !["now", "stay"].includes(a.key))) throw refusal(400, "BAD_REQUEST", "That way could not be read.");
+  if (!sh || !(sender.dm || (sender.connection ? ownHero(sender.connection, sh) : sh.owner === sender.who))) throw refusal(403, "NOT_YOUR_CHARACTER", "That is another player's character.");
+  const before = AtlasTravel.receiptOf(state.atlas, sh.id, a.requestId, a.id);
+  if (before && before.other) throw refusal(409, "OPERATION_REUSED", "That requestId was used for another way.");
+  if (before) return { ...before.receipt.answer, repeated: true };
+  const t = sheetToken(sh), at = t && atlasRoom(t.map), way = at && AtlasTravel.waysFrom(at.release, t.map).find(w => atlasWayId(at.release, w.link) === a.id), squares = way && atlasSquares(t.map);
+  if (!squares) return { message: "That way is not open from here." };
+  const stops = atlasStops(at.release, way, t.map);
+  if (stops.hide || !atlasAt(way, t, squares)) return { message: "Walk closer first." };
+  const waiting = ids => { const all = { ...((state.atlas || {}).ready || {}) }; if (ids.length) all[a.id] = ids; else delete all[a.id]; state.atlas = { ...state.atlas, ready: all }; };
+  const said = way.link.party === "together" ? atlasReady(way, a.id, squares) : [];
+  if (a.key === "stay") { waiting(said.filter(s => s !== sh).map(s => s.id)); return { message: "You stay here." }; }
+  if (state.autoTravel === false) return { message: "The DM has switched off going to other maps for now." };
+  if (!atlasGoes(sh)) return { message: "Your hero cannot go anywhere now." };
+  if (stops.words) return { message: stops.words };
+  let going = [sh];
+  if (way.link.party === "together") {
+    const there = state.sheets.filter(s => !s.role && s !== sh && atlasGoes(s) && sheetToken(s) && sheetToken(s).map === t.map && atlasAt(way, sheetToken(s), squares));
+    going = [...said.filter(s => s !== sh), sh].sort((x, y) => state.sheets.indexOf(x) - state.sheets.indexOf(y));
+    const open = there.filter(s => !going.includes(s));
+    if (open.length && a.key !== "now") {
+      const text = "Waiting for " + open.map(s => s.name).join(" and ") + ".", owners = [...new Set([...going, ...open].map(s => s.owner).filter(Boolean))];
+      waiting(going.map(s => s.id)); if (!said.includes(sh) && owners.length) chat({ sys: true, to: owners, text: `${sh.name} is ready: ${way.link.name}. ${text}` });
+      return { waiting: true, message: text };
+    }
+  }
+  if (going.some(s => inAFight(sheetToken(s))) || fightHolds(sh, t.map)) return { message: "Finish the fight first." };
+  if (typeof sealedDepartures === "function" && sealedDepartures(going, way.map)) return { message: LairExitSeal.MESSAGE };
+  // everybody's place on the other side, companions beside their hero, before anybody moves
+  const target = atlasSquares(way.map), companions = s => state.sheets.filter(c => companionHero(c) === s).map(c => state.tokens.find(o => o.sheetId === c.id)).filter(Boolean);
+  const tokens = going.flatMap(s => [sheetToken(s), ...companions(s)]), ids = new Set(tokens.map(o => o.id));
+  const spots = target && AtlasTravel.arrivals(target, at.release.areas[way.to.id], tokens.map(o => ({ id: o.id, size: o.size })), state.tokens.filter(o => o.map === way.map && !ids.has(o.id) && !(o.hp <= 0 && !o.sheetId)), moveBlocker({ map: way.map, size: 1 }));
+  if (!spots) return { message: "There is no room on the other side. Try again when someone there has moved." };
+  const names = going.map(s => s.name), who = names.length > 1 ? names.slice(0, -1).join(", ") + " and " + names.at(-1) : names[0], long = atlasTime(way.link.minutes), was = JSON.stringify(state), ledger = combatMovement.snapshot(state);
+  try {
+    for (const s of going) { moveHero(s, way.map); if (state.leaveAsks) delete state.leaveAsks[s.id]; }
+    for (const o of tokens) Object.assign(state.tokens.find(k => k.id === o.id), { map: way.map }, spots.get(o.id));
+    const { [a.id]: _done, ...ready } = (state.atlas || {}).ready || {};
+    state.atlas = { ...state.atlas, ready };
+    for (const s of going) state.atlas = AtlasTravel.withReceipt(state.atlas, { hero: s.id, request: s === sh ? a.requestId : "with:" + sh.id + ":" + a.requestId.slice(0, 40), way: a.id, minutes: way.link.minutes, answer: { went: s.id } });
+    atlasDiscover();
+    save(true);
+  } catch (e) { // nobody has been told anything yet: the game is as it was
+    state = JSON.parse(was); combatMovement.restore(state, ledger);
+    console.error("A journey was not saved, so nobody went", e);
+    throw refusal(507, "SAVE_FAILED", "The server could not save that, so nobody has moved. Try again.");
+  }
+  chat({ sys: true, text: `${who} ${names.length > 1 ? "go" : "goes"} to ${publicRoomLabel(way.map, "another room")}${long ? ". It takes " + long : ""}.` });
+  if (guiding()) { const there = state.sheets.filter(o => !o.role && !going.includes(o) && sheetToken(o) && mapOfHero(o) === way.map); if (there.length || going.length > 1) setBand(sh.id, [...going.filter(s => s !== sh), ...there].map(o => o.id)); }
+  return { went: sh.id };
+}
+const atlasTime = n => { const parts = [[1440, "day"], [60, "hour"], [1, "minute"]].map(([size, word]) => { const k = Math.floor(n / size); n -= k * size; return k ? k + " " + word + (k > 1 ? "s" : "") : ""; }).filter(Boolean); return parts.join(" and "); };
+// GET /api/play/atlas: the region maps as this screen may know them. Places nobody has found are not there, and nothing counts them.
+function atlasView(c) {
+  const hero = c.dm ? null : doorHero(c), mine = state.sheets.filter(s => !s.role && sheetToken(s) && (c.dm || s === hero || ownHero(c, s)));
+  return { maps: gameAtlases().map(r => {
+    const here = new Set(mine.flatMap(s => { const board = AtlasTravel.boardOn(r, mapOfHero(s)); return board ? Atlas.placesOf(r.atlas, board) : []; }));
+    return { name: r.name, ...Atlas.known(r.atlas, c.dm ? new Set(r.atlas.places.map(p => p.id)) : atlasFound(r), here) };
+  }).filter(m => m.places.length) };
 }
 // ----- creatures with forms (engine/creature-forms.js, engine/map-regions.js) -----
 // campaign.json "creatureForms" names a creature's forms; the DM marks regions with tags on a map in the Map Builder (the map's
@@ -11197,7 +11342,7 @@ function heroOwnership(a, who) {
     case "sheet": sh = sheet(a.sheet && a.sheet.id); break;
     case "sheetPatch": case "sheetHp": case "sheetHeal": case "sheetRest": case "sheetClasses": case "sheetDelete": case "carryLight": case "castSpell": case "place": case "playing": case "sheetAdd": case "team": sh = sheet(a.id); break;
     case "initMine": case "initDone": case "levelMine": case "turnMark": case "partyTake": case "partyPut": case "partyPurse": case "add": sh = sheet(a.sheetId); break; // add: a token tied to a sheet
-    case "candyUse": case "candyGive": case "candyFeed": case "essenceUse": case "essenceLearn": case "loreStudy": case "loreChoose": case "loreReady": sh = sheet(a.heroId); break; // held candy: the giver's or user's own hero
+    case "candyUse": case "candyGive": case "candyFeed": case "essenceUse": case "essenceLearn": case "atlasTravel": case "loreStudy": case "loreChoose": case "loreReady": sh = sheet(a.heroId); break; // held candy: the giver's or user's own hero
     case "move": case "update": case "remove": case "tokenFly": {
       const t = state.tokens.find(t => t.id === a.id);
       if (!t) return;
@@ -11646,6 +11791,7 @@ function route(req, res, url, p) {
   if (p === "/engine/party-ledger.js") return sendFile(res,path.join(__dirname,"engine","party-ledger.js")); // the page reads a hero's things and points with the server's own rules
   if (p === "/engine/map-drawings.js") return sendFile(res,path.join(__dirname,"engine","map-drawings.js")); // the page thins a freehand stroke with the module's own simplify
   if (p === "/engine/vision.js") return sendFile(res,path.join(__dirname,"engine","vision.js")); // the DM's wall editor checks limits with the server's own engine
+  if (p === "/engine/atlas.js") return sendFile(res,path.join(__dirname,"engine","atlas.js")); // the region map page checks it with the server's own code
   if (p === "/engine/scene-geometry.js") return sendFile(res,path.join(__dirname,"engine","scene-geometry.js")); // the drawing page checks and makes an edit with the server's own code
   if (p === "/engine/scene-model.js") return sendFile(res,path.join(__dirname,"engine","scene-model.js"));
   if (p === "/engine/scene-commands.js") return sendFile(res,path.join(__dirname,"engine","scene-commands.js"));
@@ -11710,6 +11856,12 @@ function route(req, res, url, p) {
     } catch (e) { return fail(res, 400, "BAD_REQUEST", e.message); }
   }
   // ----- end Phase 16E -----
+  // The region maps, as far as the asking screen may know them (docs/region-maps.md).
+  if (p === "/api/play/atlas" && req.method === "GET") {
+    const c = senderConnection(req);
+    if (!c) return fail(res, 403, "JOIN_REQUIRED", "Join the game first.");
+    return v1Json(res, 200, atlasView(c));
+  }
   // The saved heroes a connected screen is offered (docs/saved-heroes.md).
   if (p === "/api/saved-heroes" && req.method === "GET") {
     const c = senderConnection(req);
@@ -12021,7 +12173,7 @@ function adoptDrawings() {
   catch (e) { console.error("The campaign's drawings were not opened", e); return { warning: "The drawings this campaign brought could not be opened: " + e.message }; }
 }
 // for Save to library: with the map builder off, what the campaign has is kept as it is
-const drawingsToLibrary = () => !mapDrafts ? undefined : (folder, addressOf) => { const { warning } = adoptDrawings(); if (warning) throw new Error(warning); MapAtlasPack.write(folder, mapDrafts.pack(GAME_ID, addressOf)); };
+const drawingsToLibrary = () => !mapDrafts ? undefined : (folder, addressOf) => { const { warning } = adoptDrawings(); if (warning) throw new Error(warning); MapAtlasPack.write(folder, mapDrafts.pack(GAME_ID, addressOf), gameAtlases().map(r => AtlasTravel.follow(r, addressOf))); };
 function mapProjectRoute(req, res, url, p) {
   if (!MAP_BUILDER) return fail(res, 404, "NOT_FOUND", "There is no such API address.");
   const answer = (status, make) => {
@@ -12049,7 +12201,7 @@ function mapProjectRoute(req, res, url, p) {
     return req.method === "POST" ? post(201, (c, input) => mapDrafts.createProject(GAME_ID, input)) : wrongMethod("GET, POST");
   }
   const boards = p.match(/^\/api\/map-projects\/([^/]+)\/boards$/), draft = p.match(/^\/api\/map-projects\/([^/]+)\/boards\/([^/]+)\/draft$/), commands = p.match(/^\/api\/map-projects\/([^/]+)\/commands$/), check = p.match(/^\/api\/map-projects\/([^/]+)\/validate$/),
-    look = p.match(/^\/api\/map-projects\/([^/]+)\/preview$/), publish = p.match(/^\/api\/map-projects\/([^/]+)\/publish$/);
+    look = p.match(/^\/api\/map-projects\/([^/]+)\/preview$/), publish = p.match(/^\/api\/map-projects\/([^/]+)\/publish$/), atlas = p.match(/^\/api\/map-projects\/([^/]+)\/atlas$/), release = p.match(/^\/api\/map-projects\/([^/]+)\/atlas\/publish$/);
   // a picture of the DM's own: the body is the file, the address says what it is called and who made it
   const assets = p.match(/^\/api\/map-projects\/([^/]+)\/assets$/), asset = p.match(/^\/api\/map-projects\/([^/]+)\/assets\/([0-9a-f]{64})$/);
   if (assets) {
@@ -12084,6 +12236,11 @@ function mapProjectRoute(req, res, url, p) {
       return mapDrafts.publish(GAME_ID, publish[1], { ...Object.fromEntries(q), expectedRevision: Number(revision), ...(q.has("sight") ? { sight: q.get("sight") === "on" } : {}) }, drawnPicture(b), { install: installDrawnMap });
     }), r => fail(r, 413, "TOO_LARGE", "A picture may be at most 20 MB."));
   }
+  if (atlas) {
+    if (req.method === "GET") return answer(200, () => mapDrafts.atlas(GAME_ID, atlas[1], atlasTable));
+    return req.method === "POST" ? post(200, (c, input) => mapDrafts.saveAtlas(GAME_ID, atlas[1], input, atlasTable)) : wrongMethod("GET, POST");
+  }
+  if (release) return req.method === "POST" ? post(200, (c, input) => mapDrafts.publishAtlas(GAME_ID, release[1], input, atlasTable)) : wrongMethod("POST");
   if (check) return req.method === "POST" ? post(200, (c, input) => mapDrafts.check(GAME_ID, check[1], input)) : wrongMethod("POST");
   if (commands) return req.method === "POST" ? post(200, (c, input) => mapDrafts.run(GAME_ID, commands[1], { holder: c.id, name: c.name }, input)) : wrongMethod("POST");
   return fail(res, 404, "NOT_FOUND", "There is no such API address.");

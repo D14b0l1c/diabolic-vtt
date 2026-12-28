@@ -1,16 +1,16 @@
 /* The DM's room drawing page (map-builder.js). Loaded only where the map builder is switched on. */
-#mapBuilder { position: fixed; inset: 0; z-index: 70; display: flex; flex-direction: column; background: var(--bg); color: var(--ink); }
-#mapBuilder header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 12px; background: var(--panel); border-bottom: 1px solid var(--line); }
-#mapBuilder h2 { margin: 0 8px 0 0; font: var(--fs-large) var(--font-book); } #mapBuilder h3 { margin: 12px 0 6px; font-size: var(--fs-body); }
+#mapBuilder, #regionBuilder { position: fixed; inset: 0; z-index: 70; display: flex; flex-direction: column; background: var(--bg); color: var(--ink); }
+:is(#mapBuilder, #regionBuilder) header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 12px; background: var(--panel); border-bottom: 1px solid var(--line); }
+:is(#mapBuilder, #regionBuilder) h2 { margin: 0 8px 0 0; font: var(--fs-large) var(--font-book); } :is(#mapBuilder, #regionBuilder) h3 { margin: 12px 0 6px; font-size: var(--fs-body); }
 #mapBuilder header select { max-width: 220px; }
-#mbSaved { margin-left: auto; color: var(--dim); font-size: var(--fs-compact); }
+#mbSaved, #rbSaved { margin-left: auto; color: var(--dim); font-size: var(--fs-compact); }
 .mb-zoom { display: inline-flex; gap: 4px; }
 .mb-note { margin: 0; min-height: 28px; padding: 4px 12px; font-size: var(--fs-compact); } .mb-note .bad { color: var(--bad); }
 .mb-body { flex: 1; min-height: 0; display: flex; }
 .mb-tray { flex: 0 0 264px; overflow-y: auto; padding: 8px 12px; background: var(--panel); border-right: 1px solid var(--line); }
 .mb-tools { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-#mapBuilder button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
-#mapBuilder button:disabled { opacity: .5; cursor: default; }
+:is(#mapBuilder, #regionBuilder) button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+:is(#mapBuilder, #regionBuilder) button:disabled { opacity: .5; cursor: default; }
 .mb-pal { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin: 8px 0; }
 .mb-pal button { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 2px; font-size: var(--fs-small); line-height: 1.2; }
 .mb-pal img { width: 52px; height: 52px; object-fit: contain; }
@@ -23,5 +23,10 @@
 #mbCanvas { position: sticky; top: 0; left: 0; display: block; } #mbRoom { position: absolute; top: 0; left: 0; pointer-events: none; }
 #mbView { cursor: crosshair; } #mbView[data-tool="choose"] { cursor: default; } #mbView[data-tool="look"] { cursor: grab; }
 #mbView:not([data-tool="look"]) { touch-action: none; }
-@media (pointer: coarse) { #mapBuilder button, #mapBuilder select, #mapBuilder input { min-height: var(--target-touch); } }
+@media (pointer: coarse) { :is(#mapBuilder, #regionBuilder) :is(button, select, input) { min-height: var(--target-touch); } }
 @media (max-width: 700px) { .mb-body { flex-direction: column-reverse; } .mb-tray { flex: 0 0 40%; border-right: 0; border-top: 1px solid var(--line); } }
+/* the region map page (region-builder.js); the map itself is drawn in style.css (.rm-chart) */
+#rbMain { flex: 1; min-width: 0; overflow: auto; padding: 8px 16px; } #rbMain .rm-chart { max-width: min(100%, calc(100vh - 190px)); }
+:is(#rbSide, #rbMain) label { display: block; margin: 8px 0; } #rbSide :is(input:not([type="checkbox"]), select) { width: 100%; } #rbMain :is(input:not([type="checkbox"]), select) { max-width: 320px; }
+#rbSide ul { margin: 0 0 0 12px; padding: 0; list-style: none; } #rbSide li { margin: 4px 0; } :is(#rbSide, #rbMain) .bad { color: var(--bad); }
+#rbMain fieldset { display: inline-block; vertical-align: top; margin: 8px 12px 8px 0; border: 1px solid var(--line); border-radius: var(--radius); } #rbMain canvas { display: block; touch-action: none; cursor: crosshair; }

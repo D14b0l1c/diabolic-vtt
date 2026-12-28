@@ -76,6 +76,30 @@ test("a copy of a game has the drawings, and changing one leaves the other", { t
   assert.deepEqual(projects.map(p => [p.gameId, p.name, p.boards[0].name]).sort(), [[c.id, "Harbor", "Pier"], [copy.body.game.id, "Harbor", "Pier"]].sort()); assert.equal((await c.get("/api/map-projects")).body.projects.length, 1);
 });
 
+test("a region map goes with its campaign, and is travelled where nothing is drawn", { timeout: 180000 }, async t => {
+  const home = await host(t), made = await home.json("/api/library/campaigns", { title: "Two Rooms" }), c = await home.create(made.body.ref, "authoring"), P = "/api/map-projects", project = (await c.post(P, { operationId: "p", name: "Coast" })).body.id, base = P + "/" + project, at = {};
+  assert.equal((await c.send(base + "/assets?name=Plan&redistribution=allowed", PLAN)).status, 201);
+  for (const name of ["Pier", "Reef"]) {
+    at[name] = (await c.post(base + "/boards", { operationId: name, name, background: { digest: DIGEST }, grid: { squareSizePx: 32, offsetXPx: 0, offsetYPx: 0 } })).body.id;
+    assert.equal((await c.send(base + "/publish?" + new URLSearchParams({ operationId: "put" + name, boardId: at[name], expectedRevision: 0 }), PLAN)).status, 200);
+  }
+  const atlas = { schemaVersion: 1, places: [{ id: "coast", kind: "region", name: "Coast", discovery: "known" }, { id: "reef", parentId: "coast", kind: "ocean", name: "Hidden Reef", discovery: "visit", boardId: at.Reef }], regions: [],
+    anchors: [{ id: "a", boardId: at.Pier, name: "Ladder", at: [5, 8], size: [1, 1] }, { id: "b", boardId: at.Reef, name: "Water", at: [0, 0], size: [1, 1] }], links: [{ id: "dive", from: "a", to: "b", name: "Dive", minutes: 5, party: "one" }], start: "a" };
+  assert.equal((await c.post(base + "/atlas", { operationId: "a", expectedRevision: 0, atlas })).status, 200); const live = await c.post(base + "/atlas/publish", { operationId: "b", expectedRevision: 1 }); assert.deepEqual(live.body.inGame, { current: true }, JSON.stringify(live.body));
+  await c.keep(); const zip = Buffer.from(await (await home.get("/api/library/export?ref=custom/two-rooms")).arrayBuffer());
+
+  const away = await host(t), came = await fetch(away.base + "/api/library/import", { method: "POST", body: zip, headers: { "content-type": "application/zip" } }); assert.equal(came.status, 201, await came.clone().text());
+  const again = await away.create("custom/two-rooms", "authoring"), mine = (await again.get(P)).body.projects[0].id, open = (await again.get(P + "/" + mine + "/atlas")).body; assert.deepEqual(open.atlas, atlas); assert.deepEqual([open.inGame && true, open.findings.map(f => f.severity)], [true, ["warning"]]);
+  const game = await away.create("custom/two-rooms"), maps = (await game.get("/api/catalog")).body.maps, url = n => maps.find(m => m.name === n).url;
+  const player = await away.screen("player", "Brin", "&code=" + game.code), act = a => away.json("/api/action", { ...a, connection: player.id }, { "x-connection": player.id }), dm = a => away.json("/api/action", a, game.as);
+  assert.ok((await act({ type: "sheet", sheet: { id: "hero-brin", name: "Brin", owner: "Brin", hp: 9, hpMax: 9 } })).status < 300); await act({ type: "playing", id: "hero-brin" }); await dm({ type: "map", url: url("Pier") });
+  const state = s => s.messages.filter(m => m.state).at(-1).state, wait = async (what, f) => { for (let i = 0; i < 400; i++) { const v = f(); if (v) return v; await new Promise(r => setTimeout(r, 15)); } assert.fail(what); };
+  const token = await wait("on the pier", () => state(game.dm).tokens.find(k => k.sheetId === "hero-brin" && k.map === url("Pier"))); await dm({ type: "move", id: token.id, x: 5.5 / 6, y: 8.5 / 9 });
+  const way = await wait("the ladder is seen", () => ((state(player).playerExits || {}).exits || []).find(x => x.travel && x.travel.here)); assert.equal(way.to, "Hidden Reef");
+  assert.deepEqual((await act({ type: "atlasTravel", heroId: "hero-brin", id: way.travel.id, requestId: "r" })).body, { went: "hero-brin" }); await wait("at the reef", () => state(player).tokens.some(k => k.sheetId === "hero-brin" && k.map === url("Reef")));
+  assert.ok([403, 404].includes((await away.get("/content/content/atlas/travel.json", { "x-connection": player.id })).status));
+});
+
 test("a folder that does not hold what it says is refused whole", t => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "vtt-atlas-")); t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   const scene = { schemaVersion: 1, boardId: "b", role: "tactical", grid: { columns: 6, rows: 9, feetPerSquare: 5, squareSizePx: 32, offsetXPx: 0, offsetYPx: 0, widthPx: 192, heightPx: 288 }, frame: { datumId: "ground", originElevationFt: 0, axisSign: 1 }, ambient: "bright", background: { digest: DIGEST }, packRefs: [], layers: [{ id: "ground", order: 0, locked: false }], entities: [] };

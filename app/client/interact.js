@@ -245,15 +245,16 @@ const Interact = (() => {
   }
   // ---------- a way out: where it leads, and one button that walks the hero there ----------
   let leaving = null;
-  const exitText = x => `${x.name}. This is the way to ${x.to}.` + (x.shut ? " " + x.shut : "");
+  const exitText = x => `${x.name}. This is the way to ${x.to}.` + (x.travel && x.travel.minutes ? " It takes " + lasting(x.travel.minutes) + "." : "") + (x.travel && x.travel.together ? " Everybody who stands here goes together, once all have said yes." + (x.travel.ready.length ? " Ready: " + x.travel.ready.join(", ") + "." : "") : "") + (x.shut ? " " + x.shut : "");
+  const lasting = n => [[1440, "day"], [60, "hour"], [1, "minute"]].map(([size, word]) => { const k = Math.floor(n / size); n -= k * size; return k ? k + " " + word + (k > 1 ? "s" : "") : ""; }).filter(Boolean).join(" and ");
   function closeExit() { leaving = null; const el = $("#exitCard"); if (el) { el.hidden = true; el.innerHTML = ""; } }
   // one card at a time: a way out's card takes the place of "What to do next"
   const onlyCard = () => { if (typeof Given === "object" && Given.closeNext) Given.closeNext(); };
   function exitCard(x) {
     const el = $("#exitCard"); if (!el) return;
     leaving = x;
-    el.innerHTML = `<p>${h(exitText(x))}</p><div class="fc-list">` + (x.shut ? (x.door && state.selfRun ? `<button type="button" class="fc-do go" data-exit="door"><b>Open the door</b></button>` : "") : `<button type="button" class="fc-do go" data-exit="go"><b>Go here</b><small>Walk to ${h(x.to)}</small></button>`) +
-      `<button type="button" class="fc-do" data-exit="stay"><b>${x.shut ? "OK" : "Stay here"}</b></button></div>`;
+    el.innerHTML = `<p>${h(exitText(x))}</p><div class="fc-list">` + (x.shut ? (x.door && state.selfRun ? `<button type="button" class="fc-do go" data-exit="door"><b>Open the door</b></button>` : "") : `<button type="button" class="fc-do go" data-exit="go"><b>${x.travel && x.travel.said ? "Go without waiting" : "Go here"}</b><small>${x.travel ? "To" : "Walk to"} ${h(x.to)}</small></button>`) +
+      `<button type="button" class="fc-do" data-exit="${x.travel && x.travel.said ? "unsay" : "stay"}"><b>${x.shut ? "OK" : "Stay here"}</b></button></div>`;
     onlyCard();
     el.hidden = false;
   }
@@ -262,10 +263,25 @@ const Interact = (() => {
     closeExit();
     if (!x) return;
     if (!hero) return toast("Put your hero on the map first.");
+    if (x.travel) return travel(x, map, hero);
     toast("Walking to " + x.name + "...");
     const reply = await ask({ type: "move", id: hero.id, x: x.x, y: x.y, walk: true });
     if (reply.went && !isDM() && (playing() || {}).id !== reply.went && typeof switchHero === "function") switchHero(reply.went);
     if (reply.left) return leftCard(x, reply.left, reply.message, map);
+    tell(reply.message);
+  }
+  // a way of the region map (docs/region-maps.md): the hero walks up to it, and then takes it. The same request is sent again when the
+  // answer was lost, so nobody goes twice
+  let asked = null;
+  async function travel(x, map, hero, key) {
+    if (!x.travel.here) {
+      toast("Walking over...");
+      const walked = await ask({ type: "move", id: hero.id, x: x.x, y: x.y, walk: true, near: true });
+      if (walked.message && viewMap() !== map) return tell(walked.message);
+    }
+    const what = x.travel.id + (key || ""); if (!asked || asked.what !== what) asked = { what, id: crypto.getRandomValues(new Uint32Array(4)).join("-") };
+    const reply = await ask({ type: "atlasTravel", connection, heroId: hero.sheetId, id: x.travel.id, requestId: asked.id, ...(key ? { key } : {}) });
+    if (reply.went || (reply.message && !/^Connection failed/.test(reply.message))) asked = null;
     tell(reply.message);
   }
   // something was left lying on the map: take it (the hero walks to it and it opens), or leave without it
@@ -280,7 +296,9 @@ const Interact = (() => {
 
   if (page && $("#exitCard")) $("#exitCard").addEventListener("click", e => {
     const b = e.target.closest("button[data-exit]"); if (!b) return;
-    if (b.dataset.exit === "go") exitGo();
+    if (b.dataset.exit === "go" && leaving && leaving.travel && leaving.travel.said) { const x = leaving, map = viewMap(), hero = ownHero(map); closeExit(); if (hero) travel(x, map, hero, "now"); }
+    else if (b.dataset.exit === "unsay") { const x = leaving, map = viewMap(), hero = ownHero(map); closeExit(); if (x && hero) travel(x, map, hero, "stay"); }
+    else if (b.dataset.exit === "go") exitGo();
     // the door is opened (the hero walks to it first), and then the hero goes through
     else if (b.dataset.exit === "door" && leaving && typeof openDoorAt === "function") { const x = leaving; closeExit(); openDoorAt(x.door).then(open => { if (open) { leaving = x; exitGo(); } }); }
     else closeExit();
