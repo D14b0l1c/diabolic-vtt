@@ -21,6 +21,7 @@
 #mbSide .mb-check { display: flex; gap: 8px; align-items: center; margin: 8px 0; } #mbSide .mb-check input { width: auto; }
 #mbSide .mb-layer { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; margin: 6px 0; padding: 2px 8px 6px; } #mbSide .mb-layer label { display: inline-flex; gap: 6px; align-items: center; margin: 0; }
 .mb-list { margin: 8px 0; padding: 0; list-style: none; } .mb-list li { margin: 8px 0; } .mb-list small { color: var(--dim); }
+#mbSide label:has(> [data-gen]):not(.mb-check) { display: block; margin: 8px 0; } #mbSide label:not(.mb-check) > [data-gen], #mbPercent { width: 100%; }
 .mb-two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } #mbSide summary img { width: 36px; height: 36px; object-fit: contain; vertical-align: middle; }
 .mb-facts { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; } .mb-facts dd { margin: 0; }
 #mbView { flex: 1; min-width: 0; overflow: auto; position: relative; background: var(--bg); }

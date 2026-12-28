@@ -8,6 +8,7 @@ const SceneCommands = require("./scene-commands.js");
 const Geometry = require("./scene-geometry.js");
 const MapKits = require("./map-kits.js");
 const SceneCompile = require("./scene-compile.js");
+const MapReach = require("./map-reach.js");
 const VisionRuntime = require("./vision-runtime.js");
 const Elevation = require("./elevation.js");
 const Atlas = require("./atlas.js");
@@ -337,6 +338,7 @@ function create({ store, kits = [], now = Date.now, alive = () => true, warn = (
         uses = { walls: c.vision.walls.length, doors: c.vision.doors.length, windows: c.vision.windows.length, lights: c.vision.lights.length, bytes: Buffer.byteLength(JSON.stringify(c)) };
       } catch (e) { if (!(e instanceof SceneModel.SceneError)) throw e; found("error", e.code, e.message, e.ids); }
       for (const m of MapKits.missing(kitsOf(project), scene, null).filter(m => m.id)) found("warning", "NO_SUCH_ART", "This server has no " + m.name + ", so a plain shape stands in for it.", [m.id]);
+      for (const name of MapReach.lost(scene)) found("warning", "NO_WAY_IN", "“" + name + "” cannot be reached from “" + scene.generated.spots[0].name + "”. Look for a wall, a locked door or a secret one in the way.");
       if (scene.ambient === "dark" && !scene.entities.some(e => e.kind === "light")) found("warning", "NO_LIGHT", "The room is dark and has no light in it.");
       return { playable: !findings.some(f => f.severity === "error"), revision: draft.revision, findings: findings.slice(0, 100), uses };
     },

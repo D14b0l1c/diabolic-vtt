@@ -76,6 +76,21 @@
       axisSign: f.axisSign === 1 || f.axisSign === -1 ? f.axisSign : fail("BAD_CHOICE", "frame.axisSign must be 1 or -1.") };
   }
 
+  // How the computer made the room (engine/map-generators.js), so that a part of it can be made anew. What is drawn does not depend on
+  // it: a drawing opens and plays the same when its generator is not known any more.
+  function generatedOf(g, grid) {
+    record(g, ["generator", "version", "seed", "params"], ["things", "try", "parts", "size", "free", "spots", "packs"], "generated"); const seed = (v, label) => whole(v, 0, 4294967295, label), square = (v, label, least) => Array.isArray(v) && v.length === 2 ? [whole(v[0], least, grid.columns, label), whole(v[1], least, grid.rows, label)] : fail("BAD_FIELDS", label + " must be two numbers.");
+    const out = { generator: id(g.generator, "generated.generator"), version: whole(g.version, 1, 100000, "generated.version"), seed: seed(g.seed, "generated.seed"), params: {} };
+    if (!g.params || typeof g.params !== "object" || Array.isArray(g.params) || Object.keys(g.params).length > 20) fail("BAD_FIELDS", "generated.params must be an object with at most 20 fields.");
+    for (const k of Object.keys(g.params)) { const v = g.params[k]; if (!ID.test(k) || !(typeof v === "boolean" || Number.isSafeInteger(v) || (typeof v === "string" && ID.test(v)))) fail("BAD_FIELDS", "generated.params holds whole numbers, words, true and false."); out.params[k] = v; }
+    if (own(g, "things")) out.things = seed(g.things, "generated.things"); if (own(g, "try")) out.try = whole(g.try, 0, 1000, "generated.try");
+    if (own(g, "parts")) out.parts = list(g.parts, 20, "generated.parts").map(p => { record(p, ["area", "seed"], ["try"], "A part"); if (!Array.isArray(p.area) || p.area.length !== 4) fail("BAD_FIELDS", "A part's area is four numbers."); return { area: p.area.map((v, i) => whole(v, i > 1 ? 1 : 0, i % 2 ? grid.rows : grid.columns, "A part's area")), seed: seed(p.seed, "A part's seed"), ...(own(p, "try") ? { try: whole(p.try, 0, 1000, "A part's try") } : {}) }; });
+    if (own(g, "size")) out.size = whole(g.size, 1, 4, "generated.size"); if (own(g, "free")) out.free = flag(g.free, "generated.free");
+    if (own(g, "spots")) out.spots = list(g.spots, 40, "generated.spots").map(s => { record(s, ["name", "at", "size"], [], "A way in"); if (typeof s.name !== "string" || !s.name.trim() || s.name.length > 80 || /[\x00-\x1f\x7f<>]/.test(s.name)) fail("BAD_TEXT", "A way in has a name of 1 to 80 characters."); const at = square(s.at, "A way in", 0), size = square(s.size, "The size of a way in", 1); if (at[0] + size[0] > grid.columns || at[1] + size[1] > grid.rows) fail("OUTSIDE", "A way in lies outside the board."); return { name: s.name.trim(), at, size }; });
+    if (own(g, "packs")) out.packs = list(g.packs, LIMITS.packs, "generated.packs").map(p => { record(p, ["id", "version"], [], "A pack"); if (typeof p.version !== "string" || !VERSION.test(p.version)) fail("BAD_VERSION", "A pack needs one exact version."); return { id: id(p.id, "A pack's id"), version: p.version }; });
+    return out;
+  }
+
   // the corners of something that is only painted
   const outlined = (e, c, least, what) => {
     if (!Array.isArray(e.points) || e.points.length < least || e.points.length > LIMITS.outline) fail("BAD_SHAPE", what + " needs " + least + " to " + LIMITS.outline + " corners.", e.id);
@@ -173,7 +188,7 @@
   };
 
   function validateScene(scene) {
-    record(scene, ["schemaVersion", "boardId", "role", "grid", "frame", "packRefs", "layers", "entities"], ["environmentId", "ambient", "background"], "The drawing");
+    record(scene, ["schemaVersion", "boardId", "role", "grid", "frame", "packRefs", "layers", "entities"], ["environmentId", "ambient", "background", "generated"], "The drawing");
     if (scene.schemaVersion !== SCHEMA_VERSION) fail("BAD_VERSION", "This drawing was made by another version (" + String(scene.schemaVersion) + "); this one reads version " + SCHEMA_VERSION + ".");
     const out = { schemaVersion: SCHEMA_VERSION, boardId: id(scene.boardId, "boardId"), role: oneOf(scene.role, ["tactical"], "role"), grid: gridOf(scene.grid), frame: frameOf(scene.frame) };
     if (own(scene, "environmentId")) out.environmentId = id(scene.environmentId, "environmentId");
@@ -185,6 +200,7 @@
       if (!own(scene.grid, "squareSizePx")) fail("BAD_GRID", "A picture needs a grid that is lined up with it.");
       out.background = { digest: scene.background.digest };
     }
+    if (own(scene, "generated")) out.generated = generatedOf(scene.generated, out.grid);
     const packs = new Set(), layers = new Set(), space = Geometry.createSpace(out.grid);
     out.packRefs = list(scene.packRefs, LIMITS.packs, "packRefs").map(p => {
       record(p, ["id", "version"], [], "A pack");

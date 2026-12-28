@@ -204,7 +204,7 @@ Sent with every answer by `securityHeaders()` in `app/server.js`, before any rou
 
 | Header | Value | Why |
 |---|---|---|
-| `Content-Security-Policy` | `default-src 'self'; script-src 'self'; style-src 'self' 'sha256-...'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; media-src 'self'; object-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'` | a script injected into a page does not run; the pages load nothing from another site |
+| `Content-Security-Policy` | `default-src 'self'; script-src 'self'; style-src 'self' 'sha256-...'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; media-src 'self'; object-src 'none'; worker-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'` | a script injected into a page does not run; the pages load nothing from another site |
 | `X-Frame-Options` | `DENY` | older browsers: no other page may frame the game |
 | `X-Content-Type-Options` | `nosniff` | a file is only ever the type it is sent as |
 | `Referrer-Policy` | `same-origin` | addresses (join codes, `?ck=`) never go to another site as a referrer. Not `no-referrer`: with it a browser may send `Origin: null` on some of the page's own changing requests (form posts and other non-CORS requests), which the protected-mode same-site check refuses |

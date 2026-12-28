@@ -6,7 +6,7 @@
   if (typeof module === "object" && module.exports) module.exports = factory(require("./scene-model.js"));
   else root.SceneCommands = factory(root.SceneModel);
 })(typeof globalThis === "object" ? globalThis : this, function (SceneModel) {
-  const MAX_COMMANDS = 1000;
+  const MAX_COMMANDS = 2500;
   const { SceneError } = SceneModel;
   const fail = (code, message, ...ids) => { throw new SceneError(code, message, ids); };
   const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
@@ -87,10 +87,10 @@
       const index = at(s.layers, c.id, "layer"), [layer] = s.layers.splice(index, 1);
       return { type: "addLayer", layer, index };
     },
-    // the light, the heights and the grid of the whole room
+    // the light, the heights and the grid of the whole room, and how the computer made it
     changeRoom(s, c) {
       fields(c, [], ["set", "unset"]);
-      const room = {}; for (const k of ["grid", "frame", "environmentId", "ambient", "background"]) if (own(s, k)) room[k] = s[k];
+      const room = {}; for (const k of ["grid", "frame", "environmentId", "ambient", "background", "generated"]) if (own(s, k)) room[k] = s[k];
       const { next, back } = patched(room, c, ["schemaVersion", "boardId", "role", "packRefs", "layers", "entities"]);
       if ((next.grid !== room.grid || next.background !== room.background) && s.entities.length) fail("GRID_IN_USE", "The grid and the picture under it can change only while nothing is drawn on them.");
       for (const k of Object.keys(room)) delete s[k];
@@ -104,7 +104,7 @@
     },
   };
 
-  // scene: a checked drawing. commands: 1 to 1000 of the above, done in order; only the drawing they end with has to be right.
+  // scene: a checked drawing. commands: 1 to 2500 of the above, done in order; only the drawing they end with has to be right.
   function apply(scene, commands) {
     if (!Array.isArray(commands) || !commands.length || commands.length > MAX_COMMANDS) fail("BAD_COMMAND", "Send 1 to " + MAX_COMMANDS + " commands at a time.");
     const s = { ...scene, layers: scene.layers.slice(), entities: scene.entities.slice() }, inverse = [], changed = new Set();

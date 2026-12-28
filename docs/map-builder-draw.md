@@ -22,6 +22,8 @@ It is off unless the server is started with `MAP_BUILDER=1` (`DVTT_MAP_BUILDER=1
 13. **Put it in the game:** the room becomes one of the game's maps. Choose it in the Map tab to play on it. [What players get of it](map-publishing.md).
 14. **Region map:** ties the rooms of the project together, so that heroes can go from one to another. [How](region-maps.md).
 
+To start from a map the computer draws, press **Make a map**: [a dungeon, a town, a cave, a coast and more](map-generators.md).
+
 ## Roofs, templates, layers and your own pictures
 
 - **Roof:** covers a building as seen from above. While drawing it is half see-through, and **Hide** under **Layers** puts it out of sight. Players do not get it. To show a village from outside, tick **Draw the roofs too** when you put the room in the game. That map then has its roofs for good; put the room in again without them for a map to walk inside.

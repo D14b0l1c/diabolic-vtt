@@ -11898,7 +11898,7 @@ function inlineStyleHashes() {
   return [...hashes];
 }
 const CONTENT_SECURITY_POLICY = ["default-src 'self'", "script-src 'self'", "style-src 'self' " + inlineStyleHashes().join(" "), "img-src 'self' data: blob:",
-  "connect-src 'self'", "font-src 'self'", "media-src 'self'", "object-src 'none'", "worker-src 'none'", "base-uri 'none'", "form-action 'self'",
+  "connect-src 'self'", "font-src 'self'", "media-src 'self'", "object-src 'none'", "worker-src 'self'", "base-uri 'none'", "form-action 'self'",
   "frame-ancestors 'none'"].map(d => d.trim()).join("; ");
 const SECURITY_HEADERS = { "Content-Security-Policy": CONTENT_SECURITY_POLICY, "X-Frame-Options": "DENY", "X-Content-Type-Options": "nosniff",
   "Referrer-Policy": "same-origin" }; // not no-referrer: with it a browser may send "Origin: null" on some of the page's own requests, which sameSite() refuses
@@ -12055,6 +12055,9 @@ function route(req, res, url, p) {
   if (p === "/engine/scene-model.js") return sendFile(res,path.join(__dirname,"engine","scene-model.js"));
   if (p === "/engine/environment.js") return sendFile(res,path.join(__dirname,"engine","environment.js"));
   if (p === "/engine/scene-commands.js") return sendFile(res,path.join(__dirname,"engine","scene-commands.js"));
+  if (p === "/engine/map-noise.js") return sendFile(res,path.join(__dirname,"engine","map-noise.js")); // maps made by the computer are made in the page
+  if (p === "/engine/map-reach.js") return sendFile(res,path.join(__dirname,"engine","map-reach.js"));
+  if (p === "/engine/map-generators.js") return sendFile(res,path.join(__dirname,"engine","map-generators.js"));
   if (p === "/engine/vision-check.js") {
     let script;
     try { script = visionCheckForBrowser(); } catch (e) { console.error(e); res.writeHead(500); return res.end("engine unavailable"); }

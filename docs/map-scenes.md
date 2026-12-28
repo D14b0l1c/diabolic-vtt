@@ -23,6 +23,7 @@ The DM draws on [the drawing page](map-builder-draw.md). This is the format and 
 | `environmentId` | Optional: the room's [surroundings](map-surroundings.md). They describe the place and have no rules. A name this version does not know is kept |
 | `ambient` | Optional: `bright` (the default), `dim` or `dark` |
 | `background` | Optional, over an imported grid: `{ digest }` of the picture drawn on |
+| `generated` | Optional: how [the computer made it](map-generators.md#for-developers), so that a part can be made anew. It changes nothing of what is drawn |
 | `packRefs` | The [art kits](map-kits.md) used, each `{ id, version }` with one exact version |
 | `layers` | `{ id, order, locked, name? }`. The order is for painting only |
 | `entities` | Everything drawn, at most 10,000 |
@@ -47,7 +48,7 @@ Every entity has an `id`, a `kind` and a `layerId`:
 
 ## Commands
 
-A drawing is changed by a list of 1 to 1,000 commands, done in order. Only the drawing they end with has to be right, and if it is not, none of them is done.
+A drawing is changed by a list of 1 to 2,500 commands, done in order. Only the drawing they end with has to be right, and if it is not, none of them is done.
 
 | Command | What it does |
 |---|---|

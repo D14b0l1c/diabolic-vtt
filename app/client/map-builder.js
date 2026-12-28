@@ -5,7 +5,7 @@
 const MapBuilder = (() => {
   const T = SceneGeometry.TICKS, Core = MapBuilderCore;
   const TOOLS = [["choose", "Choose", "Press a thing to choose it. Drag it to move it. Drag over an empty spot to choose several."], ["floor", "Floor or path", "Pick a floor and how to draw it."], ["place", "Place", "Pick a thing, then press where it goes."],
-    ["room", "Room", "Drag over the squares of a room: four walls and a floor. Rooms side by side share a wall."], ["wall", "Wall", "Drag from one crossing to another."], ["door", "Door or window", "Press on a wall."], ["light", "Light", "Pick a light, then press where it stands."], ["area", "Area", "Pick what the ground does, then drag over the squares."], ["roof", "Roof", "What covers a building seen from above. Players see it only when you put the room in the game with its roofs."], ["template", "Templates", "Things you kept, to put down again."], ["mine", "My pictures", "Pictures of your own, to draw with."], ["erase", "Erase", "Press on things, or drag over them, to remove them. Locked and hidden layers stay."], ["eyes", "See as a hero", "Press where a hero stands. What the hero cannot see from there turns dark. Nothing in the game changes."], ["look", "Look around", "Drag to move the view."]];
+    ["room", "Room", "Drag over the squares of a room: four walls and a floor. Rooms side by side share a wall."], ["wall", "Wall", "Drag from one crossing to another."], ["door", "Door or window", "Press on a wall."], ["light", "Light", "Pick a light, then press where it stands."], ["area", "Area", "Pick what the ground does, then drag over the squares."], ["roof", "Roof", "What covers a building seen from above. Players see it only when you put the room in the game with its roofs."], ["template", "Templates", "Things you kept, to put down again."], ["mine", "My pictures", "Pictures of your own, to draw with."], ["make", "Make a map", "The computer draws a map, which you then change like any other. Nothing is kept until you say so."], ["erase", "Erase", "Press on things, or drag over them, to remove them. Locked and hidden layers stay."], ["eyes", "See as a hero", "Press where a hero stands. What the hero cannot see from there turns dark. Nothing in the game changes."], ["look", "Look around", "Drag to move the view."]];
   const MIN = 12, MAX = 128; // screen pixels to a square
   const el = document.createElement("div"); el.id = "mapBuilder"; el.hidden = true; document.body.append(el);
   const $ = s => el.querySelector(s), esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -14,6 +14,7 @@ const MapBuilder = (() => {
   let tool = "choose", floor = "planks", prop = "barrel", facing = 0, wall = "stone-wall", wallKind = "wall", opening = "oak-door", light = "torch", area = "difficultTerrain", feet = 5, verdict = null, sight = true, seen = null, darkvision = 0, published = null, putting = null, chosen = null, press = null, hover = null, forming = false;
   let how = "squares", smooth = false, across = 5, spray = false, percent = 100, flipped = false, slope = { toward: "up", fromFt: 0, toFt: 10 }, under = 0; // how the next thing is drawn
   let several = false, others = new Set(), corners = null, corner = null, layer = "", hidden = new Set(), roofs = false, template = null, served = [], thumbs = new Map();
+  let recipe = { id: "dungeon", seed: 1, params: {}, area: null, picking: false }, offer = null, before = false, worker = null, part = 0; // offer: what the computer made, not kept yet
   let queue = [], pumping = null, halted = false, turning = false, opened = 0, drawing = false;
 
   // ----- the server -----
@@ -34,7 +35,7 @@ const MapBuilder = (() => {
     if (!commands || !scene || turning) return false;
     if (halted) { say("This board is being edited on another screen.", true); return false; }
     let done; try { done = SceneCommands.apply(scene, commands); } catch (e) { say(e.message, true); return false; }
-    scene = done.scene; verdict = seen = null; canUndo = true; canRedo = false; say("");
+    drop(); scene = done.scene; verdict = seen = null; canUndo = true; canRedo = false; say("");
     queue.push({ operationId: crypto.getRandomValues(new Uint32Array(4)).join("-"), commands }); pump(); refresh(); return true;
   }
   function pump() { return pumping = pumping || (async () => {
@@ -62,7 +63,7 @@ const MapBuilder = (() => {
     try {
       await idle(); if (queue.length) return;
       const r = await ask("POST", "/" + at.project + "/commands", { operationId: crypto.getRandomValues(new Uint32Array(4)).join("-"), expectedRevision: revision, boardId: at.board, commands: [{ type }] });
-      if (r.commands) { verdict = seen = null; scene = SceneCommands.apply(scene, r.commands).scene; revision = r.revision; canRedo = type === "undo" || canRedo; canUndo = type === "redo" || canUndo; } else await openBoard(at.project, at.board);
+      drop(); if (r.commands) { verdict = seen = null; scene = SceneCommands.apply(scene, r.commands).scene; revision = r.revision; canRedo = type === "undo" || canRedo; canUndo = type === "redo" || canUndo; } else await openBoard(at.project, at.board);
       say("");
     } catch (e) {
       if (e.code === "NOTHING_TO_UNDO") canUndo = false; else if (e.code === "NOTHING_TO_REDO") canRedo = false;
@@ -111,7 +112,7 @@ const MapBuilder = (() => {
       room.style.width = v.width + "px"; room.style.height = v.height + "px";
       if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) { canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); canvas.style.width = w + "px"; canvas.style.height = h + "px"; }
       const ctx = canvas.getContext("2d"); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, canvas.width, canvas.height); ctx.setTransform(dpr, 0, 0, dpr, -box.scrollLeft * dpr, -box.scrollTop * dpr);
-      SceneDraw.draw(ctx, scene, { square, art, background: picture, editing: true, hidden });
+      SceneDraw.draw(ctx, offer && !before ? offer.scene : scene, { square, art, background: picture, editing: true, hidden });
       const mark = (points, fill) => { ctx.beginPath(); points.forEach((p, i) => { const [x, y] = v.xy(p); if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); }); ctx.closePath(); if (fill) { ctx.fillStyle = "rgba(255,255,255,.35)"; ctx.fill(); } ctx.lineWidth = 4; ctx.strokeStyle = "rgba(0,0,0,.7)"; ctx.stroke(); ctx.lineWidth = 2; ctx.strokeStyle = getComputedStyle(el).getPropertyValue("--gold"); ctx.stroke(); };
       const line = (points, closed, round) => { SceneDraw.trace(ctx, points.map(v.xy), closed, round); ctx.lineWidth = 4; ctx.strokeStyle = "rgba(0,0,0,.7)"; ctx.stroke(); ctx.lineWidth = 2; ctx.strokeStyle = getComputedStyle(el).getPropertyValue("--gold"); ctx.stroke(); };
       const e = chosen && scene.entities.find(x => x.id === chosen);
@@ -133,6 +134,10 @@ const MapBuilder = (() => {
       if (tool === "eyes" && seen) {
         for (let y = 0; y < seen.rows; y++) for (let x = 0; x < seen.columns; x++) { const c = seen.squares[y][x]; if (c === "b") continue; const [px, py] = v.xy([x * T, y * T]); ctx.fillStyle = c === "d" ? "rgba(0,0,0,.35)" : "rgba(0,0,0,.85)"; ctx.fillRect(px, py, square + .5, square + .5); }
         const [x, y] = seen.at; mark([[x, y], [x + 1, y], [x + 1, y + 1], [x, y + 1]].map(p => p.map(n => n * T)), true);
+      }
+      if (tool === "make") {
+        const now = offer && !before ? offer.scene : scene, box = ([x, y, w, h]) => [[x, y], [x + w, y], [x + w, y + h], [x, y + h]].map(p => p.map(n => n * T)); if (recipe.area && !(press && press.rectangle)) mark(box(recipe.area));
+        for (const s of now.generated && now.generated.spots || []) { mark(box([...s.at, ...s.size])); const [x, y] = v.xy([(s.at[0] + s.size[0] / 2) * T, s.at[1] * T]); ctx.font = "600 13px system-ui, sans-serif"; const wide = ctx.measureText(s.name).width / 2 + 5, mx = Math.max(wide, Math.min(v.width - wide, x)), my = y < 26 ? y + s.size[1] * square + 4 : y - 22; ctx.fillStyle = "rgba(0,0,0,.75)"; ctx.fillRect(mx - wide, my, wide * 2, 18); ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(s.name, mx, my + 9); }
       }
       if (press && press.rectangle) mark(press.rectangle, true);
       if (press && press.line) { const [a, b] = press.line; if (a[0] !== b[0] || a[1] !== b[1]) mark([a, b, b]); }
@@ -203,7 +208,8 @@ const MapBuilder = (() => {
     else if (tool === "floor" && how === "brush") press = { stroke: [p] };
     else if (tool === "place" && spray) press = { stroke: [p] };
     else if (tool === "template") putTemplate(p);
-    else if (["floor", "room", "area", "roof"].includes(tool)) press = { from: p, rectangle: Core.rectangle(scene, p, p) };
+    else if (tool === "make" && !recipe.picking) return;
+    else if (["floor", "room", "area", "roof", "make"].includes(tool)) press = { from: p, rectangle: Core.rectangle(scene, p, p) };
     else if (tool === "wall") { const a = Core.crossing(scene, p); press = { line: [a, a] }; }
     else if (tool === "door") { const o = Core.openingPlace(scene, p), x = picked(opening, ["door", "window"]); if (!o) say("Press on a wall, where there is no door or window yet.", true); else if (edit(Core.placeOpening(scene, o, x.a.kind, x.kit, x.a.id))) chosen = null; }
     else if (tool === "eyes") look(p.map(n => Math.floor(n / T))).catch(failed);
@@ -229,6 +235,7 @@ const MapBuilder = (() => {
     const was = press; press = null; if (!was) return;
     const style = () => { const w = picked(wall, ["wall"]); return { kit: w.kit, wall: w.a.id, kind: wallKind }; };
     if (was.line) { const [a, b] = was.line; if ((a[0] !== b[0] || a[1] !== b[1]) && !edit(Core.drawWall(scene, a, b, style())) && !$("#mbSay").textContent) say("There is a wall there already."); }
+    else if (was.rectangle && tool === "make") { const [a, , c] = was.rectangle.map(p => p.map(n => n / T)); recipe.area = [a[0], a[1], c[0] - a[0], c[1] - a[1]]; recipe.picking = false; if (recipe.area[2] < 6 || recipe.area[3] < 6) { recipe.area = null; recipe.picking = true; say("The area has to be at least 6 x 6 squares.", true); } else say(""); refresh(); }
     else if (was.rectangle && tool === "room") edit(Core.drawRoom(scene, was.rectangle, { ...style(), floor: picked(floor, ["ground", "floor"]) }));
     else if (was.rectangle && tool === "area") edit(dangerous(was.rectangle));
     else if (was.rectangle && tool === "roof") shape("roof", was.rectangle);
@@ -293,6 +300,38 @@ const MapBuilder = (() => {
     const q = new URLSearchParams({ operationId: putting.id, boardId: at.board, expectedRevision: revision, sight: sight ? "on" : "off" });
     const r = await ask("POST", "/" + at.project + "/publish?" + q, putting.blob, true); putting = null;
     if (mine === opened) { published = r; say("“" + r.name + "” is now one of the game's maps. Players know nothing of it until you put it on the table."); refresh(); }
+  }
+
+  // ----- maps made by the computer (engine/map-generators.js), in a worker so that the page goes on answering -----
+  const dice = () => crypto.getRandomValues(new Uint32Array(1))[0] % 1000000; // short enough to tell somebody
+  function drop() { if (worker) { worker.terminate(); worker = null; } offer = null; before = false; }
+  function generate(ask) {
+    drop(); part = 0; say(""); const mine = worker = new Worker("map-generator-worker.js"), end = text => { if (worker !== mine) return; mine.terminate(); worker = null; if (text) say(text, true); refresh(); };
+    mine.onerror = ev => { ev.preventDefault(); end("The map could not be made."); };
+    mine.onmessage = ev => { if (worker !== mine) return; const d = ev.data; if (d.percent !== undefined) { part = d.percent; const n = $("#mbPercent"); if (n) n.value = part; } else if (d.failed) end(d.failed); else { offer = { ...d.done, ask }; end(""); } };
+    mine.postMessage({ scene, ask, kits: served.map(k => ({ id: k.id, version: k.version })) }); refresh();
+  }
+  const asked = () => ({ generator: recipe.id, seed: recipe.seed, params: { ...recipe.params[recipe.id] } });
+  function maker() {
+    if (scene.grid.squareSizePx !== undefined) return '<p class="hint">A map can be made on an empty board, not over a picture.</p>';
+    if (worker) return `<p role="status">Making a map… <progress id="mbPercent" max="100" value="${part}"></progress></p><button type="button" data-make="stop">Stop</button>`;
+    const g = MapGenerators.of(recipe.id), old = scene.generated, known = old && MapGenerators.of(old.generator), same = known && known.version === old.version, v = recipe.params[recipe.id] || {};
+    if (offer) {
+      const { counts: c } = offer;
+      return `<div role="status"><h3>${offer.ask.area ? "This area anew" : offer.ask.generator ? esc(g.name) : "Other furnishings"}</h3><p>${c.added} new, ${c.changed} changed, ${c.removed} taken away.</p>${offer.place ? `<p>The surroundings become “${esc(offer.place)}”.</p>` : ""}${offer.notes.map(n => `<p class="hint">${esc(n)}</p>`).join("")}</div>
+        <p><button type="button" data-make="keep">Keep it</button> <button type="button" data-make="other">Another one</button> <button type="button" data-make="leave">Leave it</button></p><label class="mb-check"><input type="checkbox" data-opt="before" ${before ? "checked" : ""}> Show the board as it is now</label>`;
+    }
+    const field = q => q.type === "flag" ? `<label class="mb-check"><input type="checkbox" data-gen="${q.id}" ${v[q.id] ?? q.value ? "checked" : ""}> ${esc(q.name)}</label>` : `<label>${esc(q.name)} ${q.type === "choice" ? `<select data-gen="${q.id}">${Object.entries(q.choices).map(([k, t]) => `<option value="${k}" ${k === (v[q.id] ?? q.value) ? "selected" : ""}>${esc(t)}</option>`).join("")}</select>` : `<input data-gen="${q.id}" type="number" min="${q.min}" max="${q.max}" value="${v[q.id] ?? q.value}">`}</label>`;
+    return (old ? `<h3>This board’s map</h3><p>${known ? esc(known.name) : "Another kind of map"}, number ${old.seed}</p>` + (same ? `<p><button type="button" data-make="things">Other furnishings</button></p><p class="hint">Rooms and ways stay as they are.</p><p><button type="button" data-make="pick" aria-pressed="${recipe.picking}">${recipe.area ? "Another area" : "Choose an area"}</button> ${recipe.area ? '<button type="button" data-make="area">Make this area anew</button>' : ""}</p>${recipe.picking ? '<p role="status">Drag over the squares to be made anew.</p>' : ""}` : '<p class="hint">It was made by another version. It can be made anew as a whole.</p>') + "<h3>A new map</h3>" : "")
+      + `<label>Kind of map <select data-gen=":kind">${MapGenerators.LIST.map(q => `<option value="${q.id}" ${q.id === recipe.id ? "selected" : ""}>${esc(q.name)}</option>`).join("")}</select></label><p class="hint">${esc(g.words)}</p>${g.params.map(field).join("")}
+      <label>Its number <input data-gen=":seed" type="number" min="0" max="4294967295" value="${recipe.seed}"></label><p class="hint">The same number and choices give the same map on a board of this size.</p><p><button type="button" data-make="map">Make it</button> <button type="button" data-make="dice">Another number</button></p>
+      ${old || scene.entities.length ? '<p class="hint">What you drew or changed yourself stays.</p>' : ""}`;
+  }
+  function ordered(what) {
+    if (what === "map") generate(asked()); else if (what === "dice") { recipe.seed = dice(); refresh(); } else if (what === "stop") { drop(); refresh(); }
+    else if (what === "leave") { drop(); refresh(); } else if (what === "keep") { const { commands } = offer; if (edit(commands)) { recipe.area = null; say("Kept. Undo takes it all back in one step."); } refresh(); }
+    else if (what === "things") generate({ things: 1 + dice() }); else if (what === "area") generate({ area: recipe.area, seed: dice() }); else if (what === "pick") { recipe.picking = !recipe.picking; refresh(); }
+    else if (what === "other") { const { ask } = offer; if (ask.generator) recipe.seed = dice(); generate(ask.generator ? asked() : ask.area ? { ...ask, seed: dice() } : { things: 1 + dice() }); }
   }
 
   // ----- what is round the board -----
@@ -388,7 +427,7 @@ const MapBuilder = (() => {
     const e = scene.entities.find(x => x.id === chosen), g = scene.grid;
     return `<p class="hint">${esc(TOOLS.find(t => t[0] === tool)[2])}</p>`
       + (["floor", "area", "roof"].includes(tool) ? pick("Draw it by", "how", { squares: "Dragging over squares", corners: "Pressing its corners", ...(tool === "floor" ? { brush: "Painting with a brush", line: "Pressing along a path" } : {}) }, tool !== "floor" && !["squares", "corners"].includes(how) ? how = "squares" : how) + (corners ? '<p role="status">Press the next corner. ' + (how === "line" ? "" : "The first one again closes it. ") + '<button type="button" data-do="finish">Finish</button> <button type="button" data-do="drop">Start over</button></p>' : "") + (tool === "floor" && ["brush", "line"].includes(how) ? num("Width in feet", "across", across, 1, 100) : "") + (tool !== "area" && ["corners", "line"].includes(how) ? `<label class="mb-check"><input type="checkbox" data-opt="smooth" ${smooth ? "checked" : ""}> Rounded corners</label>` : "") : "")
-      + (tool === "roof" ? list(["ground", "floor"], floor, "floor") : "")
+      + (tool === "roof" ? list(["ground", "floor"], floor, "floor") : "") + (tool === "make" ? maker() : "")
       + (tool === "template" ? templatesHere() : "") + (tool === "mine" ? myPictures() : "")
       + (tool === "floor" ? list(["ground", "floor"], floor, "floor") + '<button type="button" data-do="fill">Cover the whole board</button>' : "")
       + (tool === "place" ? '<p><button type="button" data-do="turn">Turn (R)</button> <button type="button" data-do="mirror">Mirror (M)</button></p>' + num("Size, percent", "percent", percent, 25, 400, 5) + `<label class="mb-check"><input type="checkbox" data-opt="spray" ${spray ? "checked" : ""}> Strew many while dragging</label>` + list(["prop"], prop, "prop") : "")
@@ -441,7 +480,7 @@ const MapBuilder = (() => {
   }
   async function openBoard(project, board) {
     const mine = ++opened, d = await ask("GET", "/" + project + "/boards/" + board + "/draft"); if (mine !== opened) return;
-    const other = !at || at.board !== board; at = { project, board }; scene = d.scene; revision = d.revision; canUndo = d.canUndo; canRedo = d.canRedo; published = d.published; seen = verdict = null; queue = []; halted = false; press = null; if (other) { choose([]); picture = null; corners = null; hidden = new Set(); layer = ""; template = null; roofs = false; takeUp(); } takeKits();
+    drop(); const other = !at || at.board !== board; if (other) { recipe.area = null; recipe.picking = false; } at = { project, board }; scene = d.scene; revision = d.revision; canUndo = d.canUndo; canRedo = d.canRedo; published = d.published; seen = verdict = null; queue = []; halted = false; press = null; if (other) { choose([]); picture = null; corners = null; hidden = new Set(); layer = ""; template = null; roofs = false; takeUp(); } takeKits();
     if (d.editing && !d.editing.here) say("Another screen" + (d.editing.name ? " (" + d.editing.name + ")" : "") + " is editing this board.");
     refresh(); if (other) fit();
     if (scene.background && !picture) { const b = await createImageBitmap(await ask("GET", "/" + project + "/assets/" + scene.background.digest.slice(7), undefined, "blob")); if (mine === opened) { picture = b; paint(); } }
@@ -477,8 +516,9 @@ const MapBuilder = (() => {
   el.addEventListener("click", async ev => {
     const b = ev.target.closest("button"); if (!b || b.type === "submit") return; const d = b.dataset;
     try {
-      if (d.tool) { tool = d.tool; corners = null; if (tool !== "choose") choose([]); forming = false; refresh(); }
+      if (d.tool) { tool = d.tool; corners = null; drop(); if (tool !== "choose") choose([]); forming = false; refresh(); }
       else if (d.floor) { floor = d.floor; refresh(); } else if (d.prop) { prop = d.prop; refresh(); } else if (d.wall) { wall = d.wall; refresh(); } else if (d.opening) { opening = d.opening; refresh(); }
+      else if (d.make) ordered(d.make);
       else if (d.show) { tool = "choose"; choose([d.show]); refresh(); }
       else if (d.rise) swapLayers(d.rise, 1); else if (d.sink) swapLayers(d.sink, -1); else if (d.unlayer) { if (layer === d.unlayer) layer = ""; edit([{ type: "removeLayer", id: d.unlayer }]); }
       else if (d.template) { template = template && template.id === d.template ? null : await ask("GET", "/" + at.project + "/templates/" + d.template); refresh(); }
@@ -511,10 +551,13 @@ const MapBuilder = (() => {
   el.addEventListener("change", async ev => {
     const t = ev.target;
     if (t.id === "mbBoards" && t.value) { const [p, b] = t.value.split("/"); try { await idle(); if (queue.length) { refresh(); return say("Your last change is not saved yet.", true); } forming = false; await openBoard(p, b); } catch (e) { failed(e); refresh(); } }
+    else if (t.dataset.gen === ":kind") { recipe.id = t.value; refresh(); }
+    else if (t.dataset.gen === ":seed") { const n = Math.round(Number(t.value)); recipe.seed = Math.max(0, Math.min(4294967295, n || 0)); t.value = recipe.seed; }
+    else if (t.dataset.gen) { const q = MapGenerators.of(recipe.id).params.find(x => x.id === t.dataset.gen), v = q.type === "flag" ? t.checked : q.type === "choice" ? t.value : Math.max(q.min, Math.min(q.max, Math.round(Number(t.value)) || 0)); if (q.type === "number") t.value = v; recipe.params[recipe.id] = { ...recipe.params[recipe.id], [q.id]: v }; }
     else if (t.dataset.lock) { if (!edit([{ type: "changeLayer", id: t.dataset.lock, set: { locked: t.checked } }])) t.checked = !t.checked; else if (chosen) { chosen = null; refresh(); } }
     else if (t.dataset.own) { try { await aboutPicture(); } catch (e) { failed(e); } }
     else if (t.dataset.hide) { if (t.checked) hidden.add(t.dataset.hide); else hidden.delete(t.dataset.hide); choose([]); refresh(); }
-    else if (t.dataset.opt) { const on = t.checked; if (t.dataset.opt === "smooth") smooth = on; else if (t.dataset.opt === "spray") spray = on; else if (t.dataset.opt === "several") several = on; else roofs = on; paint(); }
+    else if (t.dataset.opt) { const on = t.checked; if (t.dataset.opt === "smooth") smooth = on; else if (t.dataset.opt === "spray") spray = on; else if (t.dataset.opt === "several") several = on; else if (t.dataset.opt === "before") before = on; else roofs = on; paint(); }
     else if ("round" in t.dataset) { const e = scene.entities.find(x => x.id === chosen); if (e) edit(Core.change(e, { smooth: t.checked || undefined })); }
     else if ("sight" in t.dataset) sight = t.checked;
     else if (t.dataset.set) setting(t.dataset.set, t.value);

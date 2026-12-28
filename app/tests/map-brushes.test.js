@@ -69,7 +69,7 @@ test("a template is put down in another room with new ids and links of its own, 
   let other = { ...blank(30, 30), packRefs: [] }; other = run(other, Core.placeTemplate(other, t, pt(10, 10))); other = run(other, Core.placeTemplate(other, t, pt(28, 28))); assert.equal(other.entities.length, 2 * s.entities.length); compile(other, { map: "/map-uploads/a.png" });
   const ids = new Set(other.entities.map(e => e.id)); assert.equal(ids.size, other.entities.length); assert.ok(other.entities.filter(e => e.parentId).every(e => ids.has(e.parentId)));
   assert.throws(() => Core.placeTemplate({ ...blank(), packRefs: [{ id: "harbor-kit", version: "2.0.0" }] }, t, [0, 0]), /another version/); const small = Scene.validateScene({ ...blank(), grid: { columns: 5, rows: 5, feetPerSquare: 5, pixelsPerSquare: 32 } }); assert.throws(() => Core.placeTemplate(small, { ...t, columns: 9, entities: t.entities.map(e => e.b ? { ...e, b: pt(9, 0) } : e) }, [0, 0]), /larger than this room/);
-  assert.equal(Core.template(s, []), null); assert.equal(MAX_COMMANDS, 1000);
+  assert.equal(Core.template(s, []), null); assert.equal(MAX_COMMANDS, 2500);
 });
 
 test("reordering layers changes the picture and nothing in play", () => {
