@@ -93,7 +93,7 @@ test("out of an airlock, through empty space and to the Moon: every effect once,
   await f.action({ type: "map", url: urls.Cabin });
   const saved = () => JSON.parse(fs.readFileSync(f.stateFile, "utf8")), token = who => saved().tokens.find(x => x.sheetId === hero[who]), record = who => ((saved().atlas || {}).heroes || {})[hero[who]] || {}, sheet = who => saved().sheets.find(s => s.id === hero[who]);
   const stand = async (who, c, r) => { const k = await until("a token", () => token(who)); await f.action({ type: "move", id: k.id, x: (c + 0.5) / 10, y: (r + 0.5) / 10 }); await until("saved", () => { const n = token(who); return Math.floor(n.x * 10) === c && Math.floor(n.y * 10) === r; }); };
-  const view = who => { const m = screen[who].messages.filter(x => x.state || x.type === "playerDoorMarkers").map(x => x.state || x).at(-1); return m; }, way = (who, name) => until(who + " sees " + name, () => view(who).playerExits.exits.find(x => x.name === name && x.travel.here));
+  const view = who => { const m = screen[who].messages.filter(x => x.state || x.type === "playerDoorMarkers").map(x => x.state || x).at(-1); return m; }, way = (who, name) => until(who + " sees " + name, () => ((view(who).playerExits || {}).exits || []).find(x => x.name === name && x.travel.here));
   let n = 0; const go = (who, x, more = {}) => act(who, { type: "atlasTravel", heroId: hero[who], id: x.travel.id, requestId: "r" + n++, ...more }), told = (who, words) => until(words, () => saved().chat.some(e => (e.to || []).includes(who) && (e.text || "").includes(words)));
 
   // the airlock: the way out waits for the inner door, and the outer one stays shut while the inner stands open
@@ -102,7 +102,7 @@ test("out of an airlock, through empty space and to the Moon: every effect once,
   const replies = []; for (const d of doors) replies.push((await press(d, "open")).message); assert.ok(replies.includes("The other door of the airlock is open. Close it first."), JSON.stringify([doors, replies]));
   const config = (await call("/api/map-configuration?map=" + encodeURIComponent(urls.Cabin))).body, c = structuredClone(config.configuration); c.vision.doors.forEach(d => { d.state = "closed"; });
   assert.ok((await fetch(f.base + "/api/map-configuration", { method: "POST", headers: as(dm), body: JSON.stringify({ type: "save", url: urls.Cabin, configuration: c, revision: config.revision }) })).status < 300);
-  await stand("Ada", 8, 4); await until("the way is open", () => view("Ada").playerExits.exits.some(x => x.name === "Step outside" && !x.shut));
+  await stand("Ada", 8, 4); await until("the way is open", () => ((view("Ada").playerExits || {}).exits || []).some(x => x.name === "Step outside" && !x.shut));
 
   // outside: her breath counts there and only for her. Moving about, or asking twice, takes nothing of it
   assert.deepEqual(await go("Ada", out), { went: hero.Ada }); assert.deepEqual([record("Ada").air, record("Brin").air], [{ left: 60 }, undefined]); await told("Ada", "holds their breath: 1 minute at most");

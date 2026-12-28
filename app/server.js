@@ -163,6 +163,7 @@ function inTurn(req, res, p, sent, work) {
     let id = (p.match(/^\/api\/games\/([^/]+)/) || [])[1];
     if (p === "/api/join" && sent) try { id = (library.byCode(JSON.parse(sent).code) || {}).id; } catch {}
     if (id === GAME_ID && /\/delete$/.test(p)) id = library.ROOT_ID; // the open game is closed first, and the first one opens
+    if (p === "/api/games" && req.method === "GET" && !fs.existsSync(CONTENT_DIR)) id = library.ROOT_ID; // the list asks whether the first game holds heroes
     return id && id !== GAME_ID && GameLibrary.GAME_ID.test(id) ? id : "";
   };
   const id = req.headers["x-command-id"], named = p === "/api/action" && sent && id !== undefined;
@@ -221,9 +222,9 @@ function publishTurn(game, campaign) {
 // The last committed game takes the place of one that is not kept, with everything that was worked out from that one. tell: the
 // screens are sent it, for one that has already drawn what did not happen.
 function undoTurn(mark, { tell }) {
-  const id = PLAY.activeId() || library.ROOT_ID;
+  const active = PLAY.activeId() || library.ROOT_ID, rec = active === library.ROOT_ID ? null : library.game(active);
   atlasFile = { key: "", list: [] };
-  bindGame(id === library.ROOT_ID ? null : library.game(id));
+  bindGame(closedSession(rec) ? null : rec);
   dmContentKey = mark.key;
   clients.clear();
   for (const [c, was] of mark.clients) if (!c.res.destroyed) { clients.add(Object.assign(c, was)); retiredConnections.delete(c.id); }
@@ -255,7 +256,8 @@ let GAME_ID = library.activeId();
 let GAME_RECORD = GAME_ID === library.ROOT_ID ? null : library.game(GAME_ID); // the root game's record is made only when asked for
 // A Create session left open when the Campaign Creator was switched off: no player can join it, so the server opens its first
 // game instead. The session is kept, and is the open one again once the Creator is back (active.json is not changed here).
-if (GAME_RECORD && GAME_RECORD.mode === "authoring" && !TOOLS_ON.has("creator")) {
+const closedSession = rec => !!rec && rec.mode === "authoring" && !TOOLS_ON.has("creator");
+if (closedSession(GAME_RECORD)) {
   console.warn("The Create session " + GAME_ID + " is not opened: the Campaign Creator is switched off (" + ServerTools.VARIABLE + "). It is kept.");
   GAME_ID = library.ROOT_ID; GAME_RECORD = null;
 }
@@ -11875,7 +11877,7 @@ function dmKeyAccepted(req, url) {
   if (!want) return true;
   const given = req.headers["x-dm-key"] || url.searchParams.get("key") || "";
   if (!req.headers["x-dm-key"] && url.searchParams.get("key")) deprecated(req, "key= in the address: send the x-dm-key header");
-  if (!given) return false;
+  if (!given || req.dmKeyWrong === given) return false; // asked again for the same request: one try
   const address = remoteAddress(req), wait = dmKeyGuesses.wait(address);
   if (wait) {
     req.dmKeyWait = Math.ceil(wait / 1000);
@@ -11885,7 +11887,7 @@ function dmKeyAccepted(req, url) {
   dmKeyWarned.delete(address);
   const h = v => crypto.createHash("sha256").update(String(v)).digest();
   const ok = crypto.timingSafeEqual(h(given), h(want));
-  if (!ok) dmKeyGuesses.fail(address);
+  if (!ok) { dmKeyGuesses.fail(address); req.dmKeyWrong = given; }
   return ok;
 }
 // ---------- protected mode: hero ownership, sign-in routes, ended sessions ----------
@@ -13224,7 +13226,7 @@ function restoreBackup(id, { drawings = false } = {}) {
   catch (e) { return [507, "BACKUP_FAILED", "The current game could not be backed up first (" + e.message + "), so nothing was restored."]; }
   const before = { state, explored, ledger: combatMovement.snapshot(state) }, had = regions && fs.existsSync(own) ? fs.readFileSync(own) : null;
   const warnings = [...notes, ...adoptGame(stored)];
-  try { if (regions) { keepFiles(own); BackupParts.begin(GAME_DIR, savedGameText(), own); SafeWrite.replaceFile(own, JSON.stringify(regions, null, 2) + "\n", { retries: 20 }); } save(true); }
+  try { if (regions) { if (PLAY) keepFiles(own); else BackupParts.begin(GAME_DIR, savedGameText(), own); SafeWrite.replaceFile(own, JSON.stringify(regions, null, 2) + "\n", { retries: 20 }); } save(true); }
   catch (e) {
     if (regions) try { if (had) SafeWrite.replaceFile(own, had, { retries: 20 }); else fs.rmSync(own, { force: true }); } catch (x) { console.error("The region maps could not be put back as they were", x); }
     if (regions) try { BackupParts.end(GAME_DIR); } catch {} // (a mark that stays is settled when the game is next read)
