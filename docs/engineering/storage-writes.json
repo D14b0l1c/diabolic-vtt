@@ -340,6 +340,7 @@
     {"file": "app/engine/map-drafts.js", "function": "arrive", "operations": ["map-library-add"], "data": ["map-drawing"], "calls": {"store.saveProject": 1}},
     {"file": "app/engine/map-drafts.js", "function": "copyToWait", "operations": ["map-library-add"], "data": ["map-drawing"], "calls": {"store.saveAsset": 1}},
     {"file": "app/engine/map-draft-database.js", "function": "saveAsset", "operations": ["drawing-picture", "drawing-publish", "drawing-project", "backup-restore"], "data": ["map-drawing"], "calls": {"fs.mkdtempSync": 1, "fs.writeFileSync": 1, "fs.rmSync": 1}},
-    {"file": "app/server.js", "function": "putWaitingMaps", "operations": ["map-library-add"], "data": ["map-drawing"], "calls": {"mapDrafts.arrive": 1}}
+    {"file": "app/server.js", "function": "putWaitingMaps", "operations": ["map-library-add"], "data": ["map-drawing"], "calls": {"mapDrafts.arrive": 1}},
+    {"file": "app/engine/saved-heroes.js", "function": "bringBack", "operations": ["hero-sync"], "data": ["saved-hero"], "calls": {"keep": 1}}
   ]
 }

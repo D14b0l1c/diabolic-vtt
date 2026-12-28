@@ -309,7 +309,9 @@ function bindGame(rec) {
 }
 bindGame(GAME_RECORD);
 // The saved heroes (engine/saved-heroes.js, docs/saved-heroes.md): one folder for the whole server, whichever game is running.
-const savedHeroes = SavedHeroes.create({ dir: path.join(DATA, "saved-heroes"), warn: m => console.warn(m), keptIn: PLAY ? PLAY.heroes : null });
+const savedHeroes = SavedHeroes.create({ dir: path.join(DATA, "saved-heroes"), warn: m => console.warn(m), keptIn: PLAY ? PLAY.heroes : null, alsoIn: entry => heroesBeside && heroesBeside.save(entry) });
+// With BUILDERS=1 they are in the database too while the games are in files (storage/heroes-beside.js); started once everything is read.
+let heroesBeside = null;
 
 // ---------- who is asking (docs/security-model.md) ----------
 // AUTH_MODE: trusted (the default, for a home table: everything works exactly as it always has) or protected (everybody signs
@@ -14883,7 +14885,11 @@ for (const sig of ["SIGTERM", "SIGINT"]) process.on(sig, () => {
   if (!homebrewLibrary && !BUILDERS && !mapStore) return go();
   flushSave();
   setTimeout(go, 2000); // what was installed is safe either way: closing only tidies up
-  Promise.allSettled([homebrewLibrary && homebrewLibrary.close(), builderStore && builderStore.close(), mapStore && mapStore.close()]).finally(go);
+  Promise.allSettled([homebrewLibrary && homebrewLibrary.close(), builderStore && builderStore.close(), mapStore && mapStore.close(), heroesBeside && heroesBeside.close()]).finally(go);
 });
 if (PLAY) PLAY.start({ running: () => GAME_ID, mark: turnMark, write: writeTurn, undo: undoTurn });
+if (BUILDERS && !PLAY) {
+  heroesBeside = require("./storage/heroes-beside.js").create({ warn: m => console.warn(m), open: () => require("./storage/beside-files.js").store(DATA), heroes: { all: savedHeroes.everyone, bringBack: savedHeroes.bringBack } });
+  heroesBeside.start();
+}
 setImmediate(() => { builderDeliveries(); }); // what a stop kept from the running game

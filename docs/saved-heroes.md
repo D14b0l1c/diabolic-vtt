@@ -39,6 +39,8 @@ At a trusted table the typed name picks nothing. A screen plays a hero only once
 
 `<DATA_DIR>/saved-heroes/` (in the container, `/data/saved-heroes/`): one JSON file per hero and a `pictures/` folder. It is the server's data and is never part of a campaign, Save to library, a campaign ZIP or the repository (`.gitignore` leaves out `saved-heroes/` and `vtt-data/`).
 
+When the server is started with [`BUILDERS=1`](builder-library.md) (`DVTT_BUILDERS=1` in `.env`), the one switch of all builders, every saved hero is in the server's SQLite database as well: those that were there already, at the start, and each change right after its file is written. The files stay, so that nothing is lost when the switch is taken away and when the games move into the database. Where both have a hero, the file counts; a hero whose file is lost or damaged comes back from the database. When the database cannot be used, heroes are saved in their files as before, and the database gets what it missed later. Pictures are files either way. With the games [played from the database](engineering/switching-to-the-database.md) the heroes are kept only there.
+
 **The saved-game backups do not include it**: a backup is one game. To keep the library, [back up everything](backup-and-restore.md).
 
 A player is sent a list only: name, class, level, the name it was last played under, game and picture. No sheet or inventory. In protected mode a player is sent only their own.

@@ -153,6 +153,7 @@ const OPERATIONS = {
   "backup.add": { kind: "write", args: { gameId: SLUG, backups: list(1000, record({ path: PATH, id: text(80), kind: oneOf("manual", "before-restore", "before-reset"), madeAt: MOMENT, readable: flag })) } },
   "backup.list": { kind: "read", args: { gameId: SLUG } },
   "hero.add": { kind: "write", args: HERO },
+  "hero.put": { kind: "write", args: HERO }, // the one kind of these that replaces
   "hero.list": { kind: "read", args: {} },
   "hero.read": { kind: "read", args: { heroId: v => typeof v === "string" } },
   // The running game: asked for through play.js. One commit is everything that one turn changed, with its receipt. Of each game: what

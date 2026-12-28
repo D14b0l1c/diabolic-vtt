@@ -40,7 +40,8 @@ function travel(sheet) {
 
 // keptIn: where the heroes are kept instead of in a file each (storage/play.js): { load() gives them all, save(entry), afterwards(fn) runs
 // fn once what was saved is safe }. The pictures are files either way.
-function create({ dir, warn = () => {}, keptIn = null }) {
+// alsoIn(entry): told of every hero right after its file is written (storage/heroes-beside.js).
+function create({ dir, warn = () => {}, keptIn = null, alsoIn = null }) {
   const PICTURES = path.join(dir, "pictures");
   const fileOf = id => path.join(dir, sha(String(id)).slice(0, 32) + ".json");
   let entries = null;
@@ -65,6 +66,7 @@ function create({ dir, warn = () => {}, keptIn = null }) {
     fs.mkdirSync(dir, { recursive: true });
     SafeWrite.replaceFile(fileOf(entry.id), JSON.stringify(entry), { retries: 20 });
     all().set(entry.id, entry);
+    if (alsoIn) alsoIn(entry);
   }
   // a picture no saved hero uses any more is deleted
   function sweep(name) {
@@ -176,7 +178,10 @@ function create({ dir, warn = () => {}, keptIn = null }) {
   // the file of a saved picture, or null
   const pictureFile = name => PICTURE_FILE.test(name || "") ? path.join(PICTURES, name) : null;
   const reload = () => { entries = null; }; // what is kept is read again
-  return { sync, add, change, wait, waitingFor, settle, forget, get, list, remove, reload, pictureFile };
+  // for the copy in the database: every hero with the removed ones, and one that has no file any more
+  const everyone = () => [...all().values()];
+  const bringBack = entry => { if (!all().has(entry.id)) keep(entry); };
+  return { sync, add, change, wait, waitingFor, settle, forget, get, list, remove, reload, pictureFile, everyone, bringBack };
 }
 
 module.exports = { create, travel, LIMIT, LEFT_OUT };
