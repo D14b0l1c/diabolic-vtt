@@ -12238,33 +12238,42 @@ function visionAtStart() {
 // The server leaves the running game and runs another: the one left is saved first, every screen is told the game changed
 // and disconnected (each goes back to its join screen), and the other game is loaded through the same checks as state.json
 // at start. A game that has never been played starts fresh from its pinned campaign. Nothing of the game left is changed.
+// The switch is made when games/active.json names the other game. Until then any failure goes back to the game left, as it was
+// in memory (its files are not read again), and no screen notices; after that nothing fails the switch.
 function useGame(rec) {
   clearTimeout(saveTimer); saveTimer = null;
   try { writeState(); } // the game left is saved now; when that fails nothing is switched
-  catch (e) { throw Object.assign(new Error("The running game could not be saved (" + e.message + "), so it was not left."), { code: "SAVE_FAILED" }); }
-  const before = GAME_RECORD;
-  bindGame(rec && rec.layout === "root" ? null : rec);
-  catCache = null; clueTitleCache = null; sceneCache = { at: 0, rooms: {} }; rulesCache = { at: 0, pack: "", cat: null, warned: "" }; mapDimensionCache.clear();
+  catch (e) { save(); throw Object.assign(new Error("The running game could not be saved (" + e.message + "), so it was not left."), { code: "SAVE_FAILED" }); } // (save: the waiting save is tried again)
+  const before = { rec: GAME_RECORD, state, explored, ledger: combatMovement.snapshot(state), health: { ...saveHealth } };
+  const bind = r => { try { bindGame(r); } finally { catCache = null; clueTitleCache = null; sceneCache = { at: 0, rooms: {} }; rulesCache = { at: 0, pack: "", cat: null, warned: "" }; mapDimensionCache.clear(); } };
+  let writing = false;
   try {
+    bind(rec && rec.layout === "root" ? null : rec);
     const stored = loadState();
     adoptGame(stored);
     if (!stored) { seedNewGame(); visionAtStart(); }
     reconcileRoomStates();
+    writing = true;
+    if (!fs.existsSync(STATE_FILE)) save(true); // a new game is on disk from its first moment (autosave keeps it there)
+    library.setActive(GAME_ID);
   } catch (e) {
-    bindGame(before);
-    catCache = null; clueTitleCache = null; sceneCache = { at: 0, rooms: {} }; rulesCache = { at: 0, pack: "", cat: null, warned: "" }; mapDimensionCache.clear();
-    adoptGame(loadState());
-    throw e;
+    state = before.state; explored = before.explored; combatMovement.restore(state, before.ledger); Object.assign(saveHealth, before.health);
+    try { bind(before.rec); } catch (x) { console.error("Going back to game " + GAME_ID + " was not clean: " + x.message); } // its files are bound before anything that can fail
+    dropVision();
+    if (!writing) throw e;
+    console.error("The game was not switched: " + e.message);
+    throw Object.assign(new Error("The other game could not be opened because the server could not write to its disk" + (e.code ? " (" + e.code + ")" : "") + ", so the running game was not left."), { code: "SAVE_FAILED" });
   }
   dropVision(); exploredAt.clear(); carriedTold.clear(); newDmContentKey(); // the DM's content key is the game's own
-  if (!fs.existsSync(STATE_FILE)) save(true); // a new game is on disk from its first moment (autosave keeps it there)
-  library.setActive(GAME_ID); library.touch(GAME_ID);
+  playedNow(GAME_ID);
   keepHeroes();
   for (const c of [...clients]) { retiredConnections.add(c.id); try { send(c, { type: "gameChanged", game: { id: GAME_ID, title: TITLE } }); c.res.end(); } catch {} clients.delete(c); }
   if (retiredConnections.size > 5000) retiredConnections.clear();
   presence();
   console.log("Now running game " + GAME_ID + " (" + TITLE + ", content " + CONTENT + ").");
 }
+// The date a game was last played: not worth a failed request.
+function playedNow(id) { try { library.touch(id); } catch (e) { console.error("The last-played date of game " + id + " was not saved: " + e.message); } }
 // The running game as a screen is told it in its hello: id, name and mode, and the players' join code for the DM's screen
 // only. Read only: the root game's record is not made here.
 function helloGame(c) {
@@ -12366,7 +12375,14 @@ function dashboardRoute(req, res, url, p) {
       const seated = seatedDM(req, url); if (seated) return refuse(409, "DM_SEATED", seatTaken(seated));
       const { game, dmKey } = library.createGame({ campaignRef: c.ref, name: input.name, mode, openDm: input.by === "player" });
       try { useGame(game); }
-      catch (e) { if (e.code === "SAVE_FAILED") return refuse(507, "SAVE_FAILED", e.message + " The new game is kept and can be resumed."); throw e; }
+      catch (e) {
+        // nobody has been given this game's DM key, so it is not kept: starting again makes a new one
+        let left = "";
+        try { library.deleteGame(game.id, GAME_ID); }
+        catch (x) { console.error("The game that was not started could not be removed", x); left = " It is still in the list of games and can be deleted."; }
+        if (e.code === "SAVE_FAILED") return refuse(507, "SAVE_FAILED", e.message + " The new game was not started." + left);
+        throw e;
+      }
       // Phase 10: in protected mode the DM's signed-in session is the DM of every game, so no DM key goes to the browser to keep.
       // The game still has one (only its hash is stored), for a deployment that goes back to the trusted table: the passphrase
       // then gives a new one (POST /api/games/{id}/dm-key).
@@ -12412,7 +12428,7 @@ function dashboardRoute(req, res, url, p) {
       if (!mayLeaveRunningGame(req, url)) return refuse(409, "GAME_IN_PROGRESS", "A game is being played. Only its DM can leave it for another.");
       try { useGame(g); }
       catch (e) { if (e.code === "SAVE_FAILED") return refuse(507, "SAVE_FAILED", e.message); throw e; }
-    } else library.touch(g.id);
+    } else playedNow(g.id);
     return json(200, { game: GameLibrary.publicGame(library.game(g.id), { withCode: true }) });
   }
   return refuse(404, "NOT_FOUND", "Not found.");

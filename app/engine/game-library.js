@@ -318,7 +318,11 @@ function create({ dataDir, contentDir, packsDir = "", title = "Diabolic VTT", wa
     try { const a = readJson(ACTIVE); if (record(a) && typeof a.id === "string" && a.id !== ROOT_ID && readRecord(a.id)) return a.id; } catch {}
     return ROOT_ID;
   }
-  function setActive(id) { writeJson(ACTIVE, { id, at: isoNow() }); }
+  // A write that reports a failure although the file names the game now (a network disk can do that) has done its work.
+  function setActive(id) {
+    try { writeJson(ACTIVE, { id, at: isoNow() }); }
+    catch (e) { let named = null; try { named = readJson(ACTIVE); } catch {} if (!record(named) || named.id !== id) throw e; }
+  }
   // A copy of a pack that is one version of it: a pack that changed while it was copied is copied again, once. Its fingerprint.
   function pinCopy(from, to) {
     for (let tries = 0; ; tries++) {
