@@ -16709,6 +16709,32 @@
           }
         ]
       }
+    },
+    "/engine/import-formats.js": {
+      "get": {
+        "tags": [
+          "Files"
+        ],
+        "summary": "Engine module",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "The file.",
+            "content": {
+              "text/javascript": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFoundText"
+          }
+        },
+        "x-auth-need": "public"
+      }
     }
   },
   "components": {

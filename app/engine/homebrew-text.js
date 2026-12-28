@@ -6,9 +6,9 @@
 // A line is { text, cells, size, bold, x, page }, as client/pdf-text.js gives them. as: the kind of a text that is one thing, chosen by a person.
 // Pure: no page, no files; the browser and the server use the same.
 (function (root, factory) {
-  if (typeof module === "object" && module.exports) module.exports = factory(require("./homebrew-fields.js"), require("./monster-statblock.js"));
-  else root.HomebrewText = factory(root.HomebrewFields, root.MonsterStatblock);
-})(typeof globalThis === "object" ? globalThis : this, function (Fields, Statblock) {
+  if (typeof module === "object" && module.exports) module.exports = factory(require("./homebrew-fields.js"), require("./monster-statblock.js"), require("./import-formats.js"));
+  else root.HomebrewText = factory(root.HomebrewFields, root.MonsterStatblock, root.ImportFormats);
+})(typeof globalThis === "object" ? globalThis : this, function (Fields, Statblock, Formats) {
   "use strict";
   const { SCHOOLS, DAMAGE, CLASSES, SKILLS, slug } = Fields, LIMITS = { lines: 150000, entries: 1500, text: 15000 };
   const LANGUAGES = ["Common", "Dwarvish", "Elvish", "Giant", "Gnomish", "Goblin", "Halfling", "Orc", "Abyssal", "Celestial", "Draconic", "Deep Speech", "Infernal", "Primordial", "Sylvan", "Undercommon"];
@@ -182,6 +182,7 @@
 
   // ---------- the whole text ----------
   function find(input, { as = "" } = {}) {
+    if (Formats.has(input)) return { entries: Formats.read(input.slice(0, LIMITS.lines)), notes: [] }; // a sheet somebody filled in says itself what is what
     const all = input.slice(0, LIMITS.lines).filter(l => l.text || l.blank), n = all.length, T = all.map(l => straight(l.text)), entries = [], notes = new Set(), sizes = new Map();
     for (const l of all) if (l.size) sizes.set(l.size, (sizes.get(l.size) || 0) + l.text.length);
     const body = sizes.size ? [...sizes].sort((a, b) => b[1] - a[1])[0][0] : 0, sized = sizes.size > 1, words = new Set(); for (const t of T) for (const w of t.toLowerCase().match(/[\p{L}]+(?:-\p{L}+)*/gu) || []) words.add(w);

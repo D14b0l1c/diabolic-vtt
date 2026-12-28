@@ -26,6 +26,21 @@
   const plain = v => String(v).normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
   const slug = v => String(v).normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase().replace(/['\u2019]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
 
+  // ---------- what an effect does, in words ----------
+  const STATS = { ac: "armor class", speed: "speed", attack: "attack rolls", damage: "damage", saves: "saving throws", abilityChecks: "ability checks", initiative: "initiative", spellAttack: "spell attacks", spellDc: "spell save DC", hpMax: "hit points", ...Object.fromEntries(Object.entries(ABILITIES).map(([w, k]) => ["ability." + k, w[0].toUpperCase() + w.slice(1)])) };
+  const ROLLS = { attack: "attack rolls", check: "ability checks", save: "saving throws", initiative: "initiative", "death-save": "death saving throws" }, BOUNDS = { set: "is", minimum: "is at least", maximum: "is at most" };
+  const ENDS = { "short-rest": "a short rest", "long-rest": "a long rest", "encounter-end": "the end of the fight", death: "death", "campaign-end": "the end of the campaign", "concentration-end": "the end of concentration", unequip: "it is taken off" };
+  const LEVEL = /^(?:level\s*)?(\d{1,2})\s*[:.)-]\s*(.+)$/is, wordOf = (map, w) => (Object.entries(map).find(([k, v]) => plain(v) === plain(w) || plain(k) === plain(w)) || [])[0];
+  function change(x) {
+    if (x.startsWith("{")) { try { return JSON.parse(x); } catch { bad(`"${x.slice(0, 60)}" cannot be read.`); } } // (what these words cannot say, as a file has it)
+    let m = /^([+-]\s?\d{1,3})\s+(?:to\s+)?(.+)$/i.exec(x), k; if (m && (k = wordOf(STATS, m[2]))) return { kind: "add", stat: k, value: Number(m[1].replace(/\s/, "")) };
+    m = /^(advantage|disadvantage)\s+(?:on|to)\s+(.+)$/i.exec(x); if (m && (k = wordOf(ROLLS, m[2]))) return { kind: "roll-mode", roll: k, mode: m[1].toLowerCase() };
+    m = /^(resistance|immunity|vulnerability)\s+to\s+([a-z]+)(?: damage)?$/i.exec(x); if (m && DAMAGE.includes(m[2].toLowerCase())) return { kind: "defense", damage: m[2].toLowerCase(), mode: m[1].toLowerCase() };
+    m = /^(.+?)\s+is\s+(at least\s+|at most\s+)?(\d{1,3})$/i.exec(x); if (m && (k = wordOf(STATS, m[1]))) return { kind: !m[2] ? "set" : /least/i.test(m[2]) ? "minimum" : "maximum", stat: k, value: Number(m[3]) };
+    return bad(`"${x.slice(0, 60)}" is not a change the game knows, such as +1 saving throws, advantage on attack rolls or resistance to fire.`);
+  }
+  const changeText = o => !o || typeof o !== "object" ? String(o) : o.kind === "add" && STATS[o.stat] ? signed(o.value) + " " + STATS[o.stat] : o.kind === "roll-mode" && ROLLS[o.roll] ? o.mode + " on " + ROLLS[o.roll] : o.kind === "defense" ? o.mode + " to " + o.damage : BOUNDS[o.kind] && STATS[o.stat] ? STATS[o.stat] + " " + BOUNDS[o.kind] + " " + o.value : JSON.stringify(o);
+
   // ---------- reading one answer: the value, or a FieldError that says what was expected ----------
   const bad = message => { throw new FieldError(message); };
   const decimal = v => /^[+-]?\d+(\.\d+)?$/.test(v) ? Number(v) : bad(/^\d+,\d+$/.test(v) ? `"${v}" could be a decimal or thousands. Write it with a point, or without a separator.` : `"${v}" is not a number.`);
@@ -38,7 +53,18 @@
     whole: v => /^[+-]?\d{1,9}$/.test(v) ? Number(v) : bad(`"${v}" is not a whole number.`),
     number: decimal,
     list: v => parts(v).map(x => x.toLowerCase()),
-    levels: v => v.split(/[;|\n]/).map(x => x.trim()).filter(Boolean).map(x => { const m = /^(?:level\s*)?(\d{1,2})\s*[:.)-]\s*(.+)$/is.exec(x) || bad(`"${x.slice(0, 60)}" is not a level and a feature, such as 3: Shadow Step.`); return { level: Number(m[1]), name: m[2] }; }),
+    // "3: Shadow Step", with ". What it does" behind it if somebody says it; one in a line, or with semicolons between them
+    levels: v => {
+      const some = v.includes("\n") ? v.split("\n").map(x => x.trim()).filter(Boolean).reduce((out, x) => { if (out.length && !LEVEL.test(x)) out[out.length - 1] += " " + x; else out.push(x); return out; }, []) : / *[;|] *(?=(?:level *)?\d{1,2} *[:.)-])/i.test(v) || !/\. /.test(v) ? v.split(/[;|]/) : [v];
+      return some.map(x => x.trim()).filter(Boolean).map(x => { const m = LEVEL.exec(x) || bad(`"${x.slice(0, 60)}" is not a level and a feature, such as 3: Shadow Step.`), t = /^(.{1,100}?)\.\s+(\S.*)$/s.exec(m[2]); return { level: Number(m[1]), name: t ? t[1] : m[2], ...(t ? { text: t[2] } : {}) }; });
+    },
+    changes: v => v.split(/[;\n]/).map(x => x.trim()).filter(Boolean).map(change),
+    lasts: v => {
+      const t = v.toLowerCase().replace(/^(for|lasts?|until)\s+/, "").replace(/^(the|an?)\s+/, "").replace(/\.$/, ""), m = /^(\d{1,5}) ?(rounds?|minutes?|hours?)$/.exec(t);
+      if (m) return { kind: "rounds", rounds: Number(m[1]) * (m[2][0] === "r" ? 1 : m[2][0] === "m" ? 10 : 600) };
+      if (/^(permanent|always|dm takes it off)$/.test(t)) return { kind: "permanent" };
+      const e = Object.entries(ENDS).find(([, w]) => w.replace(/^(the|an?)\s+/, "") === t); return e ? { kind: "event", event: e[0] } : bad(`"${v.slice(0, 60)}" is not how long something lasts, such as 10 rounds, 1 minute or until a long rest.`);
+    },
     names: parts,
     skills: v => parts(v).map(x => SKILLS.find(s => plain(s) === plain(x)) || bad(`"${x.slice(0, 40)}" is not one of the skills.`)),
     reach: v => { const m = /^(\d{1,4})\s*\/\s*(\d{1,4})(\s*(ft\.?|feet))?$/i.exec(v); return m ? [Number(m[1]), Number(m[2])] : bad(`"${v}" is not a weapon's range: write the normal and the long range in feet, such as 20/60.`); },
@@ -65,6 +91,8 @@
   // the same values as the text somebody would type
   const signed = n => (n < 0 ? "" : "+") + n, joined = v => Array.isArray(v) ? v.join(", ") : v;
   const SHOW = {
+    changes: v => Array.isArray(v) ? v.map(changeText).join("\n") : v,
+    lasts: v => !v || typeof v !== "object" ? v : v.kind === "rounds" ? v.rounds + (v.rounds === 1 ? " round" : " rounds") : v.kind === "event" && ENDS[v.event] ? "until " + ENDS[v.event] : v.kind === "permanent" ? "until the DM takes it off" : v,
     saves: joined, armors: joined, slugs: joined, casting: v => v && typeof v === "object" ? v.type + " " + v.ability : v,
     bool: v => v === true ? "yes" : v === false ? "no" : String(v), list: joined, names: joined, skills: joined, components: joined, reach: v => Array.isArray(v) ? v.join("/") : v,
     levels: v => Array.isArray(v) ? v.map(f => f && f.level + ": " + f.name).join("\n") : v, abilities: v => v && typeof v === "object" ? Object.entries(v).map(([k, n]) => k + " " + signed(n)).join(", ") : v,
@@ -117,6 +145,8 @@
       f("armor", "Armor it knows", "armors", "usual", "light, medium, shields", { skip: "It knows none." }), f("weapons", "Weapons it knows", "slugs", "usual", "simple, longsword", { skip: "It knows none." }), f("tools", "Tools it knows", "slugs", "more", "Thieves' tools"),
       f("featuresByLevel", "Features and their levels", "levels", "must", "1: Carried Flame", { long: true, help: "One in a line: the level, a colon, the name.", ...without("ability", "Without its features it is kept as a rule to look up, not offered to heroes.") }),
       f("casting", "Spell slots", "casting", "more", "", { options: CASTS.flatMap(([t, as]) => ["int", "wis", "cha"].map(a => [t + " " + a, `Like a ${as}, with ${ABILITY.find(x => x[0] === a)[1]}`])) }), TEXT],
+    effect: [f("operations", "What it changes", "changes", "must", "+1 saving throws", { long: true, help: "One in a line, such as advantage on attack rolls, or resistance to fire.", ...without("ability", "Without a change it is kept as a rule to look up, not as an effect to put on somebody.") }),
+      f("duration", "How long it lasts", "lasts", "usual", "10 rounds", { skip: "It lasts until the DM takes it off." }), TEXT],
     ability: [TEXT],
   };
   for (const list of Object.values(FIELDS)) Object.freeze(list); Object.freeze(FIELDS);
@@ -125,7 +155,7 @@
   function read(kind, key, text) {
     const d = fieldOf(kind, key) || bad("This kind has no such field."), v = valueOf(d, String(text).trim());
     const out = d.how === "weight" ? READ.pounds(v) : d.how === "components" ? READ.components(v).letters : READ[d.how](v);
-    if (d.options && !["list", "level", "whole", "bool", "dex", "casting"].includes(d.how) && !d.options.some(([x]) => x === out)) bad(`Choose one of: ${d.options.map(o => o[1]).join(", ")}.`);
+    if (d.options && !["list", "level", "whole", "bool", "dex", "casting", "changes", "lasts"].includes(d.how) && !d.options.some(([x]) => x === out)) bad(`Choose one of: ${d.options.map(o => o[1]).join(", ")}.`);
     if (d.how === "dice" && !/^(\d{1,2}d\d{1,3}|\d{1,3})([+-](\d{1,2}d\d{1,3}|\d{1,3})){0,3}$/.test(out)) bad(`"${v.slice(0, 40)}" is not dice, such as 2d6 or 1d8+2.`);
     return out;
   }
@@ -153,7 +183,7 @@
         ...(d.options && known ? { options: d.options.map(o => o[1]) } : {}), value: d.options && known ? labelOf(d, now) : now, skip: skipOf(d), ...(why && !missing ? { why } : {}), ...(open ? {} : { optional: true, ...(missing ? {} : { found: true }) }) };
     });
   }
-  // Why an entry cannot be used, whatever is typed: an effect, a class or a reference has no boxes.
+  // Why an entry cannot be used, whatever is typed: a class's paths or a reference have no boxes.
   function stuck(raw, findings = []) {
     const boxes = new Set(gaps(raw, findings).map(g => g.path)); return [...new Set(errors(findings).filter(x => !boxes.has(raw.kind === "monster" ? x.path : rootOf(x.path))).map(x => x.message))];
   }

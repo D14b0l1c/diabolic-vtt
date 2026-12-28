@@ -23,6 +23,8 @@ A homebrew file or a table with mistakes opens the same step, with a box for eac
 
 ## What it looks for
 
+The whole list, with a blank sheet for each kind, is in [Standard formats](import-formats.md). In short:
+
 These are the standard fields of 5e, the same ones the game stores. A thing without a field it **must** have can still be kept: skip the spot, and it becomes the plainer thing on the right.
 
 | Kind | Must have | Asked for, and may be left empty | Without a must |
@@ -37,6 +39,7 @@ These are the standard fields of 5e, the same ones the game stores. A thing with
 | Background | two skills | tools and languages to choose, its feature, description | a rule to look up |
 | Race | - | ability scores, size, speed, languages, traits, description | - |
 | Path of a class | the class, features with their levels | description | a rule to look up |
+| Effect | what it changes | how long it lasts, description. Only read from a sheet or a file | a rule to look up |
 | Class | hit die, two saving throws, skills and how many, features with their levels | armor, weapons, description | a rule to look up |
 
 Every kind has more fields, such as a spell's damage or an item's charges. They are filled in when the PDF has them, and are under **Not found, and not needed** when it does not.

@@ -38,7 +38,7 @@ The rules modules in `app/engine/`; the map, height and campaign modules the ser
 
 Modules in `app/engine/` that run the board rather than the character rules. Each is pure: the server holds the game and
 calls them. A few are also served to the pages under `/engine/` (`vision.js`, `vision-check.js`, `exploration.js`,
-`map-grid.js`, `map-drawings.js`, `creature-profiles.js`, `monster-statblock.js`, `homebrew-fields.js`, `homebrew-text.js`, `party-ledger.js`), so a page checks with the server's own code.
+`map-grid.js`, `map-drawings.js`, `creature-profiles.js`, `monster-statblock.js`, `homebrew-fields.js`, `homebrew-text.js`, `import-formats.js`, `party-ledger.js`), so a page checks with the server's own code.
 
 | Module | What it does | Guide |
 |---|---|---|
@@ -65,6 +65,7 @@ calls them. A few are also served to the pages under `/engine/` (`vision.js`, `v
 | `campaign-collections.js` | Whether the content collections a campaign names (`campaign.json` `collections`) are there | [Content contract](engineering/content-contract.md#the-collections-a-campaign-names) |
 | `homebrew-fields.js` | The standard fields of each kind of homebrew: names, how a typed answer is read, what is asked for and what skipping does | [Homebrew from a PDF](homebrew-pdf.md) |
 | `homebrew-text.js` | Finds spells, items, monsters, classes and more in the lines of a text | [Homebrew from a PDF](homebrew-pdf.md) |
+| `import-formats.js` | The standard format of every kind that can be imported, its blank sheet, and the reader of a filled one | [Standard formats](import-formats.md) |
 | `creature-profiles.js` | A pack's own creature statistics by level and party size | [Campaign authoring: creature profiles](campaign-authoring.md#creature-profiles) |
 
 Old maps, saves and packs need no change: an area without a height is 0 ft, a wall without a height is full height, and a

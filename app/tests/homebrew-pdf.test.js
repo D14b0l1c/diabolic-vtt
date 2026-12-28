@@ -66,7 +66,7 @@ Bite. Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 6 (1d8 + 2) 
 test("the standard fields are the ones the rules catalog and the database keep, and every example answer is one they take", () => {
   assert.deepEqual(Fields.SKILLS, Object.keys(Sheet.SKILLS));
   // kept, and not asked for one by one: they hold parts of their own
-  const APART = { spell: [], item: ["contents", "speed", "costMultiplier", "weightMultiplier", "attunementBy", "baseItem", "bonusChoices", "bonusTo", "bonusRarity"], "magic-item": ["attunementBy", "baseItem", "bonusChoices", "bonusTo", "bonusRarity"], armor: ["ac"], feat: ["benefits"], class: ["improvementLevels", "attacksByLevel", "pathLevel", "paths", "gear"] };
+  const APART = { spell: [], item: ["contents", "speed", "costMultiplier", "weightMultiplier", "attunementBy", "baseItem", "bonusChoices", "bonusTo", "bonusRarity"], "magic-item": ["attunementBy", "baseItem", "bonusChoices", "bonusTo", "bonusRarity"], armor: ["ac"], feat: ["benefits"], class: ["improvementLevels", "attacksByLevel", "pathLevel", "paths", "gear"], effect: ["stack", "group", "removeOn", "resource"] };
   for (const kind of Fields.KINDS) {
     const kept = Kinds.fieldsOf(kind), asked = Fields.of(kind).map(f => f.key).filter(k => k !== "text"); assert.deepEqual([...asked, ...(APART[kind] || [])].sort(), [...kept].sort(), kind);
     if (RulesCatalog.FIELDS[kind] && kind !== "class") for (const k of asked) if (!(kind === "item")) assert.ok(k in RulesCatalog.FIELDS[kind], kind + "." + k);
@@ -128,7 +128,7 @@ test("boxes: an answer is read or refused in words, a skipped spot is said, a th
   const sword = { kind: "weapon", id: "s", name: "S", data: { damageType: "slashing", cost: { amount: 1, unit: "gp" }, properties: ["light"] } }, turned = Fields.fill(sword, errors(sword), { "/data/damage": "", "/data/category": "Martial" }).raw;
   assert.equal(turned.kind, "item"); assert.deepEqual(turned.data.cost, { amount: 1, unit: "gp" }); assert.match(turned.data.text, /Damage type: slashing/); assert.deepEqual(errors(turned), []);
   const path_ = { kind: "subclass", id: "p", name: "P", data: { subclassOf: "monk", featuresByLevel: [{ level: 3, name: "Step", text: "You step." }] } }; assert.deepEqual(Fields.fill(path_, [], { "/data/featuresByLevel": "3: Step\n6: Leap" }).raw.data.featuresByLevel, [{ level: 3, name: "Step", text: "You step." }, { level: 6, name: "Leap" }]);
-  assert.equal(Fields.stuck({ kind: "effect", id: "e", name: "E", data: {} }, [{ severity: "error", path: "/data/operations", message: "No." }])[0], "No.");
+  assert.equal(Fields.stuck({ kind: "class", id: "e", name: "E", data: {} }, [{ severity: "error", path: "/data/paths/0", message: "No." }])[0], "No.");
 });
 
 // the panel without a page, against a running server
