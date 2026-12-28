@@ -60,6 +60,8 @@ while the server is stopped: only files nobody has used yet are lost.
 | `subclass` | `subclassOf`, `featuresByLevel` | a path of one of the game's twelve classes: a list of `{ "level": 3, "name": "Shadow Step", "text": "..." }`, beginning at the level that class chooses its path. The hero gets each feature's name at its level; what it does is read at the table |
 | `class` | `hitDie`, `saves`, `skillCount`, `skills`, `featuresByLevel` | a whole new class with its own paths: see [Classes](#classes). Only in a JSON file |
 | `monster` | a whole stat block | the fields of [the monster builder](monster-builder.md), which also writes such files. Only in a JSON file |
+| `npc` | `race` | somebody with a name of their own: see [NPCs](#npcs) |
+| `condition` | | a condition beside the game's own: see [Conditions of your own](#conditions-of-your-own) |
 | `effect` | `operations` | what the DM's Effects list puts on a creature: `operations`, `duration`, `stack`, `group`, `removeOn` and `resource`, as in [the effects engine](effects-engine.md). Only in a JSON file. The preview says when the tabletop cannot run it |
 
 ### Classes
@@ -94,6 +96,44 @@ version of the collection, or none, changes nothing for it.
 
 Not possible yet: a homebrew class together with a second class, a path for it in another entry or collection, and starting gear to
 choose from.
+
+### NPCs
+
+A monster has only its kind, and you put down as many as you like. An NPC is one person: a name, a race, and perhaps a class.
+
+```json
+{ "kind": "npc", "id": "mira-tallow", "name": "Mira Tallow", "data": {
+  "race": "Half-elf", "class": "wizard", "level": 3, "role": "Keeper of the harbor lamp",
+  "text": "A tired woman with soot on her sleeves.", "dmNotes": "She put the lamp out herself.",
+  "statBlock": { "ac": 12, "hp": 18, "abilities": { "dex": 14, "int": 16 },
+    "actions": [{ "name": "Dagger", "text": "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 4 (1d4 + 2) piercing damage." }] } } }
+```
+
+| Field | |
+|---|---|
+| `race` | needed, at most 40 characters, as is the name |
+| `class`, `level`, `subclass` | the level needs a class |
+| `role`, `size`, `type`, `alignment` | what they are in the story; Medium and humanoid when nothing is said |
+| `text` | what players may know. It is on the sheet |
+| `dmNotes` | what only the DM may know, at most 6,000 characters. **It is sent to no player**, also when the NPC walks with a hero |
+| `picture` | one this table keeps, such as `/uploads/lamp-keeper.png` |
+| `statBlock` | their numbers, in the fields of [the monster builder](monster-builder.md). What is left out is that of an ordinary person: armor class 10, 4 hit points, every ability 10, 30 ft. |
+| `monster` | instead of `statBlock`: whose numbers they use, such as `srd-5-1:monster:commoner`, or a monster of a homebrew collection. One that grows with the party cannot be used |
+
+An attack written in the usual way is an attack on the sheet. Traits and everything else are text under its features. In a table a column named `Race` makes each row an NPC.
+
+### Conditions of your own
+
+```json
+{ "kind": "condition", "id": "tar-soaked", "name": "Tar-soaked", "data": {
+  "text": "Lamp tar clings to you until somebody spends an action to scrape it off.", "does": ["speed-half", "save-dex-disadvantage"] } }
+```
+
+`does` is a list of things the conditions of the 2014 rules do already, from [a fixed list](import-formats.md#condition): advantage or disadvantage on attack rolls, checks or saves (all, or of one
+ability), saves that fail, attacks against the creature that have advantage or disadvantage, critical hits from within 5 feet, no actions, speed 0 or halved. A blank sheet and a table take them in words.
+Without `does` it is a label: it shows, and whoever runs the table goes by its text. There are no formulas and no code. The name and the id may not be those of a condition the game has.
+
+A bonus with a number, or something that ends after some rounds, is an `effect`.
 
 ## Files of entries
 
@@ -223,6 +263,11 @@ People can send you files without being in a game. This is off unless `DVTT_WORK
 - A `monster` is in the DM's monster list, under Homebrew, with its numbers, its page and what stays with the DM. **Place one** puts it on the map, hidden;
   **Build encounter here** puts down as many as you say, up to 12, hidden and numbered, on free squares near the middle of the map (it knows no walls: drag them where you want them). It
   keeps the numbers it had then, its damage and its used powers, whatever version the game uses later: the saved game holds them, so a backup does too.
+- An `npc` is in the DM's monster list, under Homebrew NPCs. **Place on this map** puts them down hidden, with a character sheet of their own that you can change like any other. Your notes are on that sheet,
+  under **Notes for the DM only**. Each is there once: taken off the map they keep the sheet, hit points and all, and are placed with it again; delete the sheet to begin anew. Another version of the collection, or none, changes nothing for them.
+- A `condition` is on the token card, below the game's own conditions. The DM presses it to put it on a hero, an NPC or a monster and again to take it off; players see it on the token and the sheet and cannot change it. What it does counts
+  in the rolls, the speed and the fight as the game's own do, and the roll says its name. One marked `dmOnly` counts too, and players are told only "something the DM knows of". The game keeps what the condition was when it was put on,
+  so without its collection it goes on. It has one meaning in a game at a time: when you put it on somebody after choosing another version, it changes to that for everybody who has it.
 - **Another version counts for every hero of that game** the next time the hero is saved or changed. When heroes have an entry the game would lose, the
   change is refused with their names, unless you say `evenIfUsed`; the hero keeps the entry's id, and it counts again when the collection is back.
   A race, a background and a subclass are different: the hero has a copy of them from the day they were chosen, and keeps it.
@@ -239,11 +284,12 @@ load the page again. What is added belongs to that game: its campaign stays as i
 | A monster of the free rules (SRD 5.1) | **Find**, open the monster, say how many, **Place on this map (hidden)** |
 | An item or spell of the free rules | It is in every game's lists already: give the item, or add the spell on the hero's sheet |
 | A homebrew collection | **Homebrew** panel: choose the version for this game. Its entries are in the lists at once |
+| Somebody with a name, or a condition of your own | in a homebrew collection: write a file, a table or [a sheet](import-formats.md), install it and choose it for this game. The NPC is then in the monster list, the condition on every token card |
 | Something of your own | **Add your own** in the lists of the hero builder: a race, class, background, feat, spell, weapon, armor, item, magic item, or ability |
 
 What cannot be added to a game that is being played:
 
-- a condition of your own, or a monster of your own in the rules lists. A monster comes in a homebrew collection, or as a monster sheet;
+- a monster, an NPC or a condition of your own under **Add your own**. They come in a homebrew collection, and a monster also as a monster sheet;
 - a change of the campaign itself: a game keeps the version it was started with, and its lair encounters roll the campaign's own monsters only;
 - two versions of one collection at a time, or a version whose needed collections are not installed.
 
@@ -256,7 +302,7 @@ rest until the fight is over, so new spells that need a rest wait for that.
   then be looked at, and nothing can be installed.
 - **Going back, from small to large.** Choose the earlier version of a collection for the game. Or leave the collection out. Or take both lines out of `.env` and start again: every game plays as before, homebrew
   stops counting, and what is installed waits on the disk. The last resort is the backup from before, restored into a new volume. It does not have what was played since.
-- **What stays without the Workshop:** creatures on the map with their numbers, effects on a creature, a hero's race, background, path and class, and rooms that were added.
+- **What stays without the Workshop:** creatures and NPCs with their numbers and your notes, effects and conditions on a creature, a hero's race, background, path and class, and rooms that were added.
 - **Space.** An installed version takes two to three times the size of its file, so 100 entries are well under 1 MB and the largest file about 30 MB. It is not given back, since a version cannot be deleted yet.
   Files that wait take at most 900 MB when the waiting room is full of the largest (usually nothing), and those of invited creators at most 50 MB for each and 400 MB together. A room takes the size of its picture.
 - **Backup.** The backup of everything has it all: collections, which game uses what, files that wait, invited creators. A saved-game backup has the game and the names of its versions, not the collections themselves.
@@ -283,7 +329,7 @@ The routes are under `/api/v1/workshop/`, and that is their only name. `/api/wor
 `GET /api/v1/workshop/capabilities` answers a connected screen (`x-connection`) or, in protected mode, a signed-in session:
 
 ```json
-{ "version": 1, "role": "dm", "game": "g-1a2b3c4d5e", "operations": ["capabilities", "imports"], "kinds": ["item", "spell", "weapon", "armor", "magic-item", "feat", "background", "race", "ability", "subclass", "class", "effect", "monster"], "formats": ["homebrew-json", "csv", "rooms-zip", "bundle-zip"] }
+{ "version": 1, "role": "dm", "game": "g-1a2b3c4d5e", "operations": ["capabilities", "imports"], "kinds": ["item", "spell", "weapon", "armor", "magic-item", "feat", "background", "race", "ability", "subclass", "class", "effect", "condition", "npc", "monster"], "formats": ["homebrew-json", "csv", "rooms-zip", "bundle-zip"] }
 ```
 
 `kinds` and `formats` list what this server can really check. Read them instead of guessing from the app's version.

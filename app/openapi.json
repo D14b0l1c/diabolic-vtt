@@ -12702,7 +12702,9 @@
                       "background",
                       "race",
                       "ability",
-                      "subclass"
+                      "subclass",
+                      "condition",
+                      "npc"
                     ],
                     "description": "What the whole table holds; left out when a column says it."
                   },
@@ -19209,7 +19211,7 @@
       },
       "Action_add": {
         "title": "add",
-        "description": "Adds a token.\n\nWho: any (DM: `hpMax`, NPC/monster `sheetId`).\n\nReply: 204; 400 at the token limit.",
+        "description": "Adds a token. `person` is the `key` of an NPC in the DM catalog's `homebrewPeople`: the token stands for their sheet, which is made the first time.\n\nWho: any (DM: `hpMax`, `person`, NPC/monster `sheetId`).\n\nReply: 204; 400 at the token limit, when the game does not use that NPC, or when they are on a map already.",
         "allOf": [
           {
             "$ref": "#/components/schemas/ActionCommon"
@@ -19247,6 +19249,10 @@
           },
           "hpMax": {
             "type": "number"
+          },
+          "person": {
+            "type": "string",
+            "description": "Somebody of a homebrew collection this game uses, by their key."
           }
         },
         "required": [
@@ -19255,7 +19261,7 @@
           "name",
           "kind"
         ],
-        "x-who": "any (DM: hpMax, NPC/monster sheetId)",
+        "x-who": "any (DM: hpMax, person, NPC/monster sheetId)",
         "x-dm-only": false
       },
       "Action_move": {
@@ -20207,7 +20213,7 @@
       },
       "Action_update": {
         "title": "update",
-        "description": "Edits a token's size, visibility, hit points or conditions. `conds` keeps known condition names once each and one exhaustion level (the last named).\n\nWho: any (DM: `hidden`, hit points; `size`, `conds`: DM or a player token).\n\nReply: 204; a field the sender may not change is ignored.",
+        "description": "Edits a token's size, visibility, hit points or conditions. `conds` keeps known condition names once each and one exhaustion level (the last named). A homebrew condition is there by its key (`homebrewConditions` in the DM's catalog); only the DM puts one on or takes it off.\n\nWho: any (DM: `hidden`, hit points; `size`, `conds`: DM or a player token).\n\nReply: 204; a field the sender may not change is ignored; 400 for a homebrew condition this game does not use.",
         "allOf": [
           {
             "$ref": "#/components/schemas/ActionCommon"
@@ -24909,7 +24915,9 @@
               "background",
               "race",
               "ability",
-              "subclass"
+              "subclass",
+              "condition",
+              "npc"
             ],
             "description": "What the whole table holds; left out when a column says it."
           },

@@ -20,7 +20,7 @@ const errors = e => Kinds.validators[e.kind]({ name: e.name, data: e.data }).fil
 const typed = (kind, f) => f.key === "dmOnly" ? "yes" : f.key === "name" ? "My " + kind : kind === "monster" ? Array.isArray(f.example) ? f.example.map(e => e.name + ". " + e.text).join("\n") : String(f.example)
   : (o => o ? o[1] : Fields.show(kind, f.key, f.example))((Fields.of(kind).find(x => x.key === f.key).options || []).find(o => o[0] === Fields.show(kind, f.key, f.example)));
 const fill = (kind, only = () => true) => Formats.sheet(kind).split("\r\n").map(l => { const f = Formats.of(kind).find(f => l.startsWith(f.label + " [") || l.startsWith(f.label + ":")); return f && only(f) ? l + typed(kind, f) : l; }).join("\r\n");
-const PLAIN = { armor: ["dex"], background: ["toolChoices", "languageChoices"] };
+const PLAIN = { armor: ["dex"], background: ["toolChoices", "languageChoices"], npc: ["monster"] }; // (somebody has a monster's numbers or their own)
 
 test("the page and the blank sheets say what the program does", () => {
   assert.deepEqual(require("../../tools/import_formats.js").old().map(f => f.file), [], "run node tools/import_formats.js");
