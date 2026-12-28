@@ -584,7 +584,7 @@
   const CUSTOM = "__custom__";
   function groupHtml(g) {
     const pick = g.options.find(o => g.chosen.includes(o.id)), counter = g.count == null ? "" : g.count === 1 ? "" : `<span class="bd-count${g.missing ? " todo" : ""}">${esc(g.chosen.length)} of ${esc(g.count)} chosen</span>`;
-    const src = o => (o.source && o.source !== "srd" ? " (" + (o.source === "campaign" ? "campaign" : "your table") + ")" : "");
+    const src = o => (o.source && o.source !== "srd" ? " (" + (o.source === "campaign" ? "campaign" : o.source === "homebrew" ? "homebrew" : "your table") + ")" : "");
     let body;
     if (g.count === 1) {
       body = `<select data-group="${esc(g.key)}" class="bd-select">${pick ? "" : `<option value="">Choose...</option>`}` +

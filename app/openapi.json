@@ -10275,6 +10275,10 @@
                     "additionalProperties": {
                       "type": "string"
                     }
+                  },
+                  "evenIfUsed": {
+                    "type": "boolean",
+                    "description": "true: also when heroes of the game lose an entry they have."
                   }
                 }
               }
@@ -10359,7 +10363,7 @@
             "$ref": "#/components/responses/MethodNotAllowed"
           },
           "409": {
-            "description": "`KEY_REUSED`, `STALE_CONNECTION` or `GAME_CHANGED`.",
+            "description": "`IN_USE`: heroes have an entry the game would lose; `detail` names both. `KEY_REUSED`, `STALE_CONNECTION` or `GAME_CHANGED`.",
             "content": {
               "application/json": {
                 "schema": {

@@ -199,3 +199,96 @@ test("with the Workshop alone there is no database, no install address and no da
   const both = await game(t, { mode: "trusted", env: { WORKSHOP_STORE: "1" } });
   assert.equal(fs.existsSync(path.join(both.data, "db")), false, "nor with the second switch alone");
 });
+
+// ----- in play -----
+// a DM's screen of a server that can install, with short ways to do it
+async function table(t, more = {}) {
+  const s = await game(t, { mode: "trusted", env: { WORKSHOP: "1", WORKSHOP_STORE: "1" }, ...more });
+  s.join = async () => { s.dm = { headers: { "x-connection": (await s.screen(null, "role=dm&name=DM")).id } }; };
+  await s.join();
+  s.send = (method, at, body, headers = {}) => s.req(at, { method, body, headers: { ...s.dm.headers, ...headers } });
+  s.install = async pack => {
+    const file = Buffer.from(JSON.stringify(pack)), [, { id }] = await s.send("POST", W + "/imports", { purpose: "content", fileName: "a.json", declaredBytes: file.length }, { "idempotency-key": key() });
+    await fetch(s.base + W + "/imports/" + id + "/file", { method: "PUT", body: file, headers: s.dm.headers });
+    const [job, tag] = await until("checked", async () => { const [, j, r] = await s.req(W + "/imports/" + id, s.dm); return j.state === "ready" && [j, r.headers.get("etag")]; });
+    const [status, done] = await s.send("POST", W + "/imports/" + id + "/install", { digest: job.preview.digest }, { "if-match": tag, "idempotency-key": key() });
+    assert.equal(status, 201, JSON.stringify(done)); return done.releaseId;
+  };
+  s.uses = async (releases, more = {}) => {
+    const at = W + "/games/" + (await s.req(W + "/capabilities", s.dm))[1].game + "/sources", [, , r] = await s.req(at, s.dm);
+    return s.send("PUT", at, { releases, ...more }, { "if-match": r.headers.get("etag"), "idempotency-key": key() });
+  };
+  s.options = async (kind, role = "dm") => (await s.req("/api/rules-catalog?text=1&kind=" + kind + "&role=" + role))[1].options;
+  s.brew = async (kind, role) => (await s.options(kind, role)).filter(o => o.source === "homebrew");
+  return s;
+}
+const CLOAK = "hb-harbor-lab:item:cloak", cloak = acBonus => item("cloak", { text: "It shimmers.", acBonus, attunement: false });
+const built = { version: 1, ruleset: "5e-2014", race: { id: "human" }, classes: [{ classId: "fighter", level: 1 }], advancement: [{ classId: "fighter" }], baseAbilities: { str: 15, dex: 14, con: 13, int: 12, wis: 10, cha: 8 }, equipment: [{ id: CLOAK, equipped: true }] };
+
+test("what a game uses is in its rules lists, with its source, and counts on a hero; the built-in lists stay as they were", async t => {
+  const s = await table(t), kinds = ["item", "magic-item", "spell", "weapon"], before = await Promise.all(kinds.map(k => s.options(k)));
+  const one = await s.install(packOf("1.0.0", [cloak(1), CALL, { ...item("curse", { text: "secret" }), dmOnly: true }]));
+  assert.deepEqual(await Promise.all(kinds.map(k => s.options(k))), before, "installed, and in no game yet");
+  assert.equal((await s.uses([one]))[0], 200);
+  assert.deepEqual((await s.brew("item", "player")), [{ id: CLOAK, kind: "item", name: "cloak", source: "homebrew", attunement: false, acBonus: 1, collection: { id: "harbor-lab", author: "Harbor Lab", version: "1.0.0" }, text: "It shimmers." }]);
+  assert.deepEqual([(await s.brew("item")).length, (await s.brew("spell", "player")).map(o => [o.id, o.level])], [2, [["hb-harbor-lab:spell:lantern-call", 1]]]);
+  assert.equal((await s.req("/api/rules-catalog/entry?id=hb-harbor-lab:item:curse"))[0], 404, "what only the DM sees is not told to a player");
+  assert.deepEqual((await Promise.all(kinds.map(k => s.options(k)))).map(l => l.filter(o => o.source !== "homebrew")), before);
+
+  const ac = async (id, build = built) => { const [status, why] = await s.act(null, { type: "sheet", sheet: { id, name: id, build } }, s.dm.headers["x-connection"]); assert.equal(status, 204, JSON.stringify(why)); const seen = await s.screen(null, "role=dm&name=DM"); return seen.messages.find(m => m.type === "hello").state.sheets.find(x => x.id === id); };
+  const plain = Number((await ac("plain-0001", { ...built, equipment: [] })).ac), worn = await ac("cloak-0001");
+  assert.equal(Number(worn.ac), plain + 1);
+
+  // another version, and none: the DM is told who would lose the entry
+  const two = await s.install(packOf("2.0.0", [cloak(3)])), none = await s.install(packOf("3.0.0", [CALL]));
+  const [status, refused] = await s.uses([none]);
+  assert.deepEqual([status, code(refused), refused.error.detail], [409, "IN_USE", [{ key: CLOAK, name: "cloak", heroes: ["cloak-0001"] }]]);
+  assert.equal((await s.uses([two]))[0], 200);
+  assert.equal(Number((await ac("cloak-0001")).ac), plain + 3);
+  // a restart keeps it, and it is there before the first screen is let in
+  await s.stop(); await s.start(); await s.join();
+  assert.equal((await s.brew("item"))[0].acBonus, 3);
+  assert.equal(Number((await ac("cloak-0001")).ac), plain + 3);
+  assert.equal((await s.uses([], { evenIfUsed: true }))[0], 200);
+  assert.deepEqual([await s.brew("item"), await s.brew("spell")], [[], []]);
+});
+
+test("two games use different versions of one collection, and of a key two collections have each game's own choice counts", async t => {
+  const heard = [], dir = folder(t), s = Library.create({ dataDir: dir, games: () => ["g-a", "g-b"], changed: id => heard.push(id) }); t.after(() => s.close());
+  const put = (version, n, author = "Harbor Lab") => { const { pack } = Contract.checkPack(packOf(version, [cloak(n)], { source: { id: "harbor-lab", author } }), {}); return pack; };
+  const install = async pack => (await s.install({ pack, digest: Contract.packDigest(pack), against: (await s.context({ source: pack.source, ruleset: pack.ruleset })).against }, key())).releaseId;
+  const one = await install(put("1", 1)), two = await install(put("2", 2)), other = await install(put("1", 5, "Somebody Else"));
+  const use = async (gameId, releases, choose) => s.use({ gameId, releases, choose }, (await s.game(gameId)).tag, key());
+  const bonus = id => (s.contentOf(id)["hb-harbor-lab"] || []).map(e => [e.acBonus, e.collection.author]);
+  await use("g-a", [one]); await use("g-b", [two, other], { [CLOAK]: other });
+  assert.deepEqual([bonus("g-a"), bonus("g-b")], [[[1, "Harbor Lab"]], [[5, "Somebody Else"]]]);
+  await s.copy("g-b", "g-c"); assert.deepEqual(bonus("g-c"), bonus("g-b"), "a copied game keeps its choice");
+  await use("g-b", []); assert.deepEqual([bonus("g-a").length, bonus("g-b").length, bonus("g-c").length], [1, 0, 1]);
+  await s.close();
+  const again = Library.create({ dataDir: dir, games: () => ["g-a"] }); t.after(() => again.close()); await again.opened;
+  assert.equal(again.contentOf("g-a")["hb-harbor-lab"][0].acBonus, 1);
+  assert.deepEqual(again.contentOf("g-c"), {}); await until("a game that was not there at the start is read when asked for", () => again.contentOf("g-c")["hb-harbor-lab"]);
+});
+
+test("the hero builder offers installed entries, says they are homebrew, and what is picked there counts", () => {
+  const BuildSheet = require("../engine/build-sheet.js"), Rules = require("../engine/rules-catalog.js"), C = require("../client/builder-core.js"), S = require("../client/builder-spells.js"), Q = require("../client/builder-equipment.js"), Kinds = require("../engine/homebrew-kinds.js");
+  const mine = [cloak(2), { ...CALL, data: { ...CALL.data, classes: ["wizard"] } }].map(e => ({ ...Kinds.optionOf(e), collection: { id: "harbor-lab", author: "Harbor Lab", version: "1" } })), cat = Rules.createRulesCatalog({ srd: {}, homebrew: { "hb-harbor-lab": mine } }), options = Object.fromEntries(Rules.KINDS.map(k => [k, cat.list(k)]));
+  assert.deepEqual(cat.warnings, []);
+  const ctx = { catalogs: BuildSheet.catalogsFor({}, BuildSheet.EXTRA_KINDS.flatMap(k => options[k])), lists: options, options };
+  assert.equal(C.refOf(options.item[0]), CLOAK);
+  const build = Q.addItem({ ...built, classes: [{ classId: "wizard", level: 1 }], advancement: [{ classId: "wizard" }], equipment: [] }, options.item[0], ctx);
+  assert.equal((typeof build.equipment[0] === "string" ? build.equipment[0] : build.equipment[0].id), CLOAK);
+  const derived = require("../engine/derive-sheet.js").deriveSheet(build, ctx.catalogs), [wizard] = S.casting(build, derived, ctx);
+  assert.deepEqual(wizard.list.map(s => [s.id, s.homebrew]), [["hb-harbor-lab:spell:lantern-call", true]]);
+});
+
+test("homebrew that does not fit the catalog is left out and named; the rest of the rules stay", () => {
+  const Rules = require("../engine/rules-catalog.js"), one = { kind: "item", id: "a", name: "A", text: "", collection: {} };
+  const cat = Rules.createRulesCatalog({ srd: {}, custom: [{ id: "b", kind: "item", name: "B" }], homebrew: { "hb-x": [one, one] } });
+  assert.deepEqual([cat.list("item").map(o => o.name), cat.warnings.length], [["B"], 1]);
+});
+
+test("the longest ids there can be stay on a hero", () => {
+  const id = "hb-" + "a".repeat(77) + ":item:" + "b".repeat(60); assert.ok(Contract.parseKey(id));
+  assert.deepEqual(require("../engine/build-sheet.js").cleanBuild({ ...built, equipment: [{ id }] }).equipment, [{ id }]);
+});

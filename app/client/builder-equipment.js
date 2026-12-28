@@ -166,7 +166,7 @@
   }
   function pickersHtml(list) {
     return list.map(p => `<div class="bd-group"><h4>${esc(p.label)}</h4><select data-eq-add="${esc(p.id)}" class="bd-select"><option value="">Add from ${esc(p.label.toLowerCase())}...</option>${
-      p.options.map(o => `<option value="${esc(o.id)}">${esc(o.name)}${o.source !== "srd" ? " (" + (o.source === "campaign" ? "campaign" : "your table") + ")" : ""}${o.hint ? " - " + esc(o.hint.slice(0, 70)) : ""}</option>`).join("")}
+      p.options.map(o => `<option value="${esc(o.id)}">${esc(o.name)}${o.source !== "srd" ? " (" + (o.source === "campaign" ? "campaign" : o.source === "homebrew" ? "homebrew" : "your table") + ")" : ""}${o.hint ? " - " + esc(o.hint.slice(0, 70)) : ""}</option>`).join("")}
       ${p.custom ? `<option value="${Core.CUSTOM}">Add your own...</option>` : ""}</select></div>`).join("");
   }
   function startingHtml(kit, selections) {

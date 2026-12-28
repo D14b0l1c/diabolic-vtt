@@ -57,5 +57,13 @@ const refsOf = (kind, data) => kind === "item" && data.contents ? data.contents.
 // The same for the database, which keeps them as links between entries. What the app's own rules hold is not in there: those are left out.
 const CORE = Rulesets.list().map(r => r.coreNamespace + ":");
 const references = Object.freeze({ item: e => refsOf("item", e.data).filter(r => !CORE.some(c => r.ref.startsWith(c))).map(r => ({ ...r, relation: "contains" })) });
+// An installed entry as the rules catalog lists it, or null for a kind it does not have here. Fields the game does not use stay behind.
+function optionOf({ kind, id, name, dmOnly, data }) {
+  if (!Object.hasOwn(KINDS, kind)) return null;
+  const out = { kind, id, name: name.replace(/[<>]/g, "").trim().slice(0, NAME) || id, text: typeof data.text === "string" ? data.text : "" };
+  if (dmOnly) out.dmOnly = true;
+  for (const [k, read] of Object.entries(KINDS[kind].fields)) { if (data[k] == null) continue; const v = read(data[k], false, k); if (v !== undefined) out[k] = v; }
+  return out;
+}
 const validators = Object.freeze(Object.fromEntries(Object.keys(KINDS).map(k => [k, entry => check(k, entry)])));
-module.exports = { KINDS: Object.freeze(Object.keys(KINDS)), validators, refsOf, references, fieldsOf: kind => Object.keys(KINDS[kind].fields) };
+module.exports = { KINDS: Object.freeze(Object.keys(KINDS)), validators, refsOf, references, optionOf, fieldsOf: kind => Object.keys(KINDS[kind].fields) };

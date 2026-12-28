@@ -39,7 +39,7 @@ function plain(v, depth = 0) {
 // or whose value is of the wrong kind or out of range, is left out. Every number is a whole number with a range, every text and
 // list has a length, so nothing a client sends reaches the derived sheet unchecked. The ranges are those the rules catalog
 // gives the same fields (rules-catalog.js FIELDS).
-const ENTRY_ID = /^[A-Za-z0-9][A-Za-z0-9:_-]{0,119}$/;
+const ENTRY_ID = /^[A-Za-z0-9][A-Za-z0-9:_-]{0,159}$/; // the longest is an installed entry's: 80 for its collection, its kind and 60 of its own
 const isObj = v => !!v && typeof v === "object" && !Array.isArray(v);
 const int = (lo, hi) => v => (Number.isInteger(v) && v >= lo && v <= hi ? v : undefined);
 const bool = v => (typeof v === "boolean" ? v : undefined);
@@ -152,7 +152,7 @@ function catalogsFor(srd, extras) {
     magicItems: [...f("magic-items")], spells: [...f("spells")], feats: [...f("feats")], conditions: f("conditions"), subclasses: EXTRA_SUBCLASSES.map(x => ({ ...x })) };
   for (const o of Array.isArray(extras) ? extras : []) {
     if (!o || typeof o !== "object" || o.source === "srd" || typeof o.id !== "string") continue;
-    const { kind, source, creator, dmOnly, text, weaponKind, ...rest } = o;
+    const { kind, source, creator, collection, dmOnly, text, weaponKind, ...rest } = o;
     if (kind === "weapon") out.weapons.push({ ...rest, kind: weaponKind === "ranged" ? "ranged" : "melee" });
     else if (kind === "armor") out.armor.push(rest);
     // a plain campaign item goes with the magic items: that is where the engine reads an item's numbers from

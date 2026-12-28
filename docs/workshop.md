@@ -2,8 +2,8 @@
 
 The Workshop is where homebrew files (items, spells, monsters and more, made by you or sent by somebody) will be checked,
 reviewed and added to a game. It is still being built. **Today it can read a file of items and spells, tell every problem in
-it and show what it would add, and with a second switch install it and say which games use it. Nothing in play reads what is installed
-yet**, so no item or spell appears at the table, and there is no screen for it. It is off unless you switch it on.
+it, show what it would add, and with a second switch install it. A game that uses it then has its items and spells in the lists heroes are
+built from.** There is no screen for the Workshop itself yet. It is off unless you switch it on.
 
 ## Switching it on
 
@@ -76,6 +76,11 @@ a list such as `["item:signal-lens"]`. When a chosen entry needs another one tha
   what the file says: nobody checks who made it.
 - **Each game uses its own list of versions**, at most one of each collection, with the collections they need. To go back, choose the earlier version. To
   stop using a collection, leave it out. When two collections have the same entry, say which one counts in `choose`.
+- **At the table** its items and spells are in the rules lists and the hero builder beside the others, marked "homebrew", and an item's numbers count
+  on a hero. An entry marked `dmOnly` is in the DM's lists only. A field the game does not use changes nothing: read it out at the table.
+- **Another version counts for every hero of that game** the next time the hero is saved or changed. When heroes have an entry the game would lose, the
+  change is refused with their names, unless you say `evenIfUsed`; the hero keeps the entry's id, and it counts again when the collection is back.
+- A copy of a game uses the same versions. A hero taken to another game takes only the ids along.
 - An installed version cannot be deleted yet. No saved game, hero, map or campaign file is written by any of this.
 
 ## For programs
@@ -115,7 +120,7 @@ request with the same key, and it is still done once.
    installed already, with `{status, releaseId, sourceKey, digest, findings}`.
 2. `GET /api/v1/workshop/sources` for every collection with its versions; `inGame` is the version the running game uses.
 3. `GET /api/v1/workshop/games/{game}/sources` for the list of the running game (`game` of the capabilities), and `PUT` with its `ETag` as `If-Match` and
-   `{"releases": ["rel_..."], "choose": {}}` to replace the whole list. Any other game is 404.
+   `{"releases": ["rel_..."], "choose": {}, "evenIfUsed": false}` to replace the whole list. Any other game is 404.
 
 | `state` | |
 |---|---|

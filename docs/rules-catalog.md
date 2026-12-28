@@ -1,12 +1,13 @@
 # Rules catalog: the option lists for building and equipping characters
 
-The rules catalog is one merged list of what a character can be given: weapons, armor, items, magic items, spells, feats, abilities and so on. It is built by `app/engine/rules-catalog.js` on top of the content catalog (`app/engine/content-catalog.js`, see [content-catalog.md](content-catalog.md)) from three sources:
+The rules catalog is one merged list of what a character can be given: weapons, armor, items, magic items, spells, feats, abilities and so on. It is built by `app/engine/rules-catalog.js` on top of the content catalog (`app/engine/content-catalog.js`, see [content-catalog.md](content-catalog.md)) from four sources:
 
 | Source label | Namespace | Where it comes from |
 |---|---|---|
 | `srd` | `srd-5-1` | The System Reference Document 5.1 files in `app/catalogs/srd-5.1/` (CC BY 4.0) |
 | `campaign` | `campaign` | The campaign pack's optional `content/rules-catalog.json` |
 | `custom` | `custom` | Entries people add at the table, saved with the game state |
+| `homebrew` | `hb-<collection>` | The [installed collections](workshop.md#installing-and-the-games-that-use-it) this game uses; none unless the Workshop can install |
 
 The guided character builder fills its option lists from it, and a sheet with a build record is derived from it (see [derive-sheet.md](derive-sheet.md)). The hand-filled sheet still takes free text.
 
@@ -83,7 +84,7 @@ The file is checked strictly. A campaign without the file simply has no pack. A 
 ] }
 ```
 
-Each option has `id`, `kind`, `name`, `source` (`srd`, `campaign` or `custom`) and the structured fields it has. Custom entries also carry `creator`; entries only the DM sees carry `dmOnly: true`. Descriptions are left out to keep the lists small.
+Each option has `id`, `kind`, `name`, `source` (`srd`, `campaign`, `custom` or `homebrew`) and the structured fields it has. Custom entries also carry `creator`, homebrew ones `collection` (`id`, `author`, `version`). A homebrew `item` may have the fields of a magic item; entries only the DM sees carry `dmOnly: true`. Descriptions are left out to keep the lists small.
 
 - `&text=1` adds each option's `text` to the list.
 - `&role=dm` includes the DM-only entries. Without it they are left out, as on the event stream.

@@ -26,6 +26,7 @@ const PictureUrl = require("./engine/picture-url.js");
 const SavedHeroes = require("./engine/saved-heroes.js");
 const Workshop = require("./engine/workshop.js");
 const WorkshopLibrary = require("./engine/workshop-library.js");
+const HomebrewKinds = require("./engine/homebrew-kinds.js");
 const ImportStaging = require("./engine/import-staging.js");
 const VisionRuntime = require("./engine/vision-runtime.js");
 const VisionElevation = require("./engine/vision-elevation.js"); // Phase 16D: sight, light and cover with height
@@ -1273,11 +1274,20 @@ function flushSave() {
   try { writeState(); } catch (e) { console.error("THE GAME WAS NOT SAVED (" + e.message + ")."); }
 }
 
+// ---------- the Workshop's switches ----------
+const WORKSHOP = process.env.WORKSHOP === "1"; // the Workshop for homebrew files (docs/workshop.md); its routes are further down
+// What is installed, in the server's database. Off unless WORKSHOP_STORE=1 as well: without it no database is loaded or made.
+const homebrewLibrary = WORKSHOP && process.env.WORKSHOP_STORE === "1" ? WorkshopLibrary.create({ dataDir: DATA, warn: m => console.warn(m), games: () => [...new Set([GAME_ID, ...library.games().map(g => g.id)])],
+  changed: id => { if (id !== GAME_ID) return; rulesCache.cat = null; for (const kind of HomebrewKinds.KINDS) broadcast({ type: "rulesCatalog", kind }); } }) : null;
+// Heroes may wear what is installed, so requests wait until that is read (handleRequest); a database that does not answer keeps nobody waiting for long.
+let installedRead = homebrewLibrary && Promise.race([homebrewLibrary.opened, new Promise(r => setTimeout(r, 10000).unref())]).then(() => { installedRead = null; });
+
 // ---------- rules catalog: the option lists for building and equipping characters ----------
 // One merged catalog (engine/rules-catalog.js) of the SRD 5.1 files, the campaign's optional content/rules-catalog.json and the
 // custom entries people add at the table. Custom entries live in the game state under customContent, so they are saved with it
 // and a campaign reset keeps them.
 state.customContent = RulesCatalog.cleanStored(state.customContent);
+let homebrewOfGame = () => null; // the installed entries the running game uses; the Workshop's routes below set it
 let rulesCache = { at: 0, pack: "", cat: null, warned: "" }, srdFiles = null;
 function rulesCatalog() { // rebuilt when a custom entry changes or the campaign file does (looked at no more than every 5 s)
   if (!rulesCache.cat || Date.now() - rulesCache.at > 5000) {
@@ -1291,7 +1301,7 @@ function rulesCatalog() { // rebuilt when a custom entry changes or the campaign
       for (const f of ["weapons", "armor", "gear", "tools", "packs", "mounts-vehicles", "magic-items", "spells", "feats", "conditions"])
         try { srdFiles[f] = JSON.parse(fs.readFileSync(path.join(SRD, f + ".json"), "utf8")); } catch (e) { console.error("bad SRD catalog", f, e.message); }
     }
-    const cat = rulesCache.cat = RulesCatalog.createRulesCatalog({ srd: srdFiles, campaign: rulesCache.pack, custom: state.customContent });
+    const cat = rulesCache.cat = RulesCatalog.createRulesCatalog({ srd: srdFiles, campaign: rulesCache.pack, custom: state.customContent, homebrew: homebrewOfGame() });
     // a campaign pack that is rejected is reported once, not on every rebuild
     const warning = cat.warnings.join("; ");
     if (warning && warning !== rulesCache.warned) console.warn(warning + " (content/rules-catalog.json is ignored until it is fixed)");
@@ -11478,6 +11488,7 @@ function securityHeaders(res) { for (const [k, v] of Object.entries(SECURITY_HEA
 // may stop the server: whatever goes wrong inside is answered 500 and logged.
 // A request that asks for "100 Continue" is answered as any other: body() sends the 100 only to a body it will read.
 const handleRequest = (req, res) => {
+  if (installedRead) return void installedRead.then(() => handleRequest(req, res));
   securityHeaders(res);
   let url, p;
   try {
@@ -11971,15 +11982,13 @@ function route(req, res, url, p) {
 // ----- the Workshop: /api/v1/workshop/... (docs/workshop.md) -----
 // Off unless WORKSHOP=1: every address of it is 404 then. Who asks is the open screen (x-connection) or, in
 // protected mode, the signed-in session; a screen named by its connection must be one of the running game.
-const WORKSHOP = process.env.WORKSHOP === "1";
+if (homebrewLibrary) homebrewOfGame = () => homebrewLibrary.contentOf(GAME_ID);
 // Files waiting for review are the server's, outside every game's folder. They are opened, and the old ones deleted, also while the
 // Workshop is off, so that switching it off leaves nobody's file lying about.
 let gameSwitches = 0; // moved on by useGame: a check begun before a change of game is not kept
 // (the keys of the rules that come with the app, for what a homebrew entry refers to; they never change while the server runs)
 let shippedKeys = null;
 const shippedRules = () => shippedKeys || (shippedKeys = RulesCatalog.KINDS.flatMap(kind => rulesCatalog().list(kind, { role: "dm" })).filter(o => o.id.startsWith(RulesCatalog.NAMESPACES.srd + ":")).map(o => o.id));
-// What is installed, in the server's database. Off unless WORKSHOP_STORE=1 as well: without it no database is loaded or made.
-const homebrewLibrary = WORKSHOP && process.env.WORKSHOP_STORE === "1" ? WorkshopLibrary.create({ dataDir: DATA, warn: m => console.warn(m) }) : null;
 const imports = ImportStaging.create({ dir: path.join(DATA, "workshop-imports"), known: shippedRules, compare: async preview => homebrewLibrary && homebrewLibrary.context(preview), current: () => ({ game: GAME_ID, generation: gameSwitches }), warn: m => console.warn(m) });
 setInterval(() => imports.sweep(), 3600e3).unref();
 function workshopActor(req, res) {
@@ -12045,7 +12054,9 @@ function workshopRoute(req, res, p, query) {
     const show = ({ tag, ...out }) => v1Json(res, 200, out, { ETag: tag });
     if (req.method === "GET") return answer(async () => show(await homebrewLibrary.game(actor.gameId)));
     if (req.method !== "PUT") return only("GET", "PUT");
-    return body(req, res, 256 * 1024, b => answer(async () => { const { releases, choose } = readJson(b); return show(await homebrewLibrary.use({ gameId: actor.gameId, releases, choose }, req.headers["if-match"], req.headers["idempotency-key"])); }));
+    return body(req, res, 256 * 1024, b => answer(async () => { const { releases, choose, evenIfUsed } = readJson(b);
+      const usedBy = key => GAME_ID !== actor.gameId ? [] : state.sheets.filter(s => JSON.stringify(s).includes(JSON.stringify(key))).map(s => s.name);
+      return show(await homebrewLibrary.use({ gameId: actor.gameId, releases, choose, evenIfUsed: evenIfUsed === true }, req.headers["if-match"], req.headers["idempotency-key"], usedBy)); }));
   }
   if (one && one[2] === "/install") return fail(res, 404, "NOT_FOUND", "There is no such API address.");
   if (one && one[2] === "/entries") {
@@ -12601,7 +12612,8 @@ function manageRoute(req, res, url, p, post) {
     }
     const { game, dmKey } = library.duplicateGame(g.id, input.name);
     console.log("Game " + game.id + " made as a copy of " + g.id + ".");
-    return json(201, { game: GameLibrary.publicGame(game, { withCode: true }), ...(PROTECTED ? {} : { dmKey }) }); // Phase 10: no key to keep in protected mode
+    const done = () => json(201, { game: GameLibrary.publicGame(game, { withCode: true }), ...(PROTECTED ? {} : { dmKey }) }); // Phase 10: no key to keep in protected mode
+    return homebrewLibrary ? homebrewLibrary.copy(g.id, game.id).catch(e => console.warn("Game " + game.id + " has no homebrew: " + e.message)).then(done) : done();
   });
 }
 
