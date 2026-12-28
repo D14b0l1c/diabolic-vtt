@@ -9,7 +9,8 @@ const fs = require("node:fs");
 const path = require("node:path");
 const HeroFile = require("../engine/hero-file.js");
 const BuildSheet = require("../engine/build-sheet.js");
-const { row, fileCard, unlicensed } = require("../client/saved-heroes.js");
+const { row, shelf } = require("../client/saved-heroes.js");
+const { html: fileCard, unlicensed } = require("../client/hero-file-card.js");
 const { apiFixture, until } = require("./api-test-kit.js");
 
 const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAFgwJ/l7sRKQAAAABJRU5ErkJggg==", "base64");
@@ -84,10 +85,12 @@ test("the list offers the file, and the card names what is missing, all escaped"
   const h = { id: "h1", name: "<b>Ardent", cls: "Fighter", level: 3, player: "Player One", picture: "", imported: true };
   assert.match(row(h, false, esc), /data-file="h1"[\s\S]*Save as file/);
   assert.match(row(h, false, esc), /From a hero file · Player One/);
-  const card = fileCard({ name: "<i>A", cls: "Rogue 5", level: 5, notes: ["<u>n"], missing: [{ kind: "item", id: "x", name: "<s>Blade" }] }, esc);
+  const card = fileCard({ name: "<i>A", cls: "Rogue 5", level: 5, notes: ["<u>n"], missing: [{ kind: "item", id: "x", name: "<s>Blade" }] }, esc, "Add");
   assert.ok(!/<i>|<u>|<s>/.test(card));
   assert.match(card, /Bring in without it/);
-  assert.match(fileCard({ name: "A", level: 1, notes: [], missing: [] }, esc), /Add to the saved heroes/);
+  assert.match(fileCard({ name: "A", level: 1, notes: [], missing: [] }, esc, "Add to the saved heroes"), /Add to the saved heroes/);
+  assert.equal(shelf([], esc), "");
+  assert.match(shelf([{ id: "a", sheet: { name: "<b>Q", cls: "Rogue 5" } }], esc), /data-shelf="a"><b>&lt;b>Q/);
 });
 
 test("from one server to another: a first-level hero and a level 5 rogue arrive whole, play, and come home as the same hero", { timeout: 240000 }, async t => {

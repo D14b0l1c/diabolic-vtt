@@ -42,6 +42,7 @@ test("every picture the page puts on screen from an address goes through the hel
     fs.readFileSync(path.join(dir, f), "utf8").split("\n").forEach((line, i) => {
       if (!/<img\b|\.src\s*=(?!=)/.test(line) || /ContentKey\.src/.test(line)) return;
       if (/createObjectURL|img\.src = src;/.test(line) && f === "tokenmaker.js") return; // a picture chosen on this device
+      if (/HeroShelf\.pictureSrc|createObjectURL|img\.src = url;/.test(line) && f === "characters.js") return; // the same, or one kept in this browser
       missed.push(f + ":" + (i + 1));
     });
   assert.deepEqual(missed, []);

@@ -9,6 +9,8 @@ Open **Load a saved hero** (a player on **My hero**, the DM under **Characters**
 - **Save as file**, beside a hero, downloads its file.
 - **Bring in a hero file** reads one. You see the hero's name, class and level first; nothing is kept until you tap **Add to the saved heroes**. The hero is then in the list: tap it to play it.
 
+The [Character Builder](character-builder.md) page saves and reads the same files with no game running.
+
 The server a file goes to works the numbers out again from the hero's choices.
 
 Nothing is replaced. When the server already has a hero with that identity and the two differ, the one from the file comes in beside it as a copy. The very same hero is not added twice.

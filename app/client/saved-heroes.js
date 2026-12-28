@@ -13,14 +13,9 @@
     return `<div class="sh-row"><button type="button" data-load="${esc(h.id)}"${h.inGame && dm ? " disabled" : ""}>${pic}<span><b>${esc(h.name)}</b><small>${esc(about)}</small><small>${esc(whose)}${h.game ? " · " + esc(h.game) : ""}${h.inGame ? " · In this game" : ""}</small></span></button><button type="button" class="ghost" data-file="${esc(h.id)}" aria-label="Save ${esc(h.name)} as a file">Save as file</button>${
       dm ? `<button type="button" class="danger" data-remove="${esc(h.id)}" aria-label="Remove ${esc(h.name)} from the saved heroes">Remove</button>` : ""}</div>`;
   };
-  // what a hero file holds, before it is taken in: the answer of /api/saved-heroes/import?step=check
-  api.fileCard = (f, esc) => `<div class="sh-file"><p><b>${esc(f.name)}</b> · ${esc(f.cls || "Hero")}${/\d/.test(f.cls || "") ? "" : ` · Level ${esc(f.level)}`}</p>${
-    (f.notes || []).map(n => `<p class="hint">${esc(n)}</p>`).join("")}${
-    f.missing.length ? `<p>This server does not know ${f.missing.length === 1 ? "one thing" : f.missing.length + " things"} this hero uses:</p><ul>${f.missing.map(m => `<li>${esc(m.name)} <small>(${esc(m.kind)})</small></li>`).join("")}</ul>
-      <p class="hint">You can bring the hero in without ${f.missing.length === 1 ? "it" : "them"} and choose something else in the guided builder. Your file is not changed.</p>` : ""}
-    <div class="tm-row"><button type="button" class="ghost" data-in="cancel">Cancel</button><button type="button" class="go" data-in="apply">${f.missing.length ? "Bring in without " + (f.missing.length === 1 ? "it" : "them") : "Add to the saved heroes"}</button></div></div>`;
-  // the names of the entries in a hero file whose maker's permission to pass them on is not on record
-  api.unlicensed = file => (Array.isArray(file.content) ? file.content : []).filter(e => !e.license).map(e => String(e.name));
+  // the heroes made on the Character Builder page, to bring into this game
+  api.shelf = (heroes, esc) => heroes.length ? `<details class="sh-file"><summary>From the Character Builder (${heroes.length})</summary><div class="mh-pick">${
+    heroes.map(r => `<button type="button" class="ghost" data-shelf="${esc(r.id)}"><b>${esc(r.sheet.name)}</b> <small>${esc(r.sheet.cls || "Hero")}</small></button>`).join("")}</div></details>` : "";
   if (typeof module === "object" && module.exports) { module.exports = api; return; }
 
   function open() {
@@ -34,6 +29,7 @@
       <div class="mh-pick" id="shList"><p class="hint">Looking...</p></div>
       <p class="hint" id="shError" role="alert"></p>
       <div id="shFile" role="status"></div>
+      <div id="shShelf"></div>
       <button type="button" class="ghost" id="shImport">Bring in a hero file</button><input type="file" id="shPick" accept=".json,application/json" aria-label="Hero file" hidden>
       <p class="hint">A hero is saved by itself, with its picture, while it is played. It comes back rested: full health and every spell slot. The party's coins and things stay with the party.</p>
       <div class="tm-row"><span></span><button type="button" id="shClose" class="ghost">Close</button></div></div>`;
@@ -63,18 +59,22 @@
     const card = box.querySelector("#shFile"), pick = box.querySelector("#shPick");
     const post = query => fetch("/api/saved-heroes/import?" + query, { method: "POST", headers: { "x-connection": connection, "Content-Type": "application/json" }, body: fileText });
     const forget = () => { fileText = ""; card.innerHTML = ""; };
-    pick.onchange = async () => {
-      const file = pick.files[0]; pick.value = ""; if (!file) return;
+    // what a file holds, or a hero of the Character Builder: checked by the server first, and shown
+    const look = async text => {
       error.textContent = ""; forget();
-      if (file.size > 8e6) { error.textContent = "A hero file may be 8 MB at most."; return; }
       try {
-        fileText = await file.text();
+        fileText = await text();
+        if (fileText.length > 8e6) { forget(); error.textContent = "A hero file may be 8 MB at most."; return; }
         const r = await post("step=check");
         if (!r.ok) { const said = await refusalText(r); forget(); error.textContent = said; return; }
         const f = await r.json(); missing = f.missing.length > 0;
-        card.innerHTML = api.fileCard(f, esc); card.querySelector('[data-in="apply"]').focus();
-      } catch { forget(); error.textContent = "The file could not be read. Try again."; }
+        card.innerHTML = HeroFileCard.html(f, esc, "Add to the saved heroes"); card.querySelector('[data-in="apply"]').focus();
+      } catch { forget(); error.textContent = "The hero could not be read. Try again."; }
     };
+    pick.onchange = () => { const file = pick.files[0]; pick.value = ""; if (file) look(() => file.text()); };
+    // the heroes made on the Character Builder page in this browser (hero-shelf.js)
+    let shelf = [];
+    HeroShelf.all().then(all => { shelf = all; box.querySelector("#shShelf").innerHTML = api.shelf(all, esc); }).catch(() => {}); // a browser that keeps nothing has none
     const bringIn = async button => {
       button.disabled = true;
       try {
@@ -92,14 +92,16 @@
       a.href = url; a.download = (/filename="([^"]+)"/.exec(r.headers.get("Content-Disposition") || "") || [])[1] || "Hero.hero.json";
       document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 10000);
       toast(`${h.name} is saved as a file. It holds the whole sheet, notes included.`, "good");
-      const own = api.unlicensed(JSON.parse(await file.text()));
-      if (own.length) error.textContent = `This file holds ${own.join(", ")}, made by your table or campaign. Nothing on record says the maker allows sharing it: ask before you pass the file on.`;
+      const own = HeroFileCard.unlicensed(JSON.parse(await file.text()));
+      if (own.length) error.textContent = HeroFileCard.askFirst(own);
     };
     box.onclick = async e => {
       const b = e.target.closest("button"); if (!b) return;
       if (b.id === "shClose") return box.remove();
       if (b.id === "shImport") return pick.click();
       if (b.dataset.in) { error.textContent = ""; return b.dataset.in === "apply" ? bringIn(b) : forget(); }
+      const made = b.dataset.shelf && shelf.find(x => x.id === b.dataset.shelf);
+      if (made) return look(async () => JSON.stringify(await HeroShelf.file(made, DiabolicEngine)));
       const wanted = b.dataset.file && heroes.find(x => x.id === b.dataset.file);
       if (wanted) { error.textContent = ""; return saveFile(wanted).catch(() => { error.textContent = "The file could not be made. Try again."; }); }
       const h = heroes.find(x => x.id === (b.dataset.load || b.dataset.remove)); if (!h) return;

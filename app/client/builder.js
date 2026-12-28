@@ -14,6 +14,10 @@ const Builder = (() => {
   const STORY_KEYS = Object.keys(SheetSync.STORY).filter(k => k !== "background" && k !== "profs"); // the story boxes somebody types; those two come from the build
   const json = async url => { const r = await fetch(url); if (!r.ok) throw new Error(url + " answered " + r.status); return r.json(); };
   const listUrl = kind => `/api/rules-catalog?kind=${kind}${isDM() ? "&role=dm" : ""}`;
+  // The option lists and entries: the server's, or on a page with no game the page's own (characters-host.js BuilderLists).
+  const lists = typeof BuilderLists === "undefined" ? null : BuilderLists;
+  const optionsOf = async kind => (lists ? lists.options(kind) : (await json(listUrl(kind))).options);
+  const entryOf = id => (lists ? lists.entry(id) : json(`/api/rules-catalog/entry?id=${encodeURIComponent(id)}${isDM() ? "&role=dm" : ""}`));
   function recontext() {
     const extras = engine().buildSheet.EXTRA_KINDS.flatMap(k => data.options[k].filter(o => o.source !== "srd"));
     data.ctx = { catalogs: engine().buildSheet.catalogsFor(data.srd, extras), lists: data.options, options: data.options };
@@ -22,7 +26,7 @@ const Builder = (() => {
     if (data) return Promise.resolve(data);
     if (!loading) loading = (async () => {
       if (!engine()) throw new Error("The rules engine did not load.");
-      const [files, lists] = await Promise.all([Promise.all(SRD_FILES.map(f => json("/srd/" + f + ".json"))), Promise.all(LIST_KINDS.map(k => json(listUrl(k)).then(x => x.options)))]);
+      const [files, lists] = await Promise.all([Promise.all(SRD_FILES.map(f => json("/srd/" + f + ".json"))), Promise.all(LIST_KINDS.map(optionsOf))]);
       data = { srd: Object.fromEntries(SRD_FILES.map((f, i) => [f, files[i]])), options: Object.fromEntries(LIST_KINDS.map((k, i) => [k, lists[i]])) };
       recontext();
       return data;
@@ -32,7 +36,7 @@ const Builder = (() => {
   // somebody added, changed or removed a custom entry: fetch that list again, here and on every other screen
   async function catalogChanged(kind) {
     if (!data || !LIST_KINDS.includes(kind)) return;
-    try { data.options[kind] = (await json(listUrl(kind))).options; recontext(); } catch { return; }
+    try { data.options[kind] = await optionsOf(kind); recontext(); } catch { return; }
     if (B && !document.querySelector("#bdForm")) render();
   }
   let lastDerived = { key: "", ctx: null, derived: null }; // the sheet asks for the same build many times while it draws
@@ -247,7 +251,7 @@ const Builder = (() => {
       try {
         const r = await send({ type: "customAdd", entry });
         if (!r.ok) { b.disabled = false; return fail(await (typeof refusalText==="function"?refusalText:x=>x.text())(r)); }
-        data.options[kind] = (await json(listUrl(kind))).options; recontext();
+        data.options[kind] = await optionsOf(kind); recontext();
         const made = data.options[kind].filter(o => o.source === "custom" && o.name.toLowerCase() === entry.name.toLowerCase().trim()).pop();
         box.remove();
         if (made) done(made); else render();
@@ -263,7 +267,7 @@ const Builder = (() => {
   async function lookup(id) { // read a spell: its text from the rules catalog
     const full = /:/.test(id) ? id : "srd-5-1:spell:" + id;
     try {
-      const e = await json(`/api/rules-catalog/entry?id=${encodeURIComponent(full)}${isDM() ? "&role=dm" : ""}`), box = document.createElement("div"); box.id = "bdForm";
+      const e = await entryOf(full), box = document.createElement("div"); box.id = "bdForm";
       box.innerHTML = `<div class="tm-card"><h2>${esc(e.name)}</h2><p class="hint">${esc([S.levelName(e.level || 0), e.school, e.castingTime, e.range, e.duration, (e.components || []).join(" ")].filter(Boolean).join(" · "))}</p>
         ${esc(e.text || "No description.").split("\n\n").map(p => `<p>${p}</p>`).join("")}<button type="button" class="go">Close</button></div>`;
       box.onclick = ev => { ev.stopPropagation(); if (ev.target.tagName === "BUTTON" || ev.target === box) box.remove(); };
@@ -494,10 +498,13 @@ const Builder = (() => {
   }
 
   // ---------- "New character": Quick or Guided ----------
-  const quickNew = document.querySelector("#newChar").onclick;
-  document.querySelector("#newChar").onclick = () => choose(quickNew, {});
-  const quickWizard = heroWizard;
-  heroWizard = function (opts) { choose(() => quickWizard(opts), {}); }; // "Make a new hero" and the DM's "Build a character"
+  // (the Character Builder page has neither: it opens the builder itself)
+  if (typeof heroWizard === "function") {
+    const quickNew = document.querySelector("#newChar").onclick;
+    document.querySelector("#newChar").onclick = () => choose(quickNew, {});
+    const quickWizard = heroWizard;
+    heroWizard = function (opts) { choose(() => quickWizard(opts), {}); }; // "Make a new hero" and the DM's "Build a character"
+  }
 
   const canCast = s => !!engine() && !!s && !s.build && engine().heroSpells.canCast(s); // a quick-made hero whose classes cast spells
   return { load, open, create, choose, close, catalogChanged, decorateSheet, canCast, sheetInput, sheetClick, derivedOf, spellsOf, spellText, bonus, refreshCounters: drawCounters };
