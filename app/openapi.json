@@ -231,6 +231,115 @@
         "x-auth-need": "public"
       }
     },
+    "/api/capabilities": {
+      "get": {
+        "tags": [
+          "Health and version"
+        ],
+        "summary": "What this server offers",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "The tools, cut down to whoever asks.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "tools": {
+                      "type": "object",
+                      "description": "Every tool the server knows, by name. `false`: switched off on this server, or not for whoever asks; the answer does not say which.",
+                      "properties": {
+                        "play": {
+                          "type": "boolean"
+                        },
+                        "maps": {
+                          "type": "boolean"
+                        },
+                        "characters": {
+                          "type": "boolean"
+                        },
+                        "creator": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "play",
+                        "maps",
+                        "characters",
+                        "creator"
+                      ],
+                      "additionalProperties": {
+                        "type": "boolean"
+                      }
+                    },
+                    "workspace": {
+                      "type": "string",
+                      "enum": [
+                        "play"
+                      ],
+                      "description": "Where a screen starts."
+                    },
+                    "formats": {
+                      "type": "array",
+                      "description": "The files this server exchanges with another one. The DM's: empty for anybody else.",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "enum": [
+                              "campaign",
+                              "saved-game",
+                              "diabolic-vtt-map-setup"
+                            ]
+                          },
+                          "file": {
+                            "type": "string",
+                            "enum": [
+                              "zip",
+                              "json"
+                            ]
+                          },
+                          "version": {
+                            "type": "integer",
+                            "description": "The format's version; left out for one that has none."
+                          },
+                          "import": {
+                            "type": "boolean"
+                          },
+                          "export": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "file",
+                          "import",
+                          "export"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "tools",
+                    "workspace",
+                    "formats"
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "API-Version": {
+                "$ref": "#/components/headers/API-Version"
+              }
+            }
+          }
+        },
+        "description": "The tools this server was started with (`SERVER_TOOLS`), for the caller: a DM (the DM's connection, the passphrase, or a DM's session) sees the DM's tools too. It names no game, campaign, person or path. A server without this address has every tool. A request for a switched-off tool is refused with 409 `TOOL_DISABLED`. See docs/dm-dashboard.md, Choosing the tools.",
+        "x-auth-need": "public"
+      }
+    },
     "/api/openapi.json": {
       "get": {
         "tags": [
@@ -1217,7 +1326,7 @@
             }
           },
           "409": {
-            "description": "`FEATURE_OFF`: the campaign switched that part off. `STALE_CONNECTION`: a screen of a game the server has left. `NO_FLY_SPEED` / `CANNOT_FLY` (`tokenFly`).",
+            "description": "`FEATURE_OFF`: the campaign switched that part off. `STALE_CONNECTION`: a screen of a game the server has left. `NO_FLY_SPEED` / `CANNOT_FLY` (`tokenFly`). `TOOL_DISABLED`: the tool the action belongs to is switched off on this server.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1234,7 +1343,8 @@
                             "FEATURE_OFF",
                             "STALE_CONNECTION",
                             "NO_FLY_SPEED",
-                            "CANNOT_FLY"
+                            "CANNOT_FLY",
+                            "TOOL_DISABLED"
                           ]
                         }
                       }
@@ -2272,7 +2382,7 @@
             "$ref": "#/components/responses/DmRequired"
           },
           "409": {
-            "description": "This room was changed elsewhere... (stale `revision`).",
+            "description": "This room was changed elsewhere... (stale `revision`). `TOOL_DISABLED`: the map tools are switched off on this server, and the change is more than vision or a door's state.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2286,7 +2396,8 @@
                       "properties": {
                         "code": {
                           "enum": [
-                            "ROOM_REVISION_CONFLICT"
+                            "ROOM_REVISION_CONFLICT",
+                            "TOOL_DISABLED"
                           ]
                         }
                       }
@@ -2444,6 +2555,31 @@
           },
           "403": {
             "$ref": "#/components/responses/DmRequired"
+          },
+          "409": {
+            "description": "`TOOL_DISABLED`: that tool is switched off on this server.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ],
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "TOOL_DISABLED"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "x-auth-need": "dm"
@@ -2508,6 +2644,31 @@
           },
           "403": {
             "$ref": "#/components/responses/DmRequired"
+          },
+          "409": {
+            "description": "`TOOL_DISABLED`: that tool is switched off on this server.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ],
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "TOOL_DISABLED"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "x-auth-need": "dm"
@@ -2595,6 +2756,31 @@
           },
           "403": {
             "$ref": "#/components/responses/DmRequired"
+          },
+          "409": {
+            "description": "`TOOL_DISABLED`: that tool is switched off on this server.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ],
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "TOOL_DISABLED"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
           },
           "413": {
             "$ref": "#/components/responses/TooLarge"
@@ -2747,7 +2933,7 @@
             }
           },
           "409": {
-            "description": "Name taken, or no start map to move heroes to.",
+            "description": "Name taken, or no start map to move heroes to. `TOOL_DISABLED`: that tool is switched off on this server.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2762,7 +2948,8 @@
                         "code": {
                           "enum": [
                             "NAME_TAKEN",
-                            "NO_START_MAP"
+                            "NO_START_MAP",
+                            "TOOL_DISABLED"
                           ]
                         }
                       }
@@ -2890,7 +3077,7 @@
             "$ref": "#/components/responses/DmRequired"
           },
           "409": {
-            "description": "A campaign room already uses that name.",
+            "description": "A campaign room already uses that name. `TOOL_DISABLED`: that tool is switched off on this server.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2904,7 +3091,8 @@
                       "properties": {
                         "code": {
                           "enum": [
-                            "NAME_TAKEN"
+                            "NAME_TAKEN",
+                            "TOOL_DISABLED"
                           ]
                         }
                       }
@@ -4868,6 +5056,31 @@
           "405": {
             "$ref": "#/components/responses/MethodNotAllowed"
           },
+          "409": {
+            "description": "`TOOL_DISABLED`: that tool is switched off on this server.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ],
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "TOOL_DISABLED"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
           "413": {
             "$ref": "#/components/responses/TooLarge"
           }
@@ -5025,7 +5238,7 @@
             "$ref": "#/components/responses/MethodNotAllowed"
           },
           "409": {
-            "description": "READ_ONLY_CAMPAIGN, DM_SEATED",
+            "description": "READ_ONLY_CAMPAIGN, DM_SEATED. `TOOL_DISABLED`: that tool is switched off on this server.",
             "content": {
               "application/json": {
                 "schema": {
@@ -5040,7 +5253,8 @@
                         "code": {
                           "enum": [
                             "READ_ONLY_CAMPAIGN",
-                            "DM_SEATED"
+                            "DM_SEATED",
+                            "TOOL_DISABLED"
                           ]
                         }
                       }
@@ -5231,7 +5445,7 @@
             "$ref": "#/components/responses/MethodNotAllowed"
           },
           "409": {
-            "description": "BAD_CAMPAIGN, DM_SEATED",
+            "description": "BAD_CAMPAIGN, DM_SEATED. `TOOL_DISABLED`: that tool is switched off on this server.",
             "content": {
               "application/json": {
                 "schema": {
@@ -5246,7 +5460,8 @@
                         "code": {
                           "enum": [
                             "BAD_CAMPAIGN",
-                            "DM_SEATED"
+                            "DM_SEATED",
+                            "TOOL_DISABLED"
                           ]
                         }
                       }
@@ -5465,7 +5680,7 @@
             "$ref": "#/components/responses/MethodNotAllowed"
           },
           "409": {
-            "description": "READ_ONLY_CAMPAIGN, CAMPAIGN_IN_USE, DM_SEATED",
+            "description": "READ_ONLY_CAMPAIGN, CAMPAIGN_IN_USE, DM_SEATED. `TOOL_DISABLED`: that tool is switched off on this server.",
             "content": {
               "application/json": {
                 "schema": {
@@ -5481,7 +5696,8 @@
                           "enum": [
                             "READ_ONLY_CAMPAIGN",
                             "CAMPAIGN_IN_USE",
-                            "DM_SEATED"
+                            "DM_SEATED",
+                            "TOOL_DISABLED"
                           ]
                         }
                       }
@@ -5724,7 +5940,7 @@
             "$ref": "#/components/responses/MethodNotAllowed"
           },
           "409": {
-            "description": "GAME_IN_PROGRESS, DRAFT_CAMPAIGN, READ_ONLY_CAMPAIGN, DM_SEATED",
+            "description": "GAME_IN_PROGRESS, DRAFT_CAMPAIGN, READ_ONLY_CAMPAIGN, DM_SEATED. `TOOL_DISABLED`: `mode` is `authoring` and the Campaign Creator is switched off on this server.",
             "content": {
               "application/json": {
                 "schema": {
@@ -5741,7 +5957,8 @@
                             "GAME_IN_PROGRESS",
                             "DRAFT_CAMPAIGN",
                             "READ_ONLY_CAMPAIGN",
-                            "DM_SEATED"
+                            "DM_SEATED",
+                            "TOOL_DISABLED"
                           ]
                         }
                       }
@@ -5892,7 +6109,7 @@
             "$ref": "#/components/responses/MethodNotAllowed"
           },
           "409": {
-            "description": "GAME_IN_PROGRESS, DM_SEATED",
+            "description": "GAME_IN_PROGRESS, DM_SEATED. `TOOL_DISABLED`: a Create session, and the Campaign Creator is switched off on this server.",
             "content": {
               "application/json": {
                 "schema": {
@@ -5907,7 +6124,8 @@
                         "code": {
                           "enum": [
                             "GAME_IN_PROGRESS",
-                            "DM_SEATED"
+                            "DM_SEATED",
+                            "TOOL_DISABLED"
                           ]
                         }
                       }
@@ -6901,7 +7119,7 @@
             "$ref": "#/components/responses/MethodNotAllowed"
           },
           "409": {
-            "description": "NOT_AUTHORING, NOT_RUNNING, READ_ONLY_CAMPAIGN, TEMPLATE_CHANGED",
+            "description": "NOT_AUTHORING, NOT_RUNNING, READ_ONLY_CAMPAIGN, TEMPLATE_CHANGED. `TOOL_DISABLED`: that tool is switched off on this server.",
             "content": {
               "application/json": {
                 "schema": {
@@ -6918,7 +7136,8 @@
                             "NOT_AUTHORING",
                             "NOT_RUNNING",
                             "READ_ONLY_CAMPAIGN",
-                            "TEMPLATE_CHANGED"
+                            "TEMPLATE_CHANGED",
+                            "TOOL_DISABLED"
                           ]
                         }
                       }
@@ -7141,7 +7360,7 @@
             }
           },
           "409": {
-            "description": "NOT_AUTHORING: the running game is not a Create session.",
+            "description": "NOT_AUTHORING: the running game is not a Create session. `TOOL_DISABLED`: that tool is switched off on this server.",
             "content": {
               "application/json": {
                 "schema": {
@@ -7207,7 +7426,7 @@
             }
           },
           "409": {
-            "description": "NOT_AUTHORING",
+            "description": "NOT_AUTHORING. `TOOL_DISABLED`: that tool is switched off on this server.",
             "content": {
               "application/json": {
                 "schema": {
@@ -7283,7 +7502,7 @@
             }
           },
           "409": {
-            "description": "NOT_AUTHORING",
+            "description": "NOT_AUTHORING. `TOOL_DISABLED`: that tool is switched off on this server.",
             "content": {
               "application/json": {
                 "schema": {
@@ -7369,7 +7588,7 @@
             }
           },
           "409": {
-            "description": "NOT_AUTHORING, NAME_TAKEN, SCALING_PROFILE or STAT_BLOCK",
+            "description": "NOT_AUTHORING, NAME_TAKEN, SCALING_PROFILE or STAT_BLOCK. `TOOL_DISABLED`: that tool is switched off on this server.",
             "content": {
               "application/json": {
                 "schema": {
@@ -7490,7 +7709,7 @@
             }
           },
           "409": {
-            "description": "NOT_AUTHORING, NAME_TAKEN or SCALING_PROFILE",
+            "description": "NOT_AUTHORING, NAME_TAKEN or SCALING_PROFILE. `TOOL_DISABLED`: that tool is switched off on this server.",
             "content": {
               "application/json": {
                 "schema": {
@@ -7586,7 +7805,7 @@
             }
           },
           "409": {
-            "description": "NOT_AUTHORING",
+            "description": "NOT_AUTHORING. `TOOL_DISABLED`: that tool is switched off on this server.",
             "content": {
               "application/json": {
                 "schema": {
@@ -7684,7 +7903,7 @@
             }
           },
           "409": {
-            "description": "NOT_AUTHORING",
+            "description": "NOT_AUTHORING. `TOOL_DISABLED`: that tool is switched off on this server.",
             "content": {
               "application/json": {
                 "schema": {
@@ -7790,7 +8009,7 @@
             }
           },
           "409": {
-            "description": "NOT_AUTHORING",
+            "description": "NOT_AUTHORING. `TOOL_DISABLED`: that tool is switched off on this server.",
             "content": {
               "application/json": {
                 "schema": {
@@ -7866,7 +8085,7 @@
             }
           },
           "409": {
-            "description": "NOT_AUTHORING or NAME_TAKEN",
+            "description": "NOT_AUTHORING or NAME_TAKEN. `TOOL_DISABLED`: that tool is switched off on this server.",
             "content": {
               "application/json": {
                 "schema": {
@@ -7962,7 +8181,7 @@
             }
           },
           "409": {
-            "description": "NOT_AUTHORING",
+            "description": "NOT_AUTHORING. `TOOL_DISABLED`: that tool is switched off on this server.",
             "content": {
               "application/json": {
                 "schema": {
@@ -8038,7 +8257,7 @@
             }
           },
           "409": {
-            "description": "NOT_AUTHORING",
+            "description": "NOT_AUTHORING. `TOOL_DISABLED`: that tool is switched off on this server.",
             "content": {
               "application/json": {
                 "schema": {
@@ -8124,7 +8343,7 @@
             }
           },
           "409": {
-            "description": "NOT_AUTHORING",
+            "description": "NOT_AUTHORING. `TOOL_DISABLED`: that tool is switched off on this server.",
             "content": {
               "application/json": {
                 "schema": {
@@ -8210,7 +8429,7 @@
             }
           },
           "409": {
-            "description": "NOT_AUTHORING",
+            "description": "NOT_AUTHORING. `TOOL_DISABLED`: that tool is switched off on this server.",
             "content": {
               "application/json": {
                 "schema": {
@@ -8306,7 +8525,7 @@
             }
           },
           "409": {
-            "description": "NOT_AUTHORING or NAME_TAKEN",
+            "description": "NOT_AUTHORING or NAME_TAKEN. `TOOL_DISABLED`: that tool is switched off on this server.",
             "content": {
               "application/json": {
                 "schema": {
@@ -8402,7 +8621,7 @@
             }
           },
           "409": {
-            "description": "NOT_AUTHORING",
+            "description": "NOT_AUTHORING. `TOOL_DISABLED`: that tool is switched off on this server.",
             "content": {
               "application/json": {
                 "schema": {
@@ -8775,7 +8994,7 @@
             }
           },
           "409": {
-            "description": "NOT_AUTHORING",
+            "description": "NOT_AUTHORING. `TOOL_DISABLED`: that tool is switched off on this server.",
             "content": {
               "application/json": {
                 "schema": {
@@ -8864,7 +9083,7 @@
             }
           },
           "409": {
-            "description": "NOT_AUTHORING",
+            "description": "NOT_AUTHORING. `TOOL_DISABLED`: that tool is switched off on this server.",
             "content": {
               "application/json": {
                 "schema": {

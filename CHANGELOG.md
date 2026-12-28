@@ -24,6 +24,8 @@ Campaign packs have their own versions and notes in their folders under `campaig
 - Hand-filled heroes level like built ones: the new features, choices and slots are written under the player's own text, the hero's path is read from the sheet's words or asked once, and its powers and counters work in play.
 - Add from the rulebooks, on every hero's sheet: a searchable list (features of the hero's classes, feats, spells, skills, languages) and a small form to write in something from a rulebook the table owns, with links to the Library's books. What is added lands in its box on the sheet, has a Use/Undo counter when it has uses, can be cast from the spell buttons when it is a spell, and can be removed.
 - The Assassin and the Circle of the Moon can be chosen as paths, with their features by level in short summaries.
+- A server may be started with any of the shipped campaigns, or with none ([choosing the campaigns](docs/dm-dashboard.md#choosing-the-campaigns)). With nothing to start, **Start** on the DM dashboard shows **Import a campaign**, **Create a campaign** and, when there is a saved game, **Resume a saved game**.
+- A server may offer all of the application (as before) or only some of its tools: `DVTT_TOOLS=play` in `.env` is a table to play at, without the Campaign Creator, map editing and the guided character builder ([choosing the tools](docs/dm-dashboard.md#choosing-the-tools)). What was made with them stays and plays. `GET /api/capabilities` says what a server offers whoever asks; a switched-off tool is refused with 409 `TOOL_DISABLED`.
 
 ### Fixed
 
@@ -43,6 +45,9 @@ Campaign packs have their own versions and notes in their folders under `campaig
 - Several things found by one search read as separate sentences.
 - A creature that keeps to its chamber is no longer put down outside it when another creature stands on its square: it takes the nearest free square inside, and stands outside only when the chamber is full.
 - What a victory leaves in a room, such as the Ashes of the First Winter, is laid out as soon as the room's last monster falls. It never came when that monster had stood too far off to be part of the fight and fell outside one.
+- An empty folder in the campaigns folder is no longer listed as a campaign.
+- The server's first game stays in the list, with its heroes, when its campaign is no longer mounted, and the lights put out and secret doors found in it are kept for when the campaign is mounted again.
+- A request from a player's screen can no longer import a campaign, as it already could not rename, duplicate or delete one.
 
 ### Changed
 

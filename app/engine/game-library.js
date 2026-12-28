@@ -146,10 +146,13 @@ function create({ dataDir, contentDir, packsDir = "", title = "Diabolic VTT", wa
     }
     // CONTENT_PACKS_DIR: a folder of campaign packs, each a subfolder (a deployment that mounts several); each is listed like the
     // deployment's own pack and read-only. Their id is the pack's campaign.json id, else the folder's name; a title without
-    // campaign.json is the folder's name in words.
+    // campaign.json is the folder's name in words. A folder with nothing in it is no campaign: a container makes one for a mount
+    // whose campaign is not there.
     if (PACKS) {
       let dirs = []; try { dirs = fs.readdirSync(PACKS, { withFileTypes: true }).filter(d => d.isDirectory() && !d.name.startsWith(".")).map(d => d.name).sort(); } catch {}
+      const empty = dir => { try { return !fs.readdirSync(dir).some(n => !n.startsWith(".")); } catch { return false; } };
       for (const name of dirs) {
+        if (empty(path.join(PACKS, name))) continue;
         const words = name.replace(/[-_]+/g, " ").replace(/\b[a-z]/g, c => c.toUpperCase());
         const e = entry("prebuilt", "deployment", path.join(PACKS, name), slug(name), text(words, 120) || name);
         if (e && !seen.has(e.ref)) { out.push(e); seen.add(e.ref); }

@@ -23,6 +23,8 @@ fails when a route or an action type is missing here, so a new one is documented
   the request cannot be used, 401 nobody is signed in (protected mode), 403 not allowed, 404 no such thing, 405 the route takes
   another method (with `Allow`), 409 a conflict with the game as it is, 413 too large, 415 wrong media type, 422 a campaign
   package that fails its checks, 429 too many tries, 500 the server failed, 503 not healthy (`/api/health`), 507 storage full.
+  A route or action of a tool that is [switched off on this server](dm-dashboard.md#choosing-the-tools) is **409**
+  `TOOL_DISABLED`, for a caller the route would have let in; anybody else gets the refusal they always got.
   An `/api` address no route answers is **404** `NOT_FOUND` (not a page file). Until Phase 7 the map tools, uploads, actions'
   own refusals and the rules catalog answered plain text or shapes of their own; the page reads both (`refusalText` in
   `app/client/app.js`).
@@ -35,7 +37,7 @@ fails when a route or an action type is missing here, so a new one is documented
   browser history and logs); programs send `x-dm-key`.
 - **Protected mode** (`AUTH_MODE=protected`; see [the security model](security-model.md)): everybody signs in first
   (`/api/auth/...` below) and every route is checked on the server against the table in `app/engine/authorization.js`
-  before it runs. Open to anybody: the sign-in routes, `/api/health`, `/api/version`, `/api/openapi.json`, `/api/docs`, the
+  before it runs. Open to anybody: the sign-in routes, `/api/health`, `/api/version`, `/api/capabilities`, `/api/openapi.json`, `/api/docs`, the
   page's own files, `/engine/...`, `/srd/...` and `/letter/...`. Everything else needs a session (the `dvtt_session` cookie,
   or `Authorization: Bearer <token>`); every route marked *DM connection* here needs the DM's session. Of the files, a
   player may fetch `/map-uploads/...`, `/uploads/...` and the `/content/...` files the game has revealed (see `GET /content/...`
@@ -93,6 +95,7 @@ In trusted mode (the default) `/api/auth/session` answers `{"mode":"trusted","si
 |---|---|---|---|---|
 | GET | `/api/health` | none | - | 200 `{"ok":true,"uptimeS":n,"clients":n,"dmConnected":bool,"lastSaveOk":bool,"lastSaveAt":"<ISO>"\|null}`. **503** with `ok:false` while the last save failed or the data folder is not writable (then also `"dataWritable":false`). The Docker image's `HEALTHCHECK` asks this. |
 | GET | `/api/version` | none | - | 200 (header `API-Version: 1`) `{"app":"diabolic-vtt","version":"<app/package.json version>","build":"<commit>" or null,"api":"1","node":"<process.version>","campaign":"<GAME_TITLE>"}`. `version` never comes from anywhere else; `build` is the image's `APP_BUILD` (its commit) or the `+metadata` of a matching `APP_VERSION`. See [versioning](versioning.md) |
+| GET | `/api/capabilities` | none (a DM is told of the DM's tools) | - | 200 `{"tools":{"play":true,"maps":bool,"characters":bool,"creator":bool},"workspace":"play","formats":[{"id","file","version"?,"import","export"}]}`: what this server offers whoever asks ([Choosing the tools](dm-dashboard.md#choosing-the-tools)). `false` is a tool that is switched off or not for the caller; `formats` is empty for anybody but the DM. No game, campaign, person or path is named. A server without this address has every tool. |
 
 ### Versioned names, OpenAPI file and docs page
 
@@ -191,7 +194,7 @@ The routes of the [Campaign Creator](campaign-creator.md). Every refusal is JSON
 | GET | `/api/catalog` | none (DM catalog only with a DM connection) | header `x-connection` | 200 the campaign catalog `{title, maps, monsters, notes, doors, books, tokens, cover}`, plus `features` when the campaign has `campaign.json` and `theme: {colors}` when it has a colour theme (see [Start screen and colour themes](start-screen-and-themes.md)); without a DM connection it is the players' catalog (see *What a player's view leaves out*: no `doors`, only revealed rooms, no monster list, only the Player Guide notes). |
 | GET | `/api/rules-catalog` | none (DM-only entries: see `role`) | query `role=dm\|player` (`dm` adds the entries marked for the DM only; with `DM_PASSPHRASE` set or a DM key on the game it counts only with a DM connection or that key, and in protected mode only with the DM's session: anybody else gets the players' answer), `kind` (none: the list of kinds), `text=1` (with rules text) | 200 `{"kinds":[...]}` or `{"kind","options":[...]}`; 400 `UNKNOWN_KIND`; 500 `RULES_UNAVAILABLE` |
 | GET | `/api/rules-catalog/entry` | none (DM-only entries: see `role`) | query `id`, `role` (as above) | 200 the entry; 404 `NO_ENTRY`; 500 `RULES_UNAVAILABLE` |
-| POST | `/api/action` | `x-connection` (see [Actions](#actions-post-apiaction)) | JSON `{type, role, who, ...}`, 1e5 bytes cap | 204, or 200 JSON when the action has something to tell its sender; 400 `BAD_REQUEST` / `UNKNOWN_ACTION` / `ACTION_REFUSED` (the action's own reason in `message`), 403 `DM_REQUIRED`, 409 `FEATURE_OFF` (see [Actions](#actions-post-apiaction)) |
+| POST | `/api/action` | `x-connection` (see [Actions](#actions-post-apiaction)) | JSON `{type, role, who, ...}`, 1e5 bytes cap | 204, or 200 JSON when the action has something to tell its sender; 400 `BAD_REQUEST` / `UNKNOWN_ACTION` / `ACTION_REFUSED` (the action's own reason in `message`), 403 `DM_REQUIRED`, 409 `FEATURE_OFF` (see [Actions](#actions-post-apiaction)) or `TOOL_DISABLED` |
 | POST | `/api/upload` | none | body: a whole PNG, JPEG, WebP or GIF; `Content-Type` exactly `image/png`, `image/jpeg`, `image/webp` or `image/gif` (parameters allowed) and matching the bytes; 5 MB cap; header `x-name` (file name hint) | 200 `{"url":"/uploads/...","name"}`, stored under the checked format's extension; 400 `BAD_PICTURE` another type, empty, not a picture, a picture of another type than declared, or damaged or incomplete; 413 `TOO_LARGE`; 507 picture storage full (`UPLOAD_COUNT_LIMIT`, `UPLOAD_BYTES_LIMIT`); 500 `STORE_FAILED` |
 
 ### DM map tools (DM connection)

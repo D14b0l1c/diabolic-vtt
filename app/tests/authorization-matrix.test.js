@@ -21,6 +21,8 @@ const MATRIX = [
   ["/api/health", 200, 200, 200],
   ["/api/version", 200, 200, 200],
   ["/api/v1/version", 200, 200, 200],
+  ["/api/capabilities", 200, 200, 200],
+  ["/api/v1/capabilities", 200, 200, 200],
   ["/api/openapi.json", 200, 200, 200],
   ["/engine/bundle.js", 200, 200, 200],
   ["/srd/rules.json", 200, 200, 200],

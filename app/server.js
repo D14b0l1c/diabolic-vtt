@@ -59,6 +59,7 @@ const RoomMaterials = require("./engine/room-materials.js"); // what belongs to 
 const GoalRules = require("./engine/goal-rules.js"); // Phase 10: goals that open or resolve by themselves
 const Authentication = require("./engine/authentication.js");
 const Authorization = require("./engine/authorization.js");
+const ServerTools = require("./engine/server-tools.js"); // the tools this server offers (docs/dm-dashboard.md, Choosing the tools)
 const CampaignLedger = require("./engine/campaign-ledger.js");
 const PartyLedger = require("./engine/party-ledger.js"); // the party's list and coins, session notes, experience points and the goals the players know
 const LairCounterplay = require("./engine/lair-counterplay.js");
@@ -96,8 +97,17 @@ const localAi = LocalAi.create({ env: process.env });
 // deployment's pack read live: a deployment that never uses the DM dashboard runs exactly as before). Everything below that
 // names a game's files or its pack is bound to the running game, and useGame binds them to another one.
 const library = GameLibrary.create({ dataDir: DATA, contentDir: CONTENT_DIR, packsDir: process.env.CONTENT_PACKS_DIR || "", title: DEPLOYMENT_TITLE, warn: m => console.warn(m) });
+// The tools the host chose (SERVER_TOOLS; unset: all of them). A name this server does not know, or a tool without the one it
+// needs, stops the server: nobody finds out in the middle of a game.
+const TOOLS_ON = (() => { try { return ServerTools.parse(process.env[ServerTools.VARIABLE]); } catch (e) { console.error(e.message); process.exit(1); } })();
 let GAME_ID = library.activeId();
 let GAME_RECORD = GAME_ID === library.ROOT_ID ? null : library.game(GAME_ID); // the root game's record is made only when asked for
+// A Create session left open when the Campaign Creator was switched off: no player can join it, so the server opens its first
+// game instead. The session is kept, and is the open one again once the Creator is back (active.json is not changed here).
+if (GAME_RECORD && GAME_RECORD.mode === "authoring" && !TOOLS_ON.has("creator")) {
+  console.warn("The Create session " + GAME_ID + " is not opened: the Campaign Creator is switched off (" + ServerTools.VARIABLE + "). It is kept.");
+  GAME_ID = library.ROOT_ID; GAME_RECORD = null;
+}
 let GAME_DIR, CONTENT, TITLE, THEME = null, UPLOADS, MAP_UPLOADS, MAP_CONFIGS, MAP_NAMES, STATE_FILE, BACKUPS, MANIFEST = null;
 let EXTRA_NOTES = [], NAVIGATION_MAPS = new Set(), LIBRARY = null;
 let ROOM_MATERIALS = null; // the pack's content/room-materials.json (engine/room-materials.js); null without the file
@@ -7785,6 +7795,7 @@ function act(a) {
   // a campaign.json that switches a part of the campaign off closes its actions on the server too, not only on the screens
   if (typeof MANIFEST !== "undefined" && MANIFEST) { const off = CampaignManifest.switchedOff(MANIFEST, a); if (off) throw refusal(409, "FEATURE_OFF", "This campaign has " + off.label + " switched off, so that action is not available."); }
   if (!dm && sender.principal && typeof heroOwnership === "function") heroOwnership(a, who); // protected mode: a player's own characters only
+  if (typeof toolAction === "function") toolAction(a, who, dm, sender); // a tool the server has switched off
   if (!dm && a.type !== "playing" && a.type !== "playerDoorMarkers" && typeof turnTouched === "function") turnTouched(sender.connection || clientsForDoor(a.connection, who)); // the player is at work on this turn
   // the screen's chosen hero is its own for whatever it does, even if another screen chose it since
   if (!dm && a.type !== "playing" && a.type !== "playerDoorMarkers" && typeof claimHero === "function" && claimHero(sender.connection)) { save(); broadcastState(); }
@@ -10991,6 +11002,9 @@ function mapConfigChanged(url,gridBefore,cleared) {
 }
 function mapConfigAction(a) {
   if (!a || typeof a!=="object" || Array.isArray(a) || !validMap(a.url)) throw new Error("Unknown map");
+  // switching vision on or off is play, and so is a save that only opens, locks or reveals a door (looked at below)
+  const editOff=typeof toolOff==="function" && toolOff("/api/map-configuration");
+  if(editOff && ["regions","clear","resetGrid"].includes(a.type)) throw refusal(editOff.status,editOff.code,editOff.message);
   const keys = a.type==="save" ? ["type","url","configuration","revision"] : a.type==="toggle" ? ["type","url","enabled"] : a.type==="regions" ? ["type","url","regions","revision"] : ["type","url"];
   if(Object.keys(a).some(k=>!keys.includes(k))) throw new Error("Unknown map configuration action field");
   const gridBefore=mapGridText(a.url);
@@ -11014,7 +11028,9 @@ function mapConfigAction(a) {
       const regions=resolvedMapConfig(a.url).configuration?.regions;
       if(regions?.length)configuration={...configuration,regions};
     }
-    writeMapConfiguration(a.url,checkedMapSave(a.url,configuration));
+    const checked=checkedMapSave(a.url,configuration);
+    if(editOff && !ServerTools.doorsOnly(resolvedMapConfig(a.url).configuration,checked)) throw refusal(editOff.status,editOff.code,editOff.message);
+    writeMapConfiguration(a.url,checked);
     // Publishing configuration never enables vision.
   } else if(a.type==="regions") {
     // the DM's regions for creature forms, drawn in the Map Builder: the whole list, the rest of the setup unchanged
@@ -11564,6 +11580,39 @@ function deprecated(req, what) {
   if (!res || res.headersSent) return;
   res.setHeader("Deprecation", "true"); res.setHeader("Warning", `299 - "Deprecated: ${what}."`);
 }
+// ----- the tools of this server (engine/server-tools.js holds the table) -----
+// Switched off is refused here for every route of a tool before it runs, both names of the route alike (route takes the
+// versioned name off first), and in act() for every action. Only somebody the route would have let in is told so: anybody else
+// goes on to the route and gets its own refusal, as on a server with every tool.
+const notAPlayersScreen = req => { const c = senderConnection(req); return !c || c.dm; };
+const TOOL_CHECKS = { dm: req => mapDM(req), dashboard: req => dashboardAllowed(req),
+  library: (req, url) => dashboardAllowed(req) && notAPlayersScreen(req) && mayLeaveRunningGame(req, url) && !seatedDM(req, url) };
+function toolRefused(req, url, p) {
+  const row = ServerTools.routeRow(req.method, p);
+  return row && !TOOLS_ON.has(row.tool) && TOOL_CHECKS[row.who](req, url) ? ServerTools.refusal(row.tool) : null;
+}
+// The part of a route that belongs to a tool (the table's inside rows): the refusal when that tool is off, else null.
+function toolOff(p) { const tool = ServerTools.insideRow(p).tool; return TOOLS_ON.has(tool) ? null : ServerTools.refusal(tool); }
+function toolAction(a, who, dm, sender) {
+  const row = Object.hasOwn(ServerTools.ACTIONS, a.type) ? ServerTools.ACTIONS[a.type] : null;
+  if (!row || TOOLS_ON.has(row.tool)) return;
+  if (row.when) {
+    const id = a.type === "sheet" ? a.sheet && a.sheet.id : a.id, stored = state.sheets.find(s => s.id === id);
+    const entry = state.customContent.find(e => a.id === RulesCatalog.NAMESPACES.custom + ":" + e.kind + ":" + e.id);
+    let asked = a; // a build is compared as act() would store it; one that cannot be read is not the stored one
+    if (a.type === "sheet" && a.sheet && a.sheet.build != null) {
+      let raw = !dm && stored && !stored.role && !ownHero(sender.connection || { name: who }, stored) ? keepBelongings(a.sheet, stored) : a.sheet; // a screen is not sent what another's hero carries
+      try { raw = PartyLedger.mergeSave(raw, stored, a.buildRev, PARTY_TOOLS).raw; asked = { sheet: { build: BuildSheet.cleanBuild(raw.build) } }; } catch {}
+    }
+    if (!row.when(asked, { stored, own: !!entry && RulesCatalog.mayChangeCustom({ op: "edit", dm, who, entry }) })) return;
+  }
+  const off = ServerTools.refusal(row.tool); throw refusal(off.status, off.code, off.message);
+}
+// Who asks GET /api/capabilities. The DM: a DM's screen, or somebody the DM dashboard is open to who is not on a player's screen.
+function toolAsker(req) {
+  const dm = mapDM(req) || (dashboardAllowed(req) && notAPlayersScreen(req));
+  return { dm, player: dm || !PROTECTED || !!principalOf(req) };
+}
 function route(req, res, url, p) {
   req.dvttRes = res;
   if (p.startsWith("/api/")) res.setHeader("API-Version", API_VERSION);
@@ -11577,6 +11626,7 @@ function route(req, res, url, p) {
     if (!d.ok) return fail(res, d.status, d.code, d.message);
     if (!sameSite(req)) return fail(res, 403, "CROSS_SITE", "That request came from another site.");
   }
+  { const off = toolRefused(req, url, p); if (off) return fail(res, off.status, off.code, off.message); } // a tool this server has switched off
   if (p.startsWith("/api/auth/")) return authRoute(req, res, p);
   if (p === "/api/events") {
     const c = { res, id: crypto.randomUUID(), since: Date.now(), heroId: null, dm: url.searchParams.get("role") === "dm" && dmKeyAccepted(req, url), name: clean(url.searchParams.get("name")), device: clean(url.searchParams.get("device"), 40) };
@@ -11642,6 +11692,8 @@ function route(req, res, url, p) {
     res.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" });
     return res.end(JSON.stringify({ app: "diabolic-vtt", version: APP.version, build: APP.build, api: API_VERSION, node: process.version, campaign: TITLE }));
   }
+  // What this server offers whoever asks: the tools, the files it exchanges and where a screen starts. No game, campaign or path.
+  if (p === "/api/capabilities" && req.method === "GET") return v1Json(res, 200, ServerTools.capabilities(TOOLS_ON, toolAsker(req), GameLibrary.SCHEMA_VERSION));
   // The API as OpenAPI 3.1 (app/openapi.json; tests/openapi.test.js keeps it and the routes in step), and a page that shows it.
   if (p === "/api/openapi.json") return sendFile(res, path.join(__dirname, "openapi.json"));
   if (p === "/api/docs") return sendFile(res, path.join(CLIENT, "api-docs.html"));
@@ -11843,7 +11895,7 @@ function route(req, res, url, p) {
   if (p === "/api/map-configuration" && ["GET","POST"].includes(req.method)) {
     if (!mapDM(req)) return fail(res, 403, "DM_REQUIRED", "DM connection required");
     const reply = result => { res.writeHead(200,{"Content-Type":"application/json","Cache-Control":"no-store"}); res.end(JSON.stringify(result)); };
-    const refused = e => e.code==="ROOM_REVISION_CONFLICT" ? fail(res,409,"ROOM_REVISION_CONFLICT",e.message) : fail(res,400,"BAD_REQUEST",e.message);
+    const refused = e => e.refusal ? fail(res,e.refusal.status,e.refusal.code,e.message) : e.code==="ROOM_REVISION_CONFLICT" ? fail(res,409,"ROOM_REVISION_CONFLICT",e.message) : fail(res,400,"BAD_REQUEST",e.message);
     if(req.method==="GET") {
       try {
         const url=new URL(req.url,"http://localhost").searchParams.get("map");
@@ -12253,7 +12305,8 @@ function dmOfGame(req, url, rec) {
   return !rec || !rec.dmKeyHash;
 }
 // The dashboard itself (the library, the list of games, Start, Create): the passphrase when one is set, else anybody.
-const dashboardAllowed = req => PROTECTED ? (principalOf(req) || {}).role === "dm" : !process.env.DM_PASSPHRASE || dmKeyAccepted(req, new URL("http://x/"));
+// Worked out once for a request, so that a wrong passphrase counts as one wrong try however often it is asked about.
+const dashboardAllowed = req => req.dashboardOk ??= PROTECTED ? (principalOf(req) || {}).role === "dm" : !process.env.DM_PASSPHRASE || dmKeyAccepted(req, new URL("http://x/"));
 // why not: no passphrase or a wrong one, or too many wrong ones, when the right one is not looked at either until the wait is over
 const dashboardRefusal = req => req.dmKeyWait ? [429, "TOO_MANY", "Too many wrong DM passphrases from this device. Wait " + Math.ceil(req.dmKeyWait / 60) + " minutes and try again."] : [403, "DM_REQUIRED", "The DM dashboard needs the DM passphrase."];
 // A player's join code for the running game. A game started from the dashboard asks for it; the root game takes a player
@@ -12446,8 +12499,9 @@ function dashboardRoute(req, res, url, p) {
   if (p === "/api/games") {
     if (req.method === "GET") {
       library.rootGame(); // the game from before game instances is always listed
-      // a deployment that mounts only a folder of packs (CONTENT_PACKS_DIR) has no campaign of its own: its root game has nothing to play and is not listed
-      const bare = g => g.id === library.ROOT_ID && !fs.existsSync(CONTENT_DIR);
+      // a deployment that mounts only a folder of packs (CONTENT_PACKS_DIR) has no campaign of its own: its root game has nothing to play and is not listed,
+      // unless it holds heroes: then it was played on a campaign that is no longer mounted
+      const bare = g => g.id === library.ROOT_ID && !fs.existsSync(CONTENT_DIR) && !library.contents(g.id).heroes.length;
       return json(200, { running: GAME_ID, games: library.games().filter(g => !bare(g)).map(g => GameLibrary.publicGame(g, { withCode: true })) });
     }
     if (req.method !== "POST") return refuse(405, "METHOD_NOT_ALLOWED", "Use GET or POST.");
@@ -12460,6 +12514,7 @@ function dashboardRoute(req, res, url, p) {
       if (mode === "play" && c.status === "draft") return refuse(409, "DRAFT_CAMPAIGN", "This campaign has not been saved to the library yet. Open it in Create and use Save to library first.");
       if (!mayLeaveRunningGame(req, url) && !(mode === "play" && tableIdle(req, url))) return refuse(409, "GAME_IN_PROGRESS", "A game is being played. Only its DM can leave it for another.");
       const seated = seatedDM(req, url); if (seated) return refuse(409, "DM_SEATED", seatTaken(seated));
+      const off = mode === "authoring" && toolOff(p); if (off) return refuse(off.status, off.code, off.message);
       const { game, dmKey } = library.createGame({ campaignRef: c.ref, name: input.name, mode, openDm: input.by === "player" });
       try { useGame(game); }
       catch (e) { if (e.code === "SAVE_FAILED") return refuse(507, "SAVE_FAILED", e.message + " The new game is kept and can be resumed."); throw e; }
@@ -12483,6 +12538,7 @@ function dashboardRoute(req, res, url, p) {
       return json(200, { game: GameLibrary.publicGame(g), dmKey });
     }
     if (!dmOfGame(req, url, g)) return refuse(403, "DM_KEY_REQUIRED", "Saving to the library needs this game's DM key.");
+    const off = toolOff("/api/games/{id}/save-to-library"); if (off) return refuse(off.status, off.code, off.message);
     if (g.mode !== "authoring") return refuse(409, "NOT_AUTHORING", "Only a Create session can save to the library. A played game never changes its campaign.");
     if (g.id !== GAME_ID) return refuse(409, "NOT_RUNNING", "Resume this Create session first.");
     const c = library.campaign(g.campaign.ref);
@@ -12506,6 +12562,7 @@ function dashboardRoute(req, res, url, p) {
     const seated = seatedDM(req, url); if (seated) return refuse(409, "DM_SEATED", seatTaken(seated));
     if (g.id !== GAME_ID) {
       if (!mayLeaveRunningGame(req, url)) return refuse(409, "GAME_IN_PROGRESS", "A game is being played. Only its DM can leave it for another.");
+      const off = g.mode === "authoring" && toolOff("/api/games/{id}/resume"); if (off) return refuse(off.status, off.code, off.message);
       try { useGame(g); }
       catch (e) { if (e.code === "SAVE_FAILED") return refuse(507, "SAVE_FAILED", e.message); throw e; }
     } else library.touch(g.id);
@@ -12667,6 +12724,8 @@ function libraryPackageRoute(req, res, url, p) {
   const customDir = path.join(library.campaignsDir, "custom");
   if (p === "/api/library/import") {
     if (req.method !== "POST") return refuse(405, "METHOD_NOT_ALLOWED", "Use POST.");
+    const from = senderConnection(req); // from a player's screen: refused, as every other change of the library is (manageRoute)
+    if (from && !from.dm) return refuse(403, "DM_REQUIRED", "Only the DM can import a campaign.");
     // step=check: the same unpacking and checks, in a folder of its own that is removed at once; the library is not touched
     const step = url.searchParams.get("step") || "apply";
     if (step !== "check" && step !== "apply") return refuse(400, "BAD_STEP", "step is check or apply.");
@@ -12709,8 +12768,10 @@ function libraryPackageRoute(req, res, url, p) {
 }
 
 // A campaign pack can have changed while the server was stopped (or since a backup was taken). True when something changed.
+// The first game's pack is read live: while its folder is not there, nothing is dropped, and it is as it was once mounted again.
 function reconcileRoomStates() {
 let changed=false;
+if(!fs.existsSync(CONTENT))return changed;
 for(const url of Object.keys(state.darknessDoorState||{})){
   const r=validMap(url)?resolvedMapConfig(url):null;
   if(!r||r.configuration||!r.warnings.length){const next=DarknessDoors.reconcile(state.darknessDoorState,url,r?.configuration);if(JSON.stringify(next)!==JSON.stringify(state.darknessDoorState)){state.darknessDoorState=next;changed=true;}}
