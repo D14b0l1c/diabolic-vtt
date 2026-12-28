@@ -92,12 +92,12 @@ What the 2014 rules above become at the table, with or without a DM. Pure: the s
 | Module | What it does | Guide |
 |---|---|---|
 | `encounter-play.js`, `monster-moves.js` | The rules behind a fight played with one press: reach, distance, where a monster can walk; the moves of a monster that heroes answer with a save | [API: actions](api.md#actions-post-apiaction) |
-| `encounters.js` | Random encounters the table rolls and places by itself (`content/encounters.json`) | – |
+| `encounters.js` | Random encounters the table rolls and places by itself (`content/encounters.json`) | [Campaign authoring](campaign-authoring.md#random-encounters-encountersjson) |
 | `villain-powers.js`, `essence-powers.js` | What a campaign's Essences give its villain and the hero who absorbs one | [Essence powers](campaign-authoring.md#essence-powers) |
 | `guided-exploration.js`, `map-things.js` | What the heroes of an area are offered, and the things they can use and the people they can talk to (`content/map-things.json`) | [Campaign authoring](campaign-authoring.md) |
 | `sneak.js` | Hiding and being invisible between players | – |
-| `lore-boosts.js`, `lore-play.js` | What a hero earns by studying a campaign's books: the rules, and the same at the table | – |
-| `milestone-levels.js`, `night-run.js` | Levels for what the party achieves; a campaign's night that plays by itself | – |
+| `lore-boosts.js`, `lore-play.js` | What a hero earns by studying a campaign's books: the rules, and the same at the table | [Campaign authoring](campaign-authoring.md#what-books-teach-lore-boostsjson) |
+| `milestone-levels.js`, `night-run.js` | Levels for what the party achieves; a campaign's night that plays by itself | [Campaign authoring](campaign-authoring.md#levels-for-what-the-party-achieves) |
 | `map-exits.js`, `village-travel.js` | Walking from one map to another, and travel between places | [Map exits](map-exits.md), [Village travel](village-travel.md) |
 | `dm-guide.js`, `room-materials.js` | The DM's guide step by step, and what belongs to each map | [The DM's guide](dm-guide.md) |
 | `wall-art.js` | Which parts of a picture are painted walls, so that they are shown with the room | – |

@@ -410,3 +410,72 @@ House rules: a falling hero may try an Acrobatics check (15 or more) to halve th
 ```
 
 Steps play in order. Each waits for what it names: `items` the heroes hold, a creature `defeated`, everybody `here` on `map`, or a player choosing `press` on the card of `npc` (who also answers "What do we do now?"). A step with `"optional": true` is passed over while a later one is ready. When it plays, `events` (their read-aloud) and `tell` (the words of `npc`) are given to every hero, `pin` puts a shown note (`x`, `y`, `title`, `note`) on `map`, and `next` is shown to the players as what to do. `summon` brings `boss` out at `spot`, moves heroes standing there to `stand`, and starts the fight; if the party is beaten, the boss leaves and the choice is offered again with the words of `again`. `becomes` (`name`, `art`) turns the boss token into a friendly character. A [map exit](map-exits.md) with `after` opens with its step.
+
+## Encounters, books, villains and nights
+
+Four more optional files in `content/`, each with `"version": 1`. A campaign without the file has nothing of it. Players are never sent the files. A file that cannot be used is left out, and the server's log says why.
+
+### Random encounters: `encounters.json`
+
+The server rolls when a group sets out for a map and puts the creatures down as it arrives.
+
+```json
+{ "version": 1, "level": "campaign",
+  "tables": [ {
+    "name": "Forest roads", "creature": "Goblin", "token": "/content/Monsters/images/Goblin.webp",
+    "dice": { "encounter": 20, "count": 4, "behaviour": 2 },
+    "outcomes": [ { "from": 1, "to": 15, "kind": "patrol" }, { "from": 16, "to": 20, "kind": "ambush" } ],
+    "behaviours": [ { "text": "Wandering", "group": "moving" }, { "text": "Keeping watch", "group": "guarding" } ],
+    "maps": {
+      "01 Forest Road": { "grid": [20, 15], "guarding": [[10, 5]], "moving": [[8, 7]], "ambush": [[4, 3]] },
+      "02 Old Hall": { "once": true, "grid": [16, 16] } } } ] }
+```
+
+Something always comes; the first die says only how: a `patrol` in sight or an `ambush` in hiding. Every hero of the group rolls the `count` die for how many. Squares count from 1. A map with `once` is a room, rolled the first time the group comes in; with `one` as well it holds exactly one creature, and `area` (`[first column, first row, last column, last row]`) keeps a creature to one part of it. When several tables name one map, its group is a mix. `level` `campaign` takes the monsters' level from all the campaign's heroes, `map` from those on the map.
+
+### What books teach: `lore-boosts.json`
+
+A hero who studies a Library book gains something from it.
+
+```json
+{ "version": 1, "title": "Lore",
+  "ready": { "books": 2, "more": [ { "level": 9, "books": 3 } ] }, "practice": { "dc": 12 }, "mastery": { "dc": 15 },
+  "limits": { "abilityPoints": 4, "abilityScore": 20, "skills": 2 },
+  "books": [ { "book": "The Old Songs", "boost": "Singer of the Deep", "study": { "skills": ["History", "Performance"], "dc": 14 },
+    "stages": [
+      { "stage": "understood", "name": "Listener", "words": "You know the old songs.", "gives": [ { "kind": "skill", "skill": "History" } ] },
+      { "stage": "practiced", "name": "Singer", "words": "Your voice carries.", "gives": [ { "kind": "ability", "choose": ["int", "cha"] } ] },
+      { "stage": "mastered", "name": "Keeper", "words": "The deep answers.", "gives": [ { "kind": "advantage", "on": "one Performance check", "uses": 1 } ] } ] } ] }
+```
+
+The stages are earned in this order: the first by the book's own study roll, the next two against `practice` and `mastery`, each after another long rest. A failed roll succeeds without a roll after the next long rest. A book with the single stage `read` needs no roll. A boost is a `skill`, an `ability` point, a `spell`, an `attack`, a `power` or an `advantage`; the first two are kept for good, and `ready` says how many books a hero may have the others of at a time. The head of `app/engine/lore-boosts.js` lists every field.
+
+### A villain made of Essences: `villain-powers.json`
+
+For a campaign whose villain is called up with [Essences](#essence-powers): what each one gives in a fight the table runs by itself.
+
+```json
+{ "version": 1, "shape": "{name} takes shape from the Essences:",
+  "powers": { "Essence of Dread": { "power": "Aura of Dread", "form": "a cloak of mist",
+    "move": { "save": "wis", "cond": "frightened", "feet": [10, 20, 30], "area": true } } } }
+```
+
+A number may be one value or three, for levels 1 to 4, 5 to 10 and 11 to 20. In dice, `H` is half the villain's level and `L` the level. What an entry does not say, the table does not play. The head of `app/engine/villain-powers.js` lists every power.
+
+### A night that plays itself: `no-dm-night.json`
+
+For a campaign with a Devil's Die, when no DM is there: who speaks, where the heroes gather, and the words for each hour and ending.
+
+```json
+{ "version": 1, "host": "The Keeper", "hall": "00 Hall",
+  "die": { "x": 0.5, "y": 0.5, "title": "The die", "note": "Gather here to roll." },
+  "bottle": { "ability": "wis", "dc": 15 },
+  "opening": "Welcome.", "clues": ["The first clue."], "hours": { "2": "The candles burn low." },
+  "endings": { "victory": "You are free.", "midnight": "It is too late.", "dawn": "The sun is up.", "defeat": "Rest now." } }
+```
+
+`x` and `y` are fractions of the hall's picture. Without `bottle` an Essence is bottled without a save. Words left out are the table's own.
+
+### Levels for what the party achieves
+
+There is no file for this. With no DM, everything a quest in `map-things.json` counts gives each hero one level when the party holds it, and so does every creature a step of the `ending` waits to see `defeated`. Each is given once.
