@@ -250,7 +250,7 @@ test("a database from before the tables gets them, empty, and its games are writ
   const { dir, file } = await installed(t, { steps: 3 });
   await assert.rejects(opened(t, dir), refusal("SCHEMA_OUTDATED"));
   const s = await opened(t, dir, { migrate: true }), actors = Actors.create(s);
-  assert.deepEqual(s.health().applied, [4, 5]);
+  assert.deepEqual(s.health().applied, [4, 5, 6, 7]);
   await Games.create(s).addGame({ gameId: "main", ruleset: "5e-2014", layout: "root" });
   assert.deepEqual(await actors.check("main"), { state: "none", problem: null, wrong: [], notes: [] });
   raw(file, db => db.prepare("INSERT INTO snapshots (game_id, format, saved_at, payload) VALUES ('main', 1, 1, ?)").run(JSON.stringify(game()))); // as an older program left it
@@ -264,7 +264,27 @@ test("a database from before the tables gets them, empty, and its games are writ
   }
 });
 
+test("a database whose games have rows of the step before: they are taken away in an order that no foreign key minds, and written anew", async t => {
+  const { file, storage } = await begun(t); await storage.close(); const names = ["game_rows", ...Object.keys(Rows.TABLES)], now = raw(file, db => names.map(n => [n, db.prepare(`SELECT * FROM ${n}`).all()])); assert.ok(now.every(([, rows]) => rows.length), "one of everything");
+  const db = Connection.openDatabase(sqlite, path.join(folder(t), "x.sqlite"), { create: true }), steps = Migrations.loadMigrations(), of = steps.findIndex(m => m.name === "own-npcs-and-conditions"); t.after(() => db.close());
+  Connection.configure(db); Migrations.applyMigrations(db, steps.slice(0, of));
+  db.exec("INSERT INTO rulesets VALUES ('x', 'Test', 'test-core'); INSERT INTO games (game_id, ruleset_id, layout, metadata) VALUES ('main', 'x', 'root', '{}')");
+  for (const [n, rows] of now) { const cols = db.prepare(`PRAGMA table_info(${n})`).all().map(c => c.name), put = db.prepare(`INSERT INTO ${n} (${cols}) VALUES (${cols.map(() => "?")})`); for (const r of rows) put.run(...cols.map(c => r[c])); }
+  Migrations.applyMigrations(db, steps); for (const n of names) assert.equal(db.prepare(`SELECT count(*) AS n FROM ${n}`).get().n, 0, n);
+  assert.deepEqual(db.prepare("PRAGMA foreign_key_check").all(), []); assert.equal(db.prepare("SELECT count(*) AS n FROM games").get().n, 1);
+});
+
 // ---------- which entry is meant ----------
+test("an own condition and an NPC are tied to their entries, and a player is told of a condition only when its entry is not the DM's alone", async t => {
+  const own = k => "hb-pier:condition:" + k, state = game(); state.tokens[1].conds = ["prone", own("tarred"), own("watched"), own("gone")]; Object.assign(state.sheets[2], { brew: "hb-pier:npc:snow" });
+  const { storage, actors } = await begun(t, { main: state }), repo = Content.create(storage), { creatorId } = await repo.addCreator({ principal: "dm-1", name: "Pier" });
+  const { release } = await repo.publish({ format: "diabolic-vtt-homebrew", schemaVersion: 1, source: { id: "pier" }, packVersion: "1.0.0", ruleset: "5e-2014", license: { id: "CC0-1.0", redistribution: "allowed" }, entries: [{ kind: "condition", id: "tarred", name: "Tarred", data: { does: ["speed-half"] } }, { kind: "condition", id: "watched", name: "Watched", dmOnly: true, data: {} }, { kind: "npc", id: "snow", name: "Snow", data: { race: "Wolf" } }] }, { principal: "dm-1", creatorId });
+  assert.equal((await repo.setGameReleases({ gameId: "main", principal: "dm-1", releases: [release] })).status, "set"); await sound(actors, "with a collection");
+  const of = async (side, id) => { const a = await side.readActor("main", id); return [a.conditions.map(c => [c.condition, c.resolution]), a.definition_key]; }, dm = actors.dm(), two = actors.player("Player Two");
+  assert.deepEqual(await of(dm, "sheet:oak"), [[["prone", null], [own("tarred"), "pinned"], [own("watched"), "pinned"], [own("gone"), "unmatched"]], null]); assert.deepEqual((await of(two, "sheet:oak"))[0], [["prone", null], [own("tarred"), "pinned"]]);
+  assert.equal((await of(dm, "sheet:wolf"))[1], "hb-pier:npc:snow"); const wolf = await two.readActor("main", "sheet:wolf"); assert.equal(wolf.name, "Snow"); assert.ok(!JSON.stringify(wolf).includes("hb-pier"));
+});
+
 test("an item, a spell or a creature is tied to an exact entry only where the game uses one; a name is never guessed at", { timeout: 120000 }, async t => {
   const state = game(); state.sheets[0].build.equipment.push({ id: "srd-5-1:weapon:dagger" }, "Dagger"); state.sheets[1].carried = [{ name: "Dagger", qty: 1 }]; state.tokens[3].brew = "custom:monster:rat";
   const { storage, actors, file } = await begun(t, { main: state }), pins = () => Object.fromEntries(tablesOf(file).held_items.filter(i => i.written_id).map(i => [i.written_id, [i.resolution, i.definition_key, i.definition_kind]]));

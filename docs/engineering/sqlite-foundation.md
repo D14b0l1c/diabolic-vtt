@@ -34,6 +34,8 @@ What uses it:
 | `sqlite/assets.js` | The stored files, each under its digest |
 | `repositories/content.js` | Collections, releases, campaigns and what a game uses, as the rest of the program will ask for them |
 | `repositories/games.js`, `room-setups.js`, `files.js`, `saved-heroes.js`, `imports.js` | The same for games with their live state, room setups and map names, files and backups, heroes, and what an import found |
+| `repositories/library.js`, `sqlite/library.js` | [The builders' library](#the-builders-library): what people make without a game |
+| `beside-files.js` | Opens the database once for all who use it while the games are in files |
 | `repositories/actors.js` | Who is in a game, who holds what and who is in a fight, read from the [rows](#the-game-in-rows), for the DM or for one player |
 | `compat/` | Reads [today's files](#copying-a-data-folder), copies them into a database and writes them again: `discover.js`, `import.js`, `export.js`; `layout.js` knows where each file stands |
 | `built-in.js` | Reads the [application's own collections](#the-applications-own-collections), publishes them and compares the result with the files |
@@ -199,6 +201,7 @@ searches, sorts or limits by. This is every table there is for content of a kind
 | `feat_details` | a feat | prerequisite |
 | `ability_details` | a rule or feature that has only a name and a text | |
 | `condition_details` | a condition | number of levels, if it has any |
+| `condition_effects` | one thing a homebrew condition does, in order (step 6) | `does`, a word of the fixed list in `app/engine/homebrew-fields.js` |
 | `spell_details` | a spell | level, school, casting time, range, `verbal`, `somatic`, `material`, duration, concentration, ritual, damage type, attack, save |
 | `spell_classes` | one class that has the spell | |
 | `item_details` | an item | price in copper, weight in pounds, group, tool, pack, mount or vehicle |
@@ -435,7 +438,7 @@ Every table but those of the saved heroes has the game's id first in its key, so
 | `actor_spells` | a spell of an actor: granted, known or prepared |
 | `slot_pools`, `actor_resources` | the spell slots of one level, used and at most; the uses of something else that runs out |
 | `active_effects`, `effect_clocks`, `concentrations` | an effect with its target, source and end; the clock of a map that ends count by; a spell that somebody holds |
-| `actor_conditions` | a condition of a token, or the text about conditions on a sheet |
+| `actor_conditions` | a condition of a token, or the text about conditions on a sheet. A homebrew one has its whole key, and the entry it is (step 6) |
 | `hero_sheets`, `hero_scores`, `hero_skills`, `hero_classes`, `hero_items`, `hero_spells` | the same for a hero in `hero_library`, without what only means something in a game |
 
 **Names and races.** A hero, a companion and an NPC have a `name` of their own and a `race`. A monster has only a race, which is its kind, and some have a class as well. What a monster's
@@ -452,7 +455,12 @@ race. Then the column is empty, nothing is made up, and the check names it: `NAM
 | `unmatched` | It has an id, and no collection of this game has that. Games use no collection for the shipped rules yet, so today this is the usual case |
 | `free-text` | Somebody typed it. The text is kept as it is and never matched by its name |
 
+An NPC that was placed from a homebrew collection (`actors`) and a homebrew condition (`actor_conditions`) are tied in the same way. When the game leaves the collection they are `unmatched`, and play goes on with what
+the game itself keeps. A player's read leaves out a homebrew condition unless its entry is there and is not `dmOnly`.
+
 The ids are looked up again when the game's collections or its own entries change.
+
+Step 6 makes `actors` and `actor_conditions` anew, since a check of a table cannot be changed. It takes away the rows of all games, and each game's are written again when it is opened.
 
 **How they are kept right:**
 
@@ -468,7 +476,7 @@ list of columns: who is shown on a map, everything of an own hero and its compan
 are left out, and so is whose turn it is when that one is hidden. The database does not know what fog, walls or stealth hide. A route for players must also ask the server's own sight.
 
 **Not in columns, only in `rest`:** the choices a hero was built with, attacks, features and notes, what an effect does in detail, and what somebody has done this turn.
-**Not in the rows at all:** chat, explored areas, pins, drawings, handouts, books and pictures on the ground, the campaign's own counters, quests and events, the memory of rolls and moves that are under way, and ended effects. For these the saved
+**Not in the rows at all:** the DM's notes on a homebrew NPC and what a homebrew condition says and does (the live game keeps both), chat, explored areas, pins, drawings, handouts, books and pictures on the ground, the campaign's own counters, quests and events, the memory of rolls and moves that are under way, and ended effects. For these the saved
 game is the only place. The columns for containers and for the charges that are left stay empty, because the game does not have them yet.
 
 ### What stays files
@@ -522,6 +530,33 @@ The [rows](#the-game-in-rows) add this, measured on the same kind of machine wit
 | 3.3 MB with 190 heroes and 480 tokens | 56 / 70 | 151 / 165 | 150 / 163 |
 
 Working out and writing the rows takes less than 1 ms of this for a game of ordinary size, and about 3 ms for the crowd. Making all rows again took 19 ms and 118 ms.
+
+## The builders' library
+
+What people make in the builders is kept in tables of its own (`0007-library.sql`), without a game. A game or a campaign gets a copy.
+
+| Table | What a row is |
+|---|---|
+| `library_entries` | one thing: its kind and id, name, whether only the DM may see it, `data` as [its kind writes it](../import-formats.md), `own` (notes that are never handed on), `origin` (source, author, license), and `rev`, which goes up with each save |
+| `library_additions` | what was added to a game or a campaign, once for each `operation_id`, with a copy of the thing as it was then. It is `waiting` until a game that was not open is opened |
+| `map_projects` | drawn maps: a project of the library, or of a game |
+| `map_drafts`, `map_edits` | whole drawings of a room, of which the newest two are kept, and one row for each stroke since the older of them |
+| `map_releases` | a finished map. It never changes |
+| `map_assets` | the pictures a project draws with. The files are [stored by their digest](#what-stays-files) |
+
+Heroes are not here: the saved heroes are the library of heroes.
+
+`repositories/library.js` has the calls. A save names the `rev` that was read and is refused with `REVISION_CONFLICT` when somebody else saved since.
+What a thing may say is checked before it comes here; the database looks at sizes and shapes only.
+
+**Games in files.** The library does not need games in the database. `beside-files.js` opens the database beside them, and makes it the first time:
+one connection for the Workshop's collections and the library together. A server that plays from the database uses `PLAY.store()` instead, which has the
+same calls. When the games are taken into the database, or back to files, the library goes along.
+
+```js
+const storage = PLAY ? await PLAY.store() : await require("./storage/beside-files.js").store(DATA);
+const library = require("./storage/repositories/library.js").create(storage);
+```
 
 ## Error codes
 

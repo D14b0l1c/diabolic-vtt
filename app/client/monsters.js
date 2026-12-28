@@ -28,6 +28,8 @@ function dismissMonsterPanel() {
   $("#mpanel").hidden = true; $("#monsters").value = ""; monster = null; panelClosed.add(viewMap());
 }
 $("#monsters").onchange = async e => {
+  const p = typeof OwnContent === "object" && OwnContent.person(e.target.value); // an NPC of a homebrew collection
+  if (p) { panelClosed.delete(viewMap()); monster = null; $("#mpanel").innerHTML = OwnContent.panel(p); $("#mpanel").hidden = false; return; }
   // creature: a token's homebrew monster, which the game's collections may no longer have
   const m = e.creature || catalog.monsters.find(m => m.name === e.target.value) || (catalog.homebrew || []).find(m => "brew:" + m.brew === e.target.value);
   if (!m) { monster = null; $("#mpanel").hidden = true; return; }
@@ -142,6 +144,7 @@ $("#mpanel").addEventListener("click", e => {
   const t = e.target;
   if (t.dataset.expr) return roll(t.dataset.expr, t.dataset.label);
   if (t.id === "mClose") dismissMonsterPanel();
+  if (t.id === "mPerson") sendTold({ type: "add", map: viewMap(), person: t.dataset.person, name: "", kind: "npc", url: "", x: 0.5, y: 0.5, hidden: true }); // the server knows who they are
   if (t.id === "mPlace" && monster && monster.brew) sendTold({ type: "add", map: viewMap(), brew: monster.brew, name: monster.name, kind: "monster", url: monster.token, x: 0.5, y: 0.5, hidden: true }); // the server knows its numbers
   else if (t.id === "mPlace" && monster && monster.token) sendTold({ type: "add", map: viewMap(), url: monster.token, name: monster.tokenName || monster.name, kind: monster.villain ? "villain" : "monster", x: 0.5, y: 0.5, hidden: true,
     hpMax: monsterStats(monster, monsterLevel()).hp, size: monster.size || (monster.villain ? 2 : 1) }); // a pack creature its profile calls Large comes down two squares wide
