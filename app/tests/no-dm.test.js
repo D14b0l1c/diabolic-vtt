@@ -270,7 +270,7 @@ test("an NPC's gift of a book is every hero's", async t => {
 
 test("a hazard is a save rolled before any damage, told to everybody", async t => {
   const hazard = { points: [{ x: 0.4, y: 0.3 }, { x: 0.6, y: 0.3 }, { x: 0.6, y: 0.7 }, { x: 0.4, y: 0.7 }], hazard: true, obscured: false, difficultTerrain: false, label: "Loose ice" };
-  const g = await fixture(t, { configuration: envelope(HALL, {}, { terrain: [hazard] }), enabled: false, env: { AUTO_DM_IDLE_MS: "1" } });
+  const g = await fixture(t, { configuration: envelope(HALL, {}, { terrain: [hazard] }), enabled: false, env: { AUTO_DM_IDLE_MS: "-1" } });
   const { one, two } = await g.players(), id = g.token("Hero A").id;
   await new Promise(r => setTimeout(r, 20));
   await g.action({ type: "move", id, x: 0.475, y: 0.525 }, "Player One", "player");
