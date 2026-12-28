@@ -185,12 +185,15 @@
     const lib = await withPassphrase(() => call("GET", "/api/library/campaigns"));
     if (!lib.ok) return say(lib.message, true);
     $("#dashCampaign").innerHTML = startGroups(lib.out).map(g => `<optgroup label="${esc(g.label)}">${g.campaigns.map(c => `<option value="${esc(c.ref)}">${esc(c.title)}</option>`).join("")}</optgroup>`).join("") || `<option value="">No campaign yet: use Create</option>`;
+    const none = !startGroups(lib.out).length; // nothing to start: the ways to get a campaign stand in place of the list
+    $("#dashNone").hidden = !none; $("#dashNew").hidden = none;
     const more = (name, kind, key, acts, note = "", codes = "") => `<details class="dash-more"><summary aria-label="More for ${esc(name)}">More</summary><div>${codes}${acts.map(([a, label]) => `<button class="mini${a === "delete" ? " danger" : ""}" data-${kind}="${a}" data-key="${esc(key)}">${label}</button>`).join(" ")}${note ? `<small class="hint">${esc(note)}</small>` : ""}</div></details>`;
     camps = lib.out;
     $("#dashDrafts").innerHTML = lib.out.map(c => `<li><span>${esc(c.title)}${c.kind !== "custom" ? " (read only)" : c.status === "draft" ? " (draft)" : ""}</span> ${c.kind === "custom" ? `<button class="mini" data-edit="${esc(c.ref)}">Edit</button> ` : ""}<button class="mini" data-check="${esc(c.ref)}">Check</button> <button class="mini" data-export="${esc(c.ref)}">Export</button> ${c.kind === "custom" ? more(c.title, "camp", c.ref, [["rename", "Rename"], ["duplicate", "Duplicate"], ["delete", "Delete"]]) : `<button class="mini" data-camp="duplicate" data-key="${esc(c.ref)}">Duplicate</button>`}</li>`).join("");
     const games = await call("GET", "/api/games");
     if (!games.ok) return say(games.message, true);
     saved = games.out.games;
+    $("#dashNoneResume").hidden = !saved.length;
     $("#dashRunning").textContent = openLine(running, saved);
     if (running && running.session && $("#dashOneGame")) $("#dashOneGame").textContent = "One game is played at a time. Starting or resuming another saves the game that is running and sends its players back to the join screen. Your signed-in session is the DM of every game. You can resume any of them from Join whenever you like."; // Phase 10: protected mode has no per-game DM key
     $("#dashGames").innerHTML = games.out.games.map(g => `<li><span>${esc(gameLine(g, games.out.running))}</span> <button class="mini" data-resume="${esc(g.id)}">${g.id === games.out.running ? "Continue" : "Resume"}</button> ${more(g.name, "game", g.id, [["rename", "Rename"], ["duplicate", "Duplicate"], ...(g.id === "main" ? [] : [["delete", "Delete"]])], g.id === "main" ? "The server's first game is always kept." : "", gameCodes(g, keyOf(g.id), oneCode(), !!(running && running.session)))}</li>`).join("") || `<li class="hint">No saved games yet.</li>`;
@@ -373,6 +376,9 @@
   function close() { $("#dashboard").hidden = true; $("#join .row").hidden = false; }
   function wire() {
     document.querySelectorAll("#dashboard [data-dash]").forEach(b => b.onclick = () => show(b.dataset.dash));
+    $("#dashNoneImport").onclick = () => { show("create"); $("#dashImportFile").scrollIntoView({ block: "center" }); $("#dashImportFile").focus(); };
+    $("#dashNoneCreate").onclick = () => { show("create"); wizShow(1); $("#dashTitle").focus(); };
+    $("#dashNoneResume").onclick = () => show("join");
     $("#dashStart").onclick = () => start().catch(e => say(e.message, true));
     $("#dashJoin").onclick = () => joinTyped().catch(e => say(e.message, true));
     $("#dashCreate").onclick = () => create().catch(e => say(e.message, true));

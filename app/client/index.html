@@ -38,11 +38,18 @@
         <button data-dash="start" role="tab" class="on">Start</button><button data-dash="join" role="tab">Join</button><button data-dash="create" role="tab">Create</button>
       </div>
       <section data-dash-panel="start" role="tabpanel">
+        <div id="dashNone" hidden>
+          <p><b>There is no campaign to start yet.</b></p>
+          <p class="hint">Import a campaign ZIP, or make a campaign of your own and save it to the library. It then appears here.</p>
+          <p class="row"><button id="dashNoneImport">Import a campaign</button> <button id="dashNoneCreate" class="ghost">Create a campaign</button> <button id="dashNoneResume" class="ghost" hidden>Resume a saved game</button></p>
+        </div>
+        <div id="dashNew">
         <p class="hint">A new game of a campaign: its own join code, fresh state and autosave. The campaign itself is not changed.</p>
         <p class="hint" id="dashOneGame">One game is played at a time. Starting or resuming another saves the game that is running, sends its players back to the join screen and asks for the running game's DM key. You can resume it from Join whenever you like.</p>
         <label>Campaign <select id="dashCampaign"></select></label>
         <input id="dashGameName" aria-label="Game name" placeholder="Game name (for example: Friday group)" maxlength="80">
         <button id="dashStart">Start new game</button>
+        </div>
       </section>
       <section data-dash-panel="join" role="tabpanel" hidden>
         <p class="hint">Resume a saved game exactly where it was left.</p>

@@ -12350,8 +12350,9 @@ function dashboardRoute(req, res, url, p) {
   if (p === "/api/games") {
     if (req.method === "GET") {
       library.rootGame(); // the game from before game instances is always listed
-      // a deployment that mounts only a folder of packs (CONTENT_PACKS_DIR) has no campaign of its own: its root game has nothing to play and is not listed
-      const bare = g => g.id === library.ROOT_ID && !fs.existsSync(CONTENT_DIR);
+      // a deployment that mounts only a folder of packs (CONTENT_PACKS_DIR) has no campaign of its own: its root game has nothing to play and is not listed,
+      // unless it holds heroes: then it was played on a campaign that is no longer mounted
+      const bare = g => g.id === library.ROOT_ID && !fs.existsSync(CONTENT_DIR) && !library.contents(g.id).heroes.length;
       return json(200, { running: GAME_ID, games: library.games().filter(g => !bare(g)).map(g => GameLibrary.publicGame(g, { withCode: true })) });
     }
     if (req.method !== "POST") return refuse(405, "METHOD_NOT_ALLOWED", "Use GET or POST.");
@@ -12570,6 +12571,8 @@ function libraryPackageRoute(req, res, url, p) {
   const customDir = path.join(library.campaignsDir, "custom");
   if (p === "/api/library/import") {
     if (req.method !== "POST") return refuse(405, "METHOD_NOT_ALLOWED", "Use POST.");
+    const from = senderConnection(req); // from a player's screen: refused, as every other change of the library is (manageRoute)
+    if (from && !from.dm) return refuse(403, "DM_REQUIRED", "Only the DM can import a campaign.");
     // step=check: the same unpacking and checks, in a folder of its own that is removed at once; the library is not touched
     const step = url.searchParams.get("step") || "apply";
     if (step !== "check" && step !== "apply") return refuse(400, "BAD_STEP", "step is check or apply.");
@@ -12612,8 +12615,10 @@ function libraryPackageRoute(req, res, url, p) {
 }
 
 // A campaign pack can have changed while the server was stopped (or since a backup was taken). True when something changed.
+// The first game's pack is read live: while its folder is not there, nothing is dropped, and it is as it was once mounted again.
 function reconcileRoomStates() {
 let changed=false;
+if(!fs.existsSync(CONTENT))return changed;
 for(const url of Object.keys(state.darknessDoorState||{})){
   const r=validMap(url)?resolvedMapConfig(url):null;
   if(!r||r.configuration||!r.warnings.length){const next=DarknessDoors.reconcile(state.darknessDoorState,url,r?.configuration);if(JSON.stringify(next)!==JSON.stringify(state.darknessDoorState)){state.darknessDoorState=next;changed=true;}}

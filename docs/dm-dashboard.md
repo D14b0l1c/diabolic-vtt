@@ -44,6 +44,15 @@ Every campaign is named by a source-qualified reference, so the same id in two p
 
 Mounted and prebuilt campaigns are read-only to the builder; only a custom campaign can be opened in Create. A pack that can't be read (a broken `campaign.json`, an id that doesn't match its folder, or a `schemaVersion` newer than the server reads) is left out of the list and logged once. It never stops the server or the other campaigns.
 
+### Choosing the campaigns
+
+A server may offer any of the shipped campaigns, or none. In `docker-compose.yml`, delete (or put a `#` before) the line under `volumes:` that mounts a campaign you don't want, then run `docker compose up -d`. To have none, take out all three. The server starts and is healthy without a campaign; **Start** then shows the ways to get one: **Import a campaign**, **Create a campaign**, and **Resume a saved game** when there is one.
+
+- **Your own campaigns** (made, imported or duplicated) are in the data volume and are not touched.
+- **Games already started** stay under **Join** and play on, with their maps, pictures, notes and creatures: each has its own copy of the campaign. The same goes for a campaign folder that changes: only new games have the change.
+- **The first game of a single-campaign server** (`CONTENT_DIR`) has no copy: it reads the mounted folder. Without that folder it stays in the list when it has heroes, and the saved game is kept, but its maps and pictures are missing until the folder is mounted again. Duplicate it while the folder is mounted to get a game with a copy of its own.
+- An empty folder under `CONTENT_PACKS_DIR` is not listed. Docker makes one when a mounted folder does not exist.
+
 ### One campaign layout
 
 Prebuilt and custom campaigns use one layout: the campaign pack the tabletop already reads ([campaign framework](campaign-framework.md#runtime-paths-and-authoring-folders)). A campaign's parts map to that layout as follows:
@@ -253,7 +262,7 @@ A request names only an id or a reference, which is looked up in the list, so it
 
 - **Join screen.** The first screen has the name box, **Join as Player** and **Join as DM**; the join-code box is never on it. **Join as Player** asks what to do: **Start a campaign** or **Join a game**. **Join a game** shows the code box and a **Join** button; a link may carry the code (`?code=ABC234`), which is then already filled in. **Start a campaign** lists the campaigns of the library (drafts left out); picking one starts a new game that plays with no DM, shows its code for the other players, and **Play** goes in. This browser keeps the new game's DM key, as the dashboard does. Starting, and opening a saved game by its code, work at an idle table only ([Permissions](#permissions)): otherwise the player is told that another game is being played. Where the dashboard needs a passphrase the player is told that the DM starts the games at this table. In protected mode **Join as Player** goes straight to the sign-in. A refused join comes back to this screen with the reason. **Join as DM** opens the dashboard. A `?join=dm` link still goes straight into the game being played.
 - **Dashboard** (client/dashboard.js), with the default palette:
-  - **Start:** the campaign list from the library, grouped by source, drafts left out; a game name; **Start new game**. The new game's join code and DM key are shown once. This browser keeps the key (`localStorage` `dvtt-game-keys`).
+  - **Start:** the campaign list from the library, grouped by source, drafts left out; a game name; **Start new game**. With no campaign to start: **Import a campaign**, **Create a campaign** and **Resume a saved game** (when there is one). The new game's join code and DM key are shown once. This browser keeps the key (`localStorage` `dvtt-game-keys`).
   - **Join:** the saved games, with **Continue** for the running one and **Resume** for the others, and a box for a game id or join code. A key this browser doesn't hold is asked for once. **More** renames, duplicates or deletes a game.
   - **Create:** a four-step wizard (title and description; rules and look; features; review), then a Create session where the DM's **Creator** panel makes the content ([Campaign Creator](campaign-creator.md)). Every campaign of the library is listed, with **Check** and **Export** (a ZIP); custom ones also with **Edit**, and **More** to rename, duplicate or delete (those that came with the server have **Duplicate**). **Import** loads a ZIP.
   - The passphrase, when the deployment has one, is asked for once per tab.
