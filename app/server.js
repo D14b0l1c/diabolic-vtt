@@ -23,6 +23,7 @@ const MapThings = require("./engine/map-things.js"); // what a hero can use on a
 const GridStyle = require("./client/grid-style.js");
 const BuildSheet = require("./engine/build-sheet.js");
 const PictureUrl = require("./engine/picture-url.js");
+const SafeWrite = require("./engine/safe-write.js");
 const SavedHeroes = require("./engine/saved-heroes.js");
 const HeroFile = require("./engine/hero-file.js"); // a hero as a file for another server (docs/hero-files.md)
 const Workshop = require("./engine/workshop.js");
