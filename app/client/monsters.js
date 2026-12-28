@@ -86,6 +86,8 @@ function renderMonster() {
   </div>
   <div class="mp-tools">
     <button id="mPlace">Place one (hidden)</button>
+    ${m.brew && m.collection ? `How many: <select id="mCount" aria-label="How many monsters">${Array.from({ length: 12 }, (_, i) => `<option ${i + 1 === brewCount ? "selected" : ""}>${i + 1}</option>`).join("")}</select>
+      <button id="mEncBrew" class="enc">Build encounter here</button>` : ""}
     ${m.brew ? `<small>Homebrew${m.collection ? ": " + esc(m.collection.id) + " " + esc(m.collection.version) + ", by " + esc(m.collection.author) : ""}</small>` : u ? `<button id="mEnc" class="enc">Place ${esc(who)} here</button>` : dest ?
       `<button id="mEncDie" class="enc">Build from the Devil's Die: ${dest.groups.map(g => g.d4).join(" + ")} = ${dest.groups.reduce((a, g) => a + g.d4, 0)}</button>` :
       built ? `<small>This round's encounter for this lair is built.</small>` :
@@ -144,9 +146,18 @@ $("#mpanel").addEventListener("click", e => {
   else if (t.id === "mPlace" && monster && monster.token) sendTold({ type: "add", map: viewMap(), url: monster.token, name: monster.tokenName || monster.name, kind: monster.villain ? "villain" : "monster", x: 0.5, y: 0.5, hidden: true,
     hpMax: monsterStats(monster, monsterLevel()).hp, size: monster.size || (monster.villain ? 2 : 1) }); // a pack creature its profile calls Large comes down two squares wide
   if (t.id === "mEnc" && monster && !(!monster.villain && encounterBuilt(monster))) buildEncounter(monster.name, groupsIn, true);
+  if (t.id === "mEncBrew" && monster && monster.brew) buildHomebrewEncounter(monster);
   if (t.id === "mEncDie" && monster) buildEncounter(monster.name);
 });
-$("#mpanel").addEventListener("change", e => { if (e.target.id === "mGroups") { groupsIn = Number(e.target.value); renderMonster(); } });
+$("#mpanel").addEventListener("change", e => { if (e.target.id === "mCount") brewCount = Number(e.target.value); if (e.target.id === "mGroups") { groupsIn = Number(e.target.value); renderMonster(); } });
+
+// a homebrew monster has no lair and no groups at a door: the DM says how many
+let brewCount = 1;
+function buildHomebrewEncounter(m) {
+  const here = catalog.maps.find(x => x.url === viewMap()) || {}, room = here.title || here.name || "this room";
+  if (!confirm(`Place ${brewCount} × ${m.name} in ${room}? They are placed hidden; the details go to your secret chat.`)) return;
+  sendTold({ type: "encounter", brew: m.brew, count: brewCount, map: viewMap() });
+}
 
 // fromPanel: the DM picked the group count by hand, so roll fresh d4s instead of using this round's Devil's Die
 function buildEncounter(name, groups, fromPanel) {

@@ -443,7 +443,7 @@ names) or `group` (a group's id); a private line whose people cannot be found go
 | `expedition` | DM | `teams?`, `groups?` | Rolls the round's expedition dice per group and locks the monster level. | 204; 400 all rounds played or no heroes |
 | `embark` | DM | `n` | Sends a door's groups into its lair. | 204; 200 `{message}` if sealed |
 | `lairGroupOpen` | DM | `monster`, `map`, `members`, `manual?` | Opens a lair for a chosen group: hidden monsters placed, heroes moved in. | 204; 400; 200 `{message}` if sealed |
-| `encounter` | DM | `monster`, `map?`, `groups?`, `fresh?` | Places hidden monsters for a lair with a secret summary. | 204; unknown monster silent 204 |
+| `encounter` | DM | `monster`, `map?`, `groups?`, `fresh?`; or `brew`, `count` (1 to 12), `map` | Places hidden monsters for a lair with a secret summary. With `brew`, places that many of a homebrew monster of this game on free squares near the middle of the map, or none when there is no space. | 204; unknown monster silent 204; with `brew` 400 with the reason |
 | `initRoll` | DM | `map` | Rolls initiative for every token on a map. | 204; non-DM 403 `DM_REQUIRED`; other refusals silent 204 |
 | `initAsk` | DM | `map` | Rolls for non-heroes and asks players to roll for their heroes. | 204 |
 | `initMine` | owner or DM (or the screen playing the hero) | `sheetId`, `connection?` | Rolls initiative for one's own hero. | 204; 200 `{message}` if not one's hero |

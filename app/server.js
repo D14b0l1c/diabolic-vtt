@@ -8581,6 +8581,7 @@ function act(a) {
     case "lairGroupOpen":
     case "encounter": {
       if (!dm) return;
+      if (a.type === "encounter" && a.brew !== undefined) { homebrewEncounter(a, who); break; } // a monster of a homebrew collection has no lair
       const groupOpen = a.type === "lairGroupOpen";
       let selected = [];
       const m = catalog().monsters.find(m => m.name === a.monster); if (!m) return;
@@ -10322,6 +10323,40 @@ function placeHomebrew(t, id) {
   state.homebrewCreatures = { ...Object.fromEntries(Object.entries(kept && typeof kept === "object" ? kept : {}).filter(([k]) => used.has(k))), [c.id]: { name: c.name, profile: c.profile, note: c.note } };
   const s = CreatureProfiles.stats(homebrewProfile(c.id), fightLevel(t.map).L, { heroes: fightLevel(t.map).heroes });
   Object.assign(t, { brew: c.id, name: c.name, kind: "monster", sheetId: "", size: packSize(c.profile).size || 1, hpMax: s.hp, hp: s.hp });
+}
+// "Build encounter here" for a homebrew monster: as many as the DM says, hidden, each on free squares nearest the middle of the
+// map. All of them or none. They are numbered on from the ones of that name already there.
+const HOMEBREW_GROUP = 12;
+function homebrewEncounter(a, who) {
+  if (!validMap(a.map)) throw Error("Choose a map for the encounter.");
+  if (!Number.isInteger(a.count) || a.count < 1 || a.count > HOMEBREW_GROUP) throw Error(`Choose 1 to ${HOMEBREW_GROUP} monsters.`);
+  roomFor("tokens", state.tokens.length + a.count - 1);
+  const first = { id: "", url: "", name: "", owner: who, map: a.map, x: 0.5, y: 0.5, hidden: true, conds: [] };
+  placeHomebrew(first, a.brew); first.url = PictureUrl.letterUrl(first.name);
+  const there = state.tokens.filter(t => t.map === a.map), spots = [];
+  for (let i = 0; i < a.count; i++) {
+    const spot = freeBlock(a.map, first.size, [...there, ...spots]);
+    if (!spot) throw Error(`There is no free space for ${a.count} of ${first.name} on this map. Build fewer, or clear some tokens.`);
+    spots.push({ ...spot, size: first.size });
+  }
+  const numbers = there.map(t => t.name === first.name ? 1 : String(t.name).startsWith(first.name + " ") ? Number(t.name.slice(first.name.length + 1)) : 0).filter(Number.isSafeInteger);
+  const last = Math.max(0, ...numbers), alone = a.count === 1 && !last;
+  spots.forEach((p, i) => state.tokens.push({ ...first, id: crypto.randomUUID(), name: alone ? first.name : `${first.name} ${last + i + 1}`, x: p.x, y: p.y, conds: [] }));
+  const s = CreatureProfiles.stats(homebrewProfile(first.brew), fightLevel(a.map).L, { heroes: fightLevel(a.map).heroes });
+  chat({ sys: true, secret: true, text: `🔒 Homebrew encounter: ${a.count} × ${first.name}, each ${s.hp} HP, AC ${s.ac}. All placed hidden: right-click to reveal.` });
+}
+// The middle of the free block of size x size whole squares nearest the middle of a map, or null. taken: tokens of that map.
+function freeBlock(map, size, taken) {
+  const room = catalog().maps.find(m => m.url === map) || {}, cols = state.grid[map] || room.cols || 30, grid = placementGrid(room, cols), n = Math.max(1, Math.round(size));
+  const across = grid ? grid.cols : cols, down = grid ? grid.rows : cols * (room.height || 1) / (room.width || 1);
+  const lastCol = grid ? grid.lastCol : Math.floor(across) - 1, lastRow = grid ? grid.lastRow : Math.floor(down) - 1;
+  const middle = (c, r) => grid ? grid.arrivalSquareToPoint(c, r) : { x: (c + 0.5) / across, y: (r + 0.5) / down };
+  let best = null, least = Infinity;
+  for (let r = 0; r + n - 1 <= lastRow; r++) for (let c = 0; c + n - 1 <= lastCol; c++) {
+    const from = middle(c, r), to = middle(c + n - 1, r + n - 1), p = { x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 }, away = Math.hypot((p.x - 0.5) * across, (p.y - 0.5) * down);
+    if (away < least && !taken.some(o => { const apart = (n + (Number(o.size) || 1)) / 2 - 0.1; return Math.abs(o.x - p.x) * across < apart && Math.abs(o.y - p.y) * down < apart; })) { best = p; least = away; }
+  }
+  return best;
 }
 // how wide the monster list puts a pack creature down: a profile whose type starts Large, Huge or Gargantuan gives { size: 2, 3 or 4 }
 function packSize(p) {

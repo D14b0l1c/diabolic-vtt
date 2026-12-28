@@ -130,7 +130,8 @@ Tick the rooms you want and press **Add to this game**. This needs no database, 
   know, is in `manual` and stands beside the entry in the hero builder as "not worked out by the app".
 - An `effect` is in the DM's Effects list on the token card, under Homebrew, and in no list a player sees. One that is already on a creature stays as it
   was put on, whatever version the game uses later.
-- A `monster` is in the DM's monster list, under Homebrew, with its numbers, its page and what stays with the DM. **Place one** puts it on the map, hidden. It
+- A `monster` is in the DM's monster list, under Homebrew, with its numbers, its page and what stays with the DM. **Place one** puts it on the map, hidden;
+  **Build encounter here** puts down as many as you say, up to 12, hidden and numbered, on free squares near the middle of the map (it knows no walls: drag them where you want them). It
   keeps the numbers it had then, its damage and its used powers, whatever version the game uses later: the saved game holds them, so a backup does too.
 - **Another version counts for every hero of that game** the next time the hero is saved or changed. When heroes have an entry the game would lose, the
   change is refused with their names, unless you say `evenIfUsed`; the hero keeps the entry's id, and it counts again when the collection is back.

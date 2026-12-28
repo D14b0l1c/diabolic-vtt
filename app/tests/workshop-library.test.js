@@ -394,6 +394,18 @@ test("a homebrew monster is the DM's to place; each one on the map keeps its own
   assert.equal((await creature(first.brew))[0], 200, "still told: one is on the map");
   assert.ok(!JSON.stringify(player.messages).includes(first.brew));
 
+  // an encounter: hidden, numbered on, each on squares of its own; all or none
+  const many = (count, more) => ({ type: "encounter", brew: next.brew, count, map: dm.state().map, ...more }), all = () => dm.state().tokens.filter(x => x.brew), before = all().length;
+  for (const wrong of [many(0), many(13), many(2.5), many(2, { map: "/maps/none.png" }), many(2, { brew: first.brew })]) assert.equal((await act(wrong))[0], 400, JSON.stringify(wrong));
+  await act(many(2), player); assert.equal(all().length, before, "the players cannot, and nothing is placed by halves");
+  await did(many(3)); await until("three more", async () => all().length === before + 3);
+  const group = all().slice(-3), { cols, width, height } = dm.messages.filter(m => m.catalog).at(-1).catalog.maps.find(m => m.url === dm.state().map), across = dm.state().grid[dm.state().map] || cols || 30, down = across * height / width;
+  assert.deepEqual(group.map(x => [x.name, x.hidden, x.hp, x.size]), [2, 3, 4].map(n => ["Bog Lurker " + n, true, 60, 2]));
+  for (const x of group) for (const o of all()) if (o !== x) assert.ok(Math.abs(o.x - x.x) * across > 1.8 || Math.abs(o.y - x.y) * down > 1.8, x.name + " stands on " + o.name);
+  assert.ok(!JSON.stringify(player.messages).includes("Bog Lurker"));
+  for (const x of group) await did({ type: "remove", id: x.id });
+  await until("cleared", async () => all().length === before);
+
   // no version at all, and a restart
   assert.equal((await s.uses([]))[0], 200);
   await s.stop(); await s.start(); await screens();

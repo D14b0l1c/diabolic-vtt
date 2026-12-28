@@ -74,11 +74,17 @@ test("a homebrew monster opens with its numbers and page, is placed by its id, a
   const open = async (value, creature) => { p.$("#monsters").value = value; await p.$("#monsters").onchange({ target: p.$("#monsters"), creature }); await new Promise(r => setImmediate(r)); return p.$("#mpanel").innerHTML; };
   const html = await open("brew:bb");
   for (const s of ["Bog Lurker", "harbor-lab 2.0.0, by Harbor Lab", "<td>60</td>", "The new page", "Bite"]) assert.ok(html.includes(s), s);
-  assert.ok(!html.includes('id="mEnc"'), "an encounter is built from the campaign's own monsters");
+  assert.ok(!html.includes('id="mEnc"'), "it has no groups that enter a lair");
+  assert.ok(html.includes('id="mEncBrew"'));
   p.$("#mpanel").listeners.click({ target: { id: "mPlace", dataset: {} } });
   assert.deepEqual([sent.length, sent[0].type, sent[0].brew, sent[0].hidden], [1, "add", "bb", true]);
+  const press = id => p.$("#mpanel").listeners.click({ target: { id, dataset: {} } }), listeners = p.$("#mpanel").listeners;
+  p.ctx.confirm = () => false; press("mEncBrew"); assert.equal(sent.length, 1, "nothing without the DM's yes");
+  p.ctx.confirm = text => /3 × Bog Lurker/.test(text); listeners.change({ target: { id: "mCount", value: "3" } }); press("mEncBrew");
+  assert.deepEqual({ ...sent[1] }, { type: "encounter", brew: "bb", count: 3, map: "/lair" });
   const token = { id: "t1", name: "Bog Lurker", kind: "monster", brew: "aa" }, View = p.ctx.CreatureProfileView;
   assert.ok((await open("brew:aa", View.monsterOf(token))).includes("<td>45</td>"));
+  assert.ok(!p.$("#mpanel").innerHTML.includes("mEncBrew"), "one the game's collections no longer have cannot be placed again");
   assert.equal(View.tokenStats(token).hp, 45);
   assert.equal(View.monsterOf({ name: "Bog Lurker Queen" }), null, "a campaign's creature is never taken for a homebrew one");
   assert.deepEqual(asked, [["bb", "screen-1"], ["aa", "screen-1"]], "each is asked for once");

@@ -17103,14 +17103,37 @@
           "groups": {},
           "fresh": {
             "type": "boolean"
+          },
+          "brew": {
+            "type": "string",
+            "description": "Instead of monster: a homebrew monster of this game, by its id in the catalog's homebrew list."
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 12,
+            "description": "With brew: how many."
           }
         },
         "required": [
-          "type",
-          "monster"
+          "type"
         ],
         "x-who": "DM",
-        "x-dm-only": true
+        "x-dm-only": true,
+        "anyOf": [
+          {
+            "required": [
+              "monster"
+            ]
+          },
+          {
+            "required": [
+              "brew",
+              "count",
+              "map"
+            ]
+          }
+        ]
       },
       "Action_initRoll": {
         "title": "initRoll",
