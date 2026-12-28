@@ -147,6 +147,8 @@ test("reached a moment after a DM's press: the DM is told it will come, and it i
   const f = await table(t, { AUTO_DM_IDLE_MS: "2500" });
   const dm = await f.screen("dm", "Test DM"), seats = await f.players();
   const owed = () => dm.state().sheets.filter(s => !s.role).map(s => s.levelsOwed || 0);
+  // what the party has before the game first looks counts as given long ago, so the look comes first
+  await until("the game has written down what was reached before", () => f.saved().milestones);
   await f.give("Bright Lamp", 0); // (the DM's own press hands it over: the DM is at work at that moment)
   await until("the DM is told that it waits", () => lines(dm).some(x => /^🔒 Milestone reached: The party has the Bright Lamp\. It is given by itself once you sit quiet/.test(x)));
   assert.deepEqual(owed(), [0, 0, 0, 0], "not while the DM is at work");
