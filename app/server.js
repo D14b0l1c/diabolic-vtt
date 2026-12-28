@@ -26,7 +26,6 @@ const PictureUrl = require("./engine/picture-url.js");
 const SavedHeroes = require("./engine/saved-heroes.js");
 const Workshop = require("./engine/workshop.js");
 const WorkshopLibrary = require("./engine/workshop-library.js");
-const { EVENT_WORDS: EFFECT_EVENT_WORDS, notLive: effectNotLive } = require("./engine/effects-live.js"); // what the tabletop applies in play
 const HomebrewKinds = require("./engine/homebrew-kinds.js");
 const ImportStaging = require("./engine/import-staging.js");
 const VisionRuntime = require("./engine/vision-runtime.js");
@@ -4128,6 +4127,9 @@ function effectsMade() {
   return state.effects;
 }
 const EFFECT_LIMIT = 300, EFFECT_ENDED = 50, EFFECT_SEEN = 2000, EFFECT_ID = /^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,119}$/;
+// What the tabletop applies in play (engine/effects-live.js). Anything else is refused when the effect is put on, so nothing sits on a token doing nothing.
+function effectNotLive(d) { return require("./engine/effects-live.js").notLive(d); }
+function effectEventWords(event) { return require("./engine/effects-live.js").EVENT_WORDS[event]; }
 function effectTarget(t) { return !t ? null : typeof t.sheetId === "string" && t.sheetId ? "sheet:" + t.sheetId : "token:" + t.id; }
 function effectToken(target) {
   if (target.startsWith("sheet:")) return sheetToken(state.sheets.find(s => s.id === target.slice(6)));
@@ -4171,7 +4173,7 @@ function effectRoundsLeft(e) { const c = state.effects && state.effects.clocks[e
 function effectDuration(e) {
   const d = e.definition.duration;
   if (d.kind === "rounds") return d.rounds + (d.rounds === 1 ? " round" : " rounds");
-  if (d.kind === "event") return "until " + EFFECT_EVENT_WORDS[d.event];
+  if (d.kind === "event") return "until " + effectEventWords(d.event);
   // never the creature's name: a player may be sent this for a source it cannot see
   if (d.kind === "turn") return "until the " + d.at + " of " + (d.of === "source" ? "its source's" : "its") + " next turn";
   return "until taken off";
@@ -9224,10 +9226,10 @@ function act(a) {
       const t = state.tokens.find(t => t.id === a.tokenId);
       if (!t) throw Error("That token is no longer on the map.");
       if (!["short-rest", "long-rest", "death", "encounter-end"].includes(a.event)) throw Error("The event is one of short-rest, long-rest, death or encounter-end.");
-      const { ended: n, regained: back } = effectEventCounts(a.event, [effectTarget(t)], EFFECT_EVENT_WORDS[a.event]);
+      const { ended: n, regained: back } = effectEventCounts(a.event, [effectTarget(t)], effectEventWords(a.event));
       if (a.event === "death" && typeof concentrationEnd === "function") concentrationEnd(effectTarget(t), "it died"); // the DM rules it dead
       const said = [n ? `${n} ${n === 1 ? "effect" : "effects"} on ${t.name} ended.` : "", back ? `${back} ${back === 1 ? "effect" : "effects"} on ${t.name} regained ${back === 1 ? "its" : "their"} uses.` : ""].filter(Boolean).join(" ");
-      reply = { message: said || `No effect on ${t.name} ends on ${EFFECT_EVENT_WORDS[a.event]}.` }; break;
+      reply = { message: said || `No effect on ${t.name} ends on ${effectEventWords(a.event)}.` }; break;
     }
     // effectSecret { instanceId, secret }: the DM marks an active effect secret (DM only) or public
     case "effectSecret": {
