@@ -3,6 +3,7 @@
   "leftOut": [
     {"files": "darkness-doors.test.js", "why": "It takes only names and pictures from a kit that can start a server, and starts none."},
     {"files": "lair-exit-seal.test.js", "why": "It takes only names and pictures from a kit that can start a server, and starts none."},
+    {"files": "own-people-conditions.test.js", "why": "It names a kit that can start a server, and starts none. The same with a server: storage/play-people.test.js."},
     {"files": "room-light-controls.test.js", "why": "It takes only names and pictures from a kit that can start a server, and starts none."},
     {"files": "room-light-state.test.js", "why": "It takes only names and pictures from a kit that can start a server, and starts none."},
     {"files": "storage/", "why": "The tests of the database itself. They start servers both ways on purpose, and run in the storage suite."}
