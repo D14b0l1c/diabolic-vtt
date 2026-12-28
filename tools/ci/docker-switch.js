@@ -149,6 +149,8 @@ async function capture(games) {
     const one = await screen("player", "Player One", "&code=" + g.code + "&hero=" + g.hero);
     out[g.name] = { game: await at("/api/v1/game/state"), player: await at("/api/v1/game/state?view=player&hero=" + g.hero), heroes: (await at("/api/saved-heroes")).heroes,
       backups: await at("/api/v1/game/backups"), maps: dm.hello.catalog.maps, seen: one.hello.state.tokens.map(k => k.name), pictures: [] };
+    // what a hero had around it when "What can I do here?" was last worked out: it is noted at the next look, sometimes only after this one
+    for (const room of Object.values(out[g.name].game.guided || {})) for (const h of Object.values(room.heroes || {})) delete h.sig;
     for (const p of [g.token, g.map]) out[g.name].pictures.push(p + " " + digest(await ask(p, { raw: true })));
     dm.close(); one.close(); await wait(100);
   }
