@@ -4,6 +4,7 @@ The rules modules in `app/engine/`; the map, height and campaign modules the ser
 
 | Module | Guide | What it does |
 |---|---|---|
+| `rulesets.js` | – | The rulesets this version plays: id, label and core content namespace. The only file that writes a ruleset id; also served to the pages as `/engine/rulesets.js` |
 | `abilities-2014.js` | [ability-engine.md](ability-engine.md) | Standard array, point buy, rolled scores, modifiers, layered permanent and temporary scores |
 | `races-2014.js` | [race-engine.md](race-engine.md) | Nine races and four subraces with validated choices |
 | `classes-2014.js` | [class-engine.md](class-engine.md) | Twelve classes: hit dice, saves, proficiencies, level progression, spell slots |

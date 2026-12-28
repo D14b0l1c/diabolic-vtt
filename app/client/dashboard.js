@@ -3,9 +3,9 @@
 // dashboard request that may leave or open a game. The deployment's passphrase, when there is one, is the one the page already
 // keeps for the tab (sessionStorage "dvtt-dm-key"). The pure helpers at the top are shared with the tests; the rest is the page.
 (function (root, factory) {
-  if (typeof module === "object" && module.exports) module.exports = factory();
-  else root.Dashboard = factory();
-})(typeof globalThis === "object" ? globalThis : this, function () {
+  if (typeof module === "object" && module.exports) module.exports = factory(require("../engine/rulesets.js"));
+  else root.Dashboard = factory(root.Rulesets); // /engine/rulesets.js, loaded before this file
+})(typeof globalThis === "object" ? globalThis : this, function (Rulesets) {
   const KEYS = "dvtt-game-keys";
   const CODE = /^[A-HJ-NP-Z2-9]{6}$/;
   const GAME_ID = /^(main|g-[a-z0-9]{10})$/;
@@ -54,7 +54,7 @@
     ["devilsDie", "The Devil's Die lair table", false], ["tricksOrTreats", "Tricks and treats (candy)", false], ["essence", "Essences and clues", false], ["finalProgression", "A final progression (toll and dawn)", false]];
   function wizardRequest({ title, description, ruleset, theme, features, vision }) {
     const t = THEMES.find(x => x[0] === theme);
-    return { title: String(title || "").trim(), description: String(description || "").trim(), ruleset: ruleset || "5e-2014", features: Object.fromEntries(FEATURES.map(([k]) => [k, !!(features || {})[k]])),
+    return { title: String(title || "").trim(), description: String(description || "").trim(), ruleset: ruleset || Rulesets.DEFAULT, features: Object.fromEntries(FEATURES.map(([k]) => [k, !!(features || {})[k]])),
       ...(t && t[2] ? { theme: { name: t[1], colors: { ...t[2] } } } : {}), ...(vision ? { visionAtStart: true } : {}) };
   }
   // ---------- managing saved games and campaigns: what the DM is told before anything goes ----------
