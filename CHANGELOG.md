@@ -8,6 +8,7 @@ Campaign packs have their own versions and notes in their folders under `campaig
 
 ### Added
 
+- A player whose hero stands in the dark with no light is told so in **My hero**, with **Light a torch** to press.
 - **Rules credit (SRD 5.1)**, a fold-out under Find on the DM's and the players' screens: the attribution statement of the System Reference Document 5.1, links to the official document and page and to the CC BY 4.0 licence, a note that the text was reformatted for the app, and the PDF on this server.
 - **A character sheet PDF as a hero:** **Bring in a hero file or sheet PDF** reads the fillable 5e character sheet and a character exported from D&D Beyond, in a game and on the Character Builder page. The hero comes in with the numbers on the sheet. What is missing or unclear is shown as spots to fill in or skip, and what is used for a skipped one is said. Spells become ones the hero can cast, and weapons in the equipment become attacks ([sheet PDFs](docs/sheet-pdf.md)).
 - **Character Builder without a game:** a page of its own, linked from the first screen, with the guided builder, pictures, copies and hero files. Heroes are kept in the browser; **Load a saved hero** in a game brings them in under **From the Character Builder**.

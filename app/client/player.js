@@ -106,6 +106,13 @@ if ($("#heroAsk") && $("#heroAsk").addEventListener) $("#heroAsk").addEventListe
   renderHeroAsk(null);
   if (same) same.click();
 });
+// A hero with no light in a dark room sees nothing but itself: said here, with a torch to press. The other lights are on the token card.
+function darkBox(s) {
+  const t = (state.tokens || []).find(t => t.sheetId === s.id && t.map === viewMap()), sight = state.sight;
+  if (typeof DarknessDraw !== "object" || !t || !sight || sight.map !== viewMap() || sight.ambient !== "dark" || s.hp <= 0 || Object.hasOwn(state.carriedLights || {}, s.id)) return "";
+  try { if (DarknessDraw.shows(sight, t.x, t.y)) return ""; } catch { return ""; }
+  return `<div class="mh-group">It is too dark for ${esc(s.name)} to see. <button class="mh-big" data-a="torch">Light a torch</button></div>`;
+}
 function renderMyHero() {
   const box = $("#myHero"); if (!box || isDM()) return;
   document.body.classList.toggle("more-open", mhMore);
@@ -142,7 +149,7 @@ function renderMyHero() {
   const line = grouped() ? Expedition.groupLine(state, s.id, { die: featureOn("devilsDie") }) : "", group = line ? `<div class="mh-group">${featureOn("campaignClock") ? `<b>${esc(Expedition.roundLabel((state.campaign || {}).round))}</b>` : ""}<span>${esc(line)}</span></div>` : "";
   const need = HeroCues.initNeed(state, s), myTurn = up.has(s.id);
   const pct = Math.max(0, Math.min(100, 100 * s.hp / s.hpMax)), it = (state.init || {})[viewMap()], comps = SheetRoles.companions(s, sheets);
-  box.innerHTML = `${strip}${group}
+  box.innerHTML = `${strip}${group}${darkBox(s)}
     <div class="mh-card">${heroPic(s, "mh-pic")}<div><b class="mh-name">${esc(s.name)}</b><small>${esc(s.cls || "Hero")}${s.classes ? "" : ` · Level ${s.level}`} · Armor ${s.ac}</small></div></div>
     <section id="heroItems" data-hero="${esc(s.id)}">${typeof Given === "object" && Given.itemsHtml ? Given.itemsHtml(s.id) : ""}</section>
     <div class="mh-hp"><b>Health: ${s.hp} of ${s.hpMax}</b>${s.hp <= 0 ? ` <span class="mh-down">You are down!</span>` : ""}
@@ -233,6 +240,7 @@ $("#myHero").addEventListener("click", e => {
   if (a === "modeCheck" || a === "modeSave") { mhSave = a === "modeSave"; return renderMyHero(); }
   if ("adv" in d) { mhAdv = d.adv; return renderMyHero(); }
   if (a === "crit") { mhCrit = !mhCrit; return renderMyHero(); }
+  if (a === "torch") return send({ type: "carryLight", id: s.id, source: "torch" });
   if (a === "death") { // only for the hero shown, and only at 0 health
     const no = HeroCues.noDeathSave(state, s, deathRolled); if (no) { toast(no, "bad"); return renderMyHero(); }
     return rollDeathSave(s);

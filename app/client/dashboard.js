@@ -29,7 +29,7 @@
   }
   // a game in the Join list, in words
   function gameLine(g, running) {
-    const what = g.mode === "authoring" ? "Create session" : g.campaign && g.campaign.title ? g.campaign.title : "Game";
+    const title = g.campaign && g.campaign.title, what = g.mode === "authoring" && !(title && g.name === "Create session") ? "Create session" : title || "Game"; // a Create session keeps its name: the campaign tells it from the next one
     return g.name + " · " + what + (g.id === running ? " · open now" : g.lastPlayedAt ? " · saved, last played " + g.lastPlayedAt.slice(0, 10) : " · new, not played yet");
   }
   // what the dashboard says on top: the open game, or that none is (the server's own first game, when the list does not have it)

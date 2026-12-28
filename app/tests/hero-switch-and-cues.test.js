@@ -585,3 +585,23 @@ test("in a fight a death save is rolled once, on the hero's own turn, whichever 
   assert.equal(Cues.noDeathSave(at(1), down, new Set(["m|1|1|hb"])), "", "an earlier round");
   assert.match(Cues.noDeathSave(at(1), { ...down, hp: 3 }), /only rolled at 0/);
 });
+
+test("a hero in the dark is told so, with a torch to light", () => {
+  const Draw = require("../client/darkness-draw.js"), box = (x1, x2) => [{ x: x1, y: 0 }, { x: x2, y: 0 }, { x: x2, y: 1 }, { x: x1, y: 1 }];
+  const sight = { ambient: "dark", see: [{ los: box(0, 1), lit: [box(0, .4)] }] };
+  assert.equal(Draw.shows(sight, .2, .5), true);
+  assert.equal(Draw.shows(sight, .6, .5), false);
+  assert.equal(Draw.shows({ ambient: "dark", see: [] }, .6, .5), false);
+  assert.equal(Draw.shows({ ambient: "bright", see: [box(0, 1)] }, .6, .5), true);
+  const p = playerPage(world());
+  p.ctx.DarknessDraw = Draw;
+  const token = p.ctx.state.tokens.find(t => t.sheetId === "hb"), draw = lights => { Object.assign(p.ctx.state, { sight: { ...sight, map: token.map }, carriedLights: lights }); p.run("renderMyHero")(); return p.box.innerHTML; };
+  Object.assign(token, { x: .6, y: .5 });
+  const dark = /too dark for Hero B to see/;
+  assert.match(draw({}), dark);
+  assert.doesNotMatch(draw({ hb: "candle" }), dark, "it carries a light");
+  p.click({ a: "torch" });
+  assert.deepEqual(p.sent.filter(a => a.type === "carryLight"), [{ type: "carryLight", id: "hb", source: "torch" }]);
+  token.x = .2;
+  assert.doesNotMatch(draw({}), dark, "it stands in the light");
+});
