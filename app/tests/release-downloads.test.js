@@ -1,0 +1,74 @@
+"use strict";
+// The files of a release (tools/distribution/build-release.js), on a small repository of two campaigns. CI makes and checks the
+// real ones in its container job.
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const os = require("node:os");
+const path = require("node:path");
+const crypto = require("node:crypto");
+const { execFileSync } = require("node:child_process");
+const Release = require("../../tools/distribution/build-release.js");
+const Inventory = require("../../tools/distribution/inventory.js");
+const Package = require("../engine/campaign-package.js");
+
+const ROOT = path.join(__dirname, "..", ".."), IMAGE = "example/vtt@sha256:" + "a".repeat(64);
+const sha = b => crypto.createHash("sha256").update(b).digest("hex");
+const put = (root, rel, data) => { const f = path.join(root, ...rel.split("/")); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, typeof data === "string" ? data : JSON.stringify(data)); };
+function repo(t, version = "2.0.0") {
+  const base = fs.mkdtempSync(path.join(os.tmpdir(), "dvtt-release-test-")), root = path.join(base, "repo");
+  t.after(() => fs.rmSync(base, { recursive: true, force: true }));
+  put(root, "docker-compose.yml", "      - ./campaigns/one:/packs/one:ro\n      - ./Two:/packs/two:ro\n");
+  put(root, "app/package.json", { version });
+  for (const f of [...Inventory.NOTICES, "distribution/compose.yaml", "distribution/.env.example", "distribution/packs/README.txt", "docs/selected-campaigns.md"]) put(root, f, fs.readFileSync(path.join(ROOT, ...f.split("/")), "utf8"));
+  put(root, "campaigns/one/campaign.json", { version: 1, ruleset: "5e-2014", id: "one", title: "The First", features: {} });
+  put(root, "campaigns/one/Lairs/Hall.md", "# Hall\n"); put(root, "Two/Lairs/Cellar.md", "# Cellar\n");
+  const git = (...a) => execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@example.com", "-c", "core.autocrlf=false", "-c", "commit.gpgsign=false", ...a], { cwd: root, stdio: "pipe" });
+  git("init", "-q"); git("add", "-A"); git("commit", "-qm", "start");
+  return { base, root, out: path.join(base, "out") };
+}
+// the names in a ZIP, hidden ones too (readZip refuses those: no campaign has them)
+function zipNames(file) { const b = fs.readFileSync(file), end = b.length - 22, out = []; for (let i = 0, p = b.readUInt32LE(end + 16); i < b.readUInt16LE(end + 10); i++) { const n = b.readUInt16LE(p + 28); out.push(b.toString("utf8", p + 46, p + 46 + n)); p += 46 + n; } return out; }
+
+test("a release: the catalog, the bundles and the checksums agree, and it passes its own check", t => {
+  const { root, out } = repo(t), { catalog } = Release.buildRelease({ root, out, image: IMAGE }), n = Release.names("2.0.0");
+  assert.deepEqual([catalog.catalogFormat, catalog.release, catalog.draft, catalog.image], [1, "2.0.0", false, IMAGE]);
+  assert.deepEqual(fs.readdirSync(out).sort(), ["SHA256SUMS", "one.zip", "two.zip", ...Object.values(n)].sort());
+  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(out, n.catalog), "utf8")), catalog);
+  for (const p of catalog.packs) { const b = fs.readFileSync(path.join(out, p.asset)); assert.deepEqual([p.downloadBytes, p.sha256, p.ruleset], [b.length, sha(b), "5e-2014"]); assert.match(p.revision, /^[0-9a-f]{32}$/); }
+  for (const l of fs.readFileSync(path.join(out, "SHA256SUMS"), "utf8").trim().split("\n")) assert.equal(sha(fs.readFileSync(path.join(out, l.slice(66)))), l.slice(0, 64), l);
+  const setup = zipNames(path.join(out, n.setup)), full = zipNames(path.join(out, n.full)), all = zipNames(path.join(out, n.campaigns));
+  assert.ok(setup.includes("diabolic-vtt/compose.yaml") && setup.includes("diabolic-vtt/.env.example") && !setup.some(f => /packs\/[^/]+\//.test(f)), "the setup has no campaign");
+  assert.deepEqual(full.filter(f => !setup.includes(f)), catalog.packs.flatMap(p => Package.readZip(fs.readFileSync(path.join(out, p.asset))).map(e => "diabolic-vtt/packs/" + e.name)));
+  assert.ok(all.includes("diabolic-vtt/one.zip") && all.includes("diabolic-vtt/two.zip") && !all.some(f => /compose/.test(f)));
+  assert.deepEqual(Release.verifyRelease({ root, dir: out }), []);
+});
+
+test("a development version, an image without a digest or an uncommitted change makes a draft", t => {
+  const dev = repo(t, "2.0.0-dev"); assert.equal(Release.buildRelease({ ...dev, image: IMAGE }).catalog.draft, true);
+  const local = repo(t); assert.equal(Release.buildRelease({ ...local, image: "diabolic-vtt:local" }).catalog.draft, true);
+  const changed = repo(t); put(changed.root, "Two/new.md", "x");
+  assert.throws(() => Release.buildRelease({ ...changed, image: IMAGE }), /not committed/); assert.deepEqual(fs.existsSync(changed.out) ? fs.readdirSync(changed.out) : [], []);
+  assert.equal(Release.buildRelease({ ...changed, image: IMAGE, allowChanges: true }).catalog.draft, true);
+  assert.throws(() => Release.buildRelease({ ...changed, image: IMAGE }), /not empty/);
+  for (const image of ["", "a b", "x@sha256:12", "$(x)", "x\nDVTT_PASSPHRASE=1"]) assert.throws(() => Release.buildRelease({ ...changed, image }), /--image/);
+});
+
+test("the check finds a changed, missing, extra or rebuilt file", t => {
+  const { root, out } = repo(t), n = Release.names("2.0.0"); Release.buildRelease({ root, out, image: IMAGE });
+  const check = () => Release.verifyRelease({ root, dir: out }), keep = (f, fn) => { const p = path.join(out, f), was = fs.readFileSync(p), sums = fs.readFileSync(path.join(out, "SHA256SUMS")); fn(p, was); const r = check(); fs.writeFileSync(p, was); fs.writeFileSync(path.join(out, "SHA256SUMS"), sums); return r.join("; "); };
+  const resum = () => fs.writeFileSync(path.join(out, "SHA256SUMS"), fs.readdirSync(out).filter(f => f !== "SHA256SUMS").sort().map(f => sha(fs.readFileSync(path.join(out, f))) + "  " + f + "\n").join(""));
+  const flip = (p, was) => { const b = Buffer.from(was); b[40] ^= 1; fs.writeFileSync(p, b); };
+  assert.match(keep("one.zip", flip), /one\.zip does not match SHA256SUMS/);
+  assert.match(keep("one.zip", (p, was) => { flip(p, was); resum(); }), /one\.zip does not match the catalog/, "new checksums do not hide it");
+  assert.match(keep(n.full, (p, was) => { flip(p, was); resum(); }), /is not made of these campaigns/);
+  assert.match(keep(n.setup, p => fs.rmSync(p)), /diabolic-vtt-setup-2\.0\.0\.zip is missing/);
+  fs.writeFileSync(path.join(out, "notes.txt"), "x"); assert.match(check().join(), /notes\.txt is not part of the release/); fs.rmSync(path.join(out, "notes.txt"));
+  assert.match(keep(n.catalog, (p, was) => { const c = JSON.parse(was); c.packs[0].asset = "../one.zip"; fs.writeFileSync(p, JSON.stringify(c)); }), /not a campaign's/);
+  assert.deepEqual(check(), []);
+});
+
+test("arguments", () => {
+  assert.equal(Release.parseArgs(["--verify", "x"]).verify, "x");
+  for (const bad of [[], ["--out", "x"], ["--verify", "x", "--out", "y"], ["--publish", "x"]]) assert.throws(() => Release.parseArgs(bad));
+});

@@ -195,9 +195,13 @@ jobs:
           exit 1
       - name: The release Compose file is valid
         run: DVTT_IMAGE="$IMAGE" docker compose -f distribution/compose.yaml config --quiet
+      - name: Make the release files and check them (a draft, never published)
+        run: |
+          node tools/distribution/build-release.js --out "$RUNNER_TEMP/downloads" --image "$IMAGE"
+          node tools/distribution/build-release.js --verify "$RUNNER_TEMP/downloads"
+          (cd "$RUNNER_TEMP/downloads" && sha256sum --check SHA256SUMS)
       - name: Unpack one campaign ZIP into a packs folder
         run: |
-          node tools/distribution/build-packs.js --out "$RUNNER_TEMP/downloads" --pack starter-campaign
           mkdir "$RUNNER_TEMP/packs"
           unzip -q "$RUNNER_TEMP/downloads/starter-campaign.zip" -d "$RUNNER_TEMP/packs"
       - name: The same image with only that campaign
@@ -218,6 +222,13 @@ jobs:
           docker restart "$CONTAINER-packs"
           node tools/ci/smoke-health.js --url http://127.0.0.1:38082 --timeout 90
           node tools/ci/check-library.js --url http://127.0.0.1:38082
+      - name: The full download offers every campaign
+        run: |
+          unzip -q "$RUNNER_TEMP"/downloads/diabolic-vtt-full-*.zip -d "$RUNNER_TEMP/full"
+          cp -r "$RUNNER_TEMP"/full/diabolic-vtt/packs/. "$RUNNER_TEMP/packs/"
+          docker restart "$CONTAINER-packs"
+          node tools/ci/smoke-health.js --url http://127.0.0.1:38082 --timeout 90
+          node tools/ci/check-library.js --url http://127.0.0.1:38082 --expect mounted/halloween-haunted-mansion --expect mounted/starter-campaign --expect mounted/winter-wonderland
       - name: Container log
         if: always()
         run: |

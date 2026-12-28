@@ -1,6 +1,6 @@
 # Campaign downloads
 
-Each official campaign can be built as a ZIP of its own, for someone who has the application already or only wants the adventure. For now a maintainer builds them; none is published.
+Each official campaign can be built as a ZIP of its own, for someone who has the application already or only wants the adventure. For now a maintainer builds them; none is published. [Release downloads](release-downloads.md) puts them together with the setup files.
 
 ## Build them
 
