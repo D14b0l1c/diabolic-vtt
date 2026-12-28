@@ -197,6 +197,21 @@ The routes that rename, duplicate or delete also refuse a request from a player'
 
 In a game started from the dashboard, `POST /api/action` takes actions only from a connected screen: 409 `STALE_CONNECTION` (in every game) for the connection of a screen of a game the server has left, 403 `JOIN_REQUIRED` without one.
 
+### The Homebrew Builder
+
+`/api/homebrew-builder/...` (404 `BUILDERS_OFF` unless the server is started with `BUILDERS=1`): what the [Homebrew Builder](homebrew-builder.md) needs beside the library its things are kept in. Send `x-dm-key` as for the DM dashboard. A refusal is
+403 `DM_REQUIRED` or 429 `TOO_MANY`, also for a player's screen. Bodies are JSON of at most 20 MB. Only `bring` keeps anything, and none of them changes a game.
+
+| Method | Path | Who | Body | Answer |
+|---|---|---|---|---|
+| GET | `/api/homebrew-builder/originals/{kind}` | DM | - | 200 `{things: [{id, name}]}`: what the free rules have of a kind |
+| GET | `/api/homebrew-builder/originals/{kind}/{id}` | DM | - | 200 a copy of one: `{kind, id, name, data, origin}`; 404 `NOT_FOUND` |
+| POST | `/api/homebrew-builder/check` | DM | `{entries, source?}` | 200 `{things: [{kind, id, name, status, problems, notes, data?}]}`, in the same order |
+| POST | `/api/homebrew-builder/open` | DM | `{file}`: a homebrew file | 200 `{entries, notes, head}`; 422 when it is none |
+| POST | `/api/homebrew-builder/table` | DM | `{text, kind?, weight?}`: a CSV table | 200 `{entries, notes, head}`, or `{asks, kinds}` when `kind` or `weight` (`lb`, `kg`) must be said; 422 |
+| POST | `/api/homebrew-builder/bring` | DM | `{entries, head?}` | 201 `{things: [{kind, id, name}]}`: kept in the library with new ids; 422 `NOT_USABLE` when one has an error, and nothing is kept |
+| POST | `/api/homebrew-builder/file` | DM | `{things: [{kind, id}], title?, author?, share?}` | 200 `{name, pack, added, ask}`: a homebrew file, what went along, and whose work may not be passed on unasked; 404, 409 `MISSING_PART` |
+
 ### Campaign Creator and campaign packages (JSON)
 
 The routes of the [Campaign Creator](campaign-creator.md). Every refusal is JSON `{"error":{"code","message"}}`. The `/api/creator/...` routes belong to the DM of the running Create session (the DM's connection, `x-connection`; in protected mode a signed-in DM): nobody else is let in, in either mode (403 `DM_REQUIRED`), and a game that is not a Create session answers 409 `NOT_AUTHORING`. The library routes use the dashboard's authority (the passphrase when the deployment sets one, a signed-in DM in protected mode).

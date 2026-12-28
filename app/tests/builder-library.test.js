@@ -67,3 +67,12 @@ test("a database that cannot be opened is said to whoever asked, once in the log
   await assert.rejects(lib.list(), refused("STORAGE_UNAVAILABLE")); await assert.rejects(lib.list(), refused("STORAGE_UNAVAILABLE")); assert.equal(said.length, 1);
   works = true; assert.deepEqual(await lib.list(), []); await store.close();
 });
+
+both("everything of a homebrew file, brought in at once with ids that refer to each other, is kept whole", async store => {
+  const Builder = require("../engine/homebrew-builder.js"), lib = create({ store, kinds: require("../engine/builder-kinds.js").KINDS });
+  const pack = JSON.parse(fs.readFileSync(path.join(__dirname, "../../docs/homebrew-samples/lamp-keepers.json"), "utf8")), license = { id: "CC-BY-4.0", url: "https://example.org/license", redistribution: "with-attribution", attribution: "Thanks to the keepers. ".repeat(80).trim() };
+  const things = Builder.arrive(Builder.open(pack).entries, { source: pack.source, license }, require("../engine/builder-library.js").idFor), made = await lib.create(things, { withIds: true });
+  assert.equal(new Set(made.map(r => r.kind)).size, Object.keys(require("../engine/builder-kinds.js").KINDS).length, "every kind is in the file");
+  for (const [i, t] of things.entries()) { const r = await lib.get(t.kind, t.id); assert.equal(r.name, t.name); assert.deepEqual(r.data, made[i].data, t.name); assert.equal(r.origin.attribution, license.attribution); assert.equal(r.origin.redistribution, "with-attribution"); assert.equal(r.origin.url, license.url); }
+  const satchel = made.find(r => r.name === "Keeper's Satchel"), { added } = await Builder.whole([satchel], (kind, id) => lib.get(kind, id)); assert.deepEqual(added, ["Signal Lens"]);
+});

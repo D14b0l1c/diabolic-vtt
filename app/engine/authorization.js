@@ -65,6 +65,7 @@ const ROUTES = Object.freeze([
   { prefix: "/api/library/", need: "dm" },
   { path: "/api/builder", need: "dm" },            // what is made with the builders (docs/builder-library.md)
   { prefix: "/api/builder/", need: "dm" },
+  { prefix: "/api/homebrew-builder/", need: "dm" }, // what the Homebrew Builder needs beside that library (docs/homebrew-builder.md)
   // the DM dashboard's games (Start, Resume, rename, duplicate, delete, DM key, save to library) and the trusted table's join
   // code routes: the DM's in protected mode, where everybody signs in instead (they were the DM's by the default row before)
   { path: "/api/games", need: "dm" },

@@ -54,7 +54,7 @@ function create({ store, kinds, newId = idFor }) {
   // where a thing comes from, as its file said: words only
   function originOf(v) {
     if (!record(v)) return undefined;
-    const out = {}; for (const k of ["source", "author", "license", "attribution"]) if (line(v[k], 1000)) out[k] = line(v[k], k === "attribution" ? 1000 : 200);
+    const out = {}; for (const k of ["source", "author", "license", "url", "redistribution", "attribution"]) if (typeof v[k] === "string" && line(v[k], 2000)) out[k] = line(v[k], k === "attribution" ? 2000 : k === "url" ? 500 : 200);
     return Object.keys(out).length ? out : undefined;
   }
   async function put(list) {
@@ -73,9 +73,10 @@ function create({ store, kinds, newId = idFor }) {
   }
   const get = async (kind, id) => whole(await found(kind, id));
   // Several new ones at once, all or none: [{ kind, name, dmOnly?, data, own?, origin? }] -> the records, each with its findings.
-  async function make(things) {
+  // withIds: the server chose their ids itself (idFor), since they refer to each other.
+  async function make(things, { withIds = false } = {}) {
     if (!Array.isArray(things) || !things.length || things.length > LIMITS.atOnce) no(400, "BAD_REQUEST", "Give 1 to " + LIMITS.atOnce + " things to keep.");
-    const ready = things.map(t => (record(t) ? checked(t.kind, { ...t, id: newId(t.name), origin: originOf(t.origin) }) : no(400, "BAD_REQUEST", "Give the things to keep as a list.")));
+    const ready = things.map(t => (record(t) ? checked(t.kind, { ...t, id: withIds ? t.id : newId(t.name), origin: originOf(t.origin) }) : no(400, "BAD_REQUEST", "Give the things to keep as a list.")));
     for (const kind of new Set(ready.map(r => r.record.kind)))
       if ((await store.list({ kinds: [kind] })).length + ready.filter(r => r.record.kind === kind).length > LIMITS.each) no(507, "LIBRARY_FULL", "The library holds up to " + LIMITS.each + " of these. Delete some first.");
     return (await put(ready.map(r => ({ ...r.record, rev: 0 })))).map((r, i) => ({ ...whole(r), findings: ready[i].findings }));
@@ -155,4 +156,4 @@ function memoryStore({ now = () => new Date().toISOString() } = {}) {
   };
 }
 
-module.exports = { create, memoryStore, BuilderError, LIMITS };
+module.exports = { create, memoryStore, BuilderError, LIMITS, idFor };

@@ -100,7 +100,7 @@
     pounds: v => { const m = /^(.*?)\s*(lbs?\.?|pounds?)?$/i.exec(v); return decimal(m[1]); },
   };
   // the same values as the text somebody would type
-  const signed = n => (n < 0 ? "" : "+") + n, joined = v => Array.isArray(v) ? v.join(", ") : v;
+  const inLine = t => t.replace(/\s+/g, " ").trim(), signed = n => (n < 0 ? "" : "+") + n, joined = v => Array.isArray(v) ? v.join(", ") : v;
   const SHOW = {
     changes: v => Array.isArray(v) ? v.map(changeText).join("\n") : v,
     lasts: v => !v || typeof v !== "object" ? v : v.kind === "rounds" ? v.rounds + (v.rounds === 1 ? " round" : " rounds") : v.kind === "event" && ENDS[v.event] ? "until " + ENDS[v.event] : v.kind === "permanent" ? "until the DM takes it off" : v,
@@ -108,7 +108,7 @@
     entries: v => Array.isArray(v) ? v.map(e => e && e.name + ". " + e.text).join("\n") : v,
     saves: joined, armors: joined, slugs: joined, casting: v => v && typeof v === "object" ? v.type + " " + v.ability : v,
     bool: v => v === true ? "yes" : v === false ? "no" : String(v), list: joined, names: joined, skills: joined, components: joined, reach: v => Array.isArray(v) ? v.join("/") : v,
-    levels: v => Array.isArray(v) ? v.map(f => f && f.level + ": " + f.name).join("\n") : v, abilities: v => v && typeof v === "object" ? Object.entries(v).map(([k, n]) => k + " " + signed(n)).join(", ") : v,
+    levels: v => Array.isArray(v) ? v.map(f => f && f.level + ": " + f.name + (typeof f.text === "string" && f.text.trim() ? ". " + inLine(f.text) : "")).join("\n") : v, abilities: v => v && typeof v === "object" ? Object.entries(v).map(([k, n]) => k + " " + signed(n)).join(", ") : v,
     cost: v => v && typeof v === "object" ? v.amount + " " + v.unit : v, charges: v => v && typeof v === "object" ? [v.max ?? v.roll, v.recharge].filter(x => x !== undefined).join(", ") : v,
   };
 
@@ -239,9 +239,9 @@
     if (!out.left.length) delete out.left;
     return { raw: out, skipped, wrong };
   }
-  // A box shows a feature's level and name and not its text, and of a class's spells not how many: that stays when the box is changed.
+  // A box shows a feature's text in one line, and of a class's spells not how many: the paragraphs and the numbers stay when the box is changed.
   function kept(how, before, now) {
-    if (how === "levels" && Array.isArray(before)) return now.map(f => { const same = before.find(b => b && plain(b.name) === plain(f.name)); return same && same.text ? { ...f, text: same.text } : f; });
+    if (how === "levels" && Array.isArray(before)) return now.map(f => { const same = before.find(b => b && plain(b.name) === plain(f.name)); return same && typeof same.text === "string" && f.text && inLine(same.text) === inLine(f.text) ? { ...f, text: same.text } : f; });
     return how === "casting" && isObject(before) ? { ...before, ...now, mode: before.mode || "prepared" } : now;
   }
   // The same thing as a plainer kind, with whatever that one has room for. What it has no room for goes into its text.

@@ -53,6 +53,7 @@ small { font-size: max(var(--fs-small), .85em); } h5 { font-size: max(var(--fs-s
    and sharp, never drawn larger than its own 2172 x 724 pixels; under it, joined to it, the name box and two big buttons.
    The game's title is in the page for screen readers only. */
 #join { position: fixed; inset: 0; display: grid; place-items: start; padding: 2vh 2vw; overflow-y: auto; grid-auto-rows: max-content; align-content: safe center; }
+#join { grid-template-rows: 1fr; grid-auto-rows: min-content; } #join :is(#toMonsters, #toHomebrew) { margin: 12px auto 0; font-size: 15px; text-align: center; } /* the links to the builders, together under the card */
 #join > .card { margin: auto; } /* in the middle, but a card taller than the screen starts at its top: centred, its top could not be scrolled to */
 /* with the dashboard open the banner is smaller, so that the dashboard is on the screen (a phone's banner is small already) */
 @media (min-width: 641px) {

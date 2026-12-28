@@ -1,0 +1,15 @@
+/* The Homebrew Builder page (homebrew.html, docs/homebrew-builder.md) */
+body.homebrew { display: block; height: auto; min-height: 100vh; overflow: auto; }
+#homebrew { max-width: 860px; margin: 0 auto; padding: 20px 16px 60px; box-sizing: border-box; }
+#homebrew .bad { color: var(--bad); } #homebrew a { color: var(--gold); } #homebrew #hbList { list-style: none; margin: 0; padding: 0; }
+#homebrew .ch-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; padding: 12px; margin: 0 0 10px; border: 1px solid var(--line); border-radius: 10px; }
+#homebrew .ch-who { flex: 1 1 180px; min-width: 0; } #homebrew .ch-who b, #homebrew .ch-who small { display: block; overflow-wrap: anywhere; }
+#homebrew .ch-do, #homebrew .ch-top { display: flex; flex-wrap: wrap; gap: 6px; } #homebrew .ch-top { margin: 0 0 10px; }
+#homebrew button { min-height: 44px; } #homebrew input:not([type=checkbox]), #homebrew select { min-height: 44px; box-sizing: border-box; }
+#homebrew #workshop { display: block; } #homebrew #workshop summary { min-height: 32px; }
+#hbNew label { flex: 1 1 200px; min-width: 0; } #hbNew select { width: 100%; } #hbSearch { flex: 2 1 200px; min-width: 0; } #hbKind { flex: 1 1 140px; min-width: 0; }
+#hbList input[type=checkbox] { width: 24px; height: 24px; flex: none; margin: 0; }
+#hbMsg:empty, #hbTicked:empty { display: none; } #hbMsg { color: var(--bad); overflow-wrap: anywhere; }
+#hbFile label { display: block; margin: 8px 0; } #hbFile input:not([type=checkbox]) { width: 100%; } #hbForm h2 { overflow-wrap: anywhere; }
+#hbForm .hb-save { position: sticky; bottom: 0; padding: 10px 0; background: var(--bg); }
+#toast { position: fixed; top: auto; bottom: 80px; transform: translateX(-50%); font-size: var(--fs-body); text-align: center; }

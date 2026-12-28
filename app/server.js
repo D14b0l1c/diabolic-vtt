@@ -72,7 +72,7 @@ const PartyLedger = require("./engine/party-ledger.js"); // the party's list and
 const LairCounterplay = require("./engine/lair-counterplay.js");
 const GameLibrary = require("./engine/game-library.js");
 const CampaignExport = require("./engine/campaign-export.js");
-const BuilderLibrary = require("./engine/builder-library.js"), BuilderKinds = require("./engine/builder-kinds.js"); // what is made with the builders (docs/builder-library.md)
+const BuilderLibrary = require("./engine/builder-library.js"), BuilderKinds = require("./engine/builder-kinds.js"), HomebrewBuilder = require("./engine/homebrew-builder.js"); // what is made with the builders (docs/builder-library.md)
 const Creator = require("./engine/campaign-creator.js"), CampaignPackage = require("./engine/campaign-package.js"); // the Campaign Creator (docs/campaign-creator.md)
 const CampaignTheme = require("./engine/campaign-theme.js");
 const MapDrafts = require("./engine/map-drafts.js"), MapDraftFiles = require("./engine/map-draft-files.js"), MapKits = require("./engine/map-kits.js"), MapAtlasPack = require("./engine/map-atlas-pack.js"), AirRules = require("./engine/environment-rules.js"), VerticalMovement = require("./engine/vertical-movement.js"), BackupParts = require("./engine/backup-parts.js"), Atlas = require("./engine/atlas.js"), AtlasTravel = require("./engine/atlas-travel.js"), Environment = require("./engine/environment.js"); // rooms being drawn (docs/map-drafts.md)
@@ -1484,7 +1484,7 @@ const homebrewLibrary = WORKSHOP && process.env.WORKSHOP_STORE === "1" ? Worksho
     return PLAY ? id === GAME_ID && clients.size ? PLAY.turn({ work: tell, must: true }) : undefined : tell(); } }) : null; // between two changes, so that no screen hears of it in the middle of one
 // The effects of the collections this game uses, for the list on the DM's token card. Nobody else is sent them.
 function tellHomebrewEffects(c, changed = false) {
-  const effects = homebrewLibrary && c.dm ? homebrewLibrary.effectsOf(GAME_ID) : [];
+  const effects = c.dm ? [...(homebrewLibrary ? homebrewLibrary.effectsOf(GAME_ID) : []), ...builderEntries().map(e => e.preset).filter(Boolean)] : [];
   if (c.dm && (changed || effects.length)) send(c, { type: "homebrewEffects", effects });
 }
 // Heroes may wear what is installed, so requests wait until that is read (handleRequest); a database that does not answer keeps nobody waiting for long.
@@ -10849,8 +10849,16 @@ function placeHomebrew(t, id) {
 // collection, or none, changes nothing: an NPC is a character sheet like any other from then on, and what the DM alone may know of them is in
 // state.homebrewPeople { <sheet id>: { key, notes } }, never on the sheet, since a companion's sheet goes to its player. A condition is on a
 // token by its key, and state.homebrewConditions { <key>: { name, text, does, dmOnly } } says what it is, once for the whole game.
-const homebrewPeopleList = () => (typeof homebrewLibrary === "undefined" || !homebrewLibrary ? [] : homebrewLibrary.peopleOf(GAME_ID)).map(({ key, name, race, sheet, why, dmOnly, collection }) => ({ key, name, race, cls: sheet ? sheet.cls : "", ...(why ? { why } : {}), ...(dmOnly ? { dmOnly: true } : {}), collection }));
-const homebrewConditionList = () => (typeof homebrewLibrary === "undefined" || !homebrewLibrary ? [] : homebrewLibrary.conditionsOf(GAME_ID)).map(({ key, collection, ...c }) => ({ key, ...conditionShown(c), collection }));
+// Those of the installed collections this game uses, and those added to it from the Homebrew Builder.
+const inLibrary = what => typeof homebrewLibrary === "undefined" || !homebrewLibrary ? [] : homebrewLibrary[what](GAME_ID), fromBuilder = what => typeof builderEntries === "undefined" ? [] : builderEntries().map(e => e[what]).filter(Boolean);
+const gameConditions = () => [...inLibrary("conditionsOf"), ...fromBuilder("condition")];
+function gamePeople() {
+  const own = fromBuilder("person"); if (!own.length) return inLibrary("peopleOf");
+  const blocks = new Map(fromBuilder("block").map(b => [b.key, b.data])), free = WorkshopLibrary.freeMonsters();
+  return [...inLibrary("peopleOf"), ...own.map(({ entry, key, collection }) => ({ ...HomebrewKinds.personOf(entry, key, id => blocks.get(id) || free.get(id) || null), collection }))];
+}
+const homebrewPeopleList = () => gamePeople().map(({ key, name, race, sheet, why, dmOnly, collection }) => ({ key, name, race, cls: sheet ? sheet.cls : "", ...(why ? { why } : {}), ...(dmOnly ? { dmOnly: true } : {}), collection }));
+const homebrewConditionList = () => gameConditions().map(({ key, collection, ...c }) => ({ key, ...conditionShown(c), collection }));
 const conditionShown = c => ({ name: c.name, text: c.text, does: c.does.map(k => HomebrewFields.DOES[k]), ...(c.dmOnly ? { dmOnly: true } : {}) });
 function plainRecord(v) { return !!v && typeof v === "object" && !Array.isArray(v); }
 function personKept(id) { const all = state.homebrewPeople, p = plainRecord(all) && Object.hasOwn(all, id) ? all[id] : null; return plainRecord(p) && typeof p.key === "string" && /^hb-[a-z0-9-]{1,80}:npc:[a-z0-9-]{1,80}$/.test(p.key) ? p : null; }
@@ -10868,7 +10876,7 @@ function ownConditionsAsked(t, conds, dm) {
   const has = (Array.isArray(t.conds) ? t.conds : []).filter(c => typeof c === "string" && c.startsWith("hb-"));
   if (!dm) return [...conds.filter(c => !has.includes(c) && !(typeof c === "string" && c.startsWith("hb-"))), ...has];
   const fresh = [...new Set(conds)].filter(c => typeof c === "string" && c.startsWith("hb-") && !has.includes(c)); if (!fresh.length) return conds;
-  const there = homebrewLibrary ? homebrewLibrary.conditionsOf(GAME_ID) : [], used = new Set(state.tokens.flatMap(o => Array.isArray(o.conds) ? o.conds : [])), next = {};
+  const there = gameConditions(), used = new Set(state.tokens.flatMap(o => Array.isArray(o.conds) ? o.conds : [])), next = {};
   for (const [k, c] of Object.entries(plainRecord(state.homebrewConditions) ? state.homebrewConditions : {})) if (used.has(k)) next[k] = c;
   for (const key of fresh) {
     const c = there.find(c => c.key === key);
@@ -10893,7 +10901,7 @@ function peopleNotes() {
 function placePerson(t, key, who) {
   let sh = state.sheets.find(s => s.role === "npc" && s.brew === key && (personKept(s.id) || {}).key === key);
   if (sh && state.tokens.some(o => o.sheetId === sh.id)) throw Error(`${sh.name} is on a map already. Move that token, or remove it first.`);
-  const p = (homebrewLibrary ? homebrewLibrary.peopleOf(GAME_ID) : []).find(p => p.key === key);
+  const p = gamePeople().find(p => p.key === key);
   if (!sh) {
     if (!p) throw Error("This game does not use that NPC now. Choose them from the list again.");
     if (!p.sheet) throw Error(p.why);
@@ -12432,6 +12440,7 @@ function route(req, res, url, p) {
   // The DM dashboard (docs/dm-dashboard.md): the campaign library, the games, Start, Resume; and a player's join code.
   if (p === "/api/games" || p.startsWith("/api/games/") || p === "/api/library/campaigns" || p === "/api/join") return dashboardRoute(req, res, url, p);
   if (p === "/api/builder" || p.startsWith("/api/builder/")) return builderRoute(req, res, url, p);
+  if (p.startsWith("/api/homebrew-builder/")) return homebrewBuilderRoute(req, res, url, p);
   if (LIBRARY_CHANGES.has(p)) return dashboardRoute(req, res, url, p); // rename, duplicate or delete a campaign
   // The Campaign Creator (docs/campaign-creator.md): the draft being edited, and campaign packages (check, export, import).
   if (p === "/api/creator" || p.startsWith("/api/creator/")) return creatorRoute(req, res, url, p);
@@ -12861,7 +12870,12 @@ function route(req, res, url, p) {
 // ----- the Workshop: /api/v1/workshop/... (docs/workshop.md) -----
 // Off unless WORKSHOP=1: every address of it is 404 then. Who asks is the open screen (x-connection) or, in
 // protected mode, the signed-in session; a screen named by its connection must be one of the running game.
-if (homebrewLibrary) homebrewOfGame = () => homebrewLibrary.contentOf(GAME_ID);
+const builderRead = new WeakMap(); // builderEntries, each checked once
+homebrewOfGame = () => {
+  const own = builderEntries().map(e => e.option).filter(Boolean); // what was added from the Homebrew Builder is in the saved game itself
+  return homebrewLibrary || own.length ? { ...(homebrewLibrary ? homebrewLibrary.contentOf(GAME_ID) : {}), ...(own.length ? { [HomebrewBuilder.NAMESPACE]: own } : {}) } : null;
+};
+rulesCache.cat = null; // it was built while the saved game was read, before this was there
 // Files waiting for review are the server's, outside every game's folder. They are opened, and the old ones deleted, also while the
 // Workshop is off, so that switching it off leaves nobody's file lying about.
 let gameSwitches = 0; // moved on by useGame: a check begun before a change of game is not kept
@@ -13729,7 +13743,7 @@ function dashboardRoute(req, res, url, p) {
 // ----- the builders' library: /api/builder... (docs/builder-library.md) -----
 // What somebody makes with a builder, apart from every game and campaign (engine/builder-library.js). The dashboard's authority, and never
 // a player's screen. The library answers later than the game, so what goes into the running game is put there in a turn of its own.
-const BUILDER_BYTES = 1024 * 1024, GAME_CREATURES = 200;
+const BUILDER_BYTES = 1024 * 1024, BRING_BYTES = 20 * 1024 * 1024, GAME_CREATURES = 200, GAME_ENTRIES = 1000;
 // Off unless BUILDERS=1: without it no database is loaded or made, and every address is 404. Games on files have the same database beside them.
 const BUILDERS = process.env.BUILDERS === "1";
 const builderStore = BUILDERS && require("./storage/builders.js").create({ warn: m => console.warn(m), open: () => PLAY ? PLAY.store() : require("./storage/beside-files.js").store(DATA) });
@@ -13757,12 +13771,53 @@ function placeInGame(copy, { gameId, replace = false, another = false }) {
   try { save(true); } catch (e) { state.builderCreatures = before; console.error("The game was not saved", e); throw builderRefusal(507, "SAVE_FAILED", "The game could not be saved, so nothing was added."); }
   broadcastCatalog();
 }
+// What a game has from the Homebrew Builder (state.builderEntries), as the rules lists and the DM's list of effects have it. Checked once each,
+// since a saved game may come from anywhere.
+function builderEntries() {
+  return (Array.isArray(state.builderEntries) ? state.builderEntries : []).filter(e => e && typeof e === "object").map(e => {
+    if (!builderRead.has(e)) { let out = null; try { const { data, name } = Object.hasOwn(BuilderKinds.KINDS, e.kind) && typeof e.id === "string" ? BuilderKinds.KINDS[e.kind].check(e) : {}; if (data) out = HomebrewBuilder.inGame({ ...HomebrewBuilder.entryOf(e), name, data }); } catch (x) { console.error("A thing added to the game cannot be used: " + x.message); } builderRead.set(e, out); }
+    return builderRead.get(e);
+  }).filter(Boolean);
+}
+// Things of the Homebrew Builder in the running game, all or none: the one that was asked for comes first, then what it cannot do without.
+function placeEntries(things, { gameId, replace = false, another = false }) {
+  if (GAME_ID !== gameId) throw builderRefusal(409, "GAME_CHANGED", "Another game was opened meanwhile. Nothing was added.");
+  const before = state.builderEntries, next = Array.isArray(before) ? [...before] : [], same = (a, b) => JSON.stringify([a.kind, a.id, a.name, !!a.dmOnly, a.data]) === JSON.stringify([b.kind, b.id, b.name, !!b.dmOnly, b.data]);
+  things.forEach((t, i) => {
+    const e = HomebrewBuilder.entryOf(t), at = next.findIndex(o => o && o.kind === e.kind && o.id === e.id), called = n => next.some((o, k) => k !== at && o && o.kind === e.kind && String(o.name).toLowerCase() === n.toLowerCase());
+    if (at >= 0 && same(next[at], e)) return;
+    if (at >= 0 && !replace && !another) throw builderRefusal(409, "NAME_TAKEN", (next[at].name === e.name ? "The game has another state of " + e.name : "The game has " + e.name + " as " + next[at].name) + (i ? ", which this needs" : "") + ". Put this one in its place?");
+    if (at < 0 && !i && called(e.name)) {
+      if (!replace && !another) throw builderRefusal(409, "NAME_TAKEN", e.name + " is in this game already. Put this one in its place?");
+      // heroes know the one that is there by its id, so the new one takes that over
+      if (replace) { const k = next.findIndex(o => o && o.kind === e.kind && String(o.name).toLowerCase() === e.name.toLowerCase()); next[k] = { ...e, id: next[k].id }; return; }
+      const base = e.name.slice(0, 70) + " copy"; e.name = base; for (let n = 2; called(e.name); n++) e.name = base + " " + n;
+    }
+    if (at >= 0) next[at] = e; else next.push(e);
+  });
+  if (JSON.stringify(next) === JSON.stringify(before || [])) return;
+  if (next.length > GAME_ENTRIES) throw builderRefusal(507, "TOO_MANY", "A game holds up to " + GAME_ENTRIES + " things of your own.");
+  const heard = () => { rulesCache.cat = null; for (const kind of HomebrewKinds.KINDS) if (!["effect", "npc", "condition"].includes(kind)) broadcast({ type: "rulesCatalog", kind }); for (const c of clients) tellHomebrewEffects(c, true); broadcastCatalog(); };
+  const undo = () => { state.builderEntries = before; if (before === undefined) delete state.builderEntries; rulesCache.cat = null; };
+  state.builderEntries = next; rulesCache.cat = null;
+  // one thing that refers to nothing would keep all the others out of the lists
+  const left = rulesCatalog().warnings.find(w => /^Installed homebrew left out/.test(w)); if (left) { undo(); throw builderRefusal(422, "NOT_USABLE", "This refers to something the game does not have, so it was not added."); }
+  try { save(true); } catch (e) { undo(); console.error("The game was not saved", e); throw builderRefusal(507, "SAVE_FAILED", "The game could not be saved, so nothing was added."); }
+  heard();
+}
+// with everything of the library it cannot do without
+const inBuilders = (kind, id) => builderLibrary.get(kind, id).catch(e => { if (e.status === 404) return null; throw e; });
+const wholeThing = copy => HomebrewBuilder.whole([copy], inBuilders).then(r => r.things);
+async function placeThing(copy, how) {
+  if (copy.kind === "monster") return changeRunningGame(() => placeInGame(copy, how));
+  const things = await wholeThing(copy).catch(e => { throw e.status ? builderRefusal(e.status, e.code, e.message) : e; }); return changeRunningGame(() => placeEntries(things, how));
+}
 // What was added to a game while it was closed goes in when it is opened. One of a name that is taken comes in as a copy.
 async function builderDeliveries() {
   if (!BUILDERS) return;
   const gameId = GAME_ID;
   try {
-    const names = await builderLibrary.deliver(gameId, copy => changeRunningGame(() => placeInGame(copy, { gameId, another: true })), (w, e) => console.error("Something waiting for game " + gameId + " was not added: " + e.message));
+    const names = await builderLibrary.deliver(gameId, copy => placeThing(copy, { gameId, another: true }), (w, e) => console.error("Something waiting for game " + gameId + " was not added: " + e.message));
     if (names.length) console.log(names.length + " thing(s) from the builders added to game " + gameId + ".");
   } catch (e) { console.error("What waits for game " + gameId + " could not be read: " + e.message); }
 }
@@ -13782,7 +13837,7 @@ function builderTarget(req, url, kind, { game, campaign, replace }) {
     const at = { type: "game", id: g.id, name: g.name };
     if (g.mode === "authoring") { if (!does.toCampaign) throw builderRefusal(409, "NOT_THERE", "This cannot be added there."); return { ...at, place: intoFolders(() => [library.contentDir(g)]) }; }
     if (!does.toGame) throw builderRefusal(409, "NOT_THERE", "This cannot be added to a game.");
-    return { ...at, later: g.id !== GAME_ID, place: copy => changeRunningGame(() => placeInGame(copy, { gameId: g.id, replace: again })) };
+    return { ...at, later: g.id !== GAME_ID, place: copy => placeThing(copy, { gameId: g.id, replace: again }) };
   }
   if (!mayLeaveRunningGame(req, url)) throw builderRefusal(403, "DM_KEY_REQUIRED", "Changing the campaign library needs the DM key of the game being played.");
   const c = library.campaign(campaign);
@@ -13828,6 +13883,55 @@ function builderRoute(req, res, url, p) {
   if (req.method === "PUT") return post(async input => json(200, await builderLibrary.put({ ...input, kind, id })));
   if (req.method === "DELETE") return answer(async () => json(200, { deleted: await builderLibrary.remove(kind, id, Number(url.searchParams.get("rev"))) }));
   return only("GET", "PUT", "DELETE");
+}
+
+// ----- the Homebrew Builder: /api/homebrew-builder/... (docs/homebrew-builder.md) -----
+// What its page needs beside the library: a check, the originals of the free rules, files read and made. Nothing here touches a game.
+let builderOriginals = null;
+const originalsHere = () => { if (!builderOriginals) { rulesCatalog(); builderOriginals = HomebrewBuilder.originals(require("./storage/built-in.js").load()[0].pack, srdFiles); } return builderOriginals; };
+function homebrewBuilderRoute(req, res, url, p) {
+  const json = (status, out) => v1Json(res, status, out), only = m => { res.setHeader("Allow", m); return v1Error(res, 405, "METHOD_NOT_ALLOWED", "Use " + m + "."); }, from = senderConnection(req);
+  if (!BUILDERS) return v1Error(res, 404, "BUILDERS_OFF", "The builders are switched off on this server. BUILDERS=1 turns them on.");
+  if (!dashboardAllowed(req)) return v1Error(res, ...dashboardRefusal(req));
+  if (from && !from.dm) return v1Error(res, 403, "DM_REQUIRED", "Only the DM can use the library of the builders.");
+  const answer = act => { Promise.resolve().then(act).catch(e => {
+    if (res.headersSent || res.destroyed) return;
+    if (e instanceof HomebrewBuilder.BuilderError || e instanceof BuilderLibrary.BuilderError) return json(e.status, { error: { code: e.code, message: e.message, ...(e.findings ? { findings: e.findings } : {}) } });
+    console.error("The Homebrew Builder failed (" + p + ")", e); return v1Error(res, 500, "SERVER", "The server could not do that. Its log says why.");
+  }); };
+  const post = act => req.method !== "POST" ? only("POST") : body(req, res, BRING_BYTES, b => {
+    let input; try { input = JSON.parse(b.toString("utf8") || "{}"); if (!input || typeof input !== "object" || Array.isArray(input)) throw 0; } catch { return v1Error(res, 400, "BAD_REQUEST", "The request could not be read."); }
+    return answer(() => act(input));
+  });
+  const one = p.slice("/api/homebrew-builder/".length).match(/^originals\/([a-z-]{1,40})(?:\/([a-z0-9-]{1,80}))?$/);
+  if (one) {
+    if (req.method !== "GET") return only("GET");
+    return answer(() => { if (!one[2]) return json(200, { things: originalsHere().list(one[1]) }); const e = originalsHere().get(one[1], one[2]); return e ? json(200, e) : v1Error(res, 404, "NOT_FOUND", "The free rules have no such thing."); });
+  }
+  // what is in the library may be referred to as well
+  const known = async () => new Set([...shippedRules(), ...WorkshopLibrary.freeMonsters().keys(), ...(await builderLibrary.list()).map(HomebrewBuilder.keyOf)]);
+  if (p === "/api/homebrew-builder/check") return post(async ({ entries, source }) => json(200, { things: HomebrewBuilder.check(entries, { known: await known(), ...(source && typeof source === "object" ? { source } : {}) }) }));
+  if (p === "/api/homebrew-builder/open") return post(({ file }) => json(200, HomebrewBuilder.open(file)));
+  if (p === "/api/homebrew-builder/table") return post(({ text, kind, weight }) => json(200, HomebrewBuilder.table(text, { kind, weight })));
+  // things that were checked, kept in the library with ids of their own
+  if (p === "/api/homebrew-builder/bring") return post(async ({ entries, head }) => {
+    const h = head && typeof head === "object" ? head : {}, source = h.source && typeof h.source === "object" ? h.source : null;
+    const seen = HomebrewBuilder.check(entries, { known: await known(), ...(source ? { source } : {}) }), bad = seen.find(e => e.problems.length || e.status === "unchecked");
+    if (bad) throw builderRefusal(422, "NOT_USABLE", `"${bad.name || bad.id}" cannot be kept yet: ${bad.problems.length ? bad.problems[0].message : "it was not checked."}`);
+    // they are kept a part at a time, so whether there is room for all is asked first
+    const there = await builderLibrary.list(), count = (list, kind) => list.filter(e => e.kind === kind).length;
+    if (entries.some(e => count(there, e.kind) + count(entries, e.kind) > BuilderLibrary.LIMITS.each)) throw builderRefusal(507, "LIBRARY_FULL", "The library holds up to " + BuilderLibrary.LIMITS.each + " things of a kind. Delete some first.");
+    const things = HomebrewBuilder.arrive(entries, { source, license: h.license, author: typeof h.author === "string" ? h.author.trim().slice(0, 120) : "" }, BuilderLibrary.idFor), kept = [];
+    for (let i = 0; i < things.length; i += BuilderLibrary.LIMITS.atOnce) kept.push(...await builderLibrary.create(things.slice(i, i + BuilderLibrary.LIMITS.atOnce), { withIds: true }));
+    return json(201, { things: kept.map(({ kind, id, name }) => ({ kind, id, name })) });
+  });
+  // one homebrew file of the things that are named, with what they cannot do without
+  if (p === "/api/homebrew-builder/file") return post(async ({ things, title, author, share }) => {
+    if (!Array.isArray(things) || !things.length || things.length > HomebrewBuilder.LIMITS.entries) throw builderRefusal(400, "BAD_REQUEST", "Tick what the file is to hold.");
+    const chosen = []; for (const t of things) chosen.push(await builderLibrary.get(String(t && t.kind), String(t && t.id)));
+    const { things: all, added } = await HomebrewBuilder.whole(chosen, inBuilders); return json(200, { ...HomebrewBuilder.file(all, { title, author, share: share === true }), added });
+  });
+  return v1Error(res, 404, "NOT_FOUND", "Not found.");
 }
 
 // ----- managing the library (docs/dm-dashboard.md, Managing the library): what a saved game holds; rename, duplicate and delete a

@@ -21,4 +21,4 @@ It is off unless the server is started with `BUILDERS=1` (`DVTT_BUILDERS=1` in `
 
 Every request to add carries an `operationId`; sent twice, it is done once. A copy for a game that is not open waits in the library as it was, and goes in when the game is opened. Then a name that is taken is given to it as "... copy". A copy for a campaign goes into the campaign and into the Create sessions of it whose DM is asking, so that saving such a session does not take it out again.
 
-A game keeps its copies in the saved game (`builderCreatures`), up to 200, so they are in its backups and stay when the library's own is changed or deleted.
+A game keeps its copies in the saved game (monsters in `builderCreatures`, up to 200; everything else in `builderEntries`, up to 1,000), so they are in its backups and stay when the library's own is changed or deleted.

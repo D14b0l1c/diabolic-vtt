@@ -133,7 +133,7 @@
   // The running game, for the join screen: whether a player needs a code. Asked once when the page loads.
   async function loadRunning() {
     try { running = await (await fetch("/api/games/running")).json(); } catch { running = null; }
-    const builders = $("#toMonsters"); if (builders) builders.hidden = !(running && running.builders); // the server's BUILDERS switch
+    for (const id of ["#toMonsters", "#toHomebrew"]) if ($(id)) $(id).hidden = !(running && running.builders); // the server's BUILDERS switch
     // the code box is never on the first screen: it shows under Join as Player, Join a game. The DM's button opens the DM's games.
     if (oneCode()) {
       $("#joinCode").placeholder = "Game code"; $("#joinCode").setAttribute("aria-label", "Game code");
