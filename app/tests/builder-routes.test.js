@@ -23,7 +23,7 @@ test("a monster is made, changed on one of two screens, renamed, copied and dele
   assert.equal((await ask("POST", at + "/copy", {}))[1].name, "Ice Goblin copy");
   const bad = await ask("PUT", at, { rev: 2, data: { ...goblin, ac: "very" } }); assert.deepEqual(code(bad), [400, "NOT_USABLE"]); assert.ok(bad[1].error.findings.some(x => x.path === "/data/ac"));
   assert.deepEqual(code(await ask("DELETE", at + "?rev=1")), [409, "CHANGED_MEANWHILE"]); assert.equal((await ask("DELETE", at + "?rev=2"))[0], 200); assert.deepEqual(code(await ask("GET", at)), [404, "NOT_FOUND"]);
-  assert.deepEqual(code(await ask("POST", "/api/builder/map", { name: "x", data: {} })), [404, "UNKNOWN_KIND"]); assert.deepEqual(code(await ask("PATCH", "/api/builder/monster", {})), [405, "METHOD_NOT_ALLOWED"]);
+  assert.deepEqual(code(await ask("POST", "/api/builder/boat", { name: "x", data: {} })), [404, "UNKNOWN_KIND"]); assert.deepEqual(code(await ask("PATCH", "/api/builder/monster", {})), [405, "METHOD_NOT_ALLOWED"]);
   const player = await f.screen("player", "Player One"); assert.deepEqual(code(await ask("GET", "/api/builder/monster", undefined, [], { "x-connection": player.id })), [403, "DM_REQUIRED"]);
 });
 

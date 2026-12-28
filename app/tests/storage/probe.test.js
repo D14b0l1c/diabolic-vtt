@@ -63,7 +63,7 @@ test("on an unsupported Node.js nothing is made in a new data folder and nothing
 test("a full disk is said to be one, and not blamed on the Node.js", async t => {
   const load = altered(sql => { if (/CREATE TABLE/.test(sql)) throw Object.assign(new Error("database or disk is full"), { code: "ERR_SQLITE_ERROR", errcode: 13 }); });
   const { dir } = await installed(t), before = tree(dir);
-  await assert.rejects(Client.open(dir, { load }), e => { assert.equal(e.code, "STORAGE_FULL"); assert.match(e.message, /is full/); assert.doesNotMatch(e.message, /Node\.js/); return true; });
+  await assert.rejects(Client.open(dir, { load }), e => { assert.equal(e.code, "STORAGE_FULL"); assert.match(e.message, /no room left/); assert.doesNotMatch(e.message, /Node\.js/); return true; });
   assert.deepEqual(tree(dir), before);
 });
 
