@@ -8,6 +8,7 @@
 const { StorageError } = require("./contract.js");
 const Documents = require("./compat/documents.js");
 const Layout = require("./compat/layout.js");
+const Rows = require("./game-rows.js");
 const Rulesets = require("../engine/rulesets.js");
 const { MAX_BYTES } = require("../engine/map-configuration.js");
 
@@ -53,6 +54,20 @@ function create({ games, active, heroes }) {
   function custom(gameId, raw) {
     const text = JSON.stringify(raw ?? []);
     if (text !== committed(gameId).custom && edited(gameId)?.text !== undefined) edit(gameId).custom = text;
+  }
+
+  // So are its characters, fights and gear (game-rows.js), told in the same way. state: the live game the text was made from. Only what the
+  // turn changed in them goes to the database.
+  function rows_(gameId, state) {
+    const e = edited(gameId);
+    if (e?.text === undefined) return;
+    try { e.units = { of: e.text, by: Rows.units(state) }; } catch { delete e.units; } // the database tries it with the text, and says when it cannot
+  }
+  // null when it is for the database to make them from the text: of a game that is new, a copy or not read here
+  function rowsChanged(gameId, e) {
+    if (e.units?.of !== e.text || !docs.has(gameId) || docs.get(gameId).text === null) return null;
+    const was = docs.get(gameId);
+    try { return Rows.changes(was.units ??= Rows.units(JSON.parse(was.text)), e.units.by); } catch { return null; }
   }
 
   // ---------- the records (storage/legacy/game-records.js) ----------
@@ -119,11 +134,11 @@ function create({ games, active, heroes }) {
   function take(running) {
     const at = Date.now(), ids = new Set([running, ...change.games.keys()]);
     const game = gameId => {
-      const e = change.games.get(gameId) ?? { setups: new Map() }, row = rows.get(gameId);
+      const e = change.games.get(gameId) ?? { setups: new Map() }, row = rows.get(gameId), changed = e.text === undefined ? null : rowsChanged(gameId, e);
       return {
         gameId, epoch: row?.epoch ?? 1, rev: row?.rev ?? 0, ...(e.replaced && { replaced: true }),
         ...(!row && e.copyOf && { copyOf: e.copyOf }), ...(!row && { create: { ruleset: Rulesets.DEFAULT, layout: gameId === Layout.ROOT_ID ? "root" : "folder" } }),
-        ...(e.record && { record: { record: e.record.record, joinCode: e.record.joinCode, dmKeyHash: e.record.dmKeyHash } }), ...(e.text !== undefined && { state: { savedAt: at, text: e.text } }),
+        ...(e.record && { record: { record: e.record.record, joinCode: e.record.joinCode, dmKeyHash: e.record.dmKeyHash } }), ...(e.text !== undefined && { state: { savedAt: at, text: e.text, ...(changed && { rows: changed }) } }),
         ...(e.setups.size && { setups: [...e.setups].map(([key, s]) => (s ? { key, map: s.map, savedAt: s.savedAt, text: s.text } : { key, savedAt: at })) }), ...(e.names && { names: e.names }),
         ...(e.custom !== undefined && { custom: Documents.customEntries(JSON.parse(e.custom)) })
       };
@@ -140,10 +155,10 @@ function create({ games, active, heroes }) {
   function settle(plan, numbers) {
     for (const g of plan.games) {
       const e = change.games.get(g.gameId), at = numbers.find(n => n.gameId === g.gameId), row = rows.get(g.gameId) ?? { gameId: g.gameId, record: "{}", savedAt: null };
-      const known = isOpen(g.gameId), old = known ? committed(g.gameId) : nothing, next = { text: old.text, setups: new Map(old.setups), names: old.names, custom: old.custom };
+      const known = isOpen(g.gameId), old = known ? committed(g.gameId) : nothing, next = { text: old.text, setups: new Map(old.setups), names: old.names, custom: old.custom, units: old.units };
       rows.set(g.gameId, { ...row, epoch: at.epoch, rev: at.rev, ...(e?.record && { ...e.record }), ...(g.state && { savedAt: g.state.savedAt }) });
       if (e) {
-        if (e.text !== undefined) next.text = e.text;
+        if (e.text !== undefined) { next.text = e.text; next.units = e.units?.of === e.text ? e.units.by : undefined; }
         if (e.names) next.names = e.names;
         if (e.custom !== undefined) next.custom = e.custom;
         for (const [key, s] of e.setups) if (s) next.setups.set(key, s); else next.setups.delete(key);
@@ -164,7 +179,7 @@ function create({ games, active, heroes }) {
   }
 
   return {
-    states, records, setups, heroes: heroStore, custom, copyGame, put, isOpen, hasChanges, take, settle, drop,
+    states, records, setups, heroes: heroStore, custom, rows: rows_, copyGame, put, isOpen, hasChanges, take, settle, drop,
     // An older copy was put in the place of this game: commands of before count no more.
     replaced(gameId) { edit(gameId).replaced = true; },
     // Files are no part of a commit. What takes one away waits until the commit is made; what made one is undone when it is not.

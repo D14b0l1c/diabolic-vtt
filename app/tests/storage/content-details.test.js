@@ -15,6 +15,7 @@ const Packs = require("../../engine/built-in-packs.js");
 const Classes = require("../../engine/classes-2014.js");
 const Races = require("../../engine/races-2014.js");
 const Details = require("../../storage/sqlite/details.js");
+const Migrations = require("../../storage/sqlite/migrations/index.js");
 const Repository = require("../../storage/repositories/content.js");
 const Games = require("../../storage/repositories/games.js");
 const BuiltIn = require("../../storage/built-in.js");
@@ -208,7 +209,10 @@ test("two campaigns whose collections and entries have the same ids do not mix; 
 });
 
 // ---------- upgrade, damage ----------
-const DROP = db => { for (const n of [...Details.TABLES, "release_details"].reverse()) db.exec(`DROP TABLE ${n}`); };
+const DROP = db => { // the tables of every step after the third
+  const later = Migrations.loadMigrations().filter(m => m.version > 3).flatMap(m => [...m.sql.matchAll(/^CREATE TABLE (\w+)/gm)].map(x => x[1]));
+  db.exec("PRAGMA foreign_keys = OFF"); for (const n of later.reverse()) db.exec(`DROP TABLE ${n}`);
+};
 // A database as the program before step 4 left it, with releases in it: made by today's, then taken back to step 3.
 async function before(t, shipped, packs = []) {
   const at = await library(t, shipped), exported = {};
@@ -216,7 +220,7 @@ async function before(t, shipped, packs = []) {
   await at.use(Object.values(at.releases));
   for (const [id, r] of Object.entries(at.releases)) exported[id] = (await at.repo.exportRelease(r, { principal: Object.hasOwn(Packs.COLLECTIONS, id) ? BuiltIn.PRINCIPAL : "dm" })).text;
   await at.storage.close();
-  raw(at.file, db => { DROP(db); db.exec("DELETE FROM schema_migrations WHERE version = 4; PRAGMA user_version = 3"); });
+  raw(at.file, db => { DROP(db); db.exec("DELETE FROM schema_migrations WHERE version > 3; PRAGMA user_version = 3"); });
   return { ...at, exported };
 }
 
@@ -224,7 +228,7 @@ test("a database of step 3 is upgraded when asked, and gets the rows of the rele
   const at = await before(t, [SRD, ...(absent(HALLOWEEN) ? [] : [HALLOWEEN])], [pack("pier", "1.0.0", [entry("npc", "ada", { race: "Elf" })])]);
   await assert.rejects(opened(t, at.dir), refusal("SCHEMA_OUTDATED"));
   const storage = await opened(t, at.dir, { migrate: true }), repo = Repository.create(storage);
-  assert.deepEqual([storage.health().applied, storage.health().schemaVersion], [[4], 4]);
+  assert.deepEqual([storage.health().applied, storage.health().schemaVersion], [[4, 5], 5]);
   assert.deepEqual(await repo.checkDetails(), { ok: true, releases: [], wrong: [] });
   assert.equal((await storage.call("database.check")).ok, true);
   assert.deepEqual(names(await repo.findDefinitions({ gameId: "main", role: "dm", kind: "npc", filters: { race: "elf" } })), ["ada"]);

@@ -4,6 +4,7 @@
 // An "add" writes rows that are not there yet; the same one twice breaks a rule of the database and changes nothing.
 const { StorageError } = require("../contract.js");
 const { UNMEASURED, assetKey, rulesetOf, keepRuleset, fileSpelling } = require("./content.js");
+const GameRows = require("./game-rows.js");
 
 const now = () => new Date().toISOString();
 const plain = r => ({ ...r });
@@ -32,11 +33,12 @@ const HANDLERS = {
   "game.access": (db, { gameId }) => { const r = db.prepare("SELECT join_code AS joinCode, dm_key_hash AS dmKeyHash FROM games WHERE game_id = ?").get(gameId); return r ? plain(r) : null; },
   "game.active": db => plain(db.prepare("SELECT active_game_id AS gameId, active_note AS note FROM installation").get()),
   "game.activate": (db, { gameId, note = null }) => { db.prepare("UPDATE installation SET active_game_id = ?, active_note = ?").run(gameId, note); return { gameId }; },
-  "state.add": (db, { gameId, format, savedAt, text }) => { db.prepare("INSERT INTO snapshots (game_id, format, saved_at, payload) VALUES (?, ?, ?, ?)").run(gameId, format, savedAt, text); return { gameId }; },
+  "state.add": (db, { gameId, format, savedAt, text }) => { db.prepare("INSERT INTO snapshots (game_id, format, saved_at, payload) VALUES (?, ?, ?, ?)").run(gameId, format, savedAt, text); GameRows.whole(db, gameId, db.prepare("SELECT epoch, rev FROM games WHERE game_id = ?").get(gameId), text); return { gameId }; },
   "state.read": (db, { gameId }) => { const r = db.prepare("SELECT g.rev, g.epoch, s.format, s.saved_at AS savedAt, s.payload AS text FROM snapshots s JOIN games g USING (game_id) WHERE s.game_id = ?").get(gameId); return r ? plain(r) : null; },
   "custom.add": (db, { gameId, entries }) => {
     const put = db.prepare("INSERT INTO custom_entries (game_id, public_id, position, kind, name, body) VALUES (?, ?, ?, ?, ?, ?)");
     for (const e of entries) put.run(gameId, e.key, e.position, e.kind, e.name, e.body);
+    GameRows.matchAgain(db, gameId);
     return { added: entries.length };
   },
   "custom.list": (db, { gameId }) => db.prepare("SELECT public_id AS key, position, kind, name, body FROM custom_entries WHERE game_id = ? ORDER BY position").all(gameId).map(plain),
@@ -76,6 +78,7 @@ const HANDLERS = {
     db.prepare("INSERT INTO hero_library (hero_id, removed, picture_path, saved_at, document) VALUES (?, ?, ?, ?, ?)").run(heroId, Number(removed), picturePath, savedAt, text);
     const put = db.prepare("INSERT INTO hero_seen (hero_id, game_id, position, hash) VALUES (?, ?, ?, ?)");
     seen.forEach((s, i) => put.run(heroId, s.gameId, i, s.hash));
+    GameRows.writeHero(db, heroId, removed, text);
     return { heroId };
   },
   "hero.list": db => db.prepare("SELECT hero_id AS heroId, removed, picture_path AS picturePath, saved_at AS savedAt FROM hero_library ORDER BY hero_id").all().map(h => ({ ...h, removed: yes(h.removed) })),

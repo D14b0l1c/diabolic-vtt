@@ -2,6 +2,8 @@
 // What the rest of the program may ask of the database, and what it is told when that fails (docs/engineering/sqlite-foundation.md).
 // Plain data only: no SQL, no files, nothing from node:sqlite. Both sides of the worker check a request against this list.
 
+const { TABLES } = require("./game-rows.js");
+
 // code: what it means, in words an owner can act on
 const CODES = {
   RUNTIME_UNSUPPORTED: "This Node.js cannot run the database safely.",
@@ -39,6 +41,7 @@ const CODES = {
   COMMIT_UNCERTAIN: "It is not known whether the change was saved. Look at what is saved before trying again.",
   WORKER_CRASHED: "The database worker stopped.",
   NOT_OPEN: "The database is not open.",
+  ROWS_OUTDATED: "The rows of this game's characters are not those of the saved game. They are made again when the game is opened.",
   INTERNAL: "The database failed in an unexpected way."
 };
 
@@ -83,6 +86,12 @@ const FILE = { path: PATH, kind: SLUG, gameId: optional(SLUG), bytes: whole(0, N
 const COUNT = whole(1, Number.MAX_SAFE_INTEGER), ANY = v => typeof v === "string";
 const CUSTOM = { key: text(200), position: INDEX, kind: SLUG, name: WORD, body: FILE_TEXT };
 const HERO = { heroId: ANY, removed: flag, picturePath: optional(PATH), savedAt: MOMENT, text: FILE_TEXT, seen: list(1000000, record({ gameId: ANY, hash: ANY })) };
+
+// Characters, fights and gear as rows (storage/game-rows.js). reader says for whom the answer is; there is no default, so that a player is
+// never given the DM's by a slip. player: the name the server knows the player by.
+const FOR = { gameId: SLUG, reader: oneOf("dm", "player"), player: optional(text(1000)) }, NAME = text(8000);
+const COLUMN = v => v === null || typeof v === "string" || (typeof v === "number" && Number.isFinite(v)), CHANGED = v => Array.isArray(v) && v.length === 2 && Object.hasOwn(TABLES, v[0]) && Array.isArray(v[1]) && v[1].every(COLUMN);
+const ROWS = record({ put: list(1000000, v => CHANGED(v) && v[1].length === TABLES[v[0]].cols.length), drop: list(1000000, v => CHANGED(v) && v[1].length === TABLES[v[0]].key) });
 
 // kind: "read" changes nothing; "write" is one transaction, kept whole or not at all; "care" looks after the file itself.
 // A later part of the program adds its operation here and its SQL in sqlite/operations.js, sqlite/content.js, sqlite/saved-games.js or sqlite/play.js.
@@ -134,10 +143,10 @@ const OPERATIONS = {
   "hero.list": { kind: "read", args: {} },
   "hero.read": { kind: "read", args: { heroId: v => typeof v === "string" } },
   // The running game: asked for through play.js. One commit is everything that one turn changed, with its receipt. Of each game: what
-  // it was made on (epoch, rev), and only the parts that changed. A setup without a text is taken away. copyOf: a new game uses the collections that this one uses. removed: games that are deleted. passing: the receipt is kept for a time only.
+  // it was made on (epoch, rev), and only the parts that changed. A setup without a text is taken away. copyOf: a new game uses the collections that this one uses. rows: what the new live game changes in its rows, if that was worked out; else they are all made again. removed: games that are deleted. passing: the receipt is kept for a time only.
   "game.commit": { kind: "write", args: {
     games: v => v.length > 0 && list(20, record({ gameId: SLUG, epoch: COUNT, rev: whole(0, Number.MAX_SAFE_INTEGER), replaced: optional(flag), create: optional(record({ ruleset: RULESET, layout: oneOf("root", "folder") })), copyOf: optional(SLUG),
-      record: optional(record({ record: text(1000000), joinCode: optional(WORD), dmKeyHash: optional(WORD) })), state: optional(record({ savedAt: MOMENT, text: FILE_TEXT })),
+      record: optional(record({ record: text(1000000), joinCode: optional(WORD), dmKeyHash: optional(WORD) })), state: optional(record({ savedAt: MOMENT, text: FILE_TEXT, rows: optional(ROWS) })),
       setups: optional(list(100000, record({ key: HEX, map: optional(text(100000)), savedAt: MOMENT, text: optional(FILE_TEXT) }))), names: optional(list(100000, record({ file: ANY, name: ANY }))),
       custom: optional(list(100000, record(CUSTOM))) }))(v),
     removed: optional(list(20, record({ gameId: SLUG, epoch: COUNT, rev: whole(0, Number.MAX_SAFE_INTEGER) }))),
@@ -146,6 +155,16 @@ const OPERATIONS = {
   "receipt.read": { kind: "read", args: { gameId: SLUG, epoch: COUNT, principal: PRINCIPAL, command: JOB_ID } },
   // the same, with the revision up to which receipts of this game were thrown away: { receipt, forgotten }
   "command.look": { kind: "read", args: { gameId: SLUG, epoch: COUNT, principal: PRINCIPAL, command: JOB_ID } },
+  // The game in rows: asked for through repositories/actors.js. A copy of what the live game says; nothing is played from it.
+  "rows.check": { kind: "read", args: { gameId: SLUG } },
+  "rows.checkHeroes": { kind: "read", args: {} },
+  "rows.wanted": { kind: "read", args: { gameId: optional(SLUG) } },
+  "rows.rebuild": { kind: "write", args: { gameId: SLUG } },
+  "rows.rebuildHeroes": { kind: "write", args: {} },
+  "actor.list": { kind: "read", args: { ...FOR, role: optional(oneOf("hero", "monster", "npc", "companion")) } },
+  "actor.read": { kind: "read", args: { ...FOR, actorId: NAME } },
+  "holding.list": { kind: "read", args: { ...FOR, actorId: optional(NAME) } },
+  "fight.read": { kind: "read", args: { ...FOR, map: optional(NAME) } },
   "import.begin": { kind: "write", args: { id: JOB_ID, source: DIGEST } },
   "import.files": { kind: "write", args: { id: JOB_ID, files: list(1000, record({ ...FILE, digest: DIGEST, place: oneOf("rows", "file", "left-out"), same: optional(oneOf("bytes", "json")) })) } },
   "import.issues": { kind: "write", args: { id: JOB_ID, issues: list(1000, record({ code: CODE, blocking: flag, path: v => typeof v === "string", gameId: optional(SLUG), detail: text(1000), digest: optional(DIGEST), bytes: optional(whole(1, Number.MAX_SAFE_INTEGER)) })) } },

@@ -204,6 +204,7 @@ function writeTurn() {
   gameStates.save(GAME_ID, text);
   if (!changed) return;
   PLAY.custom(GAME_ID, state.customContent);
+  PLAY.rows(GAME_ID, state);
   keepHeroes();
 }
 // Save to library while playing from the database: the setups and names are there, and the campaign's earlier version stays beside the new

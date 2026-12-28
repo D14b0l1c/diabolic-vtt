@@ -1,0 +1,223 @@
+"use strict";
+// The SQL behind the characters, fights, gear, spells and effects of a game as rows (storage/game-rows.js), and those of the saved heroes.
+// The live game in snapshots owns all of it. The rows are written in the transaction that saves the game; when they cannot be made, the game
+// is saved all the same, all rows of it are taken away and game_rows says so. Nothing reads rows that are not those of the live game.
+const crypto = require("node:crypto");
+const { StorageError } = require("../contract.js");
+const { mapError } = require("./connection.js");
+const Rows = require("../game-rows.js");
+
+const TABLES = Object.entries(Rows.TABLES), NAMES = Object.keys(Rows.TABLES), HERO_NAMES = Object.keys(Rows.HERO_TABLES);
+const marks = n => Array(n).fill("?").join(", ");
+const PLAN = Object.fromEntries(TABLES.map(([name, { key, pin, cols }]) => {
+  const all = ["game_id", ...cols, ...(pin ? Rows.PIN : [])], keys = all.slice(0, key + 1);
+  return [name, { put: `INSERT INTO ${name} (${all.join(", ")}) VALUES (${marks(all.length)}) ON CONFLICT (${keys.join(", ")}) DO UPDATE SET ${all.slice(key + 1).map(c => c + " = excluded." + c).join(", ") || "game_id = excluded.game_id"}`,
+    drop: `DELETE FROM ${name} WHERE ${keys.map(k => k + " = ?").join(" AND ")}`, read: `SELECT ${all.slice(1).join(", ")} FROM ${name} WHERE game_id = ?`, key, cols, pin }];
+}));
+const kept = new WeakMap(); // connection -> its prepared statements
+const statement = (db, sql) => { if (!kept.has(db)) kept.set(db, new Map()); const of = kept.get(db); if (!of.has(sql)) of.set(sql, db.prepare(sql)); return of.get(sql); };
+
+// ---------- which entry of a collection is meant ----------
+// Only an exact key of what the game uses. An id without a collection is one of the application's own rulebook, as the builder reads it, and
+// means an entry only when one kind alone has it. Answers [resolution, release, key, kind].
+const OWN = "srd-5-1";
+function matcher(db, gameId) {
+  const some = statement(db, "SELECT 1 FROM game_bindings WHERE game_id = ? LIMIT 1").get(gameId), one = "SELECT release_id AS r, kind FROM game_bindings WHERE game_id = ? AND public_id = ?", custom = "SELECT 1 FROM custom_entries WHERE game_id = ? AND public_id = ?", known = new Map();
+  const find = (id, kinds) => {
+    if (id.startsWith("custom:")) return [statement(db, custom).get(gameId, id) ? "custom" : "unmatched", null, null, null];
+    const keys = some ? (id.includes(":") ? [id] : kinds.map(k => OWN + ":" + k + ":" + id)) : [], hits = keys.map(k => [k, statement(db, one).get(gameId, k)]).filter(([, h]) => h && kinds.includes(h.kind));
+    return hits.length === 1 ? ["pinned", hits[0][1].r, hits[0][0], hits[0][1].kind] : ["unmatched", null, null, null];
+  };
+  return (id, kinds) => { const k = kinds[0] + " " + id; if (!known.has(k)) known.set(k, find(id, kinds)); return known.get(k); };
+}
+// A row's values as they go into the table: with the entry it means, where the game's own part left that open
+function complete(name, values, match) {
+  const { cols, pin } = PLAN[name];
+  if (!pin) return values;
+  const id = values[cols.indexOf("written_id")], at = cols.indexOf("resolution");
+  if (id === null || values[at] !== null) return [...values, null, null, null];
+  const [resolution, ...entry] = match(id, pin);
+  return [...values.with(at, resolution), ...entry];
+}
+// What the game uses, or its own entries, are others now: the rows that name an entry are looked up again.
+function matchAgain(db, gameId) {
+  const match = matcher(db, gameId);
+  for (const [name, { key, cols, pin }] of TABLES) if (pin) {
+    const keys = cols.slice(0, key), set = statement(db, `UPDATE ${name} SET resolution = ?, release_id = ?, definition_key = ?, definition_kind = ? WHERE game_id = ? AND ${keys.map(k => k + " = ?").join(" AND ")}`);
+    for (const r of statement(db, `SELECT ${keys.join(", ")}, written_id, resolution, release_id, definition_key, definition_kind FROM ${name} WHERE game_id = ? AND resolution IN ('pinned', 'custom', 'unmatched')`).all(gameId)) {
+      const next = match(r.written_id, pin);
+      if ([r.resolution, r.release_id, r.definition_key, r.definition_kind].some((v, i) => v !== next[i])) set.run(...next, gameId, ...keys.map(k => r[k]));
+    }
+  }
+}
+
+// ---------- writing ----------
+function write(db, gameId, { put, drop }) {
+  const match = matcher(db, gameId);
+  for (const [name, values] of put) statement(db, PLAN[name].put).run(gameId, ...complete(name, values, match));
+  for (const [name, key] of drop) statement(db, PLAN[name].drop).run(gameId, ...key);
+}
+function clear(db, gameId) { for (const name of NAMES.toReversed()) statement(db, "DELETE FROM " + name + " WHERE game_id = ?").run(gameId); }
+const markOf = (db, gameId) => { const r = statement(db, "SELECT format, epoch, rev, state, problem FROM game_rows WHERE game_id = ?").get(gameId); return r ? { ...r } : null; };
+const mark = (db, gameId, { epoch, rev }, problem = null) => statement(db, "INSERT INTO game_rows (game_id, format, epoch, rev, state, problem) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT (game_id) DO UPDATE SET format = excluded.format, epoch = excluded.epoch, rev = excluded.rev, state = excluded.state, problem = excluded.problem")
+  .run(gameId, Rows.FORMAT, epoch, rev, problem === null ? "ready" : "failed", problem);
+const isOf = (m, at) => !!m && m.format === Rows.FORMAT && m.epoch === at.epoch && m.rev === at.rev;
+// A fault of the rows is not one of the game: what they had written is undone and the change goes on. A full or failing disk is the change's.
+function apart(db, work, instead) {
+  db.exec("SAVEPOINT game_rows");
+  try { work(); } catch (e) {
+    const { code } = mapError(e);
+    if (!["CONSTRAINT", "INTERNAL"].includes(code)) throw e;
+    db.exec("ROLLBACK TO game_rows"); instead(code);
+  }
+  db.exec("RELEASE game_rows");
+}
+// All rows of a game from its text, in place of those it had. at: where the game stands
+function whole(db, gameId, at, text) {
+  apart(db, () => { clear(db, gameId); mark(db, gameId, at); write(db, gameId, { put: Rows.allRows(JSON.parse(text)), drop: [] }); },
+    code => { clear(db, gameId); mark(db, gameId, at, code); });
+}
+// The game was changed from before to after, in this transaction. text: its new live game, if that changed; rows: what that changes in the
+// rows of before, if the caller worked it out. Answers whether the rows are those of the game now.
+function follow(db, gameId, { before, after, text, rows }) {
+  const m = markOf(db, gameId), sound = isOf(m, before) && m.state === "ready";
+  if (text === undefined) { if (isOf(m, before)) mark(db, gameId, after, m.problem); return sound; }
+  if (isOf(m, before) && m.state === "failed" && rows) { mark(db, gameId, after, m.problem); return false; } // tried again when the game is opened, not at every step
+  if (sound && rows) apart(db, () => { write(db, gameId, rows); mark(db, gameId, after); }, code => { clear(db, gameId); mark(db, gameId, after, code); });
+  else whole(db, gameId, after, text);
+  return markOf(db, gameId).state === "ready";
+}
+
+// ---------- the saved heroes ----------
+const digestOf = text => "sha256:" + crypto.createHash("sha256").update(text).digest("hex");
+function clearHero(db, heroId) { for (const name of HERO_NAMES.toReversed()) statement(db, "DELETE FROM " + name + " WHERE hero_id = ?").run(heroId); }
+function writeHero(db, heroId, removed, text) {
+  apart(db, () => {
+    clearHero(db, heroId);
+    if (removed) return;
+    const { player, tables } = Rows.heroRows(JSON.parse(text), heroId);
+    for (const [name, list] of Object.entries(tables)) {
+      const own = name === "hero_sheets", cols = ["hero_id", ...(own ? ["format", "digest", "player"] : []), ...Rows.HERO_TABLES[name].cols], put = statement(db, `INSERT INTO ${name} (${cols.join(", ")}) VALUES (${marks(cols.length)})`);
+      for (const v of list) put.run(heroId, ...(own ? [Rows.FORMAT, digestOf(text), player] : []), ...v);
+    }
+  }, () => clearHero(db, heroId));
+}
+const heroSound = (db, { heroId, removed, text }) => { const r = statement(db, "SELECT format, digest FROM hero_sheets WHERE hero_id = ?").get(heroId); return removed ? !r : !!r && r.format === Rows.FORMAT && r.digest === digestOf(text); };
+const heroes = db => statement(db, "SELECT hero_id AS heroId, removed, document AS text FROM hero_library ORDER BY hero_id").all();
+const heroTables = (db, heroId) => Object.fromEntries(HERO_NAMES.map(n => [n, statement(db, "SELECT * FROM " + n + " WHERE hero_id = ?").all(heroId)]));
+
+// ---------- looking ----------
+const standing = (db, gameId) => statement(db, "SELECT epoch, rev FROM games WHERE game_id = ?").get(gameId);
+const readTables = (db, gameId) => Object.fromEntries(NAMES.map(n => [n, statement(db, PLAN[n].read).all(gameId)]));
+// Compares the rows of a game with its live game: { state, wrong: [text], notes }. state: "none" (never saved), "missing", "outdated", "failed"
+// or "ready". wrong is empty when every row is as it would be made now and the game can be put together again from them.
+function check(db, { gameId }) {
+  const saved = statement(db, "SELECT payload FROM snapshots WHERE game_id = ?").get(gameId), m = markOf(db, gameId), at = standing(db, gameId);
+  const state = !saved ? "none" : !m ? "missing" : m.state === "failed" ? "failed" : isOf(m, at) ? "ready" : "outdated";
+  if (!saved || !m || m.state === "failed") return { state, problem: m?.problem ?? null, wrong: saved && NAMES.some(n => statement(db, PLAN[n].read).get(gameId)) ? ["Rows were left behind."] : [], notes: [] };
+  const game = JSON.parse(saved.payload), have = readTables(db, gameId), match = matcher(db, gameId), wrong = [];
+  const want = Object.fromEntries(NAMES.map(n => [n, new Map()]));
+  for (const [name, values] of Rows.allRows(game)) want[name].set(JSON.stringify(values.slice(0, PLAN[name].key)), JSON.stringify(complete(name, values, match)));
+  for (const n of NAMES) {
+    let other = 0, extra = 0;
+    for (const r of have[n]) { const v = Object.values(r), k = JSON.stringify(v.slice(0, PLAN[n].key)); if (!want[n].has(k)) extra++; else if (want[n].get(k) !== JSON.stringify(v)) other++; want[n].delete(k); }
+    if (other || extra || want[n].size) wrong.push(`${n}: ${want[n].size} missing, ${extra} too many, ${other} different`);
+  }
+  let lost; try { lost = Rows.differences(game, have); } catch { lost = ["everything"]; }
+  if (lost.length) wrong.push("Not the same when put together again: " + lost.join(", "));
+  return { state, problem: null, wrong, notes: Rows.notes(game, have) };
+}
+// The saved heroes whose rows are not their document: [{ heroId, state }]; state is "missing", "outdated" or "different"
+function checkHeroes(db) {
+  return heroes(db).map(h => {
+    if (!heroSound(db, h)) return { heroId: h.heroId, state: statement(db, "SELECT 1 FROM hero_sheets WHERE hero_id = ?").get(h.heroId) ? "outdated" : "missing" };
+    if (h.removed) return null;
+    let same = false;
+    try { same = JSON.stringify(Rows.heroSheet(heroTables(db, h.heroId))) === JSON.stringify(JSON.parse(h.text).sheet ?? {}); } catch {}
+    return same ? null : { heroId: h.heroId, state: "different" };
+  }).filter(Boolean);
+}
+
+// What a read answers from: refused unless the rows are those of the live game, so that nobody is ever told what was so before.
+function current(db, gameId) {
+  const at = standing(db, gameId), m = at && markOf(db, gameId);
+  if (!at) throw new StorageError("NOT_FOUND", "game");
+  if (!isOf(m, at) || m.state !== "ready") throw new StorageError("ROWS_OUTDATED");
+}
+// A row for one who is not the DM is made here from the few columns a player may know, and never by taking away from a whole one. What the
+// fog, the walls and stealth hide is not in the database's hands: the caller still shows only what this player's heroes see.
+const SHOWN = "p.hidden = 0", HERO = "(a.role = 'hero' AND a.owner = :player)";
+const MINE = `(${HERO} OR EXISTS (SELECT 1 FROM actors h WHERE a.role = 'companion' AND h.game_id = a.game_id AND h.actor_id = a.companion_of AND ${HERO.replaceAll("a.", "h.")}))`; // a companion is its hero's
+const asDm = r => ({ ...r }), forDm = (r, dmOnly) => ({ ...r, dmOnly: !!dmOnly });
+const need = (db, gameId, reader, player) => { current(db, gameId); if (reader === "player" && !player) throw new StorageError("INVALID_ARGUMENT", "A player's view needs the player."); };
+const placesOf = (db, gameId, actorId, dm) => statement(db, "SELECT p.token_id AS tokenId, p.map, p.x, p.y, p.size, p.elevation, p.ground_level AS groundLevel" + (dm ? ", p.hidden IS NOT 0 AS dmOnly" : "") + " FROM placements p WHERE p.game_id = ? AND p.actor_id = ?" + (dm ? "" : " AND " + SHOWN) + " ORDER BY p.position").all(gameId, actorId).map(p => (dm ? forDm(p, p.dmOnly) : asDm(p)));
+const SEEN = "EXISTS (SELECT 1 FROM placements p WHERE p.game_id = a.game_id AND p.actor_id = a.actor_id AND " + SHOWN + ")";
+const OPEN = "(a.role IN ('hero', 'companion') OR " + SEEN + ")"; // a hero is known to the table; anybody else once a token of it is shown
+
+const HANDLERS = {
+  "rows.check": check,
+  "rows.checkHeroes": checkHeroes,
+  // Whether rows.rebuild, or without a game rows.rebuildHeroes, has something to do: a start on sound rows then writes nothing.
+  "rows.wanted": (db, { gameId }) => {
+    if (gameId === undefined) return heroes(db).some(h => !heroSound(db, h));
+    const at = standing(db, gameId), m = markOf(db, gameId);
+    return !!at && !!statement(db, "SELECT 1 FROM snapshots WHERE game_id = ?").get(gameId) && !(isOf(m, at) && m.state === "ready");
+  },
+  // Makes the rows of a game again when they are not those of its live game: missing, older, made by another version, or failed.
+  "rows.rebuild": (db, { gameId }) => {
+    const at = standing(db, gameId), saved = statement(db, "SELECT payload FROM snapshots WHERE game_id = ?").get(gameId), m = markOf(db, gameId);
+    if (!at || !saved) return { made: false, state: "none" };
+    if (isOf(m, at) && m.state === "ready") return { made: false, state: "ready" };
+    whole(db, gameId, at, saved.payload);
+    return { made: true, state: markOf(db, gameId).state };
+  },
+  "rows.rebuildHeroes": db => { let made = 0; for (const h of heroes(db)) if (!heroSound(db, h)) { writeHero(db, h.heroId, h.removed === 1, h.text); made++; } return { made }; },
+
+  "actor.list": (db, { gameId, reader, player, role = null }) => {
+    need(db, gameId, reader, player);
+    const dm = reader === "dm", cols = "a.actor_id AS actorId, a.role, coalesce(a.name, a.label) AS shownAs";
+    const list = dm ? statement(db, `SELECT ${cols}, a.name, a.race, a.level, a.hp, a.hp_max AS hpMax, a.temp_hp AS tempHp, a.ac, a.owner, a.companion_of AS companionOf, NOT ifnull(${OPEN}, 0) AS dmOnly FROM actors a WHERE a.game_id = :gameId AND (:role IS NULL OR a.role = :role) ORDER BY a.source, a.position`).all({ gameId, role })
+      : statement(db, `SELECT ${cols}, ifnull(${MINE}, 0) AS mine FROM actors a WHERE a.game_id = :gameId AND (:role IS NULL OR a.role = :role) AND ${OPEN} ORDER BY a.source, a.position`).all({ gameId, role, player });
+    return list.map(({ mine, dmOnly, ...a }) => (dm ? { ...forDm(a, dmOnly), places: placesOf(db, gameId, a.actorId, true) } : { ...a, mine: mine === 1, places: placesOf(db, gameId, a.actorId, false) }));
+  },
+  // One actor with everything the rows have of it, for the DM and for the player whose hero or companion it is. null for anybody else, as if
+  // it were not there.
+  "actor.read": (db, { gameId, reader, player, actorId }) => {
+    need(db, gameId, reader, player);
+    const dm = reader === "dm", a = dm ? statement(db, `SELECT a.*, NOT ifnull(${OPEN}, 0) AS dm_only FROM actors a WHERE a.game_id = :gameId AND a.actor_id = :actorId`).get({ gameId, actorId })
+      : statement(db, `SELECT a.*, 0 AS dm_only FROM actors a WHERE a.game_id = :gameId AND a.actor_id = :actorId AND ${MINE}`).get({ gameId, actorId, player });
+    if (!a) return null;
+    const { game_id, dm_only, position, rest, counted_in_game, ...own } = a;
+    const all = (table, by = "actor_id", more = "") => statement(db, `SELECT * FROM ${table} WHERE game_id = ? AND ${by} = ?${more}`).all(gameId, actorId).map(({ game_id: _, actor_id, rest: __, ...r }) => r);
+    const fx = all("active_effects", "target_actor", (dm ? "" : " AND secret = 0") + " ORDER BY position").map(({ source, source_actor, turn_of, ...e }) => (dm ? { ...forDm(e, e.secret), source, source_actor, turn_of } : e)); // who put it on may be somebody unseen
+    const clocks = new Map(statement(db, "SELECT clock_id, clock FROM effect_clocks WHERE game_id = ?").all(gameId).map(c => [c.clock_id, c.clock]));
+    return { ...own, ...(dm && { dmOnly: dm_only === 1 }), places: placesOf(db, gameId, actorId, dm), scores: all("actor_scores"), skills: all("actor_skills", "actor_id", " ORDER BY position"), classes: all("actor_classes", "actor_id", " ORDER BY position"), purse: all("purses")[0] ?? null,
+      items: all("held_items", "actor_id", " ORDER BY position"), spells: all("actor_spells", "actor_id", " ORDER BY position"), slots: all("slot_pools"), resources: all("actor_resources"), conditions: all("actor_conditions", "actor_id", " ORDER BY position"),
+      effects: fx.map(e => ({ ...e, rounds_left: e.expires_at === null || !clocks.has(e.clock_id) ? null : Math.max(0, e.expires_at - clocks.get(e.clock_id)) })), concentration: all("concentrations").filter(c => dm || c.visibility !== "secret") };
+  },
+  // Who holds what. A player: what its own heroes and companions hold, and what of the party's was shown. What lies on the ground is the DM's
+  // to know here: whether a hero stands near enough to see it, only the server can say.
+  "holding.list": (db, { gameId, reader, player, actorId = null }) => {
+    need(db, gameId, reader, player);
+    const dm = reader === "dm", mine = `(i.actor_id IS NOT NULL AND ifnull(${MINE}, 0))`;
+    const sql = what => `SELECT ${what} FROM $ i LEFT JOIN actors a ON a.game_id = i.game_id AND a.actor_id = i.actor_id WHERE i.game_id = :gameId AND (:actorId IS NULL OR i.actor_id = :actorId)`;
+    const ask = (table, what, shown, order) => statement(db, sql(what).replace("$", table) + (dm ? "" : ` AND (${mine} OR ${shown})`) + order).all({ gameId, actorId, ...(!dm && { player }) });
+    return {
+      items: ask("held_items", "i.item_id AS itemId, i.place, i.actor_id AS actorId, i.container_id AS containerId, i.map, i.x, i.y, i.list, i.name, i.written, i.written_id AS writtenId, i.definition_key AS definition, i.resolution, ifnull(i.quantity, 1) AS quantity, ifnull(i.equipped, 0) AS equipped, ifnull(i.attuned, 0) AS attuned, i.note, i.secret",
+        "(i.place = 'party' AND i.secret = 0)", " ORDER BY i.place, i.actor_id, i.position").map(({ secret, equipped, attuned, ...i }) => ({ ...i, equipped: equipped === 1, attuned: attuned === 1, ...(dm && { dmOnly: secret === 1 || i.place === "ground" }) })),
+      purses: ask("purses", "i.purse_id AS purseId, i.place, i.actor_id AS actorId, i.copper", "i.place = 'party'", " ORDER BY i.purse_id").map(p => (dm ? forDm(p, p.place === "set-aside") : asDm(p)))
+    };
+  },
+  // The fights, or the one on a map. A player is not told of anybody hidden, not even that a turn or a number is missing: "now" is then null.
+  "fight.read": (db, { gameId, reader, player, map = null }) => {
+    need(db, gameId, reader, player);
+    const dm = reader === "dm", fights = statement(db, "SELECT map, number, round, turn, waiting FROM encounters WHERE game_id = :gameId AND (:map IS NULL OR map = :map) ORDER BY position").all({ gameId, map });
+    return fights.map(({ turn, waiting, number, ...f }) => {
+      const all = statement(db, "SELECT o.participant_id AS id, o.position, o.token_id AS tokenId, o.actor_id AS actorId, o.name, o.initiative, o.modifier, o.is_hero AS hero, o.pending, (o.hidden IS 0 AND p.hidden IS 0) AS shown FROM participants o LEFT JOIN placements p ON p.game_id = o.game_id AND p.token_id = o.token_id WHERE o.game_id = ? AND o.map = ? ORDER BY o.position").all(gameId, f.map);
+      const now = waiting === 1 ? null : all.find(p => p.position === turn && (dm || p.shown === 1))?.id ?? null;
+      return { ...f, ...(dm && { number }), waiting: waiting === 1, now, order: all.filter(p => dm || p.shown === 1).map(({ shown, hero, pending, position, modifier, ...p }) => ({ ...p, hero: hero === 1, pending: pending === 1, ...(dm && { modifier, dmOnly: shown !== 1 }) })) };
+    }).filter(f => dm || f.order.length);
+  }
+};
+
+module.exports = { HANDLERS, NAMES, follow, whole, matchAgain, writeHero, readTables };

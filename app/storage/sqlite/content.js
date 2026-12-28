@@ -10,6 +10,7 @@ const Contract = require("../../engine/content-contract.js");
 const Rulesets = require("../../engine/rulesets.js");
 const { accepts } = require("../../engine/built-in-packs.js");
 const Details = require("./details.js");
+const { matchAgain } = require("./game-rows.js");
 
 const now = () => new Date().toISOString();
 const newId = prefix => prefix + "_" + crypto.randomBytes(16).toString("hex");
@@ -223,6 +224,7 @@ function use(db, args) {
     const put = db.prepare("INSERT INTO game_releases (game_id, release_id, source_key, ruleset_id) VALUES (?, ?, ?, ?)"), bind = db.prepare("INSERT INTO game_bindings (game_id, public_id, release_id, kind) VALUES (?, ?, ?, ?)");
     for (const r of rows.values()) put.run(gameId, r.releaseId, r.sourceKey, r.ruleset);
     for (const [key, { id, kind }] of bindings) bind.run(gameId, key, id, kind);
+    matchAgain(db, gameId);
     return { status: "set", ref: gameId, findings };
   });
 }

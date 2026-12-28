@@ -7,6 +7,7 @@ const Content = require("./content.js");
 const Details = require("./details.js");
 const SavedGames = require("./saved-games.js");
 const Play = require("./play.js");
+const GameRows = require("./game-rows.js");
 
 const now = () => new Date().toISOString();
 
@@ -40,7 +41,8 @@ const HANDLERS = {
   ...Content.HANDLERS,
   ...Details.HANDLERS,
   ...SavedGames.HANDLERS,
-  ...Play.HANDLERS
+  ...Play.HANDLERS,
+  ...GameRows.HANDLERS
 };
 // Work on the values of a request that needs no database, done before its transaction begins. Its answer goes to the handler.
 const PREPARE = { ...Content.PREPARE };
