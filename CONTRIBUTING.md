@@ -53,7 +53,7 @@ While working, run the tests for the area you changed (for example `node --test 
 
 Every pull request and every push to main runs `.github/workflows/ci.yml`, and it also runs every night. A pull request is ready to merge only when every required job is green:
 
-- Node 22, 24 and 26: the regression suite, then the startup smoke test.
+- Node 22, 24 and 26: the regression suite, the storage suite, then the startup smoke test.
 - Python 3.11, 3.12, 3.13 and 3.14 on Linux, and 3.14 on Windows: the publication tool tests.
 - The security suite and the performance suite, each one file at a time ([system acceptance plan](docs/system-acceptance-plan.md)).
 - The assurance gate: no test in those suites is skipped, and every `todo` test names an open finding of the plan.

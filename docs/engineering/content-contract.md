@@ -2,7 +2,7 @@
 
 One file format, one way to name things and one way to name an exact version of them, for everything people make for the tabletop: weapons, spells, monsters, maps and whole collections. The code is `app/engine/content-contract.js`; its tests are `app/tests/content-contract.test.js`, with example packs in `app/tests/fixtures/content-contract/`.
 
-**Status.** The module exists and is tested. Nothing in the server uses it yet: there is no import, export, install or database for packs. Parts marked *(not built)* describe what is planned.
+**Status.** The module exists and is tested. Nothing in the server uses it yet: there is no import, export or install. The [database](sqlite-foundation.md#content) can keep packs, but it is switched off. Parts marked *(not built)* describe what is planned.
 
 ## A pack
 
@@ -87,7 +87,7 @@ Reserved: `srd-5-1`, `halloween-haunted-mansion` and `winter-wonderland` are col
 
 Keys may also use three kinds that today's catalogs have and a pack may not hold: `magic-item`, `subrace` and `effect`.
 
-Two people can choose the same source id. The id in a file is a claim; the server gives each collection a key of its own *(not built)*, and that key keeps them apart.
+Two people can choose the same source id. The id in a file is a claim; the server gives each collection a key of its own, and that key keeps them apart.
 
 A **pinned reference** still means the same thing later. Use one for anything in play:
 
@@ -102,7 +102,7 @@ A release is one version of one collection for one ruleset, and never changes.
 
 - **Digest:** `sha256:` and the SHA-256 of the canonical JSON of the normal pack, as UTF-8. It covers everything in the pack: version label, license, dependencies, asset digests and fields the contract does not know. Four fields that say where a file was or when it moved are kept in the copy but not counted: `exportedAt`, `uploadedAt`, `importedAt` and `file` at the top, and `file` in an asset. `file` is a hint for people; never open a path because a pack names it.
 - **Release id:** `rel_` and the first 32 hexadecimal digits of the SHA-256 of the canonical JSON of `[source key, ruleset, digest]`, with the ruleset as files write it.
-- The same digest again is the same release: nothing new is stored. The same version label with a different digest is refused; give it a new label *(not built)*.
+- The same digest again is the same release: nothing new is stored. The same version label with a different digest is refused; give it a new label.
 - A game uses one release of a collection at a time. Heroes and monsters in play keep the release they were made from *(not built)*.
 
 **Canonical JSON** (`canonicalJson`) is one text for each value:
@@ -130,9 +130,9 @@ The tests hold the digests of the example packs. If one changes, every release m
 
 An asset does not take over the pack's license. `mayRedistribute(license)` answers the last column. Packs, exports and shared campaigns must ask it for the pack and each asset *(not built)*. The record is what the author says, not proof of a right. A pack may not hold text from a rulebook outside the System Reference Document unless its owner allows it.
 
-## In the database *(not built)*
+## In the database
 
-The tables are planned, and owned by the storage work. The database writes the ruleset as `dnd-5e-2014`; `Rulesets.fromAnySpelling` reads both.
+The tables are there but switched off: [SQLite foundation](sqlite-foundation.md#content). The database writes the ruleset as `dnd-5e-2014`; `Rulesets.fromAnySpelling` reads both.
 
 | Part of a pack | Table |
 |---|---|
