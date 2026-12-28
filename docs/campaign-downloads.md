@@ -26,6 +26,8 @@ Before a ZIP is kept it is imported into a temporary library and unpacked into a
 
 ## Use one
 
+To run a server that offers only the campaigns you pick, without the source code, see [selected campaigns](selected-campaigns.md).
+
 | To | Do this | What you get |
 |---|---|---|
 | Add it to a server's own campaigns | On the DM dashboard: **Create**, then **Import** | An editable copy in the data volume. A later download does not change it. |

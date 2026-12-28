@@ -11,3 +11,5 @@ books/
 saved-heroes/
 __pycache__/
 /Reference Materials/Rulebooks/
+# the campaigns a host unpacks for the ready-made image (docs/selected-campaigns.md)
+/distribution/packs/*/
