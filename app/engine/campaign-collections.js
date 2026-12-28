@@ -14,10 +14,11 @@ const builtIn = (installed = () => true) => Object.entries(Packs.COLLECTIONS).fi
   .map(([id, { name, version, first }]) => ({ sourceId: id, type: "built-in", name, ruleset: Rulesets.DEFAULT, releases: [{ version: first && !installed(id) ? first.version : version }] }));
 
 // What there is of one named collection: { state, name, versions, fit }. fit has a { collection, release } for each collection of that
-// id with an accepted version, the newest such release: more than one when two people chose the same id.
+// id with an accepted version, the newest such release: more than one when two people chose the same id. A newer release of a
+// shipped collection that holds an accepted one whole is accepted too (HOLDS in built-in-packs.js).
 function match({ source, versions }, ruleset, available) {
   const all = available.filter(a => a.sourceId === source && a.releases.length), ours = all.filter(a => a.ruleset === ruleset);
-  const fit = ours.map(collection => ({ collection, release: collection.releases.find(r => !versions.length || versions.includes(r.version)) })).filter(f => f.release);
+  const fit = ours.map(collection => ({ collection, release: collection.releases.find(r => !versions.length || Packs.accepts(source, versions, r.version)) })).filter(f => f.release);
   const there = fit.length ? fit.map(f => f.release) : (ours.length ? ours : all).flatMap(a => a.releases);
   return { state: fit.length ? "met" : ours.length ? "other-version" : all.length ? "other-ruleset" : "missing",
     name: (fit[0]?.collection ?? ours[0] ?? all[0])?.name ?? source, versions: [...new Set(there.map(r => r.version))], fit };

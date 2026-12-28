@@ -140,3 +140,11 @@ test("copied, renamed, exported, imported, edited in the Creator and saved to th
   const saved = await json(await f.post("/api/games/" + made.game.id + "/save-to-library", {}, { ...as, ...key }));
   assert.deepEqual([saved.campaign.title, kept("custom/keep")], ["Edited Keep", WRITTEN]);
 });
+
+test("a campaign that names an earlier version of a shipped collection is met by the later one that holds it whole", () => {
+  for (const [source, held] of Object.entries(Packs.HOLDS)) for (const [version, earlier] of Object.entries(held)) for (const v of earlier) {
+    const ask = versions => Collections.resolve([{ source, versions, required: true }], "5e-2014", [{ sourceId: source, name: source, ruleset: "5e-2014", releases: [{ version }] }]);
+    assert.deepEqual([ask([v]).collections[0].state, ask([v]).collections[0].available, ask([v]).findings], ["met", [version], []], source + " " + v);
+    assert.equal(ask(["0.0.1"]).collections[0].state, "other-version");
+  }
+});
