@@ -62,7 +62,10 @@ const Builder = (() => {
 
   // ---------- opening ----------
   // Quick or guided: asked whenever a new character is started. `quick` runs the flow that was there before, unchanged.
+  // A server that offers no guided builder (capabilities.js) goes straight to the quick way, so nobody is left without a hero.
+  const offered = () => typeof Capabilities !== "object" || Capabilities.on("characters");
   function choose(quick, guided) {
+    if (!offered()) return quick();
     const box = document.createElement("div"); box.id = "wiz";
     box.innerHTML = `<div class="tm-card"><h2>New character</h2>
       <button type="button" class="mh-big go" data-how="quick">Quick<small>Pick a class and play in a minute. The numbers are filled in for a level 1 hero.</small></button>
@@ -380,13 +383,13 @@ const Builder = (() => {
   function decorateSheet(s) {
     const body = document.querySelector("#sheetBody"), tools = body && body.querySelector(".sh-tools");
     if (!tools || !engine()) return;
-    tools.insertAdjacentHTML("afterbegin", s.build ? `<button type="button" id="bdOpen" class="edit" title="Change race, class, level, skills, equipment and spells">Guided builder</button>`
+    if (offered()) tools.insertAdjacentHTML("afterbegin", s.build ? `<button type="button" id="bdOpen" class="edit" title="Change race, class, level, skills, equipment and spells">Guided builder</button>`
       : `<button type="button" id="bdRebuild" class="edit" title="Choose everything from lists and have the numbers worked out. Nothing changes until you save there.">Rebuild with the guided builder</button>`);
     if (!s.build) return drawQuick(s);
     body.querySelectorAll("[data-k]").forEach(el => { if (!FREE.has(el.dataset.k)) { el.disabled = true; el.classList.add("ro"); } });
-    body.querySelectorAll("#addAtk, [data-del], #addCasting").forEach(el => el.remove()); // "Edit classes" stays: here it opens the builder's class step
+    body.querySelectorAll("#addAtk, [data-del], #addCasting" + (offered() ? "" : ", #editClasses")).forEach(el => el.remove()); // "Edit classes" stays: here it opens the builder's class step
     const head = body.querySelector(".sh-head");
-    head.insertAdjacentHTML("afterend", `<p class="hint bd-note">This sheet is filled in by the guided builder. To change a choice, tap Guided builder. A number you type into Armor Class, Max HP, Speed or an ability score is kept as your own; empty the box to get the worked-out number back.</p>`);
+    head.insertAdjacentHTML("afterend", `<p class="hint bd-note">This sheet is filled in by the guided builder. ${offered() ? "To change a choice, tap Guided builder." : "The builder is switched off on this server, so its choices stay as they are; the hero plays and gains levels as ever."} A number you type into Armor Class, Max HP, Speed or an ability score is kept as your own; empty the box to get the worked-out number back.</p>`);
     drawCounters(s);
     if (!data) load().then(() => { if (typeof cur !== "undefined" && cur && cur.id === s.id) { drawCounters(cur); computed(); } }).catch(() => {});
   }

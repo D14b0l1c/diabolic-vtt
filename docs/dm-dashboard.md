@@ -53,6 +53,28 @@ A server may offer any of the shipped campaigns, or none. In `docker-compose.yml
 - **The first game of a single-campaign server** (`CONTENT_DIR`) has no copy: it reads the mounted folder. Without that folder it stays in the list when it has heroes, and the saved game is kept, but its maps and pictures are missing until the folder is mounted again. Duplicate it while the folder is mounted to get a game with a copy of its own.
 - An empty folder under `CONTENT_PACKS_DIR` is not listed. Docker makes one when a mounted folder does not exist.
 
+### Choosing the tools
+
+A server is the complete application unless it is told otherwise. `DVTT_TOOLS` in `.env` (the server's `SERVER_TOOLS`) names the tools it offers, with commas between them; then run `docker compose up -d`.
+
+| Tool | What it is | Needs |
+| --- | --- | --- |
+| `play` | The table: joining, heroes, dice, fights, exploring, running with or without a DM, saved games, backups, and importing, checking and exporting a campaign | - |
+| `maps` | Room setup and map editing: grids, walls, doors, lights, regions, uploaded maps, room setup files | `play` |
+| `characters` | The guided character builder, and entries of your own in its lists | `play` |
+| `creator` | The Campaign Creator (**Create**, Save to library) and renaming, duplicating and deleting campaigns of the library | `play`, `maps` |
+
+- Empty or left out: every tool. **`DVTT_TOOLS=play`** is a table to play at and nothing else.
+- A name the server does not know, or a tool without the one it needs, stops the server at the start; the log says what to change.
+- **Nothing is taken away.** Maps with their walls, doors and lights, saved heroes, built sheets and saved games stay as they are and play on, and are all editable again when the tool is back. A room setup saved for a map still applies.
+- **A hero without the guided builder:** a player picks a hero of the game, loads a saved hero, or chooses **Make a new hero**, which goes straight to the quick way (a name and a class; the numbers are filled in). A blank sheet can be filled in by hand. A hero made with the guided builder keeps its choices, plays and levels up; only the choices themselves can't be changed.
+- **Doors and vision are play.** The DM still opens, closes, locks and reveals doors and switches vision on or off without `maps`.
+- **`play,maps`** has no Create session, so the map tools stand in the game being played.
+- **A Create session** can't be started or resumed without `creator`. If one was open when it was switched off, the server opens its first game; the session is kept.
+- The server refuses the routes and actions of a tool that is off (409 `TOOL_DISABLED`); the pages also hide its controls. It is not a permission: a tool that is on gives nobody a right they did not have. It is not a campaign's [feature switch](campaign-creator.md#feature-switches) either, which is about what one campaign uses.
+
+`GET /api/capabilities` says what the server offers whoever asks ([API](api.md#health-and-version)).
+
 ### One campaign layout
 
 Prebuilt and custom campaigns use one layout: the campaign pack the tabletop already reads ([campaign framework](campaign-framework.md#runtime-paths-and-authoring-folders)). A campaign's parts map to that layout as follows:

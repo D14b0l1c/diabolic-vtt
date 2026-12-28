@@ -463,7 +463,7 @@ $("#sheetBody").addEventListener("click", async e => {
   if (!canEdit(s)) return;
   if (typeof Builder !== "undefined" && Builder.sheetClick(t, s)) return;
   if (t.id === "editClasses") return editHeroClasses(s);
-  if (t.dataset.skill && s.build) return toast("Skills on this sheet come from the guided builder. Tap Guided builder to change them.");
+  if (t.dataset.skill && s.build) return toast("Skills on this sheet come from the guided builder." + (typeof Capabilities !== "object" || Capabilities.on("characters") ? " Tap Guided builder to change them." : ""));
   if (t.dataset.skill) { const n = t.dataset.skill; s.skills[n] = ((s.skills[n] || 0) + 1) % 3; t.textContent = ["○", "●", "◆"][s.skills[n]]; return changed("skills." + n); }
   // a death save bubble: tap the third to count three, tap the last filled one to take it back
   if (t.dataset.deathSet) { const [kind, n] = t.dataset.deathSet.split(":"), now = Number(s.death[kind]) || 0;

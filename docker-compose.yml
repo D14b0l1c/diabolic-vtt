@@ -37,6 +37,9 @@ services:
       DM_PASSPHRASE: ${DVTT_PASSPHRASE:-}
       # 1: one code per game for players and the DM, one DM at a time (docs/dm-dashboard.md, One code for everybody)
       ONE_CODE: ${DVTT_ONE_CODE:-}
+      # empty (the default) = the complete application; or the tools to offer, with commas between them: play, maps, characters,
+      # creator. DVTT_TOOLS=play is a table to play at and nothing else (docs/dm-dashboard.md, Choosing the tools)
+      SERVER_TOOLS: ${DVTT_TOOLS:-}
       # empty (the default) = local AI off; set in .env only when the local-ai profile is used
       OLLAMA_URL: ${OLLAMA_URL:-}
     volumes:

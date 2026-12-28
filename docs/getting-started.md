@@ -168,6 +168,10 @@ Under **Create**, the wizard asks for a title, the look and the features, then o
 
 Anyone on your network who opens the address can choose **Join as DM**. To ask for a passphrase first, create a file named `.env` next to `docker-compose.yml` containing `DVTT_PASSPHRASE=` followed by a passphrase of 8 or more characters, then run `docker compose up -d` again. See the [security model](security-model.md).
 
+### Only the table, without the building tools
+
+A server can offer only what a game needs: add `DVTT_TOOLS=play` to `.env` and run `docker compose up -d` again. The Campaign Creator, map editing and the guided character builder are then switched off; players still make quick heroes, and everything already made stays and plays. Leave it out for the complete application. See [Choosing the tools](dm-dashboard.md#choosing-the-tools).
+
 ### One code for everybody
 
 For a home table where everybody trusts each other, add `DVTT_ONE_CODE=1` to `.env` and run `docker compose up -d` again. Each game then has one code for its players and its DM, there is no DM key to keep, and one person is the DM at a time. It is off unless you set it, and it does nothing in protected mode. Every player who has the code can become the DM when nobody is. See [One code for everybody](dm-dashboard.md#one-code-for-everybody).

@@ -30,6 +30,7 @@ const ROUTES = Object.freeze([
   // about the server, no game data
   { path: "/api/health", need: "public" },
   { path: "/api/version", need: "public" },
+  { path: "/api/capabilities", need: "public" }, // the answer is cut down to who asks (server-tools.js capabilities)
   { path: "/api/openapi.json", need: "public" },
   { path: "/api/docs", need: "public" },
   { path: "/favicon.ico", need: "public" },

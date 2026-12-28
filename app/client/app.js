@@ -262,7 +262,7 @@ function connect() {
       if (typed) { sessionStorage.setItem("dvtt-dm-key", typed); return connect(); }
       sessionStorage.removeItem("dvtt-dm-key"); location.href = location.pathname; return;
     }
-    if (m.type === "hello") { toldPlaying = null; connection = (m.you && m.you.connection) || ""; state = m.state; if (typeof followGroup === "function") followGroup(); if (typeof ContentKey === "object") ContentKey.set(m.you && m.you.contentKey); /* the DM's content key: this tab only */ catalog = m.catalog; state = m.state; CampaignTheme.apply(document.body, catalog); $("#gtitle").textContent = catalog.title; document.title = catalog.title; /* the start page keeps the app's own name */ renderCatalog(); renderMap(true); renderSheets(); renderMonster(); $("#log").innerHTML = ""; m.state.chat.forEach(e => addLog(e, true)); renderAll(); }
+    if (m.type === "hello") { toldPlaying = null; connection = (m.you && m.you.connection) || ""; askCapabilities(); state = m.state; if (typeof followGroup === "function") followGroup(); if (typeof ContentKey === "object") ContentKey.set(m.you && m.you.contentKey); /* the DM's content key: this tab only */ catalog = m.catalog; state = m.state; CampaignTheme.apply(document.body, catalog); $("#gtitle").textContent = catalog.title; document.title = catalog.title; /* the start page keeps the app's own name */ renderCatalog(); renderMap(true); renderSheets(); renderMonster(); $("#log").innerHTML = ""; m.state.chat.forEach(e => addLog(e, true)); renderAll(); }
     if (m.type === "state") { const changed = m.state.map !== state.map; state = m.state; renderState(changed); }
     if (m.type === "playerDoorMarkers") {
       delete state.playerDoors;
@@ -885,7 +885,17 @@ function showGame(g) {
   save.hidden = !(isDM() && game && game.mode === "authoring");
   $("#openCreator").hidden = save.hidden; // the Campaign Creator (creator.js) belongs to a Create session
   $("#mapMaterials").hidden = save.hidden;
-  if (typeof DmModes === "object" && DmModes && DmModes.building) DmModes.building(!save.hidden); // building tools belong to a Create session
+  if (typeof DmModes === "object" && DmModes && DmModes.building) {
+    if (isDM() && typeof Capabilities === "object" && Capabilities.mapsInPlay()) DmModes.building(true); // (a server with no Create sessions: capabilities.js)
+    else DmModes.building(!save.hidden); // building tools belong to a Create session
+  }
+  if (typeof Capabilities === "object") $("#mapVisionClear").hidden = !Capabilities.on("maps"); // it takes a saved room setup away
+}
+// what this server offers this screen, asked again now that the server knows who it is; then the header is drawn with the answer
+function askCapabilities() {
+  if (typeof Capabilities !== "object") return;
+  const key = isDM() && sessionStorage.getItem("dvtt-dm-key");
+  Capabilities.load({ "X-Connection": connection, ...(key ? { "x-dm-key": key } : {}) }, () => showGame(game));
 }
 $("#saveLibrary").onclick = async () => {
   if (!game || typeof Dashboard === "undefined") return;
