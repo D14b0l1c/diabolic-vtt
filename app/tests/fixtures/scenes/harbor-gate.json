@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "boardId": "harbor",
+  "role": "tactical",
+  "grid": {
+    "columns": 32,
+    "rows": 24,
+    "feetPerSquare": 5,
+    "pixelsPerSquare": 96
+  },
+  "frame": {
+    "datumId": "sea",
+    "originElevationFt": 0,
+    "axisSign": 1
+  },
+  "environmentId": "coast-day",
+  "packRefs": [
+    {
+      "id": "harbor-kit",
+      "version": "1.0.0"
+    }
+  ],
+  "layers": [
+    {
+      "id": "structure",
+      "order": 20,
+      "locked": false
+    }
+  ],
+  "entities": [
+    {
+      "id": "wall-a",
+      "kind": "wall",
+      "layerId": "structure",
+      "a": [
+        2048,
+        4096
+      ],
+      "b": [
+        10240,
+        4096
+      ],
+      "material": "harbor-kit/stone"
+    },
+    {
+      "id": "gate-a",
+      "kind": "opening",
+      "layerId": "structure",
+      "parentId": "wall-a",
+      "offsetTicks": 3072,
+      "widthTicks": 1024,
+      "style": "harbor-kit/oak",
+      "initialState": "closed"
+    }
+  ]
+}
