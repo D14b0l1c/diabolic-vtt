@@ -3944,6 +3944,32 @@
         "x-auth-need": "public"
       }
     },
+    "/engine/monster-statblock.js": {
+      "get": {
+        "tags": [
+          "Files"
+        ],
+        "summary": "Engine module",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "The file.",
+            "content": {
+              "text/javascript": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFoundText"
+          }
+        },
+        "x-auth-need": "public"
+      }
+    },
     "/engine/party-ledger.js": {
       "get": {
         "tags": [
@@ -7830,7 +7856,128 @@
             }
           },
           "409": {
-            "description": "NOT_AUTHORING or NAME_TAKEN",
+            "description": "NOT_AUTHORING, NAME_TAKEN, SCALING_PROFILE or STAT_BLOCK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "507": {
+            "description": "TOO_MANY or PACK_FULL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-auth-need": "dm"
+      }
+    },
+    "/api/creator/monsters": {
+      "post": {
+        "tags": [
+          "Campaign Creator"
+        ],
+        "summary": "Save monsters as whole stat blocks, one from the builder or many from a file",
+        "security": [
+          {
+            "dmConnection": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "monsters"
+                ],
+                "properties": {
+                  "monsters": {
+                    "type": "array",
+                    "maxItems": 200,
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "data"
+                      ],
+                      "properties": {
+                        "role": {
+                          "type": "string",
+                          "enum": [
+                            "monster",
+                            "npc"
+                          ]
+                        },
+                        "data": {
+                          "type": "object",
+                          "description": "The fields of one entry of app/catalogs/srd-5.1/monsters.json, or { form: \"levels\", profile } with a whole creature profile (docs/monster-builder.md)."
+                        },
+                        "description": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  },
+                  "replace": {
+                    "type": "boolean",
+                    "description": "true replaces creatures of the same name."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Done.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "BAD_REQUEST, BAD_MONSTER (the message names the monster and the field) or BAD_PROFILE. Nothing is written.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "DM_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "METHOD_NOT_ALLOWED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "NOT_AUTHORING, NAME_TAKEN or SCALING_PROFILE",
             "content": {
               "application/json": {
                 "schema": {

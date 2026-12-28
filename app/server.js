@@ -11612,6 +11612,7 @@ function route(req, res, url, p) {
   if (p.startsWith("/granted/")) return grantedRoute(res, p);
   if (p === "/engine/map-grid.js") return sendFile(res,path.join(__dirname,"engine","map-grid.js"));
   if (p === "/engine/rulesets.js") return sendFile(res,path.join(__dirname,"engine","rulesets.js")); // the wizards offer the rulesets the server knows
+  if (p === "/engine/monster-statblock.js") return sendFile(res,path.join(__dirname,"engine","monster-statblock.js")); // the Creator's page reads and previews a stat block with the server's own engine
   if (p === "/engine/creature-profiles.js") return sendFile(res,path.join(__dirname,"engine","creature-profiles.js")); // the DM's panel reads a pack profile with the server's own engine
   if (p === "/engine/party-ledger.js") return sendFile(res,path.join(__dirname,"engine","party-ledger.js")); // the page reads a hero's things and points with the server's own rules
   if (p === "/engine/map-drawings.js") return sendFile(res,path.join(__dirname,"engine","map-drawings.js")); // the page thins a freehand stroke with the module's own simplify
@@ -12605,7 +12606,7 @@ function manageRoute(req, res, url, p, post) {
 // the draft), so everything written here is in the game's data and is written to the library by Save to library. Only the DM of
 // the running Create session may use them (mapDM: the DM's own connection; in protected mode, a signed-in DM): a player, a screen
 // that has not joined and an anonymous request are refused, in both modes.
-const CREATOR_JSON_BYTES = 2e5;
+const CREATOR_JSON_BYTES = 2e5, CREATOR_MONSTERS_BYTES = 3e6; // a file of monsters is many stat blocks at once
 function creatorChanged() {
   catCache = null; packProfiles.cache = null; rulesCache.at = 0;
   bindGame(GAME_RECORD); // campaign.json, the theme, the area events: read again
@@ -12617,7 +12618,7 @@ function creatorRoute(req, res, url, p) {
   if (!GAME_RECORD || GAME_RECORD.mode !== "authoring") return refuse(409, "NOT_AUTHORING", "The Campaign Creator works in a Create session. Open a draft campaign from Create on the DM dashboard.");
   const guard = fn => { try { return fn(); } catch (e) { if (e instanceof Creator.CreatorError) return refuse(e.status, e.code, e.message); console.error("Creator request failed", e); return refuse(500, "SERVER", "The server could not do that. Its log says why."); } };
   const tellRules = () => { for (const r of Creator.RULE_FORM) broadcast({ type: "rulesCatalog", kind: r.kind }); }; // open screens fetch the option lists again
-  const post = (fn, after) => req.method !== "POST" ? refuse(405, "METHOD_NOT_ALLOWED", "Use POST.") : body(req, res, CREATOR_JSON_BYTES, b => {
+  const post = (fn, after, bytes = CREATOR_JSON_BYTES) => req.method !== "POST" ? refuse(405, "METHOD_NOT_ALLOWED", "Use POST.") : body(req, res, bytes, b => {
     let input; try { input = JSON.parse(b.toString("utf8") || "{}"); if (!input || typeof input !== "object" || Array.isArray(input)) throw 0; } catch { return refuse(400, "BAD_REQUEST", "The request could not be read."); }
     guard(() => { const out = fn(input); creatorChanged(); if (after) after(); return json(200, out); });
   });
@@ -12639,6 +12640,7 @@ function creatorRoute(req, res, url, p) {
   if (p === "/api/creator/validate") return req.method === "GET" ? guard(() => json(200, Creator.validatePack(CONTENT))) : refuse(405, "METHOD_NOT_ALLOWED", "Use GET.");
   if (p === "/api/creator/settings") return post(input => { Creator.putSettings(CONTENT, input); return { campaign: Creator.getSettings(CONTENT) }; });
   if (p === "/api/creator/creature") return post(input => ({ creature: Creator.putCreature(CONTENT, input) }));
+  if (p === "/api/creator/monsters") return post(input => ({ creatures: Creator.putMonsters(CONTENT, input) }), null, CREATOR_MONSTERS_BYTES); // whole stat blocks (engine/monster-statblock.js)
   if (p === "/api/creator/creature/remove") return post(input => Creator.removeCreature(CONTENT, input));
   if (p === "/api/creator/handout") return post(input => Creator.putHandout(CONTENT, input));
   if (p === "/api/creator/handout/remove") return post(input => Creator.removeHandout(CONTENT, input.name));

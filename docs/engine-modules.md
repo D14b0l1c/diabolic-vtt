@@ -34,7 +34,7 @@ The rules modules in `app/engine/`; the map, height and campaign modules the ser
 
 Modules in `app/engine/` that run the board rather than the character rules. Each is pure: the server holds the game and
 calls them. A few are also served to the pages under `/engine/` (`vision.js`, `vision-check.js`, `exploration.js`,
-`map-grid.js`, `map-drawings.js`, `creature-profiles.js`, `party-ledger.js`), so a page checks with the server's own code.
+`map-grid.js`, `map-drawings.js`, `creature-profiles.js`, `monster-statblock.js`, `party-ledger.js`), so a page checks with the server's own code.
 
 | Module | What it does | Guide |
 |---|---|---|
@@ -47,6 +47,7 @@ calls them. A few are also served to the pages under `/engine/` (`vision.js`, `v
 | `movement.js`, `terrain-cost.js`, `combat-movement.js` | Walls and doors that stop a move, the cost of difficult ground, the movement used in a fight's turn | [Map Builder: movement during combat](map-builder-guide.md#movement-during-combat) |
 | `map-regions.js`, `creature-forms.js` | Named regions of a map, and creatures with forms (`campaign.json` `creatureForms`): a token is a form's creature by its picture or by its identity, its name, so a neutral token of the creature can be placed and takes a form on entering a region | [Campaign authoring: creatures with forms](campaign-authoring.md#creatures-with-forms) |
 | `area-events.js`, `goal-rules.js` | A campaign's area events, and goals that open (`opensWhen`) or resolve (`doneWhen`) by themselves when their conditions hold | [Campaign authoring: area events](campaign-authoring.md#area-events), [Campaign Creator: goals](campaign-creator.md#goals) |
+| `monster-statblock.js` | A monster as a stat block: checked, read from pasted text or a file, and made into a creature profile | [Monster builder](monster-builder.md) |
 | `creature-profiles.js` | A pack's own creature statistics by level and party size | [Campaign authoring: creature profiles](campaign-authoring.md#creature-profiles) |
 
 Old maps, saves and packs need no change: an area without a height is 0 ft, a wall without a height is full height, and a

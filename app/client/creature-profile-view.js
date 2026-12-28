@@ -41,7 +41,7 @@
   }
   function tokenStats(t) { const p = profileOf(monsterOf(t)); return p ? E().tokenStats(t, p, roomLevel().L, formOf(t)) : null; }
   const attackText = a => `${a.name}: ${a.kind} ${a.kind === "ranged" ? "range " + a.range : "reach " + a.reach} ft., ${sign(a.bonus)} to hit, ${a.damageText || "no dice at this level"}${a.damageType ? " " + a.damageType : ""}${a.extraType ? " (the added part is " + a.extraType + ")" : ""}`;
-  const powerLine = w => [w.kind + (w.level > 1 ? ", level " + w.level : ""), w.uses ? `${w.uses} per ${w.per}` : "", w.cost ? Object.entries(w.cost).map(([n, c]) => `costs ${c} of ${n}`).join(", ") : "",
+  const powerLine = w => [w.kind + (w.level > 1 ? ", level " + w.level : ""), w.recharge ? `recharge ${w.recharge === 6 ? "6" : w.recharge + "-6"}` : w.uses ? `${w.uses} per ${w.per}` : "", w.cost ? Object.entries(w.cost).map(([n, c]) => `costs ${c} of ${n}`).join(", ") : "",
     w.range || "", w.attack ? "attack " + sign(w.bonus) : "", w.save ? `${w.save.toUpperCase()} save DC ${w.dc}${w.onSave === "half" ? " (half on a success)" : ""}` : "",
     w.damageText ? w.damageText + (w.damageType ? " " + w.damageType : "") : ""].filter(Boolean).join(" · ");
   // The monster panel's statistics. r(expr, label, text): the panel's own roll button.
