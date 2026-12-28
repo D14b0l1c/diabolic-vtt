@@ -133,16 +133,20 @@ for (const mode of MODES) test(mode + ": reading the rules, the saved heroes and
 });
 
 // ----- the addresses a homebrew route may take -----
-for (const mode of MODES) test(mode + ": with the Workshop off, no workshop or capabilities address is answered, under any spelling", { timeout: START_GAME_MS }, async t => {
+for (const mode of MODES) test(mode + ": with the Workshop off, no address of it is answered, under any spelling, and the server's list of tools does not name it", { timeout: START_GAME_MS }, async t => {
   const x = await table(t, mode);
   const want = { nobody: mode === "protected" ? [401, "AUTH_REQUIRED"] : [404, "NOT_FOUND"], player: mode === "protected" ? [403, "DM_REQUIRED"] : [404, "NOT_FOUND"], dm: [404, "NOT_FOUND"] };
-  for (const p of ["/api/v1/workshop", "/api/v1/workshop/capabilities", "/api/workshop", "/api/workshop/capabilities", "/api/v1/v1/workshop", "/api/v1/workshopping", "/api/capabilities", "/api/v1/capabilities"])
+  for (const p of ["/api/v1/workshop", "/api/v1/workshop/capabilities", "/api/workshop", "/api/workshop/capabilities", "/api/v1/v1/workshop", "/api/v1/workshopping"])
     for (const method of ["GET", "POST"]) for (const who of Object.keys(want)) {
       const [status, body] = await x.ask(who, p, { method, ...(method === "POST" ? { body: {} } : {}) });
       // the one address a player may ask (engine/authorization.js) is not refused to a signed-in player: it is not there
       const wanted = who === "player" && p === "/api/v1/workshop/capabilities" ? [404, "NOT_FOUND"] : want[who];
       assert.deepEqual([status, code(body)], wanted, who + " " + method + " " + p);
     }
+  for (const p of ["/api/capabilities", "/api/v1/capabilities"]) for (const who of Object.keys(want)) {
+    const [status, body] = await x.ask(who, p);
+    assert.equal(status, 200, who + " " + p); assert.doesNotMatch(JSON.stringify(body), /workshop|homebrew/i, who + " " + p);
+  }
 });
 
 // ----- which file each importer takes -----
@@ -199,8 +203,8 @@ const build = (...equipment) => ({ version: 1, ruleset: "5e-2014", race: { id: "
   baseAbilities: { str: 15, dex: 13, con: 14, int: 10, wis: 12, cha: 8 }, advancement: [{ classId: "fighter" }],
   choices: { skills: { fighter: ["Athletics", "Perception"] }, options: { fighter: { "fighting-style": ["defense"] } } }, equipment });
 
-// Desired: whoever loads the hero is told which things this game does not have, and nothing changes unseen.
-for (const mode of MODES) test("today: " + mode + ": a hero loaded into a game without its homebrew armor loses the armor's AC and nobody is told; its own game keeps it", { timeout: START_GAME_MS }, async t => {
+// The numbers of what the hero wears travel with it (engine/hero-file.js carry), so nothing changes unseen (finding H1).
+for (const mode of MODES) test(mode + ": a hero loaded into a game without its homebrew armor keeps the armor and its AC; the other game's lists do not get it", { timeout: START_GAME_MS }, async t => {
   const x = await table(t, mode), hero = async () => (await x.ask("dm", "/api/v1/game/state"))[1].sheets.find(h => h.id === "hero-000001");
   await x.act("player", { type: "customAdd", entry: { kind: "armor", name: "Reef Plate", text: "Coral.", category: "heavy", baseAc: 17, dex: "none" } });
   const [{ id: plate }] = await own(x, "player", "armor"), wears = [{ id: plate, equipped: true }, "longsword", "campaign:item:signal-lens"];
@@ -208,10 +212,9 @@ for (const mode of MODES) test("today: " + mode + ": a hero loaded into a game w
   assert.deepEqual([(await hero()).ac, (await hero()).inventory], [18, "Reef Plate\nLongsword\nSignal Lens"]);
   await until("the hero is saved", () => fs.existsSync(path.join(x.s.data, "saved-heroes")));
   await x.play(x.games.B);
-  assert.deepEqual(await x.act("player", { type: "heroLoad", id: "hero-000001" }), { id: "hero-000001" }, "not desired: no message");
+  assert.deepEqual(await x.act("player", { type: "heroLoad", id: "hero-000001" }), { id: "hero-000001" });
   const there = await hero();
-  assert.equal(there.ac, 12, "not desired: unarmored");
-  assert.match(there.inventory, /^Custom:armor:reef Plate \w{6}\nLongsword\nSignal Lens$/, "not desired: the id is shown as a name");
+  assert.deepEqual([there.ac, there.inventory], [18, "Reef Plate\nLongsword\nSignal Lens"]);
   assert.deepEqual(plain(there.build.equipment), wears, "the id is kept, so the choice is not lost");
   assert.equal((await rules(x, "dm", "/entry?role=dm&id=" + plate))[0], 404);
   await x.play(x.games.A);
