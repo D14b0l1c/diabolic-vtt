@@ -1,6 +1,6 @@
 # Map configuration: room setups
 
-A room setup is one JSON file per map: its grid, walls, doors, windows and lights (the vision setup), its terrain areas and their heights, and the DM's regions. The Map Builder writes it; the server checks it on every save and on every read, and uses it for sight, fog of war, movement, heights and doors in play. This page is the technical reference: the file, the routes and the engine modules behind them. For building rooms in the page, see the [Map Builder guide](map-builder-guide.md); for every content field a campaign can carry, with examples, see [campaign authoring](campaign-authoring.md#content-field-reference).
+A room setup is one JSON file per map: its grid, walls, doors, windows and lights (the vision setup), its terrain areas and their heights, and the DM's regions. The Map Builder writes it; the server checks it on every save and on every read, and uses it for sight, fog of war, movement, heights and doors in play. This page is the technical reference: the file, the routes and the engine modules behind them. For building rooms in the page, see the [Map Builder guide](map-builder-guide.md); for every content field a campaign can carry, with examples, see [campaign authoring](campaign-authoring.md#content-field-reference); for everything that changes a room today, and what a new builder must keep, see the [map builder baseline](map-builder-baseline.md).
 
 ## Fields of a room setup
 

@@ -60,7 +60,7 @@
     const drop = async () => { const old = c.file; Object.assign(c, { file: null, tag: "", entries: [], total: 0 }); if (old) await call("/imports/" + old.id, { method: "DELETE" }).catch(() => {}); };
     c.send = file => run("Checking the file...", async () => {
       await drop();
-      c.file = await (await send("POST", "/imports", { purpose: "content", fileName: file.name, declaredBytes: file.size }, { "Idempotency-Key": host.newKey() })).json();
+      c.file = await (await send("POST", "/imports", { purpose: /\.zip$/i.test(file.name) ? "rooms" : "content", fileName: file.name, declaredBytes: file.size }, { "Idempotency-Key": host.newKey() })).json();
       try { await call(`/imports/${c.file.id}/file`, { method: "PUT", body: file }); } catch (e) { await drop(); throw e; }
       await settled();
     });
@@ -71,6 +71,10 @@
     c.map = mapping => run("Checking the table...", async () => { await send("PUT", `/imports/${c.file.id}/mapping`, mapping, { "If-Match": c.tag }); await settled(); });
     c.choose = select => c.map({ ...(c.file.mapping || {}), select });
     c.install = () => run("Installing...", async () => {
+      if (c.file.preview.rooms) {
+        const done = await once("POST", `/imports/${c.file.id}/install`, { digest: c.file.preview.digest }, c.tag), some = as => done.rooms.filter(r => r.as === as).map(r => r.name).join(", ");
+        await drop(); c.message = (done.status === "unchanged" ? "This game has them already. " : "") + [some("map") && "On the Map tab, in the list of maps: " + some("map") + ".", some("drawing") && "On the drawing page, to look at and put in the game: " + some("drawing") + "."].filter(Boolean).join(" ") + " Players see none of it yet."; return;
+      }
       const name = c.file.preview.source.id + " " + c.file.preview.packVersion;
       const done = await once("POST", `/imports/${c.file.id}/install`, { digest: c.file.preview.digest }, c.tag);
       await drop(); await readGame();
@@ -108,6 +112,7 @@
   const words = f => f.replace(/([A-Z])/g, " $1").replace(/-/g, " ").toLowerCase(), count = (n, one, many = one + "s") => n + " " + (n === 1 ? one : many);
   const option = (value, text, now) => `<option value="${esc(value)}"${value === now ? " selected" : ""}>${esc(text)}</option>`;
   const STATUS = { new: "new", changed: "changed", unchanged: "the same as installed", blocked: "has an error", unchecked: "not checked yet" };
+  const statusOf = (e, p) => p.rooms && e.status === "unchanged" ? "in this game already" : STATUS[e.status] || e.status;
   const value = v => { const s = v === undefined || v === null ? "nothing" : typeof v === "string" ? v : JSON.stringify(v); return s.length > 80 ? s.slice(0, 77) + "..." : s; };
 
   // where a problem is: the row and column of a table, else the entry and its field
@@ -138,15 +143,15 @@
       <button class="mini" type="submit">Check the table</button></form>`;
   }
   function preview(c) {
-    const p = c.file.preview, s = p.summary, said = ["new", "changed", "unchanged", "blocked"].filter(k => s[k]).map(k => s[k] + " " + STATUS[k]).join(", ");
+    const p = c.file.preview, s = p.summary, said = ["new", "changed", "unchanged", "blocked"].filter(k => s[k]).map(k => s[k] + " " + statusOf({ status: k }, p)).join(", ");
     return `<p><b>${esc(p.source ? p.source.id : "This file")}</b>${p.packVersion ? " " + esc(p.packVersion) : ""}${p.source && p.source.author ? ", by " + esc(p.source.author) : ""}<br>${esc(said || "Nothing is chosen.")}${s.notChosen ? "; " + s.notChosen + " left out" : ""}</p>
       ${(p.needs || []).length ? `<p class="bad">Also needed: ${p.needs.map(n => esc(n.entry + " (for " + n.neededBy + ")")).join(", ")}</p>` : ""}
       ${(p.absent || []).length ? `<p class="hint">In the installed version and not in this file: ${esc(p.absent.slice(0, 12).join(", "))}${p.absent.length > 12 ? " and " + (p.absent.length - 12) + " more" : ""}.</p>` : ""}
-      <ul class="ws-entries">${c.entries.map(e => `<li><label><input type="checkbox" data-w="entry" value="${esc(e.kind + ":" + e.id)}"${e.selected ? " checked" : ""}${e.kind && e.id ? "" : " disabled"}> <b>${esc(e.name || "No name")}</b> <small>${esc(words(e.kind || ""))} · <span class="ws-${esc(e.status)}">${esc(STATUS[e.status] || e.status)}</span></small></label>
+      <ul class="ws-entries">${c.entries.map(e => `<li><label><input type="checkbox" data-w="entry" value="${esc(e.kind + ":" + e.id)}"${e.selected ? " checked" : ""}${e.kind && e.id ? "" : " disabled"}> <b>${esc(e.name || "No name")}</b> <small>${esc(words(e.kind || ""))} · <span class="ws-${esc(e.status)}">${esc(statusOf(e, p))}</span>${e.about ? " · " + esc(e.about) : ""}</small></label>
         ${e.changes ? `<details><summary>${count(e.changeCount, "change")}</summary><ul>${e.changes.map(x => `<li>${esc(words(String(x.path || x.field || "").replace(/^\/data\//, "").replace(/^\//, "")))}: ${esc(value(x.before))} → ${esc(value(x.after))}</li>`).join("")}</ul></details>` : ""}</li>`).join("")}</ul>
       ${c.entries.length < c.total ? `<button type="button" class="mini" data-w="more">Show more (${c.total - c.entries.length} left)</button>` : ""}
       <p class="ws-row">${c.entries.length < c.total ? "" : `<button type="button" class="mini" data-w="choose">Take only the ticked ones</button>`}${s.blocked ? `<button type="button" class="mini" data-w="valid">Take only those without errors</button>` : ""}${s.notChosen ? `<button type="button" class="mini" data-w="all">Take all</button>` : ""}</p>
-      ${c.able.operations.includes("install") ? `<button type="button" data-w="install"${p.usable ? "" : " disabled"}>Install ${count(s.new + s.changed + s.unchanged, "entry", "entries")}</button>${p.usable ? "" : `<p class="hint">It can be installed once nothing chosen has an error.</p>`}` : `<p class="hint">This server can check files and not install them (WORKSHOP_STORE is off).</p>`}`;
+      ${p.rooms || c.able.operations.includes("install") ? `<button type="button" data-w="install"${p.usable ? "" : " disabled"}>${p.rooms ? "Add" : "Install"} ${p.rooms ? count(s.new + s.unchanged, "room") + " to this game" : count(s.new + s.changed + s.unchanged, "entry", "entries")}</button>${p.usable ? "" : `<p class="hint">It can be installed once nothing chosen has an error.</p>`}` : `<p class="hint">This server can check files and not install them (WORKSHOP_STORE is off).</p>`}`;
   }
   function installed(c) {
     if (!c.sources) return "";
@@ -156,8 +161,8 @@
       ${c.clash ? `<label class="bad">${count(c.clash.keys.length, "entry is", "entries are")} in two collections. Take them from <select data-w="favour">${using.map(s => option(c.picked[s.sourceKey], named(c.picked[s.sourceKey]), "")).join("")}</select></label>` : ""}
       <button type="button" data-w="use"${c.changed() ? "" : " disabled"}>Use these in this game</button>`}`;
   }
-  const HTML = c => `<p class="hint">Items, spells, monsters and more, from a JSON or CSV file. Nothing is added before you have seen it.</p>
-    <label class="upload">Choose a file <input type="file" data-w="file" accept=".json,.csv,.tsv,.txt,application/json,text/csv"></label>
+  const HTML = c => `<p class="hint">Items, spells, monsters and more from a JSON or CSV file, and rooms from a ZIP. Nothing is added before you have seen it.</p>
+    <label class="upload">Choose a file <input type="file" data-w="file" accept=".json,.csv,.tsv,.txt,.zip,application/json,text/csv,application/zip"></label>
     <p data-w="message" role="status" class="${c.bad ? "bad" : "hint"}">${esc(c.busy || c.message)}</p>
     ${c.file && !c.busy ? `<section class="ws-file"><h4>${esc(c.file.fileName)} <button type="button" class="mini" data-w="close">Put it away</button></h4>${c.file.error ? `<p class="bad">${esc(c.file.error.message)}</p>` : ""}${problems(c)}${
       c.file.state === "needs_mapping" ? table(c) : ""}${c.file.state === "ready" ? preview(c) + (c.file.table ? `<details><summary>Change the columns</summary>${table(c)}</details>` : "") : ""}${["queued", "checking"].includes(c.file.state) ? `<button type="button" class="mini" data-w="again">Check again</button>` : ""}</section>` : ""}

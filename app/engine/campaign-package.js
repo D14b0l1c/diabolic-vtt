@@ -84,14 +84,15 @@ function entryPath(name) {
   return parts.join("/");
 }
 // The files of a ZIP: [{ name, data }]. Directory entries are skipped. Throws a PackageError for anything not plain.
-function readZip(buf) {
+// limits: { files, bytes } for something smaller than a campaign.
+function readZip(buf, { files: most = LIMITS.entries, bytes: unpacked = LIMITS.bytes } = {}) {
   if (!Buffer.isBuffer(buf) || buf.length < 22) throw new PackageError("This is not a ZIP file.");
   if (buf.length > LIMITS.zipBytes) throw new PackageError("The ZIP is larger than " + LIMITS.zipBytes / 1e6 + " MB.", "TOO_LARGE", 413);
   let eocd = -1; for (let i = buf.length - 22; i >= Math.max(0, buf.length - 22 - 65535); i--) if (buf.readUInt32LE(i) === 0x06054b50) { eocd = i; break; }
   if (eocd < 0) throw new PackageError("This is not a ZIP file.");
   const count = buf.readUInt16LE(eocd + 10), cdSize = buf.readUInt32LE(eocd + 12), cdOffset = buf.readUInt32LE(eocd + 16);
   if (count === 0xffff || cdOffset === 0xffffffff) throw new PackageError("ZIP64 archives are not read.");
-  if (count > LIMITS.entries) throw new PackageError("The ZIP holds more than " + LIMITS.entries + " entries.", "TOO_MANY", 413);
+  if (count > most) throw new PackageError("The ZIP holds more than " + most + " entries.", "TOO_MANY", 413);
   if (cdOffset + cdSize > eocd) throw new PackageError("The ZIP's directory is damaged.");
   const out = [], seen = new Set(); let p = cdOffset, total = 0;
   for (let i = 0; i < count; i++) {
@@ -106,7 +107,7 @@ function readZip(buf) {
     if (seen.has(key)) throw new PackageError("The ZIP holds " + rel.slice(0, 80) + " twice.");
     seen.add(key);
     if (method !== 0 && method !== 8) throw new PackageError("The ZIP holds a file stored in a way that is not read (" + rel.slice(0, 80) + ").");
-    total += usize; if (total > LIMITS.bytes) throw new PackageError("The ZIP unpacks to more than " + Math.round(LIMITS.bytes / 1e6) + " MB.", "TOO_LARGE", 413);
+    total += usize; if (total > unpacked) throw new PackageError("The ZIP unpacks to more than " + Math.round(unpacked / 1e6) + " MB.", "TOO_LARGE", 413);
     if (local + 30 > buf.length || buf.readUInt32LE(local) !== 0x04034b50) throw new PackageError("The ZIP is damaged (" + rel.slice(0, 80) + ").");
     const start = local + 30 + buf.readUInt16LE(local + 26) + buf.readUInt16LE(local + 28);
     if (start + csize > buf.length) throw new PackageError("The ZIP is damaged (" + rel.slice(0, 80) + ").");

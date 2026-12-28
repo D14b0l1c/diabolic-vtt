@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Diabolic VTT HTTP API",
-    "version": "1.6.0",
+    "version": "1.7.0",
     "description": "The HTTP API of a self-hosted Diabolic VTT server, as docs/api.md describes it.\n\n**Versioned names.** Every `/api/<path>` below also answers as `/api/v1/<path>` with the same handler, so the same status, headers and body (for example `/api/v1/map-configuration`, `/api/v1/events`, `/api/v1/action`, `/api/v1/openapi.json`). `/api/v1/game/...` and `/api/v1/workshop/...` are v1's own routes and have no other name.\n\n**DM requests** carry `x-connection: <id>`, the id the DM's screen was given in its event-stream `hello` (`hello.you.connection`); without it a DM-only route answers 403.\n\n**Errors.** Every refusal of every `/api` route is JSON `{\"error\":{\"code\",\"message\"}}` (`components/schemas/Error`): `code` is a fixed upper-case word a program tests (`DM_REQUIRED`, `ACTION_REFUSED`, `TOO_LARGE`...), `message` the sentence a person is shown; a few add `details`. The status says the kind: 400 the request cannot be used, 401 nobody is signed in (protected mode), 403 not allowed, 404 no such thing, 405 the route takes another method (with `Allow`), 409 a conflict with the game as it is, 413 too large, 415 wrong media type, 422 a package that fails its checks, 429 too many tries, 500 the server failed, 503 not healthy, 507 storage full. An `/api` address no route answers is 404 `NOT_FOUND`. An address that cannot be read is 400 `BAD_ADDRESS`; a handler that fails unexpectedly is 500 `SERVER`. The files outside `/api` (pages, campaign files, pictures) answer an empty or plain-text 403 or 404.\n\n**Protected mode.** A server started with `AUTH_MODE=protected` (and `DM_PASSPHRASE`) asks everybody to sign in (`/api/auth/...`). Every route is then checked on the server before it runs: the sign-in routes, health, version, this description and the page's own files are open; everything else needs a session (`sessionCookie` or `bearerSession`), and the DM's routes, marked `dmConnection` here, need the DM's session. Nobody signed in is 401 `AUTH_REQUIRED`; a player on a DM route is 403 `DM_REQUIRED`; a player acting on another player's character is 403 `NOT_YOUR_CHARACTER`; a changing request from another site is 403 `CROSS_SITE`. In trusted mode (the default) none of this applies. See docs/security-model.md.\n\n**Versions.** `info.version` is the revision of this description, in SemVer: its major is the HTTP API generation (the `1` of `/api/v1/` and `\"api\":\"1\"` in `GET /api/version`), and its minor and patch count revisions of the description within that generation. It is not the application version (`version` in `GET /api/version`). Every `/api` answer carries the header `API-Version: 1`. Within v1 nothing is removed or changed in a way an existing client would notice; a deprecated feature (marked `deprecated: true` here) keeps working, and a request that uses one is answered with `Deprecation: true` and a `Warning` that says what to send instead. A change that breaks clients comes only with `/api/v2/`, served beside v1 for at least one minor application release. See docs/versioning.md.\n\n**Who may call an operation.** `x-auth-need` on every operation is what it needs in protected mode, as `app/engine/authorization.js` decides it: `public`, `player` (any signed-in person) or `dm`. In trusted mode (the default) the `security` of the operation says what the route checks itself."
   },
   "servers": [
@@ -1045,7 +1045,11 @@
                 ],
                 "properties": {
                   "purpose": {
-                    "const": "content"
+                    "enum": [
+                      "content",
+                      "rooms"
+                    ],
+                    "description": "`rooms` for a ZIP of rooms, which may be larger."
                   },
                   "fileName": {
                     "type": "string"
@@ -9062,6 +9066,16 @@
                 }
               }
             }
+          },
+          "409": {
+            "description": "PICTURE_NOT_CLEARED: a picture in the campaign's drawings may not be passed on, or nobody has said that it may. BAD_DRAWINGS: the drawings cannot be read.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           }
         },
         "x-auth-need": "dm"
@@ -9909,7 +9923,7 @@
             "dmConnection": []
           }
         ],
-        "description": "Only on a server started with `WORKSHOP=1` and `WORKSHOP_STORE=1`; otherwise 404. The DM's. `digest` is the preview's: it approves exactly those entries. No game is given the version, and no saved game changes.",
+        "description": "Only on a server started with `WORKSHOP=1`; a file of entries also needs `WORKSHOP_STORE=1`, otherwise 404. The DM's. `digest` is the preview's: it approves exactly what was chosen. For entries, no game is given the version and no saved game changes. Rooms (`preview.rooms`) are added to the running game: a finished one to its maps, a drawn one to its map projects.",
         "parameters": [
           {
             "name": "id",
@@ -9963,37 +9977,91 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "required": [
-                    "status",
-                    "releaseId",
-                    "sourceKey",
-                    "digest",
-                    "findings"
-                  ],
-                  "properties": {
-                    "status": {
-                      "enum": [
-                        "published",
-                        "unchanged"
-                      ]
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "required": [
+                        "status",
+                        "releaseId",
+                        "sourceKey",
+                        "digest",
+                        "findings"
+                      ],
+                      "properties": {
+                        "status": {
+                          "enum": [
+                            "published",
+                            "unchanged"
+                          ]
+                        },
+                        "releaseId": {
+                          "type": "string"
+                        },
+                        "sourceKey": {
+                          "type": "string"
+                        },
+                        "digest": {
+                          "type": "string"
+                        },
+                        "findings": {
+                          "type": "array",
+                          "items": {
+                            "type": "object"
+                          }
+                        }
+                      }
                     },
-                    "releaseId": {
-                      "type": "string"
-                    },
-                    "sourceKey": {
-                      "type": "string"
-                    },
-                    "digest": {
-                      "type": "string"
-                    },
-                    "findings": {
-                      "type": "array",
-                      "items": {
-                        "type": "object"
+                    {
+                      "type": "object",
+                      "description": "A ZIP of rooms.",
+                      "required": [
+                        "status",
+                        "rooms",
+                        "digest"
+                      ],
+                      "properties": {
+                        "status": {
+                          "enum": [
+                            "added",
+                            "unchanged"
+                          ]
+                        },
+                        "digest": {
+                          "type": "string"
+                        },
+                        "rooms": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "required": [
+                              "id",
+                              "name",
+                              "as",
+                              "added"
+                            ],
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "as": {
+                                "enum": [
+                                  "map",
+                                  "drawing"
+                                ]
+                              },
+                              "added": {
+                                "type": "boolean",
+                                "description": "false: the game had it already."
+                              }
+                            }
+                          }
+                        }
                       }
                     }
-                  }
+                  ]
                 }
               }
             }
@@ -10003,37 +10071,91 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "required": [
-                    "status",
-                    "releaseId",
-                    "sourceKey",
-                    "digest",
-                    "findings"
-                  ],
-                  "properties": {
-                    "status": {
-                      "enum": [
-                        "published",
-                        "unchanged"
-                      ]
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "required": [
+                        "status",
+                        "releaseId",
+                        "sourceKey",
+                        "digest",
+                        "findings"
+                      ],
+                      "properties": {
+                        "status": {
+                          "enum": [
+                            "published",
+                            "unchanged"
+                          ]
+                        },
+                        "releaseId": {
+                          "type": "string"
+                        },
+                        "sourceKey": {
+                          "type": "string"
+                        },
+                        "digest": {
+                          "type": "string"
+                        },
+                        "findings": {
+                          "type": "array",
+                          "items": {
+                            "type": "object"
+                          }
+                        }
+                      }
                     },
-                    "releaseId": {
-                      "type": "string"
-                    },
-                    "sourceKey": {
-                      "type": "string"
-                    },
-                    "digest": {
-                      "type": "string"
-                    },
-                    "findings": {
-                      "type": "array",
-                      "items": {
-                        "type": "object"
+                    {
+                      "type": "object",
+                      "description": "A ZIP of rooms.",
+                      "required": [
+                        "status",
+                        "rooms",
+                        "digest"
+                      ],
+                      "properties": {
+                        "status": {
+                          "enum": [
+                            "added",
+                            "unchanged"
+                          ]
+                        },
+                        "digest": {
+                          "type": "string"
+                        },
+                        "rooms": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "required": [
+                              "id",
+                              "name",
+                              "as",
+                              "added"
+                            ],
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "as": {
+                                "enum": [
+                                  "map",
+                                  "drawing"
+                                ]
+                              },
+                              "added": {
+                                "type": "boolean",
+                                "description": "false: the game had it already."
+                              }
+                            }
+                          }
+                        }
                       }
                     }
-                  }
+                  ]
                 }
               }
             }
@@ -10125,7 +10247,7 @@
             }
           },
           "507": {
-            "description": "`SPACE_REQUIRED`: the disk is full.",
+            "description": "`SPACE_REQUIRED`: the disk is full, or the game keeps no more maps. `MAP_STORAGE_FULL`.",
             "content": {
               "application/json": {
                 "schema": {
@@ -10685,6 +10807,2221 @@
           }
         },
         "x-auth-need": "dm"
+      }
+    },
+    "/api/map-projects": {
+      "get": {
+        "tags": [
+          "DM map tools"
+        ],
+        "summary": "The map projects of the running game",
+        "security": [
+          {
+            "dmConnection": []
+          }
+        ],
+        "description": "Rooms being drawn (docs/map-drafts.md). Another game's projects are not listed. Only on a server started with `MAP_BUILDER=1`; otherwise 404. In every mode the DM's own open screen is needed (`x-connection`).",
+        "responses": {
+          "200": {
+            "description": "The projects.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "projects",
+                    "kits"
+                  ],
+                  "properties": {
+                    "projects": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "id",
+                          "name",
+                          "revision",
+                          "createdAt",
+                          "boards",
+                          "assets"
+                        ],
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "revision": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "createdAt": {
+                            "type": "string"
+                          },
+                          "boards": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "required": [
+                                "id",
+                                "name"
+                              ],
+                              "properties": {
+                                "id": {
+                                  "type": "string"
+                                },
+                                "name": {
+                                  "type": "string"
+                                }
+                              }
+                            }
+                          },
+                          "assets": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "required": [
+                                "digest",
+                                "mime",
+                                "bytes",
+                                "width",
+                                "height",
+                                "name",
+                                "license"
+                              ],
+                              "properties": {
+                                "digest": {
+                                  "type": "string"
+                                },
+                                "mime": {
+                                  "type": "string"
+                                },
+                                "bytes": {
+                                  "type": "integer",
+                                  "minimum": 0
+                                },
+                                "width": {
+                                  "type": "integer",
+                                  "minimum": 0
+                                },
+                                "height": {
+                                  "type": "integer",
+                                  "minimum": 0
+                                },
+                                "name": {
+                                  "type": "string"
+                                },
+                                "creator": {
+                                  "type": "string"
+                                },
+                                "license": {
+                                  "type": "object",
+                                  "required": [
+                                    "id",
+                                    "redistribution"
+                                  ],
+                                  "properties": {
+                                    "id": {
+                                      "type": "string"
+                                    },
+                                    "url": {
+                                      "type": "string"
+                                    },
+                                    "attribution": {
+                                      "type": "string"
+                                    },
+                                    "redistribution": {
+                                      "enum": [
+                                        "allowed",
+                                        "with-attribution",
+                                        "not-allowed",
+                                        "unknown"
+                                      ]
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "kits": {
+                      "type": "array",
+                      "description": "The art kits on this server (docs/map-kits.md).",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "id",
+                          "version",
+                          "name",
+                          "creator",
+                          "license",
+                          "assets"
+                        ],
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "version": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "creator": {
+                            "type": "string"
+                          },
+                          "license": {
+                            "type": "object",
+                            "required": [
+                              "id",
+                              "redistribution"
+                            ],
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "url": {
+                                "type": "string"
+                              },
+                              "attribution": {
+                                "type": "string"
+                              },
+                              "redistribution": {
+                                "enum": [
+                                  "allowed",
+                                  "with-attribution",
+                                  "not-allowed",
+                                  "unknown"
+                                ]
+                              }
+                            }
+                          },
+                          "assets": {
+                            "type": "array",
+                            "items": {
+                              "type": "object"
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "warning": {
+                      "type": "string",
+                      "description": "Why the drawings this campaign brought could not be opened."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/DmRequired"
+          },
+          "404": {
+            "description": "NOT_FOUND: the map builder is off.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          }
+        },
+        "x-auth-need": "dm"
+      },
+      "post": {
+        "tags": [
+          "DM map tools"
+        ],
+        "summary": "Make a map project",
+        "security": [
+          {
+            "dmConnection": []
+          }
+        ],
+        "description": "An empty project in the running game. Only on a server started with `MAP_BUILDER=1`; otherwise 404. In every mode the DM's own open screen is needed (`x-connection`).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "operationId",
+                  "name"
+                ],
+                "properties": {
+                  "operationId": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]{1,64}$",
+                    "description": "New for each change. Sending the same request again with the same id gets the same answer and is done once."
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Made, or made before by the same request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "name",
+                    "revision",
+                    "createdAt",
+                    "boards",
+                    "assets"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "revision": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "createdAt": {
+                      "type": "string"
+                    },
+                    "boards": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "id",
+                          "name"
+                        ],
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    "assets": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "digest",
+                          "mime",
+                          "bytes",
+                          "width",
+                          "height",
+                          "name",
+                          "license"
+                        ],
+                        "properties": {
+                          "digest": {
+                            "type": "string"
+                          },
+                          "mime": {
+                            "type": "string"
+                          },
+                          "bytes": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "width": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "height": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "creator": {
+                            "type": "string"
+                          },
+                          "license": {
+                            "type": "object",
+                            "required": [
+                              "id",
+                              "redistribution"
+                            ],
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "url": {
+                                "type": "string"
+                              },
+                              "attribution": {
+                                "type": "string"
+                              },
+                              "redistribution": {
+                                "enum": [
+                                  "allowed",
+                                  "with-attribution",
+                                  "not-allowed",
+                                  "unknown"
+                                ]
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "BAD_REQUEST or BAD_NAME.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/DmRequired"
+          },
+          "404": {
+            "description": "NOT_FOUND: the map builder is off.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "409": {
+            "description": "OPERATION_REUSED or STALE_CONNECTION.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "$ref": "#/components/responses/TooLarge"
+          },
+          "507": {
+            "description": "STORAGE_FULL, TOO_MANY_PROJECTS or TOO_MANY_BOARDS: nothing was changed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-auth-need": "dm"
+      }
+    },
+    "/api/map-projects/{id}/boards": {
+      "post": {
+        "tags": [
+          "DM map tools"
+        ],
+        "summary": "Add an empty board",
+        "security": [
+          {
+            "dmConnection": []
+          }
+        ],
+        "description": "A board of five-foot squares with nothing drawn on it, on plain paper or on a picture of the project. Only on a server started with `MAP_BUILDER=1`; otherwise 404. In every mode the DM's own open screen is needed (`x-connection`).",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The project's id.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "operationId",
+                  "name",
+                  "grid"
+                ],
+                "properties": {
+                  "operationId": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]{1,64}$",
+                    "description": "New for each change. Sending the same request again with the same id gets the same answer and is done once."
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  },
+                  "grid": {
+                    "oneOf": [
+                      {
+                        "type": "object",
+                        "required": [
+                          "columns",
+                          "rows",
+                          "feetPerSquare",
+                          "pixelsPerSquare"
+                        ],
+                        "properties": {
+                          "columns": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "rows": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "feetPerSquare": {
+                            "const": 5
+                          },
+                          "pixelsPerSquare": {
+                            "type": "integer",
+                            "minimum": 0
+                          }
+                        }
+                      },
+                      {
+                        "type": "object",
+                        "required": [
+                          "squareSizePx",
+                          "offsetXPx",
+                          "offsetYPx"
+                        ],
+                        "properties": {
+                          "squareSizePx": {
+                            "type": "number",
+                            "minimum": 0
+                          },
+                          "offsetXPx": {
+                            "type": "number",
+                            "minimum": 0
+                          },
+                          "offsetYPx": {
+                            "type": "number",
+                            "minimum": 0
+                          }
+                        },
+                        "description": "With a background: where the squares are on the picture, in its pixels."
+                      }
+                    ]
+                  },
+                  "frame": {
+                    "type": "object",
+                    "required": [
+                      "datumId",
+                      "originElevationFt",
+                      "axisSign"
+                    ],
+                    "properties": {
+                      "datumId": {
+                        "type": "string"
+                      },
+                      "originElevationFt": {
+                        "type": "integer"
+                      },
+                      "axisSign": {
+                        "enum": [
+                          1,
+                          -1
+                        ]
+                      }
+                    }
+                  },
+                  "ambient": {
+                    "enum": [
+                      "bright",
+                      "dim",
+                      "dark"
+                    ]
+                  },
+                  "background": {
+                    "type": "object",
+                    "required": [
+                      "digest"
+                    ],
+                    "properties": {
+                      "digest": {
+                        "type": "string"
+                      }
+                    },
+                    "description": "A picture of the project to draw on."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Made, or made before by the same request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "name",
+                    "projectRevision",
+                    "revision"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "projectRevision": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "revision": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "BAD_REQUEST or BAD_NAME.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/DmRequired"
+          },
+          "404": {
+            "description": "NO_PROJECT, or NOT_FOUND while the map builder is off.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "409": {
+            "description": "OPERATION_REUSED or STALE_CONNECTION.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "$ref": "#/components/responses/TooLarge"
+          },
+          "422": {
+            "description": "The grid or the frame cannot be used: the code says why.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "507": {
+            "description": "STORAGE_FULL, TOO_MANY_PROJECTS or TOO_MANY_BOARDS: nothing was changed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-auth-need": "dm"
+      }
+    },
+    "/api/map-projects/{id}/assets": {
+      "post": {
+        "tags": [
+          "DM map tools"
+        ],
+        "summary": "Add a picture of the DM's own to a project",
+        "security": [
+          {
+            "dmConnection": []
+          }
+        ],
+        "description": "The body is the file: PNG, JPEG or WebP, at most 20 MB, 16000 px a side and 64 megapixels. The same picture again changes nothing. Only on a server started with `MAP_BUILDER=1`; otherwise 404. In every mode the DM's own open screen is needed (`x-connection`).",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The project's id.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "name",
+            "in": "query",
+            "required": true,
+            "description": "What it is called.",
+            "schema": {
+              "type": "string",
+              "maxLength": 80
+            }
+          },
+          {
+            "name": "creator",
+            "in": "query",
+            "required": false,
+            "description": "Who made it.",
+            "schema": {
+              "type": "string",
+              "maxLength": 80
+            }
+          },
+          {
+            "name": "license",
+            "in": "query",
+            "required": false,
+            "description": "Its licence, in words or as an id.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "attribution",
+            "in": "query",
+            "required": false,
+            "description": "How to name who made it.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "redistribution",
+            "in": "query",
+            "required": false,
+            "description": "May it be passed on. Not given: `unknown`, private use only.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "allowed",
+                "with-attribution",
+                "not-allowed",
+                "unknown"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "image/png": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            },
+            "image/jpeg": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            },
+            "image/webp": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The picture as the project keeps it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "digest",
+                    "mime",
+                    "bytes",
+                    "width",
+                    "height",
+                    "name",
+                    "license"
+                  ],
+                  "properties": {
+                    "digest": {
+                      "type": "string"
+                    },
+                    "mime": {
+                      "type": "string"
+                    },
+                    "bytes": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "width": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "height": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "creator": {
+                      "type": "string"
+                    },
+                    "license": {
+                      "type": "object",
+                      "required": [
+                        "id",
+                        "redistribution"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "url": {
+                          "type": "string"
+                        },
+                        "attribution": {
+                          "type": "string"
+                        },
+                        "redistribution": {
+                          "enum": [
+                            "allowed",
+                            "with-attribution",
+                            "not-allowed",
+                            "unknown"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "BAD_PICTURE, BAD_NAME or BAD_LICENSE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/DmRequired"
+          },
+          "404": {
+            "description": "NO_PROJECT, or NOT_FOUND while the map builder is off.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "413": {
+            "$ref": "#/components/responses/TooLarge"
+          },
+          "507": {
+            "description": "TOO_MANY_PICTURES or STORAGE_FULL: nothing was changed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-auth-need": "dm"
+      }
+    },
+    "/api/map-projects/{id}/assets/{digest}": {
+      "get": {
+        "tags": [
+          "DM map tools"
+        ],
+        "summary": "A picture of a project",
+        "security": [
+          {
+            "dmConnection": []
+          }
+        ],
+        "description": "Only the project's own pictures: knowing a digest gives no access. Only on a server started with `MAP_BUILDER=1`; otherwise 404. In every mode the DM's own open screen is needed (`x-connection`).",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The project's id.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "digest",
+            "in": "path",
+            "required": true,
+            "description": "The digest's 64 hex digits, without `sha256:`.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The file.",
+            "content": {
+              "image/png": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/jpeg": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/webp": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/DmRequired"
+          },
+          "404": {
+            "description": "NO_PROJECT or NO_PICTURE, or NOT_FOUND while the map builder is off.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          }
+        },
+        "x-auth-need": "dm"
+      },
+      "post": {
+        "tags": [
+          "DM map tools"
+        ],
+        "summary": "Say who made a picture and who may have it",
+        "security": [
+          {
+            "dmConnection": []
+          }
+        ],
+        "description": "A campaign with a picture nobody has cleared cannot be exported. Only on a server started with `MAP_BUILDER=1`; otherwise 404. In every mode the DM's own open screen is needed (`x-connection`).",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The project's id.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "digest",
+            "in": "path",
+            "required": true,
+            "description": "The digest's 64 hex digits, without `sha256:`.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "redistribution"
+                ],
+                "properties": {
+                  "creator": {
+                    "type": "string",
+                    "maxLength": 80,
+                    "description": "Needed for `with-attribution`."
+                  },
+                  "redistribution": {
+                    "enum": [
+                      "allowed",
+                      "with-attribution",
+                      "not-allowed",
+                      "unknown"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "What is now known of the picture.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "digest",
+                    "mime",
+                    "bytes",
+                    "width",
+                    "height",
+                    "name",
+                    "license"
+                  ],
+                  "properties": {
+                    "digest": {
+                      "type": "string"
+                    },
+                    "mime": {
+                      "type": "string"
+                    },
+                    "bytes": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "width": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "height": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "creator": {
+                      "type": "string"
+                    },
+                    "license": {
+                      "type": "object",
+                      "required": [
+                        "id",
+                        "redistribution"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "url": {
+                          "type": "string"
+                        },
+                        "attribution": {
+                          "type": "string"
+                        },
+                        "redistribution": {
+                          "enum": [
+                            "allowed",
+                            "with-attribution",
+                            "not-allowed",
+                            "unknown"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "BAD_REQUEST, BAD_NAME or BAD_LICENSE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/DmRequired"
+          },
+          "404": {
+            "description": "NO_PROJECT or NO_PICTURE, or NOT_FOUND while the map builder is off.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "409": {
+            "description": "STALE_CONNECTION.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "$ref": "#/components/responses/TooLarge"
+          },
+          "500": {
+            "description": "SAVE_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "507": {
+            "description": "STORAGE_FULL.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-auth-need": "dm"
+      }
+    },
+    "/api/map-projects/{id}/boards/{board}/draft": {
+      "get": {
+        "tags": [
+          "DM map tools"
+        ],
+        "summary": "A board as it is drawn now",
+        "security": [
+          {
+            "dmConnection": []
+          }
+        ],
+        "description": "`scene` is the drawing (docs/map-scenes.md). Only on a server started with `MAP_BUILDER=1`; otherwise 404. In every mode the DM's own open screen is needed (`x-connection`).",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The project's id.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "board",
+            "in": "path",
+            "required": true,
+            "description": "The board's id.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The draft.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "projectId",
+                    "boardId",
+                    "name",
+                    "revision",
+                    "scene",
+                    "canUndo",
+                    "canRedo",
+                    "published",
+                    "editing"
+                  ],
+                  "properties": {
+                    "projectId": {
+                      "type": "string"
+                    },
+                    "boardId": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "revision": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "scene": {
+                      "type": "object"
+                    },
+                    "canUndo": {
+                      "type": "boolean"
+                    },
+                    "canRedo": {
+                      "type": "boolean"
+                    },
+                    "editing": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "description": "Who edits it now: here (this screen) and name. null: nobody.",
+                      "properties": {
+                        "here": {
+                          "type": "boolean"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "published": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "description": "The map last made of it. null: none yet.",
+                      "properties": {
+                        "releaseId": {
+                          "type": "string",
+                          "pattern": "^rel_[0-9a-f]{32}$"
+                        },
+                        "revision": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "version": {
+                          "type": "integer",
+                          "minimum": 1
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "url": {
+                          "type": "string"
+                        },
+                        "publishedAt": {
+                          "type": "string",
+                          "format": "date-time"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/DmRequired"
+          },
+          "404": {
+            "description": "NO_PROJECT or NO_BOARD, or NOT_FOUND while the map builder is off.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "500": {
+            "description": "DRAFT_DAMAGED: it cannot be read and was left as it is.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-auth-need": "dm"
+      }
+    },
+    "/api/map-projects/{id}/commands": {
+      "post": {
+        "tags": [
+          "DM map tools"
+        ],
+        "summary": "Change a board",
+        "security": [
+          {
+            "dmConnection": []
+          }
+        ],
+        "description": "1 to 128 commands, done together or not at all (docs/map-scenes.md lists them), or `[{\"type\":\"undo\"}]` or `[{\"type\":\"redo\"}]` alone. At most 256 KB. Only on a server started with `MAP_BUILDER=1`; otherwise 404. In every mode the DM's own open screen is needed (`x-connection`).",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The project's id.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "operationId",
+                  "expectedRevision",
+                  "boardId",
+                  "commands"
+                ],
+                "properties": {
+                  "operationId": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]{1,64}$",
+                    "description": "New for each change. Sending the same request again with the same id gets the same answer and is done once."
+                  },
+                  "expectedRevision": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "description": "The revision the change was made on."
+                  },
+                  "boardId": {
+                    "type": "string"
+                  },
+                  "commands": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 128,
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "type"
+                      ],
+                      "properties": {
+                        "type": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  },
+                  "takeOver": {
+                    "type": "boolean",
+                    "description": "Edit it although another screen is editing it."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Saved, or saved before by the same request (`repeated`). `commands`: what an undo or redo did.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "operationId",
+                    "revision",
+                    "changedIds",
+                    "published"
+                  ],
+                  "properties": {
+                    "operationId": {
+                      "type": "string"
+                    },
+                    "revision": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "changedIds": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "published": {
+                      "const": false
+                    },
+                    "repeated": {
+                      "const": true
+                    },
+                    "commands": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "BAD_REQUEST or BAD_COMMAND.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/DmRequired"
+          },
+          "404": {
+            "description": "NO_PROJECT or NO_BOARD, or NOT_FOUND while the map builder is off.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "409": {
+            "description": "Nothing was changed. STALE_REVISION: the board was changed in the meantime, and `revision` is the one it has now. DRAFT_IN_USE: another screen is editing it. OPERATION_REUSED, NOTHING_TO_UNDO, NOTHING_TO_REDO, STALE_CONNECTION.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ],
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "revision": {
+                          "type": "integer",
+                          "minimum": 0
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "413": {
+            "$ref": "#/components/responses/TooLarge"
+          },
+          "422": {
+            "description": "The drawing would not be right: the code says why and `ids` names the things concerned.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ],
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "ids": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "SAVE_FAILED or DRAFT_DAMAGED: nothing was changed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "507": {
+            "description": "STORAGE_FULL: nothing was changed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-auth-need": "dm"
+      }
+    },
+    "/api/map-projects/{id}/validate": {
+      "post": {
+        "tags": [
+          "DM map tools"
+        ],
+        "summary": "Can a board be played?",
+        "security": [
+          {
+            "dmConnection": []
+          }
+        ],
+        "description": "Whether the game can play the board as it is drawn now, and what stands in the way. Nothing is changed. Only on a server started with `MAP_BUILDER=1`; otherwise 404. In every mode the DM's own open screen is needed (`x-connection`).",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The project's id.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "boardId"
+                ],
+                "properties": {
+                  "boardId": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "`uses`: what the room would use, or null when it cannot be played.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "playable",
+                    "revision",
+                    "findings",
+                    "uses"
+                  ],
+                  "properties": {
+                    "playable": {
+                      "type": "boolean"
+                    },
+                    "revision": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "findings": {
+                      "type": "array",
+                      "maxItems": 100,
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "severity",
+                          "code",
+                          "path",
+                          "message",
+                          "ids"
+                        ],
+                        "properties": {
+                          "severity": {
+                            "enum": [
+                              "error",
+                              "warning"
+                            ]
+                          },
+                          "code": {
+                            "type": "string"
+                          },
+                          "path": {
+                            "type": "string",
+                            "description": "Where in the drawing, as a JSON pointer; empty for the whole of it."
+                          },
+                          "message": {
+                            "type": "string"
+                          },
+                          "ids": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "uses": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "properties": {
+                        "walls": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "doors": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "windows": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "lights": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "bytes": {
+                          "type": "integer",
+                          "minimum": 0
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "BAD_REQUEST.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/DmRequired"
+          },
+          "404": {
+            "description": "NO_PROJECT or NO_BOARD, or NOT_FOUND while the map builder is off.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "409": {
+            "description": "STALE_CONNECTION.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "$ref": "#/components/responses/TooLarge"
+          },
+          "500": {
+            "description": "DRAFT_DAMAGED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-auth-need": "dm"
+      }
+    },
+    "/api/map-projects/{id}/preview": {
+      "post": {
+        "tags": [
+          "DM map tools"
+        ],
+        "summary": "What a hero would see of a board",
+        "security": [
+          {
+            "dmConnection": []
+          }
+        ],
+        "description": "From one square of the board as it is drawn now. Nothing of the game is asked or changed. Only on a server started with `MAP_BUILDER=1`; otherwise 404. In every mode the DM's own open screen is needed (`x-connection`).",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The project's id.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "boardId",
+                  "at"
+                ],
+                "properties": {
+                  "boardId": {
+                    "type": "string"
+                  },
+                  "at": {
+                    "type": "array",
+                    "minItems": 2,
+                    "maxItems": 2,
+                    "items": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "description": "Column and row, from 0."
+                  },
+                  "darkvisionFt": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 300
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "`squares` has a text for each row, a character for each square: `#` not seen, `d` dim, `b` bright.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "revision",
+                    "columns",
+                    "rows",
+                    "squares"
+                  ],
+                  "properties": {
+                    "revision": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "columns": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "rows": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "squares": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "BAD_REQUEST.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/DmRequired"
+          },
+          "404": {
+            "description": "NO_PROJECT or NO_BOARD, or NOT_FOUND while the map builder is off.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "413": {
+            "$ref": "#/components/responses/TooLarge"
+          },
+          "409": {
+            "description": "STALE_CONNECTION.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The drawing would not be right: the code says why and `ids` names the things concerned.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ],
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "ids": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "DRAFT_DAMAGED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-auth-need": "dm"
+      }
+    },
+    "/api/map-projects/{id}/publish": {
+      "post": {
+        "tags": [
+          "DM map tools"
+        ],
+        "summary": "Put a drawn room in the game",
+        "security": [
+          {
+            "dmConnection": []
+          }
+        ],
+        "description": "The body is the picture the DM's screen drew of the board. The room becomes a new map of the running game, which players are not told of until it is played; a map made of the board before stays as it is. All of it is done or nothing. Only on a server started with `MAP_BUILDER=1`; otherwise 404. In every mode the DM's own open screen is needed (`x-connection`).",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The project's id.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "operationId",
+            "in": "query",
+            "required": true,
+            "description": "New for each time. The same request again gets the same answer and is done once.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,64}$"
+            }
+          },
+          {
+            "name": "boardId",
+            "in": "query",
+            "required": true,
+            "description": "The board.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "expectedRevision",
+            "in": "query",
+            "required": true,
+            "description": "The revision the picture was drawn from.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "sight",
+            "in": "query",
+            "required": false,
+            "description": "Whether players see only what their heroes see there. On when left out.",
+            "schema": {
+              "enum": [
+                "on",
+                "off"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "image/png": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            },
+            "image/jpeg": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            },
+            "image/webp": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The map's address and its release.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "releaseId",
+                    "revision",
+                    "version",
+                    "name",
+                    "url",
+                    "publishedAt"
+                  ],
+                  "properties": {
+                    "releaseId": {
+                      "type": "string",
+                      "pattern": "^rel_[0-9a-f]{32}$"
+                    },
+                    "revision": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "version": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "url": {
+                      "type": "string"
+                    },
+                    "publishedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "repeated": {
+                      "const": true
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "BAD_REQUEST or BAD_PICTURE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/DmRequired"
+          },
+          "404": {
+            "description": "NO_PROJECT or NO_BOARD, or NOT_FOUND while the map builder is off.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "413": {
+            "$ref": "#/components/responses/TooLarge"
+          },
+          "409": {
+            "description": "Nothing was changed. STALE_REVISION: the board was changed in the meantime, and `revision` is the one it has now. DRAFT_IN_USE: another screen is editing it. OPERATION_REUSED, NOTHING_TO_UNDO, NOTHING_TO_REDO, STALE_CONNECTION.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ],
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "revision": {
+                          "type": "integer",
+                          "minimum": 0
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The drawing would not be right: the code says why and `ids` names the things concerned.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ],
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "ids": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "SAVE_FAILED or DRAFT_DAMAGED: the game's maps are as they were.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "507": {
+            "description": "MAP_STORAGE_FULL, STORAGE_FULL or TOO_MANY_RELEASES.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-auth-need": "dm"
+      }
+    },
+    "/engine/scene-geometry.js": {
+      "get": {
+        "tags": [
+          "Files"
+        ],
+        "summary": "Engine module",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "The file.",
+            "content": {
+              "text/javascript": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFoundText"
+          }
+        },
+        "x-auth-need": "public"
+      }
+    },
+    "/engine/scene-model.js": {
+      "get": {
+        "tags": [
+          "Files"
+        ],
+        "summary": "Engine module",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "The file.",
+            "content": {
+              "text/javascript": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFoundText"
+          }
+        },
+        "x-auth-need": "public"
+      }
+    },
+    "/engine/scene-commands.js": {
+      "get": {
+        "tags": [
+          "Files"
+        ],
+        "summary": "Engine module",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "The file.",
+            "content": {
+              "text/javascript": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFoundText"
+          }
+        },
+        "x-auth-need": "public"
       }
     }
   },
@@ -16948,6 +19285,7 @@
             "enum": [
               "homebrew-json",
               "csv",
+              "rooms-zip",
               "zip",
               "map-setup",
               "saved-game",
@@ -17135,6 +19473,10 @@
               },
               "ruleset": {
                 "type": "string"
+              },
+              "rooms": {
+                "const": true,
+                "description": "The file is a ZIP of rooms: no source, no version."
               }
             }
           }

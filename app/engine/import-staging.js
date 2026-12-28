@@ -15,7 +15,7 @@ const SafeWrite = require("./safe-write.js");
 const Table = require("./homebrew-csv.js");
 
 const HOUR = 3600e3;
-const LIMITS = Object.freeze({ bytes: 10 * 1024 * 1024, waitingPerGame: 2, waiting: 10, heldPerGame: 20, held: 60, idleMs: 24 * HOUR, maxMs: 7 * 24 * HOUR, checkMs: 20000, checkMb: 256, findings: 100, entries: 100, mappings: 50 });
+const LIMITS = Object.freeze({ bytes: 10 * 1024 * 1024, roomBytes: 60 * 1024 * 1024, roomsPerGame: 3, rooms: 6, waitingPerGame: 2, waiting: 10, heldPerGame: 20, held: 60, idleMs: 24 * HOUR, maxMs: 7 * 24 * HOUR, checkMs: 20000, checkMb: 256, findings: 100, entries: 100, mappings: 50 });
 const ID = /^imp_[a-f0-9]{32}$/;
 
 class ImportError extends Error { constructor(status, code, message, retryAfter) { super(message); this.status = status; this.code = code; if (retryAfter) this.retryAfter = retryAfter; } }
@@ -36,8 +36,9 @@ function inWorker(bytes, { checkMs, checkMb }, options) {
 
 // current(): { game, generation } of the running game now; generation changes with every change of game. known(): the keys of the content
 // that comes with the application. compare(preview): what is installed of that collection and of those it needs (workshop-library.js), or null when
-// nothing can be installed here. check: replaced by tests.
-function create({ dir, current, known = () => [], compare = async () => null, now = Date.now, limits = {}, check = inWorker, warn = () => {} }) {
+// nothing can be installed here. rooms(ids, bytes): what this server says of the rooms of a ZIP before they are installed (server.js):
+// { there: [the ids the game has already], findings: [{ id, ... }], about: { id: more to say of it } }. check: replaced by tests.
+function create({ dir, current, known = () => [], compare = async () => null, rooms = () => ({ there: [], findings: [] }), now = Date.now, limits = {}, check = inWorker, warn = () => {} }) {
   const L = { ...LIMITS, ...limits }, jobs = new Map(), queue = [];
   const MAPPINGS = "mappings.json", PARTS = [".json", ".bin", ".preview.json", ".pack.json"];
   let running = null, mappings = [];
@@ -88,23 +89,28 @@ function create({ dir, current, known = () => [], compare = async () => null, no
   function start(actor, input, key) {
     if (typeof key !== "string" || !/^[\w.:-]{8,100}$/.test(key)) refuse(400, "KEY_REQUIRED", "Send an Idempotency-Key of 8 to 100 letters, digits or . : _ -");
     if (!input || typeof input !== "object" || Array.isArray(input)) refuse(400, "BAD_REQUEST", "The request must be a JSON object.");
-    if (input.purpose !== "content") refuse(400, "BAD_PURPOSE", "purpose must be content.");
+    if (!["content", "rooms"].includes(input.purpose)) refuse(400, "BAD_PURPOSE", "purpose must be content, or rooms for a ZIP of rooms.");
+    const rooms = input.purpose === "rooms", most = rooms ? L.roomBytes : L.bytes;
     if (!Number.isInteger(input.declaredBytes) || input.declaredBytes < 1) refuse(400, "BAD_REQUEST", "declaredBytes must be the size of the file.");
-    if (input.declaredBytes > L.bytes) refuse(413, "LIMIT_EXCEEDED", `A homebrew file may be ${Math.floor(L.bytes / 1048576)} MB at most.`);
+    if (input.declaredBytes > most) refuse(413, "LIMIT_EXCEEDED", `A ${rooms ? "ZIP of rooms" : "homebrew file"} may be ${Math.floor(most / 1048576)} MB at most.`);
     const fileName = String(input.fileName ?? "").replace(/^.*[\\/]/, "").replace(/[\p{Cc}\p{Cf}<>]/gu, "").trim().slice(0, 120) || "file";
     sweep();
-    const request = sha(JSON.stringify([fileName, input.declaredBytes])), mark = sha(JSON.stringify([actor.gameId, actor.role, actor.name, key]));
+    const request = sha(JSON.stringify([fileName, input.declaredBytes, ...(rooms ? [true] : [])])), mark = sha(JSON.stringify([actor.gameId, actor.role, actor.name, key]));
     const before = [...jobs.values()].find(j => j.key === mark);
     if (before) return before.request === request ? view(before) : refuse(409, "KEY_REUSED", "That Idempotency-Key was used for another file.");
     if ([...jobs.values()].filter(j => j.game === actor.gameId).length >= L.heldPerGame || jobs.size >= L.held) refuse(507, "SPACE_REQUIRED", "Too many files are waiting in the Workshop. Delete one first.");
+    const large = [...jobs.values()].filter(j => j.rooms);
+    if (rooms && (large.length >= L.rooms || large.filter(j => j.game === actor.gameId).length >= L.roomsPerGame)) refuse(507, "SPACE_REQUIRED", "Too many ZIP files of rooms are waiting in the Workshop. Delete one first.");
     const at = now();
-    return view(keep({ id: "imp_" + crypto.randomBytes(16).toString("hex"), state: "created", game: actor.gameId, key: mark, request, fileName, declaredBytes: input.declaredBytes, createdAt: at, touchedAt: at }));
+    return view(keep({ id: "imp_" + crypto.randomBytes(16).toString("hex"), state: "created", game: actor.gameId, key: mark, request, fileName, declaredBytes: input.declaredBytes, ...(rooms ? { rooms } : {}), createdAt: at, touchedAt: at }));
   }
 
   function room(j) {
     const all = [...jobs.values()].filter(waiting);
     if (all.length >= L.waiting || all.filter(x => x.game === j.game).length >= L.waitingPerGame) refuse(429, "QUEUE_FULL", "Other files are still being checked. Try again in a moment.", 5);
   }
+  // how large the file of an import may be, asked before it is read
+  const limitOf = (actor, id) => { const j = jobs.get(id); return j && j.game === actor.gameId && j.rooms ? L.roomBytes : L.bytes; };
   // The file's bytes. Sent again after a failed check, the same bytes are checked again; other bytes need an import of their own.
   function receive(actor, id, bytes) {
     const j = find(actor, id), digest = "sha256:" + sha(bytes);
@@ -132,7 +138,7 @@ function create({ dir, current, known = () => [], compare = async () => null, no
     if (!choice) refuse(400, "BAD_MAPPING", 'select must be "all", "valid" or a list of entries such as "item:signal-lens".');
     let mapping = null;
     if (j.table) { try { mapping = Table.checkMapping(rest, j.table.headers); } catch (e) { if (e instanceof Table.MappingError) refuse(400, "BAD_MAPPING", e.message); throw e; } }
-    else if (Object.keys(rest).length) refuse(400, "BAD_MAPPING", "A JSON file explains itself: only select can be chosen.");
+    else if (Object.keys(rest).length) refuse(400, "BAD_MAPPING", "This file explains itself: only select can be chosen.");
     room(j);
     const { error, findings, findingCount, preview, installed, ...kept } = j;
     for (const ext of [".preview.json", ".pack.json"]) fs.rmSync(file(id, ext), { force: true });
@@ -171,9 +177,11 @@ function create({ dir, current, known = () => [], compare = async () => null, no
     if (j.state !== "ready" || !j.preview.usable) refuse(409, "NOT_USABLE", "This file has errors, or its choice is not complete, so there is nothing to install.");
     if (j.preview.against === undefined) refuse(409, "NOT_COMPARED", "This file was not compared with what is installed. Check it again first.");
     if (digest !== j.preview.digest) refuse(409, "PLAN_STALE", "This is not what the import would add. Send the digest of its preview.");
-    return { pack: JSON.parse(fs.readFileSync(file(id, ".pack.json"), "utf8")), digest, against: j.preview.against };
+    const pack = JSON.parse(fs.readFileSync(file(id, ".pack.json"), "utf8"));
+    if (j.preview.rooms) { const bytes = fs.readFileSync(file(id, ".bin")); return "sha256:" + sha(bytes) === j.digest ? { rooms: pack, bytes, digest } : refuse(409, "PLAN_STALE", "The stored file is not what was checked. Send it again."); }
+    return { pack, digest, against: j.preview.against };
   }
-  function installed(actor, id, { releaseId, sourceKey }) { const j = jobs.get(id); if (j && j.game === actor.gameId) keep({ ...j, installed: { releaseId, sourceKey, digest: j.preview && j.preview.digest } }); }
+  function installed(actor, id, { releaseId, sourceKey, rooms }) { const j = jobs.get(id); if (j && j.game === actor.gameId) keep({ ...j, installed: { ...(rooms ? { rooms } : { releaseId, sourceKey }), digest: j.preview && j.preview.digest } }); }
 
   function next() {
     if (running || !queue.length) return;
@@ -197,6 +205,7 @@ function create({ dir, current, known = () => [], compare = async () => null, no
         if (!jobs.has(job.id)) return;
         if (beside) { against = beside.against; if (beside.installed.length || beside.known.length) done = await look({ installed: beside.installed, known: [...options.known, ...beside.known] }); }
       }
+      if (done.preview && done.preview.rooms) { against = null; settleRooms(done, bytes, j.select); }
       const { state = "inspected", family, findings, findingCount, table, preview } = done;
       if (preview) { ({ entries: rows, pack, ...rest } = preview); delete rest.dependencies; if (against !== undefined) rest.against = against; }
       out = { state, family, findings, findingCount: findingCount ?? findings.length, ...(table ? { table } : {}), ...(rest ? { preview: rest } : {}) };
@@ -217,11 +226,25 @@ function create({ dir, current, known = () => [], compare = async () => null, no
     if (kept.state === "ready" && kept.mapping) remember(kept);
   }
 
+  // Whether the game has a room already, and what a picture really is, only the server can say.
+  function settleRooms(done, bytes, select) {
+    const { preview: p } = done, { there, findings, about = {} } = rooms(p.entries.filter(e => e.status !== "blocked").map(e => e.id), bytes), s = p.summary, errors = [], others = [];
+    for (const e of p.entries) {
+      const said = e.status === "blocked" ? [] : findings.filter(f => f.id === e.id).map(({ id, ...f }) => ({ path: "", index: e.index, ...f })), was = e.selected ? e.status : "notChosen";
+      if (said.some(f => f.severity === "error")) { e.status = "blocked"; if (select === "valid") e.selected = false; } else if (e.status === "new" && there.includes(e.id)) e.status = "unchanged";
+      if (about[e.id]) e.about = [about[e.id], e.about].filter(Boolean).join(", ");
+      s[was]--; s[e.selected ? e.status : "notChosen"]++;
+      for (const f of said) (f.severity === "error" ? errors : others).push(f);
+    }
+    done.findings = [...errors, ...done.findings, ...others]; done.findingCount += errors.length + others.length;
+    done.preview = require("./homebrew-rooms.js").approve(p, done.findings, sha(bytes));
+  }
+
   const get = (actor, id) => view(find(actor, id));
   const cancel = (actor, id) => drop(find(actor, id));
   open();
   const tag = (actor, id) => tagOf(find(actor, id));
-  return { start, receive, remap, entries, plan, installed, tag, get, cancel, sweep, idle: () => !running && !queue.length };
+  return { start, receive, limitOf, remap, entries, plan, installed, tag, get, cancel, sweep, idle: () => !running && !queue.length };
 }
 
 module.exports = { create, ImportError, LIMITS };

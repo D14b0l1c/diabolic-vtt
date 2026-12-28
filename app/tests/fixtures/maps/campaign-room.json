@@ -1,0 +1,159 @@
+{
+  "version": 1,
+  "map": "/content/Lairs/images/00%20Start%20map.png",
+  "vision": {
+    "ambient": "dim",
+    "walls": [
+      {
+        "a": {
+          "x": 0.5,
+          "y": 0
+        },
+        "b": {
+          "x": 0.5,
+          "y": 0.45
+        }
+      },
+      {
+        "a": {
+          "x": 0.5,
+          "y": 0.55
+        },
+        "b": {
+          "x": 0.5,
+          "y": 0.8
+        }
+      },
+      {
+        "a": {
+          "x": 0.5,
+          "y": 0.85
+        },
+        "b": {
+          "x": 0.5,
+          "y": 1
+        }
+      },
+      {
+        "a": {
+          "x": 0.1,
+          "y": 0.3
+        },
+        "b": {
+          "x": 0.3,
+          "y": 0.3
+        },
+        "height": 4
+      }
+    ],
+    "doors": [
+      {
+        "a": {
+          "x": 0.5,
+          "y": 0.45
+        },
+        "b": {
+          "x": 0.5,
+          "y": 0.55
+        },
+        "state": "closed"
+      },
+      {
+        "a": {
+          "x": 0.5,
+          "y": 0.8
+        },
+        "b": {
+          "x": 0.5,
+          "y": 0.85
+        },
+        "state": "closed",
+        "secret": true
+      }
+    ],
+    "windows": [],
+    "lights": [
+      {
+        "position": {
+          "x": 0.225,
+          "y": 0.525
+        },
+        "brightFeet": 15,
+        "dimFeet": 35,
+        "heightFt": 8
+      }
+    ]
+  },
+  "doorIds": [
+    "hall-gate",
+    "hidden-panel"
+  ],
+  "lightIds": [
+    "hall-lamp"
+  ],
+  "terrain": [
+    {
+      "points": [
+        {
+          "x": 0.6,
+          "y": 0.4
+        },
+        {
+          "x": 0.75,
+          "y": 0.4
+        },
+        {
+          "x": 0.75,
+          "y": 0.6
+        },
+        {
+          "x": 0.6,
+          "y": 0.6
+        }
+      ],
+      "label": "Stone ledge",
+      "difficultTerrain": false,
+      "obscured": false,
+      "hazard": false,
+      "elevation": 10
+    },
+    {
+      "points": [
+        {
+          "x": 0.05,
+          "y": 0.7
+        },
+        {
+          "x": 0.25,
+          "y": 0.7
+        },
+        {
+          "x": 0.25,
+          "y": 0.9
+        },
+        {
+          "x": 0.05,
+          "y": 0.9
+        }
+      ],
+      "difficultTerrain": false,
+      "obscured": false,
+      "hazard": false,
+      "slope": {
+        "toward": "right",
+        "fromFt": 0,
+        "toFt": -15
+      }
+    }
+  ],
+  "regions": [
+    {
+      "name": "Quiet corner",
+      "tag": "fire",
+      "x": 0.75,
+      "y": 0.75,
+      "w": 0.2,
+      "h": 0.2
+    }
+  ]
+}

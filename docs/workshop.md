@@ -1,6 +1,6 @@
 # The Workshop
 
-The Workshop is where homebrew files (items, spells, monsters and more, made by you or sent by somebody) will be checked,
+The Workshop is where homebrew files (items, spells, monsters, rooms and more, made by you or sent by somebody) will be checked,
 reviewed and added to a game. It is still being built. **Today it can read a file of what characters are made of, tell every problem in
 it, show what it would add, and with a second switch install it. A game that uses it then has its entries in the lists heroes are
 built from.** The DM does it in the **Homebrew** panel. It is off unless you switch it on.
@@ -10,7 +10,7 @@ built from.** The DM does it in the **Homebrew** panel. It is off unless you swi
 Set `DVTT_WORKSHOP=1` in `.env` and run `docker compose up -d` again (the server's own setting is `WORKSHOP=1`). Take the line
 out and start again to switch it off. Switching it on or off changes no game, hero or campaign.
 
-**Installing** needs `DVTT_WORKSHOP_STORE=1` as well (`WORKSHOP_STORE=1`). The server then makes a [database](engineering/sqlite-foundation.md)
+**Installing** entries needs `DVTT_WORKSHOP_STORE=1` as well (`WORKSHOP_STORE=1`). The server then makes a [database](engineering/sqlite-foundation.md)
 in `<DATA_DIR>/db/`. Without this setting none is made or opened. No backup of a game or campaign holds the database yet, so keep the files you
 installed. With the setting taken out again, what is installed stays on the disk and is not used. If the database cannot be opened, the log says
 why, installing answers 503, and the rest of the server runs as always.
@@ -34,9 +34,9 @@ separate worker, one at a time, so a large one does not hold up the table.
 
 | Limit | |
 |---|---|
-| One file | 10 MB, JSON at most 32 levels deep, 20 seconds and 256 MB of memory to look at it |
+| One file | 10 MB, or 60 MB for a ZIP of rooms (150 MB unpacked, a picture 20 MB), JSON at most 32 levels deep, 20 seconds and 256 MB of memory to look at it |
 | Waiting to be checked | 2 for a game, 10 in all |
-| Kept | 20 for a game, 60 in all; each for a day after it was last sent, and never longer than a week |
+| Kept | 20 for a game, 60 in all, of these 3 and 6 with rooms; each for a day after it was last sent, and never longer than a week |
 
 Files past their time are deleted when the server starts and every hour, also while the Workshop is off. A check that was cut short,
 because the server stopped or the table changed game, says so, and the same file can be sent again. You may delete the folder
@@ -97,6 +97,25 @@ does not say who made it or what a column means, so the DM says so once, in the 
 newest installed version of the same collection, which `against` names; `absent` lists entries that version has and this file has not. `select` chooses entries: `"all"`, `"valid"` for those without an error, or
 a list such as `["item:signal-lens"]`. When a chosen entry needs another one that is not chosen, `needs` names it; nothing is added to the choice by itself.
 
+## Rooms
+
+Rooms come in a ZIP, made with any program. There are two kinds:
+
+- **Finished rooms.** Put the file of [room setups](map-configuration.md) and the pictures of its rooms in one ZIP. A setup finds its picture by the file name,
+  with or without the number this app puts before it. The room gets its walls, doors, lights, areas and grid with the picture. The
+  preview says how many squares the picture is, so you see at once whether the scale is right. A setup without a grid says so: set the scale on the Map tab.
+  A room whose picture is missing is not added; the others can be.
+- **Rooms as they were drawn** with the [map builder](map-drafts.md), in an exported campaign or a ZIP with its folder `content/atlas`. They can be drawn on
+  here. The server needs `MAP_BUILDER=1` for them. Of a whole campaign only the drawn rooms are taken; the campaign itself is imported on the DM dashboard.
+
+Tick the rooms you want and press **Add to this game**. This needs no database, and it adds to the running game only.
+
+- A finished room is a new map in the game's list, under its own address. It replaces no other map, and players hear nothing of it until the game first goes there.
+- A drawn room is a new project on the drawing page. Look at it there and press **Put it in the game**. Nothing is put in the game for you.
+- The same room is added once, however often the file is sent. A changed one is another room beside the first, and nobody playing in the first notices.
+- All the chosen rooms are added, or none when the game has no space for them. Exits to other rooms are not in these files: set them up again.
+- A ZIP carries the pictures it was given. Send on only what you may.
+
 ## Installing, and the games that use it
 
 - **You approve what you saw.** The preview has a `digest`, the name of exactly the chosen entries. Installing takes that digest and nothing else: after
@@ -127,7 +146,7 @@ The routes are under `/api/v1/workshop/`, and that is their only name. `/api/wor
 `GET /api/v1/workshop/capabilities` answers a connected screen (`x-connection`) or, in protected mode, a signed-in session:
 
 ```json
-{ "version": 1, "role": "dm", "game": "g-1a2b3c4d5e", "operations": ["capabilities", "imports"], "kinds": ["item", "spell", "weapon", "armor", "magic-item", "feat", "background", "race", "ability", "subclass", "effect", "monster"], "formats": ["homebrew-json", "csv"] }
+{ "version": 1, "role": "dm", "game": "g-1a2b3c4d5e", "operations": ["capabilities", "imports"], "kinds": ["item", "spell", "weapon", "armor", "magic-item", "feat", "background", "race", "ability", "subclass", "effect", "monster"], "formats": ["homebrew-json", "csv", "rooms-zip"] }
 ```
 
 `kinds` and `formats` list what this server can really check. Read them instead of guessing from the app's version.
@@ -140,7 +159,7 @@ The routes are under `/api/v1/workshop/`, and that is their only name. `/api/wor
 
 To send a file, as the DM:
 
-1. `POST /api/v1/workshop/imports` with `{"purpose":"content","fileName":"harbor.json","declaredBytes":4096}` and an `Idempotency-Key`
+1. `POST /api/v1/workshop/imports` with `{"purpose":"content","fileName":"harbor.json","declaredBytes":4096}` (`"purpose":"rooms"` for a ZIP of rooms) and an `Idempotency-Key`
    header, new for every file: 201 with the import and its `Location`. The same key and request again gives the same import.
 2. `PUT /api/v1/workshop/imports/{id}/file` with the bytes: 202. 429 `QUEUE_FULL` says in `Retry-After` when to try again.
 3. `GET /api/v1/workshop/imports/{id}` until `state` is `needs_mapping`, `ready`, `inspected` or `failed`.
@@ -148,6 +167,9 @@ To send a file, as the DM:
    to step 3. Without `If-Match` it is 428, and 412 when the import was changed meanwhile.
 5. `GET /api/v1/workshop/imports/{id}/entries?from=0&limit=100` for what each entry would add.
 6. `DELETE /api/v1/workshop/imports/{id}` when it is no longer needed: 204.
+
+To add the rooms of a ZIP (its `preview` has `rooms: true`), `POST /api/v1/workshop/imports/{id}/install` as below, also without `WORKSHOP_STORE=1`: 201, or 200
+when the game has them all, with `{status, rooms: [{id, name, as, added}], digest}`; `as` is `map` or `drawing`.
 
 With `WORKSHOP_STORE=1` (`operations` then has `install` and `sources`). Both changes take an `Idempotency-Key`; after a lost answer or a 503 send the same
 request with the same key, and it is still done once.
@@ -165,7 +187,7 @@ request with the same key, and it is still done once.
 | `inspected` | it cannot be used at all |
 | `failed` | the look did not finish |
 
-`family` says what it is (`homebrew-json`, `csv`, or something
+`family` says what it is (`homebrew-json`, `csv`, `rooms-zip`, or something
 that belongs elsewhere: `zip`, `map-setup`, `saved-game`, `campaign-rules`, `unknown`), and an `error` among its `findings` says why it cannot
 be used. A finding is `{severity, code, path, message}`; `path` is a JSON Pointer, empty for the whole file. One about an entry has its
 `index`, counted from 0, and `path` is then inside the entry; one about a table has the `row` and `column` a spreadsheet shows. `failed` has an `error` with

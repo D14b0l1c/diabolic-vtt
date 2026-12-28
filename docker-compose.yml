@@ -41,6 +41,8 @@ services:
       WORKSHOP: ${DVTT_WORKSHOP:-}
       # 1 as well: homebrew can be installed. This makes a database in the data volume, which has no backup of its own yet
       WORKSHOP_STORE: ${DVTT_WORKSHOP_STORE:-}
+      # 1: the map builder being made, reached only through the API so far (docs/map-drafts.md)
+      MAP_BUILDER: ${DVTT_MAP_BUILDER:-}
       # empty (the default) = local AI off; set in .env only when the local-ai profile is used
       OLLAMA_URL: ${OLLAMA_URL:-}
     volumes:
