@@ -47,6 +47,7 @@ Campaign packs have their own versions and notes in their folders under `campaig
 
 - With vision on, a hero inside a drawn room or a map file no longer sees the ground outside: only the wall itself is shown with what the hero sees. (A lair's picture, whose painted walls are deep, is shown as before.)
 - In a fight a death save is rolled once, on the hero's own turn, whichever button rolls it: the hero panel's button could be pressed any number of times, and a save rolled there was offered again on the map.
+- **Load a saved hero** with many heroes: the button below the list keeps its height, and the letters on the pictures stand in the middle.
 - Grid lines stay visible when a large map is shown small.
 - **Squares across** shows the real number for a map whose squares are lined up with its picture, and is switched off there: a change did nothing on the map and made the heroes forget what they had explored.
 - A campaign with no map says what to do instead of showing a broken picture, and the first screen names the campaign of the game that is open now.

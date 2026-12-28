@@ -708,7 +708,7 @@ aside .tab.chat #log { contain: size; }
 .pg-title { margin: 8px 0 4px; } .pg-title:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; } .pg-body { overflow-x: auto; } .pg-body .note-body { font-size: var(--fs-compact); } .pg-body summary { cursor: pointer; padding: 6px 0; } .pg-reader > button { min-height: 44px; margin-top: 6px; }
 .mh-pick { display: flex; flex-direction: column; gap: 6px; }
 .mh-pick button { display: flex; align-items: center; gap: 10px; text-align: left; padding: 8px; }
-.mh-pick span { display: flex; flex-direction: column; } .mh-pick small, .mh-card small { color: var(--dim); }
+.mh-pick span:not(.mh-letter) { display: flex; flex-direction: column; } .mh-pick small, .mh-card small { color: var(--dim); }
 .mh-pic { width: 56px; height: 56px; border-radius: 50%; flex: none; object-fit: cover; }
 .mh-letter { display: grid; place-items: center; background: #5a3d7a; border: 3px solid #b89c7c; color: #fff; font: bold 28px Georgia, serif; }
 .mh-card { display: flex; align-items: center; gap: 10px; } .mh-card .mh-pic { width: 72px; height: 72px; }
@@ -723,7 +723,7 @@ aside .tab.chat #log { contain: size; }
 .mh-big { width: 100%; } .go { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: bold; }
 .mh-atk { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; } .mh-atk b, .mh-atk .mh-wide { grid-column: 1 / -1; } .mh-atk b small { font-weight: normal; }
 #wiz, #savedHeroes, #healAsk, #regionMap { position: fixed; inset: 0; background: var(--scrim); display: grid; place-items: center; z-index: 40; }
-#savedHeroes .tm-card { width: min(460px, 96vw); } #savedHeroes .sh-row { display: flex; gap: 6px; align-items: stretch; } #savedHeroes .sh-row > button:first-child { flex: 1; } #savedHeroes .sh-row > .danger, #savedHeroes .sh-row > .ghost { flex: none; }
+#savedHeroes .tm-card { width: min(460px, 96vw); } #savedHeroes .tm-card > * { flex: none; } #savedHeroes .sh-row { display: flex; gap: 6px; align-items: stretch; } #savedHeroes .sh-row > button:first-child { flex: 1; } #savedHeroes .sh-row > .danger, #savedHeroes .sh-row > .ghost { flex: none; }
 #savedHeroes .sh-file { border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; margin: 8px 0; }
 .wz { display: flex; flex-direction: column; gap: 6px; font-size: var(--fs-field); } .wz input { font-size: var(--fs-large); padding: 10px; }
 .wz-cls { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; } .wz-cls button { min-height: 44px; }
