@@ -12248,6 +12248,28 @@ function installHomebrewRooms({ rooms: ids, bytes, digest }) {
   for (const r of maps) installDrawnMap({ key: homebrewRoomKey(r), name: r.name, ext: drawnPicture(r.room.picture).ext, bytes: r.room.picture, configurationFor: r.room.configurationFor, sight: true, release: { id: r.id, homebrew: true } });
   return { status: fresh.length ? "added" : "unchanged", rooms: rooms.map(r => ({ id: r.id, name: r.name, as: r.drawing ? "drawing" : "map", added: fresh.includes(r) })), digest };
 }
+// The rooms of the running game that can be passed on: its own maps, and its drawings. A campaign's maps go with the campaign. `stays`
+// says what of a room is not in the ZIP; `held` why it cannot be passed on at all.
+function homebrewRoomsHere() {
+  const drawings = mapDrafts ? mapDrafts.pack(GAME_ID, () => null) : [], ways = (exitData() || {}).exits || [], many = (n, w) => n + " " + w + (n === 1 ? "" : "s");
+  const held = p => { const own = MapAtlasPack.withheld([p]); return own.length ? "Nobody has said that these pictures may be passed on: " + own.slice(0, 5).join(", ") + (own.length > 5 ? " and " + (own.length - 5) + " more" : "") + ". Say so on the drawing page first." : null; };
+  const from = release => release && release.projectId && drawings.find(p => p.id === mapDrafts.sourceOf(GAME_ID, release.projectId));
+  return [...catalog().maps.filter(m => m.url.startsWith("/map-uploads/")).map(m => {
+    const file = decodeURIComponent(m.url.slice(13)), exits = ways.filter(e => e.map === m.url || e.to === m.url).length, things = state.tokens.filter(x => x.map === m.url).length, drawn = from(mapReleases[file]);
+    return { as: "map", id: m.url, name: m.name, stays: [exits && many(exits, "exit"), things && many(things, "token")].filter(Boolean), held: drawn ? held(drawn) : null, file };
+  }), ...drawings.map(p => ({ as: "drawing", id: p.id, name: p.name, stays: [], held: held(p), project: p }))];
+}
+function homebrewRoomsZip({ as, rooms: ids }) {
+  const no = (status, code, message) => { throw new ImportStaging.ImportError(status, code, message); }, Rooms = require("./engine/homebrew-rooms.js");
+  if (!["map", "drawing"].includes(as) || !Array.isArray(ids) || !ids.length || ids.length > 100 || new Set(ids).size !== ids.length) no(400, "BAD_REQUEST", 'Send { as: "map" or "drawing", rooms: [ids] }, at most 100 rooms.');
+  const all = homebrewRoomsHere().filter(r => r.as === as), chosen = ids.map(id => all.find(r => r.id === id) || no(404, "NOT_FOUND", "This game has no such room any more. Open the list again.")), held = chosen.find(r => r.held);
+  if (held) no(409, "PICTURE_NOT_CLEARED", held.name + ": " + held.held);
+  const most = ImportStaging.LIMITS.roomBytes, large = () => no(413, "LIMIT_EXCEEDED", "Together these rooms are larger than the " + Math.floor(most / 1048576) + " MB another game takes at once. Choose fewer.");
+  if (as === "map" && chosen.reduce((n, r) => n + fs.statSync(path.join(MAP_UPLOADS, r.file)).size, 0) > most) large();
+  const zip = as === "drawing" ? Rooms.packDrawings(chosen.map(r => r.project)) : Rooms.packMaps(chosen.map(r => { const picture = fs.readFileSync(path.join(MAP_UPLOADS, r.file));
+    return { name: mapName(r.name), ext: drawnPicture(picture).ext, picture, configuration: MapConfiguration.resolveConfiguration(r.id, () => roomSetups.load(GAME_ID, r.id), () => null).configuration }; }));
+  return zip.length > most ? large() : zip;
+}
 function workshopActor(req, res) {
   const c = senderConnection(req), signedIn = principalOf(req);
   const who = signedIn ? (req.headers["x-connection"] && !c ? null : { dm: signedIn.role === "dm", name: signedIn.name }) : c;
@@ -12297,6 +12319,12 @@ function workshopRoute(req, res, p, query) {
     }));
   }
   const readJson = b => { try { const v = JSON.parse(b.toString("utf8")); if (v && typeof v === "object" && !Array.isArray(v)) return v; } catch {} throw new WorkshopLibrary.LibraryError(400, "BAD_JSON", "The request must be a JSON object."); };
+  if (p === "/api/v1/workshop/rooms") return req.method === "GET" ? answer(() => v1Json(res, 200, { rooms: homebrewRoomsHere().map(({ as, id, name, stays, held }) => ({ as, id, name, stays, held })) })) : only("GET");
+  if (p === "/api/v1/workshop/rooms/export") {
+    if (req.method !== "POST") return only("POST");
+    return body(req, res, 256 * 1024, b => answer(() => { const zip = homebrewRoomsZip(readJson(b));
+      res.writeHead(200, { "Content-Type": "application/zip", "Content-Length": zip.length, "Cache-Control": "no-store", "Content-Disposition": 'attachment; filename="rooms.zip"', "X-Content-Type-Options": "nosniff" }); return res.end(zip); }));
+  }
   if (one && one[2] === "/install") {
     if (req.method !== "POST") return only("POST");
     return body(req, res, 4096, b => answer(async () => {

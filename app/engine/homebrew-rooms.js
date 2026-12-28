@@ -97,4 +97,23 @@ function approve({ usable, digest, pack, ...preview }, findings, fileSha) {
   return { ...preview, usable: ok, ...(ok ? { digest: "sha256:" + sha(JSON.stringify([fileSha, chosen])), pack: JSON.stringify(chosen) } : {}) };
 }
 
-module.exports = { open, look, approve, LIMITS };
+// ----- the other way: a ZIP of a game's own rooms, which open() reads again -----
+const STAYS = "Exits to other rooms, creatures, heroes, pins, notes and what has happened there stay in the game they came from.";
+const BLANK = { version: 1, vision: { ambient: "bright", walls: [], doors: [], windows: [], lights: [] }, doorIds: [], lightIds: [] };
+const about = names => Buffer.from("Rooms from Diabolic VTT: " + names.join(", ") + ".\n\n" + STAYS + "\nTo use them, choose this ZIP in the Homebrew panel of another game.\nPass on only pictures you may.\n");
+// rooms: [{ name, ext, picture, configuration or null when nothing was ever set up there }]. The number before each name keeps two rooms
+// of one name apart, and is left out again when they are read.
+function packMaps(rooms) {
+  const files = [], made = rooms.map(({ name, ext, picture, configuration }, i) => {
+    const file = String(i + 1).padStart(8, "0") + "-" + name + "." + ext, map = "/map-uploads/" + encodeURIComponent(file); files.push({ name: "pictures/" + file, data: picture });
+    return { map, configuration: { ...(configuration || BLANK), map } };
+  });
+  return Package.zip([{ name: "rooms.txt", data: about(rooms.map(r => r.name)) }, { name: "map-setups.json", data: Buffer.from(Setups.pack(made)) }, ...files], { top: "rooms" });
+}
+// projects: as engine/map-drafts.js pack() gives them
+function packDrawings(projects) {
+  const files = [{ name: "rooms.txt", data: about(projects.map(p => p.name)) }]; Atlas.write((name, data) => files.push({ name: Atlas.FOLDER + "/" + name, data: Buffer.from(data) }), projects);
+  return Package.zip([...new Map(files.map(f => [f.name, f])).values()], { top: "rooms" });
+}
+
+module.exports = { open, look, approve, packMaps, packDrawings, STAYS, LIMITS };

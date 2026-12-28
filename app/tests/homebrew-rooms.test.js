@@ -36,10 +36,11 @@ const setups = (...entries) => JSON.stringify({ format: Setups.FORMAT, version: 
 const MILL = "/map-uploads/0a1b2c3d4e-Old%20mill.png", CAVE = "/content/Lairs/images/02%20Sea%20cave%20map.png";
 const finished = t => zip(t, dir => write(dir, { "map-setups.json": setups(setup(MILL), setup(CAVE, { doors: 0 }), setup("/map-uploads/Lost%20room.png")), "pictures/Old mill.png": png(200, 100), "pictures/02 Sea cave map.png": png(200, 100, 40), "pictures/extra.png": png(10, 10) }));
 // a project with one board and a wall, as a campaign carries it
-function drawn(t, { name = "Harbor", campaign = false } = {}) {
+function drawn(t, { name = "Harbor", campaign = false, picture = false } = {}) {
   const drafts = Drafts.create({ kits: [], store: DraftFiles.create({ root: folder(t) }) }), who = { holder: "c", name: "DM" };
   const p = drafts.createProject("g", { operationId: "p", name }), b = drafts.createBoard("g", p.id, { operationId: "b", name: "Vault", ambient: "dark", grid: { columns: 10, rows: 10, feetPerSquare: 5, pixelsPerSquare: 20 } });
   drafts.run("g", p.id, who, { operationId: "c", expectedRevision: 0, boardId: b.id || b.boards[0].id, commands: [{ type: "addEntity", entity: { id: "wall-1", kind: "wall", layerId: "structure", a: [0, 0], b: [600, 0] } }] });
+  if (picture) drafts.addAsset("g", p.id, { bytes: png(20, 20), mime: "image/png", width: 20, height: 20 }, { name: "chart" });
   return zip(t, dir => { Atlas.write(dir, drafts.pack("g", () => null)); if (campaign) write(dir, { "campaign.json": "{}" }); });
 }
 const codes = r => r.findings.map(f => f.code);
@@ -111,4 +112,45 @@ test("a game with no room for all of them gets none, and a ZIP may be larger tha
   const start = (purpose, declaredBytes) => f.post("/api/v1/workshop/imports", { purpose, fileName: "a.zip", declaredBytes }, { ...as, "idempotency-key": crypto.randomUUID() }).then(r => r.status);
   assert.deepEqual([await start("content", 20e6), await start("rooms", 20e6), await start("rooms", 70e6), await start("map", 5)], [413, 201, 413, 400]);
   assert.deepEqual([await start("rooms", 9), await start("rooms", 9), await start("content", 9)], [201, 507, 201]);
+});
+
+test("a ZIP made here is read again: two rooms of one name stay two, and one that was never set up is a bright, empty room", () => {
+  const { map, ...configuration } = setup(MILL).configuration, rooms = [{ name: "Old mill", ext: "png", picture: png(200, 100), configuration: { ...configuration, map } }, { name: "Old mill", ext: "png", picture: png(200, 100, 7), configuration: null }];
+  const file = Rooms.packMaps(rooms), read = Rooms.open(file); assert.deepEqual(file, Rooms.packMaps(rooms), "the same rooms give the same file");
+  assert.deepEqual(read.items.map(r => [r.name, r.findings.map(f => f.code)]), [["Old mill", []], ["Old mill", ["NO_SCALE"]]]); assert.deepEqual(read.findings, []);
+  assert.deepEqual(read.items.map(r => r.room.picture), rooms.map(r => r.picture)); assert.deepEqual(read.items[0].room.configurationFor(MILL), setup(MILL).configuration);
+  assert.match(Package.readZip(file).find(f => /rooms\.txt$/.test(f.name)).data.toString(), /Exits to other rooms.*stay in the game/);
+  assert.throws(() => Package.zip([{ name: "a.txt", data: Buffer.from("") }, { name: "a.txt", data: Buffer.from("") }], { top: "x" }), /same name/); assert.throws(() => Package.zip([{ name: "../a.txt", data: Buffer.from("") }], { top: "x" }), /unsafe/);
+});
+
+test("rooms of one game are saved as a ZIP and taken by another: finished ones and drawings, with what stays behind told, and by the DM alone", { timeout: 180000 }, async t => {
+  const a = await table(t, { MAP_BUILDER: "1" }), saved = []; a.c.able && await a.send(finished(t)); await a.c.choose("valid"); assert.equal(await a.c.install(), true, a.c.message); await a.send(drawn(t)); assert.equal(await a.c.install(), true, a.c.message);
+  const c = UI.controller({ fetch: (u, o) => fetch(a.f.base + u, o), headers: () => a.as, save: (blob, name) => saved.push([blob, name]), render() {} }); await c.look();
+  const mill = "/map-uploads/" + encodeURIComponent(a.uploads().find(n => n.includes("Old mill"))); assert.ok((await a.f.post("/api/action", { type: "add", name: "Ghoul", kind: "monster", map: mill, x: 0.5, y: 0.5, hpMax: 5, url: "" }, a.as)).status < 300);
+  assert.equal(await c.readRooms(), true, c.message); assert.deepEqual(c.rooms.map(r => [r.as, r.name, r.stays, r.held]), [["map", "02 Sea cave", [], null], ["map", "Old mill", ["1 token"], null], ["drawing", "Harbor", [], null]].sort((x, y) => c.rooms.findIndex(r => r.name === x[1]) - c.rooms.findIndex(r => r.name === y[1])));
+  assert.match(UI.HTML(c), /Old mill<\/b><\/label> <small>stays here: 1 token/);
+  const before = a.uploads(); assert.equal(await c.saveRooms("map", []), false); for (const as of ["map", "drawing"]) assert.equal(await c.saveRooms(as, c.rooms.filter(r => r.as === as).map(r => r.id)), true, c.message);
+  assert.match(c.message, /1 room saved as rooms\.zip\. Exits/); assert.deepEqual(a.uploads(), before);
+  const b = await table(t, { MAP_BUILDER: "1" }), [maps, drawings] = saved.map(([blob]) => blob);
+  await b.send(maps); assert.deepEqual(b.c.entries.map(e => [e.name, e.status]).sort(), [["02 Sea cave", "new"], ["Old mill", "new"]]); assert.equal(await b.c.install(), true, b.c.message); assert.equal(b.uploads().length, 2);
+  const of = async (x, url) => { const r = await (await fetch(x.f.base + "/api/map-configuration?map=" + encodeURIComponent(url), { headers: x.as })).json(), { map, ...rest } = r.configuration || r; return rest; };
+  const there = "/map-uploads/" + encodeURIComponent(b.uploads().find(n => n.includes("Old mill"))); assert.deepEqual((await of(b, there)).vision, (await of(a, mill)).vision);
+  assert.deepEqual(fs.readFileSync(path.join(b.f.data, "map-uploads", decodeURIComponent(there.slice(13)))), fs.readFileSync(path.join(a.f.data, "map-uploads", decodeURIComponent(mill.slice(13)))));
+  await b.send(drawings); assert.equal(await b.c.install(), true, b.c.message); assert.match(b.c.message, /drawing page.*Harbor/);
+  const ask = (body, as = a.as) => a.f.post("/api/v1/workshop/rooms/export", body, as).then(r => r.status);
+  assert.deepEqual([await ask({ as: "map", rooms: [mill] }, { "x-connection": a.player.id }), await ask({ as: "map", rooms: ["/content/x.png"] }), await ask({ as: "map", rooms: ["/map-uploads/../state.json"] }), await ask({ as: "x", rooms: [mill] }), await ask({ as: "map", rooms: [mill, mill] })], [403, 404, 404, 400, 400]);
+});
+
+test("a room drawn with a picture nobody has cleared is not passed on, as a drawing or as a map", { timeout: 120000 }, async t => {
+  const { f, as } = await table(t, { MAP_BUILDER: "1" }), post = async (p, b, h = {}) => { const r = await f.post(p, b, { ...as, ...h }), j = await r.json().catch(() => ({})); assert.ok(r.status < 300, p + " " + JSON.stringify(j)); return j; };
+  const file = drawn(t, { picture: true }); const up = await post("/api/v1/workshop/imports", { purpose: "rooms", fileName: "a.zip", declaredBytes: file.length }, { "idempotency-key": "k-picture-1" });
+  await fetch(f.base + "/api/v1/workshop/imports/" + up.id + "/file", { method: "PUT", body: file, headers: as }); let tag; const job = await until("checked", async () => { const r = await fetch(f.base + "/api/v1/workshop/imports/" + up.id, { headers: as }), j = await r.json(); tag = r.headers.get("etag"); return j.state === "ready" && j; });
+  await post("/api/v1/workshop/imports/" + up.id + "/install", { digest: job.preview.digest }, { "if-match": tag, "idempotency-key": "k-picture-2" });
+  // the drawing goes in the game as a map: that one is not passed on either
+  const [project] = (await (await fetch(f.base + "/api/map-projects", { headers: as })).json()).projects, [board] = project.boards, draft = await (await fetch(f.base + "/api/map-projects/" + project.id + "/boards/" + board.id + "/draft", { headers: as })).json(), side = 10 * 20;
+  const put = await fetch(f.base + "/api/map-projects/" + project.id + "/publish?" + new URLSearchParams({ operationId: "put", boardId: board.id, expectedRevision: draft.revision }), { method: "POST", body: png(side, side), headers: as }), said = await put.json(); assert.equal(put.status, 200, JSON.stringify(said));
+  const { rooms } = await (await fetch(f.base + "/api/v1/workshop/rooms", { headers: as })).json(); assert.deepEqual(rooms.map(r => r.as), ["map", "drawing"]); for (const r of rooms) assert.match(r.held, /may be passed on: chart/);
+  assert.equal((await f.post("/api/v1/workshop/rooms/export", { as: "map", rooms: [rooms[0].id] }, as)).status, 409); rooms.shift();
+  const r = await f.post("/api/v1/workshop/rooms/export", { as: "drawing", rooms: [rooms[0].id] }, as); assert.deepEqual([r.status, (await r.json()).error.code], [409, "PICTURE_NOT_CLEARED"]);
+  assert.match(UI.HTML({ rooms, able: { operations: [] } }), /disabled> <b>Harbor/);
 });

@@ -1,6 +1,6 @@
 "use strict";
 // The DM's Homebrew panel: a file is sent, its problems and what it would add are shown, and what was shown is installed; below it,
-// which version of each collection this game uses (docs/workshop.md; /api/v1/workshop, DM connection only). It fills
+// which version of each collection this game uses, and the game's own rooms to pass on as a ZIP (docs/workshop.md; /api/v1/workshop, DM connection only). It fills
 // <details id="workshop">, which stays hidden while the server's Workshop is off. controller(host) is the part without a page, for tests.
 (function (root, factory) {
   const api = factory();
@@ -17,9 +17,9 @@
     return Object.assign(Error(e && e.message ? e.message : "The server answered " + r.status + "."), { status: r.status, code: e && e.code, detail: e && e.detail });
   };
 
-  // host: fetch, headers(), confirm(text), wait(ms), newKey(), render()
+  // host: fetch, headers(), confirm(text), wait(ms), newKey(), render(), save(blob, name)
   function controller(host) {
-    const c = { able: null, busy: "", message: "", bad: false, file: null, tag: "", entries: [], total: 0, sources: null, game: null, picked: {}, clash: null };
+    const c = { able: null, busy: "", message: "", bad: false, file: null, tag: "", entries: [], total: 0, sources: null, game: null, picked: {}, clash: null, rooms: null };
     const can = op => !!c.able && c.able.operations.includes(op);
     const run = async (doing, work) => {
       if (c.busy) return false;
@@ -104,6 +104,13 @@
       }
       await readGame(); c.message = releases.length ? "The game uses these now." : "The game uses no homebrew now.";
     });
+    // The game's own rooms, to be saved as a ZIP that another game takes. as: "map" (finished) or "drawing".
+    c.readRooms = () => run("Reading...", async () => { c.rooms = (await (await call("/rooms")).json()).rooms; });
+    c.saveRooms = (as, rooms) => run("Making the ZIP...", async () => {
+      if (!rooms.length) throw Error("Tick the rooms you want first.");
+      const r = await send("POST", "/rooms/export", { as, rooms }); host.save(await r.blob(), "rooms.zip");
+      c.message = count(rooms.length, "room") + " saved as rooms.zip. Exits, creatures, pins, notes and what has happened there stay in this game. Pass on only pictures you may.";
+    });
     return c;
   }
 
@@ -161,12 +168,19 @@
       ${c.clash ? `<label class="bad">${count(c.clash.keys.length, "entry is", "entries are")} in two collections. Take them from <select data-w="favour">${using.map(s => option(c.picked[s.sourceKey], named(c.picked[s.sourceKey]), "")).join("")}</select></label>` : ""}
       <button type="button" data-w="use"${c.changed() ? "" : " disabled"}>Use these in this game</button>`}`;
   }
+  function rooms(c) {
+    const list = (as, title, hint) => { const some = c.rooms.filter(r => r.as === as); return !some.length ? "" : `<h4>${esc(title)}</h4><p class="hint">${esc(hint)}</p>
+      <ul class="ws-entries">${some.map(r => `<li><label><input type="checkbox" data-w="room" data-as="${as}" value="${esc(r.id)}"${r.held ? " disabled" : ""}> <b>${esc(r.name)}</b></label>${r.held ? ` <small class="bad">${esc(r.held)}</small>` : r.stays.length ? ` <small>stays here: ${esc(r.stays.join(", "))}</small>` : ""}</li>`).join("")}</ul>
+      <button type="button" class="mini" data-w="save" data-as="${as}">Save the ticked rooms as a ZIP</button>`; };
+    return `<details data-w="rooms"${c.rooms ? " open" : ""}><summary>Pass rooms on to another game</summary>${!c.rooms ? "" : !c.rooms.length ? `<p class="hint">This game has no rooms of its own. A campaign's rooms go with the campaign.</p>` :
+      list("map", "Finished rooms", "With their picture, walls, doors, lights and areas, ready to play.") + list("drawing", "Drawings", "To go on drawing them. The other server needs the map builder.")}</details>`;
+  }
   const HTML = c => `<p class="hint">Items, spells, monsters and more from a JSON or CSV file, and rooms from a ZIP. Nothing is added before you have seen it.</p>
     <label class="upload">Choose a file <input type="file" data-w="file" accept=".json,.csv,.tsv,.txt,.zip,application/json,text/csv,application/zip"></label>
     <p data-w="message" role="status" class="${c.bad ? "bad" : "hint"}">${esc(c.busy || c.message)}</p>
     ${c.file && !c.busy ? `<section class="ws-file"><h4>${esc(c.file.fileName)} <button type="button" class="mini" data-w="close">Put it away</button></h4>${c.file.error ? `<p class="bad">${esc(c.file.error.message)}</p>` : ""}${problems(c)}${
       c.file.state === "needs_mapping" ? table(c) : ""}${c.file.state === "ready" ? preview(c) + (c.file.table ? `<details><summary>Change the columns</summary>${table(c)}</details>` : "") : ""}${["queued", "checking"].includes(c.file.state) ? `<button type="button" class="mini" data-w="again">Check again</button>` : ""}</section>` : ""}
-    ${installed(c)}`;
+    ${installed(c)}${rooms(c)}`;
   // a table's form as the mapping the server takes
   function mappingOf(form, headers) {
     const v = new FormData(form), text = k => String(v.get(k) || "").trim(), fields = v.getAll("column");
@@ -181,6 +195,7 @@
     const body = box.querySelector('[data-w="body"]');
     const c = controller({
       fetch: (u, o) => fetch(u, o), headers: () => ({ "X-Connection": typeof connection === "string" ? connection : "" }), confirm: t => window.confirm(t), wait: ms => new Promise(r => setTimeout(r, ms)),
+      save: (blob, name) => { const a = doc.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; doc.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); },
       newKey: () => "ws-" + (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2, 14)),
       render() {
         box.hidden = !c.able || !c.able.operations.includes("imports"); if (box.hidden) return;
@@ -191,12 +206,14 @@
         drawn = of; for (const x of body.querySelectorAll("button, input, select")) if (c.busy) x.disabled = true;
       }
     });
-    box.addEventListener("toggle", e => { if (e.target === box && box.open && !c.busy) c.refresh(); }, true);
+    box.addEventListener("toggle", e => { if (e.target === box && box.open && !c.busy) c.refresh();
+      const list = e.target.dataset && e.target.dataset.w === "rooms"; if (list && e.target.open && !c.rooms && !c.busy) c.readRooms(); if (list && !e.target.open && !c.busy) c.rooms = null; }, true); // (read again each time it is opened)
     box.addEventListener("click", e => {
       const k = e.target.dataset && e.target.dataset.w;
       if (["again", "more", "close", "install"].includes(k)) c[k]();
       if (k === "all" || k === "valid") c.choose(k);
       if (k === "choose") c.choose([...body.querySelectorAll('[data-w="entry"]:checked')].map(i => i.value));
+      if (k === "save") c.saveRooms(e.target.dataset.as, [...body.querySelectorAll(`[data-w="room"][data-as="${e.target.dataset.as}"]:checked`)].map(i => i.value));
       if (k === "use") { const f = body.querySelector('[data-w="favour"]'); c.use(f && f.value); }
     });
     box.addEventListener("change", e => {

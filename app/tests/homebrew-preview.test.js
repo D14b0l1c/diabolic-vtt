@@ -235,7 +235,7 @@ for (const mode of ["trusted", "protected"]) test(mode + ": a table is sent, exp
   const s = await game(t, { mode, env: { WORKSHOP: "1" } }), locked = mode === "protected", cookie = locked ? await s.dmLogin() : undefined, ann = locked ? (await s.player(cookie, "Ann")).cookie : undefined;
   const dm = { cookie, headers: { "x-connection": (await s.screen(cookie, "role=dm&name=DM")).id } }, player = { cookie: ann, headers: { "x-connection": (await s.screen(ann, "role=player&name=Ann")).id } };
   await s.act(cookie, { type: "sheet", sheet: s.sheet("hero-000001", "Marin") }, dm.headers["x-connection"]);
-  await until("the hero is saved", () => fs.readdirSync(path.join(s.data, "saved-heroes")).length > 0);
+  await until("the hero is saved", () => { const l = fs.readdirSync(path.join(s.data, "saved-heroes")); return l.length > 0 && !l.some(n => n.endsWith(".tmp")); });
   const rules = async () => { const out = []; for (const kind of ["item", "spell", "magic-item"]) out.push((await s.req("/api/rules-catalog?role=dm&text=1&kind=" + kind, dm))[1]); return out; };
   const before = [hashes(s.data), hashes(s.content), await rules()];
 

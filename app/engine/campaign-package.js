@@ -1,6 +1,7 @@
 "use strict";
 // A campaign as one ZIP file, to carry it to another deployment (docs/campaign-creator.md, Export and import).
 //
+//   zip(files, { top })    files made in memory, as one ZIP in memory
 //   exportZip(dir, file)   every file of a campaign folder, in a folder named by the campaign's id, written to `file`
 //   readZip(buffer)        the files of a ZIP, every name checked and every size and checksum verified
 //   importZip(buffer, ...) a ZIP becomes a custom campaign of the library, only if it passes validatePack
@@ -38,6 +39,37 @@ function files(dir, rel = "", out = []) {
 }
 const dosTime = d => ({ time: (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1), date: ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate() });
 
+// Writes the entries of a ZIP, in the folder `top`, piece by piece: dataOf(name) gives the bytes of one. Answers how many bytes it wrote.
+function entries(top, list, dataOf, put) {
+  const central = [], { time, date } = dosTime(new Date(Date.UTC(2026, 0, 1)));
+  let offset = 0, total = 0;
+  const write = b => { put(b); offset += b.length; };
+  for (const rel of list) {
+    const data = dataOf(rel), name = Buffer.from(top + "/" + rel, "utf8");
+    total += data.length; if (total > LIMITS.bytes) throw new PackageError("The campaign is larger than " + Math.round(LIMITS.bytes / 1e6) + " MB.", "TOO_LARGE", 413);
+    const stored = /\.(png|jpe?g|webp|gif)$/i.test(rel), packed = stored ? data : zlib.deflateRawSync(data, { level: 6 }), method = stored || packed.length >= data.length ? 0 : 8, body = method ? packed : data, crc = crc32(data);
+    const h = Buffer.alloc(30); h.writeUInt32LE(0x04034b50, 0); h.writeUInt16LE(20, 4); h.writeUInt16LE(0x0800, 6); h.writeUInt16LE(method, 8); h.writeUInt16LE(time, 10); h.writeUInt16LE(date, 12);
+    h.writeUInt32LE(crc, 14); h.writeUInt32LE(body.length, 18); h.writeUInt32LE(data.length, 22); h.writeUInt16LE(name.length, 26);
+    central.push({ name, crc, method, size: body.length, raw: data.length, offset });
+    write(h); write(name); write(body);
+  }
+  const start = offset;
+  for (const c of central) {
+    const h = Buffer.alloc(46); h.writeUInt32LE(0x02014b50, 0); h.writeUInt16LE(20, 4); h.writeUInt16LE(20, 6); h.writeUInt16LE(0x0800, 8); h.writeUInt16LE(c.method, 10); h.writeUInt16LE(time, 12); h.writeUInt16LE(date, 14);
+    h.writeUInt32LE(c.crc, 16); h.writeUInt32LE(c.size, 20); h.writeUInt32LE(c.raw, 24); h.writeUInt16LE(c.name.length, 28); h.writeUInt32LE(c.offset, 42);
+    write(h); write(c.name);
+  }
+  const end = Buffer.alloc(22); end.writeUInt32LE(0x06054b50, 0); end.writeUInt16LE(central.length, 8); end.writeUInt16LE(central.length, 10); end.writeUInt32LE(offset - start, 12); end.writeUInt32LE(start, 16);
+  write(end);
+  return offset;
+}
+// files: [{ name, data }]. The same files always give the same bytes.
+function zip(files, { top }) {
+  const by = new Map(files.map(f => [entryPath(f.name), f.data])), out = [];
+  if (by.size !== files.length) throw new PackageError("Two files have the same name.");
+  entries(top, [...by.keys()], name => by.get(name), b => out.push(b)); return Buffer.concat(out);
+}
+
 // A ZIP of a campaign folder, written to `file` (a temporary name, then renamed). Entries are deflated unless they are already
 // compressed pictures. Only the kinds of file an import takes are packed: anything else in the folder (a note-taking tool's own
 // view files, say) is left out, so every export can be imported again. manifest: the campaign.json to pack for a folder that has
@@ -49,29 +81,11 @@ function exportZip(dir, file, { top, manifest }) {
   const made = manifest && !list.includes("campaign.json") ? Buffer.from(JSON.stringify(manifest, null, 2) + "\n", "utf8") : null;
   if (made) list.unshift("campaign.json");
   if (list.length > LIMITS.entries) throw new PackageError("The campaign has more than " + LIMITS.entries + " files.", "TOO_MANY", 413);
-  const tmp = file + "." + crypto.randomBytes(4).toString("hex") + ".tmp", fd = fs.openSync(tmp, "wx"), central = [], { time, date } = dosTime(new Date(Date.UTC(2026, 0, 1)));
-  let offset = 0, total = 0;
-  const write = b => { fs.writeSync(fd, b); offset += b.length; };
+  const tmp = file + "." + crypto.randomBytes(4).toString("hex") + ".tmp", fd = fs.openSync(tmp, "wx");
   try {
-    for (const rel of list) {
-      const data = made && rel === "campaign.json" ? made : fs.readFileSync(path.join(dir, ...rel.split("/"))), name = Buffer.from(top + "/" + rel, "utf8");
-      total += data.length; if (total > LIMITS.bytes) throw new PackageError("The campaign is larger than " + Math.round(LIMITS.bytes / 1e6) + " MB.", "TOO_LARGE", 413);
-      const stored = /\.(png|jpe?g|webp|gif)$/i.test(rel), packed = stored ? data : zlib.deflateRawSync(data, { level: 6 }), method = stored || packed.length >= data.length ? 0 : 8, body = method ? packed : data, crc = crc32(data);
-      const h = Buffer.alloc(30); h.writeUInt32LE(0x04034b50, 0); h.writeUInt16LE(20, 4); h.writeUInt16LE(0x0800, 6); h.writeUInt16LE(method, 8); h.writeUInt16LE(time, 10); h.writeUInt16LE(date, 12);
-      h.writeUInt32LE(crc, 14); h.writeUInt32LE(body.length, 18); h.writeUInt32LE(data.length, 22); h.writeUInt16LE(name.length, 26);
-      central.push({ name, crc, method, size: body.length, raw: data.length, offset });
-      write(h); write(name); write(body);
-    }
-    const start = offset;
-    for (const c of central) {
-      const h = Buffer.alloc(46); h.writeUInt32LE(0x02014b50, 0); h.writeUInt16LE(20, 4); h.writeUInt16LE(20, 6); h.writeUInt16LE(0x0800, 8); h.writeUInt16LE(c.method, 10); h.writeUInt16LE(time, 12); h.writeUInt16LE(date, 14);
-      h.writeUInt32LE(c.crc, 16); h.writeUInt32LE(c.size, 20); h.writeUInt32LE(c.raw, 24); h.writeUInt16LE(c.name.length, 28); h.writeUInt32LE(c.offset, 42);
-      write(h); write(c.name);
-    }
-    const end = Buffer.alloc(22); end.writeUInt32LE(0x06054b50, 0); end.writeUInt16LE(central.length, 8); end.writeUInt16LE(central.length, 10); end.writeUInt32LE(offset - start, 12); end.writeUInt32LE(start, 16);
-    write(end);
+    const bytes = entries(top, list, rel => made && rel === "campaign.json" ? made : fs.readFileSync(path.join(dir, ...rel.split("/"))), b => fs.writeSync(fd, b));
     fs.closeSync(fd); fs.renameSync(tmp, file);
-    return { files: list.length, bytes: offset, left };
+    return { files: list.length, bytes, left };
   } catch (e) { try { fs.closeSync(fd); } catch {} try { fs.unlinkSync(tmp); } catch {} throw e; }
 }
 
@@ -150,4 +164,4 @@ function importZip(buf, { customDir, taken = () => false }) {
   } catch (e) { fs.rmSync(stage, { recursive: true, force: true }); throw e; }
 }
 
-module.exports = { LIMITS, PackageError, crc32, exportZip, readZip, importZip, entryPath };
+module.exports = { LIMITS, PackageError, crc32, zip, exportZip, readZip, importZip, entryPath };

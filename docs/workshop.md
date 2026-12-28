@@ -145,8 +145,19 @@ Tick the rooms you want and press **Add to this game**. This needs no database, 
 - A finished room is a new map in the game's list, under its own address. It replaces no other map, and players hear nothing of it until the game first goes there.
 - A drawn room is a new project on the drawing page. Look at it there and press **Put it in the game**. Nothing is put in the game for you.
 - The same room is added once, however often the file is sent. A changed one is another room beside the first, and nobody playing in the first notices.
-- All the chosen rooms are added, or none when the game has no space for them. Exits to other rooms are not in these files: set them up again.
+- All the chosen rooms are added, or none when the game has no space for them. Exits to other rooms are not in these files.
 - A ZIP carries the pictures it was given. Send on only what you may.
+
+**Passing rooms on.** Under **Pass rooms on to another game**, tick rooms of this game and save them as `rooms.zip`, which the Homebrew panel of another
+game or server takes as above. Finished rooms and drawings go in ZIPs of their own.
+
+- A finished room goes with its picture, walls, doors, lights, areas and scale, as they are now. An open door stays open.
+- **What stays behind:** exits to other rooms, creatures, heroes, pins, notes and everything that has happened there. The list says how many exits and tokens a
+  room has here. The region map of a drawing goes with it.
+- A room drawn with a picture nobody has said may be passed on is not saved, with the picture's name. The app knows nothing about the picture of a map you
+  uploaded yourself: that is yours to know.
+- A campaign's own maps are not in the list. They go with the campaign.
+- Together at most 60 MB, which is what another game takes at once.
 
 ## Installing, and the games that use it
 

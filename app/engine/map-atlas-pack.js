@@ -23,15 +23,19 @@ const json = v => JSON.stringify(v, null, 2) + "\n";
 
 // projects: [{ id, name, boards: [{ id, name, scene, published? }], pictures: [{ digest, mime, ..., read() }] }]. The same projects always
 // give the same files. dir: the campaign folder being made; what it held of this is replaced. travel: the released region maps.
+// dir may also be a function that takes the name of each file under content/atlas and its bytes (engine/homebrew-rooms.js makes a ZIP so).
 function write(dir, projects, travel = []) {
+  if (typeof dir === "function") return put(dir, projects);
   const root = path.join(dir, ...FOLDER.split("/")); fs.rmSync(root, { recursive: true, force: true });
   if (travel.length) { fs.mkdirSync(root, { recursive: true }); fs.writeFileSync(path.join(root, "travel.json"), AtlasTravel.write([...travel].sort((a, b) => (a.id < b.id ? -1 : 1)))); }
   if (!projects.length) return;
-  fs.mkdirSync(path.join(root, "boards"), { recursive: true });
+  put((rel, data) => { const file = path.join(root, ...rel.split("/")); fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, data); }, projects);
+}
+function put(save, projects) {
   const list = [...projects].sort((a, b) => (a.id < b.id ? -1 : 1)).map(p => ({ id: p.id, name: p.name, ...(p.atlas ? { atlas: p.atlas } : {}),
-    boards: p.boards.map(({ scene, ...b }) => { fs.writeFileSync(path.join(root, "boards", p.id + "-" + b.id + ".json"), json(scene)); return b; }),
-    pictures: p.pictures.map(({ read, ...a }) => { fs.mkdirSync(path.join(root, "pictures"), { recursive: true }); fs.writeFileSync(path.join(root, "pictures", fileOf(a)), read()); return a; }) }));
-  fs.writeFileSync(path.join(root, "atlas.json"), json({ format: FORMAT, schemaVersion: 1, projects: list }));
+    boards: p.boards.map(({ scene, ...b }) => { save("boards/" + p.id + "-" + b.id + ".json", json(scene)); return b; }),
+    pictures: p.pictures.map(({ read, ...a }) => { save("pictures/" + fileOf(a), read()); return a; }) }));
+  save("atlas.json", json({ format: FORMAT, schemaVersion: 1, projects: list }));
 }
 const fileOf = a => a.digest.slice(7) + "." + EXT[a.mime];
 

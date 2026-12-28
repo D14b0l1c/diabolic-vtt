@@ -86,6 +86,7 @@
     "POST /api/v1/workshop/imports/{id}/file": ["workshop-import"],
     "POST /api/v1/workshop/imports/{id}/mapping": ["workshop-import"],
     "POST /api/v1/workshop/imports/{id}/install": ["workshop-install", "workshop-rooms"],
+    "POST /api/v1/workshop/rooms/export": ["workshop-rooms-out"],
     "POST /api/v1/workshop/games/{game}/sources": ["workshop-use"]
   },
   "places": [
@@ -138,7 +139,7 @@
     {"file": "app/engine/import-staging.js", "function": "remember", "operations": ["workshop-import"], "data": ["workshop-import"], "calls": {"SafeWrite.replaceFile": 1}},
     {"file": "app/engine/import-staging.js", "function": "checkOne", "operations": ["workshop-import"], "data": ["workshop-import"], "calls": {"SafeWrite.replaceFile": 2}},
     {"file": "app/engine/import-worker.js", "function": "(top level)", "operations": ["workshop-import"], "data": ["workshop-import"], "calls": {"unseen: worker_threads": 1}},
-    {"file": "app/engine/map-atlas-pack.js", "function": "write", "operations": ["game-publish"], "data": ["library-campaign"], "calls": {"fs.rmSync": 1, "fs.mkdirSync": 3, "fs.writeFileSync": 4}},
+    {"file": "app/engine/map-atlas-pack.js", "function": "write", "operations": ["game-publish"], "data": ["library-campaign"], "calls": {"fs.rmSync": 1, "fs.mkdirSync": 2, "fs.writeFileSync": 2}},
     {"file": "app/engine/map-draft-files.js", "function": "saveProject", "operations": ["map-project"], "data": ["map-project"], "calls": {"fs.mkdirSync": 1, "SafeWrite.replaceFile": 1}},
     {"file": "app/engine/map-draft-files.js", "function": "saveRelease", "operations": ["map-publish"], "data": ["map-project"], "calls": {"fs.mkdirSync": 1, "SafeWrite.replaceFile": 1}},
     {"file": "app/engine/map-draft-files.js", "function": "saveAsset", "operations": ["map-project"], "data": ["map-project"], "calls": {"fs.mkdirSync": 1, "SafeWrite.replaceFile": 1}},
