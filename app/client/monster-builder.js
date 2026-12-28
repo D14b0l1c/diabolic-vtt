@@ -115,13 +115,19 @@
   const openWith = (data, { role = "monster", description = "", editing = "" } = {}) => ({ data, rows: rowsOf(data), role, description, editing, source: data.source || null, base: data });
 
   // im: { text, result (S.readFile), replace }; here: the campaign's creatures
+  // one line about a monster found in a file
+  function factsOf(d) {
+    if (d.form !== "levels") return esc(S.typeLine(d)) + ", AC " + d.ac + ", " + d.hp + " HP" + (d.cr ? ", challenge " + esc(d.cr) : "");
+    const p = d.profile, n = (p.powers || []).length;
+    return (p.type ? esc(p.type) + ", " : "") + (p.statLines.length > 1 ? "numbers that change with the party's level, " : "a ready profile, ") + p.attacks.length + (p.attacks.length === 1 ? " attack" : " attacks") + " and " + n + (n === 1 ? " power" : " powers");
+  }
   function importHtml(im, here) {
     const names = new Set(here.map(c => c.name.toLowerCase())), r = im.result;
     return `<form data-form="monsterRead"><p class="hint">Bring in monsters from a monster file (.json) this app exported, or paste stat blocks in the layout of the free rules: the name, a line like "Small humanoid (goblinoid), neutral evil", Armor Class, and so on. Bring in only what you may use.</p>
       <label>Monster file <input type="file" id="monsterFile" accept=".json,.txt,.md,application/json,text/plain" data-act="monsterFile"></label>
       <label>Or paste here <textarea name="text" rows="8">${esc(im.text)}</textarea></label><button>Read</button> <button type="button" class="ghost" data-act="mbClose">Back to the list</button></form>
       ${!r ? "" : `${r.findings.length ? `<ul class="${r.monsters.length ? "hint" : "bad"}">${r.findings.map(f => `<li>${esc(f.message)}</li>`).join("")}</ul>` : ""}${r.skipped.length ? `<p class="hint">Not monsters, passed over: ${esc(r.skipped.slice(0, 20).join(", "))}${r.skipped.length > 20 ? " and " + (r.skipped.length - 20) + " more" : ""}.</p>` : ""}
-      ${r.monsters.length ? `<form data-form="monsterImport"><h4>${r.monsters.length} found</h4><ul class="creator-list">${r.monsters.map((m, i) => `<li><span><label><input type="checkbox" name="pick" value="${i}"${m.data ? " checked" : " disabled"}> ${esc(m.name)}</label> <small>${m.data ? esc(S.typeLine(m.data)) + ", AC " + m.data.ac + ", " + m.data.hp + " HP" + (m.data.cr ? ", challenge " + esc(m.data.cr) : "") + (names.has(m.data.name.toLowerCase()) ? ". <b>Already in the campaign</b>" : "") : "cannot be used yet"}</small>${m.findings.length ? `<ul class="monster-findings">${m.findings.map(f => `<li class="${f.severity === "error" ? "bad" : "hint"}">${esc(f.message)}</li>`).join("")}</ul>` : ""}</span>${m.data ? ` <button type="button" class="mini" data-act="monsterOpen" data-index="${i}">Open in the builder</button>` : ""}</li>`).join("")}</ul>
+      ${r.monsters.length ? `<form data-form="monsterImport"><h4>${r.monsters.length} found</h4><ul class="creator-list">${r.monsters.map((m, i) => `<li><span><label><input type="checkbox" name="pick" value="${i}"${m.data ? " checked" : " disabled"}> ${esc(m.name)}</label> <small>${m.data ? factsOf(m.data) + (names.has(m.data.name.toLowerCase()) ? ". <b>Already in the campaign</b>" : "") : "cannot be used yet"}</small>${m.findings.length ? `<ul class="monster-findings">${m.findings.map(f => `<li class="${f.severity === "error" ? "bad" : "hint"}">${esc(f.message)}</li>`).join("")}</ul>` : ""}</span>${m.data && !m.data.form ? ` <button type="button" class="mini" data-act="monsterOpen" data-index="${i}">Open in the builder</button>` : ""}</li>`).join("")}</ul>
       <label><input type="checkbox" name="replace"${im.replace ? " checked" : ""}> Replace creatures of the same name</label><button>Add the ticked monsters</button></form>` : ""}`}`;
   }
   return { SRD, SECTIONS, blank, readForm, rowsOf, dataFromForm, creditFor, builderHtml, previewHtml, importHtml, openWith, valuesOf };

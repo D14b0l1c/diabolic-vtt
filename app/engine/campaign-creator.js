@@ -319,12 +319,7 @@ function putCreature(dir, input) {
   const descLimit = Math.max(LIMITS.noteChars, shown ? shown.description.length : 0);
   // the note's text is Markdown the notes view escapes, so "<" and ">" (a quotation) are kept; only control characters go
   const desc = String(input.description == null ? "" : input.description).replace(/\r\n?/g, "\n").replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, "").trim().slice(0, descLimit);
-  const head = () => {
-    const out = [], facts = [type, speed && "Speed " + speed, senses && "Senses " + senses].filter(Boolean); if (facts.length) out.push("*" + facts.join(". ") + "*", "");
-    for (const a of attacks) out.push("- **" + a.name + "** (" + a.kind + "): " + (a.fixedDamage !== undefined ? a.fixedDamage : "scales") + (a.damageType ? " " + a.damageType : "") + ".");
-    for (const p of powers) out.push("- **" + p.name + ".** " + (p.text || ""));
-    return out;
-  };
+  const head = () => headLines({ type, speed, senses, attacks, powers });
   let note;
   if (oldText === null) {
     const lines = ["---", "type: " + JSON.stringify(ROLES[role].type), ...(ac != null ? ["ac: " + ac] : []), ...(hp != null ? ["hp: " + hp] : []), "---", "# " + name, "", ...head()];
@@ -354,6 +349,13 @@ function putCreature(dir, input) {
   else { try { fs.unlinkSync(profileFile); } catch (e) { if (e.code !== "ENOENT") throw e; } }
   return creatureOf(dir, role, name);
 }
+// what a creature's note says under its heading: a line of facts, then its attacks and powers
+function headLines({ type, speed, senses, attacks, powers }) {
+  const out = [], facts = [type, speed && "Speed " + speed, senses && "Senses " + senses].filter(Boolean); if (facts.length) out.push("*" + facts.join(". ") + "*", "");
+  for (const a of attacks) out.push("- **" + a.name + "** (" + a.kind + "): " + (a.fixedDamage !== undefined ? a.fixedDamage : "scales") + (a.damageType ? " " + a.damageType : "") + ".");
+  for (const p of powers) out.push("- **" + p.name + ".** " + (p.text || ""));
+  return out;
+}
 // Monsters as whole stat blocks, one from the builder or many from a file:
 //   { monsters: [{ role?: "monster" | "npc", data, description? }], replace?: true }
 // data has the fields of engine/monster-statblock.js; description is the DM's own text, kept under "## Notes" in the creature's
@@ -376,9 +378,10 @@ function putMonsters(dir, input) {
     if (count.has((role === "monster" ? "npc" : "monster") + "/" + name.toLowerCase())) bad("There is already " + (role === "monster" ? "an NPC" : "a monster") + " called " + name + ".", "NAME_TAKEN", 409);
     const profileFile = inside(dir, ...PROFILES.split("/"), name + ".json"); let old = null; try { const v = JSON.parse(fs.readFileSync(profileFile, "utf8")); if (record(v)) old = v; } catch {}
     const there = count.has(role + "/" + name.toLowerCase()); if (there || old) taken.push(name);
-    if (old && !old.statBlock && (!oneLine(old) || ["forms", "pools", "spellcasting"].some(k => old[k] !== undefined))) bad(name + "'s profile has levels, forms or pools that a stat block cannot hold: change it in " + PROFILES + "/" + name + ".json.", "SCALING_PROFILE", 409);
+    if (old && !old.statBlock && data.form !== "levels" && (!oneLine(old) || ["forms", "pools", "spellcasting"].some(k => old[k] !== undefined))) bad(name + "'s profile has levels, forms or pools that a stat block cannot hold: change it in " + PROFILES + "/" + name + ".json.", "SCALING_PROFILE", 409);
     data.name = name;
-    const { profile } = MonsterStatblock.compile(data), full = { version: 1, name, note: ROLES[role].folder + "/" + name + ".md", ...profile, ...(old ? Object.fromEntries(["token", "tokenNames"].filter(k => old[k] !== undefined).map(k => [k, old[k]])) : {}), statBlock: data };
+    const whole = data.form === "levels" ? ownPaths(dir, data.profile) : MonsterStatblock.compile(data).profile;
+    const full = { version: 1, ...whole, name, note: ROLES[role].folder + "/" + name + ".md", ...(old ? Object.fromEntries(["token", "tokenNames"].filter(k => old[k] !== undefined).map(k => [k, old[k]])) : {}), ...(data.form ? {} : { statBlock: data }) };
     if (!CreatureProfiles.check(full, m => { throw new CreatorError(m.replace(/ was left out:/, " cannot be used:"), "BAD_PROFILE"); })) bad(name + "'s statistics could not be used.", "BAD_PROFILE");
     count.add(role + "/" + name.toLowerCase());
     ready.push({ role, name, data, full, profileFile, description: record(m) ? m.description : undefined });
@@ -391,11 +394,20 @@ function putMonsters(dir, input) {
   return ready.map(r => creatureOf(dir, r.role, r.name));
 }
 // The note of a stat block: its front matter (the lines a note there has already stay), the stat block, then the DM's own text.
-function statBlockNote(dir, { role, name, data, description }) {
+// a profile from a file names files of the campaign it came from: only those that are here too are kept
+function ownPaths(dir, profile) {
+  const out = { ...profile };
+  for (const k of ["token", "powersNote"]) if (out[k] !== undefined) { let here = false; try { here = fs.statSync(inside(dir, ...String(out[k]).split("/"))).isFile(); } catch {} if (!here) delete out[k]; }
+  return out;
+}
+function statBlockNote(dir, { role, name, data, full, description }) {
   let old = ""; try { old = fs.readFileSync(path.join(dir, ROLES[role].folder, name + ".md"), "utf8").replace(/\r\n?/g, "\n"); } catch {}
   const fm = old.match(/^---\n([\s\S]*?)\n---\n/), front = (fm ? fm[1].split("\n") : []).filter(l => !/^(type|ac|hp):/.test(l));
-  const own = description === undefined ? (old ? ownText(old) : "") : String(description).replace(/\r\n?/g, "\n").replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, "").trim().slice(0, LIMITS.noteChars);
-  return ["---", "type: " + JSON.stringify(ROLES[role].type), "ac: " + data.ac, "hp: " + data.hp, ...front, "---", "# " + name, "", MonsterStatblock.markdown(data), ...(own ? ["", NOTES, "", own] : [])].join("\n") + "\n";
+  const levels = data.form === "levels", line = levels && oneLine(full) ? full.statLines[0] : data;
+  const own = description === undefined ? (!old ? "" : levels ? creatureOf(dir, role, name).description : ownText(old)) : String(description).replace(/\r\n?/g, "\n").replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, "").trim().slice(0, LIMITS.noteChars);
+  return ["---", "type: " + JSON.stringify(ROLES[role].type), ...(line.ac === undefined || typeof line.hp !== "number" ? [] : ["ac: " + line.ac, "hp: " + line.hp]), ...front, "---", "# " + name, "",
+    ...(levels ? headLines({ type: short(full.type, 120), speed: short(full.speed, 120), senses: short(full.senses, 160), attacks: full.attacks, powers: (full.powers || []).map(p => ({ name: p.name, text: short(p.text, 600) })) }) : [MonsterStatblock.markdown(data)]),
+    ...(own ? ["", ...(levels ? [] : [NOTES, ""]), own] : [])].join("\n") + "\n";
 }
 // The DM's own text in a creature's note: what is under "## Notes", or, in a note no stat block wrote, everything below its head.
 function ownText(text) {

@@ -93,6 +93,30 @@ test("files: an export is read back the same, other kinds are passed over by nam
   assert.equal(S.readFile(JSON.stringify(Array(201).fill(lurker()))).monsters.length, 0);
 });
 
+test("a monster that grows with the party's level is carried as its whole profile, and any other form is refused", t => {
+  const dir = path.join(__dirname, "..", "..", "campaigns", "winter-wonderland", "content", "monster-profiles"), all = fs.readdirSync(dir).filter(f => f.endsWith(".json")).map(f => JSON.parse(fs.readFileSync(path.join(dir, f), "utf8")));
+  assert.ok(all.length > 20);
+  const back = S.readFile(JSON.stringify(S.pack(all.map(S.leveled)))); assert.equal(back.monsters.length, all.length);
+  back.monsters.forEach((m, i) => { assert.deepEqual(m.findings, [], m.name); assert.deepEqual(m.data, { name: all[i].name, form: "levels", profile: all[i] }); assert.equal(S.compile(m.data).profile, m.data.profile); });
+  assert.deepEqual(S.readFile(JSON.stringify(all[0])).monsters[0].data.profile, all[0], "a profile file on its own");
+  const p = all.find(x => x.statLines.length > 1 && /^[a-z ]+$/i.test(x.name)), at = data => S.validate({ name: p.name, data }).map(f => f.path);
+  assert.deepEqual(at({ form: "levels", profile: p }), []); assert.deepEqual(at({ form: "levels", profile: { ...p, name: "Other" } }), ["/data/profile/name"]);
+  assert.deepEqual(at({ form: "levels" }), ["/data/profile"]); assert.deepEqual(at({ form: "levels", profile: { ...p, notes: ["x".repeat(2e5)] } }), ["/data/profile"]);
+  const broken = S.validate({ name: p.name, data: { form: "levels", profile: { ...p, statLines: [{ levels: "1-4", hp: 5, ac: 10 }] } } }); assert.equal(broken[0].path, "/data/profile"); assert.match(broken[0].message, /at level 5/);
+  for (const form of ["formula", "other", null, 1]) assert.deepEqual(at({ ...lurker(), form, profile: p }), ["/data/form"], String(form)); // never read as the stat block it also holds
+  assert.match(Builder.importHtml({ text: "", result: back }, []), /numbers that change with the party's level/); assert.doesNotMatch(Builder.importHtml({ text: "", result: back }, []), /monsterOpen/);
+
+  // in a campaign: the numbers are the file's, only paths to files of another campaign go, and a stat block never takes its place
+  const here = draft(t), put = (d, replace) => Creator.putMonsters(here, { monsters: [{ data: d }], ...(replace ? { replace } : {}) })[0], one = S.leveled({ ...p, token: "Monsters/images/none.png" });
+  const c = put(one), saved = readProfile(here, p.name), { token, powersNote, note, ...rest } = p;
+  assert.deepEqual([c.scales, c.statBlock], [true, undefined]); assert.deepEqual(saved, { ...rest, note: "Monsters/" + p.name + ".md" });
+  assert.deepEqual(Profiles.stats(Profiles.check(saved), 9), Profiles.stats(Profiles.check({ ...rest, note: "Monsters/" + p.name + ".md" }), 9));
+  refused(() => put(one), "NAME_TAKEN"); refused(() => put({ ...lurker(), name: p.name }, true), "SCALING_PROFILE");
+  Creator.putCreature(here, { ...c, description: "Seen at dusk." }); assert.equal(put(one, true).description, "Seen at dusk."); assert.deepEqual(readProfile(here, p.name), saved);
+  // and in the place of a full monster, when asked
+  put(lurker()); const grown = put(S.leveled({ ...p, name: "Bog Lurker" }), true); assert.deepEqual([grown.scales, grown.statBlock], [true, undefined]); assert.equal(readProfile(here, "Bog Lurker").statBlock, undefined);
+});
+
 test("the profile: multiattack, thrown weapons, own save DCs, recharge, legendary numbers, and defenses the table must not guess", () => {
   const d = S.compile(S.check(srd("Adult Red Dragon")).data), s = Profiles.stats(Profiles.check(d.profile), 5), w = n => s.powers.find(p => p.name.startsWith(n));
   assert.deepEqual([s.attacks, s.legendaryActions, s.legendaryResistance, s.saves.con, s.saves.str], [3, 3, 3, 13, 8]);

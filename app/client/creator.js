@@ -111,8 +111,8 @@
   function creaturesTab() {
     if (build) return MonsterBuilder.builderHtml(build, srd);
     if (bring) return MonsterBuilder.importHtml(bring, data.creatures);
-    const whole = data.creatures.filter(c => c.statBlock).length;
-    return `<p><button data-act="mbNew">Build a full monster</button> <button data-act="monsterBring">Import monsters</button>${whole ? ` <button class="ghost" data-act="monsterExport">Export ${whole === 1 ? "the full monster" : "the " + whole + " full monsters"}</button>` : ""}</p>
+    const whole = data.creatures.filter(c => c.statBlock || c.profile).length;
+    return `<p><button data-act="mbNew">Build a full monster</button> <button data-act="monsterBring">Import monsters</button>${whole ? ` <button class="ghost" data-act="monsterExport">Export ${whole === 1 ? "the monster" : "the " + whole + " monsters"}</button>` : ""}</p>
       <h4>${editing ? "Change " + esc(editing.name) : "Quick creature"}</h4>${creatureForm()}<h4>Made so far</h4><ul class="creator-list">${data.creatures.map(c => `<li><span>${c.token ? `<img class="creator-token" src="${esc(typeof ContentKey === "object" ? ContentKey.src(c.token) : c.token)}" alt="">` : ""}${esc(c.name)} <small>${c.role === "npc" ? "NPC" : "monster"}${c.ac != null ? ", AC " + c.ac + ", " + c.hp + " HP" : ""}${c.profile ? ", " + c.attacks.length + " attack(s)" : ""}</small></span>
       <button class="mini" data-act="creatureEdit" data-role="${c.role}" data-name="${esc(c.name)}">Edit</button> <label class="mini creator-pick">Token picture <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" data-act="tokenFile" data-role="${c.role}" data-name="${esc(c.name)}"></label>
       <button class="mini danger" data-act="creatureDelete" data-role="${c.role}" data-name="${esc(c.name)}">Remove</button></li>`).join("") || `<li class="hint">None yet.</li>`}</ul>`;
@@ -273,9 +273,12 @@
       render(); const added = act === "mbAdd" && $(`#creatorPanel [name="${d.section}:${rows.length - 1}:name"]`); if (added) added.focus(); return;
     }
     if (act === "monsterExport") {
-      const list = data.creatures.filter(c => c.statBlock), left = data.creatures.length - list.length;
-      saveFile(new Blob([JSON.stringify(MonsterStatblock.pack(list.map(c => c.statBlock), { id: data.campaign.id }), null, 2) + "\n"], { type: "application/json" }), data.campaign.id + "-monsters.json");
-      return say("Exported " + list.length + " monster(s)." + (left ? " " + left + " quick creature(s) have no full stat block and are not in the file." : "") + " Pictures and your notes stay in the campaign.");
+      // a full monster as its stat block; any other with a profile (quick, or growing with the party's level) as that profile, read from the campaign
+      const source = u => fetch(typeof ContentKey === "object" ? ContentKey.src(u) : u), profileOf = async c => { try { const r = await source("/content/content/monster-profiles/" + encodeURIComponent(c.name) + ".json"); return r.ok ? MonsterStatblock.check(MonsterStatblock.leveled(await r.json())).data : null; } catch (e) { return null; } };
+      const list = (await Promise.all(data.creatures.map(c => c.statBlock || (c.profile ? profileOf(c) : null)))).filter(Boolean), left = data.creatures.length - list.length;
+      if (!list.length) return say("No creature here has statistics to export.", true);
+      saveFile(new Blob([JSON.stringify(MonsterStatblock.pack(list, { id: data.campaign.id }), null, 2) + "\n"], { type: "application/json" }), data.campaign.id + "-monsters.json");
+      return say("Exported " + list.length + " monster(s)." + (left ? " " + left + " creature(s) have no attacks or powers, or a profile that could not be read, and are not in the file." : "") + " Pictures and your notes stay in the campaign.");
     }
     if (act === "creatureNew") { editing = null; return render(); }
     if (act === "creatureDelete") { if (!confirm("Remove " + d.name + "?")) return; return run(() => api("POST", "/api/creator/creature/remove", { role: d.role, name: d.name }), d.name + " removed."); }

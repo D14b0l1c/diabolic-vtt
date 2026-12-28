@@ -11,8 +11,8 @@
 //   attackRow, attackText   an attack's text as the builder's fields, and back
 // Pure: no file, no network, no dice. The server checks with it and the Creator's page previews with the same code.
 (function (root, factory) {
-  if (typeof module !== "undefined" && module.exports) module.exports = factory(); else root.MonsterStatblock = factory();
-})(typeof globalThis !== "undefined" ? globalThis : this, function () {
+  if (typeof module !== "undefined" && module.exports) module.exports = factory(() => require("./creature-profiles.js")); else root.MonsterStatblock = factory(() => root.CreatureProfiles);
+})(typeof globalThis !== "undefined" ? globalThis : this, function (profiles) {
   const FORMAT = "diabolic-vtt-homebrew", RULESET = "5e-2014";
   const ABIL = ["str", "dex", "con", "int", "wis", "cha"];
   const ABILITY = { strength: "str", dexterity: "dex", constitution: "con", intelligence: "int", wisdom: "wis", charisma: "cha" };
@@ -21,7 +21,7 @@
     17: 18000, 18: 20000, 19: 22000, 20: 25000, 21: 33000, 22: 41000, 23: 50000, 24: 62000, 25: 75000, 26: 90000, 27: 105000, 28: 120000, 29: 135000, 30: 155000 };
   const CRS = ["0", "1/8", "1/4", "1/2", ...Array.from({ length: 30 }, (_, i) => String(i + 1))];
   const SECTIONS = ["traits", "actions", "reactions", "legendaryActions"];
-  const LIMIT = { monsters: 200, fileChars: 2e6, entries: 30, name: 60, line: 400, text: 4000, attacks: 12, powerText: 600, note: 300 };
+  const LIMIT = { monsters: 200, fileChars: 2e6, entries: 30, name: 60, line: 400, text: 4000, profile: 200000, attacks: 12, powerText: 600, note: 300 };
   // the text fields and how long each may be
   const LINES = { type: 60, tags: 80, alignment: 80, acNote: 120, hitDice: 40, speed: 120, saves: 120, skills: 300, vulnerabilities: LIMIT.line, resistances: LIMIT.line, immunities: LIMIT.line, conditionImmunities: LIMIT.line, senses: 160, languages: LIMIT.line, legendaryIntro: 1000 };
   const KNOWN = new Set(["id", "name", "page", "size", "ac", "hp", "abilities", "cr", "xp", "source", ...Object.keys(LINES), ...SECTIONS]);
@@ -39,11 +39,31 @@
   const pointer = p => (!p ? "" : p === "name" ? "/name" : "/data/" + p.replace(/[[.]/g, "/").replace(/\]/g, ""));
   const finding = (severity, code, path, message) => ({ severity, code, path, message });
 
+  // ---------- a monster whose numbers grow with the party's level ----------
+  // { name, form: "levels", profile }: a whole creature profile, as a campaign keeps in content/monster-profiles. It is carried as it is.
+  function checkLevels(raw) {
+    const stop = (p, m, code = "BAD_VALUE") => ({ data: null, findings: [finding("error", code, pointer(p), m)] });
+    if (raw.form !== "levels") return stop("form", raw.form === "formula" ? "Only the application's own collections may hold a formula monster." : "This version does not know this form of monster.", "FORM_UNSUPPORTED");
+    const name = clean(raw.name), p = raw.profile;
+    if (!name || !/[a-z]/i.test(name)) return stop("name", "The monster needs a name with at least one letter.", "MISSING");
+    if (name.length > LIMIT.name) return stop("name", "The name is longer than " + LIMIT.name + " characters.");
+    if (!record(p)) return stop("profile", "The profile is missing.", "MISSING");
+    if (clean(p.name) !== name) return stop("profile.name", "The profile's name is not the monster's name.");
+    if (JSON.stringify(p).length > LIMIT.profile) return stop("profile", "The profile is over " + LIMIT.profile / 1000 + " KB.");
+    let why = ""; if (!profiles().check(p, m => { why = m.replace(/^.*? was left out: /, ""); })) return stop("profile", "The profile cannot be used: " + why.slice(0, 300));
+    const { statBlock, ...profile } = p, extra = Object.keys(raw).filter(k => !["id", "name", "form", "profile"].includes(k)), findings = [];
+    if (statBlock !== undefined) findings.push(finding("warning", "UNKNOWN_FIELD", pointer("profile.statBlock"), "The stat block inside the profile is not kept: this monster plays by its levels."));
+    if (extra.length) findings.push(finding("warning", "UNKNOWN_FIELD", "", "Not kept, because the format has no such field: " + extra.map(k => clean(k).slice(0, 40)).join(", ") + "."));
+    return { data: { name, form: "levels", profile }, findings };
+  }
+  const leveled = p => ({ name: p.name, form: "levels", profile: p }); // a profile file as such a monster
+
   // ---------- one monster, checked ----------
   // Answers { data, findings }: data holds the known fields alone, or is null when an "error" finding stops the monster.
   function check(raw) {
     const findings = [], err = (p, m, code = "BAD_VALUE") => findings.push(finding("error", code, pointer(p), m)), warn = (p, m, code = "DEFAULT_USED") => findings.push(finding("warning", code, pointer(p), m));
     if (!record(raw)) return { data: null, findings: [finding("error", "BAD_SHAPE", "", "This monster is not an object.")] };
+    if (raw.form !== undefined) return checkLevels(raw);
     const out = {}, name = typeof raw.name === "string" ? clean(raw.name) : "";
     if (!name || !/[a-z]/i.test(name)) err("name", "The monster needs a name with at least one letter.", "MISSING");
     else if (name.length > LIMIT.name) err("name", "The name is longer than " + LIMIT.name + " characters.");
@@ -210,7 +230,8 @@
         if (v.ruleset !== RULESET && v.ruleset !== "dnd-" + RULESET) return stop("This file is for the rules " + (clean(v.ruleset).slice(0, 40) || "it does not name") + "; only " + RULESET + " is supported.");
         if (!Array.isArray(v.entries)) return stop("The file has no list of entries.");
         for (const e of v.entries) if (record(e) && (e.kind === "monster" || e.kind === "creature")) list.push({ ...(record(e.data) ? e.data : {}), name: e.name }); else skipped.push(clean(record(e) ? (e.name || e.id || "an entry") + " (" + (e.kind || "no kind") + ")" : "an entry").slice(0, 100));
-      } else if (record(v) && v.name !== undefined) list = [v];
+      } else if (v.version === 1 && Array.isArray(v.statLines)) list = [leveled(v)]; // a file of a campaign's content/monster-profiles
+      else if (v.name !== undefined) list = [v];
       else return stop("This JSON holds no monster in a form that can be read here.");
     } else { const r = readText(s); list = r.monsters; findings = r.findings; }
     if (list.length > LIMIT.monsters) return stop("A file may hold up to " + LIMIT.monsters + " monsters; this one has " + list.length + ".");
@@ -246,6 +267,8 @@
   // data: what check() answered. Answers { profile, support: [{ section, name, plays }], byHand: [text] }; plays is "attack" (a button rolls to hit and
   // damage), "save" (a button with its DC and damage) or "text" (read, and applied by the DM).
   function compile(data) {
+    if (data.form === "levels") return { profile: data.profile, byHand: [], support: [...data.profile.attacks.map(a => ({ section: "actions", name: a.name, plays: "attack" })),
+      ...(data.profile.powers || []).map(p => ({ section: "actions", name: p.name, plays: p.save || p.attack ? "save" : "text" }))] };
     const pb = proficiency(data.cr), abil = data.abilities, support = [], byHand = [], attacks = [], powers = [], names = new Set(), pnames = new Set();
     const saves = { ...Object.fromEntries(ABIL.map(k => [k, mod(abil[k])])), ...(savesOf(data.saves) || {}) };
     const unique = (set, name) => { const base = name.slice(0, 60).trim(); let v = base, n = 1; while (set.has(v.toLowerCase())) { n++; v = base.slice(0, 56) + " " + n; } set.add(v.toLowerCase()); return v; };
@@ -320,5 +343,5 @@
     if (d.source) out.push("", "*" + (d.source.attribution || ["Source: " + (d.source.name || "not named"), d.source.license].filter(Boolean).join(", ") + ".") + "*");
     return out.join("\n");
   }
-  return Object.freeze({ FORMAT, RULESET, ABIL, SIZES, CRS, XP, SECTIONS, LIMIT, clean, slug, pointer, proficiency, check, savesOf, attackRow, attackText, average, readText, readFile, pack, validate, compile, markdown, typeLine });
+  return Object.freeze({ FORMAT, RULESET, ABIL, SIZES, CRS, XP, SECTIONS, LIMIT, clean, slug, pointer, proficiency, check, savesOf, attackRow, attackText, average, readText, readFile, pack, validate, leveled, compile, markdown, typeLine });
 });

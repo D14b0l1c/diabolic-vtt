@@ -7431,7 +7431,7 @@
                         },
                         "data": {
                           "type": "object",
-                          "description": "The fields of one entry of app/catalogs/srd-5.1/monsters.json (docs/monster-builder.md)."
+                          "description": "The fields of one entry of app/catalogs/srd-5.1/monsters.json, or { form: \"levels\", profile } with a whole creature profile (docs/monster-builder.md)."
                         },
                         "description": {
                           "type": "string"

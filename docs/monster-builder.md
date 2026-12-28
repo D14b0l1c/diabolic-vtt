@@ -20,12 +20,12 @@ A power that recharges ("Recharge 5-6") can be used once; the DM rolls the d6 at
 
 **Import monsters** reads:
 
-- a **monster file** (`.json`): what **Export** writes, one monster's fields, or a list of them;
+- a **monster file** (`.json`): what **Export** writes, one monster's fields, a list of them, or one [profile file](campaign-authoring.md#creature-profiles) of a campaign;
 - **pasted stat blocks** in the layout of the SRD 5.1, one or many: the name, a line like "Small humanoid (goblinoid), neutral evil", then Armor Class and the rest. Text copied from a PDF may have its lines broken anywhere.
 
 Nothing is saved by reading. Each monster found is listed with what is wrong or was filled in; one that cannot be used yet says why. Tick those to add, or open one in the builder first. A creature of the same name is replaced only when **Replace creatures of the same name** is ticked.
 
-**Export** writes every full monster of the campaign to one file. Token pictures and the DM's own notes are not in it. The files of other programs are not read.
+**Export** writes the campaign's monsters to one file: a full monster as its stat block, any other creature with attacks or powers as its profile. Token pictures and the DM's own notes are not in it. The files of other programs are not read.
 
 Import only what you may use, and share only what you may share. A monster that starts from the SRD keeps the SRD's credit in its note and in an exported file, and a changed one says that it was changed.
 
@@ -50,7 +50,11 @@ Import only what you may use, and share only what you may share. A monster that 
 }
 ```
 
-`data` has the fields of an entry of `app/catalogs/srd-5.1/monsters.json`: `size`, `type`, `tags`, `alignment`, `ac`, `acNote`, `hp`, `hitDice`, `speed`, `abilities`, `saves`, `skills`, `vulnerabilities`, `resistances`, `immunities`, `conditionImmunities`, `senses`, `languages`, `cr`, `xp`, `traits`, `actions`, `reactions`, `legendaryIntro` and `legendaryActions` (the lists hold `{ "name", "text" }`), and optionally `source` (`{ "name", "license", "attribution" }`). `size`, `type`, `ac`, `hp` and `abilities` are required. An `id` has at most 60 letters, and `source.id` 77; an export whose campaign has the name of one that comes with the application gets `my-` in front. Entries of other kinds are passed over and named. A file holds up to 200 monsters.
+`data` has the fields of an entry of `app/catalogs/srd-5.1/monsters.json`: `size`, `type`, `tags`, `alignment`, `ac`, `acNote`, `hp`, `hitDice`, `speed`, `abilities`, `saves`, `skills`, `vulnerabilities`, `resistances`, `immunities`, `conditionImmunities`, `senses`, `languages`, `cr`, `xp`, `traits`, `actions`, `reactions`, `legendaryIntro` and `legendaryActions` (the lists hold `{ "name", "text" }`), and optionally `source` (`{ "name", "license", "attribution" }`). `size`, `type`, `ac`, `hp` and `abilities` are required. An `id` has at most 60 letters, and `source.id` 77; an export whose campaign has the name of one that comes with the application gets `my-` in front. Entries of other kinds are passed over and named.
+
+A monster whose numbers grow with the party's level is carried as its whole profile instead: `"data": { "form": "levels", "profile": { ... } }`, with the fields of a [creature profile](campaign-authoring.md#creature-profiles) and the entry's own name in it. It is imported as it is; a picture or a note it points to is kept only when the campaign has that file. The builder's form does not open it. Any other `form` is refused.
+
+A file holds up to 200 monsters.
 
 ## In the campaign
 
