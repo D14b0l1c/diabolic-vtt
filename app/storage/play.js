@@ -54,7 +54,7 @@ async function open(dataDir, options = {}) {
     note(dataDir); // from here on no server that plays from files opens this folder
     const placed = await place(storage, dataDir);
     const working = await readAll(storage);
-    const settled = Unsettled.settleAll(dataDir, id => working.records.load(id)); // what a stopped server had begun with a folder
+    const settled = Unsettled.settleAll(dataDir, id => working.records.load(id), id => working.at(id)); // what a stopped server had begun with a folder
     if (settled) console.log("What was not finished when the server stopped was put in order: " + settled + ".");
     return play(storage, working, { placed }, dataDir);
   } catch (e) { await storage.close(); throw e; }
@@ -62,12 +62,34 @@ async function open(dataDir, options = {}) {
 
 function play(storage, working, about, dataDir) {
   const outbox = Outbox.create();
-  let hooks = null, triedAt = 0, turns = null;
+  let hooks = null, triedAt = 0, turns = null, reopening = null;
+  let kept = null; // the note of the files that this turn changes, or that could not be put back as they were
+  const reopen = () => reopening ??= storage.reopen().finally(() => { reopening = null; }); // one at a time, whoever asks
 
   // A worker that died is started again. A disk that refused is tried again now and then.
   async function wellAgain() {
+    if (reopening) await reopening.catch(() => {});
     const { state } = storage.health();
-    if (state === "crashed" || (state === "blocked" && Date.now() - triedAt > REOPEN_MS)) { triedAt = Date.now(); await storage.reopen(); }
+    if (state === "crashed" || (state === "blocked" && Date.now() - triedAt > REOPEN_MS)) { triedAt = Date.now(); await reopen(); }
+  }
+  // The installed collections are in the same database (engine/workshop-library.js), and this is all they see of it: one connection,
+  // one lock, one queue. Only the server closes it.
+  const shared = { call: async (op, args) => { if (reopening) await reopening.catch(() => {}); return storage.call(op, args); }, health: () => storage.health(), reopen, close: async () => {} };
+  // Files that this turn changes together with the game: told before the first of them is touched (storage/unsettled.js). made: they are new folders.
+  function keepFiles(paths, made) {
+    if (kept?.lost) putBack();
+    if (!kept) {
+      const { epoch, rev } = wire.now();
+      kept = { game: running(), epoch, rev, files: [] };
+      working.afterwards(() => { const k = kept; kept = null; Unsettled.settleFiles(dataDir, k, true); }); working.ifDropped(putBack);
+    }
+    const had = new Set(kept.files.map(f => f.path)), more = paths.map(p => Unsettled.fileNow(dataDir, p, made)).filter(f => !had.has(f.path));
+    if (!more.length) return;
+    kept.files.push(...more); Unsettled.noteFiles(dataDir, kept);
+  }
+  function putBack() {
+    if (!kept) return;
+    kept.lost = true; Unsettled.settleFiles(dataDir, { ...kept }, false); kept = null;
   }
   const commandOf = plan => ({ gameId: plan.receipt.gameId, epoch: plan.games.reduce((n, g) => (g.gameId === plan.receipt.gameId ? g.epoch + (g.replaced ? 1 : 0) : n), 1), principal: plan.receipt.principal, command: plan.receipt.command });
   const running = () => hooks.running();
@@ -79,12 +101,13 @@ function play(storage, working, about, dataDir) {
       const plan = working.take(running());
       return { ...plan, receipt: { gameId: running(), principal: OWN, digest: "sha256:" + crypto.createHash("sha256").update(receipt.command).digest("hex"), result: "{}", ...receipt } };
     },
-    async commit(plan) { await wellAgain(); return storage.call("game.commit", plan); },
+    async commit(plan) { if (kept?.lost) try { putBack(); } catch (e) { throw new StorageError("STORAGE_IO", "Files of a change that was not saved could not be put back: " + e.message); } // else the next start would take that change for saved
+      await wellAgain(); return storage.call("game.commit", plan); },
     settle(plan, { games }) { working.settle(plan, games); working.keepOnly(running()); },
     undo(mark, how) { working.drop(); hooks.undo(mark, how); working.drop(); },
     // Answers what the commit made, or null when it was not made. The receipt decides; the numbers of the games only confirm it.
     async find(plan) {
-      if (["crashed", "blocked"].includes(storage.health().state)) await storage.reopen();
+      if (["crashed", "blocked"].includes(storage.health().state)) await reopen();
       const kept = await storage.call("receipt.read", commandOf(plan)), games = Games.create(storage), at = [];
       for (const g of plan.games) { const r = await games.readGame(g.gameId); if (r) at.push({ gameId: g.gameId, epoch: r.epoch, rev: r.rev }); }
       if (kept && kept.digest === plan.receipt.digest) return { games: at };
@@ -115,6 +138,9 @@ function play(storage, working, about, dataDir) {
       Unsettled.note(dataDir, what);
       working.afterwards(() => Unsettled.settle(dataDir, what, stands)); working.ifDropped(() => Unsettled.settle(dataDir, what, !stands));
     },
+    store: async () => shared, keepFiles,
+    // true once this turn is committed, false when it is not: for what can only follow a change that was saved
+    saved: () => new Promise(done => { working.afterwards(() => done(true)); working.ifDropped(() => done(false)); }),
     custom: (gameId, raw) => working.custom(gameId, raw), replaced: gameId => working.replaced(gameId), activeId: () => working.activeId(),
     afterwards: fn => working.afterwards(fn), ifDropped: fn => working.ifDropped(fn),
     at: () => wire.now(), textNow: gameId => working.textNow(gameId),

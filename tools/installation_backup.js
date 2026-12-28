@@ -70,7 +70,7 @@ const KINDS = [
   ["sign-in", /^auth\.json$/], ["active-game", /^games\/active\.json$/], ["game-record", /^games\/[^/]+\/game\.json$/],
   ["library-campaign", /^campaigns\/(custom|prebuilt)\//], ["saved-hero", /^saved-heroes\//], ["database", /^db\//], ["workshop-import", /^workshop-imports\//], ["map-drawing", /^atlas\//], ["workshop-creators", /^workshop-creators\//],
   ["temporary", /^games\/\.unsettled-/], ["pinned-campaign", /^games\/[^/]+\/campaign\//],
-  ...[["live-state", "state\\.json$"], ["map-names", "map-names\\.json$"], ["map-release", "map-releases\\.json$"], ["region-map", "map-atlas\\.json$"], ["room-setup", "map-configs/"], ["token-picture", "uploads/"], ["map-picture", "map-uploads/"], ["backup", "backups/"],
+  ...[["live-state", "state\\.json$"], ["map-names", "map-names\\.json$"], ["map-release", "map-releases\\.json$"], ["region-map", "map-atlas\\.json$"], ["room-setup", "map-configs/"], ["token-picture", "uploads/"], ["map-picture", "map-uploads/"], ["backup-part", "backups/[^/]+/[^/]+\\.json$"], ["backup", "backups/"], ["unfinished-restore", "restore-unfinished\\.json$"],
     ["reset-copy", "state-before-reset-[^/]*\\.json$"], ["unread-state", "state\\.corrupt-[^/]*\\.json$"]].map(([kind, place]) => [kind, new RegExp("^(games/[^/]+/)?" + place)]),
 ];
 const kindOf = rel => (KINDS.find(([, place]) => place.test(rel)) || ["unknown"])[0];

@@ -386,7 +386,7 @@ function create({ dataDir, contentDir, packsDir = "", title = "Diabolic VTT", wa
       const pinned = pinCopy(packDir(r), path.join(tmp, "campaign"));
       if (storage) storage.copyGame(r.id, nid); // with its room setups and map names
       else inStage(nid, () => states.copy(r.id, nid));
-      if (!storage) for (const f of GAME_FILES) { try { fs.copyFileSync(path.join(from, f), path.join(tmp, f)); } catch (e) { if (e.code !== "ENOENT") throw e; } }
+      for (const f of GAME_FILES) if (!(storage && f === "map-names.json")) { try { fs.copyFileSync(path.join(from, f), path.join(tmp, f)); } catch (e) { if (e.code !== "ENOENT") throw e; } }
       for (const d of GAME_FOLDERS) if (!(storage && d === "map-configs") && fs.existsSync(path.join(from, d))) copyPack(path.join(from, d), path.join(tmp, d));
       const live = r.layout === "root" ? campaigns().find(c => c.source === "deployment" && c.dir === CONTENT) : null;
       const of = live ? { ref: live.ref, title: live.title, schemaVersion: live.schemaVersion, templateVersion: live.templateVersion } : r.campaign;

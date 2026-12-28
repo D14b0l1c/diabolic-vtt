@@ -13,7 +13,7 @@ Set `DVTT_WORKSHOP=1` in `.env` and run `docker compose up -d` again (the server
 out and start again to switch it off. Switching it on or off changes no game, hero or campaign.
 
 **Installing** entries needs `DVTT_WORKSHOP_STORE=1` as well (`WORKSHOP_STORE=1`). The server then makes a [database](engineering/sqlite-foundation.md)
-in `<DATA_DIR>/db/`. Without this setting none is made or opened. [The backup of everything](backup-and-restore.md) holds
+in `<DATA_DIR>/db/`. Without this setting none is made or opened. A server that already [plays from a database](engineering/sqlite-foundation.md#playing-from-the-database) uses that one. [The backup of everything](backup-and-restore.md) holds
 the database. A [saved-game backup](game-backups.md) says which versions the game used, and restoring it brings them back. With the setting taken out again, what is installed stays on the disk and is not used. If the database cannot be opened, the log says
 why, installing answers 503, and the rest of the server runs as always.
 
@@ -227,6 +227,27 @@ People can send you files without being in a game. This is off unless `DVTT_WORK
   A race, a background and a subclass are different: the hero has a copy of them from the day they were chosen, and keeps it.
 - A copy of a game uses the same versions. A hero taken to another game takes only the ids along.
 - An installed version cannot be deleted yet. No saved game, hero, map or campaign file is written by any of this.
+
+### Adding to a game that is being played
+
+The DM can add to any running game, also one of a campaign such as Halloween Haunted Mansion or Winter Wonderland, and also in the middle of a fight. Nobody has to stop or
+load the page again. What is added belongs to that game: its campaign stays as it is, and another game of the same campaign does not get it. A copy, a backup and a restart keep it.
+
+| What | How |
+|---|---|
+| A monster of the free rules (SRD 5.1) | **Find**, open the monster, say how many, **Place on this map (hidden)** |
+| An item or spell of the free rules | It is in every game's lists already: give the item, or add the spell on the hero's sheet |
+| A homebrew collection | **Homebrew** panel: choose the version for this game. Its entries are in the lists at once |
+| Something of your own | **Add your own** in the lists of the hero builder: a race, class, background, feat, spell, weapon, armor, item, magic item, or ability |
+
+What cannot be added to a game that is being played:
+
+- a condition of your own, or a monster of your own in the rules lists. A monster comes in a homebrew collection, or as a monster sheet;
+- a change of the campaign itself: a game keeps the version it was started with, and its lair encounters roll the campaign's own monsters only;
+- two versions of one collection at a time, or a version whose needed collections are not installed.
+
+In a fight nothing more is refused, but a monster that is put down is hidden and has no turn yet: show it and add it to the turn order. A hero cannot
+rest until the fight is over, so new spells that need a rest wait for that.
 
 ## Looking after it
 

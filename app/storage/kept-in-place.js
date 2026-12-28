@@ -37,7 +37,7 @@ async function place(storage, dataDir) {
     if (path.relative(dataDir, file).split(path.sep).join("/") !== f.path || f.path.split("/")[0] === "db") throw new StorageError("CONSTRAINT", "The path " + JSON.stringify(f.path) + " cannot be written here.");
     if (fs.existsSync(file)) continue; // from a start that was stopped: a file has its name only when it is whole
     fs.mkdirSync(path.dirname(file), { recursive: true });
-    fs.writeFileSync(tmp, "", { mode: f.kind === "sign-in" ? 0o600 : 0o666 });
+    fs.writeFileSync(tmp, "", { mode: Layout.modeOf(f.kind) });
     if (f.digest) {
       fs.copyFileSync(assets.pathOf(f.digest), tmp);
       if (Assets.measure(tmp).digest !== f.digest) throw new StorageError("DATABASE_DAMAGED", "The stored file of " + JSON.stringify(f.path) + " is changed.");

@@ -9,6 +9,7 @@ const crypto = require("node:crypto");
 const path = require("node:path");
 const { StorageError } = require("../contract.js");
 const Assets = require("../sqlite/assets.js");
+const Collections = require("../sqlite/collections.js");
 const Direct = require("../sqlite/direct.js");
 const Generations = require("../sqlite/generations.js");
 const Games = require("../repositories/games.js");
@@ -37,16 +38,19 @@ async function countIn(storage) {
   return out;
 }
 
-// Puts what was discovered into an empty database. assets has the files before their rows are made.
-async function fill(storage, assets, found, id) {
+// Puts what was discovered into an empty database, db. assets has the files before their rows are made. installed: the database of the
+// folder that has the Workshop's collections (sqlite/collections.js), or null.
+async function fill(storage, db, assets, found, id, installed) {
   const games = Games.create(storage), setups = Setups.create(storage), files = Files.create(storage), heroes = Heroes.create(storage), imports = Imports.create(storage);
   await imports.begin({ id, source: found.digest });
+  if (installed) { Collections.copy(installed.db, db, Collections.keeper(found.root, assets)); assets.flush(); }
   // the originals of what could not be read are stored too, also one whose name could not be kept
   const troubled = new Map(found.files.map(f => [f.path, f])), stored = found.files.filter(f => f.bytes && (f.place === "file" || f.odd));
   for (const f of stored) assets.keep(f.from, f);
   const issues = found.issues.map(i => { const f = troubled.get(i.path); return { ...i, ...(f?.bytes && (f.place === "file" || f.odd) && { digest: f.digest, bytes: f.bytes }) }; });
   assets.flush();
   for (const g of found.games) await games.addGame(g);
+  if (installed) Collections.copyUses(installed.db, db, found.games.map(g => g.gameId));
   await files.addFiles(found.files.filter(f => f.place === "file").map(f => ({ ...f, gameId: f.usable ? f.gameId : undefined, digest: f.bytes ? f.digest : undefined })));
   for (const g of found.games) {
     const { gameId } = g;
@@ -63,7 +67,7 @@ async function fill(storage, assets, found, id) {
 }
 
 // Reads everything back and compares it with the files that were discovered. Throws DATABASE_DAMAGED at the first difference.
-async function check(storage, assets, found) {
+async function check(storage, db, assets, found) {
   const wrong = why => { throw new StorageError("DATABASE_DAMAGED", "What was read back is not what was in the files: " + why); };
   const health = await storage.call("database.check"), rows = new Map(found.files.filter(f => f.place === "rows").map(f => [f.path, f])), kept = new Map(found.files.filter(f => f.place === "file").map(f => [f.path, f]));
   if (!health.ok) wrong("the database does not pass its own check.");
@@ -87,6 +91,7 @@ async function check(storage, assets, found) {
   for (const i of issues) if (i.digest && !assets.sound(i.digest, found.files.find(f => f.digest === i.digest).bytes)) wrong("the original of " + i.path + ".");
   const { gameId, note } = await Games.create(storage).readActive();
   if (gameId !== found.active.gameId || note !== found.active.note) wrong("which game runs.");
+  if (Collections.about(db, found.games.map(g => g.gameId))?.digest !== found.collections?.digest) wrong("the installed collections.");
 }
 
 // What a discovery says, for a report: no join code, key, address or name of a person.
@@ -96,7 +101,7 @@ function summary(found) {
   return {
     source: found.digest, files: found.files.length, bytes: sum(found.files, f => f.bytes), kinds, counts: countOf(found), sameBytes: found.files.filter(f => f.same === "bytes").length,
     otherSpacing: found.files.filter(f => f.same === "json").map(f => f.path), leftOut: found.files.filter(f => f.place === "left-out").map(f => f.path),
-    active: found.active.gameId, blocked: found.issues.some(i => i.blocking), issues: found.issues
+    active: found.active.gameId, ...(found.collections && { collections: { collections: found.collections.collections, versions: found.collections.versions, games: found.collections.games } }), blocked: found.issues.some(i => i.blocking), issues: found.issues
   };
 }
 
@@ -140,14 +145,15 @@ async function importFiles(source, target, { activate = false, ...runtime } = {}
     let generation = await sameImport(target, place, sqlite, found.digest), status = "unchanged";
     if (generation) {
       const storage = Direct.open(target, generation, sqlite);
-      try { await check(storage, assets, found); } finally { storage.close(); }
+      try { await check(storage, storage.db, assets, found); } finally { storage.close(); }
     } else {
       const installation = place.installation || (place.generations.length ? Generations.describe(target, place.generations[0]).value.installation : crypto.randomUUID());
       const made = Generations.begin(lock, installation, sqlite);
       try {
         const storage = Direct.over(made.db), id = "import-" + made.id.toLowerCase();
-        await fill(storage, assets, found, id);
-        await check(storage, assets, found);
+        const installed = found.collections && Collections.open(found.root);
+        try { await fill(storage, made.db, assets, found, id, installed); } finally { installed?.close(); }
+        await check(storage, made.db, assets, found);
         if (Discover.stamp(Discover.look(found.root)) !== found.stamp) throw new StorageError("SOURCE_CHANGED");
         await Imports.create(storage).finish(id);
         generation = made.finish();

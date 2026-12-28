@@ -14,13 +14,14 @@ const Documents = require("./documents.js");
 const Layout = require("./layout.js");
 const { StorageError } = require("../contract.js");
 const { measure } = require("../sqlite/assets.js");
+const Collections = require("../sqlite/collections.js");
 
 const RECORD_BYTES = 65536; // the server reads no larger record (storage/legacy/json-file.js)
 const TEXT_BYTES = 400000000; // a longer text does not fit in one row
 const digestOf = v => "sha256:" + Documents.sha256(v);
 const byPath = (a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0);
 
-// Every file under a folder: { files: [{ path, from, odd, bytes, modifiedAt }], refused: [{ path, why }] }. path is written with "/"; from is
+// Every file under a folder: { root, files: [{ path, from, odd, bytes, modifiedAt }], refused: [{ path, why }] }. path is written with "/"; from is
 // where it is read, a Buffer when the name is not UTF-8 (odd). Links are not followed. The database itself is not looked into.
 function look(root) {
   const files = [], refused = [];
@@ -39,10 +40,10 @@ function look(root) {
     }
   };
   walk(root, "", false);
-  return { files: files.sort(byPath), refused: refused.sort(byPath) };
+  return { root, files: files.sort(byPath), refused: refused.sort(byPath) };
 }
 // what changes when somebody writes in the folder
-const stamp = ({ files, refused }) => JSON.stringify([files.map(f => [f.path, f.bytes, f.modifiedAt]), refused]);
+const stamp = ({ root, files, refused }) => JSON.stringify([files.map(f => [f.path, f.bytes, f.modifiedAt]), refused, Collections.stamp(root)]);
 
 // A file that was measured, read once more: the very same bytes, or SOURCE_CHANGED.
 function read(file) {
@@ -52,12 +53,13 @@ function read(file) {
   return bytes;
 }
 
-// Gives { root, stamp, digest, files, games, active, heroes, issues }.
+// Gives { root, stamp, digest, files, games, active, heroes, collections, issues }.
 //   files   [{ path, from, kind, gameId, bytes, digest, modifiedAt, place, same }]. place: "rows" (it becomes rows, and same says how
 //           these give it back: "bytes", or "json" for another spacing or order of keys), "file" (it stays one), "left-out"
 //   games   [{ gameId, layout, ruleset, record, joinCode, dmKeyHash, state, setups, names, custom, backups }]
 //   active  { gameId, note }: which game runs; heroes [{ heroId, removed, picturePath, savedAt, text, seen }]
-//   digest  the same for the same files, whatever their dates
+//   collections  what the Workshop has installed in the folder's own database: { collections, versions, games, digest }, or null
+//   digest  the same for the same files and collections, whatever their dates
 function discover(folder) {
   const root = path.resolve(folder), seen = look(root), issues = [], files = [], at = new Map();
   const issue = (code, blocking, where, detail, gameId) => issues.push({ code, blocking, path: where, ...(gameId && { gameId }), detail });
@@ -67,7 +69,7 @@ function discover(folder) {
     else issue("UNREADABLE", true, where, "The disk does not give it out (" + why + ").");
   }
   for (const f of seen.files) {
-    if (f.database) { issue("DATABASE_THERE", false, "db", "There is a database in this folder already. It was not looked at: only the files were."); continue; }
+    if (f.database) { issue("DATABASE_THERE", false, "db", "There is a database in this folder already. Only what the Workshop has installed is taken from it; the games are those in the files."); continue; }
     const about = Layout.classify(f.path);
     let m;
     try { m = measure(f.from); } catch (e) { issue("UNREADABLE", true, f.path, "The disk does not give it out (" + e.code + ").", about.gameId); continue; }
@@ -217,9 +219,14 @@ function discover(folder) {
   const signIn = at.get("auth.json"), s = signIn && Json.parseObject(read(signIn));
   if (s?.problem) bad("SIGN_IN_UNREADABLE", signIn, s.problem);
 
-  const digest = digestOf(JSON.stringify([files.filter(f => f.kind !== "temporary").map(f => [f.path, f.bytes, f.digest]), seen.refused]));
+  // ---------- what the Workshop has installed ----------
+  let collections = null;
+  if (seen.files.some(f => f.database)) try { collections = Collections.look(root, games.map(g => g.gameId)); }
+  catch (e) { if (e.code === "SOURCE_CHANGED") throw e; issue("COLLECTIONS_UNREADABLE", true, "db", "The database of installed collections cannot be read. " + e.message); }
+
+  const digest = digestOf(JSON.stringify([files.filter(f => f.kind !== "temporary").map(f => [f.path, f.bytes, f.digest]), seen.refused, ...(collections ? [collections.digest] : [])]));
   for (const f of files) f.usable = !unusable.has(f.gameId); // false: the file belongs to no game that is in the list
-  return { root, stamp: stamp(seen), digest, files, games: games.sort((a, b) => (a.gameId < b.gameId ? -1 : 1)), active, heroes, issues };
+  return { root, stamp: stamp(seen), digest, collections, files, games: games.sort((a, b) => (a.gameId < b.gameId ? -1 : 1)), active, heroes, issues };
 }
 
 module.exports = { discover, look, stamp, read };

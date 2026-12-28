@@ -9,7 +9,7 @@ const { perform } = require("./operations.js");
 
 const over = db => ({ call: async (op, args = {}) => { try { return perform(db, op, args); } catch (e) { throw Connection.mapError(e); } } });
 
-// Opens a complete generation, in use or not: { call, close(), used }. used: whether a server has ever had it open to write. One that
+// Opens a complete generation, in use or not: { call, close(), used, db }. used: whether a server has ever had it open to write. One that
 // needs an upgrade step is refused. Only under the lock of its data folder.
 function open(dataDir, id, sqlite) {
   const about = Generations.describe(dataDir, id);
@@ -20,7 +20,7 @@ function open(dataDir, id, sqlite) {
     if (pending.length) throw new StorageError("SCHEMA_OUTDATED", "It is at step " + version + ".");
     Connection.configure(db);
     const used = db.prepare("SELECT writer_epoch AS n FROM installation").get().n > 0;
-    return { ...over(db), used, close: () => db.close() };
+    return { ...over(db), db, used, close: () => db.close() };
   } catch (e) { db.close(); throw Connection.mapError(e); }
 }
 

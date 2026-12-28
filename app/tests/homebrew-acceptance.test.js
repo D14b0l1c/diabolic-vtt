@@ -87,7 +87,7 @@ test("a whole server with homebrew comes back on an empty folder: versions, crea
   const was = [a.uses(), a.crabs()], game = async h => (await h.ask(W + "/sources"))[1].sources[0].inGame;
 
   // the backup is made while it runs
-  assert.match(tool("backup", "--data", a.s.data, "--to", sets), /with the database/); const set = path.join(sets, fs.readdirSync(sets)[0]); tool("verify", "--set", set); assert.match(tool("drill", "--set", set), /DONE/);
+  assert.match(tool("backup", "--data", a.s.data, "--to", sets), process.env.ON_DATABASE_STARTS ? /in the database/ : /with the database/); const set = path.join(sets, fs.readdirSync(sets)[0]); tool("verify", "--set", set); assert.match(tool("drill", "--set", set), /DONE/);
   const files = JSON.parse(fs.readFileSync(path.join(set, "manifest.json"), "utf8")).files; assert.deepEqual(files.filter(f => f.kind === "unknown").map(f => f.path), [], "the tool knows what each file is");
   const b = await host(t, { ...ON, WORKSHOP_CREATORS: "1" }); await b.s.stop(); fs.rmSync(b.s.data, { recursive: true }); tool("restore", "--set", set, "--to", b.s.data); await b.s.start(); await b.join();
   assert.deepEqual([b.uses(), b.crabs()], was);
@@ -114,7 +114,7 @@ test("a game of the 0.7.0 release: switching the Workshop on changes nothing, ho
     const list = async kind => (await (await fetch(s.base + "/api/rules-catalog?text=1&role=dm&kind=" + kind, { headers: { "x-connection": dm.id } })).json()).options;
     return { heroes: dm.state.sheets.map(h => [h.id, h.name, h.hp, h.hpMax, h.xp]), tokens: dm.state.tokens.map(k => [k.id, k.map, k.x, k.y, k.hp]), items: await list("item"), classes: await list("class"), workshop: (await fetch(s.base + W + "/capabilities", { headers: { "x-connection": dm.id } })).status };
   };
-  const plain = await start({}); assert.equal(plain.workshop, 404); assert.deepEqual(plain.heroes.map(h => h[0]), old.sheets.map(h => h.id)); assert.equal(fs.existsSync(path.join(data, "db")), false);
+  const plain = await start({}); assert.equal(plain.workshop, 404); assert.deepEqual(plain.heroes.map(h => h[0]), old.sheets.map(h => h.id)); if (!process.env.ON_DATABASE_STARTS) assert.equal(fs.existsSync(path.join(data, "db")), false);
   const on = await start(ON); assert.deepEqual({ ...on, workshop: 404 }, plain, "switched on, and nothing else is different"); assert.equal(on.workshop, 200);
   const p = panel(() => s.base, () => ({ "x-connection": dm.id })); await p.did(p.c.refresh()); await p.send(sample("lamp-keepers.json"), "a.json"); p.usable(); await p.did(p.c.install()); await p.did(p.c.use());
   const using = await start(ON), brewed = x => x.items.filter(o => o.source === "homebrew").map(o => o.name).sort(); assert.deepEqual(brewed(using), ["Keeper's Satchel", "Signal Lens"]);
