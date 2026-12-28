@@ -51,6 +51,8 @@ const TASKS = {
     const { status } = await importFiles(process.env.SOURCE, dir, { activate: true });
     say({ status });
   },
+  // opens a database that needs an upgrade step
+  async upgrade() { killAtRename(); const s = await Client.open(dir, { upgrade: true }); say({ from: s.upgradedFrom }); await s.close(); },
   async activate() {
     const sqlite = loadSqlite(), lock = Lock.acquire(dir, { sqlite }), id = Generations.create(lock, Generations.inspect(dir).installation, sqlite);
     say({ id });

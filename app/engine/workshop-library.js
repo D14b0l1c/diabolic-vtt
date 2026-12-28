@@ -34,7 +34,7 @@ function explain(e, warn) {
 async function openDatabase(dataDir) {
   const Client = require("../storage/sqlite/client.js"), Generations = require("../storage/sqlite/generations.js");
   if (Generations.inspect(dataDir).state === "uninitialised") await Generations.initialise(dataDir, { besideSavedGames: true });
-  return Client.open(dataDir);
+  return Client.open(dataDir, { upgrade: true });
 }
 
 // games(): the ids of the games there are, whose content is read at the start. changed(gameId): what a game uses is another now.

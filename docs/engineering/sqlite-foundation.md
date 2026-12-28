@@ -72,14 +72,30 @@ database. See the [dependency policy](../dependency-policy.md#nodesqlite) for ho
   an `outcome`: `not-applied`, or `uncertain` when the worker died or the disk failed at the commit. After an uncertain one,
   look at what is saved before trying again.
 - **It stops when the disk does.** After a full or failing disk it still reads but refuses changes until `reopen()`.
-- **Upgrades are asked for.** A database that needs an upgrade step is refused unless it is opened with `migrate: true`. Each
+- **Upgrades keep the database from before.** The server [upgrades a copy](#upgrading-an-older-database). Each
   step, its row in `schema_migrations` and `user_version` are one transaction. A changed, missing or newer step is refused,
-  and the file is left as it was. There is no automatic backup before an upgrade yet: [make one](../backup-and-restore.md) first.
+  and the file is left as it was.
 - **An empty database is never a fallback.** Only `initialise()` makes one, and only where there is no trace of an earlier one.
 
 `health()` gives the state (`opening`, `open`, `blocked`, `crashed`, `closed`), queue depth and limit, the age of the oldest
 request, the last commit, the size of the write-ahead log, the last error, the number of restarts, the schema version, whether
 the storage could be recognised as local, and who had the lock before if they did not close it.
+
+## Upgrading an older database
+
+A database that an earlier version of the program made is upgraded when the server starts, before anybody can join
+(`Client.open(dataDir, { upgrade: true })`):
+
+1. It is copied with SQLite's own backup into an unfinished generation. This needs free space of twice its size; with less, the start is refused with `STORAGE_FULL`.
+2. The missing steps are applied to the copy, and every page and link in it is checked.
+3. The copy is put in use. The server says in its log which generation is the one from before.
+
+The one from before is not changed. When a step fails, or the server is stopped halfway, it is still the one in use, and the next start tries again.
+It is also the way back to an earlier version of the program: with the server stopped, move `db/active.json` somewhere else and, with that
+version, call `recover(dataDir, id)` with its name. What was played since the upgrade is not in it. Nothing removes old generations yet, so each upgrade takes the size of the database once more. Make a
+[backup of the installation](#backup-of-the-installation) before a new version all the same: a copy on the same disk is lost with the disk.
+
+Opened without `upgrade`, such a database is refused with `SCHEMA_OUTDATED` and left as it was.
 
 ## The lock
 
@@ -522,7 +538,7 @@ Working out and writing the rows takes less than 1 ms of this for a game of ordi
 | `RECOVERY_NEEDED` | The marker or the database it names is missing or damaged | [Below](#recovery) |
 | `GENERATION_INVALID` | A database is incomplete, or belongs to another installation | [Below](#recovery) |
 | `SCHEMA_TOO_NEW` | A newer version of the program made it | Use that version, or restore a copy from before the upgrade |
-| `SCHEMA_OUTDATED` | It needs an upgrade step | Copy the data folder, then open with `migrate: true` |
+| `SCHEMA_OUTDATED` | It needs an upgrade step | Start the server, or run the import of the built-in content: both [upgrade it](#upgrading-an-older-database). The other tools do not |
 | `SCHEMA_INCONSISTENT` | Its record of steps does not match the program | Do not edit it; restore a copy, and report it |
 | `MIGRATION_INVALID` | A step file of the program is missing or changed | Install the program again |
 | `MIGRATION_FAILED` | A step failed and was undone; earlier steps stay | Report it; the message names the step |

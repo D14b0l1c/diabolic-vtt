@@ -16,6 +16,7 @@ const crypto = require("node:crypto");
 const SafeWrite = require("../../engine/safe-write.js");
 const { StorageError } = require("../contract.js");
 const Connection = require("./connection.js");
+const Details = require("./details.js");
 const Lock = require("./lock.js");
 const Migrations = require("./migrations/index.js");
 const { probe: probeRuntime } = require("./probe.js");
@@ -80,6 +81,7 @@ function describe(dataDir, id) {
   return stat?.isFile() && stat.size > 0 ? m : { problem: "without its database file" };
 }
 
+const newId = at => at.replace(/[-:]/g, "").replace(/\.\d+/, "") + "-" + crypto.randomBytes(4).toString("hex");
 const failure = e => e.errcode === undefined && e.code && !(e instanceof StorageError) ? new StorageError("STORAGE_IO", "(" + e.code + ")", { cause: e }) : Connection.mapError(e);
 
 // Begins a new generation: an empty database in a staging folder, which no one else opens. Gives { id, db, finish(), abandon() }.
@@ -87,7 +89,7 @@ const failure = e => e.errcode === undefined && e.code && !(e instanceof Storage
 // removes it. A process that dies in between leaves the staging folder.
 function begin(lock, installation, sqlite) {
   lock.check();
-  const at = new Date().toISOString(), id = at.replace(/[-:]/g, "").replace(/\.\d+/, "") + "-" + crypto.randomBytes(4).toString("hex");
+  const at = new Date().toISOString(), id = newId(at);
   const all = path.join(lock.dir, GENERATIONS), staging = path.join(all, STAGING + id), migrations = Migrations.loadMigrations();
   let db = null;
   const closed = () => { const open = db; db = null; open?.close(); }; // the last connection to close puts the whole log into the database file
@@ -186,6 +188,42 @@ function activate(lock, dataDir, id, sqlite, { recover = false } = {}) {
   return { installation, generation: id };
 }
 
+// Brings a database that an earlier version of the program made up to date, without changing it: a copy is upgraded, checked and put in
+// use, and the one from before stays beside it as it was. A failure or a stop at any moment leaves the old one in use. Gives the ids
+// { from, to }, or null when nothing is pending. Only with the lock, and with nobody using the database.
+async function upgrade(lock, dataDir, sqlite) {
+  const place = inspect(dataDir), migrations = Migrations.loadMigrations();
+  if (place.state !== "ready") return null; // whoever opens it says why it cannot be opened
+  const from = place.generation, file = databaseFile(dataDir, from), all = path.join(lock.dir, GENERATIONS), old = Connection.openDatabase(sqlite, file);
+  try { if (!Migrations.schemaStatus(old, migrations).pending.length) return null; } catch (e) { throw Connection.mapError(e); } finally { old.close(); }
+  lock.check();
+  sweep(lock);
+  const at = new Date().toISOString(), id = newId(at), staging = path.join(all, STAGING + id);
+  let db = null;
+  try {
+    const need = fs.statSync(file).size * 2, disk = fs.statfsSync(all);
+    if (disk.bavail * disk.bsize < need) throw new StorageError("STORAGE_FULL", "The upgrade keeps the database from before, and needs " + Math.ceil(need / 1e6) + " MB for that.");
+    fs.mkdirSync(staging, { recursive: true });
+    await copyTo(dataDir, from, path.join(staging, DATABASE), sqlite);
+    db = Connection.openDatabase(sqlite, path.join(staging, DATABASE));
+    Connection.configure(db);
+    Migrations.applyMigrations(db, migrations);
+    Details.fill(db);
+    Connection.transaction(db, () => db.prepare("UPDATE installation SET generation_id = ?").run(id));
+    db.close(); db = null;
+    lock.check();
+    SafeWrite.replaceFile(path.join(staging, MANIFEST), signed({ format: FORMAT, installation: place.installation, generation: id, createdAt: at, schemaVersion: migrations.length }), { retries: 20 });
+    SafeWrite.move(staging, path.join(all, id));
+    SafeWrite.flushFolder(all);
+    activate(lock, dataDir, id, sqlite);
+    return { from, to: id };
+  } catch (e) {
+    try { db?.close(); } catch {}
+    fs.rmSync(staging, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 });
+    throw failure(e);
+  }
+}
+
 // The checks every maintenance step starts with, and the lock around it. step may be async.
 async function maintain(dataDir, { load = Connection.loadSqlite, probe = probeRuntime }, step) {
   if (!fs.existsSync(dataDir)) throw new StorageError("STORAGE_IO", "The data folder " + dataDir + " is not there.");
@@ -216,4 +254,4 @@ function recover(dataDir, id, runtime = {}) {
   });
 }
 
-module.exports = { ASSETS, ID, inspect, describe, begin, create, sweep, verify, copyTo, activate, maintain, initialise, recover, databaseFile };
+module.exports = { ASSETS, ID, inspect, describe, begin, create, sweep, verify, copyTo, activate, upgrade, maintain, initialise, recover, databaseFile };

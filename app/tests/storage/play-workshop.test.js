@@ -93,7 +93,7 @@ test("what cannot be saved leaves nothing of a published room, a region map, a r
   await fails("restore", () => h.ask(B + "/" + h.backup.id + "/restore?drawings=yes", {}), async b => { assert.deepEqual([b.drawings, b.warnings], [2, []]); assert.equal((await h.using("main"))[0][1], "1.0.0"); });
   assert.equal((await h.use([h.second])).status, 200, "a restored game can still be given another version");
   // the copy, whose collections came with it, opened at once and after a restart
-  h.key = dmKey; await h.good("/api/games/" + copy.id + "/resume", {}); await h.join(); assert.equal((await h.using(copy.id))[0][1], "2.0.0"); assert.ok(crab(h)); assert.equal((await h.projects())[0].boards.length, 3);
+  h.key = dmKey; await h.good("/api/games/" + copy.id + "/resume", {}); await h.join(); assert.equal((await h.using(copy.id))[0][1], "2.0.0"); assert.ok(crab(h)); assert.equal((await h.projects()).find(x => x.name !== "Elsewhere").boards.length, 3);
   await h.start(); assert.equal((await h.using(copy.id))[0][1], "2.0.0"); assert.ok(crab(h));
 });
 

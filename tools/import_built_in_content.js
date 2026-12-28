@@ -92,7 +92,7 @@ async function main(argv) {
         fs.mkdirSync(opts.data, { recursive: true });
         if (Generations.inspect(opts.data).state === "uninitialised") await Generations.initialise(opts.data);
       }
-      storage = await Client.open(opts.data);
+      storage = await Client.open(opts.data, { upgrade: true });
       report = await BuiltIn.publishAll(storage, found);
     } catch (e) {
       console.error(`FAIL ${e.code || e.name}: ${e.message}`);

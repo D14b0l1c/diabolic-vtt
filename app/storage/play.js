@@ -59,7 +59,8 @@ async function readAll(storage) {
 
 // options are those of sqlite/client.js, for tests.
 async function open(dataDir, options = {}) {
-  const storage = await Client.open(dataDir, options);
+  const storage = await Client.open(dataDir, { upgrade: true, ...options });
+  if (storage.upgradedFrom) console.log("The database was made ready for this version of the program. The one from before is kept in db/generations/" + storage.upgradedFrom + ".");
   try {
     await verified(storage);
     note(dataDir); // from here on no server that plays from files opens this folder
