@@ -8,6 +8,7 @@ Campaign packs have their own versions and notes in their folders under `campaig
 
 ### Added
 
+- A player whose hero stands in the dark with no light is told so in **My hero**, with **Light a torch** to press.
 - **Rules credit (SRD 5.1)**, a fold-out under Find on the DM's and the players' screens: the attribution statement of the System Reference Document 5.1, links to the official document and page and to the CC BY 4.0 licence, a note that the text was reformatted for the app, and the PDF on this server.
 - **A character sheet PDF as a hero:** **Bring in a hero file or sheet PDF** reads the fillable 5e character sheet and a character exported from D&D Beyond, in a game and on the Character Builder page. The hero comes in with the numbers on the sheet. What is missing or unclear is shown as spots to fill in or skip, and what is used for a skipped one is said. Spells become ones the hero can cast, and weapons in the equipment become attacks ([sheet PDFs](docs/sheet-pdf.md)).
 - **Character Builder without a game:** a page of its own, linked from the first screen, with the guided builder, pictures, copies and hero files. Heroes are kept in the browser; **Load a saved hero** in a game brings them in under **From the Character Builder**.
@@ -53,6 +54,18 @@ Campaign packs have their own versions and notes in their folders under `campaig
 
 ### Fixed
 
+- With vision on, a hero inside a drawn room or a map file no longer sees the ground outside: only the wall itself is shown with what the hero sees. (A lair's picture, whose painted walls are deep, is shown as before.)
+- In a fight a death save is rolled once, on the hero's own turn, whichever button rolls it: the hero panel's button could be pressed any number of times, and a save rolled there was offered again on the map.
+- **Load a saved hero** with many heroes: the button below the list keeps its height, and the letters on the pictures stand in the middle.
+- Grid lines stay visible when a large map is shown small.
+- **Squares across** shows the real number for a map whose squares are lined up with its picture, and is switched off there: a change did nothing on the map and made the heroes forget what they had explored.
+- A campaign with no map says what to do instead of showing a broken picture, and the first screen names the campaign of the game that is open now.
+- **Save to library** says when new games of the campaign will start with vision off although it was on while the campaign was made.
+- The DM is asked once for a dying hero's death save, and the question goes away when the player rolls it or the hero is stable, healed or dead.
+- A monster attacks a hero it can reach when another hero, as near, stands behind a wall.
+- A line about a creature the players cannot see no longer names it to a player whose screen is open at that moment. (Before, only a screen opened later was told "something".)
+- The DM's screen shows at once that vision is on for a room added from a file.
+- A server that plays from the database and finds its disk full at the start says so, instead of blaming the version of Node.js.
 - A saved hero of the guided builder keeps the table's own weapons, armor, items, spells and feats when it is loaded into another game; before, they became plain things without numbers. A hero saved earlier gains this at its next change.
 - A player who picks a hero sees what it carries, and the attacks that come with it, at once, also in a game without map vision; before, they were missing until something else in the game changed.
 - The DM's monster list left out homebrew monsters in rooms of a campaign that does not say what belongs to each map.

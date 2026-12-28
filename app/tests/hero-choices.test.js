@@ -184,3 +184,33 @@ test("a downed hero rolls to hang on, and the DM can press it for them", async t
   const d = f.watcher.state().sheets.find(s => s.id === "hero-00a");
   assert.ok(d.hp > 0 || d.death.s + d.death.f >= 1);
 });
+
+test("a death save the player rolls takes the DM's button away, so no second one is rolled for the same turn", async t => {
+  const f = await table(t, "fighter", 1), asks = () => (f.watcher.state().dmAsks || []).filter(a => a.death === "hero-00a");
+  await f.fight();
+  await f.dm({ type: "sheetPatch", id: "hero-00a", patch: { hp: 0 } });
+  await f.dm({ type: "initNext", map: HALL });
+  await f.turnTo(f.token("Hero A").id);
+  assert.equal(asks().length, 1, "the DM is told");
+  const old = asks()[0];
+  await reply(f, { type: "sheetPatch", id: "hero-00a", patch: { "death.s": 1, "death.f": 0 } }, "Player One", f.one); // what the player's screen sends after its roll
+  await f.sync2();
+  assert.deepEqual(asks(), []);
+  await f.dm({ type: "fightSeen", id: old.id }); // a press that crossed with it rolls nothing
+  await f.sync2();
+  assert.deepEqual(f.watcher.state().sheets.find(s => s.id === "hero-00a").death, { s: 1, f: 0 });
+});
+
+test("the DM is not asked twice for one hero's death save, nor for a hero who is up again", async t => {
+  const f = await table(t, "fighter", 1), asks = () => (f.watcher.state().dmAsks || []).filter(a => a.death === "hero-00a");
+  await f.fight();
+  await f.dm({ type: "sheetPatch", id: "hero-00a", patch: { hp: 0 } });
+  await f.dm({ type: "initNext", map: HALL });
+  await f.turnTo(f.token("Hero A").id);
+  await f.dm({ type: "initNext", map: HALL }); // nobody rolled
+  await f.turnTo(f.token("Hero A").id);
+  assert.equal(asks().length, 1);
+  await f.dm({ type: "sheetHp", id: "hero-00a", mode: "heal", amount: 3 });
+  await f.sync2();
+  assert.deepEqual(asks(), []);
+});

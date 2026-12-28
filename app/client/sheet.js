@@ -324,6 +324,8 @@ function sheetRoll(s, key, advantage = "") {
   if (kind === "dmg") { expr = info.expr; a = ""; }
   if (kind === "death") { // only at 0 health
     if (!HeroCues.canDeathSave(s)) return { error: "Death saves are only rolled at 0 HP.", bad: true };
+    const wait = typeof isDM === "function" && !isDM() && typeof deathRolled === "object" ? HeroCues.noDeathSave(state, s, deathRolled) : ""; // a player: once a turn
+    if (wait) return { error: wait, bad: true };
     expr = "1d20";
   }
   if (!expr) return null;

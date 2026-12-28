@@ -126,6 +126,8 @@ small { font-size: max(var(--fs-small), .85em); } h5 { font-size: max(var(--fs-s
 #tokens > .player-door-marker { z-index: 10; }
 /* a map image that did not load: the tokens are still drawn, on a plain background of the map's size */
 #board.nomap { background: var(--control); outline: 1px dashed var(--line); } #board.nomap #map { visibility: hidden; }
+#map:not([src]), #map[src=""] { visibility: hidden; }
+#mapNone { position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%); margin: 0; padding: 0 16px; max-width: 32em; text-align: center; color: var(--dim); } #mapNone[hidden] { display: none; }
 #mapError { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); z-index: 6; margin: 0; background: var(--overlay); border: 1px solid var(--blood); border-radius: 8px; padding: 6px 12px; pointer-events: none; }
 .token { position: absolute; transform: translate(-50%, -50%); cursor: move; touch-action: none; }
 .token img { width: 100%; height: 100%; border-radius: 50%; pointer-events: none; box-shadow: 0 2px 8px var(--shadow); }
@@ -359,7 +361,7 @@ body:not(.dm) .map-pin { min-width: calc(28px * var(--unzoom, 1)); min-height: c
 #stage.sketching, #stage.sketching .token { cursor: crosshair; }
 #sketchTools { margin-top: 6px; } #sketchTools > div, #sketchLabelForm { margin: 4px 0; } #sketchTools small { display: block; margin: 4px 0; }
 #sketchTools button.on { background: var(--accent); color: var(--accent-ink); }
-#mapSetups { margin-top: 10px; } #mapSetups small { display: block; margin: 4px 0; } #mapSetupsSummary, #mapSetupsStepSummary { white-space: pre-line; }
+#mapSetups { margin-top: 10px; } #mapSetups input[type="file"] { max-width: 100%; box-sizing: border-box; } #mapSetups small { display: block; margin: 4px 0; } #mapSetupsSummary, #mapSetupsStepSummary { white-space: pre-line; }
 #mapSetupsControls { display: grid; gap: 8px; min-width: 0; max-width: 100%; overflow-wrap: anywhere; margin: 8px 0; }
 #mapSetupsControls .setup-control-group { min-width: 0; max-width: 100%; padding: 6px; border: 1px solid var(--line); border-radius: 6px; }
 #mapSetupsControls .setup-control-heading { display: block; margin-bottom: 4px; font-size: var(--fs-small); }
@@ -707,7 +709,7 @@ aside .tab.chat #log { contain: size; }
 .pg-title { margin: 8px 0 4px; } .pg-title:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; } .pg-body { overflow-x: auto; } .pg-body .note-body { font-size: var(--fs-compact); } .pg-body summary { cursor: pointer; padding: 6px 0; } .pg-reader > button { min-height: 44px; margin-top: 6px; }
 .mh-pick { display: flex; flex-direction: column; gap: 6px; }
 .mh-pick button { display: flex; align-items: center; gap: 10px; text-align: left; padding: 8px; }
-.mh-pick span { display: flex; flex-direction: column; } .mh-pick small, .mh-card small { color: var(--dim); }
+.mh-pick span:not(.mh-letter) { display: flex; flex-direction: column; } .mh-pick small, .mh-card small { color: var(--dim); }
 .mh-pic { width: 56px; height: 56px; border-radius: 50%; flex: none; object-fit: cover; }
 .mh-letter { display: grid; place-items: center; background: #5a3d7a; border: 3px solid #b89c7c; color: #fff; font: bold 28px Georgia, serif; }
 .mh-card { display: flex; align-items: center; gap: 10px; } .mh-card .mh-pic { width: 72px; height: 72px; }
@@ -722,7 +724,7 @@ aside .tab.chat #log { contain: size; }
 .mh-big { width: 100%; } .go { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: bold; }
 .mh-atk { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; } .mh-atk b, .mh-atk .mh-wide { grid-column: 1 / -1; } .mh-atk b small { font-weight: normal; }
 #wiz, #savedHeroes, #healAsk, #regionMap { position: fixed; inset: 0; background: var(--scrim); display: grid; place-items: center; z-index: 40; }
-#savedHeroes .tm-card { width: min(460px, 96vw); } #savedHeroes .sh-row { display: flex; gap: 6px; align-items: stretch; } #savedHeroes .sh-row > button:first-child { flex: 1; } #savedHeroes .sh-row > .danger, #savedHeroes .sh-row > .ghost { flex: none; }
+#savedHeroes .tm-card { width: min(460px, 96vw); } #savedHeroes .tm-card > * { flex: none; } #savedHeroes .sh-row { display: flex; gap: 6px; align-items: stretch; } #savedHeroes .sh-row > button:first-child { flex: 1; } #savedHeroes .sh-row > .danger, #savedHeroes .sh-row > .ghost { flex: none; }
 #savedHeroes .sh-file { border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; margin: 8px 0; }
 .wz { display: flex; flex-direction: column; gap: 6px; font-size: var(--fs-field); } .wz input { font-size: var(--fs-large); padding: 10px; }
 .wz-cls { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; } .wz-cls button { min-height: 44px; }

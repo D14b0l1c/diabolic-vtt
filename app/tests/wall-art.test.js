@@ -62,3 +62,23 @@ test("a player is sent the wall art of the room, but never a token standing in i
   assert.ok(!covers(state.sight.art,.65,.5),"the closed room is not");
   assert.deepEqual(state.tokens.map(k=>k.name),["Hero A"]);
 });
+
+test("a drawn room or a map file has thin walls: the open ground behind them stays dark, and is not remembered",()=>{
+  for(const ambient of ["bright","dark"]){
+    const config=vision(ambient,[{position:{x:.3,y:.5},brightFeet:60,dimFeet:120}]),art=WallArt.build(config,grid,.5);
+    const engine=Runtime.prepare(config,grid),viewer={position:{x:.3,y:.5},darkvisionFeet:0},rects=WallArt.seen(art,engine,[viewer]);
+    for(const [x,y] of [[.19,.5],[.5,.19],[.81,.3]])assert.ok(covers(rects,x,y),"the outer half of the wall at "+[x,y]);
+    for(const [x,y] of [[.17,.5],[.1,.5],[.5,.1],[.9,.3],[.65,.5]])assert.ok(!covers(rects,x,y),"nothing further out at "+[x,y]);
+    const grown=Exploration.add(Exploration.empty(grid),Exploration.squaresSeen({engine,grid,viewer}));
+    const kept=WallArt.remembered(art,grown);
+    assert.ok(Exploration.has(kept,10*20+5));
+    assert.ok(!Exploration.has(kept,10*20+3),"the square outside the wall");
+  }
+});
+
+test("a room setup keeps how far its painted walls reach, and refuses a reach that is none",()=>{
+  const MapConfiguration=require("../engine/map-configuration"),setup=envelope(HALL,{ambient:"bright",walls:vision("bright").walls});
+  assert.equal(MapConfiguration.validateEnvelope({...setup,wallArt:.5}).wallArt,.5);
+  assert.ok(!("wallArt" in MapConfiguration.validateEnvelope(setup)));
+  for(const wallArt of [-1,11,"1",null])assert.throws(()=>MapConfiguration.validateEnvelope({...setup,wallArt}),RangeError);
+});

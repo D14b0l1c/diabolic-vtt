@@ -2123,7 +2123,7 @@ function mapVision(url) {
           const config=RoomLightState.effective(typeof DarknessDoors==="undefined"?r.configuration:DarknessDoors.effective(r.configuration,state.darknessDoorState),state.roomLightState||{});
           // Phase 16D: the raised and sunken areas (shaped) are given to the engine too: sight and light with height
           const shaped = (r.configuration.terrain || []).filter(Elevation.shaped);
-          vision = { config, grid, obscured: r.configuration.terrain?.filter(a=>a.obscured) || [], shaped, engine: VisionRuntime.prepare(config, grid, r.configuration.terrain?.filter(a=>a.obscured) || [], shaped) };
+          vision = { config, grid, obscured: r.configuration.terrain?.filter(a=>a.obscured) || [], shaped, wallArt: r.configuration.wallArt, engine: VisionRuntime.prepare(config, grid, r.configuration.terrain?.filter(a=>a.obscured) || [], shaped) };
         }
       // a stored configuration that cannot be read is not the same as no setup: the DM turned vision on for this map
       } else if (r.warnings.length) throw new Error(r.warnings.join("; "));
@@ -2162,7 +2162,7 @@ function carriedVision(url, v) {
         const budgetConfig=v.obscured?.length?VisionRuntime.obscuredConfig(v.config,v.obscured).config:v.config;
         const merged = CarriedLight.merge({ config: budgetConfig, lights });
         const config={...v.config,lights:merged.config.lights};
-        v.carried = { key, dropped: merged.dropped, vision: merged.dropped === lights.length ? v : { config, grid: v.grid, obscured:v.obscured, shaped:v.shaped, engine: VisionRuntime.prepare(config, v.grid, v.obscured, v.shaped) } };
+        v.carried = { key, dropped: merged.dropped, vision: merged.dropped === lights.length ? v : { config, grid: v.grid, obscured:v.obscured, shaped:v.shaped, wallArt:v.wallArt, engine: VisionRuntime.prepare(config, v.grid, v.obscured, v.shaped) } };
       }
       ({ vision, dropped } = v.carried);
     }
@@ -2216,7 +2216,7 @@ function artFor(url, v) {
   const walls = v.config.walls, kept = wallArts.get(walls);
   if (kept && kept.ambient === v.config.ambient && kept.doors === v.config.doors) return kept.art;
   let art = null;
-  try { art = WallArt.build(v.config, v.grid); }
+  try { art = WallArt.build(v.config, v.grid, v.wallArt); }
   catch (e) { console.error("The painted walls could not be worked out for " + url + ": they are shown dark. " + (e && e.message)); }
   wallArts.set(walls, { ambient: v.config.ambient, doors: v.config.doors, art });
   return art;
@@ -3497,7 +3497,7 @@ function viewFor(c, sight = sightFor(c)) {
 function send(c, msg) { c.res.write(`data: ${JSON.stringify(msg)}\n\n`); }
 function broadcast(msg, dmOnly) { for (const c of clients) if (!dmOnly || c.dm) send(c, msg); }
 // each screen gets its own view; the maps with vision are looked up once for all of them
-function broadcastState() { if(typeof combatMovement!=="undefined")combatMovement.reconcile(state); if (typeof recordVisits === "function") recordVisits(); if (typeof recordDiscoveries === "function" && recordDiscoveries()) broadcastCatalog(); if (typeof atlasDiscover === "function" && atlasDiscover()) save(); if (typeof runGoalRules === "function") runGoalRules(); if (typeof storyRun === "function") storyRun(); if (typeof guidedRun === "function") guidedRun(); const maps = visionMaps(); explore(maps); const veiled = typeof veiledTokens === "function" ? veiledTokens() : new Set(); veilSent = [...veiled].join(); for (const c of clients) send(c, { type: "state", state: viewFor(c, sightFor(c, maps, veiled)) }); }
+function broadcastState() { if(typeof combatMovement!=="undefined")combatMovement.reconcile(state); if (typeof dropDeathAsks === "function") dropDeathAsks(); if (typeof recordVisits === "function") recordVisits(); if (typeof recordDiscoveries === "function" && recordDiscoveries()) broadcastCatalog(); if (typeof atlasDiscover === "function" && atlasDiscover()) save(); if (typeof runGoalRules === "function") runGoalRules(); if (typeof storyRun === "function") storyRun(); if (typeof guidedRun === "function") guidedRun(); const maps = visionMaps(); explore(maps); const veiled = typeof veiledTokens === "function" ? veiledTokens() : new Set(); veilSent = [...veiled].join(); for (const c of clients) send(c, { type: "state", state: viewFor(c, sightFor(c, maps, veiled)) }); }
 
 // who may see a chat entry: public, DM-only (secret rolls), to the DM, private to people, or a group
 function canSee(e, c) {
@@ -3569,14 +3569,15 @@ function runGoalRules() {
   if (JSON.stringify(auto) !== was || r.open.length || r.resolve.length) { state.goalAuto = auto; save(); }
 }
 // ===== end Phase 10 =====
-function chat(entry, named) {
+// met: the heroes know the creature named (they fought it a moment ago), so it is named whether it is in sight or not.
+function chat(entry, named, met) {
   if (entry.roll && entry.roll.note && !entry.why) entry.why = entry.roll.note; // what changed the roll (Reliable Talent)
   entry.t = Date.now(); state.chat.push(entry); state.chat = state.chat.slice(-300);
   // heard: the players' wording, kept with the line, when it speaks of a creature they cannot see
-  if ((entry.fight || entry.dice) && !named && !entry.secret && typeof unnamed === "function") { const heard = unnamed(entry.text, entry.at); if (heard !== entry.text) entry.heard = heard; }
+  if ((entry.fight || entry.dice) && !named && !met && !entry.secret && typeof unnamed === "function") { const heard = unnamed(entry.text, entry.at); if (heard !== entry.text) entry.heard = heard; }
   chatNamed.set(entry, named ? { ...named, sent: new Map() } : null);
   const maps = named ? visionMaps() : null;
-  for (const c of clients) if (canSee(entry, c)) { const e = named ? chatFor(entry, c, sightFor(c, maps), true) : entry; if (e) send(c, { type: "chat", entry: e }); }
+  for (const c of clients) if (canSee(entry, c)) { const e = chatFor(entry, c, named ? sightFor(c, maps) : null, !!named); if (e) send(c, { type: "chat", entry: e }); }
 }
 // the chat a screen is sent when it connects
 function chatHistory(c, sight) { return state.chat.filter(e => canSee(e, c)).map(e => chatFor(e, c, sight)).filter(Boolean); }
@@ -5035,7 +5036,7 @@ const standing = t => !(Number.isFinite(t.hp) && t.hp <= 0);
 const heroSheetOf = t => (t && t.sheetId && state.sheets.find(s => s.id === t.sheetId && !s.role)) || null;
 const spoken = t => EncounterPlay.theName(t.name, isFoeToken(t));
 // one sentence every screen is told, and shows large
-function fightSay(text, map) { chat({ sys: true, text: EncounterPlay.capital(text), fight: true, ...(map ? { at: map } : {}) }); }
+function fightSay(text, map, met) { chat({ sys: true, text: EncounterPlay.capital(text), fight: true, ...(map ? { at: map } : {}) }, null, met); }
 const fightNote = text => chat({ sys: true, secret: true, text: "🔒 " + text });
 // what everybody at the table may see of a monster's die: the number on it and how it went, never its bonuses, armour or health
 function tableRoll(t, text) { if (!t.hidden) chat({ sys: true, text: EncounterPlay.capital(text), dice: true, at: t.map }, { parts: [[[t.id]]] }); }
@@ -5305,7 +5306,7 @@ function fightApart(map) {
   endFight(map); fightTidy(map);
   fightSay("No monster is near. The fight is over.", map);
   const list = followAfter(map, ids);
-  if (list.length) fightSay(list.length === 1 ? `${EncounterPlay.capital(spoken(list[0]))} follows you.` : "The monsters follow you.", map);
+  if (list.length) fightSay(list.length === 1 ? `${EncounterPlay.capital(spoken(list[0]))} follows you.` : "The monsters follow you.", map, true);
 }
 // The boss of the ending waits out of the story until the step that calls it: a hero's magic does not find it, and it is in
 // no fight that starts by itself. Beaten by it, the party may begin again: it waits again.
@@ -7486,8 +7487,21 @@ function deathTurn(map) {
   const it = state.init[map], o = it && !it.waiting && it.order[it.turn], token = o && state.tokens.find(t => t.id === o.tokenId), sh = token && heroSheetOf(token);
   if (state.autoFight === false || noDM() || !dying(sh) || o.deathAsked === it.round) return;
   o.deathAsked = it.round;
+  dropDeathAsks(sh.id); // a save nobody rolled on an earlier turn is not asked for twice
   dmPrompt(map, `${sh.name} is down and must roll a death save. Press to roll it for them.`, "");
   state.dmAsks[state.dmAsks.length - 1].death = sh.id;
+}
+// The DM's "roll it for them" goes when its hero is no longer dying, and when the player has rolled it on their own screen:
+// else one more press would roll a second save for the same turn.
+function dropDeathAsks(rolled) {
+  if ((state.dmAsks || []).some(x => x.death)) state.dmAsks = state.dmAsks.filter(x => !x.death || (x.death !== rolled && dying(state.sheets.find(s => s.id === x.death))));
+}
+// The save of this turn was rolled on the player's own screen: no other button, and no table that runs itself, rolls a second.
+function deathTurnRolled(id) {
+  for (const [map, it] of Object.entries(state.init || {})) {
+    const o = it && !it.waiting && it.order[it.turn], token = o && state.tokens.find(t => t.id === o.tokenId);
+    if (token && token.map === map && token.sheetId === id) o.deathRolled = true;
+  }
 }
 // 10 or more is a success; a 1 is two failures and a 20 gets the hero up with 1 health
 function deathSave(sh) {
@@ -7498,7 +7512,7 @@ function deathSave(sh) {
   else if (r.total >= 10) { sh.death = { s: d.s + 1, f: d.f }; text = sh.death.s >= 3 ? `${sh.name} is safe for now.` : `${sh.name} hangs on (${sh.death.s} of 3).`; }
   else { sh.death = { s: d.s, f: Math.min(3, d.f + (r.nat === 1 ? 2 : 1)) }; text = sh.death.f >= 3 ? HeroOptions.fallenLine(sh.name, typeof neverOut === "function" && neverOut()) : `${sh.name} is slipping (${sh.death.f} of 3).`; }
   sh.rev = (sh.rev || 0) + 1;
-  state.dmAsks = (state.dmAsks || []).filter(x => x.death !== sh.id);
+  dropDeathAsks(sh.id);
   chat({ who: sh.owner, roll: r, label: `${sh.name}: death save` });
   fightSay(text, sh.room || state.map);
   return text;
@@ -7923,7 +7937,9 @@ function monsterGo(a) {
   // a fight the table sized for the heroes: each hero takes at most one of the group's attacks in a round
   const fair = t.group ? groupStruck(it) : null;
   // and it strikes at a hero it has in reach before it walks after a nearer one it cannot get to
-  if (fair) { const reach = Math.max(5, ...n.attacks.filter(x => x.kind !== "ranged").map(x => x.reach || 5)), near = k => (EncounterPlay.feet(t, k, grid) <= reach && overLine(t, k) ? 0 : 1); heroes.sort((x, y) => near(x) - near(y)); }
+  const reach = Math.max(5, ...n.attacks.filter(x => x.kind !== "ranged").map(x => x.reach || 5));
+  const near = k => ((fair || !unseen(k)) && EncounterPlay.feet(t, k, grid) <= reach && overLine(t, k) ? 0 : 1);
+  heroes.sort((x, y) => near(x) - near(y));
   const target = heroes.find(k => !(fair && fair.includes(k.id)) && !Powers.warded(t, heroSheetOf(k)));
   if (!target) return next(fair && heroes.some(k => fair.includes(k.id)) ? `${spoken(t)} circles, waiting for an opening.` : `${spoken(t)} cannot bring itself to attack.`);
   const sh = heroSheetOf(target);
@@ -8663,6 +8679,7 @@ function act(a) {
       if (!stored && !old) s = quickGrown(raw, s); // a quick-made hero that starts above level 1 gains those levels one by one
       if (s.token !== (old ? old.token : "") && !playerPicture(s.token, dm)) s.token = old ? old.token || "" : ""; // (the picture it already has is kept)
       putSheet(s, dm, dm ? clean(a.owner) : "", who);
+      if (old && JSON.stringify(old.death) !== JSON.stringify(s.death) && typeof dropDeathAsks === "function") dropDeathAsks(s.id);
       // a built sheet whose level changed in the builder: the same note a level up gives
       if (old && s.build && old.level !== s.level) tellLevel([{ sheet: s, text: levelNote(s.name, { to: s.level, hpMaxFrom: old.hpMax, hpMaxTo: s.hpMax, proficiency: 2 + Math.floor((s.level - 1) / 4) }) }]);
       if (stale) reply = { stale: true, id: s.id, rev: s.rev, kept: Sync.PLAY_FIELDS };
@@ -8679,6 +8696,8 @@ function act(a) {
       const next = cleanSheet(!dm && !old.role && typeof ownHero === "function" && !ownHero(sender.connection || { name: who }, old) ? keepBelongings(raw, old) : raw);
       if (next.token !== old.token && !playerPicture(next.token, dm)) next.token = old.token || "";
       putSheet(next, dm, dm ? clean(a.owner) : "", who);
+      if (Object.keys(a.patch).some(k => /^death\b/.test(k)) && typeof dropDeathAsks === "function") dropDeathAsks(next.id); // the player's own death save
+      if (!dm && typeof deathTurnRolled === "function" && Object.keys(a.patch).some(k => /^death\b/.test(k))) deathTurnRolled(next.id);
       break;
     }
     // sheetHp { id, mode: "damage" | "heal", amount }: hit points by amount, worked out here from the sheet as it is now, so
@@ -11863,6 +11882,11 @@ function mapConfigAction(a) {
       const regions=resolvedMapConfig(a.url).configuration?.regions;
       if(regions?.length)configuration={...configuration,regions};
     }
+    // nor how far its painted walls reach (wallArt)
+    if(configuration && typeof configuration==="object" && !Object.hasOwn(configuration,"wallArt")){
+      const wallArt=resolvedMapConfig(a.url).configuration?.wallArt;
+      if(wallArt!==undefined)configuration={...configuration,wallArt};
+    }
     const checked=checkedMapSave(a.url,configuration);
     if(editOff && !ServerTools.doorsOnly(resolvedMapConfig(a.url).configuration,checked)) throw refusal(editOff.status,editOff.code,editOff.message);
     writeMapConfiguration(a.url,checked);
@@ -11888,7 +11912,7 @@ function mapConfigAction(a) {
       const defaults=MapConfiguration.resolveConfiguration(a.url,()=>null,()=>readShippedMapConfig(name)).configuration;
       const next={...current};
       if(defaults?.grid) next.grid=defaults.grid; else delete next.grid;
-      const sameVision=defaults && JSON.stringify([next.vision,next.doorIds,next.lightIds,next.terrain,next.regions])===JSON.stringify([defaults.vision,defaults.doorIds,defaults.lightIds,defaults.terrain,defaults.regions]);
+      const sameVision=defaults && JSON.stringify([next.vision,next.doorIds,next.lightIds,next.terrain,next.regions,next.wallArt])===JSON.stringify([defaults.vision,defaults.doorIds,defaults.lightIds,defaults.terrain,defaults.regions,defaults.wallArt]);
       if(sameVision || (!defaults && !hasVisionSetup(next) && !next.grid && !next.terrain?.length && !next.regions?.length)) {
         roomSetups.remove(GAME_ID,a.url);
         if(!resolvedMapConfig(a.url).configuration) { delete state.visionEnabled[a.url]; save(true); }
@@ -12258,7 +12282,7 @@ function installDrawnMap({ key, name, ext, bytes, configurationFor, sight, relea
     if (had === undefined) delete state.visionEnabled[url]; undo(() => save());
     throw e;
   }
-  dropVision(url); refreshMapClients(false);
+  dropVision(url); refreshMapClients(state.visionEnabled[url] === true); // the DM's status line says whether vision is on
   return url;
 }
 function refreshMapClients(includeState) {
@@ -14796,7 +14820,7 @@ function autoTick() {
       }
       const away = up.length ? roam.filter(m => !strikes(m)) : [];
       if (away.length) {
-        fightSay(away.length > 1 ? "The monsters that could not reach you give up." : `${EncounterPlay.capital(spoken(away[0]))} could not reach you and gives up.`, map);
+        fightSay(away.length > 1 ? "The monsters that could not reach you give up." : `${EncounterPlay.capital(spoken(away[0]))} could not reach you and gives up.`, map, true);
         const ids = new Set(away.map(m => m.id));
         for (const m of away) m.lost = true;
         it.foes = it.foes.filter(id => !ids.has(id)); initDrop(it, o => ids.has(o.tokenId));
@@ -14821,7 +14845,7 @@ function autoTick() {
           const ids = new Set(free.map(m => m.id));
           for (const m of free) m.lost = true;
           it.foes = it.foes.filter(id => !ids.has(id)); initDrop(it, o => ids.has(o.tokenId));
-          fightSay(free.length > 1 ? "Nobody has been hurt for a long while. The monsters give up." : `Nobody has been hurt for a long while. ${EncounterPlay.capital(spoken(free[0]))} gives up.`, map);
+          fightSay(free.length > 1 ? "Nobody has been hurt for a long while. The monsters give up." : `Nobody has been hurt for a long while. ${EncounterPlay.capital(spoken(free[0]))} gives up.`, map, true);
           if (!state.tokens.some(t => t.map === map && it.foes.includes(t.id) && standing(t))) { endFight(map); fightTidy(map); fightSay("The fight is over. You can move on.", map); }
           changed = true; continue;
         }
