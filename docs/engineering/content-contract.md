@@ -41,11 +41,29 @@ A pack is one JSON file that holds one collection.
 | `assets` | Optional: a record of each picture or other file. Digest, type and size in bytes always; width and height for `image/...`. The record is a claim: whoever stores the file checks it, and decides which types are allowed *(not built)*. |
 | `entries` | Required, may be empty: `kind`, `id` (at most 60 characters), `name` (at most 120), `data` (an object), and optionally `dmOnly`. Leaving `dmOnly` out means the author does not ask to hide the entry; a kind may still be shown to the DM only. |
 
-**Kinds:** `item`, `weapon`, `armor`, `spell`, `ability`, `feat`, `class`, `subclass`, `race`, `background`, `condition`, `monster`, `companion`, `map`, `encounter`, `handout`. The engine's own word for a monster, `creature`, is read as `monster`. A kind in this list is one a pack may hold; whether the tabletop can play it is up to its builder.
+**Kinds:** `item`, `weapon`, `armor`, `spell`, `ability`, `feat`, `class`, `subclass`, `race`, `background`, `condition`, `monster`, `companion`, `map`, `encounter`, `handout`, `magic-item`, `subrace`, `effect`. The engine's own word for a monster, `creature`, is read as `monster`. A kind in this list is one a pack may hold; whether the tabletop can play it is up to its builder.
 
 **Limits:** 2000 entries, 20 levels of nesting in the whole file, 2000 rows in a list, 500 fields in an object, 16000 characters in a text, 120 in a field name, 20000 values in an entry, 400000 values and 10 million characters in a pack. The nesting, list, field and text limits are those of the [content catalog](../content-catalog.md). The character lists show names of up to 80 characters.
 
 A field the contract does not know is kept and reported as a warning. `null` in an optional field is the same as leaving it out.
+
+## Monsters
+
+The `data` of a `monster` entry has one of three forms. The contract carries all three unchanged; the check for monsters reads them.
+
+| `data` | What it is |
+|---|---|
+| no `form` | A stat block: one set of numbers for every level. |
+| `{ "form": "levels", "profile": { ... } }` | Numbers that grow with the party. `profile` is a whole [creature profile](../campaign-authoring.md#creature-profiles), as a campaign keeps in `content/monster-profiles/`: stat lines by level, numbers by the count of heroes, powers, pools and forms. `CreatureProfiles.check` reads it. |
+| `{ "form": "formula", "profile": { ... } }` | A profile as in `app/monster-profiles/`, which `app/client/scaling.js` builds for a level. Only for collections that come with the application. |
+
+- `profile` is the file as it is. Nothing is worked out, rounded or left out, so a creature taken from a pack plays exactly like the one in the campaign.
+- `profile.name` and the entry's `name` are the same.
+- A `form` a reader does not know is an error, never read as a stat block.
+- A picture is an asset of the pack. A path inside `profile`, such as `token`, still means a file of the campaign and is a hint, as `file` is.
+- Lore, loot, encounters and the names of a creature's forms stay with the campaign, which names the collection as something it needs.
+
+*(Not built: checking the last two forms in the monster builder, and playing any monster from a pack.)*
 
 ## Checking a pack
 
@@ -84,8 +102,6 @@ A finding is `{ severity, code, path, message }`. `severity` is `error` (no pack
 A **key** is `<namespace>:<kind>:<id>`, the same as in the [rules catalog](../rules-catalog.md): `hb-pier-nights:item:signal-lens`. The namespace of a pack is `hb-` and its source id. A display name is never an identity.
 
 Reserved: `srd-5-1`, `halloween-haunted-mansion` and `winter-wonderland` are collections that come with the application. A dependency may name them, and their namespace is the id itself, without `hb-`. `campaign`, `custom`, `system` and `core` name no collection. A pack that claims any of these is refused.
-
-Keys may also use three kinds that today's catalogs have and a pack may not hold: `magic-item`, `subrace` and `effect`.
 
 Two people can choose the same source id. The id in a file is a claim; the server gives each collection a key of its own, and that key keeps them apart.
 

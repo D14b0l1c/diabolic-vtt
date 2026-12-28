@@ -10,6 +10,7 @@ const C = require("../engine/content-contract.js");
 const Rulesets = require("../engine/rulesets.js");
 const ContentCatalog = require("../engine/content-catalog.js");
 const RulesCatalog = require("../engine/rules-catalog.js");
+const CreatureProfiles = require("../engine/creature-profiles.js");
 
 const APP = path.join(__dirname, ".."), DIR = path.join(__dirname, "fixtures", "content-contract");
 const load = name => JSON.parse(fs.readFileSync(path.join(DIR, name + ".json"), "utf8"));
@@ -241,4 +242,19 @@ test("a page can check a pack with the same code, without the digests", () => {
   page.text = JSON.stringify(load("collection"));
   assert.equal(vm.runInContext("JSON.stringify(ContentContract.checkPack(JSON.parse(text)))", page), JSON.stringify(C.checkPack(load("collection"))));
   assert.throws(() => vm.runInContext("ContentContract.packDigest(JSON.parse(text))", page), /made on the server/);
+});
+
+// The guide's "Monsters": the profiles that grow with the party's level are carried whole.
+test("the campaigns' own monsters fit in a pack with every level's numbers", () => {
+  const folder = (form, dir) => fs.readdirSync(dir).filter(f => f.endsWith(".json")).map(f => ({ kind: "monster", id: f.slice(0, -5).toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+    form, profile: JSON.parse(fs.readFileSync(path.join(dir, f), "utf8")) }));
+  const winter = folder("levels", path.join(APP, "..", "campaigns", "winter-wonderland", "content", "monster-profiles")), halloween = folder("formula", path.join(APP, "monster-profiles"));
+  assert.equal(winter.length, 23); assert.equal(halloween.length, 20);
+  for (const [id, list] of [["winter-wonderland", winter], ["halloween-haunted-mansion", halloween]]) {
+    const pack = { format: C.FORMAT, schemaVersion: C.SCHEMA_VERSION, source: { id }, packVersion: "1.0.0", ruleset: Rulesets.DEFAULT, license: { redistribution: "allowed" }, dependencies: [], assets: [],
+      entries: list.map(({ kind, id, form, profile }) => ({ kind, id, name: profile.name, dmOnly: true, data: { form, profile } })) };
+    const out = ok(JSON.parse(JSON.stringify(pack)), { builtIn: true, validators: { monster: e => (e.data.form === "levels" && !CreatureProfiles.check(e.data.profile, () => {})
+      ? [{ severity: "error", code: "BAD_VALUE", path: "/data/profile", message: "no profile" }] : []) } });
+    assert.deepEqual(out.entries.map(e => e.data.profile), [...list].sort((a, b) => (a.id < b.id ? -1 : 1)).map(x => x.profile));
+  }
 });
