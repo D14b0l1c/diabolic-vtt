@@ -19,7 +19,7 @@ const PICTURE = /\.(png|jpe?g|webp|gif)$/i; // the pictures a player's page show
 
 // The table. Each row: a path (exact) or prefix (ends with "/"), the methods it covers (none: all), and the need.
 // The first row that matches wins, so narrower rows come before wider ones. Paths are as the server sees them after the
-// /api/v1/ alias is taken off (/api/v1/x is /api/x), except /api/v1/game/..., which keep their names.
+// /api/v1/ alias is taken off (/api/v1/x is /api/x), except /api/v1/game/... and /api/v1/workshop/..., which keep their names.
 const ROUTES = Object.freeze([
   // signing in
   { path: "/api/auth/session", need: "public" },
@@ -63,6 +63,8 @@ const ROUTES = Object.freeze([
   { path: "/api/games", need: "dm" },
   { prefix: "/api/games/", need: "dm" },
   { path: "/api/join", need: "dm" },
+  // the Workshop (docs/workshop.md, off unless WORKSHOP=1): what it can do is told to anybody in the game; the rest of it is the DM's
+  { path: "/api/v1/workshop/capabilities", need: "player" },
   { path: "/api/v1/game/state", need: "dm" },
   { path: "/api/v1/game/backups", need: "dm" },
   { prefix: "/api/v1/game/backups/", need: "dm" },
@@ -96,7 +98,7 @@ function requirement(method, p, options = {}) {
 // The /api/v1/ alias, as the server applies it, so a caller may pass the path as it came in.
 function routePath(p) {
   const path = String(p || "/");
-  return path.startsWith("/api/v1/") && !/^\/api\/v1\/(game|v1)(\/|$)/.test(path) ? "/api/" + path.slice(8) : path;
+  return path.startsWith("/api/v1/") && !/^\/api\/v1\/(game|v1|workshop)(\/|$)/.test(path) ? "/api/" + path.slice(8) : path;
 }
 
 // principal: null (nobody signed in) or { role: "dm" | "player", name }.

@@ -95,8 +95,8 @@ In trusted mode (the default) `/api/auth/session` answers `{"mode":"trusted","si
 
 Every `/api/<path>` route in this document also answers as `/api/v1/<path>`: `route()` rewrites the name once, before any
 handler, so both names reach the same handler and give the same status, headers and body (`/api/v1/map-configuration`,
-`/api/v1/action`, `/api/v1/events`, ...). The old names keep working unchanged. `/api/v1/game/...` are v1's own routes and
-have no other name. Only `/api` routes get the alias; the files under [Files](#files) do not.
+`/api/v1/action`, `/api/v1/events`, ...). The old names keep working unchanged. `/api/v1/game/...` and
+`/api/v1/workshop/...` are v1's own routes and have no other name. Only `/api` routes get the alias; the files under [Files](#files) do not.
 
 `app/openapi.json` is a hand-written OpenAPI 3.1 description of every route here, with its auth (`dmConnection`: the
 `x-connection` header), request body and answers, including the JSON error shape `{"error":{"code","message"}}`.
@@ -106,9 +106,17 @@ is a route, and every route and action type `api-doc.test.js` finds is in the fi
 
 | Method | Path | Auth | Request | Response |
 |---|---|---|---|---|
-| any | `/api/v1/{path}` | as `/api/{path}` | as `/api/{path}` | exactly what `/api/{path}` answers (not for `/api/v1/game/...`) |
+| any | `/api/v1/{path}` | as `/api/{path}` | as `/api/{path}` | exactly what `/api/{path}` answers (not for `/api/v1/game/...` and `/api/v1/workshop/...`) |
 | GET | `/api/openapi.json` | none | - | 200 `app/openapi.json` (`application/json`) |
 | GET | `/api/docs` | none | - | 200 a plain page (`app/client/api-docs.html` with `api-docs.js`) that reads `/api/openapi.json` and lists the routes and action types, with a filter. It loads nothing from another site. |
+
+### The Workshop (`/api/v1`, off unless `WORKSHOP=1`)
+
+For homebrew files; see [the Workshop](workshop.md). While it is off its addresses are 404 `NOT_FOUND`. Every answer carries `X-Request-Id`.
+
+| Method | Path | Auth | Request | Response |
+|---|---|---|---|---|
+| GET | `/api/v1/workshop/capabilities` | a connected screen (`x-connection`); protected mode: a signed-in session | - | 200 `{version, role, game, operations, kinds, formats}`: what this server can check today. 403 `JOIN_REQUIRED`, 405 `METHOD_NOT_ALLOWED`, 409 `STALE_CONNECTION` |
 
 ### Game state and backups (`/api/v1`, DM connection)
 

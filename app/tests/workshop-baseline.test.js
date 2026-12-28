@@ -130,13 +130,15 @@ for (const mode of MODES) test(mode + ": reading the rules, the saved heroes and
 });
 
 // ----- the addresses a homebrew route may take -----
-for (const mode of MODES) test(mode + ": no workshop or capabilities address is answered yet, under any spelling", { timeout: START_GAME_MS }, async t => {
+for (const mode of MODES) test(mode + ": with the Workshop off, no workshop or capabilities address is answered, under any spelling", { timeout: START_GAME_MS }, async t => {
   const x = await table(t, mode);
   const want = { nobody: mode === "protected" ? [401, "AUTH_REQUIRED"] : [404, "NOT_FOUND"], player: mode === "protected" ? [403, "DM_REQUIRED"] : [404, "NOT_FOUND"], dm: [404, "NOT_FOUND"] };
   for (const p of ["/api/v1/workshop", "/api/v1/workshop/capabilities", "/api/workshop", "/api/workshop/capabilities", "/api/v1/v1/workshop", "/api/v1/workshopping", "/api/capabilities", "/api/v1/capabilities"])
     for (const method of ["GET", "POST"]) for (const who of Object.keys(want)) {
       const [status, body] = await x.ask(who, p, { method, ...(method === "POST" ? { body: {} } : {}) });
-      assert.deepEqual([status, code(body)], want[who], who + " " + method + " " + p);
+      // the one address a player may ask (engine/authorization.js) is not refused to a signed-in player: it is not there
+      const wanted = who === "player" && p === "/api/v1/workshop/capabilities" ? [404, "NOT_FOUND"] : want[who];
+      assert.deepEqual([status, code(body)], wanted, who + " " + method + " " + p);
     }
 });
 

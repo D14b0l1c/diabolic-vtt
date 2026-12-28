@@ -24,6 +24,7 @@ const GridStyle = require("./client/grid-style.js");
 const BuildSheet = require("./engine/build-sheet.js");
 const PictureUrl = require("./engine/picture-url.js");
 const SavedHeroes = require("./engine/saved-heroes.js");
+const Workshop = require("./engine/workshop.js");
 const VisionRuntime = require("./engine/vision-runtime.js");
 const VisionElevation = require("./engine/vision-elevation.js"); // Phase 16D: sight, light and cover with height
 const Flight = require("./engine/flight.js"), Area3d = require("./engine/area-3d.js"); // Phase 16E: flying, climbing and areas in 3D
@@ -11499,7 +11500,10 @@ function route(req, res, url, p) {
   if (p.startsWith("/api/")) res.setHeader("API-Version", API_VERSION);
   // Versioned names: every /api/<path> also answers as /api/v1/<path>, by the very same handler below, so the answer is the same.
   // /api/v1/game/... are v1's own routes and keep their names; /api/v1/v1/... is not a second alias.
-  if (p.startsWith("/api/v1/") && !/^\/api\/v1\/(game|v1)(\/|$)/.test(p)) p = "/api/" + p.slice(8);
+  // The Workshop has this one name too, and is taken before the alias so that no other spelling reaches it.
+  const workshop = Workshop.owns(p);
+  if (workshop && WORKSHOP) res.setHeader("X-Request-Id", crypto.randomUUID()); // on every answer, a refusal by the gate below included
+  if (!workshop && p.startsWith("/api/v1/") && !/^\/api\/v1\/(game|v1)(\/|$)/.test(p)) p = "/api/" + p.slice(8);
   // Protected mode: what the route needs (engine/authorization.js), decided here for every request before any route runs, the
   // event stream included. Trusted mode skips this: the routes keep their own checks, as before.
   if (PROTECTED) {
@@ -11507,6 +11511,7 @@ function route(req, res, url, p) {
     if (!d.ok) return fail(res, d.status, d.code, d.message);
     if (!sameSite(req)) return fail(res, 403, "CROSS_SITE", "That request came from another site.");
   }
+  if (workshop) return workshopRoute(req, res, p);
   if (p.startsWith("/api/auth/")) return authRoute(req, res, p);
   if (p === "/api/events") {
     const c = { res, id: crypto.randomUUID(), since: Date.now(), heroId: null, dm: url.searchParams.get("role") === "dm" && dmKeyAccepted(req, url), name: clean(url.searchParams.get("name")), device: clean(url.searchParams.get("device"), 40) };
@@ -11958,6 +11963,26 @@ function route(req, res, url, p) {
   }
   const f = safeJoin(CLIENT, p === "/" ? "index.html" : p.slice(1));
   return f ? sendFile(res, f) : (res.writeHead(403), res.end());
+}
+// ----- the Workshop: /api/v1/workshop/... (docs/workshop.md) -----
+// Off unless WORKSHOP=1: every address of it is 404 then. Who asks is the open screen (x-connection) or, in
+// protected mode, the signed-in session; a screen named by its connection must be one of the running game.
+const WORKSHOP = process.env.WORKSHOP === "1";
+function workshopActor(req, res) {
+  const c = senderConnection(req), signedIn = principalOf(req);
+  const who = signedIn ? (req.headers["x-connection"] && !c ? null : { dm: signedIn.role === "dm", name: signedIn.name }) : c;
+  return Workshop.actorFor(who, GAME_ID, res.getHeader("X-Request-Id"));
+}
+function workshopRoute(req, res, p) {
+  if (!WORKSHOP) return fail(res, 404, "NOT_FOUND", "There is no such API address.");
+  if (retiredConnections.has(req.headers["x-connection"])) return fail(res, ...staleAction(req));
+  const actor = workshopActor(req, res);
+  if (!actor) return fail(res, 403, "JOIN_REQUIRED", "Join the game first.");
+  if (p === "/api/v1/workshop/capabilities") {
+    if (req.method !== "GET") { res.setHeader("Allow", "GET"); return fail(res, 405, "METHOD_NOT_ALLOWED", "Use GET."); }
+    return v1Json(res, 200, Workshop.capabilities(actor));
+  }
+  return fail(res, 404, "NOT_FOUND", "There is no such API address.");
 }
 // ----- saved-game backups: /api/v1/game/backups (DM only) -----
 // Three kinds, all whole games as stateText() writes them: "manual" (data/backups/game-<time>.json: Back up now, or a file the DM

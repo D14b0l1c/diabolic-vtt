@@ -79,7 +79,8 @@ cards](dm-ui-modes.md).
 
 The contract is [docs/api.md](api.md): every route, live message and action type, with who may use it. API v1:
 
-- Every `/api/<path>` also answers as `/api/v1/<path>`; `/api/v1/game/state` and `/api/v1/game/backups` are v1's own.
+- Every `/api/<path>` also answers as `/api/v1/<path>`; `/api/v1/game/state`, `/api/v1/game/backups` and
+  [`/api/v1/workshop/...`](workshop.md) are v1's own.
 - Every `/api` answer carries `API-Version: 1`. A deprecated way of asking keeps working for the rest of v1 and is answered
   with `Deprecation: true` and a `Warning` ([versioning](versioning.md#the-http-api-v1-and-its-deprecation-policy)).
 - Every refusal is JSON `{"error":{"code","message"}}`, with a fixed upper-case `code` and a status that says the kind of
