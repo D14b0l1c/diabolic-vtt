@@ -13,6 +13,7 @@
   const KINDS=Object.freeze([
     {id:"healAsk",name:"",close:["#healCancel"]}, // "Who do you want to heal?" (heal-ask.js)
     {id:"dashAsk",name:"",close:["#askCancel"]}, // the DM dashboard's questions (dashboard.js)
+    {id:"addTo",name:"",close:["#addToCancel"]}, // "Add to a campaign or game" (add-to.js)
     {id:"bdForm",name:"",close:['[data-form="cancel"]',"button.go"]},
     {id:"tmaker",name:"Make a token",close:["#tmCancel"]},
     {id:"wiz",name:"",close:["#wzCancel",'[data-how="cancel"]']}, // the new-hero wizard, and the builder's Quick or Guided question
