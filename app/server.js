@@ -1199,7 +1199,7 @@ function heroPictureOf(sh) {
 function keepHeroes() {
   try {
     const game = GAME_RECORD || library.games().find(g => g.id === library.ROOT_ID);
-    savedHeroes.sync(state.sheets.filter(sh => !sh.role && typeof sh.id === "string").map(sh => ({ sheet: sh, player: sh.owner, picture: heroPictureOf(sh), pack: x => HeroFile.carry(x, deriveCatalogs()) })),
+    savedHeroes.sync(state.sheets.filter(sh => !sh.role && typeof sh.id === "string").map(sh => ({ sheet: sh, player: sh.owner, picture: heroPictureOf(sh), pack: x => HeroFile.carry(x, deriveCatalogs(), originOf) })),
       { id: GAME_ID, name: game ? game.name : TITLE });
   } catch (e) { console.error("The saved heroes were not updated (" + e.message + ")."); }
 }
@@ -1258,13 +1258,22 @@ function loadHero(a, who, dm) {
 // ---------- hero files (engine/hero-file.js, docs/hero-files.md) ----------
 // the SRD's credit goes with every sheet that leaves the server (LICENSE-SRD.md, word for word)
 function srdCredit() { const c = JSON.parse(fs.readFileSync(path.join(SRD, "attribution.json"), "utf8")); return `${c.attribution} Changes: ${c.changes}`; }
+// Where an entry of this game that is not the SRD's comes from (engine/content-origins.js), or null when nobody knows.
+function originOf(id) {
+  const from = String(id).split(":")[0];
+  if (from === "custom") return { game: GAME_ID };
+  if (from === "campaign") return MANIFEST && MANIFEST.id ? { campaign: MANIFEST.id, source: { id: MANIFEST.id, name: MANIFEST.title } } : null;
+  // the installed homebrew collections (engine/workshop-library.js), on a server that has them
+  const o = typeof homebrewLibrary !== "undefined" && homebrewLibrary && homebrewLibrary.originOf ? homebrewLibrary.originOf(GAME_ID, id) : null;
+  return o && { release: o.releaseId, digest: o.digest, source: o.source, version: o.version, license: o.license };
+}
 // The file of a saved hero this screen is offered: { name, text }, or null when it is not on the screen's list.
 function heroFileOf(id, who, dm) {
   const entry = savedHeroList(who, dm).some(h => h.id === id) ? savedHeroes.get(id) : null;
   if (!entry) return null;
   let picture = entry.token ? { url: entry.token } : null;
   if (entry.picture) try { picture = { ext: path.extname(entry.picture).slice(1), base64: fs.readFileSync(savedHeroes.pictureFile(entry.picture)).toString("base64") }; } catch { picture = null; }
-  return { name: HeroFile.fileName(entry.sheet.name), text: JSON.stringify(HeroFile.write({ sheet: entry.sheet, picture, catalogs: deriveCatalogs(), app: APP.version, attribution: srdCredit() })) };
+  return { name: HeroFile.fileName(entry.sheet.name), text: JSON.stringify(HeroFile.write({ sheet: entry.sheet, picture, catalogs: deriveCatalogs(), origin: originOf, app: APP.version, attribution: srdCredit() })) };
 }
 // A hero file, looked at (step "check": nothing is kept) or taken into the saved heroes (step "apply"). What the hero uses and
 // this server does not know is answered in missing; apply refuses such a hero unless the person chose to leave those out.
@@ -1274,6 +1283,7 @@ function heroFileIn(text, { step, without, who, dm }) {
   if (missing.length) raw = HeroFile.without(raw, missing);
   try { s = cleanSheet({ ...raw, hp: raw.build ? 999 : raw.hpMax, token: "" }); }
   catch (e) { throw new HeroFile.HeroFileError("BAD_HERO", "The hero in this file cannot be used: " + String(e.message).replace(/^Character build not saved: /, "")); }
+  notes.push(...HeroFile.credits(s, originOf));
   let picture = null, token = "";
   if (file.picture && file.picture.url) token = file.picture.url === "/minion.svg" ? file.picture.url : "";
   else if (file.picture) {
@@ -1387,7 +1397,7 @@ function deriveCatalogs() {
 const ENGINE_MODULES = { rulesets: "rulesets", races: "races-2014", classes: "classes-2014", subclasses: "subclasses-2014", backgrounds: "backgrounds-2014",
   multiclass: "multiclass-2014", build: "character-build", options: "class-options-2014", spellcasting: "spellcasting-2014", effects: "effects",
   abilities: "abilities-2014", featureNotes: "feature-notes-2014", derive: "derive-sheet", buildSheet: "build-sheet", heroGrowth: "hero-growth", heroSpells: "hero-spells",
-  contentCatalog: "content-catalog", rulesCatalog: "rules-catalog", heroFile: "hero-file" };
+  contentCatalog: "content-catalog", rulesCatalog: "rules-catalog", contentContract: "content-contract", contentOrigins: "content-origins", heroFile: "hero-file" };
 let engineBundleCache = null;
 const ENGINE_LOADER = [
   "const cache={};",

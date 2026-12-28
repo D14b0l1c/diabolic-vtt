@@ -121,7 +121,7 @@
     return t.slice(0, LIMITS.text);
   }
 
-  // The form of a PDF: { fields: { name: text | true | false } } in the order of the form. A field in a group is named "group.name".
+  // The form of a PDF: { fields: { name: text | true | false } } in the order of the pages. A field in a group is named "group.name".
   // Throws a PdfError with words for the person when the file is no PDF, is locked or has no form.
   async function read(data) {
     const bytes = data instanceof Uint8Array ? data : new Uint8Array(data);
@@ -146,7 +146,15 @@
         out.set(name, value !== undefined ? on(value) : [f, ...kids.map(map)].some(x => x && on(x.get("AS"))));
       } else if (kind.name === "Tx" || kind.name === "Ch") out.set(name, (Array.isArray(at(value)) ? at(value).map(text).join(", ") : text(value)).trim());
     }
-    for (const f of form ? list(form.get("Fields")) : []) walk(f, "", null, undefined, 0);
+    // the boxes as they lie on the pages, in that order, then any the form lists besides. Some programs write the boxes on the
+    // pages and no form at all.
+    const boxes = [], pages = new Set();
+    (function page(ref, depth) {
+      const p = map(ref); if (!p || pages.has(p) || depth > 30) return; pages.add(p);
+      for (const k of list(p.get("Kids"))) page(k, depth + 1);
+      for (const a of list(p.get("Annots"))) { let f = map(a); if (!f || (at(f.get("Subtype")) || {}).name !== "Widget") continue; for (let i = 0; i < 20 && map(f.get("Parent")); i++) f = map(f.get("Parent")); boxes.push(f); }
+    })(root && root.get("Pages"), 0);
+    for (const f of [...boxes, ...(form ? list(form.get("Fields")) : [])]) walk(f, "", null, undefined, 0);
     if (!out.size) refuse("NO_FORM", "This PDF has no boxes that were filled in on a computer. A scan, a photo or a printed copy cannot be read.");
     return { fields: Object.fromEntries(out) };
   }

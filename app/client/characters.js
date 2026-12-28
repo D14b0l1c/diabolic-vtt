@@ -32,22 +32,31 @@ const Characters = (() => {
   const say = text => { $("#chMsg").textContent = text; };
 
   // ---------- a hero file ----------
-  let waiting = null; // { sheet, picture, missing } of a file that is being looked at
-  async function look(file) {
-    say(""); waiting = null; $("#chFile").innerHTML = "";
-    if (file.size > PdfForm.LIMITS.file) return say("That file is too large.");
+  let waiting = null; // { sheet, picture, chosen } of a file that is being looked at
+  const lists = () => ({ catalogs: BuilderLists.catalogs(), engine: DiabolicEngine });
+  // get: answers what SheetPdf.asHeroFile or SheetPdf.answer does
+  async function look(get) {
+    say("");
     try {
       await BuilderLists.ready();
-      const chosen = await SheetPdf.asHeroFile(file, HF()); if (chosen.text.length > HF().MAX_BYTES) return say("A hero file may be 8 MB at most.");
+      const chosen = await get(); waiting = null; $("#chFile").innerHTML = "";
+      if (chosen.text.length > HF().MAX_BYTES) return say("A hero file may be 8 MB at most.");
       const { sheet, picture } = HF().read(chosen.text), missing = HF().missing(sheet, BuilderLists.catalogs()), kept = HF().without(sheet, missing);
       const shown = shelfSheet({ ...kept, id: /^[\w-]{6,40}$/.test(sheet.id) ? sheet.id : newId() }), notes = picture && !HeroShelf.pictureSrc(picture) ? ["Its picture could not be used, so it comes without one."] : [], lost = notes.length > 0;
-      waiting = { sheet: shown, picture: lost ? null : picture };
-      $("#chFile").innerHTML = HeroFileCard.html({ name: shown.name, cls: shown.cls, level: shown.level, missing, notes: [...notes, ...chosen.notes] }, esc, "Add to your heroes");
-      $('#chFile [data-in="apply"]').focus();
-    } catch (e) { say(e.code ? e.message : "The hero in this file cannot be used: " + e.message); }
+      waiting = { sheet: shown, picture: lost ? null : picture, chosen };
+      $("#chFile").innerHTML = HeroFileCard.html({ ...chosen, name: shown.name, cls: shown.cls, level: shown.level, missing, notes: [...HF().credits(shown), ...notes, ...chosen.notes] }, esc, "Add to your heroes");
+      HeroFileCard.focus($("#chFile"));
+    } catch (e) { waiting = null; $("#chFile").innerHTML = ""; say(e.code ? e.message : "The hero in this file cannot be used: " + e.message); }
+  }
+  // a button of the card; what is typed in its boxes counts, also when the hero is added straight away
+  async function pressed(what) {
+    if (what === "cancel" || !waiting) { waiting = null; $("#chFile").innerHTML = ""; return; }
+    const said = HeroFileCard.said($("#chFile"));
+    if (what !== "apply" || said) await look(async () => SheetPdf.answer(waiting.chosen, what === "apply" ? "save" : what, said, HF(), lists()));
+    if (what === "apply" && waiting && !HeroFileCard.openSpots(waiting.chosen)) await bringIn();
   }
   async function bringIn() {
-    const r = { id: waiting.sheet.id, updatedAt: new Date().toISOString(), ...waiting }, old = record(r.id);
+    const r = { id: waiting.sheet.id, updatedAt: new Date().toISOString(), sheet: waiting.sheet, picture: waiting.picture }, old = record(r.id);
     waiting = null; $("#chFile").innerHTML = "";
     if (heroes.some(h => HeroShelf.same(h, r))) return toast(`${r.sheet.name} is already here.`, "good");
     if (old) { r.id = newId(); r.sheet = { ...r.sheet, id: r.id }; }
@@ -70,9 +79,9 @@ const Characters = (() => {
   const DO = {
     open: r => Builder.open(structuredClone({ ...r.sheet, id: r.id }), { step: r.sheet.build ? "review" : "race" }),
     file: async r => {
-      const f = await HeroShelf.file(r, DiabolicEngine), own = HeroFileCard.unlicensed(f); HeroShelf.download(HF().fileName(r.sheet.name), JSON.stringify(f));
+      const f = await HeroShelf.file(r, DiabolicEngine), ask = HeroFileCard.askFirst(HF().notToShare(f)); HeroShelf.download(HF().fileName(r.sheet.name), JSON.stringify(f));
       toast(`${r.sheet.name} is saved as a file. It holds the whole sheet, notes included.`, "good");
-      if (own.length) say(HeroFileCard.askFirst(own));
+      if (ask) say(ask);
     },
     picture: r => { picking = r.id; $("#chPicture").click(); },
     copy: async r => { await keep(HeroShelf.copyOf(r, newId(), new Date().toISOString())); toast("Copied.", "good"); },
@@ -81,12 +90,12 @@ const Characters = (() => {
   function start() {
     $("#chNew").onclick = () => { say(""); Builder.create(); };
     $("#chImport").onclick = () => $("#chPick").click();
-    $("#chPick").onchange = e => { const f = e.target.files[0]; e.target.value = ""; if (f) look(f); };
+    $("#chPick").onchange = e => { const f = e.target.files[0]; e.target.value = ""; if (f && f.size > PdfForm.LIMITS.file) say("That file is too large."); else if (f) look(() => SheetPdf.asHeroFile(f, HF(), lists())); };
     $("#chPicture").onchange = async e => {
       const f = e.target.files[0], r = record(picking); e.target.value = ""; if (!f || !r) return;
       try { await keep({ ...r, updatedAt: new Date().toISOString(), picture: await squared(f) }); toast("That is the picture now.", "good"); } catch (x) { console.error(x); say("That picture could not be used. Choose a PNG, JPG, WEBP or GIF."); }
     };
-    $("#chFile").onclick = e => { const b = e.target.closest("[data-in]"); if (!b) return; if (b.dataset.in === "apply") bringIn(); else { waiting = null; $("#chFile").innerHTML = ""; } };
+    $("#chFile").onclick = e => { const b = e.target.closest("[data-in]"); if (b) pressed(b.dataset.in); };
     $("#chList").onclick = e => {
       const b = e.target.closest("[data-do]"), r = b && record(b.closest("[data-hero]").dataset.hero); if (!r) return;
       say(""); Promise.resolve(DO[b.dataset.do](r)).catch(x => { console.error(x); say("That did not work: " + x.message); });

@@ -619,3 +619,12 @@ test("a tool the table or the campaign made is one to be trained in, and stops n
   assert.ok(C.backgroundOptions(b, c).some(o => o.id === "dockhand"));
   for (const id of tools) assert.ok(JSON.stringify(derived(b, c).proficiencies.tools).includes(id), id);
 });
+
+test("a subclass or background of the table's own keeps its full id in the build", () => {
+  const lists = { class: [{ id: "custom:class:tide-blade-aaaaaa", kind: "class", source: "custom", name: "Tide Blade", subclassOf: "fighter", featuresByLevel: [{ level: 3, name: "Undertow" }] }],
+    background: [{ id: "custom:background:dockhand-bbbbbb", kind: "background", source: "custom", name: "Dockhand", skills: ["Athletics", "Perception"] }] };
+  const own = { ...ctx, lists: { ...ctx.lists, ...lists } };
+  const b = choose(choose(levels(C.newBuild(), "fighter", 3), "subclass:fighter", ["custom:class:tide-blade-aaaaaa"], own), "background", ["custom:background:dockhand-bbbbbb"], own);
+  assert.deepEqual([b.custom.subclasses[0].ref, b.custom.backgrounds[0].ref], ["custom:class:tide-blade-aaaaaa", "custom:background:dockhand-bbbbbb"]);
+  assert.deepEqual([derived(b).classes[0].subclassName, derived(b).background.name || derived(b).background], ["Tide Blade", "Dockhand"]);
+});

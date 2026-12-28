@@ -168,7 +168,7 @@
     const unlock = E().subclasses.subclassUnlocks[classId], features = {};
     for (const f of arr(entry.featuresByLevel)) if (f && Number.isInteger(f.level) && f.level >= unlock && f.level <= 20 && f.name) (features[f.level] = features[f.level] || []).push(String(f.name).slice(0, 120));
     if (!features[unlock]) features[unlock] = [entry.name];
-    return { id: localId(entry.id), classId, name: String(entry.name).slice(0, 100), features };
+    return { id: localId(entry.id), ref: entry.id, classId, name: String(entry.name).slice(0, 100), features };
   }
   function subclassOptions(build, classId, ctx) {
     const own = arr(obj(build.custom).subclasses).filter(d => d && d.classId === classId);
@@ -197,7 +197,7 @@
     if (skills.length !== 2) return null;
     const toolChoices = Math.max(0, Math.min(2, Number.isInteger(entry.toolChoices) ? entry.toolChoices : 2 - (Number.isInteger(entry.languageChoices) ? entry.languageChoices : 2)));
     const feature = String(entry.feature || entry.name + " feature").slice(0, 120);
-    return { id: localId(entry.id), name: String(entry.name).slice(0, 100), skills, tools: [], toolChoices, languageChoices: 2 - toolChoices, feature: { id: slug(feature), name: feature }, equipment: [], gold: 0 };
+    return { id: localId(entry.id), ref: entry.id, name: String(entry.name).slice(0, 100), skills, tools: [], toolChoices, languageChoices: 2 - toolChoices, feature: { id: slug(feature), name: feature }, equipment: [], gold: 0 };
   }
   const backgroundHint = d => ["skills: " + d.skills.join(", "), d.languageChoices ? d.languageChoices + " language" + (d.languageChoices > 1 ? "s" : "") + " of your choice" : "",
     d.toolChoices ? d.toolChoices + " tool" + (d.toolChoices > 1 ? "s" : "") + " of your choice" : "", d.tools.length ? "tools: " + d.tools.map(title).join(", ") : "", "feature: " + d.feature.name].filter(Boolean).join(" · ");
