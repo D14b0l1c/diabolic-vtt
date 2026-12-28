@@ -183,6 +183,28 @@ test("today: any JSON object is stored as a saved game, and restoring a homebrew
   assert.deepEqual((await state()).sheets.map(h => h.name), ["Marin"], "the copy made before the restore brings them back");
 });
 
+test("the limits a homebrew file must fit before it can reach today's screens", () => {
+  const { name, text, packText, packEntries, custom, customPerPlayer } = require("../engine/rules-catalog.js").LIMITS;
+  assert.deepEqual({ name, text, packText, packEntries, custom, customPerPlayer }, { name: 80, text: 6000, packText: 16000, packEntries: 1500, custom: 400, customPerPlayer: 100 });
+  const Bundle = require("../engine/map-setup-bundle.js");
+  assert.deepEqual([Bundle.FORMAT, Bundle.VERSION, Bundle.MAX_ENTRIES, Bundle.MAX_BYTES], ["diabolic-vtt-map-setup", 1, 200, 5 * 1024 * 1024]);
+  assert.deepEqual({ ...require("../engine/campaign-package.js").LIMITS }, { entries: 5000, bytes: 300e6, zipBytes: 200e6, nameChars: 240 });
+});
+
+// Desired: with a passphrase set, role=dm is worth something only from a DM's screen.
+test("today: on an open table DM_PASSPHRASE closes the campaign library to players, but not the rules entries for the DM only", { timeout: START_GAME_MS }, async t => {
+  for (const [env, library] of [[{}, 200], [{ DM_PASSPHRASE: "lantern and key" }, 403]]) {
+    const s = await game(t, { mode: "trusted", env }), file = path.join(s.content, "content", "rules-catalog.json");
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, packOf(1));
+    await s.stop(); await s.start(); // the pack is read again
+    const player = await s.screen(null, "role=player&name=Ann"), headers = { "x-connection": player.id };
+    assert.equal((await s.req("/api/library/export?ref=mounted/diabolic-vtt", { headers }))[0], library, "the whole campaign, DM notes included");
+    const [status, body] = await s.req("/api/rules-catalog/entry?role=dm&id=campaign:ability:harbor-secret", { headers });
+    assert.deepEqual([status, body.name], [200, "Harbor Secret"], "not desired with a passphrase");
+  }
+});
+
 // ----- a hero with homebrew in another game -----
 const build = (...equipment) => ({ version: 1, ruleset: "5e-2014", race: { id: "human", choices: { language: ["Elvish"] } }, backgroundId: "acolyte", background: { languages: ["Dwarvish", "Giant"] },
   baseAbilities: { str: 15, dex: 13, con: 14, int: 10, wis: 12, cha: 8 }, advancement: [{ classId: "fighter" }],
