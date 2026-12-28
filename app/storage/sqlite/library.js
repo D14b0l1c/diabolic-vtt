@@ -57,7 +57,7 @@ const MAP = {
   release(db, { id, releaseId, document }) { db.prepare("INSERT INTO map_releases (project_id, release_id, created_at, document) VALUES (?, ?, ?, ?)").run(id, releaseId, now(), json(document)); },
   // A picture whose file is in its place already (sqlite/assets.js)
   asset(db, { id, digest, bytes, mime, width, height }) {
-    db.prepare("INSERT INTO asset_blobs (digest, bytes, mime, width, height, relative_key, created_at) VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT (digest) DO NOTHING").run(digest, bytes, mime, width ?? null, height ?? null, assetKey(digest), now());
+    if (!db.prepare("SELECT 1 FROM asset_blobs WHERE digest = ?").get(digest)) db.prepare("INSERT INTO asset_blobs (digest, bytes, mime, width, height, relative_key, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)").run(digest, bytes, mime, width ?? null, height ?? null, assetKey(digest), now());
     db.prepare("INSERT INTO map_assets (project_id, digest) VALUES (?, ?) ON CONFLICT DO NOTHING").run(id, digest);
   }
 };
@@ -83,7 +83,7 @@ const HANDLERS = {
   },
   "library.waiting": (db, { gameId }) => db.prepare(ADDED + "WHERE target = 'game' AND target_id = ? AND waiting = 1 ORDER BY position").all(gameId).map(addition),
   "library.arrived": (db, { operationId }) => Number(db.prepare("UPDATE library_additions SET waiting = 0, arrived_at = ? WHERE operation_id = ? AND waiting = 1").run(now(), operationId).changes) === 1,
-  "map.projects": (db, { gameId, all = false }) => db.prepare(PROJECT + " FROM map_projects WHERE :all OR game_id IS :game ORDER BY name COLLATE NOCASE, project_id").all({ all: Number(all), game: gameId ?? null }).map(project),
+  "map.projects": (db, { gameId, all = false, documents = false }) => db.prepare(PROJECT + (documents ? ", document" : "") + " FROM map_projects WHERE :all OR game_id IS :game ORDER BY name COLLATE NOCASE, project_id").all({ all: Number(all), game: gameId ?? null }).map(project),
   "map.read": (db, { id }) => {
     const p = db.prepare(PROJECT + ", document FROM map_projects WHERE project_id = ?").get(id);
     return p ? { ...project(p),

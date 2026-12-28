@@ -81,7 +81,8 @@ test("a drawn map: strokes on a drawing, the newest drawings kept with the strok
   assert.deepEqual([p.drafts.map(d => d.revision), p.edits.map(e => e.revision)], [[2, 3], [3]]);
   await assert.rejects(maps.write([{ do: "release", id: "p1", releaseId: "r1", document: {} }]), refusal("CONSTRAINT"));
   assert.deepEqual(await maps.release("p1", "r1"), { done: true });
-  await maps.write([{ do: "project", id: "p2", gameId: "main", name: "Attic", document: {}, rev: 0 }]);
+  await maps.write([{ do: "project", id: "p2", gameId: "main", name: "Attic", document: { attic: 1 }, rev: 0 }, { ...drawn[4], id: "p2" }]);
+  assert.deepEqual((await maps.projects({ gameId: "main", documents: true })).map(x => x.document), [{ attic: 1 }], "and a picture may be in two projects");
   assert.deepEqual([(await maps.projects()).map(x => x.id), (await maps.projects({ gameId: "main" })).map(x => x.id), (await maps.projects({ all: true })).map(x => x.id)], [["p1"], ["p2"], ["p2", "p1"]]);
   await maps.write([{ do: "removeBoard", id: "p1", boardId: "b1" }]);
   assert.deepEqual([(await maps.read("p1")).drafts, (await maps.read("p1")).edits], [[], []]);
