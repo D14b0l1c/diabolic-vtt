@@ -17035,6 +17035,21 @@
               "proposal": {
                 "type": "object",
                 "description": "A mapping without `packVersion`, and `samples`: the first cell of each column."
+              },
+              "choices": {
+                "type": "object",
+                "description": "What a column may mean: `common` for every kind, and `kinds` with the fields of each.",
+                "properties": {
+                  "common": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "kinds": {
+                    "type": "object"
+                  }
+                }
               }
             }
           },

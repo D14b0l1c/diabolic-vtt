@@ -3,7 +3,7 @@
 The Workshop is where homebrew files (items, spells, monsters and more, made by you or sent by somebody) will be checked,
 reviewed and added to a game. It is still being built. **Today it can read a file of what characters are made of, tell every problem in
 it, show what it would add, and with a second switch install it. A game that uses it then has its entries in the lists heroes are
-built from.** There is no screen for the Workshop itself yet. It is off unless you switch it on.
+built from.** The DM does it in the **Homebrew** panel. It is off unless you switch it on.
 
 ## Switching it on
 
@@ -14,6 +14,17 @@ out and start again to switch it off. Switching it on or off changes no game, he
 in `<DATA_DIR>/db/`. Without this setting none is made or opened. No backup of a game or campaign holds the database yet, so keep the files you
 installed. With the setting taken out again, what is installed stays on the disk and is not used. If the database cannot be opened, the log says
 why, installing answers 503, and the rest of the server runs as always.
+
+## The Homebrew panel
+
+With the Workshop on, the DM has **Homebrew** on the Characters tab, under **Saved-game backups**.
+
+1. **Choose a file.** For a table, say who made it, which version it is, what its rows are and what each column means, then **Check the table**. The columns
+   it knows are filled in.
+2. Read what is to be put right, by row and column or by entry. Put it right in the file and choose the file again, or take only the entries without errors.
+3. **Install** adds exactly the ticked entries. It changes no game.
+4. Under **Installed collections** choose the version this game uses of each, or "not in this game", and press **Use these in this game**. You are asked first when
+   a hero would lose something, and which one counts when two collections have the same entry.
 
 ## What happens to a file
 

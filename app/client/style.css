@@ -1167,6 +1167,15 @@ body.self-run #npcCard .npc-do button { min-height: 52px; font-size: 1.15rem; } 
 }
 /* the DM paused the game: said on every screen, over the map, without blocking a press */
 #pausedBanner { position: fixed; left: 50%; top: 10px; transform: translateX(-50%); z-index: 60; pointer-events: none; padding: 8px 36px; font-size: 2rem; font-weight: 700; background: var(--panel); border: 3px solid var(--gold); border-radius: 12px; } #pausedBanner[hidden] { display: none; }
+/* the DM's Homebrew panel (workshop.js) */
+#workshop .bad, #workshop .ws-error summary, #workshop .ws-blocked { color: var(--bad); }
+#workshop form label, #workshop .ws-sources label { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 6px 0; }
+#workshop form input, #workshop form select { min-width: 0; flex: 1 1 130px; }
+#workshop table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: var(--fs-small); margin: 8px 0; }
+#workshop th, #workshop td { text-align: left; padding: 3px 4px; overflow-wrap: anywhere; vertical-align: top; } #workshop td select { width: 100%; }
+#workshop ul { margin: 6px 0; padding-left: 18px; } #workshop .ws-entries, #workshop .ws-sources { list-style: none; padding-left: 0; }
+#workshop li { overflow-wrap: anywhere; } #workshop .ws-entries { max-height: 340px; overflow: auto; }
+#workshop h4 { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0 6px; overflow-wrap: anywhere; } #workshop .ws-row { display: flex; flex-wrap: wrap; gap: 6px; }
 /* the DM's preview of one hero (hero-preview-panel.js): a plain bar over the map, and dimmed tokens that hero cannot see */
 #heroPreviewBanner { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); z-index: 6; max-width: calc(100% - 20px); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; background: var(--bg); color: var(--ink); border: 2px solid var(--accent); border-radius: 8px; padding: 6px 10px; font-weight: 600; }
 #heroPreview { margin-top: 6px; } #heroPreview small { display: block; margin: 4px 0; }

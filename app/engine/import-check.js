@@ -13,7 +13,7 @@ function look(bytes, { mapping = null, known = [], installed = [] } = {}) {
   const text = new TextDecoder("utf-8").decode(bytes), options = { known: new Set(known), installed, select: (mapping && mapping.select) || "all" };
   if (family === "homebrew-json") return withPreview(family, preview(JSON.parse(text), options));
   const read = Table.read(text); if (!read.headers) return done("inspected", family, read.findings);
-  const table = { headers: read.headers, rows: read.rows.length, fingerprint: read.fingerprint, proposal: Table.propose(read) };
+  const table = { headers: read.headers, rows: read.rows.length, fingerprint: read.fingerprint, proposal: Table.propose(read), choices: Table.choices() };
   if (!mapping || !mapping.columns) return { ...done("needs_mapping", family, []), table };
   const made = Table.toPack(read, mapping), general = made.findings.filter(f => f.index === undefined);
   if (made.unitMissing) return { ...done("needs_mapping", family, made.findings), table };

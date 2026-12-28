@@ -287,6 +287,7 @@ function connect() {
     if (m.type === "kicked") { es.close(); goHome(); }
     if (m.type === "signedOut") { es.close(); goHome(); } // protected mode: this session was ended (signed out, revoked or expired)
     if (m.type === "rulesCatalog" && typeof Builder !== "undefined") Builder.catalogChanged(m.kind); // someone added to the option lists
+    if (m.type === "hello" && isDM() && typeof WorkshopPanel === "object") WorkshopPanel.joined();
     if ((m.type === "homebrewEffects" || m.type === "hello") && typeof ActiveEffects === "object") ActiveEffects.setHomebrew(m.effects); // a hello has none: the game may be another
     if (m.type === "state" || m.type === "hello") renderChannels();
     // a player's first time here, on a phone: the menu is what they need ("Make a new hero" is in it), not a dark map

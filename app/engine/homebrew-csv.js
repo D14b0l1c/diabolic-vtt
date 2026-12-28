@@ -179,4 +179,6 @@ function columnOf(mapping, path) {
   return c ? c.column : undefined;
 }
 
-module.exports = { read, propose, checkMapping, toPack, columnOf, MappingError };
+// What a column may mean: for every kind, and for each kind.
+const choices = () => ({ common: Object.keys(COMMON), kinds: Object.fromEntries(Object.entries(KINDS).map(([k, v]) => [k, Object.keys(v)])) });
+module.exports = { read, propose, choices, checkMapping, toPack, columnOf, MappingError };
