@@ -16,10 +16,14 @@ function create(storage) {
   // { joinCode, dmKeyHash } of a game, or null. Only for letting somebody in, and for an export. Never for a log.
   const readAccess = gameId => ask("game.access", { gameId });
 
-  // The live game: one JSON document, kept as the text it is. Answers { rev, epoch, format, savedAt, text }, or null when the game has
-  // never been saved. savedAt is in milliseconds.
+  // The live game: one JSON document. Answers { rev, epoch, format, savedAt, text }, or null when the game has never been saved. savedAt is
+  // in milliseconds. format: 1 when it is kept as the text it is, 2 when it is kept in tables; the text is the same. One in tables that does
+  // not come back as it was saved is refused (GAME_DAMAGED).
   const addState = ({ gameId, savedAt, text }) => ask("state.add", { gameId, format: 1, savedAt, text });
   const readState = gameId => ask("state.read", { gameId });
+  const readSaved = gameId => ask("state.saved", { gameId }); // { format, savedAt } or null, without reading the game
+  // Keeps a game in tables that was kept whole: { whole: why it stays as it is, or null }
+  const intoTables = gameId => ask("state.toTables", { gameId });
 
   // Which game runs: { gameId, note }, both null when it was never said. note: the text of games/active.json, if there was one.
   const readActive = () => ask("game.active", {});
@@ -30,7 +34,7 @@ function create(storage) {
   const addCustomEntries = (gameId, entries) => inParts(entries, 1000, part => ask("custom.add", { gameId, entries: part }));
   const listCustomEntries = gameId => ask("custom.list", { gameId });
 
-  return Object.freeze({ addGame, readGame, listGames, readAccess, addState, readState, readActive, setActive, addCustomEntries, listCustomEntries });
+  return Object.freeze({ addGame, readGame, listGames, readAccess, addState, readState, readSaved, intoTables, readActive, setActive, addCustomEntries, listCustomEntries });
 }
 
 module.exports = { create };

@@ -1,6 +1,6 @@
 "use strict";
 // Loaded before a whole server (node --require): what stands in the file FAULT_FILE happens at the next commit of its database, once.
-// "full" stays until the file is gone. Not a test file; the program itself has no such switches.
+// "full" stays until the file is gone. "<what> if <SELECT ...>" waits for the commit at which that finds a row. Not a test file; the program itself has no such switches.
 const fs = require("node:fs");
 const { DatabaseSync } = require("node:sqlite");
 const { exec } = DatabaseSync.prototype, FILE = process.env.FAULT_FILE;
@@ -14,6 +14,8 @@ DatabaseSync.prototype.exec = function (sql) {
   const go = () => exec.call(this, sql);
   if (sql !== "COMMIT") return go();
   let what = ""; try { what = fs.readFileSync(FILE, "utf8"); } catch {}
+  const [, name, when] = /^([\w-]+) if (.+)$/.exec(what) || [];
+  if (name) { let there = false; try { there = !!this.prepare(when).get(); } catch {} what = there ? name : ""; } // another database, such as one that is only tried out, has no such table
   if (!FAULTS[what]) return go();
   if (what !== "full") fs.unlinkSync(FILE);
   return FAULTS[what](go);

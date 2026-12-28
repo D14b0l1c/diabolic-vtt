@@ -20,7 +20,8 @@ const DETAILS = ["ability_details", "armor_details", "background_details", "clas
 const ROWS = ["game_rows", "actors", "actor_scores", "actor_skills", "actor_classes", "placements", "encounters", "participants", "purses", "held_items", "actor_spells", "slot_pools", "actor_resources", "effect_clocks", "concentrations",
   "active_effects", "actor_conditions", "hero_sheets", "hero_scores", "hero_skills", "hero_classes", "hero_items", "hero_spells"];
 const MADE = ["library_entries", "library_additions", "map_projects", "map_drafts", "map_edits", "map_releases", "map_assets"];
-const ALL = [...TABLES, ...PLAY, ...DETAILS, ...ROWS, ...MADE];
+const IN_TABLES = ["game_rest", "whole_copies"];
+const ALL = [...TABLES, ...PLAY, ...DETAILS, ...ROWS, ...MADE, ...IN_TABLES];
 const RULES = "test-rules", hex = (c, n) => c.repeat(n), rel = c => "rel_" + hex(c, 32), sha = c => "sha256:" + hex(c, 64);
 const tables = db => db.prepare("SELECT name FROM sqlite_schema WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name").all().map(r => r.name);
 const dump = db => JSON.stringify([db.prepare("SELECT * FROM sqlite_schema ORDER BY name").all(), tables(db).map(t => db.prepare(`SELECT * FROM ${t}`).all()), Connection.pragma(db, "user_version")]);
@@ -171,7 +172,7 @@ test("a database with only the first step: refused until asked, upgraded whole, 
   await assert.rejects(opened(t, dir), refusal("SCHEMA_OUTDATED"));
   assert.deepEqual(tree(dir), before);
   let s = await opened(t, dir, { migrate: true });
-  assert.deepEqual([s.health().applied, s.health().schemaVersion], [[2, 3, 4, 5, 6, 7], 7]);
+  assert.deepEqual([s.health().applied, s.health().schemaVersion], [[2, 3, 4, 5, 6, 7, 8], 8]);
   assert.deepEqual((await s.call("job.list")).map(j => j.id), ["old"]);
   assert.equal((await s.call("database.check")).ok, true);
   await s.close();
@@ -207,7 +208,7 @@ test("the step for saved games: what is there stays, what a game uses points at 
 });
 
 test("games, their documents and what an import left: rows that make no sense are refused", t => {
-  const db = filled(t), run = `INSERT INTO import_runs VALUES ('run', '${sha("a")}', 'running', 'now', NULL)`;
+  const db = filled(t, 8), run = `INSERT INTO import_runs VALUES ('run', '${sha("a")}', 'running', 'now', NULL)`;
   db.exec(`${run}; INSERT INTO installation (singleton, installation_id, generation_id, created_at) VALUES (1, 'i', 'g', 'now'); INSERT INTO games (game_id, ruleset_id, layout, metadata) VALUES ('g-1', 'other-rules', 'folder', '{}'); INSERT INTO snapshots VALUES ('main', 1, 0, '{}'); INSERT INTO kept_files VALUES ('uploads/a.png', 'token-picture', 'main', '${sha("1")}', 4, 0)`);
   for (const sql of [
     `INSERT INTO games (game_id, ruleset_id, layout, metadata) VALUES ('g-2', '${RULES}', 'root', '{}')`, // a second first game
@@ -217,6 +218,7 @@ test("games, their documents and what an import left: rows that make no sense ar
     "UPDATE games SET rev = -1", "UPDATE games SET game_id = 'g-3' WHERE game_id = 'g-1'", "DELETE FROM games WHERE game_id = 'main'",
     "UPDATE installation SET active_game_id = 'g-9'",
     "INSERT INTO snapshots VALUES ('g-1', 1, 0, '[]')", "INSERT INTO snapshots VALUES ('g-1', 1, 0, '{')", "INSERT INTO snapshots VALUES ('g-9', 1, 0, '{}')", "INSERT INTO snapshots VALUES ('main', 1, 0, '{}')",
+    "INSERT INTO game_rest VALUES ('g-1', '\"chat\"', '[]')", "INSERT INTO game_rest VALUES ('main', 'chat', '[]')", "INSERT INTO game_rest VALUES ('main', '\"chat\"', '[')", "INSERT INTO whole_copies VALUES ('main', 1, 0, 0, '[]')",
     `INSERT INTO map_configs VALUES ('main', 'short', NULL, 0, '{}')`, `INSERT INTO map_configs VALUES ('main', '${hex("a", 64)}', NULL, 0, 'x')`,
     "INSERT INTO custom_entries VALUES ('main', 'custom:item:a', 0, 'spell', 'A', '{}')", "INSERT INTO custom_entries VALUES ('g-1', 'custom:item:a', 0, 'item', 'A', '{}')", // the second: no saved game to own it
     `INSERT INTO kept_files VALUES ('../auth.json', 'other', NULL, '${sha("1")}', 4, 0)`, `INSERT INTO kept_files VALUES ('/etc/x', 'other', NULL, '${sha("1")}', 4, 0)`, `INSERT INTO kept_files VALUES ('a/../../x', 'other', NULL, '${sha("1")}', 4, 0)`,
