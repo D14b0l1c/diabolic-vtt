@@ -11,12 +11,13 @@ the engine modules, the API, the Campaign Creator's round trip, and how it is te
 |---|---|
 | `app/server.js` | The HTTP server: routes, the live event stream, `POST /api/action`, catalogs, game state, saving, the game library binding |
 | `app/engine/` | Pure modules the server (and, for some, the pages) use: rules, maps and sight, terrain and height, campaigns, security ([below](#engine-modules)) |
+| `app/storage/` | Where the live game, its room setups and map names, and the records of games are kept, each behind a small interface; today files, in `legacy/` ([storage inventory](engineering/storage-inventory.md#the-interface-to-the-live-game)). The rest is the groundwork for a SQLite database: not connected, and not loaded by a normal start ([SQLite foundation](engineering/sqlite-foundation.md)) |
 | `app/client/` | The browser pages: `index.html`, `style.css`, `app.js` and one script per tool (the DM's modes, map cards, Map Builder, sheets, dashboard, Creator, ...) |
 | `app/monster-profiles/` | The Halloween campaign's level 1 to 20 monster profiles (a pack may bring its own in `content/monster-profiles/`) |
 | `app/catalogs/srd-5.1/` | The SRD 5.1 PDF and the JSON catalogs taken from it, served at `/srd/` |
 | `app/openapi.json` | The OpenAPI 3.1 description of every route and action |
 | `app/tests/` | The regression suite (`*.test.js`), the security and performance suites in `security/` and `performance/`, test kits and save fixtures |
-| `tools/` | Publication tools (Python), the DM walkthrough and stat block generators, release tools, the CI helpers in `tools/ci/` |
+| `tools/` | Publication tools (Python), the DM walkthrough and stat block generators, release tools, the imports of the shipped collections and of a data folder into the unconnected database, the CI helpers in `tools/ci/` |
 | `campaigns/` | The shipped campaign packs: Halloween Haunted Mansion and Winter Wonderland |
 | `VTT Engine/Starter Campaign/` | A small generic campaign that shows the pack format |
 | `docs/` | Guides for players, DMs, authors and developers |
@@ -59,7 +60,7 @@ single files under `/engine/` ([list](engine-modules.md#play-and-map-modules)).
 
 | Group | Modules | Guide |
 |---|---|---|
-| Rules (2014) | `abilities-2014.js`, `races-2014.js`, `classes-2014.js`, `subclasses-2014.js`, `multiclass-2014.js`, `class-options-2014.js`, `spellcasting-2014.js`, `backgrounds-2014.js`, `conditions-2014.js`, `concentration-2014.js`, `effects.js`, `character-build.js`, `build-sheet.js`, `derive-sheet.js`, `legacy-level.js`, `hero-spells.js`, `turn-guide.js`, `rules-catalog.js`, `content-catalog.js` | [Rules engine modules](engine-modules.md) |
+| Rules (2014) | `rulesets.js` (the rulesets this version plays), `abilities-2014.js`, `races-2014.js`, `classes-2014.js`, `subclasses-2014.js`, `multiclass-2014.js`, `class-options-2014.js`, `spellcasting-2014.js`, `backgrounds-2014.js`, `conditions-2014.js`, `concentration-2014.js`, `effects.js`, `character-build.js`, `build-sheet.js`, `derive-sheet.js`, `legacy-level.js`, `hero-spells.js`, `turn-guide.js`, `rules-catalog.js`, `content-catalog.js`, `content-contract.js` | [Rules engine modules](engine-modules.md) |
 | Maps, sight and doors | `vision.js`, `vision-runtime.js`, `vision-check.js`, `sight-shape.js`, `one-way.js`, `map-configuration.js`, `map-grid.js`, `map-setup-bundle.js`, `map-setup-lint.js`, `map-setup-status.js`, `door-interaction.js`, `darkness-doors.js`, `room-light-state.js`, `carried-light.js`, `exploration.js`, `exploration-store.js`, `reveal-areas.js`, `hero-preview.js`, `map-pins.js`, `map-drawings.js`, `map-regions.js`, `lair-exit-seal.js` | [Vision engine](vision-engine.md), [map configuration](map-configuration.md), [map grid](map-grid.md) |
 | Terrain, movement and height | `terrain.js` (areas, their flags, `elevation`, `slope`, `underFt`, `levelId`), `terrain-cost.js`, `movement.js`, `combat-movement.js`, `elevation.js` (the ground under a point, stacked levels, walks, falls), `flight.js` (flying, hovering, climbing), `area-3d.js` (spheres, cones, cylinders and lines in three dimensions), `vision-elevation.js` (walls and lights with a height, ledges, level floors, cover with height) | [Engine modules: play](engine-modules.md#play-and-map-modules), [Map Builder: elevation](map-builder-guide.md#elevation-in-five-minutes) |
 | Campaigns | `campaign-manifest.js` (paths `campaign.json` may name), `campaign-theme.js`, `area-events.js`, `goal-rules.js` (goals that open or resolve by themselves), `creature-profiles.js`, `monster-statblock.js` (whole stat blocks, built or imported), `creature-forms.js` (creatures with forms, known by their identity), `campaign-ledger.js`, `lair-counterplay.js`, `party-ledger.js` | [Campaign authoring](campaign-authoring.md), [Campaign Creator](campaign-creator.md) |
@@ -111,6 +112,7 @@ re-saved through the Creator. Every campaign the library exports imports again (
 |---|---|---|
 | Regression | `node --test app/tests/*.test.js` | Engine modules, every route and action, the pages' scripts, both campaigns' content, the docs the tests read (API, walkthrough control names, changelog shape), upgrades from every earlier save |
 | Security | `node --test --test-concurrency=1 app/tests/security/*.test.js` | Every `/api` route swept signed out, as a player and as the DM; every action swept by role; malformed requests, uploads, headers, a long session |
+| Storage | `node --test --test-concurrency=1 app/tests/storage/*.test.js` | The unconnected SQLite groundwork: worker, upgrade steps, lock, recovery, crashes, a data folder copied in and written out again, and that a normal start loads none of it |
 | Performance | `node --test --test-concurrency=1 app/tests/performance/*.test.js` | Many requests at once, multiplayer sync, map drawing, rooms with heights, memory, save reliability |
 | Publication tools | `python -I -m pytest -q tools/tests/` | Export, validation, packaging, the DM walkthrough generator, release versioning |
 
@@ -122,7 +124,7 @@ internet), `pack-compare.js` (two campaign folders compared by meaning), `perfor
 are in `app/tests/fixtures/saves/`. Tests use a free port of their own and a temporary data folder, never the game's.
 
 `.github/workflows/ci.yml` runs, for every pull request, every push to `main` and every night: the regression suite on Node
-22, 24 and 26 with a startup smoke test; the publication tools on Python 3.11 to 3.14 (and 3.14 on Windows); the security
+22, 24 and 26 with the storage suite and a startup smoke test; the publication tools on Python 3.11 to 3.14 (and 3.14 on Windows); the security
 and performance suites; the assurance gate (`tools/ci/assurance-gate.js`: no skipped test, every todo test names an open
 finding of the [system acceptance plan](system-acceptance-plan.md)); the Halloween campaign integrity checks; and a container
 build with its health check. The nightly endurance job repeats the long session, the performance suite and the Halloween

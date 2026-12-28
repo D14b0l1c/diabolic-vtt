@@ -102,9 +102,9 @@ test("save and bundle round trip retains false properties and omits redundant tr
   const saved=C.validateEnvelope(input,map);
   assert.deepEqual(saved.vision.walls,[{...wall,blocksSight:false},{a:p(.6,0),b:p(.6,1),blocks:"right",blocksMovement:false}]);
   let raw;
-  const write=new Function("MapConfiguration","mapConfigFile","fs","Buffer",between("function writeMapConfiguration(","// The checks of a save")+"\nreturn writeMapConfiguration;")(C,()=>"/room.json",{
-    writeFileSync(file,text){raw=text;},renameSync(){},unlinkSync(){}
-  },Buffer);
+  const write=new Function("MapConfiguration","roomSetups","GAME_ID","Buffer",between("function mapConfigText(","// The checks of a save")+"\nreturn writeMapConfiguration;")(C,{
+    save(game,url,text){assert.deepEqual([game,url],["main",map]);raw=text;}
+  },"main",Buffer);
   write(map,input);
   assert.equal(raw,JSON.stringify(saved));
   const loaded=C.resolveConfiguration(map,()=>raw,()=>null).configuration;

@@ -9,6 +9,7 @@ const os = require("node:os");
 const path = require("node:path");
 const vm = require("node:vm");
 const SafeWrite = require("../engine/safe-write.js");
+const GameState = require("../storage/legacy/game-state.js");
 const SavedHeroes = require("../engine/saved-heroes.js");
 const GameLibrary = require("../engine/game-library.js");
 
@@ -127,14 +128,17 @@ test("a swap refused because the file is busy is tried again, as often as asked"
 
 test("the saved game: the server writes it flushed, byte for byte, and a failed save keeps the last one", t => {
   const { dir, file } = saveFile(t), server = fs.readFileSync(path.join(__dirname, "..", "server.js"), "utf8");
-  const start = server.indexOf("function writeStateFile()"), end = server.indexOf("\n}\n", start) + 3;
+  const start = server.indexOf("function writeState()"), end = server.indexOf("\n}\n", start) + 3;
   let text = '{"sheets":[],"name":"é"}';
-  const write = vm.runInNewContext(server.slice(start, end) + "writeStateFile", { SafeWrite, STATE_FILE: file, stateText: () => text });
+  const health = {};
+  const write = vm.runInNewContext(server.slice(start, end) + "writeState", { gameStates: GameState.create({ folder: () => dir }), GAME_ID: "main", stateText: () => text, saveHealth: health });
   const log = calls(write);
   assert.ok(log.indexOf("flush state.json.tmp") >= 0 && log.indexOf("flush state.json.tmp") < log.indexOf("rename state.json.tmp state.json"));
   assert.equal(fs.readFileSync(file, "utf8"), text);
+  assert.deepEqual([health.ok, health.error], [true, null]);
   text = '{"sheets":[1]}';
   assert.throws(() => swapped("fsyncSync", () => () => { throw failure("EIO"); }, write), e => e.code === "EIO");
+  assert.deepEqual([health.ok, health.error], [false, "test failure EIO"]);
   assert.equal(fs.readFileSync(file, "utf8"), '{"sheets":[],"name":"é"}');
   assert.deepEqual(fs.readdirSync(dir), ["state.json"]);
 });

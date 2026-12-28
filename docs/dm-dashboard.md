@@ -171,7 +171,7 @@ No file is moved. The game that existed before game instances, with `state.json`
 - Its state, backups, uploads, map setups and map names stay exactly where they were, and it keeps reading the deployment's pack (`CONTENT_DIR`) live, as it always has.
 - A deployment that never opens the dashboard runs exactly as before: same files, same join screen, players join without a code, and the DM is checked as before (`DM_PASSPHRASE` when it is set, otherwise the honor system).
 - The root game's save format isn't changed or converted, and no snapshot is made of its campaign. The id `main` is reserved: every other game id is `g-` and ten characters.
-- Rolling back to an older image should be safe: an older server ignores `games/` and `campaigns/` and opens the root game. Prove it before deploying. Back up the data volume, run the new image against a copy of it, then open that copy with the previous image (see [Release check](#release-check)).
+- Rolling back to an older image should be safe: an older server ignores `games/` and `campaigns/` and opens the root game. Prove it before deploying. [Back up everything](backup-and-restore.md), run the new image against a restored copy, then open that copy with the previous image (see [Release check](#release-check)).
 - If `active.json` or a game record can't be read, the server opens the root game and logs why.
 
 ## API
@@ -182,12 +182,12 @@ All of these are JSON, and a refusal is `{"error":{"code","message"}}`. Each one
 | --- | --- | --- |
 | `GET /api/games/running` | none | The running game's id, name and title, whether a player needs a code (`needsCode`) and whether the DM is checked (`dmProtected`); in protected mode also `session: true` (the signed-in session is the DM's authority). No code or key is ever sent here. |
 | `GET /api/join?code=` | none | The game a join code belongs to, and whether it is the one running now (404 `NO_GAME` if no game has that code) |
-| `POST /api/join` `{code}` | dashboard; leave, or an idle table | A player's code of a saved game: the game is opened when it is not the one running, and the answer is the same with `running: true`. 404 `NO_GAME`; 409 `NOT_RUNNING` (a Create session, or the dashboard is not allowed) or `GAME_IN_PROGRESS` (somebody else is connected to the running game); 507 `SAVE_FAILED` |
+| `POST /api/join` `{code}` | dashboard; leave, or an idle table | A player's code of a saved game: the game is opened when it is not the one running, and the answer is the same with `running: true`. 404 `NO_GAME`; 409 `NOT_RUNNING` (a Create session, or the dashboard is not allowed) or `GAME_IN_PROGRESS` (somebody else is connected to the running game); 507 `SAVE_FAILED` (nothing was switched) |
 | `GET /api/library/campaigns` | dashboard | The library: `ref`, `id`, `kind` (prebuilt or custom), `source` (deployment or library), `title`, `description`, `templateVersion`, `features` |
 | `POST /api/library/campaigns` `{title, description}` | dashboard | Create: a new custom campaign (201). The title is required; a title already in use gets `-2`, `-3` and so on. |
 | `GET /api/games` | dashboard | `{ running, games: [...] }`, every game with its join code, newest played first. It never includes a key or a key's hash. |
-| `POST /api/games` `{campaign, name, mode}` | dashboard + leave (a game to play: or an idle table) | Start: 201 `{ game, dmKey }`. The DM key is shown this one time. In protected mode there is no `dmKey`: the DM's session is the DM of every game. `mode: "authoring"` (custom campaigns only) is Create's working game. 404 `NO_CAMPAIGN`; 409 `GAME_IN_PROGRESS`, `DRAFT_CAMPAIGN` or `READ_ONLY_CAMPAIGN`; 507 `SAVE_FAILED` (the running game couldn't be saved, so nothing was switched) |
-| `POST /api/games/{id}/resume` | DM of that game + leave | Join (resume): 200 `{ game }`. Restores the saved game exactly; it never reseeds or resets it. 403 `DM_KEY_REQUIRED`; 404 `NO_GAME`; 409 `GAME_IN_PROGRESS`; 507 `SAVE_FAILED` |
+| `POST /api/games` `{campaign, name, mode}` | dashboard + leave (a game to play: or an idle table) | Start: 201 `{ game, dmKey }`. The DM key is shown this one time. In protected mode there is no `dmKey`: the DM's session is the DM of every game. `mode: "authoring"` (custom campaigns only) is Create's working game. 404 `NO_CAMPAIGN`; 409 `GAME_IN_PROGRESS`, `DRAFT_CAMPAIGN` or `READ_ONLY_CAMPAIGN`; 507 `SAVE_FAILED` (the server couldn't write to its disk: nothing was switched and the new game isn't kept) |
+| `POST /api/games/{id}/resume` | DM of that game + leave | Join (resume): 200 `{ game }`. Restores the saved game exactly; it never reseeds or resets it. 403 `DM_KEY_REQUIRED`; 404 `NO_GAME`; 409 `GAME_IN_PROGRESS`; 507 `SAVE_FAILED` (the server couldn't write to its disk: the running game goes on for every screen) |
 | `POST /api/games/{id}/save-to-library` | DM of that game | Create's Save to library, for the running authoring game (see [Save to library](#save-to-library)): 200 `{ campaign, templateVersion, maps, sheets, tokens }`. 409 `NOT_AUTHORING`, `NOT_RUNNING`, `READ_ONLY_CAMPAIGN` or `TEMPLATE_CHANGED` |
 | `GET /api/games/{id}` | DM of that game | What a saved game holds: its heroes' names, and how many uploaded pictures, uploaded maps and backups |
 | `POST /api/games/{id}/rename`, `/duplicate`, `/delete` | DM of that game | See [Managing the library](#managing-the-library) |
@@ -313,7 +313,7 @@ These are the owner-approved recommendations of 2026-12-10, given in review of t
 
 Before this ships to a live deployment:
 
-- Back up the data volume.
+- [Back up everything](backup-and-restore.md).
 - Run the new image against a copy of it. Check that the root game opens with its heroes, tokens, fog and campaign progress, that players join without a code, and that the DM is checked as before.
 - Start a second game, resume the root game, and stop the server.
 - Open the same copy with the previous image, and check that the root game is unchanged.

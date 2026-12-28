@@ -6,7 +6,7 @@ const path = require("path");
 const crypto = require("crypto");
 const Scaling = require("./client/scaling.js");
 const RulesCatalog = require("./engine/rules-catalog.js");
-const SafeWrite = require("./engine/safe-write.js");
+const RoomSetups = require("./storage/legacy/room-setups.js"); // where a game's room setups are kept (docs/engineering/storage-inventory.md)
 const MapConfiguration = require("./engine/map-configuration.js");
 const MapSetupBundle = require("./engine/map-setup-bundle.js");
 const MapSetupStatus = require("./engine/map-setup-status.js");
@@ -47,6 +47,7 @@ const LocalAi = require("./engine/local-ai.js");
 const CreatureForms = require("./engine/creature-forms.js"), MapRegions = require("./engine/map-regions.js");
 const CreatureProfiles = require("./engine/creature-profiles.js"); // the pack's own creature profiles (content/monster-profiles)
 const CampaignManifest = require("./engine/campaign-manifest.js");
+const Rulesets = require("./engine/rulesets.js"); // the rulesets this version plays
 const AreaEvents = require("./engine/area-events.js");
 const DmGuide = require("./engine/dm-guide.js"); // the DM's step-by-step guide (content/dm-guide.json)
 const VillageTravel = require("./engine/village-travel.js"); // travel between places (content/village-paths.json)
@@ -100,6 +101,9 @@ const library = GameLibrary.create({ dataDir: DATA, contentDir: CONTENT_DIR, pac
 // The tools the host chose (SERVER_TOOLS; unset: all of them). A name this server does not know, or a tool without the one it
 // needs, stops the server: nobody finds out in the middle of a game.
 const TOOLS_ON = (() => { try { return ServerTools.parse(process.env[ServerTools.VARIABLE]); } catch (e) { console.error(e.message); process.exit(1); } })();
+// loading and saving a game's state, and its room setups and map names, goes through these and nothing else here; they know a
+// game by its id
+const gameStates = library.states, roomSetups = RoomSetups.create({ folder: library.stateFolder });
 let GAME_ID = library.activeId();
 let GAME_RECORD = GAME_ID === library.ROOT_ID ? null : library.game(GAME_ID); // the root game's record is made only when asked for
 // A Create session left open when the Campaign Creator was switched off: no player can join it, so the server opens its first
@@ -108,7 +112,7 @@ if (GAME_RECORD && GAME_RECORD.mode === "authoring" && !TOOLS_ON.has("creator"))
   console.warn("The Create session " + GAME_ID + " is not opened: the Campaign Creator is switched off (" + ServerTools.VARIABLE + "). It is kept.");
   GAME_ID = library.ROOT_ID; GAME_RECORD = null;
 }
-let GAME_DIR, CONTENT, TITLE, THEME = null, UPLOADS, MAP_UPLOADS, MAP_CONFIGS, MAP_NAMES, STATE_FILE, BACKUPS, MANIFEST = null;
+let GAME_DIR, CONTENT, TITLE, THEME = null, UPLOADS, MAP_UPLOADS, BACKUPS, MANIFEST = null;
 let EXTRA_NOTES = [], NAVIGATION_MAPS = new Set(), LIBRARY = null;
 let ROOM_MATERIALS = null; // the pack's content/room-materials.json (engine/room-materials.js); null without the file
 let AREA_EVENTS = null; // the pack's content/area-events.json, checked once (engine/area-events.js); null without the file
@@ -123,9 +127,6 @@ function bindGame(rec) {
   CONTENT = rec ? library.contentDir(rec) : CONTENT_DIR; // campaign pack (read-only)
   UPLOADS = path.join(GAME_DIR, "uploads");
   MAP_UPLOADS = path.join(GAME_DIR, "map-uploads");
-  MAP_CONFIGS = path.join(GAME_DIR, "map-configs");
-  MAP_NAMES = path.join(GAME_DIR, "map-names.json");
-  STATE_FILE = path.join(GAME_DIR, "state.json");
   BACKUPS = path.join(GAME_DIR, "backups"); // the DM's saved-game backups (/api/v1/game/backups)
   MANIFEST = (() => { try { return CampaignManifest.loadManifest(CONTENT, m => console.error("campaign.json: " + m)); } catch (e) { console.error("campaign.json was not used: " + e.message); return null; } })();
   EXTRA_NOTES = checkedExtraNotes(MANIFEST ? MANIFEST.extraNotes : []); // campaign.json "extraNotes", checked on the disk once
@@ -141,10 +142,10 @@ function bindGame(rec) {
   THEME = (() => { try { return CampaignTheme.loadTheme(CONTENT); } catch (e) { console.error("content/theme.json was not used: " + e.message); return null; } })();
   TITLE = rec && rec.layout !== "root" ? (MANIFEST && MANIFEST.title) || rec.campaign.title || DEPLOYMENT_TITLE : DEPLOYMENT_TITLE;
   mapNames = {};
-  try { mapNames = JSON.parse(fs.readFileSync(MAP_NAMES, "utf8")); } catch {}
+  try { mapNames = roomSetups.loadNames(GAME_ID); } catch {}
   fs.mkdirSync(UPLOADS, { recursive: true });
   fs.mkdirSync(MAP_UPLOADS, { recursive: true });
-  fs.mkdirSync(MAP_CONFIGS, { recursive: true });
+  roomSetups.prepare(GAME_ID);
   fs.mkdirSync(BACKUPS, { recursive: true });
   CREATURE_FORMS = CreatureForms.checked(MANIFEST ? MANIFEST.creatureForms : [], CONTENT, m => console.error(m));
 }
@@ -672,25 +673,18 @@ const GAME_START = JSON.stringify(state), freshGame = () => JSON.parse(GAME_STAR
 // not a game at all) is never overwritten: it is set aside as state.corrupt-<time>.json for repair by hand, the reason is
 // logged, and the game starts empty. If it cannot even be set aside the server stops rather than save over it.
 function loadState() {
-  let text;
-  try { text = fs.readFileSync(STATE_FILE, "utf8"); } catch (e) { if (e.code === "ENOENT") return null; return setAsideState(e); }
-  try {
-    const stored = JSON.parse(text);
-    if (!stored || typeof stored !== "object" || Array.isArray(stored)) throw new Error("the file does not hold a game");
-    return stored;
-  } catch (e) { return setAsideState(e); }
-}
-function setAsideState(reason) {
-  const aside = path.join(GAME_DIR, "state.corrupt-" + new Date().toISOString().replace(/[:.]/g, "-") + ".json");
-  try {
-    try { fs.renameSync(STATE_FILE, aside); } catch { fs.copyFileSync(STATE_FILE, aside); }
-  } catch (e) {
-    console.error("\n*** THE SAVED GAME COULD NOT BE READ AND COULD NOT BE SET ASIDE ***\n" + STATE_FILE + ": " + reason.message + "\n" + e.message +
+  let saved;
+  try { saved = gameStates.load(GAME_ID); }
+  catch (e) {
+    if (e.code !== "STATE_NOT_SET_ASIDE") throw e;
+    console.error("\n*** THE SAVED GAME COULD NOT BE READ AND COULD NOT BE SET ASIDE ***\n" + e.place + ": " + e.reason.message + "\n" + e.message +
       "\nThe server stops here so that the file is not overwritten. Repair or move the file, then start again.\n");
     process.exit(1);
   }
-  console.error("\n*** THE SAVED GAME COULD NOT BE READ ***\n" + STATE_FILE + ": " + reason.message +
-    "\nIt was kept as " + aside + " and the game starts EMPTY.\nTo get the game back: stop the server, repair that file (or take a backup) and put it back as state.json.\n");
+  if (saved.found === "game") return saved.state;
+  if (saved.found === "unreadable")
+    console.error("\n*** THE SAVED GAME COULD NOT BE READ ***\n" + saved.place + ": " + saved.reason.message +
+      "\nIt was kept as " + saved.keptAs + " and the game starts EMPTY.\nTo get the game back: stop the server, repair that file (or take a backup) and put it back as state.json.\n");
   return null;
 }
 // ----- rooms the campaign pack renumbered since the game was saved (docs/upgrade-guide.md) -----
@@ -739,28 +733,24 @@ function renumberSavedRooms(warn) {
     (dropped.length ? " Kept under the new name only (the old entry was left out): " + dropped.slice(0, 10).join(", ") + "." : ""));
   return plan.size;
 }
-// The DM's own room setups (map-configs/<hash of the map address>.json) of rooms the campaign renumbered: each is moved to the
+// The DM's own room setups (storage/legacy/room-setups.js) of rooms the campaign renumbered: each is moved to the
 // room's address now, with the address inside it changed and nothing else. A room that already has a setup of its own under
-// its new address keeps it, and the old file is left where it is and said. Run when a game is loaded, not on a dry run.
+// its new address keeps it, and the old one is left where it is and said. Run when a game is loaded, not on a dry run.
 function renumberMapConfigs(warn) {
-  let files;
-  try { files = fs.readdirSync(MAP_CONFIGS).filter(f => /^[0-9a-f]{64}\.json$/.test(f)); } catch { return 0; }
+  let setups;
+  try { setups = roomSetups.list(GAME_ID); } catch { return 0; }
   let moved = 0, maps = null;
-  for (const f of files) {
-    const file = path.join(MAP_CONFIGS, f);
+  for (const setup of setups) {
     try {
-      const raw = readMapConfigFile(file); if (!raw) continue;
+      const raw = setup.load(); if (!raw) continue;
       const config = JSON.parse(raw);
-      if (!config || typeof config !== "object" || typeof config.map !== "string" || mapConfigFile(config.map) !== file) continue;
+      if (!config || typeof config !== "object" || typeof config.map !== "string" || !setup.isOf(config.map)) continue;
       const to = MapConfiguration.renumberedRooms(maps = maps || catalog().maps, [config.map]).get(config.map);
       if (!to) continue;
-      const target = mapConfigFile(to), tmp = target + ".tmp";
-      if (fs.existsSync(target)) { warn("The room setup saved for " + config.map + " was not moved: " + to + " has one of its own."); continue; }
-      try { fs.writeFileSync(tmp, JSON.stringify({ ...config, map: to })); fs.renameSync(tmp, target); }
-      finally { try { fs.unlinkSync(tmp); } catch {} }
-      fs.unlinkSync(file); moved++;
+      if (!roomSetups.move(GAME_ID, config.map, to, JSON.stringify({ ...config, map: to }))) { warn("The room setup saved for " + config.map + " was not moved: " + to + " has one of its own."); continue; }
+      moved++;
       warn("The room setup saved for " + config.map + " now belongs to " + to + " (the campaign renumbered the room).");
-    } catch (e) { warn("A saved room setup (" + f + ") could not be looked at for renumbered rooms: " + e.message); }
+    } catch (e) { warn("A saved room setup (" + setup.name + ") could not be looked at for renumbered rooms: " + e.message); }
   }
   if (moved) { catCache = null; try { dropVision(); } catch {} } // (at start-up nothing is prepared yet)
   return moved;
@@ -1137,20 +1127,16 @@ function putSheetToken(sh, map, at) { // move (or create) a hero's token into a 
 }
 let saveTimer = null;
 // The game is always written to a second file first, flushed to the disk and then put in the place of state.json in one step
-// (engine/safe-write.js), so a crash, a power cut or a full disk in the middle of a save leaves the previous save whole.
+// (storage/legacy/game-state.js), so a crash, a power cut or a full disk in the middle of a save leaves the previous save whole.
 // save() writes a moment later (many actions arrive together);
 // save(true) writes now and lets a failure reach the caller. A later save that fails is logged and tried again.
 // How the last save went, for GET /api/health: memory only. No save yet in this run counts as fine.
 const saveHealth = { ok: true, at: null, error: null };
 function writeState() {
-  try { writeStateFile(); }
+  try { gameStates.save(GAME_ID, stateText()); }
   catch (e) { Object.assign(saveHealth, { ok: false, error: e.message }); throw e; }
   Object.assign(saveHealth, { ok: true, at: new Date().toISOString(), error: null });
   if (typeof keepHeroes === "function") keepHeroes(); // (tests run the save on its own)
-}
-function writeStateFile() {
-  // On Windows the swap is refused for as long as another program (a backup, a virus scanner) has state.json open: tried again at once
-  SafeWrite.replaceFile(STATE_FILE, stateText(), { retries: 20 });
 }
 // At a trusted table a screen is its chosen hero, not the name typed on it (docs/saved-heroes.md): the hero it chooses becomes
 // that name's, so everything that goes by a hero's player (its token, rolls asked of it, private lines, deleting it, a group
@@ -1376,7 +1362,7 @@ function deriveCatalogs() {
 // The engine modules are CommonJS. The bundle wraps each one in a function and gives them a small require, then puts them on
 // globalThis.DiabolicEngine (and the derived-sheet API on globalThis.DeriveSheet), so the character builder derives a sheet in
 // the page with the very code the server uses on save. Built once per start; the ETag lets a browser keep its copy.
-const ENGINE_MODULES = { races: "races-2014", classes: "classes-2014", subclasses: "subclasses-2014", backgrounds: "backgrounds-2014",
+const ENGINE_MODULES = { rulesets: "rulesets", races: "races-2014", classes: "classes-2014", subclasses: "subclasses-2014", backgrounds: "backgrounds-2014",
   multiclass: "multiclass-2014", build: "character-build", options: "class-options-2014", spellcasting: "spellcasting-2014", effects: "effects",
   abilities: "abilities-2014", featureNotes: "feature-notes-2014", derive: "derive-sheet", buildSheet: "build-sheet", heroGrowth: "hero-growth", heroSpells: "hero-spells",
   contentCatalog: "content-catalog", rulesCatalog: "rules-catalog", heroFile: "hero-file" };
@@ -1810,7 +1796,7 @@ function mapVision(url) {
     const room = catalog().maps.find(m => m.url === url), cols = state.grid[url] || (room && room.cols) || 30;
     const campaign = (() => { try { const n = MapConfiguration.campaignFilename(url); return n ? path.join(CONTENT, "content", "map-configs", n) : ""; } catch { return ""; } })();
     const stamp = f => { try { const st = fs.statSync(f); return st.mtimeMs + ":" + st.size; } catch (e) { return e.code || "?"; } };
-    const sig = JSON.stringify([stamp(mapConfigFile(url)), campaign && stamp(campaign), room ? [room.width, room.height, room.calibration || null] : null, cols,state.roomLightState?.[url]?.extinguished||[],state.darknessDoorState?.[url]||null]);
+    const sig = JSON.stringify([roomSetups.stamp(GAME_ID, url), campaign && stamp(campaign), room ? [room.width, room.height, room.calibration || null] : null, cols,state.roomLightState?.[url]?.extinguished||[],state.darknessDoorState?.[url]||null]);
     const kept = visionEngines.get(url);
     if (kept && kept.sig === sig) return kept.vision;
     visionLogged.delete(url);
@@ -10933,11 +10919,10 @@ function sendFile(res, file, extra = {}) {
 function safeJoin(root, rel) { const p = path.resolve(root, "." + path.sep + rel); return p.startsWith(root + path.sep) ? p : null; }
 
 // Map configuration and the DM's opt-in preference. Runtime vision (mapVision) reads both.
-function mapConfigFile(url) {
-  return path.join(MAP_CONFIGS, crypto.createHash("sha256").update(url).digest("hex") + ".json");
-}
-function readMapConfigFile(file) {
-  if (!file) return null;
+// A game's own setups are kept by storage/legacy/room-setups.js; this reads one the campaign ships.
+function readShippedMapConfig(name) {
+  if (!name) return null;
+  const file=path.join(CONTENT,"content","map-configs",name);
   try {
     if (fs.statSync(file).size > MapConfiguration.MAX_BYTES) throw new Error("Configuration exceeds size limit");
     return fs.readFileSync(file,"utf8");
@@ -10945,8 +10930,8 @@ function readMapConfigFile(file) {
 }
 function resolvedMapConfig(url) {
   return MapConfiguration.resolveConfiguration(url,
-    () => readMapConfigFile(mapConfigFile(url)),
-    () => { const name=MapConfiguration.campaignFilename(url); return name ? readMapConfigFile(path.join(CONTENT,"content","map-configs",name)) : null; });
+    () => roomSetups.load(GAME_ID,url),
+    () => readShippedMapConfig(MapConfiguration.campaignFilename(url)));
 }
 function hasVisionSetup(config) {
   const v=config?.vision;
@@ -10963,13 +10948,12 @@ function mapConfigStatus(url) {
   const applied=state.visionEnabled[url]===true ? mapVision(url) : null;
   return {...r, revision:mapConfigRevision(r), visionSetup, enabled: visionSetup && state.visionEnabled[url]===true, runtimeActive:!!applied && !applied.failed};
 }
-function writeMapConfiguration(url,config) {
+function mapConfigText(url,config) { // what is kept of a setup
   const raw=JSON.stringify(MapConfiguration.validateEnvelope(config,url));
   if(Buffer.byteLength(raw)>MapConfiguration.MAX_BYTES) throw new Error("Configuration exceeds stored size limit");
-  const file=mapConfigFile(url),tmp=file+".tmp";
-  try { fs.writeFileSync(tmp,raw); fs.renameSync(tmp,file); }
-  finally { try { fs.unlinkSync(tmp); } catch(e) { if(e.code!=="ENOENT") console.error("Configuration temporary file cleanup failed",e); } }
+  return raw;
 }
+function writeMapConfiguration(url,config) { roomSetups.save(GAME_ID,url,mapConfigText(url,config)); }
 // The checks of a save, with nothing written. Shared by the save action and a loaded room setup file.
 function checkedMapSave(url,configuration) {
   const config=MapConfiguration.validateEnvelope(configuration,url);
@@ -11042,8 +11026,7 @@ function mapConfigAction(a) {
     if(regions.length) next.regions=regions; else delete next.regions;
     writeMapConfiguration(a.url,next);
   } else if(a.type==="clear") {
-    const file=mapConfigFile(a.url);
-    try { fs.unlinkSync(file); } catch(e) { if(e.code!=="ENOENT") throw e; }
+    try { roomSetups.remove(GAME_ID,a.url); } catch(e) { if(e.code!=="ENOENT") throw e; }
     if (!resolvedMapConfig(a.url).configuration) {
       delete state.visionEnabled[a.url]; save(true);
     }
@@ -11051,12 +11034,12 @@ function mapConfigAction(a) {
     const resolved=resolvedMapConfig(a.url), current=resolved.configuration;
     if(current && resolved.source==="override") {
       const name=MapConfiguration.campaignFilename(a.url);
-      const defaults=MapConfiguration.resolveConfiguration(a.url,()=>null,()=>name?readMapConfigFile(path.join(CONTENT,"content","map-configs",name)):null).configuration;
+      const defaults=MapConfiguration.resolveConfiguration(a.url,()=>null,()=>readShippedMapConfig(name)).configuration;
       const next={...current};
       if(defaults?.grid) next.grid=defaults.grid; else delete next.grid;
       const sameVision=defaults && JSON.stringify([next.vision,next.doorIds,next.lightIds,next.terrain,next.regions])===JSON.stringify([defaults.vision,defaults.doorIds,defaults.lightIds,defaults.terrain,defaults.regions]);
       if(sameVision || (!defaults && !hasVisionSetup(next) && !next.grid && !next.terrain?.length && !next.regions?.length)) {
-        fs.unlinkSync(mapConfigFile(a.url));
+        roomSetups.remove(GAME_ID,a.url);
         if(!resolvedMapConfig(a.url).configuration) { delete state.visionEnabled[a.url]; save(true); }
       } else writeMapConfiguration(a.url,next);
     }
@@ -11075,11 +11058,11 @@ function mapConfigAction(a) {
   return mapConfigChanged(a.url,gridBefore,a.type==="clear");
 }
 // ----- room setups carried from one game to another (engine/map-setup-bundle.js) -----
-// The file holds the saved setup (the override file) of every map of this game that has one, and nothing else.
+// The file holds the saved setup (the DM's own) of every map of this game that has one, and nothing else.
 function mapSetupsExport() {
   const entries=[];
   for(const m of catalog().maps) {
-    const saved=MapConfiguration.resolveConfiguration(m.url,()=>readMapConfigFile(mapConfigFile(m.url)),()=>null).configuration;
+    const saved=MapConfiguration.resolveConfiguration(m.url,()=>roomSetups.load(GAME_ID,m.url),()=>null).configuration;
     if(saved) entries.push({map:m.url,configuration:saved});
   }
   return MapSetupBundle.pack(entries);
@@ -11091,27 +11074,26 @@ function mapSetupsPlan(text) {
   const {applicable,missing}=MapSetupBundle.plan(read.entries,maps.map(m=>m.url));
   const jobs=[], problems=[...read.problems];
   for(const e of applicable) {
-    const name=maps.find(m=>m.url===e.map).name, file=mapConfigFile(e.map);
-    try { jobs.push({url:e.map,name,file,config:checkedMapSave(e.map,e.configuration),replaces:fs.existsSync(file)}); }
+    const name=maps.find(m=>m.url===e.map).name;
+    try { jobs.push({url:e.map,name,config:checkedMapSave(e.map,e.configuration),replaces:roomSetups.exists(GAME_ID,e.map)}); }
     catch(e) { problems.push(e.message==="Grid must contain a complete square inside the map"?"The setup for "+name+" was left out because its grid does not fit this game's picture of that map.":"The setup for "+name+" was left out: "+e.message); }
   }
   return {jobs,answer:{rooms:jobs.map(j=>({map:j.url,name:j.name,replaces:j.replaces})),missing:missing.map(e=>e.map),problems}};
 }
-// All or nothing. Each file is written as a save writes it; when one cannot be written, those already written are put
-// back as they were (or taken away, where there was none) before anything else is told of them.
+// All or nothing. Each setup is written as a save writes it; when one cannot be written, those already written are put
+// back as they were (or taken away, where there was none) before anything else is told of them (roomSetups.together).
 function mapSetupsApply(jobs) {
-  const before=jobs.map(j=>{ try { return fs.readFileSync(j.file); } catch(e) { if(e.code==="ENOENT") return null; throw e; } });
-  const grids=jobs.map(j=>mapGridText(j.url));
-  let done=0;
-  try { for(;done<jobs.length;done++) writeMapConfiguration(jobs[done].url,jobs[done].config); }
-  catch(e) {
+  let grids;
+  try {
+    roomSetups.together(GAME_ID,jobs.map(j=>j.url),save=>{
+      grids=jobs.map(j=>mapGridText(j.url));
+      for(const j of jobs) save(j.url,mapConfigText(j.url,j.config));
+    });
+  } catch(e) {
+    if(!e.notPutBack) throw e; // what is there now could not be read: nothing was written
     console.error("Room setups could not be loaded",e);
-    let lost=0;
-    while(done-->0) {
-      const file=jobs[done].file,tmp=file+".tmp";
-      try { if(before[done]===null) fs.unlinkSync(file); else { fs.writeFileSync(tmp,before[done]); fs.renameSync(tmp,file); } }
-      catch(x) { lost++; console.error("Room setup could not be put back",jobs[done].url,x); }
-    }
+    const lost=e.notPutBack.length;
+    for(const {map,error} of e.notPutBack) console.error("Room setup could not be put back",map,error);
     catCache=null; for(const j of jobs) dropVision(j.url);
     throw new Error("Nothing was loaded: a room setup could not be written. "+(lost
       ? lost+" of the setups written before it could not be put back as "+(lost===1?"it was":"they were")+". Check those rooms."
@@ -11400,11 +11382,6 @@ function retireUploadedMap(full) {
   const dir = fs.mkdtempSync(path.join(GAME_DIR, ".map-delete-"));
   try { fs.renameSync(full, path.join(dir, "image")); }
   finally { cleanupMapStage(dir); }
-}
-function writeMapNames(names) {
-  const tmp = MAP_NAMES + ".tmp";
-  try { fs.writeFileSync(tmp, JSON.stringify(names)); fs.renameSync(tmp, MAP_NAMES); }
-  finally { try { fs.unlinkSync(tmp); } catch (e) { if (e.code !== "ENOENT") console.error("Map name staging cleanup failed", e); } }
 }
 function refreshMapClients(includeState) {
   catCache = null;
@@ -11734,6 +11711,7 @@ function route(req, res, url, p) {
   if (p.startsWith("/granted/")) return grantedRoute(res, p);
   if (p === "/engine/map-grid.js") return sendFile(res,path.join(__dirname,"engine","map-grid.js"));
   if (p === "/engine/monster-statblock.js") return sendFile(res,path.join(__dirname,"engine","monster-statblock.js")); // the Creator's page reads and previews a stat block with the server's own engine
+  if (p === "/engine/rulesets.js") return sendFile(res,path.join(__dirname,"engine","rulesets.js")); // the wizards offer the rulesets the server knows
   if (p === "/engine/creature-profiles.js") return sendFile(res,path.join(__dirname,"engine","creature-profiles.js")); // the DM's panel reads a pack profile with the server's own engine
   if (p === "/engine/party-ledger.js") return sendFile(res,path.join(__dirname,"engine","party-ledger.js")); // the page reads a hero's things and points with the server's own rules
   if (p === "/engine/map-drawings.js") return sendFile(res,path.join(__dirname,"engine","map-drawings.js")); // the page thins a freehand stroke with the module's own simplify
@@ -11971,7 +11949,7 @@ function route(req, res, url, p) {
           const name = mapName(action.name);
           if (campaignMapNameTaken(name, catalog().maps)) return fail(res, 409, "NAME_TAKEN", "A campaign room already uses that name.");
           const names = { ...mapNames, [file]: name };
-          writeMapNames(names); mapNames = names;
+          roomSetups.saveNames(GAME_ID, names); mapNames = names;
         } else if (action.type === "delete") {
           const start = catalog().maps.find(m => !m.custom && /^00 Start\b/i.test(m.name)) || catalog().maps.find(m => !m.custom);
           if (!start) return fail(res, 409, "NO_START_MAP", "A campaign start map is required before deletion");
@@ -12009,10 +11987,10 @@ function route(req, res, url, p) {
             refreshMapClients(true);
             return fail(res, 500, "MAP_DELETE_FAILED", "Could not remove map; game state was saved. Retry deletion.");
           }
-          try { fs.unlinkSync(mapConfigFile(map.url)); } catch(e) { if(e.code!=="ENOENT") console.error("Map configuration cleanup failed",e); }
+          try { roomSetups.remove(GAME_ID, map.url); } catch(e) { if(e.code!=="ENOENT") console.error("Map configuration cleanup failed",e); }
           mapDimensionCache.delete(full);
           delete mapNames[file];
-          try { writeMapNames(mapNames); } catch (e) { console.error("Map name cleanup failed", e); }
+          try { roomSetups.saveNames(GAME_ID, mapNames); } catch (e) { console.error("Map name cleanup failed", e); }
         } else return fail(res, 400, "BAD_ACTION", "Unknown map action");
         refreshMapClients(true);
         res.writeHead(204); res.end();
@@ -12387,33 +12365,42 @@ function visionAtStart() {
 // The server leaves the running game and runs another: the one left is saved first, every screen is told the game changed
 // and disconnected (each goes back to its join screen), and the other game is loaded through the same checks as state.json
 // at start. A game that has never been played starts fresh from its pinned campaign. Nothing of the game left is changed.
+// The switch is made when games/active.json names the other game. Until then any failure goes back to the game left, as it was
+// in memory (its files are not read again), and no screen notices; after that nothing fails the switch.
 function useGame(rec) {
   clearTimeout(saveTimer); saveTimer = null;
   try { writeState(); } // the game left is saved now; when that fails nothing is switched
-  catch (e) { throw Object.assign(new Error("The running game could not be saved (" + e.message + "), so it was not left."), { code: "SAVE_FAILED" }); }
-  const before = GAME_RECORD;
-  bindGame(rec && rec.layout === "root" ? null : rec);
-  catCache = null; clueTitleCache = null; sceneCache = { at: 0, rooms: {} }; rulesCache = { at: 0, pack: "", cat: null, warned: "" }; mapDimensionCache.clear();
+  catch (e) { save(); throw Object.assign(new Error("The running game could not be saved (" + e.message + "), so it was not left."), { code: "SAVE_FAILED" }); } // (save: the waiting save is tried again)
+  const before = { rec: GAME_RECORD, state, explored, ledger: combatMovement.snapshot(state), health: { ...saveHealth } };
+  const bind = r => { try { bindGame(r); } finally { catCache = null; clueTitleCache = null; sceneCache = { at: 0, rooms: {} }; rulesCache = { at: 0, pack: "", cat: null, warned: "" }; mapDimensionCache.clear(); } };
+  let writing = false;
   try {
+    bind(rec && rec.layout === "root" ? null : rec);
     const stored = loadState();
     adoptGame(stored);
     if (!stored) { seedNewGame(); visionAtStart(); }
     reconcileRoomStates();
+    writing = true;
+    if (!gameStates.exists(GAME_ID)) save(true); // a new game is on disk from its first moment (autosave keeps it there)
+    library.setActive(GAME_ID);
   } catch (e) {
-    bindGame(before);
-    catCache = null; clueTitleCache = null; sceneCache = { at: 0, rooms: {} }; rulesCache = { at: 0, pack: "", cat: null, warned: "" }; mapDimensionCache.clear();
-    adoptGame(loadState());
-    throw e;
+    state = before.state; explored = before.explored; combatMovement.restore(state, before.ledger); Object.assign(saveHealth, before.health);
+    try { bind(before.rec); } catch (x) { console.error("Going back to game " + GAME_ID + " was not clean: " + x.message); } // its files are bound before anything that can fail
+    dropVision();
+    if (!writing) throw e;
+    console.error("The game was not switched: " + e.message);
+    throw Object.assign(new Error("The other game could not be opened because the server could not write to its disk" + (e.code ? " (" + e.code + ")" : "") + ", so the running game was not left."), { code: "SAVE_FAILED" });
   }
   dropVision(); exploredAt.clear(); carriedTold.clear(); newDmContentKey(); // the DM's content key is the game's own
-  if (!fs.existsSync(STATE_FILE)) save(true); // a new game is on disk from its first moment (autosave keeps it there)
-  library.setActive(GAME_ID); library.touch(GAME_ID);
+  playedNow(GAME_ID);
   keepHeroes();
   for (const c of [...clients]) { retiredConnections.add(c.id); try { send(c, { type: "gameChanged", game: { id: GAME_ID, title: TITLE } }); c.res.end(); } catch {} clients.delete(c); }
   if (retiredConnections.size > 5000) retiredConnections.clear();
   presence();
   console.log("Now running game " + GAME_ID + " (" + TITLE + ", content " + CONTENT + ").");
 }
+// The date a game was last played: not worth a failed request.
+function playedNow(id) { try { library.touch(id); } catch (e) { console.error("The last-played date of game " + id + " was not saved: " + e.message); } }
 // The running game as a screen is told it in its hello: id, name and mode, and the players' join code for the DM's screen
 // only. Read only: the root game's record is not made here.
 function helloGame(c) {
@@ -12517,7 +12504,14 @@ function dashboardRoute(req, res, url, p) {
       const off = mode === "authoring" && toolOff(p); if (off) return refuse(off.status, off.code, off.message);
       const { game, dmKey } = library.createGame({ campaignRef: c.ref, name: input.name, mode, openDm: input.by === "player" });
       try { useGame(game); }
-      catch (e) { if (e.code === "SAVE_FAILED") return refuse(507, "SAVE_FAILED", e.message + " The new game is kept and can be resumed."); throw e; }
+      catch (e) {
+        // nobody has been given this game's DM key, so it is not kept: starting again makes a new one
+        let left = "";
+        try { library.deleteGame(game.id, GAME_ID); }
+        catch (x) { console.error("The game that was not started could not be removed", x); left = " It is still in the list of games and can be deleted."; }
+        if (e.code === "SAVE_FAILED") return refuse(507, "SAVE_FAILED", e.message + " The new game was not started." + left);
+        throw e;
+      }
       // Phase 10: in protected mode the DM's signed-in session is the DM of every game, so no DM key goes to the browser to keep.
       // The game still has one (only its hash is stored), for a deployment that goes back to the trusted table: the passphrase
       // then gives a new one (POST /api/games/{id}/dm-key).
@@ -12565,7 +12559,7 @@ function dashboardRoute(req, res, url, p) {
       const off = g.mode === "authoring" && toolOff("/api/games/{id}/resume"); if (off) return refuse(off.status, off.code, off.message);
       try { useGame(g); }
       catch (e) { if (e.code === "SAVE_FAILED") return refuse(507, "SAVE_FAILED", e.message); throw e; }
-    } else library.touch(g.id);
+    } else playedNow(g.id);
     return json(200, { game: GameLibrary.publicGame(library.game(g.id), { withCode: true }) });
   }
   return refuse(404, "NOT_FOUND", "Not found.");
@@ -12756,7 +12750,7 @@ function libraryPackageRoute(req, res, url, p) {
   if (p === "/api/library/validate") return json(200, Creator.validatePack(c.dir));
   const tmp = path.join(DATA, ".export-" + crypto.randomBytes(6).toString("hex") + ".zip");
   // a pack without campaign.json (the Halloween campaign) plays with every feature on: its export says so, as a copy of it does
-  const manifest = { version: 1, ruleset: "5e-2014", id: c.id, title: c.title, ...(c.description ? { description: c.description } : {}), schemaVersion: GameLibrary.SCHEMA_VERSION,
+  const manifest = { version: 1, ruleset: Rulesets.DEFAULT, id: c.id, title: c.title, ...(c.description ? { description: c.description } : {}), schemaVersion: GameLibrary.SCHEMA_VERSION,
     status: "published", features: Object.fromEntries(CampaignManifest.FEATURES.map(k => [k, true])) };
   try { const out = CampaignPackage.exportZip(c.dir, tmp, { top: c.id, manifest }); if (out.left.length) console.log("Campaign " + c.ref + " exported without " + out.left.length + " file(s) a campaign does not have (" + out.left.slice(0, 3).join(", ") + ")."); }
   catch (e) { try { fs.unlinkSync(tmp); } catch {} return e instanceof CampaignPackage.PackageError ? refuse(e.status, e.code, e.message) : (console.error("Campaign export failed", e), refuse(500, "SERVER", "The campaign could not be exported (" + e.message + ").")); }

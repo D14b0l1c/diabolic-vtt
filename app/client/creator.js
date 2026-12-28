@@ -4,9 +4,9 @@
 // Events, Goals (by chapter), Rules (house rules and the campaign's own options), and Check and export. Everything is written on the server (routes /api/creator/...), which checks who asks, what is
 // sent and how large it is; this page only asks. No inline style or handler (the page's security policy allows none).
 (function (root, factory) {
-  if (typeof module === "object" && module.exports) module.exports = factory();
-  else root.CreatorPanel = factory();
-})(typeof globalThis === "object" ? globalThis : this, function () {
+  if (typeof module === "object" && module.exports) module.exports = factory(require("../engine/rulesets.js"));
+  else root.CreatorPanel = factory(root.Rulesets); // /engine/rulesets.js, loaded before this file
+})(typeof globalThis === "object" ? globalThis : this, function (Rulesets) {
   // a number field's value as the server wants it: a whole number, or undefined when empty
   const num = v => (v === "" || v == null || !Number.isFinite(Number(v)) ? undefined : Number(v));
   // The creature the form describes, as POST /api/creator/creature takes it. Pure, so the tests can run it.
@@ -69,7 +69,7 @@
     return `<form data-form="settings"><p class="hint">What the Start list and the table show. The campaign's id (${esc(c.id)}) never changes.</p>
       ${input("title", "Title", c.title, 'maxlength="120" required')}
       <label>About it <textarea name="description" maxlength="500" rows="3">${esc(c.description)}</textarea></label>
-      <label>Rules <select name="ruleset"><option value="5e-2014">Fifth edition (2014 rules)</option></select></label>
+      <label>Rules <select name="ruleset">${Rulesets.list().map(r => `<option value="${esc(r.id)}"${r.id === c.ruleset ? " selected" : ""}>${esc(r.label)}</option>`).join("")}</select></label>
       <fieldset><legend>Colours</legend><label>Accent <input type="color" name="accent" value="${esc(colors.accent || "#c8a24a")}"></label>
       <label>Background <input type="color" name="bg" value="${esc(colors.bg || "#14121a")}"></label><label><input type="checkbox" name="plainColours"${c.theme ? "" : " checked"}> Use the standard colours</label></fieldset>
       <fieldset><legend>Features</legend>${Object.entries(c.featureLabels).map(([k, label]) => `<label><input type="checkbox" name="f:${k}"${c.features[k] ? " checked" : ""}> ${esc(label)}</label>`).join("")}</fieldset>

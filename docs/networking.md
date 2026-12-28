@@ -17,6 +17,8 @@ The Compose file maps host TCP port 30000 to container port 3000. Open http://lo
 
 The DM's **Party** tab has a **Saved-game backups** block: **Back up now** before a session, **Restore** after a mistake, **Download** a backup or **Import a saved game** file (10 MB at most; it is checked and kept as a backup, and played only once restored). A restore first backs up the game being played, then every screen is sent the restored game. Backups live in the data volume: `backups/game-*.json` (newest 20), `backups/before-restore-*.json` (newest 10) and the campaign reset's own `state-before-reset-*.json` (newest 10). The same is available to a connected DM screen at `/api/v1/game/backups` (see [api.md](api.md)).
 
+These hold one game each and are in the same volume as the game. For all games, heroes, pictures and campaigns, kept outside the volume, see [Back up everything, and get it back](backup-and-restore.md).
+
 ## Offline: local LAN or home lab
 
 Find the host's LAN IP (Linux: `ip -br address`; Windows: `ipconfig`; macOS: network settings). Share a URL such as `http://192.168.1.50:30000` (substitute the actual host address) with players on the same trusted network. No overlay client is required. Check that guest Wi-Fi isolation and firewall settings do not block communication.

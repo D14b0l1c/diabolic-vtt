@@ -198,6 +198,7 @@ You don't need this. The Compose file runs everything in one container. To run a
 | Update after downloading a new version | `docker compose up -d --build` |
 | See whether it is running | `docker ps` |
 | See its log | `docker logs diabolic-vtt` |
+| Back up every game, hero and campaign, or get them back | [Back up everything, and get it back](backup-and-restore.md) |
 | Erase every saved game and every campaign you made, and start fresh | `docker compose down -v` (this cannot be undone) |
 
 Optional extras (rulebook PDFs, protected mode for games others can reach, local AI, playing over the internet) are in the [README](../README.md), the [security model](security-model.md), the [local AI walkthrough](local-ai-walkthrough.md) and [networking](networking.md).

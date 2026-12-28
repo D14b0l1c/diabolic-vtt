@@ -4,7 +4,7 @@
 (function (root) {
   "use strict";
   const node = typeof module === "object" && module && module.exports;
-  const nodeEngine = node ? { races: require("../engine/races-2014.js"), classes: require("../engine/classes-2014.js"), subclasses: require("../engine/subclasses-2014.js"),
+  const nodeEngine = node ? { rulesets: require("../engine/rulesets.js"), races: require("../engine/races-2014.js"), classes: require("../engine/classes-2014.js"), subclasses: require("../engine/subclasses-2014.js"),
     backgrounds: require("../engine/backgrounds-2014.js"), multiclass: require("../engine/multiclass-2014.js"), build: require("../engine/character-build.js"),
     options: require("../engine/class-options-2014.js"), spellcasting: require("../engine/spellcasting-2014.js"), derive: require("../engine/derive-sheet.js"),
     buildSheet: require("../engine/build-sheet.js") } : null;
@@ -56,7 +56,7 @@
     return Object.fromEntries(KEYS.map(k => [k, STANDARD[order.indexOf(k)]]));
   }
   function newBuild(classId = "fighter") {
-    return { version: 1, ruleset: "5e-2014", race: { id: "human" }, backgroundId: null, baseAbilities: suggestAbilities(classId), abilityMethod: "standard",
+    return { version: 1, ruleset: E().rulesets.DEFAULT, race: { id: "human" }, backgroundId: null, baseAbilities: suggestAbilities(classId), abilityMethod: "standard",
       advancement: [{ classId }], subclasses: {}, choices: { skills: {}, tools: {}, options: {} }, equipment: [], spells: [] };
   }
   // { derived } or { error }: a build the engine cannot read gives a message, never an exception
@@ -68,7 +68,7 @@
   // ---------- race ----------
   const hintCache = new Map();
   function raceFacts(race) { // what a race gives, read off a derived sheet with every score at 10
-    const d = E().derive.deriveSheet({ version: 1, ruleset: "5e-2014", race, baseAbilities: Object.fromEntries(KEYS.map(k => [k, 10])), advancement: [{ classId: "fighter" }] }, {});
+    const d = E().derive.deriveSheet({ version: 1, ruleset: E().rulesets.DEFAULT, race, baseAbilities: Object.fromEntries(KEYS.map(k => [k, 10])), advancement: [{ classId: "fighter" }] }, {});
     const bonus = KEYS.filter(k => d.abilities[k].permanent !== 10).map(k => signed(d.abilities[k].permanent - 10) + " " + ABIL_NAME[k]);
     const traits = d.features.filter(f => f.source === "race").map(f => f.name);
     return [bonus.join(", "), "speed " + d.speed + " ft.", d.size, d.senses.darkvision ? "sees in the dark " + d.senses.darkvision + " ft." : "", "speaks " + d.languages.join(", "),

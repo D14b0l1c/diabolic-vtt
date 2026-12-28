@@ -29,6 +29,7 @@ const RoomMaterials = require("./room-materials.js");
 const MapConfiguration = require("./map-configuration.js");
 const RulesCatalog = require("./rules-catalog.js");
 const GoalRules = require("./goal-rules.js");
+const Rulesets = require("./rulesets.js");
 
 const LIMITS = Object.freeze({
   packBytes: 300e6,        // the whole campaign folder
@@ -100,7 +101,7 @@ function putSettings(dir, input) {
   if (input.title !== undefined) { const t = short(input.title, 120); if (!t) bad("A campaign needs a title."); next.title = t; }
   // an empty description is not written into a campaign.json that has none (a re-save of the form changes nothing)
   if (input.description !== undefined) { const d = short(input.description, 500); if (d || raw.description !== undefined) next.description = d; }
-  if (input.ruleset !== undefined) { if (input.ruleset !== "5e-2014") bad('The ruleset must be "5e-2014": it is the one this version of the tabletop plays.', "BAD_RULESET"); next.ruleset = "5e-2014"; }
+  if (input.ruleset !== undefined) { if (!Rulesets.isSupported(input.ruleset)) bad(`The ruleset must be "${Rulesets.DEFAULT}": it is the one this version of the tabletop plays.`, "BAD_RULESET"); next.ruleset = input.ruleset; }
   if (input.features !== undefined) {
     if (!record(input.features)) bad("The features were not a list of switches.");
     const f = { ...(record(raw.features) ? raw.features : {}) };

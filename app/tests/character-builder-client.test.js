@@ -560,7 +560,7 @@ test("starting equipment: the first class's choices as drop-downs, added in one 
 });
 
 test("the three helper files also run as plain browser scripts on top of the engine", () => {
-  const E = { races: require("../engine/races-2014.js"), classes: require("../engine/classes-2014.js"), subclasses: Subclasses, backgrounds: require("../engine/backgrounds-2014.js"),
+  const E = { rulesets: require("../engine/rulesets.js"), races: require("../engine/races-2014.js"), classes: require("../engine/classes-2014.js"), subclasses: Subclasses, backgrounds: require("../engine/backgrounds-2014.js"),
     multiclass: require("../engine/multiclass-2014.js"), build: require("../engine/character-build.js"), options: Options, spellcasting: require("../engine/spellcasting-2014.js"),
     derive: require("../engine/derive-sheet.js"), buildSheet: BuildSheet };
   const page = vm.createContext({ DiabolicEngine: E });

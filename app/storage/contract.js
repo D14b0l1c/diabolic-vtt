@@ -1,0 +1,144 @@
+"use strict";
+// What the rest of the program may ask of the database, and what it is told when that fails (docs/engineering/sqlite-foundation.md).
+// Plain data only: no SQL, no files, nothing from node:sqlite. Both sides of the worker check a request against this list.
+
+// code: what it means, in words an owner can act on
+const CODES = {
+  RUNTIME_UNSUPPORTED: "This Node.js cannot run the database safely.",
+  FILESYSTEM_UNSUPPORTED: "The data folder is on storage that cannot hold the database safely, such as a network share.",
+  INSTALLATION_LOCKED: "Another running server has this data folder open.",
+  LOCK_UNUSABLE: "The lock on the data folder could not be taken.",
+  LOCK_LOST: "Another server has taken over this data folder, so this one no longer writes to it.",
+  NOT_INITIALISED: "This data folder has no database yet, and one is made only when it is asked for.",
+  ALREADY_INITIALISED: "This data folder already has a database.",
+  PRIOR_DATA: "This data folder already holds saved games.",
+  RECOVERY_NEEDED: "The database cannot be opened until someone has chosen what to do. Nothing was changed.",
+  GENERATION_INVALID: "This copy of the database is incomplete, or is not the one it says it is.",
+  SCHEMA_TOO_NEW: "The database was made by a newer version of the program.",
+  SCHEMA_OUTDATED: "The database must be upgraded before it is opened.",
+  SCHEMA_INCONSISTENT: "The record of upgrades in the database does not match this program.",
+  MIGRATION_INVALID: "An upgrade step of this program is missing or was changed.",
+  MIGRATION_FAILED: "An upgrade step failed and was undone.",
+  CONNECTION_UNSAFE: "The database did not accept a setting that keeps saves safe.",
+  DATABASE_DAMAGED: "The database file is damaged or is not a database.",
+  DATABASE_BUSY: "The database was in use for too long.",
+  STORAGE_FULL: "There is no room left to save.",
+  STORAGE_IO: "The disk refused to read or write.",
+  CONSTRAINT: "The change breaks a rule of the database.",
+  NOT_FOUND: "There is no such record, or it belongs to someone else.",
+  GAME_CHANGED: "An older copy was put in the place of this game since. Look at it again first.",
+  SOURCE_CHANGED: "The files changed while they were being read, so nothing was taken over.",
+  IMPORT_BLOCKED: "Something that was brought into this database could not be read, or does not fit together. Until that is solved it is not put in use.",
+  REQUEST_REUSED: "This request id was already used for something else.",
+  UNKNOWN_OPERATION: "There is no such database operation.",
+  INVALID_ARGUMENT: "The database operation was asked for with a wrong value.",
+  QUEUE_FULL: "Too many database requests are waiting.",
+  WRITES_BLOCKED: "Saving is stopped after an earlier failure, until the database is opened again.",
+  COMMIT_UNCERTAIN: "It is not known whether the change was saved. Look at what is saved before trying again.",
+  WORKER_CRASHED: "The database worker stopped.",
+  NOT_OPEN: "The database is not open.",
+  INTERNAL: "The database failed in an unexpected way."
+};
+
+// outcome: "not-applied" (nothing was changed) or "uncertain" (a change may have been saved: never send it again unseen).
+class StorageError extends Error {
+  constructor(code, detail = "", { outcome = code === "COMMIT_UNCERTAIN" ? "uncertain" : "not-applied", cause } = {}) {
+    super(CODES[code] + (detail ? " " + detail : ""), cause ? { cause } : undefined);
+    this.name = "StorageError";
+    this.code = code;
+    this.detail = detail;
+    this.outcome = outcome;
+  }
+}
+// the shape an error has in a message from the worker
+const packError = e => e instanceof StorageError ? { code: e.code, detail: e.detail, outcome: e.outcome } : { code: "INTERNAL", detail: String(e && e.message || e).slice(0, 300), outcome: "not-applied" };
+const unpackError = p => new StorageError(CODES[p.code] ? p.code : "INTERNAL", p.detail, { outcome: p.outcome });
+
+const text = (max, pattern) => v => typeof v === "string" && v.length > 0 && v.length <= max && (!pattern || pattern.test(v));
+const oneOf = (...list) => v => list.includes(v);
+const whole = (min, max) => v => Number.isSafeInteger(v) && v >= min && v <= max;
+const optional = check => Object.assign(v => v === undefined || check(v), { optional: true });
+
+const list = (max, check) => v => Array.isArray(v) && v.length <= max && Array.from(v).every(check);
+// an object with these values and no others
+const record = args => v => v !== null && typeof v === "object" && !Array.isArray(v) && Object.keys(v).every(k => Object.hasOwn(args, k)) && Object.entries(args).every(([k, check]) => check(v[k]));
+
+const JOB_ID = text(80, /^[A-Za-z0-9][A-Za-z0-9._-]*$/), CODE = text(64, /^[A-Z][A-Z0-9_]*$/);
+// Content. PRINCIPAL is the server's own name for whoever asks, after it has made sure of them. SLUG is an id as files write it.
+const LINE = max => text(max, /^[^\u0000-\u001f\u007f]*$/), PRINCIPAL = LINE(200), SLUG = text(80, /^[a-z0-9][a-z0-9-]*$/), KEY = text(200, /^[a-z0-9-]+:[a-z-]+:[a-z0-9-]+$/), URL = LINE(500);
+const made = prefix => text(40, new RegExp("^" + prefix + "_[0-9a-f]{32}$")), RELEASE = made("rel"), CREATOR = made("cre"), SOURCE = made("src"), CAMPAIGN = made("cam");
+const DIGEST = text(71, /^sha256:[0-9a-f]{64}$/), flag = oneOf(true, false), RULESET = text(80);
+// Who is reading: a person, and the game they are in if the server let them into it. Neither sees only what comes with the program.
+const READER = { principal: optional(PRINCIPAL), gameId: optional(SLUG) };
+const REQUEST = { principal: PRINCIPAL, request: optional(JOB_ID) };
+// Saved games. Whole files are text of any kind; a path is where a file stands in today's data folder.
+const FILE_TEXT = text(500000000), WORD = v => typeof v === "string" && v.length <= 1000, HEX = text(64, /^[0-9a-f]{64}$/), INDEX = whole(0, 1000000000), MOMENT = whole(-8640000000000000, 8640000000000000);
+const PATH = v => typeof v === "string" && v.length > 0 && v.length <= 8000 && !v.includes("\u0000") && v.split("/").every(p => p !== "" && p !== "." && p !== "..");
+const FILE = { path: PATH, kind: SLUG, gameId: optional(SLUG), bytes: whole(0, Number.MAX_SAFE_INTEGER), modifiedAt: MOMENT };
+
+// kind: "read" changes nothing; "write" is one transaction, kept whole or not at all; "care" looks after the file itself.
+// A later part of the program adds its operation here and its SQL in sqlite/operations.js, sqlite/content.js or sqlite/saved-games.js.
+const OPERATIONS = {
+  "installation.read": { kind: "read", args: {} },
+  "job.start": { kind: "write", args: { id: JOB_ID, job: text(64, /^[a-z][a-z0-9-]*$/) } },
+  "job.finish": { kind: "write", args: { id: JOB_ID, outcome: oneOf("done", "failed"), reason: optional(CODE) } },
+  "job.list": { kind: "read", args: { state: optional(oneOf("running", "done", "failed")), limit: optional(whole(1, 100)) } },
+  "database.check": { kind: "read", args: {} },
+  "database.checkpoint": { kind: "care", args: {} },
+  // Content: asked for through repositories/content.js, which checks a pack first.
+  "creator.add": { kind: "write", args: { ...REQUEST, name: LINE(120), url: optional(URL) } },
+  "creator.list": { kind: "read", args: { principal: PRINCIPAL } },
+  "asset.record": { kind: "write", args: { ...REQUEST, creatorId: CREATOR, digest: DIGEST, bytes: whole(1, Number.MAX_SAFE_INTEGER), mime: LINE(120), width: optional(whole(1, 65535)), height: optional(whole(1, 65535)) } },
+  "release.publish": { kind: "write", args: { ...REQUEST, creatorId: CREATOR, builtIn: flag, pack: text(64000000), choose: list(2000, record({ source: SLUG, releaseId: RELEASE })),
+    edges: list(20000, record({ from: KEY, relation: SLUG, to: KEY, path: optional(text(1000)) })) } },
+  "release.read": { kind: "read", args: { ...READER, releaseId: RELEASE } },
+  "release.export": { kind: "read", args: { principal: PRINCIPAL, releaseId: RELEASE } },
+  "collection.list": { kind: "read", args: { ...READER, ruleset: RULESET, limit: optional(whole(1, 200)), offset: optional(whole(0, 1000000)) } },
+  "definition.read": { kind: "read", args: { ...READER, releaseId: RELEASE, key: KEY } },
+  "game.use": { kind: "write", args: { ...REQUEST, gameId: SLUG, epoch: whole(1, Number.MAX_SAFE_INTEGER), releases: list(200, RELEASE), choose: list(20000, record({ key: KEY, releaseId: RELEASE })) } },
+  "game.content": { kind: "read", args: { gameId: SLUG } },
+  "campaign.set": { kind: "write", args: { ...REQUEST, creatorId: CREATOR, campaignId: SLUG, title: LINE(120), ruleset: RULESET, collections: list(200, record({ sourceKey: SOURCE, releaseId: optional(RELEASE), required: flag })) } },
+  "campaign.read": { kind: "read", args: { principal: PRINCIPAL, campaignKey: CAMPAIGN } },
+  // Saved games, heroes and files: asked for through the other modules of repositories/. An "add" is refused for what is there already.
+  "game.add": { kind: "write", args: { gameId: SLUG, ruleset: RULESET, layout: oneOf("root", "folder"), record: text(1000000), joinCode: optional(WORD), dmKeyHash: optional(WORD) } },
+  "game.list": { kind: "read", args: {} },
+  "game.read": { kind: "read", args: { gameId: SLUG } },
+  "game.access": { kind: "read", args: { gameId: SLUG } },
+  "game.active": { kind: "read", args: {} },
+  "game.activate": { kind: "write", args: { gameId: SLUG, note: optional(text(1000000)) } },
+  "state.add": { kind: "write", args: { gameId: SLUG, format: whole(1, 1), savedAt: MOMENT, text: FILE_TEXT } },
+  "state.read": { kind: "read", args: { gameId: SLUG } },
+  "custom.add": { kind: "write", args: { gameId: SLUG, entries: list(1000, record({ key: text(200), position: INDEX, kind: SLUG, name: WORD, body: FILE_TEXT })) } },
+  "custom.list": { kind: "read", args: { gameId: SLUG } },
+  "setup.add": { kind: "write", args: { gameId: SLUG, setups: list(1000, record({ key: HEX, map: optional(text(100000)), savedAt: MOMENT, text: FILE_TEXT })) } },
+  "setup.list": { kind: "read", args: { gameId: SLUG } },
+  "setup.read": { kind: "read", args: { gameId: SLUG, key: HEX } },
+  "mapname.add": { kind: "write", args: { gameId: SLUG, names: list(100000, record({ file: v => typeof v === "string", name: v => typeof v === "string" })) } },
+  "mapname.list": { kind: "read", args: { gameId: SLUG } },
+  "file.add": { kind: "write", args: { files: list(1000, record({ ...FILE, digest: optional(DIGEST) })) } },
+  "file.list": { kind: "read", args: { gameId: optional(SLUG), kind: optional(SLUG), after: optional(PATH), limit: optional(whole(1, 1000)) } },
+  "backup.add": { kind: "write", args: { gameId: SLUG, backups: list(1000, record({ path: PATH, id: text(80), kind: oneOf("manual", "before-restore", "before-reset"), madeAt: MOMENT, readable: flag })) } },
+  "backup.list": { kind: "read", args: { gameId: SLUG } },
+  "hero.add": { kind: "write", args: { heroId: v => typeof v === "string", removed: flag, picturePath: optional(PATH), savedAt: MOMENT, text: FILE_TEXT, seen: list(1000000, record({ gameId: v => typeof v === "string", hash: v => typeof v === "string" })) } },
+  "hero.list": { kind: "read", args: {} },
+  "hero.read": { kind: "read", args: { heroId: v => typeof v === "string" } },
+  "import.begin": { kind: "write", args: { id: JOB_ID, source: DIGEST } },
+  "import.files": { kind: "write", args: { id: JOB_ID, files: list(1000, record({ ...FILE, digest: DIGEST, place: oneOf("rows", "file", "left-out"), same: optional(oneOf("bytes", "json")) })) } },
+  "import.issues": { kind: "write", args: { id: JOB_ID, issues: list(1000, record({ code: CODE, blocking: flag, path: v => typeof v === "string", gameId: optional(SLUG), detail: text(1000), digest: optional(DIGEST), bytes: optional(whole(1, Number.MAX_SAFE_INTEGER)) })) } },
+  "import.finish": { kind: "write", args: { id: JOB_ID } },
+  "import.read": { kind: "read", args: {} },
+  "import.fileList": { kind: "read", args: { id: JOB_ID, after: optional(text(8000)), limit: optional(whole(1, 1000)) } },
+  "import.issueList": { kind: "read", args: { id: JOB_ID } }
+};
+
+// Refuses a request that is not on the list, has a value it should not have or lacks one it needs. Gives the operation.
+function checkRequest(op, args) {
+  const known = typeof op === "string" && Object.hasOwn(OPERATIONS, op) ? OPERATIONS[op] : null;
+  if (!known) throw new StorageError("UNKNOWN_OPERATION", JSON.stringify(String(op).slice(0, 60)));
+  if (args === null || typeof args !== "object" || Array.isArray(args)) throw new StorageError("INVALID_ARGUMENT", op + " takes an object.");
+  for (const k of Object.keys(args)) if (!Object.hasOwn(known.args, k)) throw new StorageError("INVALID_ARGUMENT", op + " has no " + JSON.stringify(k.slice(0, 60)) + ".");
+  for (const [k, check] of Object.entries(known.args)) if (!check(args[k])) throw new StorageError("INVALID_ARGUMENT", op + ": " + k + ".");
+  return known;
+}
+
+module.exports = { CODES, OPERATIONS, StorageError, checkRequest, packError, unpackError };

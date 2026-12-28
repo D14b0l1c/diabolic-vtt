@@ -37,7 +37,7 @@ At a trusted table the typed name picks nothing. A screen plays a hero only once
 
 `<DATA_DIR>/saved-heroes/` (in the container, `/data/saved-heroes/`): one JSON file per hero and a `pictures/` folder. It is the server's data and is never part of a campaign, Save to library, a campaign ZIP or the repository (`.gitignore` leaves out `saved-heroes/` and `vtt-data/`).
 
-**The saved-game backups do not include it**: a backup is one game. To keep the library, copy the data folder (the whole Docker volume holds it).
+**The saved-game backups do not include it**: a backup is one game. To keep the library, [back up everything](backup-and-restore.md).
 
 A player is sent a list only: name, class, level, the name it was last played under, game and picture. No sheet or inventory. In protected mode a player is sent only their own.
 

@@ -70,4 +70,6 @@ services:
 volumes:
   diabolic-ollama-models:
   diabolic-vtt-data:
-    name: diabolic-vtt-data
+    # the volume with every game. Only after restoring a backup into a new one: DVTT_DATA_VOLUME=<its name> in a local .env
+    # (docs/backup-and-restore.md)
+    name: ${DVTT_DATA_VOLUME:-diabolic-vtt-data}

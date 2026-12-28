@@ -1,0 +1,16 @@
+{
+  "format": "diabolic-vtt-homebrew",
+  "schemaVersion": 1,
+  "source": { "id": "harbor-maps", "author": "Harbor Lab", "sharing": "private" },
+  "packVersion": "1.0.0",
+  "ruleset": "5e-2014",
+  "license": { "redistribution": "allowed" },
+  "assets": [
+    { "digest": "sha256:9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08", "mime": "image/webp", "bytes": 48213, "width": 1400, "height": 1050,
+      "license": { "attribution": "Drawn by Harbor Lab", "redistribution": "with-attribution" } }
+  ],
+  "entries": [
+    { "kind": "map", "id": "old-pier", "name": "The Old Pier",
+      "data": { "picture": "sha256:9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08", "grid": { "size": 70, "offset": [-0.5, 0] }, "doors": [ { "id": "shed-door", "at": [420, 210] } ] } }
+  ]
+}

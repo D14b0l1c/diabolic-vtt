@@ -123,9 +123,9 @@ test("canonical old rooms and empty lists serialize exactly as before",()=>{
 test("saved terrain survives export, import and canonical serialization",()=>{
   const saved=C.validateEnvelope({...config(),terrain:[area(box(),{label:"Lava",hazard:true})]},map);
   let raw;
-  const write=new Function("MapConfiguration","mapConfigFile","fs","Buffer",between("function writeMapConfiguration(","// The checks of a save")+"\nreturn writeMapConfiguration;")(C,()=>"/room.json",{
-    writeFileSync(file,text){raw=text;},renameSync(){},unlinkSync(){}
-  },Buffer);
+  const write=new Function("MapConfiguration","roomSetups","GAME_ID","Buffer",between("function mapConfigText(","// The checks of a save")+"\nreturn writeMapConfiguration;")(C,{
+    save(game,url,text){assert.deepEqual([game,url],["main",map]);raw=text;}
+  },"main",Buffer);
   write(map,saved);assert.equal(raw,JSON.stringify(saved));
   const loaded=C.resolveConfiguration(map,()=>raw,()=>null).configuration;
   const bundle=B.pack([{map,configuration:loaded}]),unpacked=B.unpack(bundle);
@@ -137,11 +137,11 @@ test("saved terrain survives export, import and canonical serialization",()=>{
 test("legacy geometry saves preserve terrain, explicit empty lists remove it, and grid reset preserves terrain",()=>{
   const saved={...config(),terrain:[area()]};
   let current=saved, writes=0, deletes=0;
-  const act=new Function("validMap","mapGridText","resolvedMapConfig","checkedMapSave","writeMapConfiguration","mapConfigChanged","MapConfiguration","mapConfigFile","fs","state","hasVisionSetup","save",
+  const act=new Function("validMap","mapGridText","resolvedMapConfig","checkedMapSave","writeMapConfiguration","mapConfigChanged","MapConfiguration","roomSetups","GAME_ID","state","hasVisionSetup","save",
     between("function mapConfigAction(","// ----- room setups carried")+"\nreturn mapConfigAction;")(
     ()=>true,()=>"",()=>({source:"override",configuration:current}),
     (url,c)=>C.validateEnvelope(c,url),(url,c)=>{current=c;writes++;},()=>({}),
-    C,()=>"/room.json",{unlinkSync(){deletes++;}},{visionEnabled:{}},()=>false,()=>{});
+    C,{remove(){deletes++;}},"main",{visionEnabled:{}},()=>false,()=>{});
   act({type:"save",url:map,configuration:config()});
   assert.deepEqual(current.terrain,saved.terrain);
   act({type:"resetGrid",url:map});
@@ -223,11 +223,11 @@ test("player state and catalog omit stored terrain definitions",()=>{
 test("server export and import apply terrain through ordinary save validation",()=>{
   const saved=C.validateEnvelope({...config(),terrain:[area(box(),{hazard:true,label:"lava"})]});
   let raw=JSON.stringify(saved),writes=0;
-  const io={existsSync:()=>true,readFileSync:()=>Buffer.from(raw)};
-  const api=new Function("catalog","MapConfiguration","MapSetupBundle","readMapConfigFile","mapConfigFile","checkedMapSave","fs","mapGridText","writeMapConfiguration","mapConfigChanged",
+  const store={exists:()=>true,load:()=>raw,together:(game,maps,fn)=>{assert.deepEqual(maps,[map]);fn((url,text)=>{raw=text;writes++;});}};
+  const api=new Function("catalog","MapConfiguration","MapSetupBundle","roomSetups","GAME_ID","checkedMapSave","mapGridText","mapConfigText","mapConfigChanged",
     between("function mapSetupsExport(","// ----- how far")+"\nreturn {mapSetupsExport,mapSetupsPlan,mapSetupsApply};")(
-    ()=>({maps:[{url:map,name:"Room"}]}),C,B,()=>raw,()=>"/room.json",(url,c)=>C.validateEnvelope(c,url),io,()=>"",
-    (url,c)=>{raw=JSON.stringify(C.validateEnvelope(c,url));writes++;},()=>{});
+    ()=>({maps:[{url:map,name:"Room"}]}),C,B,store,"main",(url,c)=>C.validateEnvelope(c,url),()=>"",
+    (url,c)=>JSON.stringify(C.validateEnvelope(c,url)),()=>{});
   const exported=api.mapSetupsExport();
   raw=JSON.stringify(config());
   const plan=api.mapSetupsPlan(exported);
@@ -237,9 +237,9 @@ test("server export and import apply terrain through ordinary save validation",(
 });
 test("ordinary room uses the actual save serializer without changing old bytes",()=>{
   const old=config(),bytes=JSON.stringify(old);let raw;
-  const write=new Function("MapConfiguration","mapConfigFile","fs","Buffer",between("function writeMapConfiguration(","// The checks of a save")+"\nreturn writeMapConfiguration;")(C,()=>"/room.json",{
-    writeFileSync(file,text){raw=text;},renameSync(){},unlinkSync(){}
-  },Buffer);
+  const write=new Function("MapConfiguration","roomSetups","GAME_ID","Buffer",between("function mapConfigText(","// The checks of a save")+"\nreturn writeMapConfiguration;")(C,{
+    save(game,url,text){assert.deepEqual([game,url],["main",map]);raw=text;}
+  },"main",Buffer);
   write(map,C.resolveConfiguration(map,()=>bytes,()=>null).configuration);
   assert.equal(raw,bytes);write(map,{...old,terrain:[]});assert.equal(raw,bytes);
 });
