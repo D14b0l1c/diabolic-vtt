@@ -23,8 +23,9 @@ The DM draws on [the drawing page](map-builder-draw.md). This is the format and 
 | `environmentId` | Optional: the room's [surroundings](map-surroundings.md). They describe the place and have no rules. A name this version does not know is kept |
 | `ambient` | Optional: `bright` (the default), `dim` or `dark` |
 | `background` | Optional, over an imported grid: `{ digest }` of the picture drawn on |
+| `generated` | Optional: how [the computer made it](map-generators.md#for-developers), so that a part can be made anew. It changes nothing of what is drawn |
 | `packRefs` | The [art kits](map-kits.md) used, each `{ id, version }` with one exact version |
-| `layers` | `{ id, order, locked }`. The order is for painting only |
+| `layers` | `{ id, order, locked, name? }`. The order is for painting only |
 | `entities` | Everything drawn, at most 10,000 |
 
 Every entity has an `id`, a `kind` and a `layerId`:
@@ -33,9 +34,12 @@ Every entity has an `id`, a `kind` and a `layerId`:
 |---|---|
 | `wall` | `a`, `b`; optionally `material`, `heightFt`, `blocksSight`, `blocksMovement`, `blocks` (one-way), `onLevel` (the bridge it stands on) |
 | `opening` | `parentId` (its wall), `offsetTicks`, `widthTicks`; optionally `type` (`door`, the default, or `window`), `style`, and for a door `initialState`, `locked`, `secret` |
-| `floor` | `points` (3 to 32), `material`. Only for the picture |
-| `prop` | `at` (its middle), `asset`; optionally `turn` (0, 90, 180 or 270, clockwise). Only for the picture |
+| `floor` | `points` (3 to 200), `material`; optionally `smooth` (rounded corners). Only for the picture |
+| `path` | `points` (2 to 200), `widthTicks`, `material`; optionally `smooth`. A road, a river or a stroke of the brush. Only for the picture |
+| `roof` | As `floor`. Left out of the picture players get unless the DM asks for it |
+| `prop` | `at` (its middle), `asset`; optionally `turn` (0 to 345 in steps of 15, clockwise), `mirror`, `percent` (its size, 25 to 400). Only for the picture |
 | `light` | `at`, `brightFt`, `dimFt`; optionally `heightFt` |
+| `zone` | `points` (3 to 32), `place` (`dry`, `surface`, `water` or `space`); optionally `priority` (0 to 99, the higher counts), `fromFt` and `toFt`. A [part of the room](environment-rules.md#a-part-of-a-room) that is otherwise. Not in the room setup |
 | `terrain` | `points` (3 to 32) and at least one of `difficultTerrain`, `obscured`, `hazard`, `elevationFt`, `slope`; optionally `label`, and `underFt` for a bridge |
 
 **Ids** are 1 to 40 lower-case letters, digits and hyphens, given once and never changed. A door, light or bridge keeps its id in the room setup, so live state can follow it when a room is drawn again. **`initialState`** is how a door starts, not how it stands in a game.
@@ -44,7 +48,7 @@ Every entity has an `id`, a `kind` and a `layerId`:
 
 ## Commands
 
-A drawing is changed by a list of 1 to 128 commands, done in order. Only the drawing they end with has to be right, and if it is not, none of them is done.
+A drawing is changed by a list of 1 to 2,500 commands, done in order. Only the drawing they end with has to be right, and if it is not, none of them is done.
 
 | Command | What it does |
 |---|---|
@@ -73,6 +77,7 @@ Nothing is left out to make a room fit. A drawing is refused, with the ids conce
 
 - two walls run over one another (a door in one would stay shut behind the other);
 - a door or window is in a low, one-way, see-through or raised wall, which a room setup cannot hold;
+- two zones say different things of the same spot with the same priority;
 - the game's own checks refuse the result: too many walls, lights or crossings, or an area that crosses itself.
 
 ## Try it

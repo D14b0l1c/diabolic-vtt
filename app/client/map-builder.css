@@ -18,12 +18,17 @@
 #mbSide label:has(> [data-set], > [data-own]) { display: block; margin: 8px 0; } #mbSide :is([data-set], [data-own]) { width: 100%; } #mbSide label:has(> [data-sight]) { display: flex; gap: 8px; align-items: center; } #mbSide .bad { color: var(--bad); }
 #mbSide form label { display: block; margin: 8px 0; } #mbSide form input:not([type="radio"]), #mbSide form select { width: 100%; }
 #mbSide fieldset { border: 1px solid var(--line); border-radius: var(--radius); } #mbSide details { margin-top: 16px; } #mbSide details label { display: block; margin: 8px 0; }
+#mbSide .mb-check { display: flex; gap: 8px; align-items: center; margin: 8px 0; } #mbSide .mb-check input { width: auto; }
+#mbSide .mb-layer { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; margin: 6px 0; padding: 2px 8px 6px; } #mbSide .mb-layer label { display: inline-flex; gap: 6px; align-items: center; margin: 0; }
+.mb-list { margin: 8px 0; padding: 0; list-style: none; } .mb-list li { margin: 8px 0; } .mb-list small { color: var(--dim); }
+#mbSide label:has(> [data-gen]):not(.mb-check) { display: block; margin: 8px 0; } #mbSide label:not(.mb-check) > [data-gen], #mbPercent { width: 100%; }
+.mb-two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } #mbSide summary img { width: 36px; height: 36px; object-fit: contain; vertical-align: middle; }
 .mb-facts { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; } .mb-facts dd { margin: 0; }
 #mbView { flex: 1; min-width: 0; overflow: auto; position: relative; background: var(--bg); }
 #mbView:focus-visible { outline-offset: -2px; }
 #mbCanvas { position: sticky; top: 0; left: 0; display: block; } #mbRoom { position: absolute; top: 0; left: 0; pointer-events: none; }
 #mbView { cursor: crosshair; } #mbView[data-tool="choose"] { cursor: default; } #mbView[data-tool="look"] { cursor: grab; }
-#mbView:not([data-tool="look"]) { touch-action: none; }
+#mbView { touch-action: none; } /* one finger draws, two move and zoom (map-builder.js) */
 @media (pointer: coarse) { :is(#mapBuilder, #regionBuilder) :is(button, select, input) { min-height: var(--target-touch); } }
 @media (max-width: 700px) { .mb-body { flex-direction: column-reverse; } .mb-tray { flex: 0 0 40%; border-right: 0; border-top: 1px solid var(--line); } }
 /* the region map page (region-builder.js); the map itself is drawn in style.css (.rm-chart) */

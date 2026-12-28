@@ -19,6 +19,10 @@ The **expedition kit** 1.0.0 is for places away from the harbor: starry space, c
 
 A drawing names a kit once, with its version, and its pictures as `harbor-kit/planks`. A released version is therefore never changed; new art gets a new version beside the old one. A room whose kit is gone still opens and can be changed, with plain shapes in place of the art, but nothing new can be drawn with that kit.
 
+## Drawing with your own pictures
+
+Under **My pictures** on the drawing page the DM says what a picture is used as. A project's pictures of that sort are a kit of its own, `my-pictures` 1.0.0, and a drawing names one as `my-pictures/p<20 digits of its digest>`. So a name always means the same picture. Such a picture is at most 5 MB and 4096 px a side. While a room or template is drawn with it, its kind and size stay; add the picture under a new file to change them. It goes along in backups, copies of the game and exported campaigns, and an export is refused while nobody has said that it may be shared.
+
 ## The DM's own pictures
 
 A picture put into a map project (to draw on) is kept once, by its digest, under `atlas/assets/` in the data folder. Only the DM of that project's game can fetch it, and knowing the digest gives no access. It is kept with what the DM said about who made it and whether it may be shared; unless they said so, that is `unknown`. Limits: 20 MB a picture, 100 in a project, 500 MB in all.

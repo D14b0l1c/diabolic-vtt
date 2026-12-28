@@ -3786,6 +3786,71 @@
                                       ]
                                     }
                                   }
+                                },
+                                "art": {
+                                  "type": "object",
+                                  "additionalProperties": false,
+                                  "required": [
+                                    "kind",
+                                    "squares"
+                                  ],
+                                  "description": "What the picture is used as when rooms are drawn (docs/map-kits.md); null for nothing.",
+                                  "properties": {
+                                    "kind": {
+                                      "enum": [
+                                        "ground",
+                                        "floor",
+                                        "wall",
+                                        "door",
+                                        "window",
+                                        "prop"
+                                      ]
+                                    },
+                                    "squares": {
+                                      "type": "array",
+                                      "minItems": 2,
+                                      "maxItems": 2,
+                                      "items": {
+                                        "type": "number",
+                                        "minimum": 0.1,
+                                        "maximum": 40
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          "templates": {
+                            "type": "array",
+                            "description": "What the project keeps to be put down again.",
+                            "items": {
+                              "type": "object",
+                              "required": [
+                                "id",
+                                "name",
+                                "columns",
+                                "rows",
+                                "things"
+                              ],
+                              "properties": {
+                                "id": {
+                                  "type": "string"
+                                },
+                                "name": {
+                                  "type": "string"
+                                },
+                                "columns": {
+                                  "type": "integer",
+                                  "minimum": 1
+                                },
+                                "rows": {
+                                  "type": "integer",
+                                  "minimum": 1
+                                },
+                                "things": {
+                                  "type": "integer",
+                                  "minimum": 1
                                 }
                               }
                             }
@@ -4040,6 +4105,71 @@
                                 ]
                               }
                             }
+                          },
+                          "art": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                              "kind",
+                              "squares"
+                            ],
+                            "description": "What the picture is used as when rooms are drawn (docs/map-kits.md); null for nothing.",
+                            "properties": {
+                              "kind": {
+                                "enum": [
+                                  "ground",
+                                  "floor",
+                                  "wall",
+                                  "door",
+                                  "window",
+                                  "prop"
+                                ]
+                              },
+                              "squares": {
+                                "type": "array",
+                                "minItems": 2,
+                                "maxItems": 2,
+                                "items": {
+                                  "type": "number",
+                                  "minimum": 0.1,
+                                  "maximum": 40
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "templates": {
+                      "type": "array",
+                      "description": "What the project keeps to be put down again.",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "id",
+                          "name",
+                          "columns",
+                          "rows",
+                          "things"
+                        ],
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "columns": {
+                            "type": "integer",
+                            "minimum": 1
+                          },
+                          "rows": {
+                            "type": "integer",
+                            "minimum": 1
+                          },
+                          "things": {
+                            "type": "integer",
+                            "minimum": 1
                           }
                         }
                       }
@@ -4513,6 +4643,37 @@
                           ]
                         }
                       }
+                    },
+                    "art": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "kind",
+                        "squares"
+                      ],
+                      "description": "What the picture is used as when rooms are drawn (docs/map-kits.md); null for nothing.",
+                      "properties": {
+                        "kind": {
+                          "enum": [
+                            "ground",
+                            "floor",
+                            "wall",
+                            "door",
+                            "window",
+                            "prop"
+                          ]
+                        },
+                        "squares": {
+                          "type": "array",
+                          "minItems": 2,
+                          "maxItems": 2,
+                          "items": {
+                            "type": "number",
+                            "minimum": 0.1,
+                            "maximum": 40
+                          }
+                        }
+                      }
                     }
                   }
                 }
@@ -4662,7 +4823,7 @@
         "tags": [
           "DM map tools"
         ],
-        "summary": "Say who made a picture and who may have it",
+        "summary": "Say what a picture is, who made it and who may have it",
         "security": [
           {
             "dmConnection": []
@@ -4697,9 +4858,6 @@
               "schema": {
                 "type": "object",
                 "additionalProperties": false,
-                "required": [
-                  "redistribution"
-                ],
                 "properties": {
                   "creator": {
                     "type": "string",
@@ -4713,8 +4871,48 @@
                       "not-allowed",
                       "unknown"
                     ]
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  },
+                  "art": {
+                    "type": [
+                      "object",
+                      "null"
+                    ],
+                    "additionalProperties": false,
+                    "required": [
+                      "kind",
+                      "squares"
+                    ],
+                    "description": "What the picture is used as when rooms are drawn (docs/map-kits.md); null for nothing.",
+                    "properties": {
+                      "kind": {
+                        "enum": [
+                          "ground",
+                          "floor",
+                          "wall",
+                          "door",
+                          "window",
+                          "prop"
+                        ]
+                      },
+                      "squares": {
+                        "type": "array",
+                        "minItems": 2,
+                        "maxItems": 2,
+                        "items": {
+                          "type": "number",
+                          "minimum": 0.1,
+                          "maximum": 40
+                        }
+                      }
+                    }
                   }
-                }
+                },
+                "minProperties": 1
               }
             }
           }
@@ -4785,6 +4983,37 @@
                           ]
                         }
                       }
+                    },
+                    "art": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "kind",
+                        "squares"
+                      ],
+                      "description": "What the picture is used as when rooms are drawn (docs/map-kits.md); null for nothing.",
+                      "properties": {
+                        "kind": {
+                          "enum": [
+                            "ground",
+                            "floor",
+                            "wall",
+                            "door",
+                            "window",
+                            "prop"
+                          ]
+                        },
+                        "squares": {
+                          "type": "array",
+                          "minItems": 2,
+                          "maxItems": 2,
+                          "items": {
+                            "type": "number",
+                            "minimum": 0.1,
+                            "maximum": 40
+                          }
+                        }
+                      }
                     }
                   }
                 }
@@ -4792,7 +5021,7 @@
             }
           },
           "400": {
-            "description": "BAD_REQUEST, BAD_NAME or BAD_LICENSE.",
+            "description": "BAD_REQUEST, BAD_NAME, BAD_LICENSE or BAD_ART.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4818,7 +5047,7 @@
             "$ref": "#/components/responses/MethodNotAllowed"
           },
           "409": {
-            "description": "STALE_CONNECTION. `TOOL_DISABLED`: the map tools are switched off on this server.",
+            "description": "STALE_CONNECTION, or ART_IN_USE: a room or template is drawn with it, so its kind and size stay. `TOOL_DISABLED`: the map tools are switched off on this server.",
             "content": {
               "application/json": {
                 "schema": {
@@ -5029,7 +5258,7 @@
             "dmConnection": []
           }
         ],
-        "description": "1 to 128 commands, done together or not at all (docs/map-scenes.md lists them), or `[{\"type\":\"undo\"}]` or `[{\"type\":\"redo\"}]` alone. At most 256 KB. Only on a server started with `MAP_BUILDER=1`; otherwise 404. In every mode the DM's own open screen is needed (`x-connection`).",
+        "description": "1 to 2,500 commands, done together or not at all (docs/map-scenes.md lists them), or `[{\"type\":\"undo\"}]` or `[{\"type\":\"redo\"}]` alone. At most 1 MB. Only on a server started with `MAP_BUILDER=1`; otherwise 404. In every mode the DM's own open screen is needed (`x-connection`).",
         "parameters": [
           {
             "name": "id",
@@ -5071,7 +5300,7 @@
                   "commands": {
                     "type": "array",
                     "minItems": 1,
-                    "maxItems": 128,
+                    "maxItems": 2500,
                     "items": {
                       "type": "object",
                       "required": [
@@ -12511,7 +12740,8 @@
                         "required": [
                           "name",
                           "places",
-                          "outlines"
+                          "outlines",
+                          "heroes"
                         ],
                         "properties": {
                           "name": {
@@ -12576,6 +12806,75 @@
                                       "minimum": 0,
                                       "maximum": 1000
                                     }
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          "rules": {
+                            "enum": [
+                              "warn",
+                              "apply"
+                            ],
+                            "description": "What water and empty space do; not there where they are only described."
+                          },
+                          "heroes": {
+                            "type": "array",
+                            "description": "This screen's heroes in its rooms; all of them for the DM.",
+                            "items": {
+                              "type": "object",
+                              "required": [
+                                "id",
+                                "name",
+                                "round",
+                                "support",
+                                "seconds",
+                                "gear"
+                              ],
+                              "properties": {
+                                "id": {
+                                  "type": "string"
+                                },
+                                "name": {
+                                  "type": "string"
+                                },
+                                "place": {
+                                  "type": "string"
+                                },
+                                "round": {
+                                  "enum": [
+                                    "air",
+                                    "water",
+                                    "vacuum"
+                                  ]
+                                },
+                                "support": {
+                                  "enum": [
+                                    "solid",
+                                    "deck",
+                                    "water",
+                                    "none"
+                                  ]
+                                },
+                                "zone": {
+                                  "type": "string",
+                                  "description": "For the DM: the part of the room that says so."
+                                },
+                                "seconds": {
+                                  "type": "integer",
+                                  "description": "The time that has passed for this hero."
+                                },
+                                "air": {
+                                  "type": "integer",
+                                  "description": "Seconds of held breath left."
+                                },
+                                "gear": {
+                                  "type": "array",
+                                  "items": {
+                                    "enum": [
+                                      "water",
+                                      "vacuum"
+                                    ]
                                   }
                                 }
                               }
@@ -13941,6 +14240,553 @@
         },
         "x-auth-need": "dm"
       }
+    },
+    "/api/map-projects/{id}/templates": {
+      "post": {
+        "tags": [
+          "DM map tools"
+        ],
+        "summary": "Keep things to be put down again",
+        "security": [
+          {
+            "dmConnection": []
+          }
+        ],
+        "description": "Checked as a drawing is. The same operationId again keeps one. Only on a server started with `MAP_BUILDER=1`; otherwise 404. In every mode the DM's own open screen is needed (`x-connection`).",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The project's id.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "operationId",
+                  "name",
+                  "template"
+                ],
+                "properties": {
+                  "operationId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  },
+                  "template": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "columns",
+                      "rows",
+                      "packRefs",
+                      "entities"
+                    ],
+                    "properties": {
+                      "columns": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 120
+                      },
+                      "rows": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 120
+                      },
+                      "packRefs": {
+                        "type": "array",
+                        "maxItems": 64,
+                        "items": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "id",
+                            "version"
+                          ],
+                          "properties": {
+                            "id": {
+                              "type": "string"
+                            },
+                            "version": {
+                              "type": "string"
+                            }
+                          }
+                        }
+                      },
+                      "entities": {
+                        "type": "array",
+                        "minItems": 1,
+                        "maxItems": 900,
+                        "description": "Things of a drawing (docs/map-scenes.md), counted from the template's own top left corner.",
+                        "items": {
+                          "type": "object"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "What was kept.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "name",
+                    "columns",
+                    "rows",
+                    "things"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "columns": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "rows": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "things": {
+                      "type": "integer",
+                      "minimum": 1
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "BAD_REQUEST or BAD_NAME.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/DmRequired"
+          },
+          "404": {
+            "description": "NO_PROJECT, or NOT_FOUND while the map builder is off.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "409": {
+            "description": "OPERATION_REUSED or STALE_CONNECTION.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "TOO_LARGE or TOO_MANY.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The things do not hold together, such as MISSING_LINK, or NO_SUCH_ART.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "SAVE_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "507": {
+            "description": "TOO_MANY_TEMPLATES or STORAGE_FULL.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-auth-need": "dm"
+      }
+    },
+    "/api/map-projects/{id}/templates/{template}": {
+      "get": {
+        "tags": [
+          "DM map tools"
+        ],
+        "summary": "A template",
+        "security": [
+          {
+            "dmConnection": []
+          }
+        ],
+        "description": "The things in it, to be put into a drawing with new ids. Only on a server started with `MAP_BUILDER=1`; otherwise 404. In every mode the DM's own open screen is needed (`x-connection`).",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The project's id.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "template",
+            "in": "path",
+            "required": true,
+            "description": "The template's id.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The template.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "name",
+                    "columns",
+                    "rows",
+                    "packRefs",
+                    "entities"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "columns": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 120
+                    },
+                    "rows": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 120
+                    },
+                    "packRefs": {
+                      "type": "array",
+                      "maxItems": 64,
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "id",
+                          "version"
+                        ],
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "version": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    "entities": {
+                      "type": "array",
+                      "minItems": 1,
+                      "maxItems": 900,
+                      "description": "Things of a drawing (docs/map-scenes.md), counted from the template's own top left corner.",
+                      "items": {
+                        "type": "object"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/DmRequired"
+          },
+          "404": {
+            "description": "NO_PROJECT or NO_TEMPLATE, or NOT_FOUND while the map builder is off.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          }
+        },
+        "x-auth-need": "dm"
+      },
+      "post": {
+        "tags": [
+          "DM map tools"
+        ],
+        "summary": "Remove a template",
+        "security": [
+          {
+            "dmConnection": []
+          }
+        ],
+        "description": "Rooms it was put down in keep what they got. Only on a server started with `MAP_BUILDER=1`; otherwise 404. In every mode the DM's own open screen is needed (`x-connection`).",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The project's id.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "template",
+            "in": "path",
+            "required": true,
+            "description": "The template's id.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "remove"
+                ],
+                "properties": {
+                  "remove": {
+                    "const": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Which one went.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "removed"
+                  ],
+                  "properties": {
+                    "removed": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "BAD_REQUEST.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/DmRequired"
+          },
+          "404": {
+            "description": "NO_PROJECT or NO_TEMPLATE, or NOT_FOUND while the map builder is off.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "409": {
+            "description": "STALE_CONNECTION.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "$ref": "#/components/responses/TooLarge"
+          },
+          "500": {
+            "description": "SAVE_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "507": {
+            "description": "STORAGE_FULL.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-auth-need": "dm"
+      }
+    },
+    "/engine/map-noise.js": {
+      "get": {
+        "tags": [
+          "Files"
+        ],
+        "summary": "Chance, noise and outlines for maps made by the computer",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "The file.",
+            "content": {
+              "text/javascript": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFoundText"
+          }
+        },
+        "x-auth-need": "public"
+      }
+    },
+    "/engine/map-reach.js": {
+      "get": {
+        "tags": [
+          "Files"
+        ],
+        "summary": "Which squares of a drawn room can be reached",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "The file.",
+            "content": {
+              "text/javascript": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFoundText"
+          }
+        },
+        "x-auth-need": "public"
+      }
+    },
+    "/engine/map-generators.js": {
+      "get": {
+        "tags": [
+          "Files"
+        ],
+        "summary": "Maps made by the computer",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "The file.",
+            "content": {
+              "text/javascript": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFoundText"
+          }
+        },
+        "x-auth-need": "public"
+      }
     }
   },
   "components": {
@@ -14626,6 +15472,9 @@
             "$ref": "#/components/schemas/Action_farewell"
           },
           {
+            "$ref": "#/components/schemas/Action_atlasSet"
+          },
+          {
             "$ref": "#/components/schemas/Action_atlasTravel"
           },
           {
@@ -14811,7 +15660,8 @@
             "joinAnswer": "#/components/schemas/Action_joinAnswer",
             "levelMine": "#/components/schemas/Action_levelMine",
             "sheetAdd": "#/components/schemas/Action_sheetAdd",
-            "atlasTravel": "#/components/schemas/Action_atlasTravel"
+            "atlasTravel": "#/components/schemas/Action_atlasTravel",
+            "atlasSet": "#/components/schemas/Action_atlasSet"
           }
         }
       },
@@ -16265,7 +17115,7 @@
       },
       "Action_tokenFly": {
         "title": "tokenFly",
-        "description": "Sets a token's flying height in whole feet above the map's ground level (-500 to 1000), kept with the game as the token's `fly`. A height at or below the ground under the token, or `feet` null or `\"\"`, lands it. Anyone who sees the token sees its flying height. Phase 16E: a player may lift a creature only when it has a flying speed and, unless it hovers, is not prone, at speed 0 or at 0 hit points; landing is always allowed. The DM may set any height; with `held: true` (DM only) a creature that cannot fly now is held aloft (`flyHeld`, DM only) until it lands or can fly on its own again. A player's change of height on their own turn in a fight counts as movement. A flyer that loses its flight without hover falls after the action (a DM fall request at 10 ft or more).\n\nWho: DM for any token; a player for their own hero, companion or player token.\n\nReply: 200 `{message}`; 400 no such token or a bad height; 403 `NOT_YOUR_TOKEN` or `DM_ONLY`; 409 `NO_FLY_SPEED` or `CANNOT_FLY`.",
+        "description": "Sets a token's flying height in whole feet above the map's ground level (-500 to 1000), kept with the game as the token's `fly`. A height at or below the ground under the token, or `feet` null or `\"\"`, lands it. Anyone who sees the token sees its flying height. Phase 16E: a player may lift a creature only when it has a flying speed and, unless it hovers, is not prone, at speed 0 or at 0 hit points; landing is always allowed. The DM may set any height; with `held: true` (DM only) a creature that cannot fly now is held aloft (`flyHeld`, DM only) until it lands or can fly on its own again. A player's change of height on their own turn in a fight counts as movement. A flyer that loses its flight without hover falls after the action (a DM fall request at 10 ft or more). In water and empty space of a drawn room no flying speed is needed: the token goes as far as that reaches and keeps `afloat` (`swim` or `drift`) beside `fly`.\n\nWho: DM for any token; a player for their own hero, companion or player token.\n\nReply: 200 `{message}`; 400 no such token or a bad height; 403 `NOT_YOUR_TOKEN` or `DM_ONLY`; 409 `NO_FLY_SPEED` or `CANNOT_FLY`.",
         "allOf": [
           {
             "$ref": "#/components/schemas/ActionCommon"
@@ -20083,6 +20933,11 @@
               "now",
               "stay"
             ]
+          },
+          "stop": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "At a ship's helm: the harbor to sail to, from `playerExits.exits[].travel.stops`. `id` is then the helm's."
           }
         },
         "required": [
@@ -20395,6 +21250,12 @@
                     "minimum": 0,
                     "maximum": 500
                   }
+                },
+                "heightFt": {
+                  "type": "integer",
+                  "minimum": -500,
+                  "maximum": 500,
+                  "description": "Where the spot is, in feet, when it is not on the floor."
                 },
                 "size": {
                   "type": "array",
@@ -21093,6 +21954,50 @@
             "description": "The token picture: `type` and base64 `data`, or the `url` of one every server has."
           }
         }
+      },
+      "Action_atlasSet": {
+        "title": "atlasSet",
+        "description": "The DM lets time pass for every hero in a drawn room (`time`), or says that a hero can breathe under water or in empty space (`gear`; docs/environment-rules.md).\n\nWho: DM.\n\nReply: 204; 200 `{message}`; non-DM 403 `DM_REQUIRED`.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "atlasSet"
+          },
+          "op": {
+            "enum": [
+              "time",
+              "gear"
+            ]
+          },
+          "minutes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 525600
+          },
+          "heroId": {
+            "type": "string"
+          },
+          "medium": {
+            "enum": [
+              "water",
+              "vacuum"
+            ]
+          },
+          "on": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "type",
+          "op"
+        ],
+        "x-who": "DM",
+        "x-dm-only": true
       }
     },
     "responses": {

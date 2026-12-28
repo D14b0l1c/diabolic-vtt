@@ -1,7 +1,8 @@
 "use strict";
 // What is round a drawn room (docs/map-surroundings.md): in the air, under water, in space. A room names one of the surroundings below
 // (its environmentId) and says how high it lies (its frame). They describe a place and give the drawing page something to start
-// with. They have no rules: nobody drowns, freezes or falls because of them. Pure, for the page and the server.
+// with. A part of a room can be otherwise (PLACES, a zone of the drawing): an air pocket in a flooded cave, a pool in a cave. They have
+// no rules of their own: engine/environment-rules.js has those, for a region map whose DM chose them. Pure, for the page and the server.
 //   medium: what is round a hero. support: what one stands on. moves: how one gets about there, as a hint for the DM
 //   datum: what heights are counted from (HEIGHTS). heightFt: how high the room lies until the DM says otherwise. sign -1: up is down
 //   light: the room without lamps. ground, floor, wall, door, props: art to begin with. shapes: [ground, corners], things: [prop, x, y],
@@ -44,6 +45,9 @@
     make("open-space", "In space", "Outside in space", "Outside, in empty space: no air, no ground and no up or down.", { ...hull, medium: "vacuum", support: "none", gravity: "none", temperature: "freezing", pressure: "none", light: "dim", datum: "space", moves: ["drift"], ground: E + "stars", props: [E + "asteroid", E + "shuttle"], shapes: [[E + "deck-plates", [[0, 30], [36, 30], [36, 70], [0, 70]]]], things: [[E + "asteroid", 76, 28], [E + "shuttle", 70, 74]] }),
     make("alien-ground", "In space", "Ground of an airless world", "On the bare rock of a world without air.", { ...hull, medium: "vacuum", gravity: "weak", temperature: "freezing", pressure: "none", datum: "space", ground: E + "cave-rock", props: [E + "asteroid", H + "rock", E + "shuttle"], things: [[H + "rock", 24, 30], [H + "rock", 80, 66]] }),
   ]);
+  // what a part of a room can be, whatever is round it
+  const PLACES = Object.freeze({ dry: Object.freeze({ name: "Dry, with air to breathe", medium: "air", support: "solid" }), surface: Object.freeze({ name: "In the water, head above it", medium: "air", support: "water" }),
+    water: Object.freeze({ name: "Under water", medium: "water", support: "none" }), space: Object.freeze({ name: "Empty space, without air", medium: "vacuum", support: "none" }) });
   const byId = new Map(PRESETS.map(p => [p.id, p])), of = id => byId.get(id) || null;
 
   // the frame (engine/scene-model.js) of a room with these surroundings, at a height or at their own
@@ -63,8 +67,32 @@
     const a = from && of(from.environment), b = to && of(to.environment); if (!b || (a ? a.medium : "air") === b.medium) return "";
     return b.medium === "water" ? "You will be under water there." : b.medium === "vacuum" ? "There is no air to breathe there." : "There is air to breathe there.";
   }
+  const inside = (p, points) => { let is = false; for (let i = 0, j = points.length - 1; i < points.length; j = i++) { const [xi, yi] = points[i], [xj, yj] = points[j]; if ((yi > p[1]) !== (yj > p[1]) && p[0] < (xj - xi) * (p[1] - yi) / (yj - yi) + xi) is = !is; } return is; };
+  const reaches = (z, height) => (z.fromFt === undefined || height >= z.fromFt) && (z.toFt === undefined || height < z.toFt);
+  // What is round a point of a room: { medium, support, zone }. zone: the id of the part of the room that says so, or null for the room
+  // itself. Of two parts the one with the higher priority counts. room: { environment?, zones? }, points and corners in one measure.
+  function at(room, point, height = 0) {
+    const whole = (room && of(room.environment)) || { medium: "air", support: "solid" };
+    const z = ((room && room.zones) || []).filter(x => reaches(x, height) && inside(point, x.points)).sort((a, b) => (b.priority || 0) - (a.priority || 0) || (a.id < b.id ? -1 : 1))[0];
+    // a room so many feet below the sea has its surface so many feet up
+    const f = room && room.frame; if (!z && whole.medium === "water" && f && f.datumId === "sea" && f.originElevationFt < 0 && height >= -f.originElevationFt) return { medium: "air", support: "solid", zone: null };
+    return z ? { medium: PLACES[z.place].medium, support: PLACES[z.place].support, zone: z.id } : { medium: whole.medium, support: whole.support, zone: null };
+  }
+  // Two parts that say different things of the same spot with the same priority: [id, id], or null.
+  function clash(zones) {
+    const turn = (a, b, c) => Math.sign((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])), edges = z => z.points.map((p, i) => [p, z.points[(i + 1) % z.points.length]]);
+    const cross = ([a, b], [c, d]) => turn(a, b, c) * turn(a, b, d) < 0 && turn(c, d, a) * turn(c, d, b) < 0;
+    // a point well inside a shape: the middle of a slice through it, between two corners' heights
+    const within = z => { const ys = [...new Set(z.points.map(p => p[1]))].sort((a, b) => a - b), y = (ys[0] + ys[1]) / 2, xs = edges(z).filter(([a, b]) => (a[1] > y) !== (b[1] > y)).map(([a, b]) => a[0] + (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1])).sort((a, b) => a - b); return [(xs[0] + xs[1]) / 2, y]; };
+    const meet = (a, b) => edges(a).some(e => edges(b).some(f => cross(e, f))) || inside(within(a), b.points) || inside(within(b), a.points);
+    for (let i = 0; i < zones.length; i++) for (let j = i + 1; j < zones.length; j++) {
+      const a = zones[i], b = zones[j];
+      if (a.place !== b.place && (a.priority || 0) === (b.priority || 0) && (a.toFt ?? Infinity) > (b.fromFt ?? -Infinity) && (b.toFt ?? Infinity) > (a.fromFt ?? -Infinity) && meet(a, b)) return [a.id, b.id];
+    }
+    return null;
+  }
   // for the DM: [[what, how it is]]
   const facts = p => [["Round a hero", MEDIUMS[p.medium]], ["Underfoot", { solid: "solid ground", deck: "a deck", water: "water", none: "nothing" }[p.support]], ["Weight", p.gravity], ["Warmth", p.temperature], ["Pressure", p.pressure], ["Getting about", p.moves.join(", ")]];
 
-  return Object.freeze({ GROUPS, MEDIUMS, DATUMS: Object.freeze(Object.keys(HEIGHTS)), PRESETS, of, frameOf, heightOf, tell, change, facts });
+  return Object.freeze({ GROUPS, MEDIUMS, DATUMS: Object.freeze(Object.keys(HEIGHTS)), PRESETS, PLACES, of, frameOf, heightOf, tell, change, at, clash, facts });
 });

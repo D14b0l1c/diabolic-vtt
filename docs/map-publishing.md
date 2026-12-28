@@ -5,7 +5,7 @@
 ## What players get
 
 - **Nothing before it is played.** A player's screen is not told the map's name or address until the game has been there.
-- **A picture without secrets.** It holds floors, things, walls, windows and doorways. A secret door is plain wall in it. Lights, areas of ground and the grid are left out, and a doorway does not show whether its door is open, locked or shut: the game says that where it may.
+- **A picture without secrets.** It holds floors, things, walls, windows and doorways. A secret door is plain wall in it. Lights, areas of ground, the grid and roofs are left out (roofs come in when the DM ticks **Draw the roofs too**, and then stay: they do not lift in play), and a doorway does not show whether its door is open, locked or shut: the game says that where it may.
 - **Only what their heroes see**, when that box is ticked (it is, unless the DM unticks it). It needs a wall, a door, a window, a light or a room that is not bright. The game leaves the rest of the room dark on the screen, but the picture itself is one file: somebody who looks for it in the browser finds all of it. Do not draw into it what must stay unknown.
 
 The room setup (walls, doors, lights, areas) stays on the server as for every map.
@@ -22,7 +22,7 @@ The server checks that the picture belongs to the drawing as it is now and that 
 
 **Save to library** in a Create session writes the drawings into the campaign beside its maps, and **Export** puts them in the ZIP. Imported on another server, the rooms can be played at once, and in a Create session of that campaign the drawing page opens the same drawings. No internet is needed. What does not go along is the undo history, and the art kits: a server that lacks one shows plain shapes while drawing, and the maps already made look as they did.
 
-A picture of the DM's own goes along only when it may. While somebody has said "No" or "I don't know" of one, the campaign can be saved to the library but not exported. Say it on the drawing page under **Your picture** and save to the library again.
+A picture of the DM's own goes along only when it may. While somebody has said "No" or "I don't know" of one, the campaign can be saved to the library but not exported. Say it on the drawing page under **Your picture** or **My pictures** and save to the library again.
 
 An exported campaign is for another DM. It holds every secret of it, drawings included, so it is nothing to give to players. In a game nobody can load the drawings from the campaign's files, the DM neither.
 
@@ -30,6 +30,7 @@ An exported campaign is for another DM. It holds every secret of it, drawings in
 |---|---|
 | `content/atlas/atlas.json` | The projects, their boards, which map was made of each, and what is known of the pictures |
 | `content/atlas/boards/*.json` | The [drawings](map-scenes.md) |
+| `content/atlas/templates/*.json` | The templates of each project |
 | `content/atlas/travel.json` | The [region maps](region-maps.md) its games play |
 | `content/atlas/pictures/*` | The DM's own pictures, by digest |
 

@@ -48,11 +48,14 @@ calls them. A few are also served to the pages under `/engine/` (`vision.js`, `v
 | `vision-elevation.js` | Sight, light and cover with height: walls with a `height` and walls `onLevel`, lights with `heightFt`, ledge edges and level floors that hide what is below, a token's eye height, cover between two creatures | [Map Builder: sight, light and cover](map-builder-guide.md#sight-light-and-cover-with-height) |
 | `vision.js`, `vision-runtime.js`, `vision-check.js`, `sight-shape.js`, `one-way.js` | What each hero sees in a room, the room check of the Map Builder, the compact sight shape sent to a page, one-way walls | [Vision engine](vision-engine.md) |
 | `movement.js`, `terrain-cost.js`, `combat-movement.js` | Walls and doors that stop a move, the cost of difficult ground, the movement used in a fight's turn | [Map Builder: movement during combat](map-builder-guide.md#movement-during-combat) |
+| `map-generators.js`, `map-noise.js`, `map-reach.js` | Maps made by the computer from a number, and the check that every part of one can be reached | [Making a map](map-generators.md) |
 | `scene-model.js`, `scene-geometry.js`, `scene-commands.js`, `scene-compile.js` | A drawn room: its document, its places and heights, its edits, and the room setup made from it | [Drawn rooms](map-scenes.md) |
 | `map-kits.js` | The art kits for drawn rooms, checked | [Art kits](map-kits.md) |
 | `map-drafts.js`, `map-draft-files.js` | Rooms being drawn: projects, edits, undo, pictures, putting a room in the game, and their files. Off unless `MAP_BUILDER=1` | [Map drafts](map-drafts.md), [Map publishing](map-publishing.md) |
 | `map-atlas-pack.js` | The drawings in a campaign's folder: written by Save to library, checked when read | [Map publishing](map-publishing.md#in-a-campaign) |
 | `backup-parts.js` | What a saved-game backup holds beside the game: drawings and region maps | [Saved-game backups](game-backups.md) |
+| `environment-rules.js` | Breath, and the time that passes for each hero | [What water and empty space do](environment-rules.md) |
+| `vertical-movement.js` | Swimming and drifting up and down in one room: what holds a creature up and what stops it | [Up and down in one room](swimming-and-drifting.md) |
 | `environment.js` | What is round a drawn room: the choices, the art each starts with and what players read. No rules | [Surroundings](map-surroundings.md) |
 | `atlas.js`, `atlas-travel.js` | The region map of a map project, checked, and what players may know of it; which way a hero may take and where everybody arrives | [Region maps](region-maps.md) |
 | `map-regions.js`, `creature-forms.js` | Named regions of a map, and creatures with forms (`campaign.json` `creatureForms`): a token is a form's creature by its picture or by its identity, its name, so a neutral token of the creature can be placed and takes a form on entering a region | [Campaign authoring: creatures with forms](campaign-authoring.md#creatures-with-forms) |

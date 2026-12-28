@@ -8,7 +8,7 @@
 })(typeof globalThis === "object" ? globalThis : this, function (Geometry) {
   const SCHEMA_VERSION = 1;
   const LIMITS = Object.freeze({ bytes: 8 * 1024 * 1024, entities: 10000, layers: 64, packs: 64, columns: 120, rows: 120, pixelsPerSquare: 256,
-    imageSide: 16000, imagePixels: 64000000, elevationFt: 1000000000, points: 32 });
+    imageSide: 16000, imagePixels: 64000000, elevationFt: 1000000000, points: 32, outline: 200, layerName: 40 }); // points: corners that matter in play; outline: of what is only painted
   // Ids are given once and never changed; a name shown to people is something else. 40 characters fit every id of a room setup.
   const ID = /^[a-z0-9][a-z0-9-]{0,39}$/, VERSION = /^\d{1,6}\.\d{1,6}\.\d{1,6}$/;
 
@@ -76,6 +76,27 @@
       axisSign: f.axisSign === 1 || f.axisSign === -1 ? f.axisSign : fail("BAD_CHOICE", "frame.axisSign must be 1 or -1.") };
   }
 
+  // How the computer made the room (engine/map-generators.js), so that a part of it can be made anew. What is drawn does not depend on
+  // it: a drawing opens and plays the same when its generator is not known any more.
+  function generatedOf(g, grid) {
+    record(g, ["generator", "version", "seed", "params"], ["things", "try", "parts", "size", "free", "spots", "packs"], "generated"); const seed = (v, label) => whole(v, 0, 4294967295, label), square = (v, label, least) => Array.isArray(v) && v.length === 2 ? [whole(v[0], least, grid.columns, label), whole(v[1], least, grid.rows, label)] : fail("BAD_FIELDS", label + " must be two numbers.");
+    const out = { generator: id(g.generator, "generated.generator"), version: whole(g.version, 1, 100000, "generated.version"), seed: seed(g.seed, "generated.seed"), params: {} };
+    if (!g.params || typeof g.params !== "object" || Array.isArray(g.params) || Object.keys(g.params).length > 20) fail("BAD_FIELDS", "generated.params must be an object with at most 20 fields.");
+    for (const k of Object.keys(g.params)) { const v = g.params[k]; if (!ID.test(k) || !(typeof v === "boolean" || Number.isSafeInteger(v) || (typeof v === "string" && ID.test(v)))) fail("BAD_FIELDS", "generated.params holds whole numbers, words, true and false."); out.params[k] = v; }
+    if (own(g, "things")) out.things = seed(g.things, "generated.things"); if (own(g, "try")) out.try = whole(g.try, 0, 1000, "generated.try");
+    if (own(g, "parts")) out.parts = list(g.parts, 20, "generated.parts").map(p => { record(p, ["area", "seed"], ["try"], "A part"); if (!Array.isArray(p.area) || p.area.length !== 4) fail("BAD_FIELDS", "A part's area is four numbers."); return { area: p.area.map((v, i) => whole(v, i > 1 ? 1 : 0, i % 2 ? grid.rows : grid.columns, "A part's area")), seed: seed(p.seed, "A part's seed"), ...(own(p, "try") ? { try: whole(p.try, 0, 1000, "A part's try") } : {}) }; });
+    if (own(g, "size")) out.size = whole(g.size, 1, 4, "generated.size"); if (own(g, "free")) out.free = flag(g.free, "generated.free");
+    if (own(g, "spots")) out.spots = list(g.spots, 40, "generated.spots").map(s => { record(s, ["name", "at", "size"], [], "A way in"); if (typeof s.name !== "string" || !s.name.trim() || s.name.length > 80 || /[\x00-\x1f\x7f<>]/.test(s.name)) fail("BAD_TEXT", "A way in has a name of 1 to 80 characters."); const at = square(s.at, "A way in", 0), size = square(s.size, "The size of a way in", 1); if (at[0] + size[0] > grid.columns || at[1] + size[1] > grid.rows) fail("OUTSIDE", "A way in lies outside the board."); return { name: s.name.trim(), at, size }; });
+    if (own(g, "packs")) out.packs = list(g.packs, LIMITS.packs, "generated.packs").map(p => { record(p, ["id", "version"], [], "A pack"); if (typeof p.version !== "string" || !VERSION.test(p.version)) fail("BAD_VERSION", "A pack needs one exact version."); return { id: id(p.id, "A pack's id"), version: p.version }; });
+    return out;
+  }
+
+  // the corners of something that is only painted
+  const outlined = (e, c, least, what) => {
+    if (!Array.isArray(e.points) || e.points.length < least || e.points.length > LIMITS.outline) fail("BAD_SHAPE", what + " needs " + least + " to " + LIMITS.outline + " corners.", e.id);
+    return Array.from(e.points, p => c.point(p, "points"));
+  };
+
   // ----- what is drawn -----
   const KINDS = {
     // heightFt: a low wall; without it the wall reaches the ceiling. blocks: a one-way wall. onLevel: the terrain it stands on.
@@ -111,13 +132,35 @@
       return out;
     } },
     // what the ground looks like, and a thing standing on it: for the picture only, the game takes nothing from them
-    floor: { required: ["points", "material"], optional: [], read(e, c) {
-      if (!Array.isArray(e.points) || e.points.length < 3 || e.points.length > LIMITS.points) fail("BAD_SHAPE", "A floor needs 3 to " + LIMITS.points + " corners.", e.id);
-      return { points: Array.from(e.points, p => c.point(p, "points")), material: c.asset(e.material, "material") };
+    // smooth: its corners are rounded
+    floor: { required: ["points", "material"], optional: ["smooth"], read(e, c) {
+      return { points: outlined(e, c, 3, "A floor"), material: c.asset(e.material, "material"), ...(own(e, "smooth") && flag(e.smooth, "smooth", e.id) ? { smooth: true } : {}) };
     } },
-    // at is its middle; turn is clockwise
-    prop: { required: ["at", "asset"], optional: ["turn"], read(e, c) {
-      return { at: c.point(e.at, "at"), asset: c.asset(e.asset, "asset"), turn: own(e, "turn") ? oneOf(e.turn, [0, 90, 180, 270], "turn", e.id) : 0 };
+    // a road, a river or a stroke of the brush: a line of some width through its points
+    path: { required: ["points", "widthTicks", "material"], optional: ["smooth"], read(e, c) {
+      return { points: outlined(e, c, 2, "A path"), widthTicks: whole(e.widthTicks, Geometry.TICKS / 8, Geometry.TICKS * 20, "widthTicks", e.id), material: c.asset(e.material, "material"), ...(own(e, "smooth") && flag(e.smooth, "smooth", e.id) ? { smooth: true } : {}) };
+    } },
+    // what covers a building seen from above; the picture players get leaves it out unless the DM asks for it
+    roof: { required: ["points", "material"], optional: ["smooth"], read(e, c) {
+      return { points: outlined(e, c, 3, "A roof"), material: c.asset(e.material, "material"), ...(own(e, "smooth") && flag(e.smooth, "smooth", e.id) ? { smooth: true } : {}) };
+    } },
+    // at is its middle; turn is clockwise, in steps of 15 degrees; mirror: left and right change places, before it is turned; percent: its size
+    prop: { required: ["at", "asset"], optional: ["turn", "mirror", "percent"], read(e, c) {
+      const out = { at: c.point(e.at, "at"), asset: c.asset(e.asset, "asset"), turn: own(e, "turn") ? whole(e.turn, 0, 345, "turn", e.id) : 0 };
+      if (out.turn % 15) fail("BAD_NUMBER", "turn must be a multiple of 15 degrees.", e.id);
+      if (own(e, "mirror") && flag(e.mirror, "mirror", e.id)) out.mirror = true;
+      if (own(e, "percent") && whole(e.percent, 25, 400, "percent", e.id) !== 100) out.percent = e.percent;
+      return out;
+    } },
+    // a part of the room that is not like the rest of it (engine/environment.js PLACES). fromFt, toFt: only from this height up to below that
+    zone: { required: ["points", "place"], optional: ["priority", "fromFt", "toFt"], read(e, c) {
+      if (!Array.isArray(e.points) || e.points.length < 3 || e.points.length > LIMITS.points) fail("BAD_SHAPE", "A part of a room needs 3 to " + LIMITS.points + " corners.", e.id);
+      const out = { points: Array.from(e.points, p => c.point(p, "points")), place: oneOf(e.place, ["dry", "surface", "water", "space"], "place", e.id) };
+      if (Math.abs(out.points.reduce((n, [x, y], i) => { const [a, b] = out.points[(i + 1) % out.points.length]; return n + x * b - a * y; }, 0)) < 2) fail("BAD_SHAPE", "A part of a room has to enclose something.", e.id);
+      if (own(e, "priority") && whole(e.priority, 0, 99, "priority", e.id)) out.priority = e.priority;
+      for (const k of ["fromFt", "toFt"]) if (own(e, k)) out[k] = whole(e[k], -500, 500, k, e.id);
+      if (own(out, "fromFt") && own(out, "toFt") && out.fromFt >= out.toFt) fail("BAD_NUMBER", "fromFt must be below toFt.", e.id);
+      return out;
     } },
     // ground that matters in play: engine/terrain.js checks its outline and heights when the room is made into a setup
     terrain: { required: ["points"], optional: ["label", "difficultTerrain", "obscured", "hazard", "elevationFt", "slope", "underFt"], read(e, c) {
@@ -145,7 +188,7 @@
   };
 
   function validateScene(scene) {
-    record(scene, ["schemaVersion", "boardId", "role", "grid", "frame", "packRefs", "layers", "entities"], ["environmentId", "ambient", "background"], "The drawing");
+    record(scene, ["schemaVersion", "boardId", "role", "grid", "frame", "packRefs", "layers", "entities"], ["environmentId", "ambient", "background", "generated"], "The drawing");
     if (scene.schemaVersion !== SCHEMA_VERSION) fail("BAD_VERSION", "This drawing was made by another version (" + String(scene.schemaVersion) + "); this one reads version " + SCHEMA_VERSION + ".");
     const out = { schemaVersion: SCHEMA_VERSION, boardId: id(scene.boardId, "boardId"), role: oneOf(scene.role, ["tactical"], "role"), grid: gridOf(scene.grid), frame: frameOf(scene.frame) };
     if (own(scene, "environmentId")) out.environmentId = id(scene.environmentId, "environmentId");
@@ -157,6 +200,7 @@
       if (!own(scene.grid, "squareSizePx")) fail("BAD_GRID", "A picture needs a grid that is lined up with it.");
       out.background = { digest: scene.background.digest };
     }
+    if (own(scene, "generated")) out.generated = generatedOf(scene.generated, out.grid);
     const packs = new Set(), layers = new Set(), space = Geometry.createSpace(out.grid);
     out.packRefs = list(scene.packRefs, LIMITS.packs, "packRefs").map(p => {
       record(p, ["id", "version"], [], "A pack");
@@ -165,10 +209,11 @@
       packs.add(p.id); return { id: p.id, version: p.version };
     });
     out.layers = list(scene.layers, LIMITS.layers, "layers").map(l => {
-      record(l, ["id", "order"], ["locked"], "A layer");
+      record(l, ["id", "order"], ["locked", "name"], "A layer");
       if (layers.has(id(l.id, "A layer's id"))) fail("DUPLICATE_ID", "Two layers have the id " + l.id + ".");
       layers.add(l.id);
-      return { id: l.id, order: whole(l.order, -100000, 100000, "A layer's order"), locked: own(l, "locked") ? flag(l.locked, "locked") : false };
+      if (own(l, "name") && (typeof l.name !== "string" || !l.name.trim() || l.name.length > LIMITS.layerName || /[\x00-\x1f\x7f<>]/.test(l.name))) fail("BAD_TEXT", "A layer's name is 1 to " + LIMITS.layerName + " characters on one line.");
+      return { id: l.id, order: whole(l.order, -100000, 100000, "A layer's order"), locked: own(l, "locked") ? flag(l.locked, "locked") : false, ...(own(l, "name") ? { name: l.name.trim() } : {}) };
     });
     const byId = new Map();
     out.entities = list(scene.entities, LIMITS.entities, "entities").map(e => {

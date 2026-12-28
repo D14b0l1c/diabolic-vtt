@@ -4,6 +4,7 @@
 // and nothing that matters in play is left out to fit: a drawing that cannot be played as drawn is refused with a SceneError.
 const Geometry = require("./scene-geometry.js");
 const { SceneError, validateScene } = require("./scene-model.js");
+const Environment = require("./environment.js");
 const MapConfiguration = require("./map-configuration.js");
 const { LIMITS } = require("./vision.js");
 
@@ -31,6 +32,9 @@ function compile(drawing, { map }) {
   if (walls.length > LIMITS.segments) fail("NOT_PLAYABLE", "The game plays at most " + LIMITS.segments + " walls, doors and windows in a room; this drawing has " + walls.length + " walls.");
   for (let i = 0; i < walls.length; i++) for (let j = i + 1; j < walls.length; j++) if (overlapping(walls[i], walls[j]))
     fail("WALLS_OVERLAP", "The walls " + walls[i].id + " and " + walls[j].id + " run over one another. Keep one, or end one where the other starts.", walls[i].id, walls[j].id);
+
+  const clash = Environment.clash(scene.entities.filter(e => e.kind === "zone"));
+  if (clash) fail("ZONES_CLASH", "Two parts of the room say different things of the same spot. Give one of them a higher order.", ...clash);
 
   for (const w of walls) {
     const inWall = openings.get(w.id).sort((a, b) => a.offsetTicks - b.offsetTicks), whole = Geometry.length(w.a, w.b);

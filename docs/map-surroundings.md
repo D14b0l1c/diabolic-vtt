@@ -8,7 +8,7 @@ It does three things.
 - **It sets the light without lamps and how high the room lies**, such as 30 feet below the sea. Both can be changed.
 - **It tells the players.** Going there on a [region map](region-maps.md), they read what the place is like, and first of all when they come into water or out of the air. The region map says the same of each place they have found.
 
-It has **no rules**. Nobody drowns, freezes or falls because of it, and nothing is easier or harder to hit. **For the DM** under the choice lists what is round a hero, underfoot, the weight, warmth and pressure, and how one gets about, so that you can decide what it means at your table. The only thing that counts in play is the light.
+It has **no rules** of its own. Nobody drowns, freezes or falls because of it, and nothing is easier or harder to hit. The region map can [count breath and swimming](environment-rules.md) if you choose that. **For the DM** under the choice lists what is round a hero, underfoot, the weight, warmth and pressure, and how one gets about, so that you can decide what it means at your table. Without that choice only the light counts in play.
 
 ## What there is
 
@@ -29,11 +29,10 @@ In the upside-down world one stands on the ceiling. In play that room is like an
 
 ## For developers
 
-`app/engine/environment.js` holds them, with the art and shapes each starts with. What an id describes stays the same from version to version, because rooms and exported campaigns name it: `environmentId` in the [drawing](map-scenes.md), and `around` in the released region map (`{ boardId: { environment, frame } }`). An id a server does not know is kept, and nothing is told of it. A server older than this ignores `around`.
+`app/engine/environment.js` holds them, with the art and shapes each starts with. What an id describes stays the same from version to version, because rooms and exported campaigns name it: `environmentId` in the [drawing](map-scenes.md), and `around` in the released region map (`{ boardId: { environment, frame } }`). An id a server does not know is kept, and nothing is told of it. `zones` beside it are the [parts of the room](environment-rules.md#a-part-of-a-room) that are otherwise. A server older than this ignores `around`.
 
 `app/tests/map-surroundings.test.js` travels a test world of 19 rooms, from a space station to the other side of the world and back, with no DM.
 
 ## Not there yet
 
-- Different surroundings inside one room, such as an air pocket in a flooded cave. Make them two rooms with a way between them.
-- Rules for water, thin air, cold or weightlessness.
+- Rules for thin air, cold or weightlessness.

@@ -24,7 +24,7 @@ Under `atlas/` in the data folder, which no address serves:
 
 | File | What it holds |
 |---|---|
-| `<project>/project.json` | The project's name, its game, its boards and what is known of its pictures |
+| `<project>/project.json` | The project's name, its game, its boards, its templates and what is known of its pictures |
 | `<project>/drafts/<board>/<revision>.json` | The whole draft at that revision, with what can be undone |
 | `<project>/drafts/<board>/<revision>.jsonl` | The changes after it, one line each |
 | `assets/<two digits>/<digest>` | A picture of the DM's own ([art kits](map-kits.md)) |
@@ -33,7 +33,7 @@ A change is answered only once its line is flushed to the disk. After 64 changes
 
 A copy of a game has its own copy of the drawings. [Saved-game backups](game-backups.md) hold them too, and a restore puts them back when the DM asks for it.
 
-Limits: 100 projects in a game, 100 boards in a project, 256 KB in one request, 8 MB for one drawing.
+Limits: 100 projects in a game, 100 boards in a project, 1 MB in one request, 100 templates in a project with at most 900 things and 200 KB each, 8 MB for one drawing.
 
 ## Not there yet
 

@@ -208,7 +208,7 @@ test("the addresses: a DM draws from two screens, a player gets nothing, and a k
   const wrong = await post(at, edit("c", 1, [{ type: "removeEntity", id: "w1" }]), as(one));
   assert.deepEqual([wrong.status, wrong.body.error.code, wrong.body.error.ids], [422, "MISSING_LINK", ["d1", "w1"]]);
   assert.equal((await post(at, "{", as(one))).status, 400);
-  assert.equal((await post(at, " ".repeat(256 * 1024 + 1), as(one))).status, 413);
+  assert.equal((await post(at, " ".repeat(1024 * 1024 + 1), as(one))).status, 413);
   assert.equal((await f.get("/api/map-projects/" + project + "/commands", as(one))).status, 405);
   for (const p of ["/atlas/" + project + "/project.json", "/api/map-projects/" + project]) assert.notEqual((await f.get(p, as(player))).status, 200, p);
   assert.equal(player.messages.slice(heard).filter(m => JSON.stringify(m).includes(project)).length, 0);

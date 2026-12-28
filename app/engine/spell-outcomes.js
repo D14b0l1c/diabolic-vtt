@@ -157,8 +157,8 @@ const OUTCOMES = {
   "stinking-cloud": area("poisoned", "con", "Pee-yew! A stinking cloud!", { radius: 20 }),
   "tiny-hut": tell("A cosy magic hut appears. A safe place to rest.", { safe: true }),
   "tongues": rest({ tongues: true }, "{target} can speak any language."),
-  "water-breathing": rest({ swim: true }, "The heroes can breathe under water.", "party"),
-  "water-walk": rest({ swim: true }, "The heroes can walk on water.", "party"),
+  "water-breathing": rest({ swim: true, breathe: "water" }, "The heroes can breathe under water.", "party"),
+  "water-walk": rest({ swim: true, waterWalk: true }, "The heroes can walk on water.", "party"),
   // ----- level 4 -----
   "arcane-eye": tell("A floating magic eye looks around for {who}.", { reveal: 120 }),
   "banishment": foe("incapacitated", "cha", "{target} is sent away for a moment!", { away: true }),

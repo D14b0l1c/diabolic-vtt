@@ -8,12 +8,13 @@ const SceneCommands = require("./scene-commands.js");
 const Geometry = require("./scene-geometry.js");
 const MapKits = require("./map-kits.js");
 const SceneCompile = require("./scene-compile.js");
+const MapReach = require("./map-reach.js");
 const VisionRuntime = require("./vision-runtime.js");
 const Elevation = require("./elevation.js");
 const Atlas = require("./atlas.js");
 
 const LIMITS = Object.freeze({ projects: 100, boards: 100, undo: 100, undoBytes: 4 * 1024 * 1024, receipts: 256, edits: 64, editBytes: 1024 * 1024, open: 8, leaseMs: 60000,
-  releases: 500, assets: 100, assetBytes: 20e6, allAssetBytes: 500e6 });
+  releases: 500, assets: 100, assetBytes: 20e6, allAssetBytes: 500e6, templates: 100, templateThings: 900, templateBytes: 200 * 1024 });
 const OPERATION = /^[A-Za-z0-9_-]{1,64}$/, FORMAT = "diabolic-vtt-map-draft";
 
 class DraftError extends Error {
@@ -81,7 +82,8 @@ function create({ store, kits = [], now = Date.now, alive = () => true, warn = (
     return project;
   }
   function boardOf(project, id) { return project.boards.find(b => b.id === id) || refuse(404, "NO_BOARD", "There is no such board in this project."); }
-  const shown = p => ({ id: p.id, name: p.name, revision: p.revision, createdAt: p.createdAt, boards: p.boards.map(b => ({ id: b.id, name: b.name })), assets: assetsOf(p) });
+  const shown = p => ({ id: p.id, name: p.name, revision: p.revision, createdAt: p.createdAt, boards: p.boards.map(b => ({ id: b.id, name: b.name })), assets: assetsOf(p), templates: templatesOf(p).map(t => ({ id: t.id, name: t.name, columns: t.columns, rows: t.rows, things: t.entities.length })) });
+  const templatesOf = p => p.templates || [], kitsOf = p => [...kits, MapKits.ownKit(assetsOf(p))]; // the server's art, and the project's own
   const releasesOf = (p, boardId) => (p.releases || []).filter(r => r.boardId === boardId);
   const told = r => ({ releaseId: r.id, revision: r.revision, version: r.version, name: r.name, url: r.url, publishedAt: r.publishedAt });
   const assetsOf = p => p.assets || [];
@@ -93,7 +95,7 @@ function create({ store, kits = [], now = Date.now, alive = () => true, warn = (
   // away by themselves already.
   function atlasRelease(project, exitsOn) {
     const { atlas } = atlasOf(project), nameOfBoard = id => boardOf(project, id).name, sceneOf = id => opened(project.id, id).draft.scene, T = Geometry.TICKS;
-    const at = new Map(atlas.anchors.map(a => [a.id, a])), ends = new Set([...atlas.links.flatMap(l => [l.from, l.to]), ...(atlas.start ? [atlas.start] : [])]), used = new Set([...ends].map(id => at.get(id).boardId));
+    const at = new Map(atlas.anchors.map(a => [a.id, a])), ends = new Set([...atlas.links.flatMap(l => [l.from, l.to]), ...(atlas.vessels || []).map(v => v.helm), ...(atlas.start ? [atlas.start] : [])]), used = new Set([...ends].map(id => at.get(id).boardId));
     const doorsOf = id => new Map(sceneOf(id).entities.filter(e => e.kind === "opening" && e.type === "door").map(e => [e.id, e])), doors = new Map([...used].flatMap(id => [...doorsOf(id)].map(([door, e]) => [door, { board: id, e }])));
     const findings = Atlas.findings(atlas, nameOfBoard, new Set([...doors].filter(([, d]) => d.e.locked).map(([id]) => id))), say = (code, message, ids) => findings.push({ severity: "error", code, message, ids });
     const maps = {}, areas = {}, points = {}, spaces = new Map();
@@ -108,14 +110,17 @@ function create({ store, kits = [], now = Date.now, alive = () => true, warn = (
       const p = space.toPicture(a.at.map(v => v * T)), q = space.toPicture(a.at.map((v, i) => (v + a.size[i]) * T)); areas[id] = [p.x, p.y, q.x, q.y].map(v => Math.max(0, Math.min(1, v)));
       if (exitsOn(maps[a.boardId]).some(e => e[0] < areas[id][2] && areas[id][0] < e[2] && e[1] < areas[id][3] && areas[id][1] < e[3])) say("OVERLAPS_EXIT", "“" + a.name + "” lies on a way out that map has already.", [id]);
     }
-    for (const l of atlas.links) for (const n of l.needs || []) if (n.kind === "doorOpen") {
-      const d = doors.get(n.doorId); if (!d || d.board !== at.get(l.from).boardId) { say("NO_DOOR", "The door that “" + l.name + "” needs is not in the room it leaves from.", [l.id]); continue; }
+    const named = [...atlas.links.flatMap(l => (l.needs || []).filter(n => n.doorId).map(n => ({ doorId: n.doorId, board: at.get(l.from).boardId, id: l.id, says: "The door that “" + l.name + "” needs is not in the room it leaves from." }))),
+      ...(atlas.airlocks || []).flatMap(a => a.doors.map(doorId => ({ doorId, board: a.boardId, id: a.id, says: "An airlock names a door that is not in “" + nameOfBoard(a.boardId) + "”, or no way leads there." })))];
+    for (const n of named) {
+      const d = doors.get(n.doorId); if (!d || d.board !== n.board) { say("NO_DOOR", n.says, [n.id]); continue; }
       const space = spaces.get(d.board); if (!space) continue;
       const w = sceneOf(d.board).entities.find(e => e.id === d.e.parentId), part = (d.e.offsetTicks + d.e.widthTicks / 2) / Geometry.length(w.a, w.b), m = space.toPicture(w.a.map((v, i) => v + (w.b[i] - v) * part)); points[n.doorId] = [m.x, m.y];
     }
     if (findings.some(f => f.severity === "error")) return { findings, release: null };
     // what is round each room (engine/environment.js), for those that say so
-    const around = Object.fromEntries([...used].map(id => [id, sceneOf(id)]).filter(([, s]) => s.environmentId).map(([id, s]) => [id, { environment: s.environmentId, frame: s.frame }]));
+    const around = Object.fromEntries([...used].map(id => [id, sceneOf(id)]).map(([id, s]) => [id, s, s.entities.filter(e => e.kind === "zone")]).filter(([, s, zones]) => s.environmentId || zones.length).map(([id, s, zones]) => [id, { ...(s.environmentId ? { environment: s.environmentId } : {}), frame: s.frame,
+      ...(zones.length ? { zones: zones.map(z => ({ id: z.id, place: z.place, priority: z.priority || 0, points: z.points.map(p => { const q = spaces.get(id).toPicture(p); return [q.x, q.y].map(v => Math.max(0, Math.min(1, v))); }), ...(z.fromFt !== undefined ? { fromFt: z.fromFt } : {}), ...(z.toFt !== undefined ? { toFt: z.toFt } : {}) })) } : {}) }]));
     const keep = a => ends.has(a.id), body = { id: sourceOf(project), name: project.name, atlas: { ...atlas, anchors: atlas.anchors.filter(keep), places: atlas.places.map(({ boardId, ...p }) => used.has(boardId) ? { ...p, boardId } : p) }, maps, areas, doors: points, ...(Object.keys(around).length ? { around } : {}) };
     return { findings, release: { ...body, releaseId: "atl_" + fingerprint(body).slice(0, 32) } };
   }
@@ -126,7 +131,7 @@ function create({ store, kits = [], now = Date.now, alive = () => true, warn = (
   }
   // What an edit names must be there: the kit and its picture, and the project's own picture under the grid.
   function checkNames(project, scene, was) {
-    const gone = MapKits.missing(kits, scene, was);
+    const gone = MapKits.missing(kitsOf(project), scene, was);
     if (gone.length) refuse(422, "NO_SUCH_ART", "This server has no " + gone[0].name + ".", { ids: gone.filter(g => g.id).map(g => g.id) });
     const digest = scene.background && scene.background.digest;
     if (!digest || (was && was.background && was.background.digest === digest && JSON.stringify(was.grid) === JSON.stringify(scene.grid))) return;
@@ -141,6 +146,31 @@ function create({ store, kits = [], now = Date.now, alive = () => true, warn = (
     const named = attribution || (redistribution === "with-attribution" ? creator : undefined);
     try { return MapKits.checkLicense({ id: license || "not stated", ...(named ? { attribution: named } : {}), ...(redistribution ? { redistribution } : {}) }); }
     catch (e) { return refuse(400, "BAD_LICENSE", "The license cannot be used: " + e.message + "."); }
+  }
+
+  // ----- templates: things of a drawing kept to be put down again, here or in another room of the project (docs/map-builder-draw.md) -----
+  // { columns, rows, packRefs, entities }, checked as a drawing of its own that has no other layers than the usual ones
+  function templateOf(t) {
+    if (!isRecord(t) || Object.keys(t).some(k => !["columns", "rows", "packRefs", "entities"].includes(k)) || !Array.isArray(t.entities) || !t.entities.length) refuse(400, "BAD_REQUEST", "A template is columns, rows, packRefs and the entities in it.");
+    if (t.entities.length > LIMITS.templateThings) refuse(413, "TOO_MANY", "A template holds at most " + LIMITS.templateThings + " things.");
+    const inside = n => Number.isInteger(n) && n > 0 && n <= SceneModel.LIMITS.columns ? n : refuse(400, "BAD_REQUEST", "columns and rows are 1 to " + SceneModel.LIMITS.columns + ".");
+    const [columns, rows] = [inside(t.columns), inside(t.rows)], layers = [...new Set(t.entities.map(e => isRecord(e) ? e.layerId : undefined))].map((id, order) => ({ id, order }));
+    const scene = drawn(() => SceneModel.validateScene({ schemaVersion: SceneModel.SCHEMA_VERSION, boardId: "template", role: "tactical", grid: { columns: SceneModel.LIMITS.columns, rows: SceneModel.LIMITS.rows, feetPerSquare: Geometry.FEET_PER_SQUARE, pixelsPerSquare: 16 }, frame: { datumId: "ground", originElevationFt: 0, axisSign: 1 }, packRefs: t.packRefs, layers, entities: t.entities }));
+    const out = { columns, rows, packRefs: scene.packRefs, entities: scene.entities };
+    if (Buffer.byteLength(JSON.stringify(out)) > LIMITS.templateBytes) refuse(413, "TOO_LARGE", "A template may take at most " + LIMITS.templateBytes / 1024 + " KB. Choose fewer things.");
+    return { scene, template: out };
+  }
+  const plain = ({ operationId, request, ...t }) => t;
+  // from a campaign or a backup: anybody can have made it
+  function readTemplates(list) {
+    if (list === undefined) return []; const seen = new Set();
+    if (!Array.isArray(list) || list.length > LIMITS.templates) throw new Error("its templates are not a list of at most " + LIMITS.templates);
+    return list.map(({ id, name, ...t }) => { if (typeof id !== "string" || !/^[a-z0-9][a-z0-9-]{0,39}$/.test(id) || seen.has(id)) throw new Error("a template has an id that cannot be used"); seen.add(id); return { id, name: nameOf(name), ...templateOf(t).template }; });
+  }
+  // the names of the rooms and templates that use one of the project's own pictures as art
+  function usersOf(project, asset) {
+    const name = MapKits.OWN + "/" + MapKits.artId(asset), uses = e => [e.material, e.asset, e.style].includes(name);
+    return [...project.boards.filter(b => opened(project.id, b.id).draft.scene.entities.some(uses)), ...templatesOf(project).filter(t => t.entities.some(uses))].map(x => x.name);
   }
 
   // ----- reading a draft back -----
@@ -220,12 +250,19 @@ function create({ store, kits = [], now = Date.now, alive = () => true, warn = (
       saving(() => { store.saveAsset(digest, bytes); store.saveProject({ ...project, revision: project.revision + 1, assets: [...assetsOf(project), asset] }); });
       return asset;
     },
-    // What the DM says of a picture later: who made it, and whether others may have it.
+    // What the DM says of a picture later: who made it, whether others may have it, what it is called, and what it is used as when rooms are
+    // drawn (art: { kind, squares }, or null for nothing). While a room uses it its kind and size stay as they are.
     aboutAsset(gameId, projectId, digest, input) {
       const project = projectOf(gameId, projectId), asset = assetsOf(project).find(a => a.digest === digest); if (!asset) refuse(404, "NO_PICTURE", "That picture is not in this project.");
-      if (!isRecord(input) || Object.keys(input).some(k => !["creator", "redistribution"].includes(k)) || input.redistribution === undefined) refuse(400, "BAD_REQUEST", "Send redistribution and, when it is known, creator.");
-      const { creator: _was, ...rest } = asset, creator = input.creator ? nameOf(input.creator) : undefined;
-      const next = { ...rest, ...(creator ? { creator } : {}), license: licenseOf({ ...input, creator }) };
+      if (!isRecord(input) || Object.keys(input).some(k => !["creator", "redistribution", "name", "art"].includes(k)) || (input.creator !== undefined && input.redistribution === undefined) || !Object.keys(input).length) refuse(400, "BAD_REQUEST", "Send redistribution with, when it is known, creator; name; or art.");
+      let next = { ...asset };
+      if (input.redistribution !== undefined) { const creator = input.creator ? nameOf(input.creator) : undefined; delete next.creator; next = { ...next, ...(creator ? { creator } : {}), license: licenseOf({ creator, redistribution: input.redistribution }) }; }
+      if (input.name !== undefined) next.name = nameOf(input.name);
+      if (input.art !== undefined) {
+        let art = null; if (input.art !== null) try { art = MapKits.checkArt(input.art, asset); } catch (e) { refuse(400, "BAD_ART", "This picture cannot be used like that: " + e.message + "."); }
+        if (asset.art && JSON.stringify(asset.art) !== JSON.stringify(art)) { const by = usersOf(project, asset); if (by.length) refuse(409, "ART_IN_USE", "“" + by[0] + "” is drawn with this picture" + (by.length > 1 ? ", and " + (by.length - 1) + " more" : "") + ". Take it out there first, or add the picture as another one."); }
+        delete next.art; if (art) next.art = art;
+      }
       saving(() => store.saveProject({ ...project, revision: project.revision + 1, assets: assetsOf(project).map(a => a === asset ? next : a) }));
       return next;
     },
@@ -233,6 +270,27 @@ function create({ store, kits = [], now = Date.now, alive = () => true, warn = (
     asset(gameId, projectId, digest) {
       const asset = assetsOf(projectOf(gameId, projectId)).find(a => a.digest === digest), bytes = asset && store.readAsset(digest);
       return bytes ? { mime: asset.mime, bytes } : refuse(404, "NO_PICTURE", "That picture is not in this project.");
+    },
+
+    // Things to put down again. input: { operationId, name, template }; the same request again keeps one.
+    addTemplate(gameId, projectId, input) {
+      const project = projectOf(gameId, projectId); fields(input, ["operationId", "name", "template"]);
+      const name = nameOf(input.name), all = templatesOf(project), request = fingerprint(input), before = all.find(t => t.operationId === input.operationId), short = t => ({ id: t.id, name: t.name, columns: t.columns, rows: t.rows, things: t.entities.length });
+      if (before) return before.request === request ? short(before) : refuse(409, "OPERATION_REUSED", "That operationId was used for another change.");
+      if (all.length >= LIMITS.templates) refuse(507, "TOO_MANY_TEMPLATES", "A map project keeps at most " + LIMITS.templates + " templates.");
+      const { scene, template } = templateOf(input.template), gone = MapKits.missing(kitsOf(project), scene, null); if (gone.length) refuse(422, "NO_SUCH_ART", "This server has no " + gone[0].name + ".");
+      const made = { id: newId("tpl"), name, ...template, operationId: input.operationId, request };
+      saving(() => store.saveProject({ ...project, revision: project.revision + 1, templates: [...all, made] })); return short(made);
+    },
+    template(gameId, projectId, id) {
+      const t = templatesOf(projectOf(gameId, projectId)).find(x => x.id === id) || refuse(404, "NO_TEMPLATE", "There is no such template in this project.");
+      return { id: t.id, name: t.name, columns: t.columns, rows: t.rows, packRefs: t.packRefs, entities: t.entities };
+    },
+    // rooms it was put down in keep what they got
+    dropTemplate(gameId, projectId, id, input) {
+      const project = projectOf(gameId, projectId), all = templatesOf(project); if (!isRecord(input) || input.remove !== true || Object.keys(input).length !== 1) refuse(400, "BAD_REQUEST", "Send remove: true.");
+      if (!all.some(t => t.id === id)) refuse(404, "NO_TEMPLATE", "There is no such template in this project.");
+      saving(() => store.saveProject({ ...project, revision: project.revision + 1, templates: all.filter(t => t.id !== id) })); return { removed: id };
     },
 
     // An empty tactical board, or one on a picture of the project (background, and where its squares are). The draft is written first: a crash in between leaves a folder nobody is told about.
@@ -279,7 +337,10 @@ function create({ store, kits = [], now = Date.now, alive = () => true, warn = (
         const { configuration: c } = SceneCompile.compile(scene, { map: "/map-uploads/check.png" });
         uses = { walls: c.vision.walls.length, doors: c.vision.doors.length, windows: c.vision.windows.length, lights: c.vision.lights.length, bytes: Buffer.byteLength(JSON.stringify(c)) };
       } catch (e) { if (!(e instanceof SceneModel.SceneError)) throw e; found("error", e.code, e.message, e.ids); }
-      for (const m of MapKits.missing(kits, scene, null).filter(m => m.id)) found("warning", "NO_SUCH_ART", "This server has no " + m.name + ", so a plain shape stands in for it.", [m.id]);
+      for (const m of MapKits.missing(kitsOf(project), scene, null).filter(m => m.id)) found("warning", "NO_SUCH_ART", "This server has no " + m.name + ", so a plain shape stands in for it.", [m.id]);
+      for (const name of MapReach.lost(scene)) found("warning", "NO_WAY_IN", "“" + name + "” cannot be reached from “" + scene.generated.spots[0].name + "”. Look for a wall, a locked door or a secret one in the way.");
+      const full = [[scene.entities.length, SceneModel.LIMITS.entities, n => n + " things"], [Buffer.byteLength(JSON.stringify(scene)), SceneModel.LIMITS.bytes, n => (n / 1048576).toFixed(1) + " MB"]].find(([n, most]) => n >= most * 0.8);
+      if (full) found("warning", "NEARLY_FULL", "This drawing has " + full[2](full[0]) + " of the " + full[2](full[1]) + " a room may have. Go on in a second room, joined to this one by a way.");
       if (scene.ambient === "dark" && !scene.entities.some(e => e.kind === "light")) found("warning", "NO_LIGHT", "The room is dark and has no light in it.");
       return { playable: !findings.some(f => f.severity === "error"), revision: draft.revision, findings: findings.slice(0, 100), uses };
     },
@@ -356,8 +417,8 @@ function create({ store, kits = [], now = Date.now, alive = () => true, warn = (
     // The projects of a game to take elsewhere, as engine/map-atlas-pack.js writes them. addressOf(url): the address a map of the game gets
     // there, or null when the game has it no more.
     pack(gameId, addressOf) {
-      return store.projects().filter(p => p.gameId === gameId).map(p => ({ id: sourceOf(p), name: p.name, ...(p.atlas ? { atlas: p.atlas.atlas } : {}),
-        pictures: assetsOf(p).map(({ digest, mime, bytes, width, height, name, creator, license }) => ({ digest, mime, bytes, width, height, name, ...(creator ? { creator } : {}), license, read: () => store.readAsset(digest) || refuse(500, "DRAFT_DAMAGED", "The picture " + name + " is missing from the server's data.") })),
+      return store.projects().filter(p => p.gameId === gameId).map(p => ({ id: sourceOf(p), name: p.name, ...(p.atlas ? { atlas: p.atlas.atlas } : {}), ...(templatesOf(p).length ? { templates: templatesOf(p).map(plain) } : {}),
+        pictures: assetsOf(p).map(({ digest, mime, bytes, width, height, name, creator, license, art }) => ({ digest, mime, bytes, width, height, name, ...(creator ? { creator } : {}), license, ...(art ? { art } : {}), read: () => store.readAsset(digest) || refuse(500, "DRAFT_DAMAGED", "The picture " + name + " is missing from the server's data.") })),
         boards: p.boards.map(b => {
           const { draft } = opened(p.id, b.id), r = releasesOf(p, b.id).slice(-1)[0], map = r && addressOf(r.url);
           return { id: b.id, name: b.name, scene: draft.scene, ...(map ? { published: { releaseId: r.id, version: r.version, name: r.name, map, current: r.revision === draft.revision } } : {}) };
@@ -368,11 +429,11 @@ function create({ store, kits = [], now = Date.now, alive = () => true, warn = (
       const had = new Set(store.projects().filter(p => p.gameId === gameId).map(sourceOf)); let taken = 0;
       for (const p of projects) {
         if (had.has(p.id)) continue;
-        const id = newId("map"), operation = { operationId: "adopted", request: "" };
+        const id = newId("map"), operation = { operationId: "adopted", request: "" }, templates = readTemplates(p.templates);
         saving(() => {
           for (const a of p.pictures) store.saveAsset(a.digest, a.read());
           for (const b of p.boards) store.saveCopy(id, b.id, copyOf(newDraft(b.scene)));
-          store.saveProject({ version: 1, id, from: p.id, gameId, name: p.name, revision: 0, createdAt: new Date(now()).toISOString(), operationId: "", ...(p.atlas ? { atlas: { revision: 0, atlas: p.atlas, receipts: [] } } : {}), boards: p.boards.map(b => ({ id: b.id, name: b.name, ...operation })), assets: p.pictures.map(({ read, ...a }) => a),
+          store.saveProject({ version: 1, id, from: p.id, gameId, name: p.name, revision: 0, createdAt: new Date(now()).toISOString(), operationId: "", ...(p.atlas ? { atlas: { revision: 0, atlas: p.atlas, receipts: [] } } : {}), ...(templates.length ? { templates } : {}), boards: p.boards.map(b => ({ id: b.id, name: b.name, ...operation })), assets: p.pictures.map(({ read, ...a }) => a),
             releases: p.boards.filter(b => b.published).map(({ id: boardId, published: r }) => ({ id: r.releaseId, boardId, revision: r.current ? 0 : null, version: r.version, name: r.name, url: r.map, publishedAt: new Date(now()).toISOString(), ...operation })) });
         });
         taken++;
@@ -383,7 +444,7 @@ function create({ store, kits = [], now = Date.now, alive = () => true, warn = (
     // ----- in a saved-game backup (engine/backup-parts.js) -----
     // The game's projects as they are now, each board without its undo. left: the names of boards that cannot be read, which are not in it.
     backup(gameId) {
-      const left = [], projects = store.projects().filter(p => p.gameId === gameId).map(p => ({ id: p.id, ...(p.from ? { from: p.from } : {}), name: p.name, createdAt: p.createdAt, assets: assetsOf(p), releases: p.releases || [], ...(p.atlas ? { atlas: p.atlas.atlas } : {}),
+      const left = [], projects = store.projects().filter(p => p.gameId === gameId).map(p => ({ id: p.id, ...(p.from ? { from: p.from } : {}), name: p.name, createdAt: p.createdAt, assets: assetsOf(p), releases: p.releases || [], ...(p.atlas ? { atlas: p.atlas.atlas } : {}), ...(templatesOf(p).length ? { templates: templatesOf(p).map(plain) } : {}),
         boards: p.boards.flatMap(b => { try { const { draft } = opened(p.id, b.id); return [{ id: b.id, name: b.name, revision: draft.revision, scene: draft.scene }]; } catch (e) { left.push(b.name); return []; } }) }));
       return { data: projects.length ? { projects } : null, left };
     },
@@ -400,7 +461,7 @@ function create({ store, kits = [], now = Date.now, alive = () => true, warn = (
           for (const [board, grid] of all) if (!grid) { try { all.set(board, opened(p.id, board).draft.scene.grid); } catch { all.delete(board); } }
           const assets = p.assets.map(a => { if (!isRecord(a) || !store.readAsset(a.digest)) no("a picture of “" + nameOf(p.name) + "” is not on this server any more"); return a; });
           const releases = p.releases.map(r => isRecord(r) && typeof r.id === "string" && typeof r.url === "string" ? r : no("a room put in the game cannot be read"));
-          return { id: p.id, ...(p.from ? { from: id(p.from) } : {}), name: nameOf(p.name), createdAt: String(p.createdAt), boards, assets, releases, ...(p.atlas ? { atlas: Atlas.validate(p.atlas, all) } : {}) };
+          return { id: p.id, ...(p.from ? { from: id(p.from) } : {}), name: nameOf(p.name), createdAt: String(p.createdAt), boards, assets, releases, templates: readTemplates(p.templates), ...(p.atlas ? { atlas: Atlas.validate(p.atlas, all) } : {}) };
         });
       } catch (e) { if (/^its drawings/.test(e.message)) throw e; return no(e.message); }
     },
@@ -421,6 +482,7 @@ function create({ store, kits = [], now = Date.now, alive = () => true, warn = (
           const release = r => held.has(r.boardId) ? { ...r, revision: p.releases.includes(r) && r.revision === held.get(r.boardId).revision ? revisions.get(r.boardId) : r.revision === null ? null : -1 } : r;
           store.saveProject({ ...was, name: p.name, revision: was.revision + 1, boards: [...p.boards.map(b => was.boards.find(x => x.id === b.id) || { ...used, id: b.id, name: b.name }).map(b => ({ ...b, name: held.get(b.id).name })), ...was.boards.filter(b => !held.has(b.id))],
             assets: [...p.assets, ...assetsOf(was).filter(a => !p.assets.some(x => x.digest === a.digest))], releases: [...kept, ...p.releases].map(release),
+            templates: [...p.templates, ...templatesOf(was).filter(t => !p.templates.some(x => x.id === t.id))],
             ...(p.atlas || was.atlas ? { atlas: { revision: atlasOf(was).revision + 1, atlas: p.atlas || Atlas.EMPTY, receipts: [] } } : {}) });
         });
       }

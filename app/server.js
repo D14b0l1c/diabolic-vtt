@@ -73,7 +73,7 @@ const GameLibrary = require("./engine/game-library.js");
 const CampaignExport = require("./engine/campaign-export.js");
 const Creator = require("./engine/campaign-creator.js"), CampaignPackage = require("./engine/campaign-package.js"); // the Campaign Creator (docs/campaign-creator.md)
 const CampaignTheme = require("./engine/campaign-theme.js");
-const MapDrafts = require("./engine/map-drafts.js"), MapDraftFiles = require("./engine/map-draft-files.js"), MapKits = require("./engine/map-kits.js"), MapAtlasPack = require("./engine/map-atlas-pack.js"), BackupParts = require("./engine/backup-parts.js"), Atlas = require("./engine/atlas.js"), AtlasTravel = require("./engine/atlas-travel.js"), Environment = require("./engine/environment.js"); // rooms being drawn (docs/map-drafts.md)
+const MapDrafts = require("./engine/map-drafts.js"), MapDraftFiles = require("./engine/map-draft-files.js"), MapKits = require("./engine/map-kits.js"), MapAtlasPack = require("./engine/map-atlas-pack.js"), AirRules = require("./engine/environment-rules.js"), VerticalMovement = require("./engine/vertical-movement.js"), BackupParts = require("./engine/backup-parts.js"), Atlas = require("./engine/atlas.js"), AtlasTravel = require("./engine/atlas-travel.js"), Environment = require("./engine/environment.js"); // rooms being drawn (docs/map-drafts.md)
 
 const PORT = Number(process.env.PORT || 3000);
 const CONTENT_DIR = path.resolve(process.env.CONTENT_DIR || "/content"); // the deployment's campaign pack (read-only)
@@ -682,6 +682,7 @@ const GAME_START = JSON.stringify(state), freshGame = () => JSON.parse(GAME_STAR
 // logged, and the game starts empty. If it cannot even be set aside the server stops rather than save over it.
 function loadState() {
   let saved;
+  if (typeof BackupParts !== "undefined") try { if (BackupParts.settle(GAME_DIR, STATE_FILE, path.join(GAME_DIR, AtlasTravel.FILE))) console.log("A restore had been cut short: the game is as it was before it."); } catch (e) { console.error("An unfinished restore could not be settled", e); }
   try { saved = gameStates.load(GAME_ID); }
   catch (e) {
     if (e.code !== "STATE_NOT_SET_ASIDE") throw e;
@@ -790,6 +791,7 @@ if (!state.map) { const m = catalog().maps[0]; state.map = m ? m.url : null; }
 state.tokens.forEach(t => { if (!t.map) t.map = state.map; });
 state.tokens.forEach(t => { if (Object.hasOwn(t, "fly") && !(Number.isInteger(t.fly) && t.fly >= -500 && t.fly <= 1000)) delete t.fly; }); // a flying height (Phase 16B) that cannot be read: on the ground
 state.tokens.forEach(t => { if (Object.hasOwn(t, "flyHeld") && !(t.flyHeld === true && Number.isInteger(t.fly))) delete t.flyHeld; }); // Phase 16E: held aloft by the DM, only while flying
+state.tokens.forEach(t => { if (Object.hasOwn(t, "afloat") && !(["swim", "drift"].includes(t.afloat) && Number.isInteger(t.fly))) delete t.afloat; }); // held up by water or empty space
 state.tokens.forEach(t => { if (Object.hasOwn(t, "level") && !(Number.isInteger(t.level) && t.level >= -500 && t.level <= 500)) { delete t.level; delete t.levelId; } if (Object.hasOwn(t, "levelId") && !(typeof t.levelId === "string" && /^[A-Za-z0-9_-]{1,40}$/.test(t.levelId) && Object.hasOwn(t, "level"))) delete t.levelId; }); // Phase 16F: the level a token stands on
 state.sheets.forEach(s => { if (!s.room) s.room = state.map; });
 state.sheets.forEach(sh => { if (sh && !(sh.rev >= 1)) sh.rev = 1; }); // every stored sheet has a revision number (client/sheet-sync.js)
@@ -2072,7 +2074,7 @@ const unfound = t => !t.located && (t.conds || []).includes("invisible");
 // Whether the hero of token k can see the creature t: nothing solid between them and light enough. far: also beyond SIGHT_FEET.
 function heroSees(k, t, far, vision) {
   const sh = heroSheetOf(k);
-  if (!sh) return false;
+  if (!sh || (typeof waterBetween === "function" && waterBetween(k, t))) return false;
   const v = vision !== undefined ? vision : carriedVision(t.map, mapVision(t.map));
   const dark = !!v && !v.failed && v.config.ambient === "dark";
   if (!far && !dark && (state.visionEnabled || {})[t.map] !== true && EncounterPlay.feet(k, t, fightGrid(t.map)) > SIGHT_FEET) return false;
@@ -2128,6 +2130,7 @@ function unnamed(text, map) {
 // screen is in (its hero's, or the party's), when vision is applied there: what sightShapeFor and exploredFor need.
 function sightFor(c, maps = visionMaps(), veiled = typeof veiledTokens === "function" && !c.dm ? veiledTokens(c) : new Set()) {
   if (!c.dm && typeof sneakVeil === "function") veiled = sneakVeil(c, veiled); // heroes out of this player's sight (engine/sneak.js)
+  if (!c.dm && typeof waterVeil === "function") veiled = waterVeil(c, veiled); // creatures under the water, seen from above it, and the other way round
   if (c.dm || (!maps.size && !veiled.size)) return null;
   const describe = h => ({ heroId: h.id, darkvisionFeet: darkvisionFeet(h), companionIds: state.sheets.filter(s => companionHero(s) === h).map(s => s.id) });
   const hero = doorHero(c);
@@ -3119,6 +3122,8 @@ function playerDoorAction(a,who) {
     const visible=state.tokens.filter(t=>t.map===ctx.url&&!t.hidden&&!(sight&&sight.unseen.has(t.id)));
     if(DoorInteraction.occupied(d,visible,ctx.grid))return {message:"The doorway is occupied."};
   }
+  const lock=a.state==="open"&&typeof airlockHolds==="function"?airlockHolds(ctx.url,d):"";
+  if(lock)return {message:lock};
   setDoor(ctx,i,a.state);
 }
 // writes a door's new state; unlocking is part of opening a locked one
@@ -3790,19 +3795,19 @@ function playerTerrainMessage(t,to,who,elev) {
     const advice=areas?.length?Terrain.message(contact):null;
     if(areas?.some(a=>a.hazard))promptHazards(t,contact);
     const cost=TerrainCost.pathCost({areas:areas??[],grid,path:[from,to]});
-    const climb=elev?.climbExtra>0?elev.climbExtra:0,total=cost.costFeet+climb;
+    const climb=elev?.climbExtra>0?elev.climbExtra:0,swim=typeof swimFeet==="function"?swimFeet(t,from,to,cost.distanceFeet):0,total=cost.costFeet+climb+swim;
     const warning=budget?combatMovement.add(state,t,who,companionOwner,total):null;
-    if(!(cost.difficultFeet>0)&&!advice&&!elev?.text)return warning;
+    if(!(cost.difficultFeet>0)&&!advice&&!elev?.text&&!(swim>0&&state.init[t.map]))return warning;
     // with no DM: outside a fight a walk says nothing of feet and heights; in a fight, in a child's words
     if(typeof noDM==="function"&&noDM()){
       if(!state.init[t.map])return warning;
-      const plain=[cost.difficultFeet>0||/difficult/.test(advice||"")?"Slow ground here: you can move less.":"",/hazard/.test(advice||"")?"Careful: this ground can hurt you.":""].filter(Boolean).join(" ");
+      const plain=[cost.difficultFeet>0||/difficult/.test(advice||"")?"Slow ground here: you can move less.":"",swim>0?"Swimming is slow: you can move less.":"",/hazard/.test(advice||"")?"Careful: this ground can hurt you.":""].filter(Boolean).join(" ");
       return [plain,warning].filter(Boolean).join(" ")||null;
     }
     const feet=n=>String(Math.ceil(n-1e-9));
     const detail=climb>0?" ("+feet(total)+" feet of movement"+(cost.difficultFeet>0?" with difficult terrain":"")+", climbing "+Elevation.feetText(elev.climbFeet)+" ft)"
       :cost.difficultFeet>0?" ("+feet(cost.costFeet)+" feet of movement through difficult terrain)":"";
-    const tail=[advice&&advice.slice(0,-1),level].filter(Boolean).map(x=>"; "+x[0].toLowerCase()+x.slice(1)).join("");
+    const tail=[advice&&advice.slice(0,-1),level,swim>0?"swimming took "+feet(swim)+" feet more":""].filter(Boolean).map(x=>"; "+x[0].toLowerCase()+x.slice(1)).join("");
     const message="You moved "+feet(cost.distanceFeet)+" feet"+detail+tail+".";
     return warning?message.slice(0,-1)+"; "+warning[0].toLowerCase()+warning.slice(1):message;
   }catch{return null;}
@@ -3898,6 +3903,8 @@ function tokenFly(a, who, dm) {
   const t = state.tokens.find(x => x.id === a.id);
   if (!t) throw Error("That token is no longer on the map.");
   if (!dm && !ownsToken(t, who)) throw refusal(403, "NOT_YOUR_TOKEN", "Only the DM or this token's own player can set its flying height.");
+  if (typeof swimTo === "function") { const swum = swimTo(t, a, who, dm); if (swum) return swum; }
+  delete t.afloat;
   let ground = tokenGround(t); const before = tokenHeight(t), name = t.name || "The token"; // before: Phase 16E
   const landOn = ft => { const g = surfaceBelow(t, ft); if (g) { setLevel(t, g); ground = Math.round(g.ft); } }; // Phase 16F: lands on the surface below
   if (a.feet === null || a.feet === undefined || a.feet === "") { if (Number.isInteger(t.fly)) landOn(t.fly); delete t.fly; delete t.flyHeld; return { message: flyMoved(t, who, dm, before, ground, name + " is on the ground (" + ground + " ft)") }; }
@@ -3913,6 +3920,7 @@ function tokenFly(a, who, dm) {
   if (a.held === true && !dm) throw refusal(403, "DM_ONLY", "Only the DM can hold a creature aloft.");
   const modes = movementModes(t), lost = flightLostOf(t);
   if (!dm && !(modes.fly > 0)) throw refusal(409, "NO_FLY_SPEED", name + " has no flying speed.");
+  if (!dm && typeof flyStop === "function" && flyStop(t, before, feet)) throw refusal(409, "CANNOT_FLY", "Something solid is in the way up there.");
   if (lost && !modes.hover) {
     if (a.held !== true) throw refusal(409, "CANNOT_FLY", name + " cannot fly now: " + lost + "." + (dm ? " Tick Held aloft to hold it up (magic, a rope, a grab)." : ""));
     t.flyHeld = true;
@@ -3970,7 +3978,8 @@ function flightLostOf(t) {
 function flyingFalls() {
   for (const t of state.tokens) {
     if (!Number.isInteger(t.fly)) continue;
-    const lost = flightLostOf(t);
+    let lost = flightLostOf(t);
+    if (t.afloat && typeof floatsAt === "function") { t.afloat = floatsAt(t, t.fly); if (t.afloat) continue; delete t.afloat; if (!lost && movementModes(t).fly > 0) continue; lost = "nothing holds it up here"; }
     if (t.flyHeld === true) { if (!lost) delete t.flyHeld; continue; } // held up by the DM until it can fly on its own again
     if (!lost || movementModes(t).hover) continue;
     const below = surfaceBelow(t, t.fly); if (below) setLevel(t, below); // Phase 16F: it falls onto the surface below it
@@ -4102,8 +4111,8 @@ function tokenLevel(a) {
 // surfaces: the configuration unchanged.
 function levelWalls(config, t) {
   const areas = levelAreas(t.map);
-  if (!areas || !config.walls.length) return config;
-  const band = VisionElevation.wallBands(areas), lo = tokenHeight(t), hi = lo + VisionElevation.eyeFt(t.size);
+  if ((!areas && !((t.afloat || (Number.isInteger(t.fly) && gameAtlases().length && atlasRoom(t.map))) && config.walls.some(w => w.height))) || !config.walls.length) return config; // one that swims, drifts or flies in a drawn room passes over a low wall
+  const band = VisionElevation.wallBands(areas || elevationAreas(t.map)), lo = tokenHeight(t), hi = lo + VisionElevation.eyeFt(t.size);
   return { ...config, walls: config.walls.filter(w => { const b = band(w); return lo < b.top && hi > (b.bottom === undefined ? -Infinity : b.bottom); }) };
 }
 // ----- end Phase 16F -----
@@ -4113,6 +4122,7 @@ function levelWalls(config, t) {
 function withGround(t, c) {
   if (!c.dm && Object.hasOwn(t, "flyHeld")) { t = { ...t }; delete t.flyHeld; } // Phase 16E: the DM's ruling stays on the DM's screen
   if (!c.dm && !ownsToken(t, c.name)) { if (Object.hasOwn(t, "level") || Object.hasOwn(t, "levelId")) { t = { ...t }; delete t.level; delete t.levelId; } return t; } // Phase 16F
+  const floats = typeof floatsAt === "function" && gameAtlases().length ? floatsHere(t) : null; if (floats) t = { ...t, floats }; // its own player can go up and down
   const ground = tokenGround(t);
   const levels = c.dm && typeof tokenLevels === "function" ? tokenLevels(t) : null; // Phase 16F: the DM sees the surfaces at its spot
   return ground || levels ? { ...t, ...(ground ? { ground } : {}), ...(levels ? { levels } : {}) } : t;
@@ -4321,6 +4331,7 @@ function effectsTick() {
 // A fight starts (initRoll, initAsk): its first round is round 1 again for the room's counter, and the turn of whoever goes
 // first is a turn that starts (turn null: effectTurnStep fires it).
 function effectsNewFight(map) {
+  if (typeof atlasNewFight === "function") atlasNewFight(map);
   const fx = state.effects; if (!fx) return;
   const c = fx.clocks[effectClockId(map)] || (fx.clocks[effectClockId(map)] = { map, clock: 0 });
   delete c.round; c.turn = null;
@@ -4734,7 +4745,9 @@ function concentrationView(c, sent) {
 // an ambush springs; the heroes roll their own initiative. Leaving an enemy's reach, being surprised and being hit while
 // holding something that helps are all asked or applied by themselves. The DM's own tools are never limited. Numbers of
 // monsters (hit points, Armor Class, saves) never leave the server for a player's screen.
-const EncounterPlay = require("./engine/encounter-play.js");
+const EncounterPlayRules = require("./engine/encounter-play.js");
+// two creatures one of which swims or drifts are as far apart as the longer of the way across and the way up (docs/swimming-and-drifting.md)
+const EncounterPlay = { ...EncounterPlayRules, feet: (a, b, grid) => { const flat = EncounterPlayRules.feet(a, b, grid); return (a.afloat || b.afloat) && a.map === b.map ? Math.max(flat, Math.ceil(heightGap(a, b) / 5) * 5) : flat; } };
 const HeroOptions = require("./engine/hero-options.js");
 const AbilityCoverage = require("./engine/ability-coverage.js");
 const d20Plus = n => "1d20" + Scaling.sign(Math.round(n) || 0);
@@ -4918,7 +4931,7 @@ function pathTo(t, target, reach, squares, grid, anyway, lined, clearWay) { // l
   const others = anyway ? [] : state.tokens.filter(o => o.map === t.map && o !== t && !o.hidden && standing(o));
   const wall = moveBlocker(t), onLine = wallLineAt(t, grid);
   return EncounterPlay.walk({ from: t, grid, squares, near: target,
-    done: at => EncounterPlay.feet({ ...at, size: t.size }, target, grid) <= reach && (!lined || overLine({ ...t, ...at }, target)),
+    done: at => EncounterPlay.feet(t.afloat || target.afloat ? { ...t, ...at } : { ...at, size: t.size }, target, grid) <= reach && (!lined || overLine({ ...t, ...at }, target)),
     free: at => !others.some(o => overlaps(at, t.size || 1, o, grid)) && !onLine(at),
     blocked: (from, to) => wall({ x: from.x, y: from.y }, to) || (!!clearWay && others.some(o => overlaps(to, t.size || 1, o, grid))) });
 }
@@ -4961,7 +4974,7 @@ function lurkingRoll(m) {
 // Whether a monster sees a hero's token: nothing solid between them, light enough for it, and the hero not sneaking past it.
 function monsterSees(m, k, grid) {
   const sh = heroSheetOf(k);
-  if (!sh || !clearLine(m, k)) return false;
+  if (!sh || !clearLine(m, k) || (typeof waterBetween === "function" && waterBetween(m, k))) return false;
   let dark = false;
   try { dark = !!(state.visionEnabled || {})[m.map] && resolvedMapConfig(m.map).configuration.vision.ambient === "dark"; } catch { /* no setup: light */ }
   if (dark && EncounterPlay.feet(m, k, grid) > 60 && !(state.carriedLights || {})[sh.id]) return false;
@@ -5221,6 +5234,7 @@ function moveRefused(t, to, who) {
     const areas = resolvedMapConfig(t.map).configuration?.terrain, g = areas?.length && placementGrid(catalog().maps.find(m => m.url === t.map), fightGrid(t.map).squaresAcross);
     if (g) cost = TerrainCost.pathCost({ areas, grid: { squaresAcross: fightGrid(t.map).squaresAcross, width: g.width, height: g.height }, path: [{ x: t.x, y: t.y }, to] }).costFeet;
   } catch {}
+  if (typeof swimFeet === "function") cost += swimFeet(t, t, to, HeroOptions.moveFeet(t, to, fightGrid(t.map)));
   if (left !== null && cost > left + 2.5) return left < 5 ? "You have no movement left this turn." : `You can only move ${Math.floor(left / 5) * 5} more feet this turn.`;
   return "";
 }
@@ -5549,6 +5563,7 @@ function fightChoices(sh, token, target, sender, opt = {}) {
         // where the way cannot be walked in one go after all, the hero goes as far toward it as this turn allows, and swings
         // only when it then stands in reach
         const began = token.x + "," + token.y, inReach = () => token.map === map && EncounterPlay.feet(token, target, grid) <= w.melee && overLine(token, target);
+        if (typeof swimToward === "function") { const left = it && state.autoFight !== false ? combatMovement.remaining(state, token, sh.owner, companionOwner) : 1000, up = swimToward(token, target, left === null ? 0 : left); if (up && it) combatMovement.add(state, token, sh.owner, companionOwner, up); }
         if (round || !walkHero(token, path, sender)) { if (!inReach()) walkThere(token, { x: target.x, y: target.y, near: true }, sender); }
         if (sh.hp > 0 && !inReach()) return token.x + "," + token.y === began ? "You could not get there. Move your hero and try again." : "You moved closer, but not close enough to hit yet.";
       }
@@ -6171,6 +6186,7 @@ function drawWeapon(sh, id) {
 }
 // Answers the names of what came back: the counters of the sheet and the ones counted here.
 function restHeroPlay(sh, kind) {
+  if (kind === "short" && typeof atlasRested === "function") atlasRested(sh, 1);
   const derived = spellsOfHero(sh).derived, Build = require("./engine/build-sheet.js"), back = [];
   if (derived) {
     const before = Build.cleanPlay(sh.play, derived).used;
@@ -6195,6 +6211,7 @@ function nightRest(sh) {
   sh.rev = (sh.rev || 0) + 1;
   if (typeof effectEvent === "function") effectEvent("long-rest", ["sheet:" + sh.id], "a long rest"); // and so do effects that end on one
   if (typeof Powers !== "undefined") Powers.longRest(sh);
+  if (typeof atlasRested === "function") atlasRested(sh, 8);
   if (typeof LorePlay !== "undefined") LorePlay.rested(sh); // a night counts toward the next stage of a studied book
 }
 // Who is never talked out of a fight: the story's own foes. A villain, a guardian the campaign lists (in any room), the
@@ -6236,6 +6253,7 @@ function openNear(sh, token, how) {
   const found = ctx.config.vision.doors.map((d, i) => ({ d, i, feet: EncounterPlay.feet(token, { x: (d.a.x + d.b.x) / 2, y: (d.a.y + d.b.y) / 2, size: 1 }, grid) }))
     .filter(x => x.d.state !== "open" && x.feet <= far && doorVisible(ctx, x.d) && (how === "knock" || x.d.locked !== true)).sort((a, b) => a.feet - b.feet)[0];
   if (!found) return "There is no door here that needs opening.";
+  const lock = typeof airlockHolds === "function" ? airlockHolds(ctx.url, found.d) : ""; if (lock) return lock;
   openDoor(ctx, found.i);
   return "A door swings open.";
 }
@@ -6259,7 +6277,7 @@ var Powers = require("./engine/play-powers.js").create({
   monsterSave: (m, abil) => roll(d20Plus(Number((monsterNumbers(m).saves || {})[abil]) || 0)).total,
   packStats: t => { const p = packProfileFor(t); return p ? packShown(t, p) : null; }, profile: name => (profileOf(name) || {}).data || null, scalingDC: data => Scaling.saveDC(data, monsterL()).dc, fitMoves: (t, moves) => groupMoves(t, moves), moveUsed: t => { const it = state.init[t.map]; if (it && t.group && t.kind !== "villain") it.groupPower = true; }, alsoAttacks: t => !!(t.group && t.kind === "villain") || bossAlso(t),
   villainMoves: t => { const kit = villainKit(t), it = state.init[t.map]; return kit ? VillainPowers.rotate(kit.moves, it ? Math.floor(it.round / 2) : 0) : []; },
-  tooSet: t => tooSetToCalm(t), pickUp: sh => pickUpThrown(sh), spellMove, pay: payMove, spellReady, spendSpell, spareWeapons, draw: drawWeapon, restPlay: restHeroPlay, restoreSlot, slotSpent, giveBack, longRest: sh => nightRest(sh), restOff: (sh, kind) => (typeof nightRestOff === "function" ? nightRestOff(sh, kind) : ""), rested: sh => { if (typeof nightSlept === "function") nightSlept(sh); },
+  tooSet: t => tooSetToCalm(t), pickUp: sh => pickUpThrown(sh), spellMove, pay: payMove, spellReady, spendSpell, spareWeapons, draw: drawWeapon, restPlay: restHeroPlay, restoreSlot, slotSpent, giveBack, longRest: sh => nightRest(sh), restOff: (sh, kind) => (typeof nightRestOff === "function" && nightRestOff(sh, kind)) || (typeof atlasNoRest === "function" ? atlasNoRest(sh) : ""), rested: sh => { if (typeof nightSlept === "function") nightSlept(sh); },
   light: sh => { (state.carriedLights = state.carriedLights || {})[sh.id] = "light"; }, reveal: revealNear, openNear, push: pushAway,
   endConcentration: t => concentrationEnd(effectTarget(t), "dispelled", "it was dispelled"),
   lasting: sheetId => essenceBoons(sheetId), granted: sh => [...essenceButtons(sh), ...(typeof LorePlay !== "undefined" ? LorePlay.buttons(sh) : [])], // an absorbed Essence's power (engine/essence-powers.js), and the lore boosts
@@ -7631,7 +7649,8 @@ function monsterGo(a) {
   const sh = heroSheetOf(target);
   let speed = typeof Conditions === "undefined" ? n.speed : Conditions.speed(t.conds, n.speed).speed;
   if ((t.conds || []).includes("prone") && speed) { t.conds = t.conds.filter(c => c !== "prone"); speed = Math.floor(speed / 2); fightSay(`${spoken(t)} gets up.`, a.map); }
-  const squares = o.stopped ? 0 : Math.floor(speed / 5);
+  const swum = o.stopped || typeof swimToward !== "function" ? 0 : swimToward(t, target, speed);
+  const squares = o.stopped ? 0 : Math.floor((speed - swum) / 5);
   const melee = n.attacks.filter(x => x.kind !== "ranged"), ranged = n.attacks.filter(x => x.kind === "ranged");
   let dist = EncounterPlay.feet(t, target, grid), use = null, walked = false, shut = false, stepped = 0;
   const inReach = list => list.find(x => dist <= (x.kind === "ranged" ? x.range : x.reach) && overLine(t, target));
@@ -7751,6 +7770,7 @@ function doorTry(a, who) {
   const tried = doorTries(sh).find(x => x.key === a.key);
   if (!tried) return { message: "You cannot do that." };
   const mid = DoorInteraction.midpoint(d), held = typeof storyLocked === "function" ? storyLocked(ctx.url, [mid.x, mid.y]) : "";
+  const lock = typeof airlockHolds === "function" ? airlockHolds(ctx.url, d) : ""; if (lock) return { message: lock };
   if (held) return { message: held }; // what the story keeps shut is not picked or forced
   const it = state.init[token.map];
   if (it && state.autoFight !== false) {
@@ -7847,14 +7867,17 @@ function act(a) {
           let start=null;
           if(dm&&a.drag===true){if(!elevationDrags.has(t.id))elevationDrags.set(t.id,{x:t.x,y:t.y,map:t.map});}
           else{start=dm&&a.dragged===true?elevationDrags.get(t.id):null;elevationDrags.delete(t.id);if(start&&start.map!==t.map)start=null;}
-          const elev=dm&&a.drag===true?null:elevationMove(t,to,start);
+          const water=dm&&a.drag===true||typeof floatMove!=="function"?null:floatMove(t,to,start); // in water or empty space (docs/swimming-and-drifting.md)
+          if(water&&water.stop&&!dm){reply={message:water.stop};break;}
+          const elev=dm&&a.drag===true?null:water?water.elev:elevationMove(t,to,start);
           const message=dm?(elev&&elev.text?(t.name||"The token")+": "+(elev.climbExtra>0?elev.text.replace(/^climbed (\d+) ft/,"climbed $1 ft ("+Elevation.feetText(elev.climbExtra)+" extra feet of movement)"):elev.text)+".":null):playerTerrainMessage(t,to,who,elev);
           if(message)reply={message};
-          const level=dm&&a.drag===true?undefined:typeof levelAfterMove==="function"?levelAfterMove(t,to,start,elev):undefined; // Phase 16F
-          if(elev&&elev.land){delete t.fly;delete t.flyHeld;} // flyHeld: Phase 16E
+          const level=water||(dm&&a.drag===true)?undefined:typeof levelAfterMove==="function"?levelAfterMove(t,to,start,elev):undefined; // Phase 16F
+          if(elev&&elev.land){delete t.fly;delete t.flyHeld;delete t.afloat;} // flyHeld: Phase 16E
           const was = { x: t.x, y: t.y }; Object.assign(t,to);
           if (to.x !== was.x || to.y !== was.y) delete t.located; // an invisible creature that moves has to be found again
           if(level!==undefined)setLevel(t,level); // Phase 16F
+          if(water)floatDone(t,water);
           if (typeof formMoved === "function") formMoved(t, was); // a creature with forms that crossed into another region
           // walking out of an enemy's reach (the DM's drags of a hero only place it; a monster moving on its turn counts)
           if (typeof provoke === "function" && !(dm && (a.drag === true || heroSheetOf(t)))) { const hit = provoke(t, start || was); if (hit) reply = { ...reply, message: hit }; }
@@ -7879,6 +7902,7 @@ function act(a) {
     case "fightReact": { if (dm) return; reply = fightReact(a, who); break; }
     case "fightLost": { if (dm) return; reply = fightLost(a, who); break; }
     case "fightDefend": { reply = fightDefend(a, who, dm); break; }
+    case "atlasSet": { reply = atlasSet(a); break; }
     case "atlasTravel": { reply = atlasTravel(a, sender); break; }
     case "exitAnswer": { if (dm) return; reply = exitAnswer(a, who); break; }
     case "storyGo": { if (dm) return; const c = clientsForDoor(a.connection, who), sh = c && doorHero(c); if (!sh) return; reply = storyGo(sh); break; }
@@ -8394,6 +8418,7 @@ function act(a) {
       if (!sh) throw Error("That character sheet is no longer in the game.");
       // a player's hero does not sleep in the middle of a fight (the DM's own rest is the DM's call)
       if (!dm && state.tokens.some(t => t.sheetId === sh.id && state.init[t.map])) { reply = { message: "You can rest when the fight is over." }; break; }
+      if (typeof atlasNoRest === "function" && atlasNoRest(sh)) { reply = { message: atlasNoRest(sh) }; break; }
       if (!dm && typeof nightRestOff === "function") { const off = nightRestOff(sh, "long"); if (off) { reply = { message: off }; break; } nightSlept(sh); }
       if (typeof nightRest === "function") nightRest(sh);
       else { require("./client/sheet-sync.js").longRest(sh); sh.rev = (sh.rev || 0) + 1; }
@@ -9400,6 +9425,7 @@ function act(a) {
   }
   trackRound();
   if (typeof effectsTick === "function") effectsTick();
+  if (typeof atlasTick === "function") atlasTick();
   if (typeof storyDoors === "function" && typeof CONTENT !== "undefined") storyDoors();
   if (typeof fightWatch === "function" && state.init) fightWatch();
   if (typeof sneakWatch === "function" && state.init) sneakWatch(); // who went out of sight, and who is asked to roll
@@ -10205,16 +10231,21 @@ function atlasDiscover() {
 const atlasAround = (release, board) => (release.around && Object.hasOwn(release.around, board) && release.around[board]) || null; // what is round a room
 const atlasFound = release => new Set((Object.hasOwn((state.atlas || {}).found || {}, release.id) && state.atlas.found[release.id]) || []);
 // why a hero cannot take a way now, in words that do not say where it leads; { hide: true }: nothing is said of it at all
-function atlasStops(release, way, map) {
+function atlasStops(release, way, map, sh) {
   const found = atlasFound(release); let hide = false;
-  const words = AtlasTravel.refusal(release, way.link, { been: id => found.has(id), door: id => {
+  const words = AtlasTravel.refusal(release, way.link, { been: id => found.has(id), can: kind => atlasCan(release, way, sh, kind), vessel: id => AtlasTravel.lies(state.atlas, release, release.atlas.vessels.find(v => v.id === id)).id, door: (id, shut) => {
     const d = Object.hasOwn(release.doors, id) && exitDoor(map, release.doors[id]); if (!d) { hide = true; return null; }
-    if (d.state !== "open" && d.secret) hide = true;
+    if (d.state !== "open" && d.secret && !shut) hide = true;
     return d.state === "open" ? "open" : d.locked ? "locked" : "closed";
   } });
   return { words, hide };
 }
-const atlasAt = (way, t, squares) => !!t && !!squares && AtlasTravel.standsAt(squares, way.area, t, moveBlocker(t));
+const atlasAt = (way, t, squares) => !!t && !!squares && atlasReaches(way, t) && AtlasTravel.standsAt(squares, way.area, t, moveBlocker(t));
+// a spot has a height too: its own, or the floor's for whoever is off the floor
+function atlasReaches(way, t) {
+  const spot = way.from || way.helm, at = way.area; if (spot.heightFt === undefined && !Number.isInteger(t.fly)) return true;
+  try { return Math.abs(tokenHeight(t) - (spot.heightFt ?? Elevation.groundAt(elevationAreas(t.map), { x: (at[0] + at[2]) / 2, y: (at[1] + at[3]) / 2 }))) <= 5; } catch { return true; }
+}
 const atlasGoes = sh => !isAway(sh) && sh.hp !== 0;
 const inAFight = t => !!t && ((state.init[t.map] || {}).order || []).some(o => o.tokenId === t.id);
 // The ways a player's hero can see from where it is, among the ways out (playerExitsFor): a spot in sight, or the one it stands at.
@@ -10223,16 +10254,22 @@ function atlasWaysFor(ctx) {
   const at = atlasRoom(ctx.url), t = at && sheetToken(ctx.hero), squares = t && t.map === ctx.url && atlasSquares(ctx.url); if (!squares) return [];
   const out = [];
   for (const way of AtlasTravel.waysFrom(at.release, ctx.url)) {
-    const stops = atlasStops(at.release, way, ctx.url); if (stops.hide) continue;
+    const stops = atlasStops(at.release, way, ctx.url, ctx.hero); if (stops.hide) continue;
     const here = atlasAt(way, t, squares), x = (way.area[0] + way.area[2]) / 2, y = (way.area[1] + way.area[3]) / 2;
     let seen = here; if (!seen && ctx.grid && !way.link.secret) try { seen = AtlasTravel.squaresIn(squares, way.area).some(([c, r]) => thingSeen(ctx, { x: squares.x0 + (c + 0.5) * squares.dx, y: squares.y0 + (r + 0.5) * squares.dy })); } catch { seen = false; }
     if (!seen) continue;
     const id = atlasWayId(at.release, way.link), place = at.release.atlas.places.find(p => p.boardId === way.to.boardId), told = place && (!way.link.secret || atlasFound(at.release).has(place.id));
     const said = way.link.party === "together" ? atlasReady(way, id, squares) : [];
     // of a place that is named: what it is like there, and first of all whether there is air
-    const there = told ? atlasAround(at.release, way.to.boardId) : null, about = there ? [Environment.change(atlasAround(at.release, at.board), there), Environment.tell(there)].filter(Boolean).join(" ") : "";
+    const there = told ? atlasAround(at.release, way.to.boardId) : null, about = there ? [Environment.change(atlasAround(at.release, at.board), there), Environment.tell(there), atlasAir(at.release, way, ctx.hero)].filter(Boolean).join(" ") : "";
     out.push({ name: way.link.name, to: told ? place.name : "an unknown place", x, y, area: way.area, ...(stops.words ? { shut: stops.words } : {}),
       travel: { id, here, minutes: way.link.minutes, ...(about ? { about } : {}), ...(way.link.party === "together" ? { together: true, ready: said.map(s => s.name), said: said.includes(ctx.hero) } : {}) } });
+  }
+  // the helm of a ship: one marker, with every place it can sail to
+  for (const h of AtlasTravel.helmsOn(at.release, ctx.url)) {
+    const here = atlasAt(h, t, squares), now = AtlasTravel.lies(state.atlas, at.release, h.vessel); let seen = here;
+    if (!seen && ctx.grid) try { seen = AtlasTravel.squaresIn(squares, h.area).some(([c, r]) => thingSeen(ctx, { x: squares.x0 + (c + 0.5) * squares.dx, y: squares.y0 + (r + 0.5) * squares.dy })); } catch {}
+    if (seen) out.push({ name: "Steer the ship", to: "another harbor", x: (h.area[0] + h.area[2]) / 2, y: (h.area[1] + h.area[3]) / 2, area: h.area, travel: { id: atlasHelmId(at.release, h.vessel), here, minutes: 0, lies: now.name, stops: h.vessel.stops.filter(s => s !== now).map(s => ({ id: s.id, name: s.name, minutes: s.minutes })) } });
   }
   return out;
 }
@@ -10244,14 +10281,15 @@ const atlasReady = (way, id, squares) => (((state.atlas || {}).ready || {})[id] 
 // that changes is on the disk before anybody is told, and the same request again gets the same answer.
 function atlasTravel(a, sender) {
   const sh = state.sheets.find(s => s.id === a.heroId && !s.role), text = (v, max) => typeof v === "string" && v.length > 0 && v.length <= max;
-  if (!text(a.id, 64) || !text(a.requestId, 64) || (a.key !== undefined && !["now", "stay"].includes(a.key))) throw refusal(400, "BAD_REQUEST", "That way could not be read.");
+  if (!text(a.id, 64) || !text(a.requestId, 64) || (a.key !== undefined && !["now", "stay"].includes(a.key)) || (a.stop !== undefined && !text(a.stop, 40))) throw refusal(400, "BAD_REQUEST", "That way could not be read.");
   if (!sh || !(sender.dm || (sender.connection ? ownHero(sender.connection, sh) : sh.owner === sender.who))) throw refusal(403, "NOT_YOUR_CHARACTER", "That is another player's character.");
-  const before = AtlasTravel.receiptOf(state.atlas, sh.id, a.requestId, a.id);
+  const before = AtlasTravel.receiptOf(state.atlas, sh.id, a.requestId, a.stop === undefined ? a.id : a.id + "/" + a.stop);
   if (before && before.other) throw refusal(409, "OPERATION_REUSED", "That requestId was used for another way.");
   if (before) return { ...before.receipt.answer, repeated: true };
+  if (a.stop !== undefined) return atlasSail(a, sh);
   const t = sheetToken(sh), at = t && atlasRoom(t.map), way = at && AtlasTravel.waysFrom(at.release, t.map).find(w => atlasWayId(at.release, w.link) === a.id), squares = way && atlasSquares(t.map);
   if (!squares) return { message: "That way is not open from here." };
-  const stops = atlasStops(at.release, way, t.map);
+  const stops = atlasStops(at.release, way, t.map, sh);
   if (stops.hide || !atlasAt(way, t, squares)) return { message: "Walk closer first." };
   const waiting = ids => { const all = { ...((state.atlas || {}).ready || {}) }; if (ids.length) all[a.id] = ids; else delete all[a.id]; state.atlas = { ...state.atlas, ready: all }; };
   const said = way.link.party === "together" ? atlasReady(way, a.id, squares) : [];
@@ -10272,18 +10310,26 @@ function atlasTravel(a, sender) {
   }
   if (going.some(s => inAFight(sheetToken(s))) || fightHolds(sh, t.map)) return { message: "Finish the fight first." };
   if (typeof sealedDepartures === "function" && sealedDepartures(going, way.map)) return { message: LairExitSeal.MESSAGE };
+  for (const s of going) if (s !== sh) { const w = atlasStops(at.release, way, t.map, s).words; if (w) return { message: s.name + " cannot come. " + w }; }
+  const level = at.release.atlas.rules || "", seconds = way.link.minutes * 60, holding = new Set(going.filter(s => !atlasBreathes(s, atlasThere(at.release, way).medium, way.link.gives) && !atlasBreathes(s, atlasStands(s).medium)));
+  const short = level === "apply" && [...holding].find(s => !AirRules.lasts(atlasHero(s), seconds, atlasCon(s)));
+  if (short) return { message: `${short.name} cannot hold their breath for so long. Find something to breathe with first.` };
   // everybody's place on the other side, companions beside their hero, before anybody moves
   const target = atlasSquares(way.map), companions = s => state.sheets.filter(c => companionHero(c) === s).map(c => state.tokens.find(o => o.sheetId === c.id)).filter(Boolean);
   const tokens = going.flatMap(s => [sheetToken(s), ...companions(s)]), ids = new Set(tokens.map(o => o.id));
   const spots = target && AtlasTravel.arrivals(target, at.release.areas[way.to.id], tokens.map(o => ({ id: o.id, size: o.size })), state.tokens.filter(o => o.map === way.map && !ids.has(o.id) && !(o.hp <= 0 && !o.sheetId)), moveBlocker({ map: way.map, size: 1 }));
   if (!spots) return { message: "There is no room on the other side. Try again when someone there has moved." };
-  const names = going.map(s => s.name), who = names.length > 1 ? names.slice(0, -1).join(", ") + " and " + names.at(-1) : names[0], long = atlasTime(way.link.minutes), was = JSON.stringify(state), ledger = combatMovement.snapshot(state);
+  const names = going.map(s => s.name), who = names.length > 1 ? names.slice(0, -1).join(", ") + " and " + names.at(-1) : names[0], long = atlasTime(way.link.minutes), was = JSON.stringify(state), ledger = combatMovement.snapshot(state), news = [];
   try {
     for (const s of going) { moveHero(s, way.map); if (state.leaveAsks) delete state.leaveAsks[s.id]; }
-    for (const o of tokens) Object.assign(state.tokens.find(k => k.id === o.id), { map: way.map }, spots.get(o.id));
+    for (const o of tokens) { const k = state.tokens.find(x => x.id === o.id); for (const f of ["fly", "flyHeld", "afloat", "level", "levelId"]) delete k[f]; Object.assign(k, { map: way.map }, spots.get(o.id)); arriveAt(k, way.to.heightFt); }
     const { [a.id]: _done, ...ready } = (state.atlas || {}).ready || {};
     state.atlas = { ...state.atlas, ready };
     for (const s of going) state.atlas = AtlasTravel.withReceipt(state.atlas, { hero: s.id, request: s === sh ? a.requestId : "with:" + sh.id + ":" + a.requestId.slice(0, 40), way: a.id, minutes: way.link.minutes, answer: { went: s.id } });
+    for (const s of going) {
+      const kept = atlasHero(s), gear = way.link.gives ? { gear: { ...kept.gear, [way.link.gives]: { name: way.link.name, board: at.board } } } : {};
+      news.push(...atlasPass({ ...kept, ...gear }, s, seconds, holding.has(s)), ...atlasArrives(s));
+    }
     atlasDiscover();
     save(true);
   } catch (e) { // nobody has been told anything yet: the game is as it was
@@ -10292,16 +10338,227 @@ function atlasTravel(a, sender) {
     throw refusal(507, "SAVE_FAILED", "The server could not save that, so nobody has moved. Try again.");
   }
   chat({ sys: true, text: `${who} ${names.length > 1 ? "go" : "goes"} to ${publicRoomLabel(way.map, "another room")}${long ? ". It takes " + long : ""}.` });
+  atlasSay(news);
   if (guiding()) { const there = state.sheets.filter(o => !o.role && !going.includes(o) && sheetToken(o) && mapOfHero(o) === way.map); if (there.length || going.length > 1) setBand(sh.id, [...going.filter(s => s !== sh), ...there].map(o => o.id)); }
   return { went: sh.id };
 }
 const atlasTime = n => { const parts = [[1440, "day"], [60, "hour"], [1, "minute"]].map(([size, word]) => { const k = Math.floor(n / size); n -= k * size; return k ? k + " " + word + (k > 1 ? "s" : "") : ""; }).filter(Boolean); return parts.join(" and "); };
+// ----- what water and empty space do, ships and time (engine/environment-rules.js; docs/environment-rules.md) -----
+// Each hero has a time of its own, since the party can be split: a way taken, a round of a fight, a rest and what the DM lets pass
+// move it on, once each. Nothing here goes by the clock on the wall.
+const atlasHelmId = (release, vessel) => doorHandle(release.id, "helm:" + release.releaseId + ":" + vessel.id);
+const atlasHero = sh => { const all = (state.atlas || {}).heroes || {}; return (Object.hasOwn(all, sh.id) && AirRules.readHero(all[sh.id])) || { seconds: Math.max(0, ...Object.values(all).map(h => Number(h && h.seconds) || 0)) }; };
+const atlasKeep = (sh, hero) => { state.atlas = { ...state.atlas, heroes: { ...((state.atlas || {}).heroes || {}), [sh.id]: hero } }; };
+const atlasCon = sh => (sh.abil || {}).con;
+// where a hero stands, and what is round it there: { release, board, medium, support, zone }, or null outside every region map
+function atlasStands(sh) {
+  const t = sheetToken(sh), at = t && atlasRoom(t.map); if (!at) return null;
+  // one breathes where the head is
+  let height = 0; try { height = tokenHeight(t) + VisionElevation.eyeFt(t.size) - 1; } catch {}
+  return { ...at, ...Environment.at(atlasAround(at.release, at.board), [t.x, t.y], height) };
+}
+// and what is round the spot a way leads to
+const atlasThere = (release, way) => { const a = release.areas[way.to.id]; return Environment.at(atlasAround(release, way.to.boardId), [(a[0] + a[2]) / 2, (a[1] + a[3]) / 2], (way.to.heightFt || 0) + 4); };
+const atlasBreathes = (sh, medium, given) => AirRules.breathes(atlasHero(sh), medium, [...(given ? [given] : []), ...(typeof Powers !== "undefined" ? Powers.all(sh, "breathe") : [])]);
+const atlasSwims = sh => { const d = fightDerived(sh); return !!(d && d.speeds && d.speeds.swim > 0); };
+function atlasCan(release, way, sh, kind) {
+  if (kind === "canBreathe") return atlasBreathes(sh, atlasThere(release, way).medium, way.link.gives);
+  if (kind === "canSwim") return atlasSwims(sh);
+  const t = sheetToken(sh); return !!t && (Number.isInteger(t.fly) || movementModes(t).fly > 0 || (typeof Powers !== "undefined" && Powers.sum(sh, "fly") > 0));
+}
+// what a player reads of the air before going: how long a breath lasts, where the rules count it
+function atlasAir(release, way, sh) {
+  const { medium } = atlasThere(release, way); if (medium === "air") return "";
+  if (way.link.gives === medium) return medium === "water" ? "You get something to breathe under water with." : "You get a suit with air to breathe.";
+  return !release.atlas.rules || atlasBreathes(sh, medium) ? "" : `You can hold your breath for ${AirRules.time(Math.max(0, (atlasHero(sh).air || { left: AirRules.holds(atlasCon(sh)) }).left))}.`;
+}
+const atlasSay = news => { for (const [sh, text] of news) chat({ sys: true, ...(sh.owner ? { to: [sh.owner] } : { secret: true }), text }); };
+// Time passes for one hero. Answers what there is to say of it; a hero whose breath is gone falls, where the rules act.
+function atlasPass(hero, sh, seconds, holding) {
+  const at = atlasStands(sh), level = (at && at.release.atlas.rules) || "", done = AirRules.pass(hero, seconds, { level, con: atlasCon(sh), breathing: !holding }), out = [];
+  atlasKeep(sh, done.hero);
+  if (done.news.includes("low")) out.push([sh, `${sh.name} has air for ${AirRules.time(done.hero.air.left)} more.`]);
+  if (done.news.includes("out")) out.push([sh, `${sh.name} is out of breath and needs air now!`]);
+  if (done.news.includes("down") && sh.hp > 0) {
+    const had = sh.hp; sh.hp = 0; sh.death = { s: 0, f: 0 }; sh.rev = (sh.rev || 0) + 1; tellOwner(sh, "damage", had);
+    out.push([sh, `${sh.name} has no air left and is knocked out.`]);
+  }
+  return out;
+}
+// A hero is where it is now: its breath starts to count, or it can breathe again.
+function atlasArrives(sh) {
+  const at = atlasStands(sh); if (!at) return [];
+  const kept = atlasHero(sh), level = at.release.atlas.rules || "", { hero, news } = AirRules.arrive(kept, { medium: at.medium, board: at.board }, { level, con: atlasCon(sh), more: typeof Powers !== "undefined" ? Powers.all(sh, "breathe") : [] });
+  if (JSON.stringify(hero) !== JSON.stringify(kept) || (at.release.atlas.rules && !((state.atlas || {}).heroes || {})[sh.id])) atlasKeep(sh, hero);
+  return news.map(n => [sh, n === "holds" ? `${sh.name} cannot breathe here and holds their breath: ${AirRules.time(hero.air.left)} at most.` : n === "breathes" ? `${sh.name} can breathe again.` : `${sh.name} gives back what they breathed with.`]);
+}
+// After every action: rounds of a fight that have passed, and where everybody is now.
+function atlasTick() {
+  if (!gameAtlases().length) return;
+  const seen = { ...((state.atlas || {}).rounds || {}) }, before = JSON.stringify(seen), heroes = state.sheets.filter(s => !s.role && sheetToken(s)), news = [];
+  for (const map of Object.keys(seen)) if (!state.init[map]) delete seen[map];
+  for (const [map, it] of Object.entries(state.init || {})) {
+    if (it.waiting || !Number.isSafeInteger(it.round) || !atlasRoom(map)) continue;
+    const more = Object.hasOwn(seen, map) ? it.round - seen[map] : 0; // the DM stepping back and forward again does not count a round twice
+    if (more > 0) for (const sh of heroes) if (sheetToken(sh).map === map) news.push(...atlasPass(atlasHero(sh), sh, more * AirRules.ROUND, !atlasBreathes(sh, atlasStands(sh).medium)));
+    seen[map] = Math.max(it.round, seen[map] || 0);
+  }
+  if (JSON.stringify(seen) !== before) state.atlas = { ...state.atlas, rounds: seen };
+  for (const sh of heroes) if (!elevationDrags.has(sheetToken(sh).id)) news.push(...atlasArrives(sh));
+  const all = (state.atlas || {}).heroes; if (all && Object.keys(all).some(id => !state.sheets.some(s => s.id === id))) state.atlas = { ...state.atlas, heroes: Object.fromEntries(Object.entries(all).filter(([id]) => state.sheets.some(s => s.id === id))) };
+  atlasSay(news);
+}
+const atlasNewFight = map => { if (((state.atlas || {}).rounds || {})[map] !== undefined) { const { [map]: _was, ...rounds } = state.atlas.rounds; state.atlas = { ...state.atlas, rounds }; } };
+// why a hero cannot rest where it is, or ""; and the time a rest takes
+const atlasNoRest = sh => { const at = gameAtlases().length ? atlasStands(sh) : null; return at && at.release.atlas.rules && !atlasBreathes(sh, at.medium) ? "There is no air to breathe here. Find a place to rest first." : ""; };
+const atlasRested = (sh, hours) => { if (gameAtlases().length && atlasStands(sh)) atlasPass(atlasHero(sh), sh, hours * 3600, false); };
+// The extra feet swimming takes: one for each foot in the water, unless the hero swims like a fish or walks on water. Only where the rules act.
+function swimFeet(t, from, to, feet) {
+  const at = gameAtlases().length && feet > 0 ? atlasRoom(t.map) : null, around = at && at.release.atlas.rules === "apply" ? atlasAround(at.release, at.board) : null, sh = around && state.sheets.find(s => s.id === t.sheetId);
+  if (!sh || sh.role || atlasSwims(sh)) return 0;
+  const walks = typeof Powers !== "undefined" && Powers.all(sh, "waterWalk").length > 0, steps = Math.min(200, Math.ceil(feet)); let height = 0, wet = 0; try { height = tokenHeight(t); } catch {}
+  for (let i = 0; i < steps; i++) { const k = (i + 0.5) / steps, e = Environment.at(around, [from.x + (to.x - from.x) * k, from.y + (to.y - from.y) * k], height); if (e.medium === "water" || (e.support === "water" && !walks && (t.afloat || !Number.isInteger(t.fly)))) wet++; }
+  return feet * wet / steps;
+}
+// ----- up and down in water and empty space (engine/vertical-movement.js; docs/swimming-and-drifting.md) -----
+// Only in a drawn room of a region map whose surroundings, or a part of it, are water or empty space. A creature held up there has its
+// height in `fly`, as one that flies, so sight, light, reach and areas count it; `afloat` says that nothing has to fly for it.
+// What is round a spot of the token's map, by height: { around(height), ground, slabs, tall }, or null where nothing can hold it up.
+function floatsRound(t, p = t) {
+  const at = gameAtlases().length ? atlasRoom(t.map) : null, room = at && atlasAround(at.release, at.board); if (!room) return null;
+  const whole = Environment.of(room.environment), wet = z => ["surface", "water", "space"].includes(z.place);
+  if (!(whole && (whole.medium !== "air" || whole.support === "water")) && !(room.zones || []).some(wet)) return null;
+  const areas = elevationAreas(t.map), spot = levelPoint(p); let stack = [{ ft: 0 }]; try { if (areas.length) stack = Elevation.stackAt(areas, spot); } catch {}
+  const ground = Math.round(stack[0].ft), zones = new Map((room.zones || []).map(z => [z.id, z]));
+  return { ground, tall: VisionElevation.eyeFt(t.size), slabs: stack.slice(1).map(s => ({ underFt: s.underFt, ft: s.ft })),
+    around: height => { const e = Environment.at(room, [spot.x, spot.y], height); return { ...e, level: Math.max(ground, (e.zone && zones.get(e.zone).fromFt) ?? ground) }; } };
+}
+const floatsAt = (t, height) => { try { const r = floatsRound(t); return r && VerticalMovement.held(r.around, height); } catch { return null; } };
+// can it go up or down from where it is?
+const floatsHere = t => { const h = tokenHeight(t); return floatsAt(t, h) || floatsAt(t, h + 1); };
+// tokenFly for a creature in water or empty space: swims as far as that reaches. null: it is not, or it flies out of it by itself.
+function swimTo(t, a, who, dm) {
+  const r = floatsRound(t), from = tokenHeight(t), name = t.name || "The token"; if (!r || a.held === true || !(t.afloat || floatsHere(t))) return null;
+  const to = a.feet === null || a.feet === undefined || a.feet === "" ? r.ground : a.feet; if (typeof to !== "number" || !Number.isInteger(to) || to < -500 || to > 1000) throw Error("A height is a whole number of feet from -500 to 1000.");
+  const lost = flightLostOf(t), up = VerticalMovement.rise({ from, to, ...r });
+  if (up.stop === "top" && movementModes(t).fly > 0 && !lost) return null;
+  if (!dm) {
+    if (lost && lost !== "prone") throw refusal(409, "CANNOT_FLY", name + " cannot move now: " + lost + ".");
+    const held = typeof moveRefused === "function" ? moveRefused(t, { x: t.x, y: t.y }, who) : ""; if (held) return { message: held };
+  }
+  const feet = Math.abs(up.at - from), slow = atlasRules(t) === "apply" && up.pose !== "drift" && t.sheetId && !atlasSwims(state.sheets.find(s => s.id === t.sheetId) || {}) ? 2 : 1;
+  if (!dm && state.init[t.map] && state.autoFight !== false) { const left = combatMovement.remaining(state, t, who, companionOwner); if (left !== null && feet * slow > left + 2.5) return { message: `You can only go ${Math.floor(left / slow / 5) * 5} feet up or down this turn.` }; }
+  delete t.flyHeld; if (up.pose) { t.fly = up.at; t.afloat = up.pose; } else { delete t.fly; delete t.afloat; setLevel(t, surfaceBelow(t, up.at)); }
+  const why = { top: up.pose === "drift" ? " It goes no further." : " That is the surface.", solid: " Something solid is in the way.", ground: "", "": "" }[up.stop];
+  return { message: flyMoved(t, who, dm, from, slow === 2 ? from + (up.at - from) * 2 : up.at, up.pose ? `${name} ${up.pose === "swim" ? "swims" : "drifts"} at ${up.at} ft` : name + " is on the ground (" + up.at + " ft)") + why };
+}
+// a flyer in a drawn room does not go through a bridge or a ceiling either
+const flyStop = (t, from, to) => { if (!gameAtlases().length || !atlasRoom(t.map)) return false; const stack = Elevation.stackAt(elevationAreas(t.map), levelPoint(t)); return VerticalMovement.rise({ from, to, tall: VisionElevation.eyeFt(t.size), ground: Math.round(stack[0].ft), slabs: stack.slice(1), around: () => ({ medium: "vacuum", support: "none" }) }).stop === "solid"; };
+const atlasRules = t => { const at = atlasRoom(t.map); return (at && at.release.atlas.rules) || ""; };
+// A move over water or through it: { stop } when solid ground is in the way, else where it ends ({ at, pose, fell, from, elev }). null: heights
+// go as they do everywhere (elevationMove).
+function floatMove(t, to, start) {
+  try {
+    if (!gameAtlases().length || (Number.isInteger(t.fly) && !t.afloat)) return null;
+    const r = floatsRound(t, to), at = start || t, from = tokenHeight(start ? { ...t, x: start.x, y: start.y } : t); if (!r || (at.x === to.x && at.y === to.y)) return null;
+    const under = VerticalMovement.floor(r.ground, r.slabs, from, r.tall), done = VerticalMovement.settle({ height: from, around: r.around, ground: under.ground }); if (!t.afloat && !done.pose) return null;
+    const areas = elevationAreas(t.map), top = areas.length ? Elevation.highest({ areas, from: levelPoint(at), to: levelPoint(to), flyFt: from, tallFt: r.tall }) : r.ground;
+    const stop = top > from + VerticalMovement.STEP ? "Solid ground is in the way. Go up first." : t.afloat && under.blocked && done.pose ? "Something solid is in the way at that height." : ""; // the DM's own moves go on all the same
+    const land = done.pose === null, name = done.pose === "drift" ? "you drift" : "you swim";
+    return { ...done, stop, from, elev: { climbFeet: 0, climbExtra: 0, land, text: done.fell >= 10 ? "you drop " + done.fell + " ft" + (land ? "" : " into the water") : land ? t.afloat ? "you stand on the ground" : "" : t.afloat ? "" : name + " now" } };
+  } catch { return null; }
+}
+// what floatMove found, once the token is at its new place
+function floatDone(t, water) {
+  if (water.pose) { t.fly = water.at; t.afloat = water.pose; delete t.flyHeld; delete t.level; delete t.levelId; } else setLevel(t, surfaceBelow(t, Math.max(water.from, water.at)));
+  const dice = Elevation.fallDice([water.fell]); if (!dice || water.pose === "drift") return;
+  if (typeof noDM === "function" && noDM()) startFall(t, water.fell, dice);
+  else chat({ sys: true, secret: true, text: (t.name || "A token") + " drops " + water.fell + " ft" + (water.pose ? " into the water" : "") + ": a fall of " + dice + "d6 bludgeoning, landing prone if it takes damage. Apply or dismiss.", fall: { id: crypto.randomUUID(), tokenId: t.id, map: t.map, feet: water.fell, dice } });
+}
+// arriving by a way whose spot has a height: there, if something holds it up, else on what is below
+function arriveAt(t, heightFt) {
+  if (heightFt === undefined) return; const r = floatsRound(t), done = r && VerticalMovement.settle({ height: heightFt, around: r.around, ground: r.ground });
+  if (done && done.pose) { t.fly = done.at; t.afloat = done.pose; } else setLevel(t, surfaceBelow(t, heightFt));
+}
+// In a fight: a creature goes up or down to one it wants to strike, as far as `feet` lets it. Answers the feet it went.
+function swimToward(t, target, feet) {
+  const r = (t.afloat || target.afloat) && floatsRound(t); if (!r || !(feet > 0)) return 0;
+  const from = tokenHeight(t), goal = tokenHeight(target), to = from + Math.max(-feet, Math.min(feet, goal - from)); if (Math.abs(goal - from) <= 5) return 0;
+  const up = VerticalMovement.rise({ from, to, ...r }); if (up.pose) { t.fly = up.at; t.afloat = up.pose; } else if (up.stop === "ground") { delete t.fly; delete t.afloat; setLevel(t, surfaceBelow(t, up.at)); }
+  return Math.abs(up.at - from);
+}
+// Creatures under the water are not seen from above it, nor those above from below, unless they are within 5 feet. Heroes and their
+// companions are always shown to one another. What is not sent cannot be read on the page.
+const underWater = t => { try { const r = floatsRound(t); return !!r && r.around(tokenHeight(t) + r.tall - 1).medium === "water"; } catch { return false; } };
+function waterBetween(a, b) {
+  if (a.map !== b.map || !gameAtlases().length || !atlasRoom(a.map) || underWater(a) === underWater(b)) return false;
+  return Math.max(EncounterPlay.feet(a, b, fightGrid(a.map)), heightGap(a, b)) > 5;
+}
+function waterVeil(c, veiled) {
+  const hero = gameAtlases().length ? doorHero(c) : null, me = hero && sheetToken(hero); if (!me || !atlasRoom(me.map)) return veiled;
+  const out = new Set(veiled); for (const t of state.tokens) if (t.map === me.map && t !== me && !heroSheetOf(t) && !companionOwner(t) && waterBetween(me, t)) out.add(t.id);
+  return out;
+}
+// Only one door of an airlock stands open. Answers why a door will not open now, or "".
+function airlockHolds(map, door) {
+  const at = gameAtlases().length ? atlasRoom(map) : null, other = at && AtlasTravel.otherDoor(at.release, map, [(door.a.x + door.b.x) / 2, (door.a.y + door.b.y) / 2]), d = other && exitDoor(map, other);
+  return d && d.state === "open" ? "The other door of the airlock is open. Close it first." : "";
+}
+// A hero at the helm takes a ship to another harbor. Its rooms stay what they are and nobody aboard moves: only the ways that wait for the
+// ship at one place or another open and close. Everybody aboard spends the time; who stayed ashore does not.
+function atlasSail(a, sh) {
+  const t = sheetToken(sh), at = t && atlasRoom(t.map), helm = at && AtlasTravel.helmsOn(at.release, t.map).find(h => atlasHelmId(at.release, h.vessel) === a.id), squares = helm && atlasSquares(t.map);
+  if (!squares) return { message: "There is no helm here." };
+  if (!atlasAt(helm, t, squares)) return { message: "Walk closer first." };
+  if (state.autoTravel === false) return { message: "The DM has switched off going to other maps for now." };
+  if (!atlasGoes(sh)) return { message: "Your hero cannot go anywhere now." };
+  const { release } = at, { vessel } = helm, now = AtlasTravel.lies(state.atlas, release, vessel), stop = vessel.stops.find(s => s.id === a.stop); if (!stop) return { message: "The ship cannot sail there." };
+  if (stop === now) return { message: "The ship is there already." };
+  const rooms = new Set(AtlasTravel.aboard(release, vessel).map(b => release.maps[b])), crew = state.sheets.filter(s => !s.role && sheetToken(s) && rooms.has(sheetToken(s).map)), seconds = stop.minutes * 60;
+  if ([...rooms].some(m => state.init[m])) return { message: "Finish the fight first." };
+  const holding = new Set(crew.filter(s => !atlasBreathes(s, atlasStands(s).medium))), short = release.atlas.rules === "apply" && [...holding].find(s => !AirRules.lasts(atlasHero(s), seconds, atlasCon(s)));
+  if (short) return { message: `${short.name} cannot hold their breath for so long.` };
+  const was = JSON.stringify(state), news = [];
+  try {
+    // who had said yes to a way that opens or closes by this has said yes to nothing now
+    const moved = new Set(release.atlas.links.filter(l => (l.needs || []).some(n => n.kind === "vesselAt" && n.vesselId === vessel.id)).map(l => atlasWayId(release, l)));
+    state.atlas = { ...state.atlas, vessels: { ...((state.atlas || {}).vessels || {}), [release.id + "/" + vessel.id]: stop.id }, ready: Object.fromEntries(Object.entries((state.atlas || {}).ready || {}).filter(([id]) => !moved.has(id))) };
+    state.atlas = AtlasTravel.withReceipt(state.atlas, { hero: sh.id, request: a.requestId, way: a.id + "/" + a.stop, minutes: stop.minutes, answer: { sailed: stop.name } });
+    for (const s of crew) news.push(...atlasPass(atlasHero(s), s, seconds, holding.has(s)));
+    save(true);
+  } catch (e) { state = JSON.parse(was); console.error("A ship's journey was not saved, so it stayed", e); throw refusal(507, "SAVE_FAILED", "The server could not save that, so the ship has not moved. Try again."); }
+  const name = release.atlas.places.find(p => p.id === vessel.placeId).name, owners = [...new Set(crew.map(s => s.owner).filter(Boolean))];
+  chat({ sys: true, ...(owners.length ? { to: owners } : { secret: true }), text: `${name} sails to ${stop.name}.${stop.minutes ? " It takes " + atlasTime(stop.minutes) + "." : ""}` });
+  atlasSay(news);
+  return { sailed: stop.name };
+}
+// The DM's (action atlasSet): { op: "time", minutes } lets time pass for every hero in a drawn room; { op: "gear", heroId, medium, on }
+// says that a hero can breathe under water or in empty space, or no longer.
+DM_ACTIONS.add("atlasSet");
+function atlasSet(a) {
+  const heroes = state.sheets.filter(s => !s.role && atlasStands(s));
+  if (a.op === "time" && Number.isInteger(a.minutes) && a.minutes >= 1 && a.minutes <= 525600) {
+    if (!heroes.length) return { message: "No hero is in a room of a region map." };
+    if (heroes.some(s => inAFight(sheetToken(s)))) return { message: "Finish the fight first." };
+    const news = heroes.flatMap(s => atlasPass(atlasHero(s), s, a.minutes * 60, !atlasBreathes(s, atlasStands(s).medium)));
+    chat({ sys: true, text: `Time passes: ${atlasTime(a.minutes)}.` }); atlasSay(news); return {};
+  }
+  const sh = heroes.find(s => s.id === a.heroId);
+  if (a.op !== "gear" || !sh || !["water", "vacuum"].includes(a.medium) || typeof a.on !== "boolean") throw refusal(400, "BAD_REQUEST", "That could not be read.");
+  const kept = atlasHero(sh), { [a.medium]: _was, ...gear } = kept.gear || {}; if (a.on) gear[a.medium] = { name: "The DM", board: null };
+  atlasKeep(sh, { ...kept, gear }); return {};
+}
+// what a screen is told of its heroes: the time that has passed, the air, and for the DM which part of the room says so
+const atlasHeroes = (release, list, dm) => list.map(s => [s, atlasStands(s)]).filter(([, at]) => at && at.release === release).map(([s, at]) => {
+  const h = atlasHero(s), place = release.atlas.places.find(p => p.boardId === at.board);
+  return { id: s.id, name: s.name, ...(place ? { place: place.name } : {}), round: at.medium, support: at.support, ...(dm && at.zone ? { zone: at.zone } : {}), seconds: h.seconds, ...(h.air ? { air: Math.max(0, h.air.left) } : {}), gear: Object.keys(h.gear || {}) };
+});
 // GET /api/play/atlas: the region maps as this screen may know them. Places nobody has found are not there, and nothing counts them.
 function atlasView(c) {
   const hero = c.dm ? null : doorHero(c), mine = state.sheets.filter(s => !s.role && sheetToken(s) && (c.dm || s === hero || ownHero(c, s)));
   return { maps: gameAtlases().map(r => {
     const here = new Set(mine.flatMap(s => { const board = AtlasTravel.boardOn(r, mapOfHero(s)); return board ? Atlas.placesOf(r.atlas, board) : []; }));
-    return { name: r.name, ...Atlas.known(r.atlas, c.dm ? new Set(r.atlas.places.map(p => p.id)) : atlasFound(r), here, board => Environment.tell(atlasAround(r, board))) };
+    return { name: r.name, ...(r.atlas.rules ? { rules: r.atlas.rules } : {}), heroes: atlasHeroes(r, mine, c.dm), ...Atlas.known(r.atlas, c.dm ? new Set(r.atlas.places.map(p => p.id)) : atlasFound(r), here, (board, place) => { const v = (r.atlas.vessels || []).find(x => x.placeId === place); return [board && Environment.tell(atlasAround(r, board)), v && "It lies at " + AtlasTravel.lies(state.atlas, r, v).name + "."].filter(Boolean).join(" "); }) };
   }).filter(m => m.places.length) };
 }
 // ----- creatures with forms (engine/creature-forms.js, engine/map-regions.js) -----
@@ -11710,7 +11967,7 @@ function inlineStyleHashes() {
   return [...hashes];
 }
 const CONTENT_SECURITY_POLICY = ["default-src 'self'", "script-src 'self'", "style-src 'self' " + inlineStyleHashes().join(" "), "img-src 'self' data: blob:",
-  "connect-src 'self'", "font-src 'self'", "media-src 'self'", "object-src 'none'", "worker-src 'none'", "base-uri 'none'", "form-action 'self'",
+  "connect-src 'self'", "font-src 'self'", "media-src 'self'", "object-src 'none'", "worker-src 'self'", "base-uri 'none'", "form-action 'self'",
   "frame-ancestors 'none'"].map(d => d.trim()).join("; ");
 const SECURITY_HEADERS = { "Content-Security-Policy": CONTENT_SECURITY_POLICY, "X-Frame-Options": "DENY", "X-Content-Type-Options": "nosniff",
   "Referrer-Policy": "same-origin" }; // not no-referrer: with it a browser may send "Origin: null" on some of the page's own requests, which sameSite() refuses
@@ -11912,6 +12169,9 @@ function route(req, res, url, p) {
   if (p === "/engine/scene-model.js") return sendFile(res,path.join(__dirname,"engine","scene-model.js"));
   if (p === "/engine/environment.js") return sendFile(res,path.join(__dirname,"engine","environment.js"));
   if (p === "/engine/scene-commands.js") return sendFile(res,path.join(__dirname,"engine","scene-commands.js"));
+  if (p === "/engine/map-noise.js") return sendFile(res,path.join(__dirname,"engine","map-noise.js")); // maps made by the computer are made in the page
+  if (p === "/engine/map-reach.js") return sendFile(res,path.join(__dirname,"engine","map-reach.js"));
+  if (p === "/engine/map-generators.js") return sendFile(res,path.join(__dirname,"engine","map-generators.js"));
   if (p === "/engine/vision-check.js") {
     let script;
     try { script = visionCheckForBrowser(); } catch (e) { console.error(e); res.writeHead(500); return res.end("engine unavailable"); }
@@ -12385,7 +12645,7 @@ function workshopRoute(req, res, p, query) {
 // Off unless MAP_BUILDER=1: every address is 404 then. The DM's only, from the DM's own open screen (x-connection): that screen is
 // also what holds a board while it is edited. A project belongs to the game it was made in.
 const MAP_BUILDER = process.env.MAP_BUILDER === "1";
-const MAP_COMMAND_BYTES = 256 * 1024;
+const MAP_COMMAND_BYTES = 1024 * 1024;
 const mapKits = MAP_BUILDER ? MapKits.load(path.join(CLIENT, "map-kits"), { size: imageDimensions, warn: m => console.warn(m) }) : [];
 const mapDrafts = MAP_BUILDER ? MapDrafts.create({ kits: mapKits, store: MapDraftFiles.create({ root: path.join(DATA, "atlas"), warn: m => console.warn(m) }),
   alive: id => [...clients].some(c => c.id === id), warn: m => console.warn(m) }) : null;
@@ -12402,7 +12662,11 @@ function drawnPicture(b) {
 let drawingsAdopted = null;
 function adoptDrawings() {
   if (drawingsAdopted === GAME_ID) return {};
-  try { mapDrafts.adopt(GAME_ID, MapAtlasPack.read(CONTENT)); drawingsAdopted = GAME_ID; return {}; }
+  try {
+    const projects = MapAtlasPack.read(CONTENT); // a picture is what the folder says it is before the game keeps it
+    for (const a of projects.flatMap(p => p.pictures)) { const is = drawnPicture(a.read()); if (is.mime !== a.mime || is.width !== a.width || is.height !== a.height) throw new Error("the picture " + a.name + " is not what it is said to be"); }
+    mapDrafts.adopt(GAME_ID, projects); drawingsAdopted = GAME_ID; return {};
+  }
   catch (e) { console.error("The campaign's drawings were not opened", e); return { warning: "The drawings this campaign brought could not be opened: " + e.message }; }
 }
 // for Save to library: with the map builder off, what the campaign has is kept as it is
@@ -12455,6 +12719,9 @@ function mapProjectRoute(req, res, url, p) {
     res.writeHead(200, { "Content-Type": found.mime, "Content-Length": found.bytes.length, "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" });
     return res.end(found.bytes);
   }
+  const templates = p.match(/^\/api\/map-projects\/([^/]+)\/templates$/), template = p.match(/^\/api\/map-projects\/([^/]+)\/templates\/([^/]+)$/);
+  if (templates) return req.method === "POST" ? post(201, (c, input) => mapDrafts.addTemplate(GAME_ID, templates[1], input)) : wrongMethod("POST");
+  if (template) return req.method === "GET" ? answer(200, () => mapDrafts.template(GAME_ID, template[1], template[2])) : req.method === "POST" ? post(200, (c, input) => mapDrafts.dropTemplate(GAME_ID, template[1], template[2], input)) : wrongMethod("GET, POST");
   if (boards) return req.method === "POST" ? post(201, (c, input) => mapDrafts.createBoard(GAME_ID, boards[1], input)) : wrongMethod("POST");
   if (draft) return req.method === "GET" ? answer(200, c => mapDrafts.draft(GAME_ID, draft[1], draft[2], c.id)) : wrongMethod("GET");
   if (look) return req.method === "POST" ? post(200, (c, input) => mapDrafts.preview(GAME_ID, look[1], input)) : wrongMethod("POST");
@@ -12518,7 +12785,7 @@ function writeBackup(prefix, text, parts = {}) {
     const id = prefix + stamp + (i ? "-" + (i + 1) : ""), file = path.join(BACKUPS, id + ".json");
     if (fs.existsSync(file)) continue;
     let held; try { held = BackupParts.write(path.join(BACKUPS, id), parts); } catch (e) { if (e.code === "EEXIST") continue; throw e; }
-    try { fs.writeFileSync(file, text, { flag: "wx" }); }
+    try { SafeWrite.replaceFile(file, text, { retries: 20 }); } // the whole file or none: no other name of this moment was taken above
     catch (e) { if (held.length) try { BackupParts.remove(path.join(BACKUPS, id)); } catch {} if (e.code === "EEXIST") continue; throw e; }
     const [kind, re, , keep] = backupKind(id);
     try {
@@ -12584,12 +12851,14 @@ function restoreBackup(id, { drawings = false } = {}) {
   catch (e) { return [507, "BACKUP_FAILED", "The current game could not be backed up first (" + e.message + "), so nothing was restored."]; }
   const before = { state, explored, ledger: combatMovement.snapshot(state) }, had = regions && fs.existsSync(own) ? fs.readFileSync(own) : null;
   const warnings = [...notes, ...adoptGame(stored)];
-  try { if (regions) SafeWrite.replaceFile(own, JSON.stringify(regions, null, 2) + "\n", { retries: 20 }); save(true); }
+  try { if (regions) { BackupParts.begin(GAME_DIR, STATE_FILE, own); SafeWrite.replaceFile(own, JSON.stringify(regions, null, 2) + "\n", { retries: 20 }); } save(true); }
   catch (e) {
     if (regions) try { if (had) SafeWrite.replaceFile(own, had, { retries: 20 }); else fs.rmSync(own, { force: true }); } catch (x) { console.error("The region maps could not be put back as they were", x); }
+    if (regions) try { BackupParts.end(GAME_DIR); } catch {} // (a mark that stays is settled when the game is next read)
     state = before.state; explored = before.explored; combatMovement.restore(state, before.ledger);
     return [507, "SAVE_FAILED", "The restored game could not be saved (" + e.message + "), so the game was left as it was."];
   }
+  if (regions) try { BackupParts.end(GAME_DIR); } catch (e) { console.error("The mark of a finished restore stays until the next start", e); }
   atlasFile = { key: "", list: [] };
   let boards = 0; if (drawn) try { boards = mapDrafts.putBack(GAME_ID, drawn); } catch (e) { console.error("Drawings were not put back", e); warnings.push("The game was restored, but not all of its drawings. Restore it again to put back the rest. What they were before is in " + safety.id + "."); }
   dropVision(); exploredAt.clear(); rulesCache.cat = null;
@@ -13290,6 +13559,7 @@ const restWords = (sh, ask) => (ask.offered ? "A long rest is offered." : "The f
 function wakeAnswer(sh, key) {
   // (pressed as a fight began: the question stays, and comes back when the fight is over)
   if (key === "rest" && state.init[mapOfHero(sh)]) return { message: "Not in the middle of a fight. You can rest when it is over." };
+  if (key === "rest" && typeof atlasNoRest === "function" && atlasNoRest(sh)) return { message: atlasNoRest(sh) };
   const ask = state.wakeAsks[sh.id] || {};
   delete state.wakeAsks[sh.id];
   if (key !== "rest") { if (ask.offered) chat({ sys: true, secret: true, text: `${sh.name} keeps going: no rest.` }); return { message: "You can rest later, under My hero." }; }
@@ -13303,7 +13573,7 @@ function wakeAnswer(sh, key) {
 function partyRest(how) {
   const heroes = state.sheets.filter(s => !s.role && sheetToken(s) && !(typeof isAway === "function" && isAway(s)));
   if (!heroes.length) return { message: "No hero is on a map yet." };
-  const free = heroes.filter(s => !state.init[mapOfHero(s)]), names = list => list.map(s => s.name).join(", ");
+  const free = heroes.filter(s => !state.init[mapOfHero(s)] && !(typeof atlasNoRest === "function" && atlasNoRest(s))), names = list => list.map(s => s.name).join(", ");
   if (!free.length) return { message: "Not in the middle of a fight. They can rest when it is over." };
   if (how === "rest") {
     for (const sh of free) { nightRest(sh); if (state.wakeAsks) delete state.wakeAsks[sh.id]; }
