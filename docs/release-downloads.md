@@ -51,8 +51,8 @@ Measured on 28 December 2026 with a draft of 1.1.0-dev, in bytes:
 | Starter Campaign | 36 369 |
 | Halloween Haunted Mansion | 37 796 676 |
 | Winter Wonderland | 199 000 302 |
-| Halloween's monsters alone | 125 921 |
-| Winter's monsters alone | 228 200 |
+| Halloween's monsters alone | 125 155 |
+| Winter's monsters alone | 228 441 |
 | All campaigns | 236 842 721 |
 | Setup, no campaign | 22 998 |
 | Full, without the image | 236 897 319 |
