@@ -1,0 +1,13 @@
+{
+  "format": "diabolic-vtt-homebrew",
+  "schemaVersion": 1,
+  "source": { "id": "bog-tales", "sharing": "private" },
+  "packVersion": "1.0.0",
+  "ruleset": "5e-2014",
+  "license": { "redistribution": "not-allowed" },
+  "entries": [
+    { "kind": "creature", "id": "reed-warden", "name": "Reed Warden", "dmOnly": true,
+      "data": { "size": "Medium", "type": "plant", "ac": 12, "hp": 19, "abilities": { "str": 13, "dex": 8, "con": 14, "int": 5, "wis": 12, "cha": 6 },
+        "actions": [ { "name": "Reed Lash", "text": "The warden swings a bundle of wet reeds." } ] } }
+  ]
+}

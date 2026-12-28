@@ -19,6 +19,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const crypto = require("node:crypto");
 const CampaignManifest = require("./campaign-manifest.js");
+const Rulesets = require("./rulesets.js");
 const CampaignTheme = require("./campaign-theme.js");
 const Creator = require("./campaign-creator.js");
 const SafeWrite = require("./safe-write.js");
@@ -198,10 +199,10 @@ function create({ dataDir, contentDir, packsDir = "", title = "Diabolic VTT", wa
     const dir = path.join(CAMPAIGNS, "custom", id);
     const tmp = dir + ".new-" + crypto.randomBytes(4).toString("hex");
     for (const sub of ["Lairs/images", "Monsters/images", "NPCs/images", "Handouts", "content/map-configs"]) fs.mkdirSync(path.join(tmp, ...sub.split("/")), { recursive: true });
-    const manifest = { version: 1, ruleset: "5e-2014", id, title: name, description: text(description, 500), schemaVersion: SCHEMA_VERSION, templateVersion: 0, status: "draft", createdAt: isoNow(), updatedAt: isoNow(),
+    const manifest = { version: 1, ruleset: Rulesets.DEFAULT, id, title: name, description: text(description, 500), schemaVersion: SCHEMA_VERSION, templateVersion: 0, status: "draft", createdAt: isoNow(), updatedAt: isoNow(),
       features: { dynamicLighting: true, individualFog: true, interactiveDoors: true, dynamicScaling: true, splitParty: true } };
     // the Campaign Creator's wizard: ruleset, feature switches and colours, checked as the manifest and the theme are everywhere
-    if (ruleset !== undefined && ruleset !== "5e-2014") throw new TypeError('The ruleset must be "5e-2014".');
+    if (ruleset !== undefined) { if (!Rulesets.isSupported(ruleset)) throw new TypeError(`The ruleset must be "${Rulesets.DEFAULT}".`); manifest.ruleset = ruleset; }
     if (features !== undefined) {
       if (!record(features)) throw new TypeError("The features must be a list of switches.");
       for (const [k, v] of Object.entries(features)) { if (!CampaignManifest.FEATURES.includes(k) || typeof v !== "boolean") throw new TypeError("Invalid campaign feature: " + text(k, 40)); manifest.features[k] = v; }
@@ -244,7 +245,7 @@ function create({ dataDir, contentDir, packsDir = "", title = "Diabolic VTT", wa
       try { raw = readJson(path.join(stage, "campaign.json")); CampaignManifest.normalizeManifest(raw); }
       catch (e) {
         if (e.code !== "ENOENT") throw refusal(409, "BAD_CAMPAIGN", "This campaign's campaign.json cannot be used, so it cannot be duplicated.");
-        raw = { version: 1, ruleset: "5e-2014", title: c.title, description: c.description, schemaVersion: SCHEMA_VERSION, features: Object.fromEntries(CampaignManifest.FEATURES.map(k => [k, true])) };
+        raw = { version: 1, ruleset: Rulesets.DEFAULT, title: c.title, description: c.description, schemaVersion: SCHEMA_VERSION, features: Object.fromEntries(CampaignManifest.FEATURES.map(k => [k, true])) };
       }
       const { importedAt: _importedAt, ...rest } = raw, now = isoNow();
       writeJson(path.join(stage, "campaign.json"), { ...rest, id, status: c.status, templateVersion: c.status === "draft" ? 0 : 1, createdAt: now, updatedAt: now });

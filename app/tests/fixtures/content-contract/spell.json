@@ -1,0 +1,12 @@
+{
+  "format": "diabolic-vtt-homebrew",
+  "schemaVersion": 1,
+  "source": { "id": "harbor-lab", "name": "Harbor Lab Signals", "author": "Harbor Lab", "url": "https://example.org/harbor-lab", "uid": "3F2B8C1E-5D4A-4E6B-9A7C-0123456789AB", "sharing": "shared" },
+  "packVersion": "2.0.0-beta.1",
+  "ruleset": "dnd-5e-2014",
+  "license": { "id": "CC0-1.0", "redistribution": "allowed" },
+  "entries": [
+    { "kind": "spell", "id": "lantern-call", "name": "Lantern Call", "dmOnly": false,
+      "data": { "level": 1, "school": "evocation", "range": "120 ft", "concentration": false, "text": "A lamp you can see flares once, and a listener beside it hears one word. Café, naïve, 灯, 🏮." } }
+  ]
+}

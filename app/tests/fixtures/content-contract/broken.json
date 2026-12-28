@@ -1,0 +1,37 @@
+{
+  "about": "Each case is weapon.json with the changes in `set` (JSON Pointer: new value; `remove` takes a field away). `code`, `path` and `index` say the one finding expected; severity is error unless it is given.",
+  "cases": [
+    { "code": "FORMAT_UNSUPPORTED", "path": "/format", "set": { "/format": "some-other-file" } },
+    { "code": "VERSION_UNSUPPORTED", "path": "/schemaVersion", "set": { "/schemaVersion": 2 } },
+    { "code": "RULESET_UNSUPPORTED", "path": "/ruleset", "set": { "/ruleset": "5e-2024" } },
+    { "code": "FIELD_MISSING", "path": "/packVersion", "remove": ["/packVersion"] },
+    { "code": "FIELD_MISSING", "path": "/name", "index": 0, "remove": ["/entries/0/name"] },
+    { "code": "BAD_VALUE", "path": "/dmOnly", "index": 0, "set": { "/entries/0/dmOnly": "yes" } },
+    { "code": "BAD_VALUE", "path": "/license/url", "set": { "/license/url": "javascript:alert(1)" } },
+    { "code": "BAD_VALUE", "path": "/dependencies/0/versions", "set": { "/dependencies": [{ "source": "other", "versions": "^1.0.0 || 2" }] } },
+    { "code": "BAD_ID", "path": "/id", "index": 0, "set": { "/entries/0/id": "Tide Hook" } },
+    { "code": "BAD_ID", "path": "/source/id", "set": { "/source/id": "../harbor" } },
+    { "code": "RESERVED_ID", "path": "/source/id", "set": { "/source/id": "srd-5-1" } },
+    { "code": "RESERVED_ID", "path": "/dependencies/0/source", "set": { "/dependencies": [{ "source": "custom", "versions": "1" }] } },
+    { "code": "KIND_UNKNOWN", "path": "/kind", "index": 0, "set": { "/entries/0/kind": "vehicle" } },
+    { "code": "DUPLICATE_ENTRY", "path": "/id", "index": 1, "set": { "/entries/1": { "kind": "weapon", "id": "tide-hook", "name": "Another Hook", "data": {} } } },
+    { "code": "DUPLICATE_ASSET", "path": "/assets/1/digest", "set": { "/assets": [
+      { "digest": "sha256:9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08", "mime": "audio/ogg", "bytes": 4, "license": { "redistribution": "allowed" } },
+      { "digest": "sha256:9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08", "mime": "audio/ogg", "bytes": 4, "license": { "redistribution": "allowed" } } ] } },
+    { "code": "DUPLICATE_DEPENDENCY", "path": "/dependencies/1/source", "set": { "/dependencies": [{ "source": "other", "versions": "1" }, { "source": "other", "versions": "2" }] } },
+    { "code": "SELF_DEPENDENCY", "path": "/dependencies/0/source", "set": { "/dependencies": [{ "source": "harbor-lab", "versions": "1.0.0" }] } },
+    { "code": "UNSAFE_KEY", "path": "/data/constructor", "index": 0, "set": { "/entries/0/data/constructor": 1 } },
+    { "code": "UNSAFE_KEY", "path": "/__proto__", "set": { "/__proto__": { "dm": true } } },
+    { "code": "UNSAFE_VALUE", "path": "/data/a~1b~0c", "index": 0, "set": { "/entries/0/data/a~1b~0c": 9007199254740993 } },
+    { "code": "UNSAFE_VALUE", "path": "/data/text", "index": 0, "set": { "/entries/0/data/text": "half \ud83c" } },
+    { "code": "TOO_DEEP", "path": "/data/x/0/0/0/0/0/0/0/0/0/0/0/0/0/0/0/0", "index": 0, "set": { "/entries/0/data/x": [[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]] } },
+    { "code": "TOO_LARGE", "path": "/data", "index": 0, "set": { "/entries/0/data/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa": 1 } },
+    { "code": "VALIDATOR_FAILED", "path": "", "index": 0, "validator": "throws" },
+    { "code": "UNKNOWN_FIELD", "severity": "warning", "path": "/shelf", "index": 0, "set": { "/entries/0/shelf": 4 } },
+    { "code": "LICENSE_UNKNOWN", "severity": "warning", "path": "/license", "remove": ["/license"] },
+    { "code": "ATTRIBUTION_MISSING", "severity": "warning", "path": "/license/attribution", "remove": ["/license/attribution"] },
+    { "code": "MORE_FINDINGS", "path": "", "rest": true, "set": { "/entries": [
+      0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+      0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0, 0] } }
+  ]
+}
