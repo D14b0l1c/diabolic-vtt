@@ -10,7 +10,7 @@ const KINDS = Object.freeze(["ground", "floor", "wall", "door", "window", "prop"
 const REDISTRIBUTION = Object.freeze(["allowed", "with-attribution", "not-allowed", "unknown"]);
 const LIMITS = Object.freeze({ assets: 2000, assetBytes: 5e6, side: 4096, squares: 40 });
 // which kinds each thing of a drawing may name
-const USES = Object.freeze({ floor: ["ground", "floor"], wall: ["wall"], opening: ["door", "window"], prop: ["prop"] });
+const USES = Object.freeze({ floor: ["ground", "floor"], path: ["ground", "floor"], roof: ["ground", "floor"], wall: ["wall"], opening: ["door", "window"], prop: ["prop"] });
 const text = (v, max) => typeof v === "string" && v.trim() && v.length <= max && !/[\x00-\x1f\x7f<>]/.test(v);
 
 // license: { id, url, attribution, redistribution }; a missing redistribution is "unknown": private use only
@@ -41,9 +41,21 @@ function readKit(dir, id, version, size) {
   });
   return Object.freeze({ id, version, name: kit.name, creator: kit.creator, license: checkLicense(kit.license), assets: Object.freeze(assets) });
 }
+// ----- the DM's own pictures, used as art: a kit of the project's own, made of those that say what they are -----
+const OWN = "my-pictures", ART_SIDE = 4096, artId = a => "p" + a.digest.slice(7, 27);
+// what the DM says a picture is: { kind, squares }
+function checkArt(art, asset) {
+  const wrong = why => { throw new Error(why); };
+  if (!art || typeof art !== "object" || Array.isArray(art) || Object.keys(art).some(k => !["kind", "squares"].includes(k))) wrong("say what kind it is and how many squares it covers");
+  if (!KINDS.includes(art.kind)) wrong("a picture is used as " + KINDS.join(", "));
+  if (!Array.isArray(art.squares) || art.squares.length !== 2 || !art.squares.every(n => Number.isFinite(n) && n >= .1 && n <= LIMITS.squares)) wrong("squares are its width and height on the map, 0.1 to " + LIMITS.squares);
+  if (Math.max(asset.width, asset.height) > ART_SIDE || asset.bytes > LIMITS.assetBytes) wrong("a picture used as art may be at most " + ART_SIDE + " px a side and " + LIMITS.assetBytes / 1e6 + " MB");
+  return { kind: art.kind, squares: [...art.squares] };
+}
+const ownKit = assets => ({ id: OWN, version: "1.0.0", name: "My pictures", creator: "", assets: assets.filter(a => a.art).map(a => ({ id: artId(a), name: a.name, kind: a.art.kind, digest: a.digest, mime: a.mime, bytes: a.bytes, width: a.width, height: a.height, squares: a.art.squares })) });
 function load(root, { size, warn = () => {} }) {
   const kits = [], folders = dir => { try { return fs.readdirSync(dir, { withFileTypes: true }).filter(d => d.isDirectory()).map(d => d.name).sort(); } catch { return []; } };
-  for (const id of folders(root).filter(n => ID.test(n))) for (const version of folders(path.join(root, id)).filter(n => VERSION.test(n)))
+  for (const id of folders(root).filter(n => ID.test(n) && n !== OWN)) for (const version of folders(path.join(root, id)).filter(n => VERSION.test(n)))
     try { kits.push(readKit(path.join(root, id, version), id, version, size)); } catch (e) { warn("The map kit " + id + " " + version + " was left out: " + e.message); }
   return Object.freeze(kits);
 }
@@ -67,4 +79,4 @@ function missing(kits, scene, was) {
   return out;
 }
 
-module.exports = { KINDS, LIMITS, REDISTRIBUTION, checkLicense, load, missing };
+module.exports = { OWN, artId, checkArt, ownKit, KINDS, LIMITS, REDISTRIBUTION, checkLicense, load, missing };

@@ -12412,7 +12412,7 @@ function route(req, res, url, p) {
 // Off unless MAP_BUILDER=1: every address is 404 then. The DM's only, from the DM's own open screen (x-connection): that screen is
 // also what holds a board while it is edited. A project belongs to the game it was made in.
 const MAP_BUILDER = process.env.MAP_BUILDER === "1";
-const MAP_COMMAND_BYTES = 256 * 1024;
+const MAP_COMMAND_BYTES = 1024 * 1024;
 const mapKits = MAP_BUILDER ? MapKits.load(path.join(CLIENT, "map-kits"), { size: imageDimensions, warn: m => console.warn(m) }) : [];
 const mapDrafts = MAP_BUILDER ? MapDrafts.create({ kits: mapKits, store: MapDraftFiles.create({ root: path.join(DATA, "atlas"), warn: m => console.warn(m) }),
   alive: id => [...clients].some(c => c.id === id), warn: m => console.warn(m) }) : null;
@@ -12482,6 +12482,9 @@ function mapProjectRoute(req, res, url, p) {
     res.writeHead(200, { "Content-Type": found.mime, "Content-Length": found.bytes.length, "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" });
     return res.end(found.bytes);
   }
+  const templates = p.match(/^\/api\/map-projects\/([^/]+)\/templates$/), template = p.match(/^\/api\/map-projects\/([^/]+)\/templates\/([^/]+)$/);
+  if (templates) return req.method === "POST" ? post(201, (c, input) => mapDrafts.addTemplate(GAME_ID, templates[1], input)) : wrongMethod("POST");
+  if (template) return req.method === "GET" ? answer(200, () => mapDrafts.template(GAME_ID, template[1], template[2])) : req.method === "POST" ? post(200, (c, input) => mapDrafts.dropTemplate(GAME_ID, template[1], template[2], input)) : wrongMethod("GET, POST");
   if (boards) return req.method === "POST" ? post(201, (c, input) => mapDrafts.createBoard(GAME_ID, boards[1], input)) : wrongMethod("POST");
   if (draft) return req.method === "GET" ? answer(200, c => mapDrafts.draft(GAME_ID, draft[1], draft[2], c.id)) : wrongMethod("GET");
   if (look) return req.method === "POST" ? post(200, (c, input) => mapDrafts.preview(GAME_ID, look[1], input)) : wrongMethod("POST");

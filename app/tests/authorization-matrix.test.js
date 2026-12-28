@@ -57,6 +57,8 @@ const MATRIX = [
   ["/api/v1/map-projects/map-1/commands", 401, 403, 200],
   ["/api/map-projects/map-1/validate", 401, 403, 200],
   ["/api/map-projects/map-1/preview", 401, 403, 200],
+  ["/api/map-projects/map-1/templates", 401, 403, 200],
+  ["/api/map-projects/map-1/templates/tpl-1", 401, 403, 200],
   ["/api/map-projects/map-1/publish", 401, 403, 200],
   ["/api/map-projects/map-1/atlas", 401, 403, 200],
   ["/api/map-projects/map-1/atlas/publish", 401, 403, 200],

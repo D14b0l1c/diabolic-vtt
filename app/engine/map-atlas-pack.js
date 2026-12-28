@@ -3,18 +3,19 @@
 // there, and how they are read back in another. The folder is private: server.js serves nothing of it.
 //   content/atlas/atlas.json                       the projects, their boards, which map each became, and what is known of the pictures
 //   content/atlas/boards/<project>-<board>.json    a drawing (engine/scene-model.js), as it was last saved, without its undo
+//   content/atlas/templates/<project>.json         what the project keeps to be put down again
 //   content/atlas/pictures/<digest>.<ext>          a picture of the DM's own
 //   content/atlas/travel.json                      the region maps the game plays (engine/atlas-travel.js)
 const crypto = require("node:crypto");
 const fs = require("node:fs");
 const path = require("node:path");
 const SceneModel = require("./scene-model.js");
-const { checkLicense } = require("./map-kits.js");
+const { checkLicense, checkArt } = require("./map-kits.js");
 const Atlas = require("./atlas.js");
 const AtlasTravel = require("./atlas-travel.js");
 
 const FOLDER = "content/atlas", FORMAT = "diabolic-vtt-map-atlas", ID = /^[a-z0-9][a-z0-9-]{0,39}$/, EXT = Object.freeze({ "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp" });
-const LIMITS = Object.freeze({ projects: 100, boards: 100, pictures: 100, listBytes: 2e6, drawingBytes: 16e6, pictureBytes: 20e6 });
+const LIMITS = Object.freeze({ projects: 100, boards: 100, pictures: 100, listBytes: 2e6, drawingBytes: 16e6, pictureBytes: 20e6, templateBytes: 25e6 });
 const isRecord = o => !!o && typeof o === "object" && !Array.isArray(o);
 const no = m => { throw new Error(m); };
 const line = (v, max, what) => typeof v === "string" && v.length > 0 && v.length <= max && !/[\x00-\x1f\x7f<>]/.test(v) ? v : no(what + " cannot be used");
@@ -31,6 +32,7 @@ function write(dir, projects, travel = []) {
   const list = [...projects].sort((a, b) => (a.id < b.id ? -1 : 1)).map(p => ({ id: p.id, name: p.name, ...(p.atlas ? { atlas: p.atlas } : {}),
     boards: p.boards.map(({ scene, ...b }) => { fs.writeFileSync(path.join(root, "boards", p.id + "-" + b.id + ".json"), json(scene)); return b; }),
     pictures: p.pictures.map(({ read, ...a }) => { fs.mkdirSync(path.join(root, "pictures"), { recursive: true }); fs.writeFileSync(path.join(root, "pictures", fileOf(a)), read()); return a; }) }));
+  for (const p of projects) if (p.templates && p.templates.length) { fs.mkdirSync(path.join(root, "templates"), { recursive: true }); fs.writeFileSync(path.join(root, "templates", p.id + ".json"), json(p.templates)); }
   fs.writeFileSync(path.join(root, "atlas.json"), json({ format: FORMAT, schemaVersion: 1, projects: list }));
 }
 const fileOf = a => a.digest.slice(7) + "." + EXT[a.mime];
@@ -51,7 +53,7 @@ function read(dir) {
       if (!isRecord(a) || !/^sha256:[0-9a-f]{64}$/.test(a.digest) || !Object.hasOwn(EXT, a.mime) || known.has(a.digest) || ![a.width, a.height].every(n => Number.isInteger(n) && n > 0 && n <= 16000)) no("a picture of " + id + " cannot be read");
       known.add(a.digest); const b = bytes("pictures/" + fileOf(a), LIMITS.pictureBytes);
       if ("sha256:" + crypto.createHash("sha256").update(b).digest("hex") !== a.digest) no("the picture " + fileOf(a) + " is not the one that was saved");
-      return { digest: a.digest, mime: a.mime, bytes: b.length, width: a.width, height: a.height, name: line(a.name, 80, "a picture's name"), ...(a.creator !== undefined ? { creator: line(a.creator, 80, "a picture's creator") } : {}), license: checkLicense(a.license), read: () => b };
+      return { digest: a.digest, mime: a.mime, bytes: b.length, width: a.width, height: a.height, name: line(a.name, 80, "a picture's name"), ...(a.creator !== undefined ? { creator: line(a.creator, 80, "a picture's creator") } : {}), license: checkLicense(a.license), ...(a.art !== undefined ? { art: checkArt(a.art, { bytes: b.length, width: a.width, height: a.height }) } : {}), read: () => b };
     });
     const read = { id, name: line(p.name, 80, "a project's name"), pictures, boards: some(p.boards, LIMITS.boards, "boards").map(b => {
       if (!isRecord(b)) no("a board of " + id + " cannot be read");
@@ -63,6 +65,8 @@ function read(dir) {
       if (m !== undefined && !(isRecord(m) && /^rel_[0-9a-f]{32}$/.test(m.releaseId) && Number.isInteger(m.version) && m.version > 0 && typeof m.current === "boolean" && typeof m.map === "string" && m.map.length <= 1000 && m.map.startsWith("/content/"))) no("the map of " + name + " cannot be read");
       return { id: board, name, scene, ...(m ? { published: { releaseId: m.releaseId, version: m.version, name: line(m.name, 100, "a map's name"), map: m.map, current: m.current } } : {}) };
     }) };
+    let kept = null; try { kept = bytes("templates/" + id + ".json", LIMITS.templateBytes); } catch (e) { if (e.code !== "ENOENT") throw e; }
+    if (kept) read.templates = some(JSON.parse(kept.toString("utf8")), 100, "templates"); // engine/map-drafts.js adopt() checks each
     return p.atlas === undefined ? read : { ...read, atlas: Atlas.validate(p.atlas, new Map(read.boards.map(b => [b.id, b.scene.grid]))) };
   });
 }

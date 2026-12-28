@@ -7,7 +7,7 @@
 })(typeof globalThis === "object" ? globalThis : this, function (Geometry) {
   const T = Geometry.TICKS, WALL = 0.25, PAPER = "#d9ccb0", INK = "#241a14", PLAIN = "#b9ad97"; // a wall is a quarter square thick
   // what lies under what, inside one layer
-  const DEPTH = { floor: 0, terrain: 1, zone: 1, prop: 2, wall: 3, opening: 4, light: 5 };
+  const DEPTH = { floor: 0, path: 0, terrain: 1, zone: 1, prop: 2, wall: 3, opening: 4, light: 5, roof: 6 };
 
   // Where the board is on the canvas: `square` canvas pixels to a square, the picture's top left corner at 0, 0.
   function view(scene, square) {
@@ -22,11 +22,20 @@
   }
   // a prop's width and height on the map in squares, as it is turned
   const turned = (squares, turn) => turn % 180 ? [squares[1], squares[0]] : squares;
+  // the line through some canvas points, closed or not; smooth: rounded, through the middle of each side
+  function trace(ctx, pts, closed, smooth) {
+    const mid = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2], n = pts.length; ctx.beginPath();
+    if (!smooth || n < 3) { pts.forEach((p, i) => i ? ctx.lineTo(...p) : ctx.moveTo(...p)); if (closed) ctx.closePath(); return; }
+    ctx.moveTo(...(closed ? mid(pts[n - 1], pts[0]) : pts[0]));
+    for (let i = closed ? 0 : 1; i < (closed ? n : n - 1); i++) ctx.quadraticCurveTo(...pts[i], ...(closed || i < n - 2 ? mid(pts[i], pts[(i + 1) % n]) : pts[n - 1]));
+    if (closed) ctx.closePath();
+  }
 
   // art(name) gives { image, squares, width } or null while it is missing: then a plain shape stands in for it.
   // play: the picture players get. A secret door is plain wall in it, and any other door an empty doorway, as the game says whether it is open.
   // background: the picture under an imported grid. editing: also draw what only the DM sees (terrain, lights, grid).
-  function draw(ctx, scene, { square, art = () => null, background = null, editing = false, play = false, grid = editing } = {}) {
+  // roofs: draw them too, whole in the picture players get and half see-through while editing. hidden: ids of layers left out.
+  function draw(ctx, scene, { square, art = () => null, background = null, editing = false, play = false, grid = editing, roofs = editing, hidden = null } = {}) {
     const v = view(scene, square), tile = (a, turn = 0, at = [v.ox, v.oy]) => {
       const p = ctx.createPattern(a.image, "repeat"), k = square * a.squares[0] / a.width, r = turn, c = Math.cos(r) * k, s = Math.sin(r) * k;
       p.setTransform({ a: c, b: s, c: -s, d: c, e: at[0], f: at[1] }); return p;
@@ -34,16 +43,20 @@
     const outline = pts => { ctx.beginPath(); pts.forEach((p, i) => { const [x, y] = v.xy(p); if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); }); ctx.closePath(); };
     // something lying along a wall, from a to b
     const along = (a, b, paint) => { const [x, y] = v.xy(a), [x2, y2] = v.xy(b); ctx.save(); ctx.translate(x, y); ctx.rotate(Math.atan2(y2 - y, x2 - x)); paint(Math.hypot(x2 - x, y2 - y), square * WALL); ctx.restore(); };
-    ctx.save();
+    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, v.width, v.height); ctx.clip();
     ctx.fillStyle = PAPER; ctx.fillRect(0, 0, v.width, v.height);
     if (background) ctx.drawImage(background, 0, 0, v.width, v.height);
     const openings = new Map(); for (const e of scene.entities) if (e.kind === "opening" && !(play && e.secret)) { if (!openings.has(e.parentId)) openings.set(e.parentId, []); openings.get(e.parentId).push(e); }
     const byId = new Map(scene.entities.map(e => [e.id, e]));
     for (const e of painted(scene)) {
-      if (e.kind === "floor") { const a = art(e.material); outline(e.points); ctx.fillStyle = a ? tile(a) : PLAIN; ctx.fill(); }
+      if (hidden && hidden.has(e.layerId)) continue;
+      if (e.kind === "floor" || (e.kind === "roof" && roofs)) {
+        const a = art(e.material); trace(ctx, e.points.map(v.xy), true, e.smooth); ctx.globalAlpha = e.kind === "roof" && !play ? .7 : 1; ctx.fillStyle = a ? tile(a) : PLAIN; ctx.fill(); ctx.globalAlpha = 1;
+        if (e.kind === "roof") { ctx.strokeStyle = INK; ctx.lineWidth = Math.max(1.5, square * .06); ctx.stroke(); }
+      } else if (e.kind === "path") { const a = art(e.material); trace(ctx, e.points.map(v.xy), false, e.smooth); ctx.lineCap = ctx.lineJoin = "round"; ctx.lineWidth = e.widthTicks * square / T; ctx.strokeStyle = a ? tile(a) : PLAIN; ctx.stroke(); ctx.lineCap = "butt"; ctx.lineJoin = "miter"; }
       else if (e.kind === "prop") {
         const a = art(e.asset), [x, y] = v.xy(e.at), [w, h] = a ? a.squares : [1, 1];
-        ctx.save(); ctx.translate(x, y); ctx.rotate(e.turn * Math.PI / 180);
+        ctx.save(); ctx.translate(x, y); ctx.rotate(e.turn * Math.PI / 180); const big = (e.percent || 100) / 100; ctx.scale(e.mirror ? -big : big, big);
         if (a) ctx.drawImage(a.image, -w * square / 2, -h * square / 2, w * square, h * square);
         else { ctx.fillStyle = PLAIN; ctx.strokeStyle = INK; ctx.lineWidth = 1.5; ctx.fillRect(-square * .35, -square * .35, square * .7, square * .7); ctx.strokeRect(-square * .35, -square * .35, square * .7, square * .7); }
         ctx.restore();
@@ -77,5 +90,5 @@
     }
     ctx.restore();
   }
-  return Object.freeze({ WALL, view, painted, turned, draw });
+  return Object.freeze({ WALL, view, painted, turned, trace, draw });
 });

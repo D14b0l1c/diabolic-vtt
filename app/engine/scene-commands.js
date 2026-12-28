@@ -6,7 +6,7 @@
   if (typeof module === "object" && module.exports) module.exports = factory(require("./scene-model.js"));
   else root.SceneCommands = factory(root.SceneModel);
 })(typeof globalThis === "object" ? globalThis : this, function (SceneModel) {
-  const MAX_COMMANDS = 128;
+  const MAX_COMMANDS = 1000;
   const { SceneError } = SceneModel;
   const fail = (code, message, ...ids) => { throw new SceneError(code, message, ids); };
   const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
@@ -104,7 +104,7 @@
     },
   };
 
-  // scene: a checked drawing. commands: 1 to 128 of the above, done in order; only the drawing they end with has to be right.
+  // scene: a checked drawing. commands: 1 to 1000 of the above, done in order; only the drawing they end with has to be right.
   function apply(scene, commands) {
     if (!Array.isArray(commands) || !commands.length || commands.length > MAX_COMMANDS) fail("BAD_COMMAND", "Send 1 to " + MAX_COMMANDS + " commands at a time.");
     const s = { ...scene, layers: scene.layers.slice(), entities: scene.entities.slice() }, inverse = [], changed = new Set();

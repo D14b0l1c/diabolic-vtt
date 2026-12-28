@@ -8,7 +8,7 @@
 })(typeof globalThis === "object" ? globalThis : this, function (Geometry) {
   const SCHEMA_VERSION = 1;
   const LIMITS = Object.freeze({ bytes: 8 * 1024 * 1024, entities: 10000, layers: 64, packs: 64, columns: 120, rows: 120, pixelsPerSquare: 256,
-    imageSide: 16000, imagePixels: 64000000, elevationFt: 1000000000, points: 32 });
+    imageSide: 16000, imagePixels: 64000000, elevationFt: 1000000000, points: 32, outline: 200, layerName: 40 }); // points: corners that matter in play; outline: of what is only painted
   // Ids are given once and never changed; a name shown to people is something else. 40 characters fit every id of a room setup.
   const ID = /^[a-z0-9][a-z0-9-]{0,39}$/, VERSION = /^\d{1,6}\.\d{1,6}\.\d{1,6}$/;
 
@@ -76,6 +76,12 @@
       axisSign: f.axisSign === 1 || f.axisSign === -1 ? f.axisSign : fail("BAD_CHOICE", "frame.axisSign must be 1 or -1.") };
   }
 
+  // the corners of something that is only painted
+  const outlined = (e, c, least, what) => {
+    if (!Array.isArray(e.points) || e.points.length < least || e.points.length > LIMITS.outline) fail("BAD_SHAPE", what + " needs " + least + " to " + LIMITS.outline + " corners.", e.id);
+    return Array.from(e.points, p => c.point(p, "points"));
+  };
+
   // ----- what is drawn -----
   const KINDS = {
     // heightFt: a low wall; without it the wall reaches the ceiling. blocks: a one-way wall. onLevel: the terrain it stands on.
@@ -111,13 +117,25 @@
       return out;
     } },
     // what the ground looks like, and a thing standing on it: for the picture only, the game takes nothing from them
-    floor: { required: ["points", "material"], optional: [], read(e, c) {
-      if (!Array.isArray(e.points) || e.points.length < 3 || e.points.length > LIMITS.points) fail("BAD_SHAPE", "A floor needs 3 to " + LIMITS.points + " corners.", e.id);
-      return { points: Array.from(e.points, p => c.point(p, "points")), material: c.asset(e.material, "material") };
+    // smooth: its corners are rounded
+    floor: { required: ["points", "material"], optional: ["smooth"], read(e, c) {
+      return { points: outlined(e, c, 3, "A floor"), material: c.asset(e.material, "material"), ...(own(e, "smooth") && flag(e.smooth, "smooth", e.id) ? { smooth: true } : {}) };
     } },
-    // at is its middle; turn is clockwise
-    prop: { required: ["at", "asset"], optional: ["turn"], read(e, c) {
-      return { at: c.point(e.at, "at"), asset: c.asset(e.asset, "asset"), turn: own(e, "turn") ? oneOf(e.turn, [0, 90, 180, 270], "turn", e.id) : 0 };
+    // a road, a river or a stroke of the brush: a line of some width through its points
+    path: { required: ["points", "widthTicks", "material"], optional: ["smooth"], read(e, c) {
+      return { points: outlined(e, c, 2, "A path"), widthTicks: whole(e.widthTicks, Geometry.TICKS / 8, Geometry.TICKS * 20, "widthTicks", e.id), material: c.asset(e.material, "material"), ...(own(e, "smooth") && flag(e.smooth, "smooth", e.id) ? { smooth: true } : {}) };
+    } },
+    // what covers a building seen from above; the picture players get leaves it out unless the DM asks for it
+    roof: { required: ["points", "material"], optional: ["smooth"], read(e, c) {
+      return { points: outlined(e, c, 3, "A roof"), material: c.asset(e.material, "material"), ...(own(e, "smooth") && flag(e.smooth, "smooth", e.id) ? { smooth: true } : {}) };
+    } },
+    // at is its middle; turn is clockwise, in steps of 15 degrees; mirror: left and right change places, before it is turned; percent: its size
+    prop: { required: ["at", "asset"], optional: ["turn", "mirror", "percent"], read(e, c) {
+      const out = { at: c.point(e.at, "at"), asset: c.asset(e.asset, "asset"), turn: own(e, "turn") ? whole(e.turn, 0, 345, "turn", e.id) : 0 };
+      if (out.turn % 15) fail("BAD_NUMBER", "turn must be a multiple of 15 degrees.", e.id);
+      if (own(e, "mirror") && flag(e.mirror, "mirror", e.id)) out.mirror = true;
+      if (own(e, "percent") && whole(e.percent, 25, 400, "percent", e.id) !== 100) out.percent = e.percent;
+      return out;
     } },
     // a part of the room that is not like the rest of it (engine/environment.js PLACES). fromFt, toFt: only from this height up to below that
     zone: { required: ["points", "place"], optional: ["priority", "fromFt", "toFt"], read(e, c) {
@@ -175,10 +193,11 @@
       packs.add(p.id); return { id: p.id, version: p.version };
     });
     out.layers = list(scene.layers, LIMITS.layers, "layers").map(l => {
-      record(l, ["id", "order"], ["locked"], "A layer");
+      record(l, ["id", "order"], ["locked", "name"], "A layer");
       if (layers.has(id(l.id, "A layer's id"))) fail("DUPLICATE_ID", "Two layers have the id " + l.id + ".");
       layers.add(l.id);
-      return { id: l.id, order: whole(l.order, -100000, 100000, "A layer's order"), locked: own(l, "locked") ? flag(l.locked, "locked") : false };
+      if (own(l, "name") && (typeof l.name !== "string" || !l.name.trim() || l.name.length > LIMITS.layerName || /[\x00-\x1f\x7f<>]/.test(l.name))) fail("BAD_TEXT", "A layer's name is 1 to " + LIMITS.layerName + " characters on one line.");
+      return { id: l.id, order: whole(l.order, -100000, 100000, "A layer's order"), locked: own(l, "locked") ? flag(l.locked, "locked") : false, ...(own(l, "name") ? { name: l.name.trim() } : {}) };
     });
     const byId = new Map();
     out.entities = list(scene.entities, LIMITS.entities, "entities").map(e => {

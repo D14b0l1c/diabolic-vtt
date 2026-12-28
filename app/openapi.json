@@ -3137,6 +3137,71 @@
                                       ]
                                     }
                                   }
+                                },
+                                "art": {
+                                  "type": "object",
+                                  "additionalProperties": false,
+                                  "required": [
+                                    "kind",
+                                    "squares"
+                                  ],
+                                  "description": "What the picture is used as when rooms are drawn (docs/map-kits.md); null for nothing.",
+                                  "properties": {
+                                    "kind": {
+                                      "enum": [
+                                        "ground",
+                                        "floor",
+                                        "wall",
+                                        "door",
+                                        "window",
+                                        "prop"
+                                      ]
+                                    },
+                                    "squares": {
+                                      "type": "array",
+                                      "minItems": 2,
+                                      "maxItems": 2,
+                                      "items": {
+                                        "type": "number",
+                                        "minimum": 0.1,
+                                        "maximum": 40
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          "templates": {
+                            "type": "array",
+                            "description": "What the project keeps to be put down again.",
+                            "items": {
+                              "type": "object",
+                              "required": [
+                                "id",
+                                "name",
+                                "columns",
+                                "rows",
+                                "things"
+                              ],
+                              "properties": {
+                                "id": {
+                                  "type": "string"
+                                },
+                                "name": {
+                                  "type": "string"
+                                },
+                                "columns": {
+                                  "type": "integer",
+                                  "minimum": 1
+                                },
+                                "rows": {
+                                  "type": "integer",
+                                  "minimum": 1
+                                },
+                                "things": {
+                                  "type": "integer",
+                                  "minimum": 1
                                 }
                               }
                             }
@@ -3381,6 +3446,71 @@
                                 ]
                               }
                             }
+                          },
+                          "art": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                              "kind",
+                              "squares"
+                            ],
+                            "description": "What the picture is used as when rooms are drawn (docs/map-kits.md); null for nothing.",
+                            "properties": {
+                              "kind": {
+                                "enum": [
+                                  "ground",
+                                  "floor",
+                                  "wall",
+                                  "door",
+                                  "window",
+                                  "prop"
+                                ]
+                              },
+                              "squares": {
+                                "type": "array",
+                                "minItems": 2,
+                                "maxItems": 2,
+                                "items": {
+                                  "type": "number",
+                                  "minimum": 0.1,
+                                  "maximum": 40
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "templates": {
+                      "type": "array",
+                      "description": "What the project keeps to be put down again.",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "id",
+                          "name",
+                          "columns",
+                          "rows",
+                          "things"
+                        ],
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "columns": {
+                            "type": "integer",
+                            "minimum": 1
+                          },
+                          "rows": {
+                            "type": "integer",
+                            "minimum": 1
+                          },
+                          "things": {
+                            "type": "integer",
+                            "minimum": 1
                           }
                         }
                       }
@@ -3854,6 +3984,37 @@
                           ]
                         }
                       }
+                    },
+                    "art": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "kind",
+                        "squares"
+                      ],
+                      "description": "What the picture is used as when rooms are drawn (docs/map-kits.md); null for nothing.",
+                      "properties": {
+                        "kind": {
+                          "enum": [
+                            "ground",
+                            "floor",
+                            "wall",
+                            "door",
+                            "window",
+                            "prop"
+                          ]
+                        },
+                        "squares": {
+                          "type": "array",
+                          "minItems": 2,
+                          "maxItems": 2,
+                          "items": {
+                            "type": "number",
+                            "minimum": 0.1,
+                            "maximum": 40
+                          }
+                        }
+                      }
                     }
                   }
                 }
@@ -3983,7 +4144,7 @@
         "tags": [
           "DM map tools"
         ],
-        "summary": "Say who made a picture and who may have it",
+        "summary": "Say what a picture is, who made it and who may have it",
         "security": [
           {
             "dmConnection": []
@@ -4018,9 +4179,6 @@
               "schema": {
                 "type": "object",
                 "additionalProperties": false,
-                "required": [
-                  "redistribution"
-                ],
                 "properties": {
                   "creator": {
                     "type": "string",
@@ -4034,8 +4192,48 @@
                       "not-allowed",
                       "unknown"
                     ]
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  },
+                  "art": {
+                    "type": [
+                      "object",
+                      "null"
+                    ],
+                    "additionalProperties": false,
+                    "required": [
+                      "kind",
+                      "squares"
+                    ],
+                    "description": "What the picture is used as when rooms are drawn (docs/map-kits.md); null for nothing.",
+                    "properties": {
+                      "kind": {
+                        "enum": [
+                          "ground",
+                          "floor",
+                          "wall",
+                          "door",
+                          "window",
+                          "prop"
+                        ]
+                      },
+                      "squares": {
+                        "type": "array",
+                        "minItems": 2,
+                        "maxItems": 2,
+                        "items": {
+                          "type": "number",
+                          "minimum": 0.1,
+                          "maximum": 40
+                        }
+                      }
+                    }
                   }
-                }
+                },
+                "minProperties": 1
               }
             }
           }
@@ -4106,6 +4304,37 @@
                           ]
                         }
                       }
+                    },
+                    "art": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "kind",
+                        "squares"
+                      ],
+                      "description": "What the picture is used as when rooms are drawn (docs/map-kits.md); null for nothing.",
+                      "properties": {
+                        "kind": {
+                          "enum": [
+                            "ground",
+                            "floor",
+                            "wall",
+                            "door",
+                            "window",
+                            "prop"
+                          ]
+                        },
+                        "squares": {
+                          "type": "array",
+                          "minItems": 2,
+                          "maxItems": 2,
+                          "items": {
+                            "type": "number",
+                            "minimum": 0.1,
+                            "maximum": 40
+                          }
+                        }
+                      }
                     }
                   }
                 }
@@ -4113,7 +4342,7 @@
             }
           },
           "400": {
-            "description": "BAD_REQUEST, BAD_NAME or BAD_LICENSE.",
+            "description": "BAD_REQUEST, BAD_NAME, BAD_LICENSE or BAD_ART.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4127,6 +4356,475 @@
           },
           "404": {
             "description": "NO_PROJECT or NO_PICTURE, or NOT_FOUND while the map builder is off.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "409": {
+            "description": "STALE_CONNECTION, or ART_IN_USE: a room or template is drawn with it, so its kind and size stay.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "$ref": "#/components/responses/TooLarge"
+          },
+          "500": {
+            "description": "SAVE_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "507": {
+            "description": "STORAGE_FULL.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-auth-need": "dm"
+      }
+    },
+    "/api/map-projects/{id}/templates": {
+      "post": {
+        "tags": [
+          "DM map tools"
+        ],
+        "summary": "Keep things to be put down again",
+        "security": [
+          {
+            "dmConnection": []
+          }
+        ],
+        "description": "Checked as a drawing is. The same operationId again keeps one. Only on a server started with `MAP_BUILDER=1`; otherwise 404. In every mode the DM's own open screen is needed (`x-connection`).",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The project's id.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "operationId",
+                  "name",
+                  "template"
+                ],
+                "properties": {
+                  "operationId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  },
+                  "template": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "columns",
+                      "rows",
+                      "packRefs",
+                      "entities"
+                    ],
+                    "properties": {
+                      "columns": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 120
+                      },
+                      "rows": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 120
+                      },
+                      "packRefs": {
+                        "type": "array",
+                        "maxItems": 64,
+                        "items": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "id",
+                            "version"
+                          ],
+                          "properties": {
+                            "id": {
+                              "type": "string"
+                            },
+                            "version": {
+                              "type": "string"
+                            }
+                          }
+                        }
+                      },
+                      "entities": {
+                        "type": "array",
+                        "minItems": 1,
+                        "maxItems": 900,
+                        "description": "Things of a drawing (docs/map-scenes.md), counted from the template's own top left corner.",
+                        "items": {
+                          "type": "object"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "What was kept.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "name",
+                    "columns",
+                    "rows",
+                    "things"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "columns": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "rows": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "things": {
+                      "type": "integer",
+                      "minimum": 1
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "BAD_REQUEST or BAD_NAME.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/DmRequired"
+          },
+          "404": {
+            "description": "NO_PROJECT, or NOT_FOUND while the map builder is off.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "409": {
+            "description": "OPERATION_REUSED or STALE_CONNECTION.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "TOO_LARGE or TOO_MANY.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The things do not hold together, such as MISSING_LINK, or NO_SUCH_ART.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "SAVE_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "507": {
+            "description": "TOO_MANY_TEMPLATES or STORAGE_FULL.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-auth-need": "dm"
+      }
+    },
+    "/api/map-projects/{id}/templates/{template}": {
+      "get": {
+        "tags": [
+          "DM map tools"
+        ],
+        "summary": "A template",
+        "security": [
+          {
+            "dmConnection": []
+          }
+        ],
+        "description": "The things in it, to be put into a drawing with new ids. Only on a server started with `MAP_BUILDER=1`; otherwise 404. In every mode the DM's own open screen is needed (`x-connection`).",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The project's id.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "template",
+            "in": "path",
+            "required": true,
+            "description": "The template's id.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The template.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "name",
+                    "columns",
+                    "rows",
+                    "packRefs",
+                    "entities"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "columns": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 120
+                    },
+                    "rows": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 120
+                    },
+                    "packRefs": {
+                      "type": "array",
+                      "maxItems": 64,
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "id",
+                          "version"
+                        ],
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "version": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    "entities": {
+                      "type": "array",
+                      "minItems": 1,
+                      "maxItems": 900,
+                      "description": "Things of a drawing (docs/map-scenes.md), counted from the template's own top left corner.",
+                      "items": {
+                        "type": "object"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/DmRequired"
+          },
+          "404": {
+            "description": "NO_PROJECT or NO_TEMPLATE, or NOT_FOUND while the map builder is off.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          }
+        },
+        "x-auth-need": "dm"
+      },
+      "post": {
+        "tags": [
+          "DM map tools"
+        ],
+        "summary": "Remove a template",
+        "security": [
+          {
+            "dmConnection": []
+          }
+        ],
+        "description": "Rooms it was put down in keep what they got. Only on a server started with `MAP_BUILDER=1`; otherwise 404. In every mode the DM's own open screen is needed (`x-connection`).",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The project's id.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "template",
+            "in": "path",
+            "required": true,
+            "description": "The template's id.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "remove"
+                ],
+                "properties": {
+                  "remove": {
+                    "const": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Which one went.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "removed"
+                  ],
+                  "properties": {
+                    "removed": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "BAD_REQUEST.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/DmRequired"
+          },
+          "404": {
+            "description": "NO_PROJECT or NO_TEMPLATE, or NOT_FOUND while the map builder is off.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4340,7 +5038,7 @@
             "dmConnection": []
           }
         ],
-        "description": "1 to 128 commands, done together or not at all (docs/map-scenes.md lists them), or `[{\"type\":\"undo\"}]` or `[{\"type\":\"redo\"}]` alone. At most 256 KB. Only on a server started with `MAP_BUILDER=1`; otherwise 404. In every mode the DM's own open screen is needed (`x-connection`).",
+        "description": "1 to 1,000 commands, done together or not at all (docs/map-scenes.md lists them), or `[{\"type\":\"undo\"}]` or `[{\"type\":\"redo\"}]` alone. At most 1 MB. Only on a server started with `MAP_BUILDER=1`; otherwise 404. In every mode the DM's own open screen is needed (`x-connection`).",
         "parameters": [
           {
             "name": "id",
@@ -4382,7 +5080,7 @@
                   "commands": {
                     "type": "array",
                     "minItems": 1,
-                    "maxItems": 128,
+                    "maxItems": 1000,
                     "items": {
                       "type": "object",
                       "required": [

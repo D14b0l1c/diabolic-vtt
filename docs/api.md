@@ -216,16 +216,19 @@ unless the row names a code.
 
 #### Map projects (off unless `MAP_BUILDER=1`)
 
-Rooms being drawn; see [map drafts](map-drafts.md). While the map builder is off these addresses are 404 `NOT_FOUND`. They need the DM's own open screen (`x-connection`); the older `x-role` headers are not taken. Another game's project is 404 `NO_PROJECT`. Bodies: 256 KB cap, a picture 20 MB.
+Rooms being drawn; see [map drafts](map-drafts.md). While the map builder is off these addresses are 404 `NOT_FOUND`. They need the DM's own open screen (`x-connection`); the older `x-role` headers are not taken. Another game's project is 404 `NO_PROJECT`. Bodies: 1 MB cap, a picture 20 MB.
 
 | Method | Path | Auth | Request | Response |
 |---|---|---|---|---|
-| GET | `/api/map-projects` | DM connection | - | 200 `{projects:[{id,name,revision,createdAt,boards:[{id,name}],assets}],kits,warning?}`: those of the running game, and the [art kits](map-kits.md) |
+| GET | `/api/map-projects` | DM connection | - | 200 `{projects:[{id,name,revision,createdAt,boards:[{id,name}],assets,templates:[{id,name,columns,rows,things}]}],kits,warning?}`: those of the running game, and the [art kits](map-kits.md) |
 | POST | `/api/map-projects` | DM connection | `{operationId,name}` | 201 the project. 400 `BAD_NAME`, 409 `OPERATION_REUSED`, 507 `TOO_MANY_PROJECTS` / `STORAGE_FULL` |
 | POST | `/api/map-projects/{id}/boards` | DM connection | `{operationId,name,grid,frame?,ambient?,background?,environmentId?}` | 201 `{id,name,projectRevision,revision:0}`: an empty board. With `background:{digest}`, a picture of the project, `grid` is `{squareSizePx,offsetXPx,offsetYPx}`. 422 when the grid or frame cannot be used, 507 `TOO_MANY_BOARDS` / `STORAGE_FULL` |
 | POST | `/api/map-projects/{id}/assets` | DM connection | the picture's bytes (PNG, JPEG, WebP; 20 MB); query `name`, `creator?`, `license?`, `attribution?`, `redistribution?` | 201 `{digest,mime,bytes,width,height,name,creator?,license}`. 400 `BAD_PICTURE` / `BAD_LICENSE`, 507 `TOO_MANY_PICTURES` / `STORAGE_FULL` |
 | GET | `/api/map-projects/{id}/assets/{digest}` | DM connection | the digest's 64 hex digits | 200 the file, `no-store`. 404 `NO_PICTURE` |
-| POST | `/api/map-projects/{id}/assets/{digest}` | DM connection | `{redistribution,creator?}` | 200 what is now known of the picture. 400 `BAD_LICENSE` when its maker is to be named and is not. A campaign with a picture nobody has cleared cannot be exported |
+| POST | `/api/map-projects/{id}/assets/{digest}` | DM connection | `{redistribution?,creator?,name?,art?}` | 200 what is now known of the picture. `art:{kind,squares}` makes it [art to draw with](map-kits.md#drawing-with-your-own-pictures), `null` ends that; 409 `ART_IN_USE` while a room or template is drawn with it. 400 `BAD_LICENSE` when its maker is to be named and is not. A campaign with a picture nobody has cleared cannot be exported |
+| POST | `/api/map-projects/{id}/templates` | DM connection | `{operationId,name,template:{columns,rows,packRefs,entities}}` | 201 `{id,name,columns,rows,things}`: things kept to be put down again. 413 `TOO_MANY` / `TOO_LARGE` (900 things, 200 KB), 422 when they do not hold together, 507 `TOO_MANY_TEMPLATES` (100) |
+| GET | `/api/map-projects/{id}/templates/{template}` | DM connection | - | 200 the template with its `entities`. 404 `NO_TEMPLATE` |
+| POST | `/api/map-projects/{id}/templates/{template}` | DM connection | `{remove:true}` | 200 `{removed}` |
 | GET | `/api/map-projects/{id}/boards/{board}/draft` | DM connection | - | 200 `{projectId,boardId,name,revision,scene,canUndo,canRedo,published,editing}`. 404 `NO_BOARD`, 500 `DRAFT_DAMAGED` |
 | POST | `/api/map-projects/{id}/commands` | DM connection | `{operationId,expectedRevision,boardId,commands,takeOver?}` | 200 `{operationId,revision,changedIds,published:false}`, with `repeated:true` for a request already done and `commands` for an undo or redo. 409 `STALE_REVISION` (with `revision`), `DRAFT_IN_USE`, `OPERATION_REUSED`, `NOTHING_TO_UNDO`, `NOTHING_TO_REDO`; 400 `BAD_COMMAND`; 422 (with `ids`) when the drawing would not be right or names art that is not there (`NO_SUCH_ART`); 507 `STORAGE_FULL`. After any refusal the board is as it was |
 | POST | `/api/map-projects/{id}/validate` | DM connection | `{boardId}` | 200 `{playable,revision,findings:[{severity,code,path,message,ids}],uses}`: whether the game can play the board as drawn. `uses` is `{walls,doors,windows,lights,bytes}`, or null when it cannot. Nothing is changed. 404 `NO_BOARD`, 500 `DRAFT_DAMAGED` |
