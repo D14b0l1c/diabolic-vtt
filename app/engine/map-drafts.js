@@ -88,7 +88,7 @@ function create({ store, kits = [], now = Date.now, alive = () => true, warn = (
   function room(gameId) { if (projectsOf(gameId).length >= mostOf(gameId)) refuse(507, "TOO_MANY_PROJECTS", gameId === LIBRARY ? "Your maps are " + mostOf(gameId) + ", which is the most that are kept. Delete some first." : "A game holds at most " + mostOf(gameId) + " map projects."); }
   const removal = input => { if (!isRecord(input) || input.remove !== true || Object.keys(input).length !== 1) refuse(400, "BAD_REQUEST", "Send remove: true."); };
   // the projects of a game or of the library to take elsewhere, as engine/map-atlas-pack.js writes them
-  const packed = (projects, addressOf) => projects.map(p => ({ id: sourceOf(p), name: p.name, ...(p.atlas ? { atlas: p.atlas.atlas } : {}), ...(templatesOf(p).length ? { templates: templatesOf(p).map(plain) } : {}),
+  const packed = (projects, addressOf) => projects.map(p => ({ id: sourceOf(p), name: p.name, ...(p.atlas ? { atlas: p.atlas.atlas } : {}), ...(templatesOf(p).length ? { templates: templatesOf(p).map(plain) } : {}), ...(p.waits ? { waits: p.waits } : {}),
     pictures: assetsOf(p).map(({ digest, mime, bytes, width, height, name, creator, license, art }) => ({ digest, mime, bytes, width, height, name, ...(creator ? { creator } : {}), license, ...(art ? { art } : {}), read: () => store.readAsset(digest) || refuse(500, "DRAFT_DAMAGED", "The picture " + name + " is missing from the server's data.") })),
     boards: p.boards.map(b => {
       const { draft } = opened(p.id, b.id), r = releasesOf(p, b.id).slice(-1)[0], map = r && addressOf(r.url);
@@ -110,7 +110,7 @@ function create({ store, kits = [], now = Date.now, alive = () => true, warn = (
   // Writes one of those as a project of gameId. more: what sets it apart (from, operationId, name). The project itself comes last, so a stop before it leaves nothing that anybody is told of.
   function bring(gameId, p, more) {
     const id = newId("map"), operation = { operationId: "adopted", request: "" }, templates = readTemplates(p.templates);
-    const project = { version: 1, id, gameId, name: p.name, revision: 0, createdAt: new Date(now()).toISOString(), operationId: "", ...more, ...(p.atlas ? { atlas: { revision: 0, atlas: p.atlas, receipts: [] } } : {}), ...(templates.length ? { templates } : {}), boards: p.boards.map(b => ({ id: b.id, name: b.name, ...operation })), assets: p.pictures.map(({ read, ...a }) => a),
+    const project = { version: 1, id, gameId, name: p.name, revision: 0, createdAt: new Date(now()).toISOString(), operationId: "", ...(p.waits ? { waits: p.waits } : {}), ...more, ...(p.atlas ? { atlas: { revision: 0, atlas: p.atlas, receipts: [] } } : {}), ...(templates.length ? { templates } : {}), boards: p.boards.map(b => ({ id: b.id, name: b.name, ...operation })), assets: p.pictures.map(({ read, ...a }) => a),
       releases: p.boards.filter(b => b.published).map(({ id: boardId, published: r }) => ({ id: r.releaseId, boardId, revision: r.current ? 0 : null, version: r.version, name: r.name, url: r.map, publishedAt: new Date(now()).toISOString(), ...operation })) };
     saving(() => {
       for (const a of p.pictures) store.saveAsset(a.digest, a.read());
@@ -279,10 +279,38 @@ function create({ store, kits = [], now = Date.now, alive = () => true, warn = (
     // now, without what the game has of it. The two have nothing to do with each other afterwards. The same request again makes one.
     copyProject(gameId, projectId, input, to = gameId) { fields(input, ["operationId", "name"]); const project = projectOf(gameId, projectId); return this.takeIn(to, () => packed([project], () => null)[0], input); },
     // the same of a project that packed() or a file (engine/map-file.js) gives. get(): that project
-    takeIn(gameId, get, input) {
+    takeIn(gameId, get, input, more = {}) {
       fields(input, ["operationId", "name"]); const name = nameOf(input.name), before = projectsOf(gameId).find(p => p.operationId === input.operationId);
       if (before) return before.name === name ? shown(before) : refuse(409, "OPERATION_REUSED", "That operationId was used for another change.");
-      room(gameId); const p = get(); return shown(bring(gameId, { ...p, boards: p.boards.map(({ published, ...b }) => b) }, { operationId: input.operationId, name }));
+      room(gameId); const { waits, ...p } = get(); return shown(bring(gameId, { ...p, boards: p.boards.map(({ published, ...b }) => b) }, { operationId: input.operationId, name, ...more }));
+    },
+    // A copy for a game that is not open. Its rooms are put in when it is opened (arrive), so their pictures wait with it.
+    // pictures: a Map of board id -> { bytes, ext, mime, width, height }
+    copyToWait(gameId, projectId, input, to, pictures, sight) {
+      const project = projectOf(gameId, projectId), waits = { sight, pictures: {} };
+      for (const b of project.boards) {
+        const p = pictures.get(b.id) || refuse(400, "NO_PICTURE", "The picture of “" + b.name + "” is missing."), digest = sum(p.bytes);
+        waits.pictures[b.id] = { digest, ext: p.ext, mime: p.mime, width: p.width, height: p.height }; saving(() => store.saveAsset(digest, p.bytes));
+      }
+      return this.takeIn(to, () => packed([project], () => null)[0], input, { waits });
+    },
+    // The game is open now: what waited for it goes in. A room that cannot go in is left as a drawing and named to warn; when the disk or
+    // the game is full it goes on waiting. Answers the names of the maps.
+    arrive(gameId, table) {
+      const made = [];
+      for (const { id, waits, boards, name } of projectsOf(gameId).filter(p => p.waits)) {
+        const left = {};
+        for (const [boardId, { digest, ...picture }] of Object.entries(waits.pictures)) {
+          const board = boards.find(b => b.id === boardId); if (!board) continue;
+          try {
+            const bytes = store.readAsset(digest) || refuse(500, "DRAFT_DAMAGED", "its picture is missing");
+            made.push(this.publish(gameId, id, { operationId: "waited-" + boardId, boardId, expectedRevision: 0, sight: waits.sight }, { ...picture, bytes }, table).name);
+          } catch (e) { warn("The room “" + board.name + "” of the map “" + name + "” could not be put in the game: " + e.message); if (!(e instanceof DraftError) || e.status === 507 || e.code === "SAVE_FAILED") left[boardId] = waits.pictures[boardId]; }
+        }
+        const { waits: gone, ...rest } = store.project(id);
+        try { saving(() => store.saveProject(Object.keys(left).length ? { ...rest, waits: { ...waits, pictures: left } } : rest)); } catch {} // asked again when the game is next opened; a room that is in is found by its key
+      }
+      return made;
     },
     // one project as it leaves the server: what engine/map-file.js writes
     one: (gameId, projectId) => packed([projectOf(gameId, projectId)], () => null)[0],

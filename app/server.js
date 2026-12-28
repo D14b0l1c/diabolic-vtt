@@ -12033,7 +12033,9 @@ function installDrawnMap({ key, name, ext, bytes, configurationFor, sight, relea
   const full = m => { throw new MapDrafts.DraftError(507, "MAP_STORAGE_FULL", m + " Delete maps you do not need first."); };
   if (files.length >= MAP_COUNT_LIMIT) full("The game has " + MAP_COUNT_LIMIT + " maps of its own, which is the most it keeps.");
   if (files.reduce((sum, f) => sum + fs.statSync(path.join(MAP_UPLOADS, f.name)).size, 0) + bytes.length > MAP_BYTES_LIMIT) full("The game's own maps may take " + mb(MAP_BYTES_LIMIT) + " MB in all.");
-  const shown = nonShadowingMapName(mapName(name), catalog().maps), file = key + "-" + shown + "." + ext, url = "/map-uploads/" + encodeURIComponent(file), before = mapReleases, had = state.visionEnabled[url];
+  const all = catalog().maps, named = nonShadowingMapName(mapName(name), all), taken = n => all.some(m => m.name.toLowerCase() === n.toLowerCase()); let shown = named;
+  for (let i = 2; taken(shown); i++) shown = nonShadowingMapName(mapName(named.slice(0, 75) + " " + i), all); // another drawing of the same name is there
+  const file = key + "-" + shown + "." + ext, url = "/map-uploads/" + encodeURIComponent(file), before = mapReleases, had = state.visionEnabled[url];
   try {
     const configuration = configurationFor(url);
     writeMapConfiguration(url, configuration);
@@ -13041,6 +13043,12 @@ function adoptDrawings() {
   }
   catch (e) { console.error("The campaign's drawings were not opened", e); return { warning: "The drawings this campaign brought could not be opened: " + e.message }; }
 }
+// Maps that were added to this game while it was not open (docs/map-library.md) go in now. Nothing that goes wrong with them keeps the game shut.
+function mapsArrive() {
+  if (!mapDrafts) return;
+  try { const made = withDrawings(() => mapDrafts.arrive(GAME_ID, { install: installDrawnMap })); if (made.length) console.log("Maps that waited for this game were put in: " + made.join(", ") + "."); }
+  catch (e) { console.error("The maps that wait for this game were not put in", e); }
+}
 // for Save to library: with the map builder off, what the campaign has is kept as it is
 const drawingsToLibrary = () => !mapDrafts ? undefined : (folder, addressOf) => { const { warning } = adoptDrawings(); if (warning) throw new Error(warning); MapAtlasPack.write(folder, mapDrafts.pack(GAME_ID, addressOf), gameAtlases().map(r => AtlasTravel.follow(r, addressOf))); };
 function mapProjectRoute(req, res, url, p) {
@@ -13191,7 +13199,7 @@ function mapLibraryRoute(req, res, url, p, { answer, post, wrongMethod, asker })
     if (place.game) return mapDrafts.copyProject(place.game.id, map, { operationId, name }, L);
     return mapDrafts.takeIn(L, () => checkedDrawing(() => campaignMaps(place.campaign).find(x => x.id === map) || noMap(404, "NO_PROJECT", "That map is not in the campaign any more."), "This map"), { operationId, name });
   });
-  // A copy in a game or a campaign. pictures: { room id: base64 }, as this page drew the rooms; a game that is not running needs none.
+  // A copy in a game or a campaign. pictures: { room id: base64 }, as this page drew the rooms.
   if (add) {
     if (req.method !== "POST") return wrongMethod("POST");
     if (!asker()) return answer(200, null);
@@ -13206,13 +13214,13 @@ function addMapTo(req, url, { game, campaign }, id, { operationId, pictures = {}
   const L = MapDrafts.LIBRARY, map = mapDrafts.projects(L).find(x => x.id === id) || noMap(404, "NO_PROJECT", "There is no such map any more.");
   if (typeof operationId !== "string" || !/^[A-Za-z0-9_-]{1,56}$/.test(operationId) || !pictures || typeof pictures !== "object" || Array.isArray(pictures) || typeof sight !== "boolean") noMap(400, "BAD_REQUEST", "operationId is 1 to 56 letters, digits, hyphens or underscores; pictures has one for each room; sight is true or false.");
   if (!map.boards.length) noMap(422, "NO_ROOMS", "This map has no room yet. Open it and make one first.");
-  if (game && game.id !== GAME_ID) { mapDrafts.copyProject(L, id, { operationId, name: map.name }, game.id); return { game: game.id, waits: true, maps: [] }; }
   const drawn = new Map();
   for (const b of map.boards) {
     const told = mapDrafts.check(L, id, { boardId: b.id }), wrong = told.findings.find(f => f.severity === "error"); if (wrong) noMap(422, "NOT_PLAYABLE", "“" + b.name + "” cannot be played yet: " + wrong.message, { boardId: b.id });
     const text = Object.hasOwn(pictures, b.id) ? pictures[b.id] : null; if (typeof text !== "string" || !/^[A-Za-z0-9+/]+={0,2}$/.test(text)) noMap(400, "NO_PICTURE", "The picture of “" + b.name + "” is missing.");
     const bytes = Buffer.from(text, "base64"); if (bytes.length > MapDrafts.LIMITS.assetBytes) noMap(413, "TOO_LARGE", "The picture of “" + b.name + "” is larger than 20 MB."); drawn.set(b.id, drawnPicture(bytes));
   }
+  if (game && game.id !== GAME_ID) { mapDrafts.copyToWait(L, id, { operationId, name: map.name }, game.id, drawn, sight); return { game: game.id, waits: true, maps: [] }; }
   if (game) return withDrawings(() => {
     adoptDrawings(); const made = mapDrafts.copyProject(L, id, { operationId, name: map.name }, game.id), maps = [];
     // asked again after a lost answer, or after it stopped halfway: what is there already is found by its name for the change
@@ -13582,7 +13590,7 @@ function useGame(rec) {
   gameSwitches++;
   dropVision(); exploredAt.clear(); carriedTold.clear(); newDmContentKey(); // the DM's content key is the game's own
   playedNow(GAME_ID);
-  keepHeroes();
+  keepHeroes(); if (typeof mapsArrive === "function") mapsArrive();
   for (const c of [...clients]) { retiredConnections.add(c.id); try { send(c, { type: "gameChanged", game: { id: GAME_ID, title: TITLE } }); c.res.end(); } catch {} clients.delete(c); }
   if (retiredConnections.size > 5000) retiredConnections.clear();
   presence();

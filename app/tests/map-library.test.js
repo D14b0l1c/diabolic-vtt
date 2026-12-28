@@ -97,7 +97,8 @@ test("added to the game that is open, to one that waits and to a campaign, and t
 
   // one that is not open gets the drawing, without its DM's key nothing
   const refused = await f.ask("POST", B + "/" + id + "/add", { operationId: "later", game: first.id }); assert.deepEqual([refused.status, refused.body.error.code], [403, "DM_KEY_REQUIRED"]);
-  assert.deepEqual(await f.ok("POST", B + "/" + id + "/add", { operationId: "later", game: first.id }, keys), { game: first.id, waits: true, maps: [] });
+  assert.deepEqual(await f.ok("POST", B + "/" + id + "/add", { operationId: "later", game: first.id, pictures }, keys), { game: first.id, waits: true, maps: [] });
+  assert.equal((await f.ok("POST", B + "/" + id + "/add", { operationId: "later", game: first.id, pictures }, keys)).waits, true);
 
   // the campaign has the map, its walls and the drawing in its next version
   const put = () => f.ok("POST", B + "/" + id + "/add", { operationId: "camp", campaign, pictures }, keys), done = await put(); assert.deepEqual([done.maps, done.templateVersion], [["Boathouse"], 1]); assert.equal((await put()).templateVersion, 1);
@@ -142,4 +143,19 @@ test("the page is made of files that are there, and is offered only where the ma
   assert.equal((await f.ok("GET", "/api/games/running")).mapBuilder, true);
   const off = await apiFixture(t); assert.equal((await (await off.get("/api/games/running")).json()).mapBuilder, undefined);
   assert.equal((await fetch(off.base + B, { headers: { "x-screen": "page-0001" } })).status, 404);
+});
+
+test("a map that waited for a game is played in it once the game is opened, and the same name gets a number", async t => {
+  const f = await host(t), { id, board } = await f.map("Harbor"), pictures = { [board]: PLAN.toString("base64") }, shipped = (await f.ok("GET", "/api/library/campaigns")).find(c => c.kind !== "custom").ref;
+  const first = await f.ok("POST", "/api/games", { campaign: shipped, name: "Monday" }), second = await f.ok("POST", "/api/games", { campaign: shipped, name: "Tuesday" }, { "x-game-key": first.dmKey }), keys = { "x-game-key": first.dmKey + "," + second.dmKey };
+  assert.equal((await f.ask("POST", B + "/" + id + "/add", { operationId: "none", game: first.game.id, pictures: {} }, keys)).body.error.code, "NO_PICTURE");
+  for (const operationId of ["one", "one", "two"]) assert.equal((await f.ok("POST", B + "/" + id + "/add", { operationId, game: first.game.id, pictures }, keys)).waits, true);
+  const folder = path.join(f.data, "games", first.game.id, "map-uploads"), maps = () => fs.existsSync(folder) ? fs.readdirSync(folder).filter(n => /Boathouse/.test(n)).map(n => n.replace(/^[0-9a-f]+-/, "")).sort() : []; assert.deepEqual(maps(), []);
+  const open = g => f.ok("POST", "/api/games/" + g.game.id + "/resume", {}, keys);
+  await open(first); assert.deepEqual(maps(), ["Boathouse 2.png", "Boathouse.png"]);
+  await open(second); await open(first); assert.deepEqual(maps(), ["Boathouse 2.png", "Boathouse.png"], "once only");
+  const dm = await f.screen("dm", "Ada", "&gamekey=" + encodeURIComponent(first.dmKey)), as = { "x-connection": dm.id }, { projects } = await f.ok("GET", "/api/map-projects", undefined, as);
+  const project = projects[0], draft = await f.ok("GET", "/api/map-projects/" + project.id + "/boards/" + board + "/draft", undefined, as); assert.equal(draft.published.current ?? true, true); assert.ok(draft.published);
+  // with a wall in it: the game sees by the drawing
+  assert.equal(fs.readdirSync(path.join(f.data, "games", first.game.id, "map-configs")).length, 2);
 });

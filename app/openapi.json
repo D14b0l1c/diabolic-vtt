@@ -23400,7 +23400,7 @@
         ],
         "summary": "Put a copy of a map in a game or a campaign",
         "security": [],
-        "description": "Name one of the two. The running game and a campaign get each room as a map that can be played; a game that is not running gets the drawing, for its DM to put in later. Your map and the copy have nothing to do with each other afterwards. A repeated request adds nothing. Only on a server started with `MAP_BUILDER=1`; otherwise 404. For whoever may use the DM's dashboard; no game has to be open (docs/map-library.md).",
+        "description": "Name one of the two. The running game and a campaign get each room as a map that can be played; a game that is not running gets them when it is next opened. Your map and the copy have nothing to do with each other afterwards. A repeated request adds nothing. Only on a server started with `MAP_BUILDER=1`; otherwise 404. For whoever may use the DM's dashboard; no game has to be open (docs/map-library.md).",
         "parameters": [
           {
             "name": "x-screen",
@@ -23463,7 +23463,7 @@
                     "additionalProperties": {
                       "type": "string"
                     },
-                    "description": "For each room id, the room as the page drew it (PNG, JPEG or WebP, base64). Not needed for a game that is not running."
+                    "description": "For each room id, the room as the page drew it (PNG, JPEG or WebP, base64)."
                   },
                   "sight": {
                     "type": "boolean",
@@ -23493,7 +23493,7 @@
                     },
                     "waits": {
                       "type": "boolean",
-                      "description": "The game is not running: only the drawing is there."
+                      "description": "The game is not running: the rooms go in when it is opened."
                     },
                     "maps": {
                       "type": "array",

@@ -61,9 +61,9 @@ const Maps = (() => {
     let drawn = null; const ids = new Map(); // asked again after a lost answer, the same place gets the same request
     const out = await AddTo.open({ name: m.name, kinds: ["game", "campaign"], note: "A copy goes there. What is changed there or here afterwards stays apart. Players see nothing of it until you play it.", async onPick(place) {
       const key = place.kind + place.id, pictures = {}; if (!ids.has(key)) ids.set(key, newId());
-      if (place.kind === "campaign" || place.running) { drawn = drawn || await MapBuilder.pictures(id); for (const [room, blob] of drawn) pictures[room] = await base64(blob); }
+      drawn = drawn || await MapBuilder.pictures(id); for (const [room, blob] of drawn) pictures[room] = await base64(blob);
       const r = await ask("POST", "/" + id + "/add", { operationId: ids.get(key), ...(place.kind === "campaign" ? { campaign: place.ref } : { game: place.id }), pictures });
-      return r.waits ? m.name + " waits in " + place.name + " as a drawing. When that game is open, its DM puts it in from the Map tab, Build, Open the drawing page." : m.name + " is in " + place.name + " now: " + r.maps.join(", ") + "." + (place.kind === "campaign" ? " New games of it have it." : " You find it on the Map tab.");
+      return r.waits ? m.name + " waits for " + place.name + ". Its rooms are on the Map tab when that game is opened." : m.name + " is in " + place.name + " now: " + r.maps.join(", ") + "." + (place.kind === "campaign" ? " New games of it have it." : " You find it on the Map tab.");
     } });
     if (out) { say(out.said); toast("Added to " + out.place.name + "."); }
   }

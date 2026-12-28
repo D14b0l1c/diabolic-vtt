@@ -29,8 +29,8 @@ A server keeps up to 500 maps this way.
 
 **Add to a campaign or game** puts a copy there. Your map and the copy have nothing to do with each other afterwards: change one, and the other stays as it is.
 
-- **The game that is running:** each room becomes a map of the game, and the drawing is there too. Players hear nothing of it until you play the room.
-- **A game that is not running:** the drawing waits in it. When the game is open, its DM puts the rooms in from the Map tab, **Build**, **Open the drawing page**.
+- **The game that is running:** each room becomes a map of the game, and the drawing is there too. A room with a name the game has already gets a number behind it. Players hear nothing of it until you play the room.
+- **A game that is not running:** the map waits for it. When the game is opened, its rooms are on the Map tab.
 - **A campaign of your own:** each room becomes one of its maps, and new games of the campaign have it. Games started before keep the campaign they have. A campaign that came with the server cannot be changed; copy it first. While a Create session of the campaign is open, add the map in that session instead.
 
 Each room is checked first, as with **Can it be played?**. When one cannot be played, nothing is added and the page says why.
