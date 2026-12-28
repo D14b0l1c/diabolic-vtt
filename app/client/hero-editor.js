@@ -52,6 +52,9 @@ const HeroEditor = (() => {
     const pages = StandardSheet.pages(cur, spells), keys = [...TEXT, ...(cur.classes ? [] : ["cls", "level", "hitDice"]), ...cur.attacks.flatMap((a, i) => ["name", "hit", "dmg"].map(k => `attacks.${i}.${k}`))];
     body.innerHTML = StandardSheet.html(cur, { esc, preview: true, storyKeys: keys, page, pageList: pages, prof: prof(cur), bonus: k => bonus(cur, k),
       slots: { player: "", picture: heroPic(cur, "ss-pic"), note: classes() } });
+    // what belongs to play is not on this sheet: lost and temporary hit points, conditions, inspiration and death saves
+    for (const k of ["hp", "temp", "conditions", "insp"]) { const e = body.querySelector(`[data-k="${k}"]`); if (e) e.closest("label").remove(); }
+    body.querySelectorAll(".ss-hp .bar, .ss-death").forEach(e => e.remove());
     // what the drawing leaves out when nothing is played: adding and removing attacks, and the way to the Spells page
     const atks = body.querySelector('[data-box="attacks"]');
     atks.querySelectorAll(".atk").forEach((row, i) => row.insertAdjacentHTML("beforeend", `<button type="button" class="mini" data-atk-off="${i}" aria-label="Remove this attack">✕</button>`));
