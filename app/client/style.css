@@ -117,6 +117,9 @@ small { font-size: max(var(--fs-small), .85em); } h5 { font-size: max(var(--fs-s
 #board { position: absolute; transform-origin: 0 0; }
 #map { display: block; user-select: none; -webkit-user-drag: none; }
 #tokens { position: absolute; inset: 0; }
+/* the lighting effects (map-effects.js): over the picture only; the darkness, the grid and the tokens lie above it */
+#mapEffects { position: absolute; pointer-events: none; } #mapEffects[hidden], #board.map-editing #mapEffects, #board.nomap #mapEffects { display: none; }
+#board.rim-light .token::after { content: ""; position: absolute; inset: 0; border-radius: 50%; pointer-events: none; box-shadow: inset 2px 2px 4px -1px rgb(255 236 200 / .85), inset -1px -1px 5px rgb(150 185 255 / .3); }
 /* Keep playable door controls above token artwork; only their own buttons take clicks. */
 #tokens > .token { z-index: 0; } #tokens > .token.mine { z-index: 1; } .token.mine span { font-weight: bold; color: var(--accent); }
 #tokens > .player-door-marker { z-index: 10; }
@@ -907,6 +910,7 @@ img.note-img { max-width: 100%; height: auto; border-radius: 4px; }
 #settingsBox { font-size: var(--fs-small); color: var(--dim); } #settingsBox summary { cursor: pointer; }
 #settingsBox label { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 4px 0; }
 #settingsBox fieldset { border: 1px solid var(--line); border-radius: 6px; margin: 4px 0; padding: 4px 6px; min-width: 0; } #settingsBox select { max-width: 100%; }
+#settingsBox fieldset details label { flex-wrap: nowrap; align-items: flex-start; } #settingsBox fieldset details input { flex: none; }
 body.text-large aside > *, body.text-large .sheet-card > *, body.text-large #tokCard > *, body.text-large #mapCard > *, body.text-large #dock > * { zoom: 1.15; }
 body.reduce-motion *, body.reduce-motion *::before, body.reduce-motion *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 /* the DM's wall, door and light editor (map-editor.js): flat lines over the map picture, tools in the Map tab */
