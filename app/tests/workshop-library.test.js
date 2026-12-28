@@ -165,7 +165,7 @@ for (const mode of ["trusted", "protected"]) test(mode + ": the DM installs a fi
   const s = await game(t, { mode, env: { WORKSHOP: "1", WORKSHOP_STORE: "1" } }), locked = mode === "protected", cookie = locked ? await s.dmLogin() : undefined, ann = locked ? (await s.player(cookie, "Ann")).cookie : undefined;
   let dm = { cookie, headers: { "x-connection": (await s.screen(cookie, "role=dm&name=DM")).id } }; const player = { cookie: ann, headers: { "x-connection": (await s.screen(ann, "role=player&name=Ann")).id } };
   await s.act(cookie, { type: "sheet", sheet: s.sheet("hero-000001", "Marin") }, dm.headers["x-connection"]);
-  await until("the hero is saved", () => fs.readdirSync(path.join(s.data, "saved-heroes")).length > 0);
+  await until("the hero is saved", () => { const f = fs.readdirSync(path.join(s.data, "saved-heroes")); return f.length > 0 && !f.some(n => n.endsWith(".tmp")); }); // (written beside, then renamed)
   const before = [hashes(s.data), hashes(s.content)], send = (method, at, body, headers = {}, who = dm) => s.req(W + at, { ...who, method, headers: { ...who.headers, ...headers }, body });
   const file = Buffer.from(JSON.stringify(packOf("1.0.0", [item("lens"), CALL]))), [, made] = await send("POST", "/imports", { purpose: "content", fileName: "a.json", declaredBytes: file.length }, { "idempotency-key": key() });
   await fetch(s.base + W + "/imports/" + made.id + "/file", { method: "PUT", body: file, headers: { ...dm.headers, ...(cookie ? { cookie } : {}) } });
