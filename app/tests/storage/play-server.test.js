@@ -47,7 +47,8 @@ test("the imported game is played as before, over a restart, and exported again 
   assert.equal((await f.health()).database.rev, rev, "starting, coming and looking are no changes");
   await f.close(...Object.values(c));
 
-  await f.s.stop();
+  const running = f.server.child; await f.s.stop();
+  assert.equal(running.exitCode, 0, "a server told to stop ends by itself, with nothing gone wrong");
   const files = path.join(f.root, "as-files"), kept = tree(f.data), plain = start(f.data, { CONTENT_DIR: f.content });
   assert.equal(plain.status, 1, "a server that plays from files does not open this folder");
   for (const part of [/THE SERVER DID NOT START/, /EXPERIMENTAL_DATABASE=1/, /--export <new folder>/]) assert.match(plain.stderr, part);

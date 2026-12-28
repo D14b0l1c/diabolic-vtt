@@ -14246,7 +14246,7 @@ setInterval(ticking(() => { try { if (awayWatch()) { save(); broadcastState(); }
 // Told to stop (docker stop, Ctrl+C): write a save that is still waiting, then go.
 for (const sig of ["SIGTERM", "SIGINT"]) process.on(sig, () => {
   const go = () => { if (PLAY) return void PLAY.close().finally(() => setTimeout(() => process.exit(0), 50)); flushSave(); process.exit(0); };
-  if (!homebrewLibrary) go();
+  if (!homebrewLibrary) return go();
   flushSave();
   setTimeout(go, 2000); // what was installed is safe either way: closing only tidies up
   homebrewLibrary.close().finally(go);
