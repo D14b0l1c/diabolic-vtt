@@ -20,8 +20,8 @@ const DETAILS = ["ability_details", "armor_details", "background_details", "clas
 const ROWS = ["game_rows", "actors", "actor_scores", "actor_skills", "actor_classes", "placements", "encounters", "participants", "purses", "held_items", "actor_spells", "slot_pools", "actor_resources", "effect_clocks", "concentrations",
   "active_effects", "actor_conditions", "hero_sheets", "hero_scores", "hero_skills", "hero_classes", "hero_items", "hero_spells"];
 const MADE = ["library_entries", "library_additions", "map_projects", "map_drafts", "map_edits", "map_releases", "map_assets"];
-const IN_TABLES = ["game_rest", "whole_copies"];
-const ALL = [...TABLES, ...PLAY, ...DETAILS, ...ROWS, ...MADE, ...IN_TABLES];
+const IN_TABLES = ["game_rest", "whole_copies"], EFFECTS = ["campaign_details", "definition_effect_levels", "definition_effect_subjects", "definition_effects", "hazard_details"];
+const ALL = [...TABLES, ...PLAY, ...DETAILS, ...ROWS, ...MADE, ...IN_TABLES, ...EFFECTS];
 const RULES = "test-rules", hex = (c, n) => c.repeat(n), rel = c => "rel_" + hex(c, 32), sha = c => "sha256:" + hex(c, 64);
 const tables = db => db.prepare("SELECT name FROM sqlite_schema WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name").all().map(r => r.name);
 const dump = db => JSON.stringify([db.prepare("SELECT * FROM sqlite_schema ORDER BY name").all(), tables(db).map(t => db.prepare(`SELECT * FROM ${t}`).all()), Connection.pragma(db, "user_version")]);
@@ -172,7 +172,7 @@ test("a database with only the first step: refused until asked, upgraded whole, 
   await assert.rejects(opened(t, dir), refusal("SCHEMA_OUTDATED"));
   assert.deepEqual(tree(dir), before);
   let s = await opened(t, dir, { migrate: true });
-  assert.deepEqual([s.health().applied, s.health().schemaVersion], [[2, 3, 4, 5, 6, 7, 8], 8]);
+  assert.deepEqual([s.health().applied, s.health().schemaVersion], [[2, 3, 4, 5, 6, 7, 8, 9], 9]);
   assert.deepEqual((await s.call("job.list")).map(j => j.id), ["old"]);
   assert.equal((await s.call("database.check")).ok, true);
   await s.close();

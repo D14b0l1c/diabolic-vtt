@@ -14,6 +14,7 @@ const F = RulesCatalog.FIELDS, TEXT = RulesCatalog.LIMITS.packText, NAME = Rules
 const Fields = require("./homebrew-fields.js"), { SCHOOLS, DAMAGE, CLASSES, SKILLS, PROPERTIES, DOES, slug } = Fields;
 const Npc = require("./npc.js");
 const Conditions = require("./conditions-2014.js");
+const ContentEffects = require("./content-effects.js");
 const SIDES = [4, 6, 8, 10, 12, 20, 100];
 
 // A plain number of charges is the most the item holds.
@@ -28,17 +29,24 @@ const features = (v, strict, key) => {
 const asIs = v => v;
 const EFFECT = Object.freeze(Object.fromEntries(["stack", "group", "duration", "removeOn", "operations", "resource"].map(k => [k, asIs])));
 const effectOf = (id, name, { text, ...d }) => Effects.normalizeDefinition({ ...Object.fromEntries(Object.entries(d).filter(([k, v]) => Object.hasOwn(EFFECT, k) && v !== null)), id, name });
+// what a poison, a disease, a trap, a madness, a campaign's own rule or a story text says beside its effects
+const told = v => typeof v === "string" && v.trim() && v.length <= 300;
+const taking = ok => (v, strict, key) => { if (ok(v)) return v; if (strict) throw new TypeError("Invalid " + key); return undefined; };
+const HAZARD = { type: taking(told), starts: taking(told), lasts: taking(told), detect: taking(told), disarm: taking(told), cost: F.item.cost, save: F.spell.save, dc: taking(v => Number.isInteger(v) ? v >= 1 && v <= 40 : told(v)), page: F.item.page };
+const only = (...keys) => Object.freeze({ fields: Object.freeze({ ...Object.fromEntries(keys.map(k => [k, HAZARD[k]])), effects: asIs, page: HAZARD.page }), required: [] });
+const EFFECTS = { effects: asIs }; // read by content-effects.js
+const NOTES = ["poison", "disease", "trap", "madness", "mechanic", "lore"];
 const KINDS = Object.freeze({
   // an item may have the fields of a magic item too, so nobody has to know which of the two lists a thing belongs in
-  item: Object.freeze({ fields: Object.freeze({ ...F["magic-item"], ...F.item, charges }), required: [] }),
+  item: Object.freeze({ fields: Object.freeze({ ...F["magic-item"], ...F.item, charges, ...EFFECTS }), required: [] }),
   spell: Object.freeze({ fields: F.spell, required: ["level"] }),
   weapon: Object.freeze({ fields: F.weapon, required: ["category", "weaponKind", "damage", "damageType"] }),
   armor: Object.freeze({ fields: F.armor, required: ["category", "baseAc"] }),
-  "magic-item": Object.freeze({ fields: Object.freeze({ ...F["magic-item"], charges }), required: [] }),
-  feat: Object.freeze({ fields: F.feat, required: [] }),
+  "magic-item": Object.freeze({ fields: Object.freeze({ ...F["magic-item"], charges, ...EFFECTS }), required: [] }),
+  feat: Object.freeze({ fields: Object.freeze({ ...F.feat, ...EFFECTS }), required: [] }),
   background: Object.freeze({ fields: F.background, required: ["skills"] }),
   race: Object.freeze({ fields: F.race, required: [] }),
-  ability: Object.freeze({ fields: F.ability, required: [] }),
+  ability: Object.freeze({ fields: Object.freeze({ ...F.ability, ...EFFECTS }), required: [] }),
   // a path of one of the game's own classes. The rules catalog lists it as a "class" with subclassOf
   subclass: Object.freeze({ fields: Object.freeze({ subclassOf: F.class.subclassOf, featuresByLevel: features }), required: ["subclassOf", "featuresByLevel"] }),
   // a whole class with its own paths: homebrew-class.js reads it, field by field
@@ -48,6 +56,8 @@ const KINDS = Object.freeze({
   condition: Object.freeze({ fields: Object.freeze({ does: (v, strict, key) => { if (Array.isArray(v) && v.length <= 40 && v.every(x => typeof x === "string" && Object.hasOwn(DOES, x))) return [...new Set(v)]; if (strict) throw new TypeError("Invalid " + key); return undefined; } }), required: [] }),
   npc: Object.freeze({ fields: Object.freeze({}), required: [] }), // somebody with a name of their own: read whole by npc.js
   monster: Object.freeze({ fields: Object.freeze({}), required: [] }), // read whole by monster-statblock.js (docs/monster-builder.md)
+  poison: only("type", "cost", "save", "dc"), disease: only("starts", "lasts", "save", "dc"), trap: only("type", "starts", "detect", "disarm", "save", "dc"), madness: only("type", "lasts", "save", "dc"),
+  mechanic: Object.freeze({ fields: Object.freeze({ group: F.item.group, page: F.item.page, ...EFFECTS }), required: [] }), lore: Object.freeze({ fields: Object.freeze({ group: F.item.group, page: F.item.page }), required: [] }),
 });
 const HINTS = { weightLb: 'Write "weight", in pounds.', description: 'Write "text".', damageDice: 'Write "damage".', dc: 'Write "save", with the ability.' };
 const EXPECTED = {
@@ -63,7 +73,7 @@ const EXPECTED = {
 const expected = (kind, k) => [kind + "." + k, k].map(x => Object.hasOwn(EXPECTED, x) && EXPECTED[x]).find(Boolean) || "a value the game knows for it";
 const called = kind => (/^[aeiou]/.test(kind) && kind !== "armor" ? "an " : kind === "armor" ? "" : "a ") + kind.replace("-", " ");
 // Fields that are kept and shown, and that no screen works out: whoever runs the table does.
-const MANUAL = { background: ["tools"], "magic-item": ["charges"], item: ["charges"] };
+const MANUAL = { background: ["tools"], "magic-item": ["charges", "effects"], item: ["charges", "effects"], feat: ["effects"], ability: ["effects"], ...Object.fromEntries(NOTES.map(k => [k, Object.keys(KINDS[k].fields)])) };
 const pointer = parts => parts.map(p => "/" + p.replace(/~/g, "~0").replace(/\//g, "~1")).join("");
 
 // What the game calls a condition already: its own names, and the two it sets by itself.
@@ -79,6 +89,7 @@ function check(kind, { id, name, data }) {
     if (v === null) continue;
     const at = pointer(["data", k]);
     if (k === "text") { if (typeof v !== "string" || v.length > TEXT) say("error", "BAD_VALUE", at, `"text" must be text of at most ${TEXT} characters.`); continue; }
+    if (["partOf", "replaces", "from"].includes(k)) continue; // (links between entries, and the file that says it)
     if (!Object.hasOwn(fields, k)) { say("warning", "UNKNOWN_FIELD", at, `The game does not use the field "${k.slice(0, 40)}" of ${called(kind)}. ${Object.hasOwn(HINTS, k) ? HINTS[k] : "It is kept as it is."}`); continue; }
     try { fields[k](v, true, k); }
     catch (e) {
@@ -92,6 +103,7 @@ function check(kind, { id, name, data }) {
     if (kind === "spell" && k === "school" && !SCHOOLS.includes(v)) say("warning", "UNKNOWN_VALUE", at, `"${v}" is not one of the eight schools of magic.`);
     if (kind === "spell" && k === "classes") v.forEach((c, i) => { if (!CLASSES.includes(c)) say("warning", "UNKNOWN_VALUE", at + "/" + i, `"${c}" is not one of the game's twelve classes. The spell is offered to a homebrew class only if that is its id.`); });
   }
+  for (const f of ContentEffects.check(data)) say("error", "BAD_VALUE", f.path, f.message);
   const each = (k, allowed, say2) => Array.isArray(data[k]) && data[k].forEach((v, i) => { if (!allowed.includes(v)) say("warning", "UNKNOWN_VALUE", `/data/${k}/${i}`, say2(v)); });
   if (kind === "weapon") each("properties", PROPERTIES, v => `"${v}" is not a weapon property the game knows, so it changes nothing.`);
   if (kind === "race") { each("skills", SKILLS, v => `"${v}" is not one of the skills, so nobody is trained in it.`); each("resistances", DAMAGE, v => `"${v}" is not one of the damage types, so nothing is resisted.`); }
@@ -137,14 +149,16 @@ function check(kind, { id, name, data }) {
 }
 
 // The entries an entry cannot do without: [{ ref, path }]. Only asked of an entry that passed its check.
-const refsOf = (kind, data) => kind === "item" && data.contents ? data.contents.map((c, i) => ({ ref: c.id, path: `/data/contents/${i}/id` }))
+const refsOf = (kind, data) => [...entriesOf(kind, data), ...ContentEffects.links(data).map(({ ref, path }) => ({ ref, path }))];
+const entriesOf = (kind, data) => kind === "item" && data.contents ? data.contents.map((c, i) => ({ ref: c.id, path: `/data/contents/${i}/id` }))
   : kind === "npc" ? Npc.references({ data }).map(({ ref, path }) => ({ ref, path }))
   : kind === "class" ? [...(data.gear || []).map((g, i) => ({ ref: g.id, path: `/data/gear/${i}/id` })), ...((data.casting && data.casting.spells) || []).map((ref, i) => ({ ref, path: `/data/casting/spells/${i}` }))] : [];
 
 // The same for the database, which keeps them as links between entries. What the app's own rules hold is not in there: those are left out.
 const CORE = Rulesets.list().map(r => r.coreNamespace + ":");
-const linked = (kind, relation) => e => refsOf(kind, e.data).filter(r => !CORE.some(c => r.ref.startsWith(c))).map(r => ({ ...r, relation }));
-const references = Object.freeze({ item: linked("item", "contains"), class: linked("class", "offers"), npc: linked("npc", "stat-block") });
+const RELATION = { item: "contains", class: "offers", npc: "stat-block" };
+const linked = kind => e => [...entriesOf(kind, e.data).map(r => ({ ...r, relation: RELATION[kind] })), ...ContentEffects.links(e.data)].filter(r => !CORE.some(c => r.ref.startsWith(c)));
+const references = Object.freeze(Object.fromEntries(Object.keys(KINDS).map(k => [k, linked(k)])));
 // An installed entry as the rules catalog lists it, or null for a kind it does not have here. What the game does not work out is
 // listed in `manual`, in words, so that somebody at the table can.
 function optionOf({ kind, id, name, dmOnly, data }) {
@@ -152,8 +166,8 @@ function optionOf({ kind, id, name, dmOnly, data }) {
   const out = { kind, id, name: name.replace(/[<>]/g, "").trim().slice(0, NAME) || id, text: typeof data.text === "string" ? data.text : "" };
   if (dmOnly) out.dmOnly = true;
   for (const [k, read] of Object.entries(KINDS[kind].fields)) { if (data[k] == null) continue; const v = read(data[k], false, k); if (v !== undefined) out[k] = v; }
-  const words = (v, k) => k === "charges" ? [typeof v === "number" ? v : v.max ?? v.roll, v.recharge && "back at " + v.recharge].filter(x => x !== undefined && x !== "").join(", ") : typeof v === "string" ? v : typeof v === "number" || typeof v === "boolean" ? String(v) : Array.isArray(v) && v.every(x => ["string", "number"].includes(typeof x)) ? v.join(", ") : JSON.stringify(v);
-  const manual = Object.entries(data).filter(([k, v]) => v !== null && k !== "text" && (!Object.hasOwn(KINDS[kind].fields, k) || (Object.hasOwn(MANUAL, kind) && MANUAL[kind].includes(k)))).slice(0, 20).map(([k, v]) => (k + ": " + words(v, k)).slice(0, 200));
+  const words = (v, k) => k === "effects" ? Fields.show("ability", k, v).replace(/\n/g, "; ") : k === "charges" ? [typeof v === "number" ? v : v.max ?? v.roll, v.recharge && "back at " + v.recharge].filter(x => x !== undefined && x !== "").join(", ") : typeof v === "string" ? v : typeof v === "number" || typeof v === "boolean" ? String(v) : Array.isArray(v) && v.every(x => ["string", "number"].includes(typeof x)) ? v.join(", ") : JSON.stringify(v);
+  const manual = Object.entries(data).filter(([k, v]) => v !== null && !["text", "partOf", "replaces", "from"].includes(k) && (!Object.hasOwn(KINDS[kind].fields, k) || (Object.hasOwn(MANUAL, kind) && MANUAL[kind].includes(k)))).slice(0, 20).map(([k, v]) => (k + ": " + words(v, k)).slice(0, 200));
   if (kind === "class") {
     const made = HomebrewClass.read(data); if (!made) return null;
     const told = (list, of = "") => list.filter(f => f.text).map(f => `${of}Level ${f.level}, ${f.name}. ${f.text}`);
@@ -161,6 +175,7 @@ function optionOf({ kind, id, name, dmOnly, data }) {
     Object.assign(out, made); manual.unshift("what its features do");
     out.text = [out.text, ...told(data.featuresByLevel), ...(data.paths || []).flatMap(p => told(p.featuresByLevel, p.name + ". "))].filter(Boolean).join("\n\n").slice(0, TEXT);
   }
+  if (NOTES.includes(kind)) { out.kind = "ability"; for (const k of Object.keys(KINDS[kind].fields)) delete out[k]; } // the rules catalog lists them as rules to look up
   if (kind === "subclass") {
     manual.unshift("what its features do");
     out.kind = "class";

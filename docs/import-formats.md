@@ -28,6 +28,78 @@ These are no part of a homebrew file, because they belong to a game and not to a
 - **A character** is a hero with its own file. The guided builder and the hero's sheet are where it is made.
 - **A map** is a picture and its [room setup](map-configuration.md): the size of a square, walls, doors, windows, lights and areas. Only the picture is needed. How rooms are brought in is in [the Workshop](workshop.md#rooms).
 
+## Where a thing belongs
+
+Everything goes where the rules of the game, the System Reference Document 5.1, have it, also a thing that one campaign made up. Which campaign it is from is told by its
+collection and never by its kind. Only what has no place in those rules is in the last part.
+
+| In the SRD 5.1 | Kind | Remarks |
+|---|---|---|
+| Races and subraces | `race`, `subrace` | |
+| Classes and subclasses with their features | `class`, `subclass` | |
+| Backgrounds | `background` | |
+| Feats | `feat` | A feat that a book gives stays a feat. The book is a magic item that grants it |
+| Weapons, armor and shields | `weapon`, `armor` | |
+| Adventuring gear, tools, equipment packs, trade goods, mounts and vehicles | `item` | `tool`, `pack` and `mountOrVehicle` tell the tables apart |
+| Magic items: armor, weapons, potions, rings, rods, scrolls, staffs, wands, wondrous items | `magic-item` | `category` is which of these, `type` the line of the book ("Wondrous item, rare"), `consumable` that it is used up. A candy that raises Strength is a wondrous item, as a Tome of Understanding is |
+| Spells | `spell` | |
+| Monsters, by size and type | `monster` | |
+| Nonplayer characters | `npc` | Somebody with a name; the numbers may be those of a monster |
+| Conditions | `condition` | |
+| Poisons | `poison` | By how it gets in: contact, ingested, inhaled, injury |
+| Diseases | `disease` | |
+| Traps | `trap` | Also a hazard of a place that works like one, with the type `hazard` |
+| Madness | `madness` | Short-term, long-term, indefinite |
+| A feature or power that belongs to something else, such as a power of a person, a feat or a magic item | `ability` | `partOf` says whose it is |
+
+| Campaign-specific | Kind | What goes there |
+|---|---|---|
+| A rule that a campaign made up | `mechanic` | A stage of corruption, a trust score, a trick that weakens every later monster, a clock |
+| A text that is only story | `lore` | A song, a letter, a book that gives nothing |
+
+The rules of the game write no kinds for rests, light or travel; a homebrew rule about them is a `mechanic`. `effect` is an effect that is put on a token at the table.
+
+## What a thing does
+
+An entry of **any** kind may have `effects`: a list of what it gives or takes, as data. The text stays beside it for people. A sheet takes the short words of the list in
+[Item](#item), one in a line; a file may say all of this. (A `condition` has its own list, `does`, and its `effects` are words.)
+
+```json
+"effects": [
+  { "kind": "add", "stat": "ability.str", "value": 1, "highest": 30, "action": "bonus action", "usedUp": true, "stack": "cumulative", "duration": { "kind": "event", "event": "campaign-end" } },
+  { "kind": "damage", "damage": "fire", "dice": "2d6", "levels": [ { "level": 5, "dice": "3d6" } ], "range": 60, "save": { "ability": "dex", "dc": 13, "half": true } }
+]
+```
+
+| `kind` | Says what it is about in | Such as |
+|---|---|---|
+| `add`, `minimum`, `maximum`, `set` | `stat`: `ability.str` to `ability.cha`, `ac`, `speed`, `attack`, `damage`, `criticalThreshold`, `saves`, `abilityChecks`, `spellAttack`, `spellDc`, `hpMax`, `initiative`, `hp`, `reactions` | +1 Strength; speed 0; not below 1 hit point |
+| `roll-mode`, `bonus-die`, `reroll` | `roll`: `attack`, `check`, `check.stealth`, `check.str`, `save`, `save.wis`, `death-save`, `initiative` | Advantage (`mode`) on Stealth; a d4 (`dice`) on one save |
+| `defense`, `damage`, `reduce-damage` | `damage`: a damage type, or `all` | Resistance (`mode`) to fire; 2d6 cold; 1d8 less fire damage |
+| `heal`, `temporary-hp` | | 2d6+2 hit points |
+| `condition`, `end-condition`, `condition-immunity` | `id`: the condition | Frightened; no longer charmed |
+| `grant` | `category` (`spell`, `ability`, `condition`, `skill`, `feat`, `choice`) and `id` | The spell Fear; one of three skills |
+| `other` | `text` | What no other word fits |
+
+What it is about may be a list. All of it counts, or `choose` says how many of them are picked. Every other field may be left out, and one that is left out is not known:
+
+| Field | What it says |
+|---|---|
+| `value`, or `dice`, `times`, `plus` | How much: a number; dice, how many times over ("half the level, rounded up") and what is added ("proficiency bonus") |
+| `lowest`, `highest` | The limit that the result never passes |
+| `level`, `levels` | The level it starts at; what is different from a higher level on: `level` with `value`, `dice`, `uses`, `range`, `targets` or `text` |
+| `target`, `range`, `when` | Whom, how far in feet, and in what case |
+| `action` | `none`, `action`, `bonus action`, `reaction` or `minute` |
+| `uses`, `recharge`, `charges`, `usedUp` | How often until what gives it back; what it costs of the thing's charges; that the thing is gone afterwards |
+| `save` | `ability`, `dc` (a number, or words when it grows) and `half` |
+| `duration` | `{ "kind": "instant" }`, `permanent`, `rounds` with `rounds`, `event` with `event` (`short-rest`, `long-rest`, `encounter-end`, `death`, `campaign-end`, `concentration-end`, `unequip`, `dismiss`, `used`), or `turn` with `at` (`start`, `end`) and `of` (`source`, `target`) |
+| `concentration`, `stack` | Needs concentration; `cumulative`, `unique` (the same again does not count twice) or `replace` |
+| `name`, `stage`, `text`, `from` | What it is called, the stage it comes with, words for people, and the file that says it |
+
+Two links between entries: `partOf` is the key of what a power belongs to, or a list of them. `replaces` is the key of an entry of the same collection that this one stands for:
+the earlier one stays for the games that name it, and lists have only the new one. The table does not carry `effects` out by itself yet; what it plays of a homebrew thing is in
+[the Workshop](workshop.md#what-a-file-may-hold).
+
 ## Every kind and its fields
 
 "asked for" means: a rulebook usually says it, so you are asked when it is missing. The others are only looked for. In a file the name stands beside `data`, as does `dmOnly`; all else is in `data`.
@@ -86,6 +158,7 @@ These are no part of a homebrew file, because they belong to a game and not to a
 | Bonus to ability checks |  | a whole number | `"abilityCheckBonus": 1` |
 | Bonus to spell attacks |  | a whole number | `"spellAttackBonus": 1` |
 | Bonus to spell save DC |  | a whole number | `"spellDcBonus": 1` |
+| Effects |  | a line for each thing it does | `"effects": [{"kind":"add","stat":"ability.str","value":1}]` |
 | Description |  | text, as long as it needs | `"text": "What it is and what it does."` |
 | Page in the book |  | a whole number | `"page": 12` |
 | Only for the DM |  | yes or no | `"dmOnly": true` |
@@ -111,6 +184,7 @@ These are no part of a homebrew file, because they belong to a game and not to a
 | Bonus to ability checks |  | a whole number | `"abilityCheckBonus": 1` |
 | Bonus to spell attacks |  | a whole number | `"spellAttackBonus": 1` |
 | Bonus to spell save DC |  | a whole number | `"spellDcBonus": 1` |
+| Effects |  | a line for each thing it does | `"effects": [{"kind":"add","stat":"ability.str","value":1}]` |
 | Description | asked for | text, as long as it needs | `"text": "What it is and what it does."` |
 | Page in the book |  | a whole number | `"page": 12` |
 | Only for the DM |  | yes or no | `"dmOnly": true` |
@@ -248,6 +322,7 @@ These are no part of a homebrew file, because they belong to a game and not to a
 | Feet of speed more |  | a whole number | `"speedBonus": 10` |
 | Hit points more for each level |  | a whole number | `"hpPerLevel": 2` |
 | Hit points more |  | a whole number | `"hpMaxBonus": 5` |
+| Effects |  | a line for each thing it does | `"effects": [{"kind":"add","stat":"ability.str","value":1}]` |
 | Description | asked for | text, as long as it needs | `"text": "What it is and what it does."` |
 | Page in the book |  | a whole number | `"page": 12` |
 | Only for the DM |  | yes or no | `"dmOnly": true` |
@@ -384,7 +459,99 @@ What a condition can do. Each is something the conditions of the 2014 rules do a
 | On the sheet | Needed | What goes in | In a file |
 |---|---|---|---|
 | Name | **yes** | a line of text | `"name": "Lantern Call"` |
+| Effects |  | a line for each thing it does | `"effects": [{"kind":"add","stat":"ability.str","value":1}]` |
 | Description | asked for | text, as long as it needs | `"text": "What it is and what it does."` |
+| Only for the DM |  | yes or no | `"dmOnly": true` |
+
+### Poison
+
+`poison` in a file. [Blank sheet](import-sheets/poison.txt).
+
+| On the sheet | Needed | What goes in | In a file |
+|---|---|---|---|
+| Name | **yes** | a line of text | `"name": "Lantern Call"` |
+| How it gets in | asked for | Contact, Ingested, Inhaled, Injury | `"type": "ingested"` |
+| Price | asked for | an amount and a coin: cp, sp, ep, gp or pp | `"cost": {"amount":5,"unit":"gp"}` |
+| Saving throw | asked for | Strength, Dexterity, Constitution, Intelligence, Wisdom, Charisma | `"save": "dex"` |
+| Difficulty | asked for | a number, or words for one that grows | `"dc": 15` |
+| Effects | asked for | a line for each thing it does | `"effects": [{"kind":"add","stat":"ability.str","value":1}]` |
+| Description | asked for | text, as long as it needs | `"text": "What it is and what it does."` |
+| Page in the book |  | a whole number | `"page": 12` |
+| Only for the DM |  | yes or no | `"dmOnly": true` |
+
+### Disease
+
+`disease` in a file. [Blank sheet](import-sheets/disease.txt).
+
+| On the sheet | Needed | What goes in | In a file |
+|---|---|---|---|
+| Name | **yes** | a line of text | `"name": "Lantern Call"` |
+| How somebody catches it | asked for | a line of text | `"starts": "the bite of a rat"` |
+| How long it lasts, and what ends it | asked for | a line of text | `"lasts": "until three saving throws succeed"` |
+| Saving throw | asked for | Strength, Dexterity, Constitution, Intelligence, Wisdom, Charisma | `"save": "dex"` |
+| Difficulty | asked for | a number, or words for one that grows | `"dc": 15` |
+| Effects | asked for | a line for each thing it does | `"effects": [{"kind":"add","stat":"ability.str","value":1}]` |
+| Description | asked for | text, as long as it needs | `"text": "What it is and what it does."` |
+| Page in the book |  | a whole number | `"page": 12` |
+| Only for the DM |  | yes or no | `"dmOnly": true` |
+
+### Trap
+
+`trap` in a file. [Blank sheet](import-sheets/trap.txt).
+
+| On the sheet | Needed | What goes in | In a file |
+|---|---|---|---|
+| Name | **yes** | a line of text | `"name": "Lantern Call"` |
+| Kind of trap | asked for | Mechanical, Magic, Hazard | `"type": "magic"` |
+| What sets it off | asked for | a line of text | `"starts": "stepping on the loose plank"` |
+| How it is found | asked for | a line of text | `"detect": "DC 15 Wisdom (Perception)"` |
+| How it is taken away | asked for | a line of text | `"disarm": "DC 15 Dexterity with thieves' tools"` |
+| Saving throw | asked for | Strength, Dexterity, Constitution, Intelligence, Wisdom, Charisma | `"save": "dex"` |
+| Difficulty | asked for | a number, or words for one that grows | `"dc": 15` |
+| Effects | asked for | a line for each thing it does | `"effects": [{"kind":"add","stat":"ability.str","value":1}]` |
+| Description | asked for | text, as long as it needs | `"text": "What it is and what it does."` |
+| Page in the book |  | a whole number | `"page": 12` |
+| Only for the DM |  | yes or no | `"dmOnly": true` |
+
+### Madness
+
+`madness` in a file. [Blank sheet](import-sheets/madness.txt).
+
+| On the sheet | Needed | What goes in | In a file |
+|---|---|---|---|
+| Name | **yes** | a line of text | `"name": "Lantern Call"` |
+| Kind of madness | asked for | Short-term, Long-term, Indefinite | `"type": "long-term"` |
+| How long it lasts, and what ends it | asked for | a line of text | `"lasts": "1d10 minutes"` |
+| Saving throw | asked for | Strength, Dexterity, Constitution, Intelligence, Wisdom, Charisma | `"save": "dex"` |
+| Difficulty | asked for | a number, or words for one that grows | `"dc": 15` |
+| Effects | asked for | a line for each thing it does | `"effects": [{"kind":"add","stat":"ability.str","value":1}]` |
+| Description | asked for | text, as long as it needs | `"text": "What it is and what it does."` |
+| Page in the book |  | a whole number | `"page": 12` |
+| Only for the DM |  | yes or no | `"dmOnly": true` |
+
+### Campaign rule
+
+`mechanic` in a file. [Blank sheet](import-sheets/mechanic.txt).
+
+| On the sheet | Needed | What goes in | In a file |
+|---|---|---|---|
+| Name | **yes** | a line of text | `"name": "Lantern Call"` |
+| Group |  | a line of text | `"group": "Harbor tides"` |
+| Effects |  | a line for each thing it does | `"effects": [{"kind":"add","stat":"ability.str","value":1}]` |
+| Description | asked for | text, as long as it needs | `"text": "What it is and what it does."` |
+| Page in the book |  | a whole number | `"page": 12` |
+| Only for the DM |  | yes or no | `"dmOnly": true` |
+
+### Story text
+
+`lore` in a file. [Blank sheet](import-sheets/lore.txt).
+
+| On the sheet | Needed | What goes in | In a file |
+|---|---|---|---|
+| Name | **yes** | a line of text | `"name": "Lantern Call"` |
+| Group |  | a line of text | `"group": "Harbor songs"` |
+| Description | asked for | text, as long as it needs | `"text": "What it is and what it does."` |
+| Page in the book |  | a whole number | `"page": 12` |
 | Only for the DM |  | yes or no | `"dmOnly": true` |
 
 <!-- made by tools/import_formats.js: end -->
