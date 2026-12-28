@@ -29,7 +29,7 @@ const ACCEPTED_OMISSIONS = Object.freeze({
   "halloween-haunted-mansion": ["Planning/Views/Lairs.base", "Planning/Views/Monsters.base"],
 });
 const NOTICES = Object.freeze(["LICENSE", "LICENSE-CONTENT", "LICENSE-SRD.md", "THIRD-PARTY-NOTICES.md", "ASSET-LICENSES.md"]);
-const APP_PARTS = Object.freeze(["package.json", "version.js", "server.js", "openapi.json", "client", "engine", "monster-profiles", "catalogs", "installer"]); // what app/Dockerfile copies from app/
+const APP_PARTS = Object.freeze(["package.json", "version.js", "server.js", "openapi.json", "client", "engine", "storage", "monster-profiles", "catalogs", "installer"]); // what app/Dockerfile copies from app/
 
 const sha = b => crypto.createHash("sha256").update(b).digest("hex");
 const isFile = f => { try { return fs.statSync(f).isFile(); } catch { return false; } };
@@ -103,6 +103,7 @@ function mountedEntry(dir, folder, scratch) {
   fs.mkdirSync(at);
   // only the files the entry is made from: the library reads nothing else for it
   for (const f of ["campaign.json", "content/theme.json"]) if (isFile(path.join(dir, f))) { fs.mkdirSync(path.dirname(path.join(at, f)), { recursive: true }); fs.copyFileSync(path.join(dir, f), path.join(at, f)); }
+  if (!fs.readdirSync(at).length && GameLibrary.walk(dir).length) fs.writeFileSync(path.join(at, "note.md"), ""); // the library does not list an empty folder
   return GameLibrary.create({ dataDir: path.join(scratch, "data"), contentDir: path.join(scratch, "none"), packsDir: packs }).campaigns()[0] || null;
 }
 
