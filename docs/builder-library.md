@@ -1,0 +1,22 @@
+# The library of the builders
+
+What is made with a builder is kept on the server, apart from every game and campaign, until somebody adds a copy of it to one. The [Monster Builder](monster-builder.md#the-monster-builder-page) uses it. Heroes are kept with the [saved heroes](saved-heroes.md), and rooms with the map builder.
+
+- `app/engine/builder-library.js` has the rules: checking, versions, copies, adding once. It is given a store and knows no files, SQL or HTTP.
+- `app/engine/builder-kinds.js` says for each kind how it is checked and how a copy goes into a campaign or a game. A new kind is one more object there.
+- The routes are under `/api/builder` ([API](api.md)). They need the DM dashboard's authority and refuse a player's screen.
+
+## A record
+
+`{ kind, id, name, dmOnly?, data, own?, origin?, rev, createdAt, updatedAt }`
+
+- `data` is the `data` of one entry of a homebrew file, and `id` can be that entry's id. The id is made of the first name and does not change with a rename.
+- `own` is what its maker keeps with it (`notes`, `role`). It goes into a campaign or a game with a copy, and never into a file.
+- `origin` (`source`, `author`, `license`, `attribution`) stays with it and with its copies.
+- `rev` counts up with every save. A save or delete names the `rev` it was opened with; an older one is refused, so that two screens never overwrite each other.
+
+## Adding a copy
+
+Every request to add carries an `operationId`; sent twice, it is done once. A copy for a game that is not open waits in the library as it was, and goes in when the game is opened. Then a name that is taken is given to it as "... copy". A copy for a campaign goes into the campaign and into the Create sessions of it whose DM is asking, so that saving such a session does not take it out again.
+
+A game keeps its copies in the saved game (`builderCreatures`), up to 200, so they are in its backups and stay when the library's own is changed or deleted.

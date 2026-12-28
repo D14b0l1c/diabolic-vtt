@@ -13327,8 +13327,11 @@ function builderRoute(req, res, url, p) {
   if (!m) return v1Error(res, 404, "NOT_FOUND", "Not found.");
   const [, kind, id, what] = m;
   if (!id) {
-    if (req.method === "GET") return answer(async () => json(200, { things: await builderLibrary.list({ kinds: [kind] }) }));
-    return req.method === "POST" ? post(async input => json(201, (await builderLibrary.create([{ ...input, kind }]))[0])) : only("GET", "POST");
+    if (req.method === "GET") return answer(async () => json(200, { things: await builderLibrary.list({ kinds: [kind], withData: url.searchParams.get("data") === "1" }) }));
+    return req.method === "POST" ? post(async input => { // one, or several at once as { things: [...] }: all of them or none
+      const things = await builderLibrary.create(Array.isArray(input.things) ? input.things.map(t => ({ ...t, kind })) : [{ ...input, kind }]);
+      return json(201, Array.isArray(input.things) ? { things } : things[0]);
+    }) : only("GET", "POST");
   }
   if (what && req.method !== "POST") return only("POST");
   if (what === "/copy") return post(async () => json(201, await builderLibrary.copy(kind, id)));

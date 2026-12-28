@@ -2,6 +2,21 @@
 
 The [Campaign Creator](campaign-creator.md) makes monsters from whole stat blocks: written in a form, started from one of the free rules, or brought in from a file or pasted text. Open **Creator**, **Monsters and NPCs** in a Create session. The short **Quick creature** form is still there for a creature that needs only a few numbers.
 
+## The Monster Builder page
+
+The same form also has a page of its own, `/monsters.html`, linked from the first screen. It needs no game and no campaign.
+
+1. **Make a new monster**, or **Bring in a file** (the three import steps below; pasted text works too). Nothing you have is replaced: a monster whose name you have already comes in beside it, and only when you tick it.
+2. **Your monsters** lists what you made. Each one can be opened and changed, renamed, copied, saved as a file and deleted. A monster of the free rules is only ever copied: the original stays as it is.
+3. **Add to a campaign or game** puts a copy where you choose. From then on the two are separate. Built-in campaigns are not offered, because they are read-only; duplicate one to get your own.
+   - In a campaign it joins **Monsters and NPCs**, also in a Create session of it.
+   - In a game it stands under **Homebrew** in the DM's monster list, ready to place or to build an encounter with. A game that is not open gets it when it is opened next.
+   - A name that is taken there is said, and replaced only when you choose the same place again. Monsters already on a map stay as they are.
+
+If the same monster was changed on another screen meanwhile, your save is refused and can be kept as a copy. A monster whose numbers grow with the party's level has no form; everything else works for it.
+
+The page is the DM's: it asks for the DM passphrase when the server has one. The monsters are kept in [the builders' library](builder-library.md) on the server.
+
 ## Build a full monster
 
 1. **Build a full monster** opens the form. To start from the free rules, choose one of the 317 creatures of the SRD 5.1 and press **Fill in**.

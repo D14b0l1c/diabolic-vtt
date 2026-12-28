@@ -115,7 +115,7 @@
   }
   const openWith = (data, { role = "monster", description = "", editing = "" } = {}) => ({ data, rows: rowsOf(data), role, description, editing, source: data.source || null, base: data });
 
-  // im: { text, result (S.readFile), replace }; here: the campaign's creatures
+  // im: { text, result (S.readFile), replace, library }; here: the campaign's creatures, or with library the monsters of the builder's own list
   // one line about a monster found in a file
   function factsOf(d) {
     if (d.form !== "levels") return esc(S.typeLine(d)) + ", AC " + d.ac + ", " + d.hp + " HP" + (d.cr ? ", challenge " + esc(d.cr) : "");
@@ -139,12 +139,12 @@
   const skippedNote = m => (m.skipped || []).length ? "Not read at import, check these: " + m.skipped.join(" ") : "";
   const typedAt = (m, path) => String((m.typed || {})[path] || "").trim();
   const gapBoxes = (list, m) => Gaps.html(list.map(g => { const f = typedAt(m, g.path) && m.findings.find(x => x.path === g.path && x.severity === "error"); return f ? { ...g, why: f.message } : g; }), m.typed, esc);
-  function foundHtml(m, i, names) {
+  function foundHtml(m, i, names, library) {
     const all = openGaps(m), open = all.filter(g => !g.optional), count = open.length + (open.length === 1 ? " spot" : " spots"), covered = f => open.some(g => g.path === f.path || g.path.startsWith(f.path + "/"));
     const stuck = m.findings.filter(f => f.severity === "error" && !covered(f)), also = m.findings.filter(f => f.severity === "warning" && !covered(f) && !(m.passed || []).includes(f.path));
     const state = m.data ? (open.length ? "Ready. " + count + " can still be filled in" : "Ready") : stuck.length ? "Cannot be used" : count + " to fill in or skip";
     return `<li class="monster-found"><span><label><input type="checkbox" name="pick" value="${i}"${m.data ? (m.off ? "" : " checked") : " disabled"}> ${esc(m.name)}</label> <b class="${m.data ? "" : "bad"}">${state}</b>
-      ${m.data ? `<small>${factsOf(m.data)}${names.has(m.data.name.toLowerCase()) ? ". <b>Already in the campaign</b>" : ""}</small>` : ""}
+      ${m.data ? `<small>${factsOf(m.data)}${names.has(m.data.name.toLowerCase()) ? (library ? ". <b>You have one of this name</b>. Ticked, this one comes in beside it" : ". <b>Already in the campaign</b>") : ""}</small>` : ""}
       ${stuck.length ? `<ul class="monster-findings">${stuck.map(f => `<li class="bad">${esc(f.message)}</li>`).join("")}</ul><p class="hint">This one is left out. The others can still be added.</p>` : ""}
       ${also.length ? `<ul class="monster-findings">${also.map(f => `<li class="hint">${esc(f.message)}</li>`).join("")}</ul>` : ""}
       ${(m.skipped || []).length ? `<p class="hint">Skipped, and written in the monster's notes. ${esc(m.skipped.join(" "))}</p>` : ""}
@@ -154,12 +154,12 @@
   }
   function importHtml(im, here) {
     const names = new Set(here.map(c => c.name.toLowerCase())), r = im.result;
-    return `<form data-form="monsterRead"><h4>1. Choose your monsters</h4><p class="hint">Pick a file you saved with Export, or copy a monster's text from a document and paste it. Start at its name. Use only what you are allowed to use.</p>
+    return `<form data-form="monsterRead"><h4>1. Choose your monsters</h4><p class="hint">${im.library ? "Pick a monster file, one you saved here or one you were given, or" : "Pick a file you saved with Export, or"} copy a monster's text from a document and paste it. Start at its name. Use only what you are allowed to use.</p>
       <label>A file <input type="file" id="monsterFile" accept=".json,.txt,.md,application/json,text/plain" data-act="monsterFile"></label>
       <label>Or paste the text here <textarea name="text" rows="8">${esc(im.text)}</textarea></label><button>Read it</button> <button type="button" class="ghost" data-act="mbClose">Back to the list</button></form>
       ${!r ? "" : `${r.findings.length ? `<ul class="${r.monsters.length ? "hint" : "bad"}">${r.findings.map(f => `<li>${esc(f.message)}</li>`).join("")}</ul>` : ""}${r.skipped.length ? `<p class="hint">Not monsters, passed over: ${esc(r.skipped.slice(0, 20).join(", "))}${r.skipped.length > 20 ? " and " + (r.skipped.length - 20) + " more" : ""}.</p>` : ""}
-      ${r.monsters.length ? `<form data-form="monsterImport"><h4>2. Check what was found (${r.monsters.length})</h4><p class="hint">Nothing is saved yet. Untick what you do not want.</p><ul class="creator-list">${r.monsters.map((m, i) => foundHtml(m, i, names)).join("")}</ul>
-      <h4>3. Add them</h4><label><input type="checkbox" name="replace"${im.replace ? " checked" : ""}> Replace creatures of the same name</label><button>Add the ticked monsters</button></form>` : ""}`}`;
+      ${r.monsters.length ? `<form data-form="monsterImport"><h4>2. Check what was found (${r.monsters.length})</h4><p class="hint">Nothing is saved yet. Untick what you do not want.</p><ul class="creator-list">${r.monsters.map((m, i) => foundHtml(m, i, names, im.library)).join("")}</ul>
+      <h4>3. Add them</h4>${im.library ? "" : `<label><input type="checkbox" name="replace"${im.replace ? " checked" : ""}> Replace creatures of the same name</label>`}<button>Add the ticked monsters</button></form>` : ""}`}`;
   }
   return { SRD, SECTIONS, blank, readForm, rowsOf, dataFromForm, creditFor, builderHtml, previewHtml, importHtml, openGaps, answered, skippedNote, openWith, valuesOf };
 });

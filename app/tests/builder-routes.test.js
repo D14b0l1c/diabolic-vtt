@@ -62,3 +62,12 @@ test("the open game gets a copy at once and can fight it; a closed game gets its
   await until("the waiting monster arrives", () => (saved().builderCreatures || []).length === 2); assert.deepEqual(saved().builderCreatures.map(c => c.name), ["Snow Goblin", "Late Goblin"]);
   assert.equal(saved().tokens.filter(x => x.brew === mine.brew).length, 2);
 });
+
+test("the Monster Builder page is served with every file it names, and its import never offers to replace", async t => {
+  const f = await apiFixture(t), page = await (await f.get("/monsters.html")).text(), files = [...page.matchAll(/(?:src|href)="([\w./-]+\.(?:js|css))"/g)].map(m => m[1]);
+  assert.ok(files.length > 10); for (const file of files) assert.equal((await f.get("/" + file.replace(/^\//, ""))).status, 200, file);
+  assert.ok(!/ style=| on\w+="/.test(page)); assert.match(await (await f.get("/")).text(), /href="monsters\.html"/);
+  const B = require("../client/monster-builder.js"), S = require("../engine/monster-statblock.js"), result = S.readFile(JSON.stringify({ name: "Goblin", ...goblin }));
+  const here = [{ name: "goblin" }], mine = B.importHtml({ text: "", result, library: true }, here), camp = B.importHtml({ text: "", result }, here);
+  assert.ok(!mine.includes('name="replace"') && mine.includes("You have one of this name")); assert.ok(camp.includes('name="replace"') && camp.includes("Already in the campaign"));
+});
