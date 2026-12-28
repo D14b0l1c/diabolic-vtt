@@ -67,6 +67,8 @@ test(`${title}, played from ${from}: an NPC and conditions of a collection at th
   // another version, and none: what is on the table stays, also after a restart
   await use([two.releaseId]); assert.deepEqual(now(), was); await use([]); await until("the lists are empty", () => !lists().homebrewPeople); assert.deepEqual(now(), was); assert.match((await dex()).why, /Tar-soaked/);
   if (from === "database") await until("no release behind them", () => rows(h.data, "SELECT DISTINCT resolution AS r FROM actor_conditions WHERE written_id IS NOT NULL").map(x => x.r).join() === "unmatched");
+  // (from files a change is written a moment later, and on Windows a server that is stopped is ended at once)
+  if (from === "files") await until("the game is in its file", () => { try { const s = JSON.parse(fs.readFileSync(path.join(h.data, "games", game, "state.json"), "utf8")); return ["Ann the Brave", "Mira Tallow", foe].every(n => String((s.tokens.find(x => x.name === n) || {}).conds || []) === String(was.conds[n])); } catch { return false; } });
   const backup = await h.good(B, {}); await h.start(); assert.deepEqual(now(), was);
   // off the map and back on it is the same person, also without the collection; taken out of the game, they are gone
   await h.act({ type: "remove", id: token("Mira Tallow").id }); await until("off the map", () => !token("Mira Tallow")); await h.act({ type: "add", map, x: 0.4, y: 0.4, person: NS + "npc:mira-tallow" }); await until("back", () => token("Mira Tallow")); assert.equal(sheet("Mira Tallow").hpMax, 18);
