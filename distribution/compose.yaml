@@ -17,6 +17,7 @@ services:
       CONTENT_PACKS_DIR: /packs
       DM_PASSPHRASE: ${DVTT_PASSPHRASE:-}
       ONE_CODE: ${DVTT_ONE_CODE:-}
+      SERVER_TOOLS: ${DVTT_TOOLS:-}
       OLLAMA_URL: ${OLLAMA_URL:-}
     volumes:
       # every folder in packs/ is a campaign, read only; a missing packs folder stops the start instead of hiding every campaign
@@ -44,4 +45,4 @@ services:
 volumes:
   diabolic-ollama-models:
   diabolic-vtt-data:
-    name: ${DVTT_DATA:-diabolic-vtt-data}
+    name: ${DVTT_DATA_VOLUME:-diabolic-vtt-data}
