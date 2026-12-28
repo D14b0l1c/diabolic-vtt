@@ -97,6 +97,7 @@ small { font-size: max(var(--fs-small), .85em); } h5 { font-size: max(var(--fs-s
 #join .row button { min-height: 56px; font-size: 18px; }
 #join button[data-role="player"] { background: var(--accent); color: var(--accent-ink); font-weight: 600; border: 0; }
 #join button[data-role="dm"] { color: var(--gold); border-color: var(--gold); }
+#join #toCharacters { margin: 12px auto; font-size: 15px; }
 #join button:hover, #join input:focus { border-color: var(--gold); }
 /* a phone: the panel is the full width of the screen, and the name box sits above the buttons */
 @media (max-width: 640px) {
@@ -717,7 +718,8 @@ aside .tab.chat #log { contain: size; }
 .mh-big { width: 100%; } .go { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: bold; }
 .mh-atk { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; } .mh-atk b, .mh-atk .mh-wide { grid-column: 1 / -1; } .mh-atk b small { font-weight: normal; }
 #wiz, #savedHeroes, #healAsk { position: fixed; inset: 0; background: var(--scrim); display: grid; place-items: center; z-index: 40; }
-#savedHeroes .tm-card { width: min(460px, 96vw); } #savedHeroes .sh-row { display: flex; gap: 6px; align-items: stretch; } #savedHeroes .sh-row > button:first-child { flex: 1; } #savedHeroes .sh-row > .danger { flex: none; }
+#savedHeroes .tm-card { width: min(460px, 96vw); } #savedHeroes .sh-row { display: flex; gap: 6px; align-items: stretch; } #savedHeroes .sh-row > button:first-child { flex: 1; } #savedHeroes .sh-row > .danger, #savedHeroes .sh-row > .ghost { flex: none; }
+#savedHeroes .sh-file { border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; margin: 8px 0; }
 .wz { display: flex; flex-direction: column; gap: 6px; font-size: var(--fs-field); } .wz input { font-size: var(--fs-large); padding: 10px; }
 .wz-cls { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; } .wz-cls button { min-height: 44px; }
 #toast { position: absolute; left: 50%; top: 38%; transform: translate(-50%, -50%); z-index: 12; pointer-events: none; background: var(--overlay); border: 2px solid var(--accent);
@@ -1168,6 +1170,17 @@ body.self-run #npcCard .npc-do button { min-height: 52px; font-size: 1.15rem; } 
 }
 /* the DM paused the game: said on every screen, over the map, without blocking a press */
 #pausedBanner { position: fixed; left: 50%; top: 10px; transform: translateX(-50%); z-index: 60; pointer-events: none; padding: 8px 36px; font-size: 2rem; font-weight: 700; background: var(--panel); border: 3px solid var(--gold); border-radius: 12px; } #pausedBanner[hidden] { display: none; }
+/* The Character Builder page (characters.html, docs/character-builder.md) */
+body.characters { display: block; height: auto; min-height: 100vh; overflow: auto; }
+#characters { max-width: 860px; margin: 0 auto; padding: 20px 16px 60px; }
+#characters #chList { list-style: none; margin: 0; padding: 0; }
+#characters .ch-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; padding: 12px; margin: 0 0 10px; border: 1px solid var(--line); border-radius: 10px; }
+#characters .ch-who { flex: 1 1 180px; min-width: 0; } #characters .ch-who b, #characters .ch-who small { display: block; overflow-wrap: anywhere; }
+#characters .ch-do, #characters .ch-top { display: flex; flex-wrap: wrap; gap: 6px; }
+#characters button { min-height: 44px; }
+#chMsg:empty { display: none; }
+#characters a, #toCharacters a { color: var(--gold); }
+
 /* the DM's preview of one hero (hero-preview-panel.js): a plain bar over the map, and dimmed tokens that hero cannot see */
 #heroPreviewBanner { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); z-index: 6; max-width: calc(100% - 20px); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; background: var(--bg); color: var(--ink); border: 2px solid var(--accent); border-radius: 8px; padding: 6px 10px; font-weight: 600; }
 #heroPreview { margin-top: 6px; } #heroPreview small { display: block; margin: 4px 0; }

@@ -66,13 +66,14 @@ function create({ dir, warn = () => {} }) {
   }
 
   // heroes: [{ sheet, player, picture }] of the running game. picture: { url } (a built-in one, kept as its address),
-  // { file, ext } (a picture on disk, copied here) or null. game: { id, name }.
+  // { file, ext } (a picture on disk, copied here) or null. pack (optional): what else is kept with the sheet, a function of the
+  // sheet that travels; it does not count as a change of the hero. game: { id, name }.
   function sync(heroes, game, now = new Date()) {
     for (const h of heroes) {
       try { one(h, game, now); } catch (e) { warn("The hero " + h.sheet.id + " was not saved to the saved heroes: " + e.message); }
     }
   }
-  function one({ sheet, player, picture }, game, now) {
+  function one({ sheet, player, picture, pack = x => x }, game, now) {
     const carried = travel(sheet);
     let name = "", token = "";
     if (picture && picture.file) name = pictureName(picture);
@@ -84,7 +85,7 @@ function create({ dir, warn = () => {} }) {
     if (!old && [...all().values()].filter(e => !e.removed).length >= LIMIT) return;
     if (name && !fs.existsSync(path.join(PICTURES, name))) { fs.mkdirSync(PICTURES, { recursive: true }); SafeWrite.replaceFile(path.join(PICTURES, name), fs.readFileSync(picture.file)); }
     keep({ version: 1, id: sheet.id, player: String(player || ""), gameName: String(game.name || ""), updatedAt: now.toISOString(),
-      picture: name, token, sheet: carried, seen: { ...(old && old.seen), [game.id]: hash } });
+      picture: name, token, sheet: pack(carried), seen: { ...(old && old.seen), [game.id]: hash } });
     if (old && old.picture !== name) sweep(old.picture);
   }
 
@@ -100,6 +101,23 @@ function create({ dir, warn = () => {} }) {
     } catch { return ""; }
   }
 
+  // A hero from a hero file (engine/hero-file.js), checked by the server. picture: { bytes, ext } or null; token: the address of
+  // a picture every server has, or "". Nothing saved is replaced: a hero whose id is taken (here, or by taken(id)) comes in under
+  // an id of its own, and the very same hero is not saved twice. Answers { entry, state: "new" | "copy" | "same" }.
+  function add({ sheet, player, picture, token = "" }, { newId, same = v => v, taken = () => false, now = new Date() }) {
+    const name = picture ? sha(picture.bytes) + "." + picture.ext : "", old = get(sheet.id);
+    const alike = e => stable([same(e.sheet), e.picture, e.token]) === stable([same(sheet), name, token]);
+    const twin = old && alike(old) ? old : list().find(e => e.from === sheet.id && alike(e)); // from: the id it had in its file
+    if (twin) return { entry: twin, state: "same" };
+    if (list().length >= LIMIT) throw new Error(`The saved heroes are full (${LIMIT}). Ask the DM to remove some first.`);
+    const copy = !!old || taken(sheet.id), id = copy ? newId() : sheet.id, gone = all().get(id);
+    if (name && !fs.existsSync(path.join(PICTURES, name))) { fs.mkdirSync(PICTURES, { recursive: true }); SafeWrite.replaceFile(path.join(PICTURES, name), picture.bytes); }
+    const entry = { version: 1, id, player: String(player || ""), gameName: "", updatedAt: now.toISOString(), picture: name, token, sheet: { ...travel(sheet), id },
+      ...(copy ? { from: sheet.id } : {}), imported: true, seen: gone ? gone.seen : {} };
+    try { keep(entry); } catch (e) { sweep(name); throw e; }
+    return { entry, state: copy ? "copy" : "new" };
+  }
+
   const get = id => { const e = typeof id === "string" ? all().get(id) : null; return e && !e.removed ? e : null; };
   const list = () => [...all().values()].filter(e => !e.removed);
   // The sheet and picture are deleted. What each game held stays, so the hero comes back only if it is changed again.
@@ -111,7 +129,7 @@ function create({ dir, warn = () => {} }) {
   }
   // the file of a saved picture, or null
   const pictureFile = name => PICTURE_FILE.test(name || "") ? path.join(PICTURES, name) : null;
-  return { sync, get, list, remove, pictureFile };
+  return { sync, add, get, list, remove, pictureFile };
 }
 
 module.exports = { create, travel, LIMIT, LEFT_OUT };

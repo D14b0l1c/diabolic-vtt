@@ -13,7 +13,8 @@ const path = require("node:path");
 const { assuranceServer, mapUrl, PNG } = require("../performance/assurance-kit.js");
 
 const CLIENT = path.join(__dirname, "..", "..", "client");
-const PAGES = ["index.html", "api-docs.html"];
+const PAGES = ["index.html", "characters.html", "api-docs.html"];
+const ADDRESS = { "index.html": "/", "characters.html": "/characters.html", "api-docs.html": "/api/docs" };
 const directives = csp => Object.fromEntries(csp.split(";").map(d => d.trim().split(/\s+/)).filter(d => d[0]).map(([k, ...v]) => [k, v]));
 
 function assertHeaders(headers, what) {
@@ -94,7 +95,7 @@ test("security headers: the client works under the policy (no inline script, no 
 test("security headers: every inline style block of a page is allowed by its hash, and pages load their files with real types", { timeout: 60000 }, async t => {
   const s = await assuranceServer(t);
   for (const name of PAGES) {
-    const r = await s.raw(name === "index.html" ? "/" : "/api/docs");
+    const r = await s.raw(ADDRESS[name]);
     assert.equal(r.status, 200, name);
     const d = assertHeaders(r.headers, name);
     for (const m of r.body.matchAll(/<style>([\s\S]*?)<\/style>/g)) {

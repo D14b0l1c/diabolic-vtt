@@ -1,6 +1,7 @@
 // Diabolic VTT - "Load a saved hero" (docs/saved-heroes.md): the heroes this server has saved, with their token pictures. A
 // player gets the heroes saved under its name (and, when asked, everybody's) from My hero; the DM loads any of them for any
-// player from the Characters heading, and can remove one. The server decides what each screen is offered.
+// player from the Characters heading, and can remove one. The server decides what each screen is offered. A hero can also be
+// saved as a file and a hero file from another server taken in (docs/hero-files.md).
 (function () {
   const api = {};
   // one row of the list: the picture, the name, class and level, and whose it is
@@ -8,10 +9,13 @@
     const letter = esc((String(h.name).match(/[A-Za-z0-9]/) || ["?"])[0].toUpperCase());
     const pic = h.picture ? `<img class="mh-pic" src="${esc(typeof ContentKey === "object" ? ContentKey.src(h.picture) : h.picture)}" alt="">` : `<span class="mh-pic mh-letter">${letter}</span>`;
     const about = `${h.cls || "Hero"}${/\d/.test(h.cls || "") ? "" : ` · Level ${h.level}`}`;
-    const whose = `Last played by ${h.player || "nobody"}`;
-    return `<div class="sh-row"><button type="button" data-load="${esc(h.id)}"${h.inGame && dm ? " disabled" : ""}>${pic}<span><b>${esc(h.name)}</b><small>${esc(about)}</small><small>${esc(whose)}${h.game ? " · " + esc(h.game) : ""}${h.inGame ? " · In this game" : ""}</small></span></button>${
+    const whose = h.imported ? `From a hero file${h.player ? " · " + h.player : ""}` : `Last played by ${h.player || "nobody"}`;
+    return `<div class="sh-row"><button type="button" data-load="${esc(h.id)}"${h.inGame && dm ? " disabled" : ""}>${pic}<span><b>${esc(h.name)}</b><small>${esc(about)}</small><small>${esc(whose)}${h.game ? " · " + esc(h.game) : ""}${h.inGame ? " · In this game" : ""}</small></span></button><button type="button" class="ghost" data-file="${esc(h.id)}" aria-label="Save ${esc(h.name)} as a file">Save as file</button>${
       dm ? `<button type="button" class="danger" data-remove="${esc(h.id)}" aria-label="Remove ${esc(h.name)} from the saved heroes">Remove</button>` : ""}</div>`;
   };
+  // the heroes made on the Character Builder page, to bring into this game
+  api.shelf = (heroes, esc) => heroes.length ? `<details class="sh-file"><summary>From the Character Builder (${heroes.length})</summary><div class="mh-pick">${
+    heroes.map(r => `<button type="button" class="ghost" data-shelf="${esc(r.id)}"><b>${esc(r.sheet.name)}</b> <small>${esc(r.sheet.cls || "Hero")}</small></button>`).join("")}</div></details>` : "";
   if (typeof module === "object" && module.exports) { module.exports = api; return; }
 
   function open() {
@@ -24,11 +28,14 @@
         : `<p class="hint">Tap your hero.</p>`}
       <div class="mh-pick" id="shList"><p class="hint">Looking...</p></div>
       <p class="hint" id="shError" role="alert"></p>
+      <div id="shFile" role="status"></div>
+      <div id="shShelf"></div>
+      <button type="button" class="ghost" id="shImport">Bring in a hero file or sheet PDF</button><input type="file" id="shPick" accept=".json,application/json,.pdf,application/pdf" aria-label="Hero file" hidden>
       <p class="hint">A hero is saved by itself, with its picture, while it is played. It comes back rested: full health and every spell slot. The party's coins and things stay with the party.</p>
       <div class="tm-row"><span></span><button type="button" id="shClose" class="ghost">Close</button></div></div>`;
     document.body.appendChild(box);
     const list = box.querySelector("#shList"), error = box.querySelector("#shError");
-    let heroes = [];
+    let heroes = [], fileText = "", missing = false;
     const fill = async () => {
       const r = await fetch("/api/saved-heroes", { cache: "no-store", headers: { "x-connection": connection } });
       if (!r.ok) { list.innerHTML = ""; error.textContent = await refusalText(r); return; }
@@ -49,9 +56,54 @@
       for (let i = 0; i < 50 && !state.sheets.some(s => s.id === out.id); i++) await new Promise(done => setTimeout(done, 100));
       switchHero(out.id);
     };
+    const card = box.querySelector("#shFile"), pick = box.querySelector("#shPick");
+    const post = query => fetch("/api/saved-heroes/import?" + query, { method: "POST", headers: { "x-connection": connection, "Content-Type": "application/json" }, body: fileText });
+    const forget = () => { fileText = ""; card.innerHTML = ""; };
+    // what a file holds, or a hero of the Character Builder: checked by the server first, and shown
+    const look = async text => {
+      error.textContent = ""; forget();
+      try {
+        const chosen = await text(); fileText = chosen.text;
+        if (fileText.length > 8e6) { forget(); error.textContent = "A hero file may be 8 MB at most."; return; }
+        const r = await post("step=check");
+        if (!r.ok) { const said = await refusalText(r); forget(); error.textContent = said; return; }
+        const f = await r.json(); f.notes = [...f.notes, ...(chosen.notes || [])]; missing = f.missing.length > 0;
+        card.innerHTML = HeroFileCard.html(f, esc, "Add to the saved heroes"); card.querySelector('[data-in="apply"]').focus();
+      } catch (e) { forget(); error.textContent = e instanceof PdfForm.PdfError ? e.message : "The hero could not be read. Try again."; }
+    };
+    pick.onchange = () => { const file = pick.files[0]; pick.value = ""; if (file) look(() => SheetPdf.asHeroFile(file, DiabolicEngine.heroFile)); };
+    // the heroes made on the Character Builder page in this browser (hero-shelf.js)
+    let shelf = [];
+    HeroShelf.all().then(all => { shelf = all; box.querySelector("#shShelf").innerHTML = api.shelf(all, esc); }).catch(() => {}); // a browser that keeps nothing has none
+    const bringIn = async button => {
+      button.disabled = true;
+      try {
+        const r = await post("step=apply" + (missing ? "&without=1" : ""));
+        if (!r.ok) { button.disabled = false; error.textContent = await refusalText(r); return; }
+        const out = await r.json(); forget();
+        toast(out.state === "same" ? `${out.name} is already in the saved heroes.` : out.state === "copy" ? `${out.name} is in the list as a copy. The one that was here stays.` : `${out.name} is in the list. Tap it to play.`, "good");
+        fill();
+      } catch { button.disabled = false; error.textContent = "Could not save it. Check the connection and try again."; }
+    };
+    const saveFile = async h => {
+      const r = await fetch(`/api/saved-heroes/${encodeURIComponent(h.id)}/file`, { cache: "no-store", headers: { "x-connection": connection } });
+      if (!r.ok) { error.textContent = await refusalText(r); return; }
+      const file = await r.blob(), url = URL.createObjectURL(file), a = document.createElement("a");
+      a.href = url; a.download = (/filename="([^"]+)"/.exec(r.headers.get("Content-Disposition") || "") || [])[1] || "Hero.hero.json";
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 10000);
+      toast(`${h.name} is saved as a file. It holds the whole sheet, notes included.`, "good");
+      const own = HeroFileCard.unlicensed(JSON.parse(await file.text()));
+      if (own.length) error.textContent = HeroFileCard.askFirst(own);
+    };
     box.onclick = async e => {
       const b = e.target.closest("button"); if (!b) return;
       if (b.id === "shClose") return box.remove();
+      if (b.id === "shImport") return pick.click();
+      if (b.dataset.in) { error.textContent = ""; return b.dataset.in === "apply" ? bringIn(b) : forget(); }
+      const made = b.dataset.shelf && shelf.find(x => x.id === b.dataset.shelf);
+      if (made) return look(async () => ({ text: JSON.stringify(await HeroShelf.file(made, DiabolicEngine)) }));
+      const wanted = b.dataset.file && heroes.find(x => x.id === b.dataset.file);
+      if (wanted) { error.textContent = ""; return saveFile(wanted).catch(() => { error.textContent = "The file could not be made. Try again."; }); }
       const h = heroes.find(x => x.id === (b.dataset.load || b.dataset.remove)); if (!h) return;
       error.textContent = "";
       if (b.dataset.load) return load(h, b);

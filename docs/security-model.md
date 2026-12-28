@@ -227,7 +227,7 @@ Tests: `app/tests/campaign-creator.test.js` (players, an unknown connection and 
 
 ## Request bodies
 
-Every route that reads a body (actions, sign-in, the DM dashboard, local AI, backups, map and room setup routes, map and token picture uploads) reads it through `body()` in `app/server.js`, with the route's own limit: 100 kB for an action, 4 kB for sign-in, 10 kB for the dashboard and local AI, 10 MB for a saved game, 128 KiB for a map configuration, 5 MiB for a room setup file, 20 MB for a map picture and 5 MB for a token picture.
+Every route that reads a body (actions, sign-in, the DM dashboard, local AI, backups, map and room setup routes, map and token picture uploads) reads it through `body()` in `app/server.js`, with the route's own limit: 100 kB for an action, 4 kB for sign-in, 10 kB for the dashboard and local AI, 10 MB for a saved game, 128 KiB for a map configuration, 5 MiB for a room setup file, 8 MB for a hero file, 20 MB for a map picture and 5 MB for a token picture.
 
 - A body whose `Content-Length` is over the limit is answered 413 before a byte of it is read; a sender that asked for `100 Continue` is never told to go on. A body sent without a length is answered 413 the moment it passes the limit.
 - Nothing past the limit is kept, and the route never runs: an oversized action changes nothing.

@@ -8983,6 +8983,10 @@
                           },
                           "inGame": {
                             "type": "boolean"
+                          },
+                          "imported": {
+                            "type": "boolean",
+                            "description": "Only when true: it came from a hero file and no game has changed it yet."
                           }
                         }
                       }
@@ -8994,6 +8998,248 @@
           },
           "403": {
             "description": "No connected screen: `JOIN_REQUIRED`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-auth-need": "player"
+      }
+    },
+    "/api/saved-heroes/{id}/file": {
+      "get": {
+        "tags": [
+          "Files"
+        ],
+        "summary": "One saved hero as a hero file",
+        "security": [],
+        "description": "A connected screen only, and only a hero on its own list (`/api/saved-heroes`). The whole sheet as it travels (notes included), its token picture, and the numbers of the table's own entries it uses. Never the player's name, the game, hit points, coins or party things. See docs/hero-files.md.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The hero's id, from the list.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-connection",
+            "in": "header",
+            "required": true,
+            "description": "The screen's connection id.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The file (`Content-Disposition: attachment`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeroFile"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "No connected screen: `JOIN_REQUIRED`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not on this screen's list: `NO_HERO`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-auth-need": "player"
+      }
+    },
+    "/api/saved-heroes/import": {
+      "post": {
+        "tags": [
+          "Files"
+        ],
+        "summary": "Check a hero file, or add its hero to the saved heroes",
+        "security": [],
+        "description": "A connected screen only. `step=check` answers what the file holds and keeps nothing; `step=apply`, with the same body, adds the hero to the saved heroes. Nothing saved is replaced: a hero whose id is taken becomes a copy. The numbers are worked out again by this server.",
+        "parameters": [
+          {
+            "name": "step",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "check",
+                "apply"
+              ]
+            }
+          },
+          {
+            "name": "without",
+            "in": "query",
+            "description": "`1`: leave out what this server does not know (`missing`).",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            }
+          },
+          {
+            "name": "x-connection",
+            "in": "header",
+            "required": true,
+            "description": "The screen's connection id.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "The hero file, 8 MB at most.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HeroFile"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "What the file holds; after `apply` also the saved hero's `id` and `state` (`new`, `copy`, or `same` when it was there already).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "name",
+                    "cls",
+                    "level",
+                    "picture",
+                    "missing",
+                    "notes"
+                  ],
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "cls": {
+                      "type": "string"
+                    },
+                    "level": {
+                      "type": "integer"
+                    },
+                    "picture": {
+                      "type": "boolean"
+                    },
+                    "missing": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "item",
+                              "spell",
+                              "feat"
+                            ]
+                          },
+                          "id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    "notes": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "state": {
+                      "type": "string",
+                      "enum": [
+                        "new",
+                        "copy",
+                        "same"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`BAD_STEP`, `BAD_HERO_FILE`, `NEWER_HERO_FILE`, `OTHER_RULESET` or `BAD_HERO`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "No connected screen: `JOIN_REQUIRED`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The hero uses things this server does not know, and `without=1` was not given: `MISSING_CONTENT`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "`TOO_LARGE`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`IMPORT_FAILED`",
             "content": {
               "application/json": {
                 "schema": {
@@ -15268,6 +15514,62 @@
           "op"
         ],
         "x-who": "player"
+      },
+      "HeroFile": {
+        "type": "object",
+        "required": [
+          "kind",
+          "formatVersion",
+          "ruleset",
+          "hero"
+        ],
+        "properties": {
+          "kind": {
+            "const": "diabolic-vtt-hero"
+          },
+          "formatVersion": {
+            "type": "integer"
+          },
+          "ruleset": {
+            "type": "string"
+          },
+          "app": {
+            "type": "string"
+          },
+          "exportedAt": {
+            "type": "string"
+          },
+          "attribution": {
+            "type": "string",
+            "description": "The SRD 5.1 credit. Not read back."
+          },
+          "content": {
+            "type": "array",
+            "description": "The table's and campaign's entries written into the build. No `license`: no permission to share is on record.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "source": {},
+                "release": {},
+                "license": {}
+              }
+            }
+          },
+          "hero": {
+            "type": "object",
+            "description": "The sheet as it travels."
+          },
+          "picture": {
+            "type": "object",
+            "description": "The token picture: `type` and base64 `data`, or the `url` of one every server has."
+          }
+        }
       }
     },
     "responses": {

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Character Builder - Diabolic VTT</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="characters">
+<main id="characters">
+  <p><a href="/">Back to the table</a></p>
+  <h1>Character Builder</h1>
+  <p>Make your hero here. You need no game and no code.</p>
+  <p class="ch-top"><button type="button" id="chNew" class="go">Make a new hero</button> <button type="button" id="chImport" class="ghost">Bring in a hero file or sheet PDF</button></p>
+  <input type="file" id="chPick" accept=".json,application/json,.pdf,application/pdf" aria-label="Hero file" hidden>
+  <input type="file" id="chPicture" accept="image/png,image/jpeg,image/webp,image/gif" aria-label="Picture" hidden>
+  <p id="chMsg" role="alert"></p>
+  <div id="chFile" role="status"></div>
+  <h2>Your heroes</h2>
+  <p id="chNone" class="hint" hidden>No hero yet.</p>
+  <ul id="chList"></ul>
+  <p id="chKeep" class="hint"></p>
+  <p class="hint">To play one: join a game, choose <b>Load a saved hero</b>, then <b>From the Character Builder</b>. On another device, use the file.</p>
+</main>
+<div id="toast" role="status" hidden></div>
+<script src="/engine/bundle.js"></script>
+<script src="sheet-sync.js"></script>
+<script src="sheet-sections.js"></script>
+<script src="hero-cues.js"></script>
+<script src="standard-sheet.js"></script>
+<script src="hero-shelf.js"></script>
+<script src="hero-file-card.js"></script>
+<script src="pdf-form.js"></script>
+<script src="sheet-pdf.js"></script>
+<script src="characters-host.js"></script>
+<script src="builder-core.js"></script>
+<script src="builder-spells.js"></script>
+<script src="builder-equipment.js"></script>
+<script src="builder.js"></script>
+<script src="ui-dialogs.js"></script>
+<script src="characters.js"></script>
+</body>
+</html>
