@@ -182,6 +182,7 @@
     {"file": "app/engine/map-drafts.js", "function": "saveAtlas", "operations": ["drawing-project"], "data": ["map-drawing"], "calls": {"store.saveProject": 1}},
     {"file": "app/engine/room-materials.js", "function": "save", "operations": ["creator-materials"], "data": ["pinned-campaign"], "calls": {"fs.mkdirSync": 1, "fs.renameSync": 1, "fs.writeFileSync": 1}},
     {"file": "app/engine/safe-write.js", "function": "replaceFile", "operations": ["autosave", "hero-sync", "game-create", "game-switch"], "data": ["live-state", "explored", "game-record", "active-game", "saved-hero"], "calls": {"fs.openSync": 1, "fs.renameSync": 1, "fs.unlinkSync": 1, "fs.writeFileSync": 1}},
+    {"file": "app/engine/saved-heroes.js", "function": "bringBack", "operations": ["hero-sync"], "data": ["saved-hero"], "calls": {"keep": 1}},
     {"file": "app/engine/saved-heroes.js", "function": "keep", "operations": ["hero-sync", "action-hero-remove"], "data": ["saved-hero"], "calls": {"SafeWrite.replaceFile": 1, "fs.mkdirSync": 1}},
     {"file": "app/engine/saved-heroes.js", "function": "one", "operations": ["hero-sync"], "data": ["saved-hero"], "calls": {"SafeWrite.replaceFile": 1, "fs.mkdirSync": 1, "keep": 2, "sweep": 1}},
     {"file": "app/engine/saved-heroes.js", "function": "remove", "operations": ["action-hero-remove"], "data": ["saved-hero"], "calls": {"keep": 1, "sweep": 1}},

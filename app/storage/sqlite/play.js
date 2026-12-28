@@ -84,6 +84,7 @@ function putHero(db, { heroId, removed, picturePath, savedAt, text, seen }) {
 }
 
 const HANDLERS = {
+  "hero.put": (db, hero) => { putHero(db, hero); return { heroId: hero.heroId }; },
   "game.commit": (db, { games, removed = [], active, heroes = [], receipt }) => {
     const made = games.map(g => putGame(db, g)), own = made.find(g => g.gameId === receipt.gameId);
     if (!own) throw new StorageError("INVALID_ARGUMENT", "game.commit: the receipt is of a game that is not in it.");
