@@ -57,7 +57,7 @@ async function probe({ dir = os.tmpdir(), load = loadSqlite } = {}) {
   const open = [];
   const step = (n, w) => { if (folder) out.checks.push({ name, ok: true, detail: "" }); name = n; why = w; };
   try {
-    folder = fs.mkdtempSync(path.join(dir, ".sqlite-probe-"));
+    folder = fs.mkdtempSync(fullName(path.join(path.resolve(dir), ".sqlite-probe-")));
     const file = path.join(folder, "probe.sqlite"), connect = f => { const db = new sqlite.DatabaseSync(fullName(f), { allowExtension: false }); open.push(db); return db; };
     step("version", "The version of SQLite could not be read.");
     const db = connect(file);

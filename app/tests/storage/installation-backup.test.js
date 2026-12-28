@@ -79,7 +79,7 @@ test("files that change together during the backup are never mixed: only what ch
   for (let i = 0; i < 300; i++) put(p.data, "campaigns/custom/x/" + i + ".md");
   // another process saves two files again and again, one after the other, with a pause as the server has
   const child = spawn(process.execPath, ["-e", `const fs = require("node:fs"), [a, b] = process.argv.slice(1); let n = 0;
-    const save = f => { fs.writeFileSync(f + ".tmp", String(n)); fs.renameSync(f + ".tmp", f); };
+    const save = f => { fs.writeFileSync(f + ".tmp", String(n)); require(${JSON.stringify(path.join(ROOT, "app/engine/safe-write.js"))}).move(f + ".tmp", f); }; // as the server: Windows refuses it while the backup reads f
     setInterval(() => { n++; save(a); save(b); if (n === 1) console.log("on"); }, 300);`, path.join(p.data, "auth.json"), path.join(p.data, "map-names.json")], { stdio: ["ignore", "pipe", "inherit"] });
   t.after(() => child.kill("SIGKILL"));
   await new Promise(done => child.stdout.once("data", done));

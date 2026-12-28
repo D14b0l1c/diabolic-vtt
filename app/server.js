@@ -286,7 +286,7 @@ let authSaveTimer = null;
 function saveAuth() {
   clearTimeout(authSaveTimer); authSaveTimer = null;
   const tmp = AUTH_FILE + ".tmp";
-  try { fs.writeFileSync(tmp, JSON.stringify(auth.toJSON()), { mode: 0o600 }); fs.renameSync(tmp, AUTH_FILE); }
+  try { fs.writeFileSync(tmp, JSON.stringify(auth.toJSON()), { mode: 0o600 }); require("./engine/safe-write.js").move(tmp, AUTH_FILE); }
   catch (e) { console.error("The sign-in records could not be saved: " + e.message); try { fs.unlinkSync(tmp); } catch {} }
 }
 const auth = PROTECTED ? Authentication.create({

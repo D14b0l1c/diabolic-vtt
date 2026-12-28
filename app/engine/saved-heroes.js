@@ -60,7 +60,7 @@ function create({ dir, warn = () => {}, keptIn = null }) {
   function keep(entry) {
     if (keptIn) { keptIn.save(entry); all().set(entry.id, entry); return; }
     fs.mkdirSync(dir, { recursive: true });
-    SafeWrite.replaceFile(fileOf(entry.id), JSON.stringify(entry));
+    SafeWrite.replaceFile(fileOf(entry.id), JSON.stringify(entry), { retries: 20 });
     all().set(entry.id, entry);
   }
   // a picture no saved hero uses any more is deleted
@@ -87,7 +87,7 @@ function create({ dir, warn = () => {}, keptIn = null }) {
     if (old && old.seen[game.id] === hash) return;
     if (old && !(game.id in old.seen)) return keep({ ...old, seen: { ...old.seen, [game.id]: hash } });
     if (!old && [...all().values()].filter(e => !e.removed).length >= LIMIT) return;
-    if (name && !fs.existsSync(path.join(PICTURES, name))) { fs.mkdirSync(PICTURES, { recursive: true }); SafeWrite.replaceFile(path.join(PICTURES, name), fs.readFileSync(picture.file)); }
+    if (name && !fs.existsSync(path.join(PICTURES, name))) { fs.mkdirSync(PICTURES, { recursive: true }); SafeWrite.replaceFile(path.join(PICTURES, name), fs.readFileSync(picture.file), { retries: 20 }); }
     keep({ version: 1, id: sheet.id, player: String(player || ""), gameName: String(game.name || ""), updatedAt: now.toISOString(),
       picture: name, token, sheet: carried, seen: { ...(old && old.seen), [game.id]: hash } });
     if (old && old.picture !== name) sweep(old.picture);
