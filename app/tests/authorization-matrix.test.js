@@ -46,6 +46,11 @@ const MATRIX = [
   ["/api/v1/workshop/capabilities", 401, 200, 200],
   ["/api/v1/workshop", 401, 403, 200],
   ["/api/v1/workshop/anything-else", 401, 403, 200],
+  ["/api/v1/workshop/inbox", 200, 200, 200], // (the route itself asks for an invitation's key)
+  ["/api/v1/workshop/inbox/sub-1/file", 200, 200, 200],
+  ["/api/v1/workshop/creators", 401, 403, 200],
+  ["/api/v1/workshop/creators/a1", 401, 403, 200],
+  ["/api/v1/workshop/submissions/sub-1/import", 401, 403, 200],
   ["/api/workshop/capabilities", 401, 403, 200],
   ["/api/v1/game/state", 401, 403, 200],
   ["/api/v1/game/backups", 401, 403, 200],

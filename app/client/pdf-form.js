@@ -123,15 +123,20 @@
 
   // The form of a PDF: { fields: { name: text | true | false } } in the order of the pages. A field in a group is named "group.name".
   // Throws a PdfError with words for the person when the file is no PDF, is locked or has no form.
-  async function read(data) {
+  // The parts of a PDF for whoever reads something else of it (pdf-text.js): its objects, and what follows a reference.
+  async function open(data, { most = LIMITS.file, large = "This PDF is too large. A character sheet is at most 30 MB." } = {}) {
     const bytes = data instanceof Uint8Array ? data : new Uint8Array(data);
-    if (bytes.length > LIMITS.file) refuse("BAD_PDF", "This PDF is too large. A character sheet is at most 30 MB.");
+    if (bytes.length > most) refuse("BAD_PDF", large);
     if (!latin(bytes.subarray(0, 1024)).includes("%PDF-")) refuse("BAD_PDF", "This is not a PDF.");
     const { found, trailers } = await objects(bytes);
     if (trailers.some(t => t.has("Encrypt") && t.get("Encrypt") !== null)) refuse("LOCKED_PDF", "This PDF is locked with a password or permissions. Save an unlocked copy and use that.");
     const at = v => { for (let i = 0; v instanceof Ref && i < 20; i++) v = found.get(v.n); return v instanceof Ref ? undefined : v; };
     const map = v => { v = at(v); return v instanceof Map ? v : null; }, list = v => { v = at(v); return Array.isArray(v) ? v : []; };
     const root = trailers.map(t => map(t.get("Root"))).filter(Boolean).at(-1) || [...found.values()].filter(v => v instanceof Map && (at(v.get("Type")) || {}).name === "Catalog").at(-1);
+    return { bytes, at, map, list, root, trailers };
+  }
+  async function read(data) {
+    const { bytes, at, map, list, root } = await open(data);
     const form = root && map(root.get("AcroForm")), out = new Map(), seen = new Set();
     const text = v => { v = at(v); return v instanceof Text ? decode(v.bytes) : v instanceof Map && v.stream && !v.has("Filter") ? decode(latin(bytes.subarray(...v.stream))) : v instanceof Name ? v.name : typeof v === "number" ? String(v) : ""; };
     function walk(ref, path, type, from, depth) {
@@ -158,5 +163,5 @@
     if (!out.size) refuse("NO_FORM", "This PDF has no boxes that were filled in on a computer. A scan, a photo or a printed copy cannot be read.");
     return { fields: Object.fromEntries(out) };
   }
-  return { read, PdfError, LIMITS };
+  return { read, open, parser, inflate, latin, decode, Name, Text, Word, PdfError, LIMITS };
 });

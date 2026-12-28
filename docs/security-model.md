@@ -59,6 +59,7 @@ To go back to the trusted table, remove `AUTH_MODE` (or set it to `trusted`) and
 | Rules catalog entries marked for the DM only | whoever asks as the DM; with `DM_PASSPHRASE` set or a DM key on the game, the DM's screen or that key (anybody else gets the players' list and counts) | the DM's session |
 | DM dashboard: the campaign library, the list of games, Start, Create, Resume, Save to library | `DM_PASSPHRASE` when set, otherwise anybody; resuming a game or saving from it needs that game's DM key or the passphrase ([permissions](dm-dashboard.md#permissions)); the browser keeps each game's DM key | the DM's session (the dashboard routes are not in the authorization table, so they are the DM's), which is the DM of every game; no DM key is given to the browser or kept there |
 | The page itself, health, version, API description | open | open (so the sign-in screen can load) |
+| Sending homebrew as an [invited creator](workshop.md#invited-creators) (`/api/v1/workshop/inbox`, off unless switched on) | not there | the key of an open invitation, which opens nothing else |
 
 ## Threat model
 
@@ -77,6 +78,7 @@ What protected mode is built to stop, and how:
 | A stolen saved game or data folder | only hashes are kept: scrypt for join codes, SHA-256 for session tokens; the passphrase is never written anywhere |
 | Another web site making the browser act (CSRF) | the cookie is `SameSite=Strict`, and a changing request whose `Origin` or `Sec-Fetch-Site` names another site is refused (`CROSS_SITE`) |
 | A page script reading the session (XSS) | the cookie is `HttpOnly`; the token is never in a page's reach |
+| An invited creator reads or does more than send files | their key is no session: it is asked for by the inbox routes alone, which answer with that person's own files and say nothing of games, players or what is installed. Only its SHA-256 is kept; 20 wrong keys from one address in 15 minutes, then 429; it ends by itself and stops at once when the DM takes it back |
 | A departed player | the DM resets or removes their code, or ends their sessions; their open screens are closed at once |
 | A mistyped setting | the server will not start |
 | A page or script stored as a "picture" and sent back from the game's own address (both modes) | a token picture (`/api/upload`) is taken only when its `Content-Type` is exactly `image/png`, `image/jpeg`, `image/webp` or `image/gif` and its bytes are a whole picture of that same type (signature and structure checked, as for uploaded maps); anything else is refused with 400 and not stored. `/uploads/` and `/map-uploads/` send a file as the picture type its extension names (the extension comes from the checked format), with `X-Content-Type-Options: nosniff`, and never look at the bytes; any other file in `/uploads/` answers 404 |

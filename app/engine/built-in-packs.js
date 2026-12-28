@@ -1,7 +1,7 @@
 "use strict";
 // The collections that come with the application, as content packs (docs/engineering/content-contract.md): the System Reference
 // Document 5.1, and the monsters of the two campaigns. The parsed files go in, a pack comes out, with every entry under the key it
-// has today. Pure: app/storage/built-in.js reads the files. Not used by the server yet.
+// has today. Pure: app/storage/built-in.js reads the files. The server uses it when the Workshop's database opens.
 const Contract = require("./content-contract.js");
 const CreatureProfiles = require("./creature-profiles.js");
 const Rulesets = require("./rulesets.js");

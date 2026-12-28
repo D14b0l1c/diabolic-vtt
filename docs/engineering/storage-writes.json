@@ -28,7 +28,8 @@
     "action-hero-remove": ["heroRemove"],
     "action-reset": ["campaignReset"],
     "action-kick": ["kick"],
-    "atlas-travel": ["atlasTravel"]
+    "atlas-travel": ["atlasTravel"],
+    "action-atlas-travel": ["atlasTravel"]
   },
   "routes": {
     "POST /api/action": ["action-table"],
@@ -92,7 +93,17 @@
     "POST /api/map-projects/{id}/preview": ["drawing-look"],
     "POST /api/map-projects/{id}/publish": ["drawing-publish"],
     "POST /api/map-projects/{id}/atlas": ["drawing-project"],
-    "POST /api/map-projects/{id}/atlas/publish": ["atlas-publish"]
+    "POST /api/map-projects/{id}/atlas/publish": ["atlas-publish"],
+    "POST /api/v1/workshop/imports/{id}/parts": ["workshop-file"],
+    "POST /api/v1/workshop/creators": ["workshop-creators"],
+    "POST /api/v1/workshop/creators/{id}": ["workshop-creators"],
+    "POST /api/v1/workshop/submissions/{id}/import": ["workshop-file"],
+    "POST /api/v1/workshop/submissions/{id}/answer": ["workshop-creators"],
+    "POST /api/v1/workshop/inbox": ["workshop-creators"],
+    "POST /api/v1/workshop/inbox/{id}": ["workshop-creators"],
+    "POST /api/v1/workshop/inbox/{id}/file": ["workshop-creators"],
+    "POST /api/v1/workshop/export": ["workshop-out"],
+    "POST /api/v1/workshop/rooms/export": ["workshop-rooms-out"]
   },
   "places": [
     {"file": "app/engine/backup-parts.js", "function": "remove", "operations": ["backup-make", "backup-import", "backup-restore"], "data": ["backup"], "calls": {"fs.unlinkSync": 1, "fs.rmdirSync": 1}},
@@ -197,7 +208,7 @@
     {"file": "app/server.js", "function": "heroPictureIn", "operations": ["action-hero-load"], "data": ["token-picture"], "calls": {"fs.writeFileSync": 1}},
     {"file": "app/server.js", "function": "heroFileIn", "operations": ["hero-file-import"], "data": ["saved-hero"], "calls": {"savedHeroes.add": 1}},
     {"file": "app/server.js", "function": "install", "operations": ["atlas-publish"], "data": ["region-map"], "calls": {"SafeWrite.replaceFile": 1}},
-    {"file": "app/server.js", "function": "installDrawnMap", "operations": ["drawing-publish"], "data": ["room-setup", "map-picture", "map-release", "live-state"], "calls": {"save(true)": 1, "writeMapConfiguration": 1, "roomSetups.remove": 1, "writeUploadedMap": 1, "writeMapReleases": 2}},
+    {"file": "app/server.js", "function": "installDrawnMap", "operations": ["drawing-publish", "workshop-rooms"], "data": ["room-setup", "map-picture", "map-release", "live-state"], "calls": {"save(true)": 1, "writeMapConfiguration": 1, "roomSetups.remove": 1, "writeUploadedMap": 1, "writeMapReleases": 2}},
     {"file": "app/server.js", "function": "keepHeroes", "operations": ["hero-sync"], "data": ["saved-hero"], "calls": {"savedHeroes.sync": 1}},
     {"file": "app/server.js", "function": "writeTurn", "operations": ["database-play"], "data": ["live-state", "saved-hero"], "calls": {"gameStates.save": 1, "keepHeroes": 1}},
     {"file": "app/server.js", "function": "libraryPackageRoute", "operations": ["campaign-import", "campaign-export", "campaign-recover"], "data": ["library-campaign", "temporary"], "calls": {"CampaignPackage.exportZip": 1, "CampaignPackage.importZip": 2, "fs.rmSync": 1, "fs.unlinkSync": 2, "library.campaigns": 2}},
@@ -212,7 +223,7 @@
     {"file": "app/server.js", "function": "playedNow", "operations": ["game-played"], "data": ["game-record"], "calls": {"library.touch": 1}},
     {"file": "app/server.js", "function": "playerLightAction", "operations": ["action-player-light"], "data": ["live-state"], "calls": {"save(true)": 1}},
     {"file": "app/server.js", "function": "renumberMapConfigs", "operations": ["setups-renumber"], "data": ["room-setup"], "calls": {"roomSetups.move": 1}},
-    {"file": "app/server.js", "function": "restoreBackup", "operations": ["backup-restore"], "data": ["backup", "live-state", "explored"], "calls": {"fs.rmSync": 1, "SafeWrite.replaceFile": 2, "save(true)": 1, "writeBackup": 1, "mapDrafts.putBack": 1}},
+    {"file": "app/server.js", "function": "restoreBackup", "operations": ["backup-restore"], "data": ["backup", "live-state", "explored", "region-map"], "calls": {"fs.rmSync": 1, "SafeWrite.replaceFile": 2, "save(true)": 1, "writeBackup": 1, "mapDrafts.putBack": 1}},
     {"file": "app/server.js", "function": "retireUploadedMap", "operations": ["map-delete"], "data": ["map-picture", "temporary"], "calls": {"cleanupMapStage": 1, "fs.mkdtempSync": 1, "fs.renameSync": 1}},
     {"file": "app/server.js", "function": "route", "operations": ["door-darkness", "exit-seal", "room-light", "setups-import", "map-rename", "map-delete", "map-upload", "picture-upload"], "data": ["live-state", "explored", "room-setup", "map-names", "map-picture", "token-picture"], "calls": {"fs.writeFileSync": 1, "save(true)": 4, "roomSetups.remove": 1, "roomSetups.saveNames": 2, "writeUploadedMap": 1, "retireUploadedMap": 1, "mapSetupsApply": 1, "writeMapReleases": 1}},
     {"file": "app/server.js", "function": "runningGame", "operations": ["game-root-record"], "data": ["game-record"], "calls": {"library.rootGame": 1}},
@@ -259,6 +270,11 @@
     {"file": "app/storage/unsettled.js", "function": "discard", "operations": ["database-folders"], "data": ["pinned-campaign", "token-picture", "map-picture", "library-campaign"], "calls": {"fs.rmSync": 1}},
     {"file": "app/storage/unsettled.js", "function": "note", "operations": ["database-folders"], "data": ["temporary"], "calls": {"fs.mkdirSync": 1, "SafeWrite.replaceFile": 1}},
     {"file": "app/storage/unsettled.js", "function": "settle", "operations": ["database-folders"], "data": ["pinned-campaign", "token-picture", "map-picture", "library-campaign", "temporary"], "calls": {"fs.renameSync": 2, "fs.rmSync": 1}},
-    {"file": "app/storage/unsettled.js", "function": "flushTree", "operations": ["database-folders"], "data": ["pinned-campaign", "token-picture", "map-picture", "library-campaign"], "calls": {"fs.openSync": 1}}
+    {"file": "app/storage/unsettled.js", "function": "flushTree", "operations": ["database-folders"], "data": ["pinned-campaign", "token-picture", "map-picture", "library-campaign"], "calls": {"fs.openSync": 1}},
+    {"file": "app/engine/campaign-package.js", "function": "exportZip", "operations": ["campaign-export"], "data": ["temporary"], "calls": {"fs.openSync": 1, "fs.renameSync": 1, "fs.unlinkSync": 1, "fs.writeSync": 1}},
+    {"file": "app/engine/workshop-creators.js", "function": "change", "operations": ["workshop-creators"], "data": ["workshop-creators"], "calls": {"fs.mkdirSync": 1, "SafeWrite.replaceFile": 1}},
+    {"file": "app/engine/workshop-creators.js", "function": "sweep", "operations": ["workshop-creators"], "data": ["workshop-creators"], "calls": {"fs.rmSync": 1}},
+    {"file": "app/engine/workshop-creators.js", "function": "receive", "operations": ["workshop-creators"], "data": ["workshop-creators"], "calls": {"fs.mkdirSync": 1, "SafeWrite.replaceFile": 1}},
+    {"file": "app/server.js", "function": "installHomebrewRooms", "operations": ["workshop-rooms"], "data": ["map-picture", "map-drawing"], "calls": {"installDrawnMap": 1}}
   ]
 }

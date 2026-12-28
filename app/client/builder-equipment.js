@@ -123,7 +123,9 @@
 
   // ---------- starting equipment of the first class ----------
   // [{ options: [{ key, label, items: [{ id | category, qty, choices }] }] }], and the fixed items every member of the class gets
-  function starting(classId, context) {
+  // build: the hero's, which carries the class when it is one made at home
+  const starting = (classId, context, build) => Core.within(build, () => startingOf(classId, context));
+  function startingOf(classId, context) {
     const cat = obj(obj(context).catalogs), kit = E().options.startingEquipment(classId), all = [...arr(cat.weapons), ...arr(cat.armor), ...arr(cat.gear), ...arr(cat.tools), ...arr(cat.packs)];
     const name = id => (all.find(x => x.id === id) || {}).name || title(id);
     const inCategory = c => { const def = E().options.equipmentCategories[c]; if (!def) return []; return arr(cat[def.catalog]).filter(x => Object.entries(def.match).every(([k, v]) => x[k] === v)).map(x => ({ id: x.id, name: x.name })); };
@@ -134,7 +136,7 @@
   // selections: one per choice, { key, picks: [ids for the "any ..." items of that option, in order] }. Adds the chosen and the
   // fixed items to the build; nothing is taken away.
   function applyStarting(build, classId, selections, context) {
-    const kit = starting(classId, context), lists = obj(obj(context).options), found = id => ["weapon", "armor", "item"].flatMap(k => arr(lists[k])).find(o => o.source === "srd" && refOf(o) === id);
+    const kit = starting(classId, context, build), lists = obj(obj(context).options), found = id => ["weapon", "armor", "item"].flatMap(k => arr(lists[k])).find(o => o.source === "srd" && refOf(o) === id);
     let b = clone(build);
     const give = (items, picks) => { let n = 0; for (const i of items) {
       const id = i.category ? (arr(picks)[n++] || (i.choices[0] || {}).id) : i.id, option = id && found(id);

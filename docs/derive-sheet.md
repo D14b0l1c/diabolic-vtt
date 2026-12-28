@@ -32,7 +32,7 @@ The record is the version 1 record of `character-build.js` with more optional fi
 | `feats[]`, `features[]` | Ids (looked up in `custom`) or inline entries |
 | `effects` | An array of effect definitions (at most 32). Each is checked by `normalizeDefinition` in `effects.js`; one that fails is ignored with a warning. A ready-made ledger is not read |
 | `conditions[]` | Condition ids, or `{id: "exhaustion", level: 3}` |
-| `custom` | Campaign entries looked up before the SRD catalogs: `{weapons, armor, items, spells, feats, features, subclasses, backgrounds}` |
+| `custom` | Campaign entries looked up before the SRD catalogs: `{weapons, armor, items, spells, feats, features, subclasses, backgrounds}`. `classes` holds the hero's own copy of a [homebrew class](workshop.md#classes), one at most |
 | `origins[]` | Where the entries in the build come from ([hero files](hero-files.md#where-entries-come-from)). Checked and kept; no number is worked out from it |
 | `overrides` | `{field: value}`, see below |
 
@@ -104,7 +104,7 @@ An attack row for a spell that calls for a saving throw has no attack roll: it a
 
 ## Browser
 
-The file is a plain script as well as a CommonJS module. In a page it reads its nine dependencies from `globalThis.DiabolicEngine` (`races`, `classes`, `subclasses`, `backgrounds`, `multiclass`, `build`, `options`, `spellcasting`, `effects`) and puts its API on `globalThis.DeriveSheet`. Those nine files are CommonJS and cannot be plain scripts as they stand, so the page has to wrap each one (with `rulesets.js`, which `character-build.js` requires, among the sources):
+The file is a plain script as well as a CommonJS module. In a page it reads its nine dependencies from `globalThis.DiabolicEngine` (`races`, `classes`, `subclasses`, `backgrounds`, `multiclass`, `build`, `options`, `spellcasting`, `effects`) and puts its API on `globalThis.DeriveSheet`. Those nine files are CommonJS and cannot be plain scripts as they stand, so the page has to wrap each one (with `rulesets.js` and `homebrew-class.js`, which some of them require, among the sources):
 
 ```js
 const cache = {};
@@ -135,7 +135,7 @@ Manual changes go in `build.overrides`. Two more optional build fields are store
 
 A sheet with no build is never converted: it stays the hand-filled sheet it was (see "Level changes" for what a level up does to it). Sending a built sheet back without its `build` makes it a hand-filled sheet again, with the numbers it had.
 
-`GET /engine/bundle.js` serves the engine to the browser: one generated script that wraps the modules as described under "Browser" and sets `globalThis.DiabolicEngine` (`rulesets`, `races`, `classes`, `subclasses`, `backgrounds`, `multiclass`, `build`, `options`, `spellcasting`, `effects`, `abilities`, `derive`, `buildSheet`) and `globalThis.DeriveSheet`. It is sent with an `ETag` and `Cache-Control: no-cache`, so a browser keeps its copy and asks once per load whether it is still current (304).
+`GET /engine/bundle.js` serves the engine to the browser: one generated script that wraps the modules as described under "Browser" and sets `globalThis.DiabolicEngine` (`rulesets`, `races`, `classes`, `subclasses`, `backgrounds`, `homebrewClass`, `multiclass`, `build`, `options`, `spellcasting`, `effects`, `abilities`, `derive`, `buildSheet`) and `globalThis.DeriveSheet`. It is sent with an `ETag` and `Cache-Control: no-cache`, so a browser keeps its copy and asks once per load whether it is still current (304).
 
 Test: `node --test app/tests/character-builder-server.test.js`.
 

@@ -24,23 +24,28 @@ const json = v => JSON.stringify(v, null, 2) + "\n";
 
 // projects: [{ id, name, boards: [{ id, name, scene, published? }], pictures: [{ digest, mime, ..., read() }] }]. The same projects always
 // give the same files. dir: the campaign folder being made; what it held of this is replaced. travel: the released region maps.
+// dir may also be a function that takes the name of each file under content/atlas and its bytes (engine/homebrew-rooms.js makes a ZIP so).
 function write(dir, projects, travel = []) {
+  if (typeof dir === "function") return put(dir, projects);
   const root = path.join(dir, ...FOLDER.split("/")); fs.rmSync(root, { recursive: true, force: true });
   if (travel.length) { fs.mkdirSync(root, { recursive: true }); fs.writeFileSync(path.join(root, "travel.json"), AtlasTravel.write([...travel].sort((a, b) => (a.id < b.id ? -1 : 1)))); }
   if (!projects.length) return;
-  fs.mkdirSync(path.join(root, "boards"), { recursive: true });
+  put((rel, data) => { const file = path.join(root, ...rel.split("/")); fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, data); }, projects);
+}
+function put(save, projects) {
   const list = [...projects].sort((a, b) => (a.id < b.id ? -1 : 1)).map(p => ({ id: p.id, name: p.name, ...(p.atlas ? { atlas: p.atlas } : {}),
-    boards: p.boards.map(({ scene, ...b }) => { fs.writeFileSync(path.join(root, "boards", p.id + "-" + b.id + ".json"), json(scene)); return b; }),
-    pictures: p.pictures.map(({ read, ...a }) => { fs.mkdirSync(path.join(root, "pictures"), { recursive: true }); fs.writeFileSync(path.join(root, "pictures", fileOf(a)), read()); return a; }) }));
-  for (const p of projects) if (p.templates && p.templates.length) { fs.mkdirSync(path.join(root, "templates"), { recursive: true }); fs.writeFileSync(path.join(root, "templates", p.id + ".json"), json(p.templates)); }
-  fs.writeFileSync(path.join(root, "atlas.json"), json({ format: FORMAT, schemaVersion: 1, projects: list }));
+    boards: p.boards.map(({ scene, ...b }) => { save("boards/" + p.id + "-" + b.id + ".json", json(scene)); return b; }),
+    pictures: p.pictures.map(({ read, ...a }) => { save("pictures/" + fileOf(a), read()); return a; }) }));
+  for (const p of projects) if (p.templates && p.templates.length) save("templates/" + p.id + ".json", json(p.templates));
+  save("atlas.json", json({ format: FORMAT, schemaVersion: 1, projects: list }));
 }
 const fileOf = a => a.digest.slice(7) + "." + EXT[a.mime];
 
 // What a campaign folder holds: the projects as write() takes them, checked, since anybody can have made it. [] when there are none.
-// Throws an Error that says what is wrong. The pictures' bytes are checked against their digests.
+// Throws an Error that says what is wrong. The pictures' bytes are checked against their digests. dir may also be a function that gives
+// the bytes of a file of content/atlas, or undefined (engine/homebrew-rooms.js reads a ZIP so).
 function read(dir) {
-  const root = path.join(dir, ...FOLDER.split("/")), bytes = (rel, max) => { const f = path.join(root, rel), st = fs.lstatSync(f); if (!st.isFile() || st.size > max) no(rel + " is not a file of at most " + max / 1e6 + " MB"); return fs.readFileSync(f); };
+  const given = typeof dir === "function", root = given ? "" : path.join(dir, ...FOLDER.split("/")), bytes = (rel, max) => { if (given) { const b = dir(rel); if (!b) throw Object.assign(new Error(rel + " is missing"), { code: "ENOENT" }); return b.length <= max ? b : no(rel + " is not a file of at most " + max / 1e6 + " MB"); } const f = path.join(root, rel), st = fs.lstatSync(f); if (!st.isFile() || st.size > max) no(rel + " is not a file of at most " + max / 1e6 + " MB"); return fs.readFileSync(f); };
   let raw; try { raw = bytes("atlas.json", LIMITS.listBytes); } catch (e) { if (e.code === "ENOENT") return []; throw e; }
   const atlas = JSON.parse(raw.toString("utf8"));
   if (!isRecord(atlas) || atlas.format !== FORMAT) no("atlas.json is not a list of drawings");

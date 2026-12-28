@@ -119,7 +119,7 @@ test("the same entries as JSON and as a table are the same content, digest inclu
 });
 
 test("every problem of a pack is told at once, by entry, and does not hide the entries that are good", () => {
-  const r = json(packOf(LENS, item("a-bad", { weight: -1, cost: { amount: 1, unit: "zz" } }), { ...CALL, id: "no-level", data: { text: "x", damage: "2d7" } }, item("twin"), item("twin"), { kind: "monster", id: "crab", name: "Crab", data: {} }, { kind: "item", id: "Bad Id", name: "", data: {} }, null, CALL));
+  const r = json(packOf(LENS, item("a-bad", { weight: -1, cost: { amount: 1, unit: "zz" } }), { ...CALL, id: "no-level", data: { text: "x", damage: "2d7" } }, item("twin"), item("twin"), { kind: "map", id: "crab", name: "Crab", data: {} }, { kind: "item", id: "Bad Id", name: "", data: {} }, null, CALL));
   assert.deepEqual(r.preview.entries.map(e => e.status), ["new", "blocked", "blocked", "blocked", "blocked", "blocked", "blocked", "blocked", "new"]);
   assert.deepEqual(codes(r).filter((_, i) => r.findings[i].severity === "error"), [["BAD_VALUE", 1, "/data/weight"], ["BAD_VALUE", 1, "/data/cost"], ["BAD_VALUE", 2, "/data/damage"], ["FIELD_MISSING", 2, "/data/level"], ["DUPLICATE_ENTRY", 3, "/id"], ["DUPLICATE_ENTRY", 4, "/id"],
     ["KIND_UNSUPPORTED", 5, "/kind"], ["BAD_ID", 6, "/id"], ["BAD_VALUE", 6, "/name"], ["FIELD_MISSING", 7, ""]].sort((a, b) => a[1] - b[1]));
@@ -235,7 +235,7 @@ for (const mode of ["trusted", "protected"]) test(mode + ": a table is sent, exp
   const s = await game(t, { mode, env: { WORKSHOP: "1" } }), locked = mode === "protected", cookie = locked ? await s.dmLogin() : undefined, ann = locked ? (await s.player(cookie, "Ann")).cookie : undefined;
   const dm = { cookie, headers: { "x-connection": (await s.screen(cookie, "role=dm&name=DM")).id } }, player = { cookie: ann, headers: { "x-connection": (await s.screen(ann, "role=player&name=Ann")).id } };
   await s.act(cookie, { type: "sheet", sheet: s.sheet("hero-000001", "Marin") }, dm.headers["x-connection"]);
-  await until("the hero is saved", () => fs.readdirSync(path.join(s.data, "saved-heroes")).length > 0);
+  await until("the hero is saved", () => { const l = fs.readdirSync(path.join(s.data, "saved-heroes")); return l.length > 0 && !l.some(n => n.endsWith(".tmp")); });
   const rules = async () => { const out = []; for (const kind of ["item", "spell", "magic-item"]) out.push((await s.req("/api/rules-catalog?role=dm&text=1&kind=" + kind, dm))[1]); return out; };
   const before = [hashes(s.data), hashes(s.content), await rules()];
 
@@ -288,6 +288,11 @@ test("weapons, armor, magic items, feats, backgrounds, races and abilities are c
     ["UNKNOWN_VALUE", 4, "/data/properties/0"], ["UNKNOWN_FIELD", 4, "/data/level"], ["UNKNOWN_VALUE", 5, "/data/skills/0"], ["UNKNOWN_VALUE", 5, "/data/resistances/0"], ["MANUAL", 6, "/data/tools"]].sort((x, y) => codes(r).findIndex(c => String(c) === String(x)) - codes(r).findIndex(c => String(c) === String(y))));
 });
 
+test("a value that is not allowed is answered with the ones that are, which can differ from kind to kind", () => {
+  const r = json(packOf(entry("weapon", "a", { ...GOOD[0].data, category: "odd" }), entry("armor", "b", { category: "odd", baseAc: 12 }), entry("race", "c", { size: "Small", abilityBonus: { dex: 9 } }), entry("magic-item", "d", { rarity: "Rare" }), entry("feat", "e", { abilityBonus: { dex: 9 } })));
+  assert.deepEqual(r.findings.map(f => f.message.replace(/^"\w+" must be /, "")), ["simple or martial.", "light, medium, heavy or shield.", "small, medium or large.", 'abilities with whole numbers from -4 to 4, such as {"dex":2,"wis":1}.', 'a list such as ["Uncommon"].', 'abilities with whole numbers from 0 to 2, such as {"dex":1}.']);
+});
+
 test("a table of several kinds reads each cell the way its kind means it", () => {
   const { preview, findings } = look(Buffer.from("Kind,Name,Category,Weapon Kind,Damage,Damage Type,Range,AC,Dex,Skills,Feature,Tool Choices,Language Choices,Abilities,Darkvision,Text\nweapon,Gaff,Simple,Melee,1d6,Piercing,20/60,,,,,,,,,x\narmor,Oilskin,Light,,,,,12,full,,,,,,,x\n" +
     "background,Sailor,,,,,,,,\"athletics, sleight of hand\",Passage,2,0,,,x\nrace,Selkie,,,,,,,,,,,,\"Con +2, wisdom 1\",60,x\nMagic Item,Lamp,Wondrous Item,,,,,,,,,,,,,x\nspell,Fog,,,,,60 feet,,,,,,,,,x\nweapon,Bad,Simple,Melee,1d6,Piercing,far,,,,,,,,,x\n"),
@@ -317,4 +322,14 @@ test("an effect is one the game can read, and what the tabletop does not run is 
   const bad = json(packOf(effect("none", {}), effect("odd", { operations: [add("ac", 1), add("luck", 1)] }), effect("when", { operations: [add("ac", 1)], duration: { kind: "someday" } }),
     effect("long", { operations: [add("ac", 1)] }, { name: "x".repeat(61) }), effect("words", { operations: "+1 AC" })));
   assert.deepEqual(codes(bad).sort((a, b) => a[1] - b[1]), [["FIELD_MISSING", 0, "/data/operations"], ["BAD_VALUE", 1, "/data/operations/1"], ["BAD_VALUE", 2, "/data"], ["TOO_LARGE", 3, "/name"], ["BAD_VALUE", 4, "/data"]]);
+});
+
+test("a monster is checked as the monster builder does, and a table cannot hold one", () => {
+  const crab = { size: "Tiny", type: "beast", ac: 11, hp: 2, speed: "20 ft.", abilities: { str: 2, dex: 11, con: 10, int: 1, wis: 8, cha: 2 }, cr: "0", actions: [{ name: "Claw", text: "Melee Weapon Attack: +0 to hit, reach 5 ft., one target. Hit: 1 bludgeoning damage." }] };
+  const monster = (id, data) => ({ kind: "monster", id, name: "Lamp Crab", data });
+  assert.deepEqual(json(packOf(monster("crab", crab), { ...monster("crab-2", crab), kind: "creature" })).findings.filter(f => f.severity === "error"), []);
+  const bad = json(packOf(monster("crab", { ...crab, size: "Wee", hp: "many" })));
+  assert.deepEqual(codes(bad).filter((_, i) => bad.findings[i].severity === "error").map(c => c[2]), ["/data/size", "/data/hp"]);
+  const r = table("kind,name\nmonster,Crab\neffect,Glow\n", { ...MAPPING, kind: undefined, columns: ["kind", "name"].map(k => ({ column: k, field: k })) });
+  assert.deepEqual(r.findings.filter(f => f.code === "KIND_UNSUPPORTED").map(f => [f.row, f.message]), [[2, "A table cannot hold a monster. Send it in a JSON file."], [3, "A table cannot hold an effect. Send it in a JSON file."]]);
 });

@@ -192,9 +192,13 @@ for (const mode of ["trusted", "protected"]) test(mode + ": the DM installs a fi
   assert.deepEqual([sources.length, sources[0].inGame, sources[0].releases.length], [1, done.releaseId, 1]);
 });
 
-test("with the Workshop alone there is no database, no install address and no database code", async t => {
+test("with the Workshop alone there is no database, and a file of entries can be looked at but not installed", async t => {
   const s = await game(t, { mode: "trusted", env: { WORKSHOP: "1" } }), dm = { headers: { "x-connection": (await s.screen(null, "role=dm&name=DM")).id } };
-  for (const [method, p] of [["GET", "/sources"], ["GET", "/games/main/sources"], ["POST", "/imports/imp_x/install"]]) assert.equal((await s.req(W + p, { ...dm, method }))[0], 404, p);
+  for (const [method, p] of [["GET", "/sources"], ["GET", "/games/main/sources"]]) assert.equal((await s.req(W + p, { ...dm, method }))[0], 404, p);
+  const file = Buffer.from(JSON.stringify(packOf("1", [item("lens")]))), [, made] = await s.req(W + "/imports", { ...dm, method: "POST", headers: { ...dm.headers, "idempotency-key": key() }, body: { purpose: "content", fileName: "a.json", declaredBytes: file.length } });
+  await fetch(s.base + W + "/imports/" + made.id + "/file", { method: "PUT", body: file, headers: dm.headers });
+  const [job, tag] = await until("checked", async () => { const [, j, r] = await s.req(W + "/imports/" + made.id, dm); return j.state === "ready" && [j, r.headers.get("etag")]; });
+  for (const id of [made.id, "imp_x"]) assert.equal((await s.req(W + "/imports/" + id + "/install", { method: "POST", headers: { ...dm.headers, "if-match": tag, "idempotency-key": key() }, body: { digest: job.preview.digest } }))[0], 404, id);
   assert.equal(fs.existsSync(path.join(s.data, "db")), false);
   const both = await game(t, { mode: "trusted", env: { WORKSHOP_STORE: "1" } });
   assert.equal(fs.existsSync(path.join(both.data, "db")), false, "nor with the second switch alone");
@@ -350,4 +354,136 @@ test("a game's homebrew effects are told to its DM alone, work on a creature, an
   await until("none left", async () => told(dm).length === 0);
   assert.ok(dm.state().effects.active.some(e => e.id === effect.id));
   assert.equal(told(player), undefined);
+});
+
+const lurker = (hp, more = {}) => ({ kind: "monster", id: "bog-lurker", name: "Bog Lurker", data: { size: "Large", type: "monstrosity", alignment: "unaligned", ac: 13, hp, hitDice: "6d10 + 12", speed: "20 ft.", abilities: { str: 17, dex: 10, con: 14, int: 3, wis: 12, cha: 5 }, cr: "2",
+  actions: [{ name: "Bite", text: "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 12 (2d8 + 3) piercing damage." },
+    { name: "Mud Spray (Recharge 5-6)", text: "The lurker sprays mud in a 15-foot cone. Each creature in that area must make a DC 12 Dexterity saving throw, taking 10 (3d6) bludgeoning damage on a failed save." }], ...more } });
+
+test("a homebrew monster is the DM's to place; each one on the map keeps its own numbers, damage and used powers through another version, a restart and a backup", async t => {
+  const s = await table(t); let dm, player;
+  const screens = async () => { dm = await s.screen(null, "role=dm&name=DM"); player = await s.screen(null, "role=player&name=Ann"); };
+  const list = () => (dm.messages.filter(m => m.catalog).at(-1).catalog.homebrew || []), act = (a, by = dm) => s.act(null, a, by.id), did = async a => { const [status, why] = await act(a); assert.ok(status < 300, JSON.stringify(why)); };
+  const tokens = () => dm.state().tokens.filter(x => x.name === "Bog Lurker"), creature = (id, by = dm) => s.req(W + "/creatures/" + id, { headers: { "x-connection": by.id } });
+  await screens();
+  const one = await s.install(packOf("1.0.0", [lurker(45)])), two = await s.install(packOf("2.0.0", [lurker(60)]));
+  assert.deepEqual(list(), []);
+  assert.equal((await s.uses([one]))[0], 200);
+  const [first] = await until("listed", async () => list().length && list());
+  assert.deepEqual([first.name, first.size, first.collection], ["Bog Lurker", 2, { id: "harbor-lab", author: "Harbor Lab", version: "1.0.0" }]);
+  assert.ok(!player.raw.includes("Bog Lurker"));
+  const [status, page] = await creature(first.brew);
+  assert.deepEqual([status, page.profile.statLines[0].hp], [200, 45]); assert.match(page.note, /Mud Spray/);
+  assert.equal((await creature(first.brew, player))[0], 403);
+  assert.equal((await creature("0".repeat(32)))[0], 404);
+
+  const place = brew => ({ type: "add", brew, name: "x", kind: "monster", map: "/maps/hall.png", x: 0.5, y: 0.5, url: "", hpMax: 999 });
+  await did(place(first.brew)); await did(place(first.brew));
+  await until("both", async () => tokens().length === 2);
+  const [a, b] = tokens(); assert.deepEqual([a.hp, a.hpMax, a.size, a.kind], [45, 45, 2, "monster"]);
+  await did({ type: "monsterLevel", tokenId: a.id, level: 3 }); await did({ type: "monsterPower", tokenId: a.id, power: "Mud Spray (Recharge 5-6)" }); await did({ type: "update", id: a.id, hp: 30 });
+
+  // the game takes the stronger version: what is on the map stays as it is, the next one is new
+  assert.equal((await s.uses([two]))[0], 200);
+  const [next] = await until("the new version", async () => list()[0] && list()[0].brew !== first.brew && list());
+  assert.equal((await act(place(first.brew)))[0], 400, "the old one can no longer be placed");
+  await did(place(next.brew)); await did({ type: "monsterLevel", tokenId: b.id, level: 3 });
+  const seen = () => tokens().map(x => [x.hp, x.hpMax, Object.keys((x.stat || {}).used || {}).length]);
+  const now = [[30, 45, 1], [45, 45, 0], [60, 60, 0]];
+  await until("three", async () => tokens().length === 3 && tokens()[1].stat); assert.deepEqual(seen(), now);
+  assert.equal((await creature(first.brew))[0], 200, "still told: one is on the map");
+  assert.ok(!JSON.stringify(player.messages).includes(first.brew));
+
+  // an encounter: hidden, numbered on, each on squares of its own; all or none
+  const many = (count, more) => ({ type: "encounter", brew: next.brew, count, map: dm.state().map, ...more }), all = () => dm.state().tokens.filter(x => x.brew), before = all().length;
+  for (const wrong of [many(0), many(13), many(2.5), many(2, { map: "/maps/none.png" }), many(2, { brew: first.brew })]) assert.equal((await act(wrong))[0], 400, JSON.stringify(wrong));
+  await act(many(2), player); assert.equal(all().length, before, "the players cannot, and nothing is placed by halves");
+  await did(many(3)); await until("three more", async () => all().length === before + 3);
+  const group = all().slice(-3), { cols, width, height } = dm.messages.filter(m => m.catalog).at(-1).catalog.maps.find(m => m.url === dm.state().map), across = dm.state().grid[dm.state().map] || cols || 30, down = across * height / width;
+  assert.deepEqual(group.map(x => [x.name, x.hidden, x.hp, x.size]), [2, 3, 4].map(n => ["Bog Lurker " + n, true, 60, 2]));
+  for (const x of group) for (const o of all()) if (o !== x) assert.ok(Math.abs(o.x - x.x) * across > 1.8 || Math.abs(o.y - x.y) * down > 1.8, x.name + " stands on " + o.name);
+  assert.ok(!JSON.stringify(player.messages).includes("Bog Lurker"));
+  for (const x of group) await did({ type: "remove", id: x.id });
+  await until("cleared", async () => all().length === before);
+
+  // no version at all, and a restart
+  assert.equal((await s.uses([]))[0], 200);
+  await s.stop(); await s.start(); await screens();
+  assert.deepEqual([list(), seen()], [[], now]);
+  await did({ type: "monsterPower", tokenId: b.id, power: "Mud Spray (Recharge 5-6)" });
+  await until("its own power", async () => seen()[1][2] === 1); assert.equal(seen()[0][2], 1);
+});
+
+test("a backup knows which versions the game used; restoring one brings them back, also after another start", async t => {
+  const s = await table(t), one = await s.install(packOf("1.0.0", [cloak(1)])), two = await s.install(packOf("2.0.0", [cloak(2), CALL]));
+  const at = "/api/v1/game/backups", inGame = async () => (await s.send("GET", W + "/sources"))[1].sources[0].inGame, restore = id => s.send("POST", at + "/" + id + "/restore");
+  const [, none] = await s.send("POST", at); assert.ok(none.parts.includes("collections"), "that it used none is said too");
+  await s.uses([one]); const [, first] = await s.send("POST", at); assert.deepEqual(first.warnings, []);
+  await s.uses([two]);
+  const [status, back] = await restore(first.id); assert.deepEqual([status, back.warnings, await inGame()], [200, [], one]); assert.equal((await s.brew("item"))[0].acBonus, 1);
+  assert.deepEqual([(await restore(back.before))[0], await inGame()], [200, two], "the game before it was kept with its own");
+  await restore(none.id); assert.equal(await inGame(), null);
+  await s.stop(); await s.start(); await s.join(); await restore(first.id); assert.equal(await inGame(), one);
+  const part = path.join(s.data, "backups", first.id, "collections.json"), held = JSON.parse(fs.readFileSync(part, "utf8"));
+  fs.writeFileSync(part, JSON.stringify({ ...held, data: { releases: [{ ...held.data.releases[0], releaseId: "x" }], choose: {} } }));
+  const [bad, said] = await restore(first.id); assert.deepEqual([bad, code(said), await inGame()], [409, "BAD_BACKUP", one], "nothing is changed by a damaged one");
+  fs.writeFileSync(part, JSON.stringify({ ...held, data: { releases: [{ ...held.data.releases[0], digest: "sha256:" + "0".repeat(64) }], choose: {} } }));
+  const [ok, left] = await restore(first.id); assert.equal(ok, 200); assert.match(left.warnings.join(), /harbor-lab 1\.0\.0 by Harbor Lab is not installed here/); assert.equal(await inGame(), null);
+});
+
+test("the same collections are found again in another database, with the choice between two; where an entry comes from is known", async t => {
+  const a = await shelf(t), b = await shelf(t), lens = packOf("1.0.0", [item("lens")]), other = packOf("3", [item("lens", { weight: 9 })], { source: { id: "harbor-lab", author: "Somebody" } });
+  const [x, y] = [await a.install(lens), await a.install(other)], tag = (await a.library.game("g-a")).tag, KEY = "hb-harbor-lab:item:lens";
+  assert.equal(a.library.usesOf("g-a"), null); await until("read", () => a.library.usesOf("g-a")); assert.equal(a.library.originOf("g-a", KEY), null);
+  await a.library.use({ gameId: "g-a", releases: [x.releaseId, y.releaseId], choose: { [KEY]: y.releaseId } }, tag, key());
+  assert.deepEqual(a.library.originOf("g-a", KEY), { releaseId: y.releaseId, digest: y.digest, source: { id: "harbor-lab", author: "Somebody" }, version: "3", ruleset: "5e-2014", license: a.library.originOf("g-a", KEY).license });
+  assert.equal(a.library.originOf("g-a", KEY).license.id, "CC0-1.0");
+  const uses = a.library.readUses(JSON.parse(JSON.stringify(a.library.usesOf("g-a")))); assert.deepEqual(uses.choose, { [KEY]: y.releaseId });
+  await b.install(packOf("0.9", [CALL], { source: { id: "deep-lab", author: "Deep" } })); await b.install(lens); const there = await b.install(other);
+  assert.deepEqual(await b.library.putBack("g-a", uses), { changed: true, warnings: [] }); assert.equal(b.library.originOf("g-a", KEY).releaseId, there.releaseId);
+  assert.deepEqual(await b.library.putBack("g-a", uses), { changed: false, warnings: [] });
+  for (const v of [null, {}, { releases: [], choose: [] }, { releases: [{}], choose: {} }, { releases: [], choose: { "no key": x.releaseId } }]) assert.throws(() => a.library.readUses(v), /cannot be read/);
+});
+
+test("a hero of an installed homebrew class is stored, takes a level, and stays what it is when the game stops using the file and the server starts again", async t => {
+  const s = await table(t), C = require("../client/builder-core.js"), key = "hb-harbor-lab:class:tidecaller";
+  const tide = hitDie => ({ kind: "class", id: "tidecaller", name: "Tidecaller", data: { text: "Tides.", hitDie, saves: ["wis", "con"], skillCount: 1, skills: ["Nature"], featuresByLevel: [{ level: 1, name: "Tide Sense" }, { level: 2, name: "Undertow" }] } });
+  const one = await s.install(packOf("1.0.0", [tide(12)])), two = await s.install(packOf("2.0.0", [tide(6)]));
+  assert.equal((await s.uses([one]))[0], 200);
+  const lists = { class: await s.brew("class", "player") }; assert.deepEqual(lists.class.map(o => [o.id, o.hitDie, o.manual]), [[key, 12, ["what its features do"]]]);
+  const build = C.changeClass(C.newBuild(), "fighter", key, { catalogs: {}, lists }), hero = async () => (await s.screen(null, "role=dm&name=DM")).state().sheets.find(x => x.id === "una-00001");
+  const act = async a => { const [status, why] = await s.act(null, a, s.dm.headers["x-connection"]); assert.ok(status < 300, JSON.stringify(why)); };
+  await act({ type: "sheet", sheet: { id: "una-00001", name: "Una", build } });
+  const first = await hero(); assert.deepEqual([first.classes, first.hpMax, first.build.custom.classes[0].ref], [[{ classId: "tidecaller", level: 1 }], 12 + 2, key]); assert.match(first.cls, /Tidecaller/);
+  assert.equal((await s.uses([two]))[0], 200);
+  await act({ type: "sheetClasses", id: "una-00001", classes: [{ classId: "tidecaller", level: 2 }] });
+  const second = await hero(); assert.deepEqual([second.level, second.hpMax], [2, 14 + 7 + 2], "still by the die it was made with"); assert.match(second.features, /Undertow/);
+  const none = await s.uses([], { evenIfUsed: true }); assert.equal(none[0], 200, JSON.stringify(none[1])); await s.stop(); await s.start(); await s.join();
+  assert.deepEqual(await hero(), second);
+});
+
+test("a file may depend on the collections that come with the application: they are in the database from the start, and nobody has to choose them", async t => {
+  const s = await table(t), srd = (source, versions) => ({ dependencies: [{ source, versions }] }), before = await s.options("spell"), list = async () => (await s.req(W + "/sources", s.dm))[1].sources.map(c => c.sourceId);
+  const one = await s.install({ ...packOf("1.0.0", [cloak(1)]), ...srd("srd-5-1", ["5.1-1"]) });
+  assert.deepEqual(await list(), ["harbor-lab"], "the app's own are in no list");
+  const [status, used] = await s.uses([one]); assert.deepEqual([status, used.releases.map(r => r.sourceId), used.entries], [200, ["harbor-lab"], 1], JSON.stringify(used));
+  assert.deepEqual([(await s.brew("item")).length, await s.options("spell")], [1, before]);
+  assert.equal((await s.uses([one]))[0], 200, "the same again");
+  await s.stop(); await s.start(); await s.join();
+  assert.deepEqual([await list(), (await s.brew("item")).length, await s.options("spell")], [["harbor-lab"], 1, before]);
+  // a version there never was is told before anything is installed
+  const file = Buffer.from(JSON.stringify({ ...packOf("2.0.0", [cloak(2)]), ...srd("srd-5-1", ["9.9"]) })), [, { id }] = await s.send("POST", W + "/imports", { purpose: "content", fileName: "a.json", declaredBytes: file.length }, { "idempotency-key": key() });
+  await fetch(s.base + W + "/imports/" + id + "/file", { method: "PUT", body: file, headers: s.dm.headers });
+  const job = await until("checked", async () => { const [, j] = await s.req(W + "/imports/" + id, s.dm); return j.state === "ready" && j; });
+  assert.deepEqual([job.preview.usable, job.findings.map(f => f.code)], [false, ["DEPENDENCY_MISSING"]]);
+  assert.equal((await s.uses([], { evenIfUsed: true }))[0], 200); assert.deepEqual(await s.brew("item"), []);
+});
+
+test("the application's own collections are published once, and one that cannot be is named and holds nothing up", async t => {
+  const BuiltIn = require("../storage/built-in.js"), dir = folder(t), said = [], real = BuiltIn.publishAll, runs = []; BuiltIn.publishAll = (st, all) => { runs.push(all.map(c => c.id)); return real(st, all); }; t.after(() => { BuiltIn.publishAll = real; });
+  const all = BuiltIn.load(), open = shipped => Library.create({ dataDir: dir, shipped, warn: m => said.push(m) }), sources = async l => { try { return await l.sources({ ruleset: "5e-2014", gameId: "g-a" }); } finally { await l.close(); } };
+  assert.deepEqual(await sources(open(() => all)), []); assert.deepEqual(await sources(open(() => all)), []);
+  assert.deepEqual(runs, [all.map(c => c.id)], "nothing is written the second time"); assert.deepEqual(said, []);
+  await sources(open(() => [{ ...all[0], pack: null, digest: null, problems: ["spells.json could not be read"] }])); assert.match(said.pop(), /srd-5-1.*spells\.json could not be read/);
+  await sources(open(() => { throw new Error("no disk"); })); assert.match(said.pop(), /no disk/);
 });

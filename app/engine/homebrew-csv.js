@@ -6,33 +6,18 @@ const crypto = require("node:crypto");
 const Csv = require("./csv.js");
 const Rulesets = require("./rulesets.js");
 
-const SKILLS = Object.keys(require("./derive-sheet.js").SKILLS);
+const Fields = require("./homebrew-fields.js");
+
+const { READ, plain, slug } = Fields;
 const LB_PER_KG = 2.2046226218;
-const ABILITIES = { strength: "str", dexterity: "dex", constitution: "con", intelligence: "int", wisdom: "wis", charisma: "cha" };
 // field -> how its cell is read
 const COMMON = { id: "id", name: "line", kind: "kind", text: "text", dmOnly: "bool" };
-const KINDS = {
-  item: { weight: "weight", cost: "cost", group: "line", type: "line", category: "line", rarity: "list", attunement: "bool", charges: "whole", consumable: "bool", tool: "bool", pack: "bool", mountOrVehicle: "bool",
-    capacity: "number", page: "whole", acBonus: "whole", attackBonus: "whole", damageBonus: "whole", saveBonus: "whole", abilityCheckBonus: "whole", spellAttackBonus: "whole", spellDcBonus: "whole" },
-  spell: { level: "level", school: "word", castingTime: "line", range: "line", components: "components", material: "line", duration: "line", concentration: "bool", ritual: "bool", classes: "list", damage: "dice", damageType: "word",
-    attack: "word", save: "ability", page: "whole" },
-};
-KINDS["magic-item"] = Object.fromEntries(["type", "category", "rarity", "attunement", "charges", "consumable", "weight", "page", "acBonus", "attackBonus", "damageBonus", "saveBonus", "abilityCheckBonus", "spellAttackBonus", "spellDcBonus"].map(k => [k, KINDS.item[k]]));
-Object.assign(KINDS, {
-  weapon: { category: "word", weaponKind: "word", damage: "dice", damageType: "word", properties: "list", range: "reach", versatile: "dice", attackBonus: "whole", damageBonus: "whole", cost: "cost", weight: "weight" },
-  armor: { category: "word", baseAc: "whole", dex: "dex", strength: "whole", stealthDisadvantage: "bool", acBonus: "whole", cost: "cost", weight: "weight" },
-  feat: { prerequisite: "line", abilityBonus: "abilities", acBonus: "whole", saveBonus: "whole", initiativeBonus: "whole", speedBonus: "whole", hpPerLevel: "whole", hpMaxBonus: "whole", page: "whole" },
-  background: { skills: "skills", toolChoices: "whole", languageChoices: "whole", feature: "line" },
-  race: { size: "word", speed: "whole", darkvision: "whole", abilityBonus: "abilities", languages: "names", skills: "skills", traits: "names", resistances: "list", hpPerLevel: "whole" },
-  ability: {},
-  subclass: { subclassOf: "word", featuresByLevel: "levels" },
-});
+const KINDS = Object.fromEntries(Fields.KINDS.filter(k => k !== "class").map(k => [k, Object.fromEntries(Fields.of(k).filter(f => f.key !== "text").map(f => [f.key, f.how]))]));
 // the same name may be read another way for another kind (a spell's range is words, a weapon's two numbers)
 const FIELDS = Object.assign({}, ...Object.values(KINDS), KINDS.spell, KINDS.item, COMMON);
 // Other names people give the columns, written as `plain` leaves them.
 const ALIASES = { item: "name", spell: "name", title: "name", itemname: "name", spellname: "name", label: "name", sku: "id", externalid: "id", sourceexternalid: "id", itemid: "id", spellid: "id", description: "text", desc: "text", wt: "weight", weightlb: "weight", weightlbs: "weight", weightkg: "weight",
   price: "cost", value: "cost", requiresattunement: "attunement", spelllevel: "level", spellrank: "level", rank: "level", casttime: "castingTime", materials: "material", savingthrow: "save", class: "classes", hidden: "dmOnly", ac: "baseAc", armorclass: "baseAc", abilities: "abilityBonus", abilityscores: "abilityBonus", property: "properties", skill: "skills", parentclass: "subclassOf", features: "featuresByLevel" };
-const plain = v => String(v).normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
 const BY_NAME = new Map([...Object.keys(FIELDS).map(k => [plain(k), k]), ...Object.entries(ALIASES)]);
 const unitIn = header => /kg|kilo/i.test(header) ? "kg" : /\blbs?\b|lbs?$|pound/i.test(header) ? "lb" : null;
 const isObject = v => !!v && typeof v === "object" && !Array.isArray(v);
@@ -99,35 +84,8 @@ function checkMapping(input, headers) {
   return { source: input.source, packVersion: input.packVersion, ruleset: input.ruleset === undefined ? Rulesets.DEFAULT : input.ruleset, ...(input.license ? { license: input.license } : {}), ...(input.kind ? { kind: input.kind } : {}), columns, units };
 }
 
-// ----- reading one cell: the value, or an Error that says what was expected -----
-const bad = message => { throw new MappingError(message); };
-const slug = v => v.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase().replace(/['\u2019]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
-const decimal = v => /^[+-]?\d+(\.\d+)?$/.test(v) ? Number(v) : bad(/^\d+,\d+$/.test(v) ? `"${v}" could be a decimal or thousands. Write it with a point, or without a separator.` : `"${v}" is not a number.`);
-const READ = {
-  line: v => v.replace(/\s+/g, " "),
-  text: v => v.replace(/\r\n?/g, "\n"),
-  word: v => v.toLowerCase(),
-  bool: v => /^(yes|y|true|1|x)$/i.test(v) ? true : /^(no|n|false|0)$/i.test(v) ? false : bad(`"${v}" is not yes or no.`),
-  whole: v => /^[+-]?\d{1,9}$/.test(v) ? Number(v) : bad(`"${v}" is not a whole number.`),
-  number: decimal,
-  list: v => v.split(/[,;|]/).map(x => x.trim().toLowerCase()).filter(Boolean),
-  levels: v => v.split(/[;|\n]/).map(x => x.trim()).filter(Boolean).map(x => { const m = /^(?:level\s*)?(\d{1,2})\s*[:.)-]\s*(.+)$/is.exec(x) || bad(`"${x.slice(0, 60)}" is not a level and a feature, such as 3: Shadow Step.`); return { level: Number(m[1]), name: m[2] }; }),
-  names: v => v.split(/[,;|]/).map(x => x.trim()).filter(Boolean),
-  skills: v => v.split(/[,;|]/).map(x => x.trim()).filter(Boolean).map(x => SKILLS.find(s => plain(s) === plain(x)) || bad(`"${x.slice(0, 40)}" is not one of the skills.`)),
-  reach: v => { const m = /^(\d{1,4})\s*\/\s*(\d{1,4})(\s*(ft\.?|feet))?$/i.exec(v); return m ? [Number(m[1]), Number(m[2])] : bad(`"${v}" is not a weapon's range: write the normal and the long range in feet, such as 20/60.`); },
-  dex: v => { const k = plain(v); return ["full", "yes", "all"].includes(k) ? "full" : ["none", "no"].includes(k) ? "none" : ["max2", "2"].includes(k) ? "max2" : bad(`"${v}" does not say how much Dexterity counts: write full, max2 or none.`); },
-  abilities: v => Object.fromEntries(v.split(/[,;|]/).map(x => x.trim()).filter(Boolean).map(x => { // "Dex +2, wis +1"
-    const m = /^([a-z]+)\s*([+-]?\d{1,2})$/i.exec(x) || bad(`"${x.slice(0, 40)}" is not an ability and a number, such as dex +2.`); return [READ.ability(m[1]), Number(m[2])]; })),
-  level: v => /^cantrip$/i.test(v) ? 0 : /^(\d)(st|nd|rd|th)?( level)?$/i.test(v) ? Number(v[0]) : bad(`"${v}" is not a spell level: write 0 to 9, or cantrip.`),
-  dice: v => v.replace(/\s/g, "").toLowerCase(),
-  ability: v => { const a = v.toLowerCase(); return Object.values(ABILITIES).includes(a) ? a : Object.hasOwn(ABILITIES, a) ? ABILITIES[a] : bad(`"${v}" is not an ability.`); },
-  cost: v => { const m = /^([\d.,]+)\s*(cp|sp|ep|gp|pp)$/i.exec(v); return m ? { amount: decimal(m[1]), unit: m[2].toLowerCase() } : bad(`"${v}" is not a price: write an amount and a coin, such as 5 gp.`); },
-  components: v => { // "V, S, M (a feather)": the letters, and the material in brackets
-    const m = /^([^()]*)(?:\((.*)\))?\s*$/s.exec(v), letters = m ? m[1].split(/[,;|\s]+/).filter(Boolean).map(x => x.toUpperCase()) : [];
-    if (!letters.length || letters.some(x => !["V", "S", "M"].includes(x))) bad(`"${v.slice(0, 80)}" is not a list of V, S and M.`);
-    return { letters: [...new Set(letters)], material: m[2] && m[2].trim() };
-  },
-};
+// ----- reading one cell (homebrew-fields.js): the value, or an error that says what was expected -----
+const decimal = READ.number, bad = message => { throw new Fields.FieldError(message); };
 function weight(v, unit) {
   const m = /^(.*?)\s*(lbs?|pounds?|kg)\.?$/i.exec(v), n = decimal(m ? m[1] : v), given = m ? (/^kg$/i.test(m[2]) ? "kg" : "lb") : unit;
   return given === "kg" ? Math.round(n * LB_PER_KG * 100) / 100 : n;
@@ -164,7 +122,7 @@ function toPack({ headers, rows, headRow }, mapping) {
         else if (how === "components") { const c = READ.components(raw); data.components = c.letters; if (c.material && !got.material) data.material = c.material; }
         else if (path.startsWith("/data/")) data[field] = READ[how](raw);
         else e[field] = READ[how](raw);
-      } catch (x) { if (!(x instanceof MappingError)) throw x; say("error", "BAD_CELL", path, x.message, i); }
+      } catch (x) { if (!(x instanceof Fields.FieldError)) throw x; say("error", "BAD_CELL", path, x.message, i); }
     }
     if (!got.id && e.name) { const id = slug(e.name).slice(0, 60).replace(/-+$/, ""); if (id) { e.id = id; say("warning", "ID_MADE", "/id", `No id is given, so "${id}" is made from the name. Keep it: an entry is known again by its id.`); } }
     entries.push(e);
@@ -179,4 +137,6 @@ function columnOf(mapping, path) {
   return c ? c.column : undefined;
 }
 
-module.exports = { read, propose, checkMapping, toPack, columnOf, MappingError };
+// What a column may mean: for every kind, and for each kind.
+const choices = () => ({ common: Object.keys(COMMON), kinds: Object.fromEntries(Object.entries(KINDS).map(([k, v]) => [k, Object.keys(v)])) });
+module.exports = { read, propose, choices, checkMapping, toPack, columnOf, MappingError };

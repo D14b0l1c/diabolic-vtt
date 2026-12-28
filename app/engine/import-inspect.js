@@ -32,7 +32,7 @@ function inspectJson(text) {
     if (v.schemaVersion > 1) return answer("homebrew-json", finding("error", "SCHEMA_TOO_NEW", `This file is schemaVersion ${v.schemaVersion}; this server reads version 1. Update the server to use it.`, { path: "/schemaVersion" }));
     return answer("homebrew-json");
   }
-  if (v.format === MAP_SETUP) return answer("map-setup", finding("error", "WRONG_IMPORT", "This is a file of room setups. Load it in the Map tab, under Room setups."));
+  if (v.format === MAP_SETUP) return answer("map-setup", finding("error", "WRONG_IMPORT", "This is a file of room setups. Load it in the Map tab, under Room setups, or send it here in a ZIP together with the rooms' pictures."));
   if (v.format !== undefined) return answer("unknown", finding("error", "FORMAT_UNSUPPORTED", "The file names a format this server does not know.", { path: "/format" }));
   if (Array.isArray(v.tokens) && Array.isArray(v.sheets)) return answer("saved-game", finding("error", "WRONG_IMPORT", "This is a saved game. Import it with the saved-game backups."));
   if (Number.isInteger(v.version) && Array.isArray(v.entries)) return answer("campaign-rules", finding("error", "WRONG_IMPORT", "This is a campaign's own rules file. It belongs in the campaign as content/rules-catalog.json."));
@@ -43,7 +43,7 @@ function inspectJson(text) {
 function inspect(bytes) {
   if (!bytes.length) return answer("unknown", finding("error", "EMPTY_FILE", "The file is empty."));
   if (bytes.length > 3 && bytes[0] === 0x50 && bytes[1] === 0x4b && [3, 5, 7].includes(bytes[2]))
-    return answer("zip", finding("error", "WRONG_IMPORT", "This is a ZIP file. If it is a campaign, import it on the DM dashboard. ZIP files of homebrew cannot be read yet."));
+    return answer("zip"); // only rooms come in one (homebrew-rooms.js)
   let text;
   try { text = new TextDecoder("utf-8", { fatal: true }).decode(bytes); } catch { return answer("unknown", finding("error", "BAD_TEXT", "The file is not UTF-8 text. In a spreadsheet program, save it as CSV UTF-8.")); }
   if (text.includes("\0")) return answer("unknown", finding("error", "BAD_TEXT", "The file holds characters no text file has."));

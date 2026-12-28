@@ -76,7 +76,9 @@ test("every path in openapi.json is a route server.js answers", () => {
 
 test("every operation says its auth and answers, and DM routes answer 403", () => {
   const schemes = Object.keys(spec.components.securitySchemes);
-  assert.deepEqual(schemes, ["dmConnection", "sessionCookie", "bearerSession"]);
+  assert.deepEqual(schemes, ["dmConnection", "sessionCookie", "bearerSession", "creatorKey"]);
+  // an invited creator's key opens the Workshop's inbox and is accepted nowhere else
+  for (const [p, item] of Object.entries(spec.paths)) for (const m of METHODS) if (item[m]) assert.equal(item[m].security.some(r => r.creatorKey), p.startsWith("/api/v1/workshop/inbox"), m + " " + p);
   // protected mode's session: the cookie the sign-in sets, or the same session as a Bearer token
   assert.deepEqual([spec.components.securitySchemes.sessionCookie.in, spec.components.securitySchemes.sessionCookie.name], ["cookie", "dvtt_session"]);
   assert.equal(spec.components.securitySchemes.bearerSession.scheme, "bearer");

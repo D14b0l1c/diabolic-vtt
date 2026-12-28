@@ -40,32 +40,45 @@ function files(dir, rel = "", out = []) {
 // make the same ZIP, whenever and wherever it is made
 const ZIP_TIME = 0, ZIP_DATE = ((2026 - 1980) << 9) | (1 << 5) | 1;
 
-// A ZIP of entries [{ name, read() -> Buffer }], in that order, written to `file` (a temporary name, then renamed). What is
-// compressed already (pictures, ZIPs) is stored as it is. Returns its size.
-function writeZip(file, entries) {
-  const tmp = file + "." + crypto.randomBytes(4).toString("hex") + ".tmp", fd = fs.openSync(tmp, "wx"), central = [], time = ZIP_TIME, date = ZIP_DATE;
+// Writes a ZIP of entries [{ name, read() -> Buffer }], in that order, piece by piece through put(bytes). What is compressed
+// already (pictures, ZIPs) is stored as it is. Returns its size.
+function pack(entries, put) {
+  const central = [], time = ZIP_TIME, date = ZIP_DATE;
   let offset = 0;
-  const write = b => { fs.writeSync(fd, b); offset += b.length; };
+  const write = b => { put(b); offset += b.length; };
+  for (const e of entries) {
+    const data = e.read(), name = Buffer.from(e.name, "utf8");
+    const stored = /\.(png|jpe?g|webp|gif|zip)$/i.test(e.name), packed = stored ? data : zlib.deflateRawSync(data, { level: 6 }), method = stored || packed.length >= data.length ? 0 : 8, body = method ? packed : data, crc = crc32(data);
+    const h = Buffer.alloc(30); h.writeUInt32LE(0x04034b50, 0); h.writeUInt16LE(20, 4); h.writeUInt16LE(0x0800, 6); h.writeUInt16LE(method, 8); h.writeUInt16LE(time, 10); h.writeUInt16LE(date, 12);
+    h.writeUInt32LE(crc, 14); h.writeUInt32LE(body.length, 18); h.writeUInt32LE(data.length, 22); h.writeUInt16LE(name.length, 26);
+    central.push({ name, crc, method, size: body.length, raw: data.length, offset });
+    write(h); write(name); write(body);
+  }
+  const start = offset;
+  for (const c of central) {
+    const h = Buffer.alloc(46); h.writeUInt32LE(0x02014b50, 0); h.writeUInt16LE(20, 4); h.writeUInt16LE(20, 6); h.writeUInt16LE(0x0800, 8); h.writeUInt16LE(c.method, 10); h.writeUInt16LE(time, 12); h.writeUInt16LE(date, 14);
+    h.writeUInt32LE(c.crc, 16); h.writeUInt32LE(c.size, 20); h.writeUInt32LE(c.raw, 24); h.writeUInt16LE(c.name.length, 28); h.writeUInt32LE(c.offset, 42);
+    write(h); write(c.name);
+  }
+  const end = Buffer.alloc(22); end.writeUInt32LE(0x06054b50, 0); end.writeUInt16LE(central.length, 8); end.writeUInt16LE(central.length, 10); end.writeUInt32LE(offset - start, 12); end.writeUInt32LE(start, 16);
+  write(end);
+  return offset;
+}
+// The same, written to `file` (a temporary name, then renamed).
+function writeZip(file, entries) {
+  const tmp = file + "." + crypto.randomBytes(4).toString("hex") + ".tmp", fd = fs.openSync(tmp, "wx");
   try {
-    for (const e of entries) {
-      const data = e.read(), name = Buffer.from(e.name, "utf8");
-      const stored = /\.(png|jpe?g|webp|gif|zip)$/i.test(e.name), packed = stored ? data : zlib.deflateRawSync(data, { level: 6 }), method = stored || packed.length >= data.length ? 0 : 8, body = method ? packed : data, crc = crc32(data);
-      const h = Buffer.alloc(30); h.writeUInt32LE(0x04034b50, 0); h.writeUInt16LE(20, 4); h.writeUInt16LE(0x0800, 6); h.writeUInt16LE(method, 8); h.writeUInt16LE(time, 10); h.writeUInt16LE(date, 12);
-      h.writeUInt32LE(crc, 14); h.writeUInt32LE(body.length, 18); h.writeUInt32LE(data.length, 22); h.writeUInt16LE(name.length, 26);
-      central.push({ name, crc, method, size: body.length, raw: data.length, offset });
-      write(h); write(name); write(body);
-    }
-    const start = offset;
-    for (const c of central) {
-      const h = Buffer.alloc(46); h.writeUInt32LE(0x02014b50, 0); h.writeUInt16LE(20, 4); h.writeUInt16LE(20, 6); h.writeUInt16LE(0x0800, 8); h.writeUInt16LE(c.method, 10); h.writeUInt16LE(time, 12); h.writeUInt16LE(date, 14);
-      h.writeUInt32LE(c.crc, 16); h.writeUInt32LE(c.size, 20); h.writeUInt32LE(c.raw, 24); h.writeUInt16LE(c.name.length, 28); h.writeUInt32LE(c.offset, 42);
-      write(h); write(c.name);
-    }
-    const end = Buffer.alloc(22); end.writeUInt32LE(0x06054b50, 0); end.writeUInt16LE(central.length, 8); end.writeUInt16LE(central.length, 10); end.writeUInt32LE(offset - start, 12); end.writeUInt32LE(start, 16);
-    write(end);
+    const bytes = pack(entries, b => fs.writeSync(fd, b));
     fs.closeSync(fd); fs.renameSync(tmp, file);
-    return offset;
+    return bytes;
   } catch (e) { try { fs.closeSync(fd); } catch {} try { fs.unlinkSync(tmp); } catch {} throw e; }
+}
+// The same in memory, in the folder `top`. files: [{ name, data }]. The same files always give the same bytes.
+function zip(files, { top }) {
+  const by = new Map(files.map(f => [entryPath(f.name), f.data])), out = [];
+  if (by.size !== files.length) throw new PackageError("Two files have the same name.");
+  if (files.reduce((n, f) => n + f.data.length, 0) > LIMITS.bytes) throw new PackageError("The campaign is larger than " + Math.round(LIMITS.bytes / 1e6) + " MB.", "TOO_LARGE", 413);
+  pack([...by].map(([name, data]) => ({ name: top + "/" + name, read: () => data })), b => out.push(b)); return Buffer.concat(out);
 }
 
 // A ZIP of a campaign folder, written to `file`. Only the kinds of file an import takes are packed: anything else in the
@@ -98,14 +111,15 @@ function entryPath(name) {
   return parts.join("/");
 }
 // The files of a ZIP: [{ name, data }]. Directory entries are skipped. Throws a PackageError for anything not plain.
-function readZip(buf) {
+// limits: { files, bytes } for something smaller than a campaign.
+function readZip(buf, { files: most = LIMITS.entries, bytes: unpacked = LIMITS.bytes } = {}) {
   if (!Buffer.isBuffer(buf) || buf.length < 22) throw new PackageError("This is not a ZIP file.");
   if (buf.length > LIMITS.zipBytes) throw new PackageError("The ZIP is larger than " + LIMITS.zipBytes / 1e6 + " MB.", "TOO_LARGE", 413);
   let eocd = -1; for (let i = buf.length - 22; i >= Math.max(0, buf.length - 22 - 65535); i--) if (buf.readUInt32LE(i) === 0x06054b50) { eocd = i; break; }
   if (eocd < 0) throw new PackageError("This is not a ZIP file.");
   const count = buf.readUInt16LE(eocd + 10), cdSize = buf.readUInt32LE(eocd + 12), cdOffset = buf.readUInt32LE(eocd + 16);
   if (count === 0xffff || cdOffset === 0xffffffff) throw new PackageError("ZIP64 archives are not read.");
-  if (count > LIMITS.entries) throw new PackageError("The ZIP holds more than " + LIMITS.entries + " entries.", "TOO_MANY", 413);
+  if (count > most) throw new PackageError("The ZIP holds more than " + most + " entries.", "TOO_MANY", 413);
   if (cdOffset + cdSize > eocd) throw new PackageError("The ZIP's directory is damaged.");
   const out = [], seen = new Set(); let p = cdOffset, total = 0;
   for (let i = 0; i < count; i++) {
@@ -120,7 +134,7 @@ function readZip(buf) {
     if (seen.has(key)) throw new PackageError("The ZIP holds " + rel.slice(0, 80) + " twice.");
     seen.add(key);
     if (method !== 0 && method !== 8) throw new PackageError("The ZIP holds a file stored in a way that is not read (" + rel.slice(0, 80) + ").");
-    total += usize; if (total > LIMITS.bytes) throw new PackageError("The ZIP unpacks to more than " + Math.round(LIMITS.bytes / 1e6) + " MB.", "TOO_LARGE", 413);
+    total += usize; if (total > unpacked) throw new PackageError("The ZIP unpacks to more than " + Math.round(unpacked / 1e6) + " MB.", "TOO_LARGE", 413);
     if (local + 30 > buf.length || buf.readUInt32LE(local) !== 0x04034b50) throw new PackageError("The ZIP is damaged (" + rel.slice(0, 80) + ").");
     const start = local + 30 + buf.readUInt16LE(local + 26) + buf.readUInt16LE(local + 28);
     if (start + csize > buf.length) throw new PackageError("The ZIP is damaged (" + rel.slice(0, 80) + ").");
@@ -163,4 +177,4 @@ function importZip(buf, { customDir, taken = () => false, available }) {
   } catch (e) { fs.rmSync(stage, { recursive: true, force: true }); throw e; }
 }
 
-module.exports = { LIMITS, ALLOWED, PackageError, crc32, writeZip, exportZip, readZip, importZip, entryPath };
+module.exports = { LIMITS, ALLOWED, PackageError, crc32, writeZip, zip, exportZip, readZip, importZip, entryPath };

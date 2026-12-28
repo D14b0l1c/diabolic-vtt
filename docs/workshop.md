@@ -1,19 +1,32 @@
 # The Workshop
 
-The Workshop is where homebrew files (items, spells, monsters and more, made by you or sent by somebody) will be checked,
+The Workshop is where homebrew files (items, spells, monsters, rooms and more, made by you or sent by somebody) will be checked,
 reviewed and added to a game. It is still being built. **Today it can read a file of what characters are made of, tell every problem in
 it, show what it would add, and with a second switch install it. A game that uses it then has its entries in the lists heroes are
-built from.** There is no screen for the Workshop itself yet. It is off unless you switch it on.
+built from.** The DM does it in the **Homebrew** panel. It is off unless you switch it on.
+
+To write homebrew yourself, start with [the guide for creators and its samples](homebrew-guide.md).
 
 ## Switching it on
 
 Set `DVTT_WORKSHOP=1` in `.env` and run `docker compose up -d` again (the server's own setting is `WORKSHOP=1`). Take the line
 out and start again to switch it off. Switching it on or off changes no game, hero or campaign.
 
-**Installing** needs `DVTT_WORKSHOP_STORE=1` as well (`WORKSHOP_STORE=1`). The server then makes a [database](engineering/sqlite-foundation.md)
-in `<DATA_DIR>/db/`. Without this setting none is made or opened. No backup of a game or campaign holds the database; a
-[backup of the whole installation](backup-and-restore.md) does. With the setting taken out again, what is installed stays on the disk and is not used. If the database cannot be opened, the log says
+**Installing** entries needs `DVTT_WORKSHOP_STORE=1` as well (`WORKSHOP_STORE=1`). The server then makes a [database](engineering/sqlite-foundation.md)
+in `<DATA_DIR>/db/`. Without this setting none is made or opened. [The backup of everything](backup-and-restore.md) holds
+the database. A [saved-game backup](game-backups.md) says which versions the game used, and restoring it brings them back. With the setting taken out again, what is installed stays on the disk and is not used. If the database cannot be opened, the log says
 why, installing answers 503, and the rest of the server runs as always.
+
+## The Homebrew panel
+
+With the Workshop on, the DM has **Homebrew** on the Characters tab, under **Saved-game backups**.
+
+1. **Choose a file**, or paste text. [A PDF](homebrew-pdf.md) is read on your screen, and what it does not say you fill in or skip. For a table, say who made it, which version it is, what its rows are and what each column means, then **Check the table**. The columns
+   it knows are filled in.
+2. Read what is to be put right, by row and column or by entry. What a box can put right is asked for on the spot. Anything else you put right in the file and choose it again, or take only the entries without errors.
+3. **Install** adds exactly the ticked entries. It changes no game.
+4. Under **Installed collections** choose the version this game uses of each, or "not in this game", and press **Use these in this game**. You are asked first when
+   a hero would lose something, and which one counts when two collections have the same entry.
 
 ## What happens to a file
 
@@ -23,9 +36,9 @@ separate worker, one at a time, so a large one does not hold up the table.
 
 | Limit | |
 |---|---|
-| One file | 10 MB, JSON at most 32 levels deep, 20 seconds and 256 MB of memory to look at it |
+| One file | 10 MB, or 60 MB for a ZIP of rooms (150 MB unpacked, a picture 20 MB), JSON at most 32 levels deep, 20 seconds and 256 MB of memory to look at it |
 | Waiting to be checked | 2 for a game, 10 in all |
-| Kept | 20 for a game, 60 in all; each for a day after it was last sent, and never longer than a week |
+| Kept | 20 for a game, 60 in all, of these 3 and 6 with rooms; each for a day after it was last sent, and never longer than a week |
 
 Files past their time are deleted when the server starts and every hour, also while the Workshop is off. A check that was cut short,
 because the server stopped or the table changed game, says so, and the same file can be sent again. You may delete the folder
@@ -44,9 +57,42 @@ while the server is stopped: only files nobody has used yet are lost.
 | `race` | | its numbers, languages, skills and resistances count; `traits` are names, and what they do is read in `text` |
 | `ability` | | a name and a text in the rules lists; the hero builder does not offer it |
 | `subclass` | `subclassOf`, `featuresByLevel` | a path of one of the game's twelve classes: a list of `{ "level": 3, "name": "Shadow Step", "text": "..." }`, beginning at the level that class chooses its path. The hero gets each feature's name at its level; what it does is read at the table |
+| `class` | `hitDie`, `saves`, `skillCount`, `skills`, `featuresByLevel` | a whole new class with its own paths: see [Classes](#classes). Only in a JSON file |
+| `monster` | a whole stat block | the fields of [the monster builder](monster-builder.md), which also writes such files. Only in a JSON file |
 | `effect` | `operations` | what the DM's Effects list puts on a creature: `operations`, `duration`, `stack`, `group`, `removeOn` and `resource`, as in [the effects engine](effects-engine.md). Only in a JSON file. The preview says when the tabletop cannot run it |
 
-New classes and monsters are not read yet.
+### Classes
+
+```json
+{ "kind": "class", "id": "tidecaller", "name": "Tidecaller", "data": {
+  "text": "Keeps the tides.", "hitDie": 8, "saves": ["wis", "con"], "armor": ["light", "shields"], "weapons": ["simple", "trident"],
+  "tools": ["herbalism-kit"], "skillCount": 2, "skills": ["Insight", "Medicine", "Nature", "Survival"],
+  "improvementLevels": [4, 8, 12, 16, 19], "attacksByLevel": [{ "level": 5, "count": 2 }],
+  "featuresByLevel": [{ "level": 1, "name": "Tide Sense", "text": "You feel moving water nearby." }, { "level": 5, "name": "Undertow" }],
+  "casting": { "type": "full", "ability": "wis", "mode": "prepared", "cantrips": [{ "level": 1, "count": 2 }, { "level": 4, "count": 3 }],
+    "lists": ["druid"], "spells": ["srd-5-1:spell:light"] },
+  "pathLevel": 3, "paths": [{ "id": "storm", "name": "Path of Storms", "featuresByLevel": [{ "level": 3, "name": "Thunderhead" }] }],
+  "gear": [{ "id": "srd-5-1:weapon:trident", "quantity": 1 }] } }
+```
+
+| Field | |
+|---|---|
+| `hitDie` | 6, 8, 10 or 12 |
+| `saves` | two abilities |
+| `armor`, `weapons`, `tools` | what the class is trained in: `light`, `medium`, `heavy`, `shields`; `simple`, `martial` or a weapon's id; ids of tools |
+| `skillCount`, `skills` | how many skills are chosen, and from which |
+| `improvementLevels` | when an ability score improvement or a feat comes. Without it: 4, 8, 12, 16 and 19 |
+| `attacksByLevel` | how many attacks the Attack action has from a level on |
+| `casting` | leave it out for a class without spells. `type`: whose slots it has, `full` (a wizard's), `half` (a paladin's) or `pact` (a warlock's). `mode`: `prepared` (level, or half of it, and the ability's modifier) or `known`, which needs `known`, a list like `cantrips`. `lists`: classes whose spells it may take. `spells`: more spells by their ids. A homebrew spell may also name the class's id in its own `classes` |
+| `pathLevel`, `paths` | when a path is chosen, and at least one path. Both or neither |
+| `gear` | what a new hero is given |
+
+The hero builder offers the class with the twelve others, marked homebrew. The numbers above are worked out at every level. **What a
+feature does is read at the table**: the game shows its name and level. A hero keeps a copy of the class it was made with, so another
+version of the collection, or none, changes nothing for it.
+
+Not possible yet: a homebrew class together with a second class, a path for it in another entry or collection, and starting gear to
+choose from.
 
 ## Files of entries
 
@@ -85,6 +131,76 @@ does not say who made it or what a column means, so the DM says so once, in the 
 newest installed version of the same collection, which `against` names; `absent` lists entries that version has and this file has not. `select` chooses entries: `"all"`, `"valid"` for those without an error, or
 a list such as `["item:signal-lens"]`. When a chosen entry needs another one that is not chosen, `needs` names it; nothing is added to the choice by itself.
 
+## Rooms
+
+Rooms come in a ZIP, made with any program. There are two kinds:
+
+- **Finished rooms.** Put the file of [room setups](map-configuration.md) and the pictures of its rooms in one ZIP. A setup finds its picture by the file name,
+  with or without the number this app puts before it. The room gets its walls, doors, lights, areas and grid with the picture. The
+  preview says how many squares the picture is, so you see at once whether the scale is right. A setup without a grid says so: set the scale on the Map tab.
+  A room whose picture is missing is not added; the others can be.
+- **Rooms as they were drawn** with the [map builder](map-drafts.md), in an exported campaign or a ZIP with its folder `content/atlas`. They can be drawn on
+  here. The server needs `MAP_BUILDER=1` for them. Of a whole campaign only the drawn rooms are taken; the campaign itself is imported on the DM dashboard.
+
+Tick the rooms you want and press **Add to this game**. This needs no database, and it adds to the running game only.
+
+- A finished room is a new map in the game's list, under its own address. It replaces no other map, and players hear nothing of it until the game first goes there.
+- A drawn room is a new project on the drawing page. Look at it there and press **Put it in the game**. Nothing is put in the game for you.
+- The same room is added once, however often the file is sent. A changed one is another room beside the first, and nobody playing in the first notices.
+- All the chosen rooms are added, or none when the game has no space for them. Exits to other rooms are not in these files.
+- A ZIP carries the pictures it was given. Send on only what you may.
+
+**Passing rooms on.** Under **Pass homebrew on to another game**, tick rooms of this game and save them as `rooms.zip`, which the Homebrew panel of another
+game or server takes as above. Finished rooms and drawings go in ZIPs of their own.
+
+- A finished room goes with its picture, walls, doors, lights, areas and scale, as they are now. An open door stays open.
+- **What stays behind:** exits to other rooms, creatures, heroes, pins, notes and everything that has happened there. The list says how many exits and tokens a
+  room has here. The region map of a drawing goes with it.
+- A room drawn with a picture nobody has said may be passed on is not saved, with the picture's name. The app knows nothing about the picture of a map you
+  uploaded yourself: that is yours to know.
+- A campaign's own maps are not in the list. They go with the campaign.
+- Together at most 60 MB, which is what another game takes at once.
+
+## One file with everything
+
+Under **Pass homebrew on to another game** the DM ticks installed collections, finished rooms and drawings, and saves them as one ZIP,
+`homebrew.zip`. (Rooms of one kind alone are a `rooms.zip`, as above.) It needs no network on either side: carry it on a stick if you like.
+
+- **A collection goes exactly as it is installed**, one version of it, so the other server knows it for the same one. The homebrew it needs goes along. What
+  comes with the app, such as the basic rules, does not: the other server has it.
+- **Only what may be passed on.** The file's `license` must say `"redistribution": "allowed"`, or `"with-attribution"` with the credit in `attribution`;
+  the same for all it needs. Saying nothing is not a yes. For a table, choose it at **May others have it?** when you explain the columns. An
+  installed version never changes, so to clear one, install a new version that says so.
+- **Everything written in a collection goes along**, also entries for the DM only and fields the app does not know. The list counts the entries for the DM
+  only; they stay marked so. Nothing about this server, its games, heroes or players is in the file.
+- **Taking it in:** choose the ZIP in the Homebrew panel. It lists its parts, what is needed first at the top. **Look at it** shows a part like
+  any file you were sent, and you install it there or leave it. Nothing is installed by itself, and no game uses a collection until you say so.
+- A part that was changed or damaged on the way is named and cannot be used; the others can. `homebrew.json` in the ZIP says of each collection which
+  versions of others it was made with, each by its digest. Each file in the ZIP can also be sent by itself.
+- Heroes are not in it. At most 60 MB together.
+
+## Invited creators
+
+People can send you files without being in a game. This is off unless `DVTT_WORKSHOP_CREATORS=1` is set (`WORKSHOP_CREATORS=1`), and it works only in
+[protected mode](security-model.md), where everybody signs in: at a trusted table a name says nothing about who somebody is.
+
+1. In the Homebrew panel, under **Invited creators**, type a name and press **Make a key**. You may allow only one collection id, and choose how long the key
+   works: 30 days if you do not say. The key is shown once. Give it to them privately, with the server's address and `/send-homebrew.html`.
+2. They open that page, type the key, and send a JSON, CSV or ZIP file with a word to you. They must be able to reach the server, so
+   [the same rules as for players](networking.md) count: a private network, or HTTPS.
+3. You see it under **Invited creators**. **Look at it** opens it like a file you chose yourself. Install it, or write what should be different and
+   press **Send the answer**. The errors that were found are written there for you to change or delete.
+4. They read the answer on their page and send a better version, which takes the place of the first.
+
+- **A key opens that page and nothing else.** With it nobody sees a game, a player, what is installed, or what somebody else sent. They learn that a file was
+  accepted, not where it is used.
+- **Take back** stops a key at once. What was sent stays until you decide, and what is installed stays installed.
+- Each may have 5 files waiting and send 20 a day, each at most 10 MB. A file is deleted once it is accepted, declined or taken back; the
+  record of it, with the answers and the digest of what was installed, stays (the last 500), and **What happened** lists the last steps.
+- Installing something of a file accepts it, also when it is only a part of it.
+- Only a key's hash is kept, in `<DATA_DIR>/workshop-creators/`. The panel's review is the DM's; there are no other reviewers. Nobody is told by mail
+  or message: look at the panel, and they at their page.
+
 ## Installing, and the games that use it
 
 - **You approve what you saw.** The preview has a `digest`, the name of exactly the chosen entries. Installing takes that digest and nothing else: after
@@ -94,16 +210,48 @@ a list such as `["item:signal-lens"]`. When a chosen entry needs another one tha
   what the file says: nobody checks who made it.
 - **Each game uses its own list of versions**, at most one of each collection, with the collections they need. To go back, choose the earlier version. To
   stop using a collection, leave it out. When two collections have the same entry, say which one counts in `choose`.
+- **A file may need the collections that come with the app**: `"dependencies": [{ "source": "srd-5-1", "versions": ["5.1-1"] }]` for the basic rules,
+  or `winter-wonderland` or `halloween-haunted-mansion`, version `1.0.0`, for the monsters of a campaign that is there. A game gets them by itself with
+  the homebrew that needs them, and they are in no list to choose from. The preview says when there is no such version. This is only needed to
+  hold a file to one version: naming an entry such as `srd-5-1:item:torch` works without it.
 - **At the table** its entries are in the rules lists and the hero builder beside the others, marked "homebrew", and their numbers count
   on a hero. An entry marked `dmOnly` is in the DM's lists only. What an entry says and the app does not work out, such as a field it does not
   know, is in `manual` and stands beside the entry in the hero builder as "not worked out by the app".
 - An `effect` is in the DM's Effects list on the token card, under Homebrew, and in no list a player sees. One that is already on a creature stays as it
   was put on, whatever version the game uses later.
+- A `monster` is in the DM's monster list, under Homebrew, with its numbers, its page and what stays with the DM. **Place one** puts it on the map, hidden;
+  **Build encounter here** puts down as many as you say, up to 12, hidden and numbered, on free squares near the middle of the map (it knows no walls: drag them where you want them). It
+  keeps the numbers it had then, its damage and its used powers, whatever version the game uses later: the saved game holds them, so a backup does too.
 - **Another version counts for every hero of that game** the next time the hero is saved or changed. When heroes have an entry the game would lose, the
   change is refused with their names, unless you say `evenIfUsed`; the hero keeps the entry's id, and it counts again when the collection is back.
   A race, a background and a subclass are different: the hero has a copy of them from the day they were chosen, and keeps it.
 - A copy of a game uses the same versions. A hero taken to another game takes only the ids along.
 - An installed version cannot be deleted yet. No saved game, hero, map or campaign file is written by any of this.
+
+## Looking after it
+
+- **Try it first** on a copy: make [a backup](backup-and-restore.md), restore it into a new volume, and switch the Workshop on there. In your own installation switch on `DVTT_WORKSHOP=1` alone at first. Files can
+  then be looked at, and nothing can be installed.
+- **Going back, from small to large.** Choose the earlier version of a collection for the game. Or leave the collection out. Or take both lines out of `.env` and start again: every game plays as before, homebrew
+  stops counting, and what is installed waits on the disk. The last resort is the backup from before, restored into a new volume. It does not have what was played since.
+- **What stays without the Workshop:** creatures on the map with their numbers, effects on a creature, a hero's race, background, path and class, and rooms that were added.
+- **Space.** An installed version takes two to three times the size of its file, so 100 entries are well under 1 MB and the largest file about 30 MB. It is not given back, since a version cannot be deleted yet.
+  Files that wait take at most 900 MB when the waiting room is full of the largest (usually nothing), and those of invited creators at most 50 MB for each and 400 MB together. A room takes the size of its picture.
+- **Backup.** The backup of everything has it all: collections, which game uses what, files that wait, invited creators. A saved-game backup has the game and the names of its versions, not the collections themselves.
+- **Somebody should no longer send files:** press **Take back** beside their name. It counts at once, also for a request that was sent before and is repeated. What they sent stays until you decide. When you do not
+  know who has a key, take all of them back and make new ones; or take out `DVTT_WORKSHOP_CREATORS=1`.
+- **After a crash** nothing is half installed. If you do not know whether an install went through, look at **Installed collections**, or install the same file again: it says that it is there already.
+
+| What fits what | |
+|---|---|
+| The address of the routes | `/api/v1/workshop`. New fields may be added to answers; `capabilities` says what a server can do |
+| A file of entries | `schemaVersion` 1. A higher one is refused, and says that the server needs an update |
+| `homebrew.zip` | `schemaVersion` 1, in the same way. The files in it can always be sent one by one |
+| Rules | `5e-2014`, also written `dnd-5e-2014` |
+| Rooms | [room setups](map-configuration.md) version 1, drawings as [the map builder](map-drafts.md) packs them; drawings need `MAP_BUILDER=1` |
+| Saved games | those of 0.7.0 and later are opened and used with homebrew by a test. Nobody has tried a game with homebrew on an older server: go back with a backup instead |
+
+What was tried and measured is in [the acceptance list](engineering/homebrew-acceptance.md).
 
 ## For programs
 
@@ -113,7 +261,7 @@ The routes are under `/api/v1/workshop/`, and that is their only name. `/api/wor
 `GET /api/v1/workshop/capabilities` answers a connected screen (`x-connection`) or, in protected mode, a signed-in session:
 
 ```json
-{ "version": 1, "role": "dm", "game": "g-1a2b3c4d5e", "operations": ["capabilities", "imports"], "kinds": ["item", "spell", "weapon", "armor", "magic-item", "feat", "background", "race", "ability", "subclass", "effect"], "formats": ["homebrew-json", "csv"] }
+{ "version": 1, "role": "dm", "game": "g-1a2b3c4d5e", "operations": ["capabilities", "imports"], "kinds": ["item", "spell", "weapon", "armor", "magic-item", "feat", "background", "race", "ability", "subclass", "class", "effect", "monster"], "formats": ["homebrew-json", "csv", "rooms-zip", "bundle-zip"] }
 ```
 
 `kinds` and `formats` list what this server can really check. Read them instead of guessing from the app's version.
@@ -126,7 +274,7 @@ The routes are under `/api/v1/workshop/`, and that is their only name. `/api/wor
 
 To send a file, as the DM:
 
-1. `POST /api/v1/workshop/imports` with `{"purpose":"content","fileName":"harbor.json","declaredBytes":4096}` and an `Idempotency-Key`
+1. `POST /api/v1/workshop/imports` with `{"purpose":"content","fileName":"harbor.json","declaredBytes":4096}` (`"purpose":"rooms"` for a ZIP of rooms) and an `Idempotency-Key`
    header, new for every file: 201 with the import and its `Location`. The same key and request again gives the same import.
 2. `PUT /api/v1/workshop/imports/{id}/file` with the bytes: 202. 429 `QUEUE_FULL` says in `Retry-After` when to try again.
 3. `GET /api/v1/workshop/imports/{id}` until `state` is `needs_mapping`, `ready`, `inspected` or `failed`.
@@ -134,6 +282,9 @@ To send a file, as the DM:
    to step 3. Without `If-Match` it is 428, and 412 when the import was changed meanwhile.
 5. `GET /api/v1/workshop/imports/{id}/entries?from=0&limit=100` for what each entry would add.
 6. `DELETE /api/v1/workshop/imports/{id}` when it is no longer needed: 204.
+
+To add the rooms of a ZIP (its `preview` has `rooms: true`), `POST /api/v1/workshop/imports/{id}/install` as below, also without `WORKSHOP_STORE=1`: 201, or 200
+when the game has them all, with `{status, rooms: [{id, name, as, added}], digest}`; `as` is `map` or `drawing`.
 
 With `WORKSHOP_STORE=1` (`operations` then has `install` and `sources`). Both changes take an `Idempotency-Key`; after a lost answer or a 503 send the same
 request with the same key, and it is still done once.
@@ -151,7 +302,7 @@ request with the same key, and it is still done once.
 | `inspected` | it cannot be used at all |
 | `failed` | the look did not finish |
 
-`family` says what it is (`homebrew-json`, `csv`, or something
+`family` says what it is (`homebrew-json`, `csv`, `rooms-zip`, or something
 that belongs elsewhere: `zip`, `map-setup`, `saved-game`, `campaign-rules`, `unknown`), and an `error` among its `findings` says why it cannot
 be used. A finding is `{severity, code, path, message}`; `path` is a JSON Pointer, empty for the whole file. One about an entry has its
 `index`, counted from 0, and `path` is then inside the entry; one about a table has the `row` and `column` a spreadsheet shows. `failed` has an `error` with

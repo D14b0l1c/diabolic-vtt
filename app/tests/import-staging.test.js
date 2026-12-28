@@ -28,7 +28,7 @@ test("a file is told from its bytes, and one that belongs elsewhere is sent ther
   assert.deepEqual(inspect(CSV), { family: "csv", findings: [] });
   assert.deepEqual(told("\ufeffName;Weight\nLens;1\n"), ["csv"], "a byte order mark and semicolons, as a spreadsheet writes them");
   assert.deepEqual(told("\ufeff" + JSON.stringify(PACK)), ["homebrew-json"]);
-  assert.deepEqual(told("PK\u0003\u0004rest"), ["zip", "WRONG_IMPORT"]);
+  assert.deepEqual(told("PK\u0003\u0004rest"), ["zip"]);
   assert.deepEqual(told({ format: "diabolic-vtt-map-setup", version: 1, entries: [] }), ["map-setup", "WRONG_IMPORT"]);
   assert.deepEqual(told({ tokens: [], sheets: [], chat: [] }), ["saved-game", "WRONG_IMPORT"]);
   assert.deepEqual(told({ version: 1, entries: [] }), ["campaign-rules", "WRONG_IMPORT"]);
@@ -210,6 +210,7 @@ for (const mode of ["trusted", "protected"]) test(mode + ": the DM sends, follow
   const dm = { cookie, headers: { "x-connection": (await s.screen(cookie, "role=dm&name=DM")).id } }, player = { cookie: ann, headers: { "x-connection": (await s.screen(ann, "role=player&name=Ann")).id } };
   await s.act(cookie, { type: "sheet", sheet: s.sheet("hero-000001", "Marin") }, dm.headers["x-connection"]);
   await until("the hero is saved", () => fs.readdirSync(path.join(s.data, "saved-heroes")).length > 0);
+  await until("the hero is kept", async () => !Object.keys(hashes(s.data)).some(f => f.endsWith(".tmp"))); // written beside the game, a moment later
   const before = hashes(s.data), content = hashes(s.content);
 
   const [status, job, made] = await announce(s, dm, HOMEBREW);

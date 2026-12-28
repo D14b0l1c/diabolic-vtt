@@ -295,6 +295,7 @@ function connect() {
     if (m.type === "kicked") { es.close(); goHome(); }
     if (m.type === "signedOut") { es.close(); goHome(); } // protected mode: this session was ended (signed out, revoked or expired)
     if (m.type === "rulesCatalog" && typeof Builder !== "undefined") Builder.catalogChanged(m.kind); // someone added to the option lists
+    if (m.type === "hello" && isDM() && typeof WorkshopPanel === "object") WorkshopPanel.joined();
     if ((m.type === "homebrewEffects" || m.type === "hello") && typeof ActiveEffects === "object") ActiveEffects.setHomebrew(m.effects); // a hello has none: the game may be another
     if (m.type === "state" || m.type === "hello") renderChannels();
     // a player's first time here, on a phone: the menu is what they need ("Make a new hero" is in it), not a dark map
@@ -788,7 +789,8 @@ function renderCatalog() {
 function renderMonsterPick() {
   const pick = $("#monsters"), was = pick.value;
   pick.innerHTML = `<option value="">Pick a monster to see its stats...</option>` +
-    catalog.monsters.filter(m => typeof RoomMaterials !== "object" || m.name === was || RoomMaterials.creature(m.name)).map(m => `<option value="${esc(m.name)}">${esc(m.name)}${m.villain ? " (villain)" : ""}</option>`).join("");
+    catalog.monsters.filter(m => typeof RoomMaterials !== "object" || m.name === was || RoomMaterials.creature(m.name)).map(m => `<option value="${esc(m.name)}">${esc(m.name)}${m.villain ? " (villain)" : ""}</option>`).join("") +
+    ((catalog.homebrew || []).length ? `<optgroup label="Homebrew">${catalog.homebrew.map(m => `<option value="brew:${esc(m.brew)}">${esc(m.name)}</option>`).join("")}</optgroup>` : "");
   pick.value = was;
 }
 function renderPalette() {
@@ -1009,7 +1011,7 @@ const flyOwner = t => { const sh = cardSheet(t), hero = sh && sh.role ? SheetRol
 // from an earlier update.
 const cardToken = () => { const t = cardAbout(); return t && t.id === $("#tokCard").dataset.id ? t : undefined; };
 const cardSheet = t => (t.sheetId && (state.sheets || []).find(s => s.id === t.sheetId)) || null;
-const cardMonster = t => catalog.monsters.find(m => t.name.startsWith(m.name)) || (typeof CreatureProfileView === "object" && CreatureProfileView.monsterOf(t)) || undefined;
+const cardMonster = t => (!t.brew && catalog.monsters.find(m => t.name.startsWith(m.name))) || (typeof CreatureProfileView === "object" && CreatureProfileView.monsterOf(t)) || undefined;
 const hpPct = t => t.hpMax ? Math.max(0, Math.min(100, 100 * t.hp / t.hpMax)) : 0;
 // The light a hero carries (the server's "carryLight", engine/carried-light.js): the DM chooses for any hero's token, a
 // player for a hero of their own. It lights a dark room for the players where the DM has vision on; nothing is drawn for it.
@@ -1162,7 +1164,8 @@ $("#tokCard").onclick = e => {
   if (a === "sheet") { const sh = cardSheet(t); return sh && openSheet(sh.id); }
   if (a === "hide") return send({ type: "update", id: t.id, hidden: !t.hidden });
   if (a === "init") return send({ type: "initAdd", map: viewMap(), tokenId: t.id });
-  if (a === "stats") { const mon = cardMonster(t); if (mon) { $("#monsters").value = mon.name; $("#monsters").onchange({ target: $("#monsters") }); } }
+  if (a === "stats" && t.brew) { $("#monsters").value = "brew:" + t.brew; $("#monsters").onchange({ target: $("#monsters"), creature: cardMonster(t) }); }
+  else if (a === "stats") { const mon = cardMonster(t); if (mon) { $("#monsters").value = mon.name; $("#monsters").onchange({ target: $("#monsters") }); } }
 };
 $("#tokCard").onchange = e => {
   const a = e.target.dataset.a, t = cardToken(); if (!t) return;

@@ -159,15 +159,15 @@ const Builder = (() => {
   const DRAW = {
     race: () => drawGroups("race"),
     class() {
-      const rows = C.classRows(B.build, B.derived), all = C.classOptions(B.build, B.derived), single = rows.length === 1, total = B.build.advancement.length;
+      const rows = C.classRows(B.build, B.derived), all = C.classOptions(B.build, B.derived, data.ctx), single = rows.length === 1, total = B.build.advancement.length;
       return `<div class="bd-group"><h4>${single ? "Your class" : "Your classes"}</h4><p class="hint">Your class is what your hero does: it sets hit points, what you are trained with and the features you gain at each level.</p>
-        ${single ? select(`data-first-class="${esc(rows[0].classId)}"`, all.map(c => [c.id, c.name]), rows[0].classId) + `<p class="bd-gives"><b>${esc(rows[0].name)} gives:</b> ${esc(C.classHint(rows[0].classId))}</p>` : ""}
+        ${single ? select(`data-first-class="${esc(rows[0].classId)}"`, all.map(c => [c.id, c.name]), rows[0].classId) + `<p class="bd-gives"><b>${esc(rows[0].name)} gives:</b> ${esc(C.classHint(rows[0].classId, B.build))}</p>` : ""}
         ${rows.map(r => `<div class="bd-level"><span><b>${esc(r.name)}</b> level ${esc(r.level)}${r.subclassName ? ` <small>${esc(r.subclassName)}</small>` : r.level < r.subclassAt ? ` <small>subclass at level ${esc(r.subclassAt)}</small>` : ""}<small>${esc(nextLevel(r.classId))}</small></span>
           <button type="button" data-level-down="${esc(r.classId)}"${total <= 1 ? " disabled" : ""} aria-label="One level less">−</button><button type="button" data-level-up="${esc(r.classId)}"${total >= 20 ? " disabled" : ""} aria-label="One level more">+</button></div>`).join("")}
         <p class="hint">Character level ${total}. Use + and − to set the level.</p></div>
         ${drawGroups("class")}
-        <div class="bd-group"><h4>Another class (multiclass)</h4><p class="hint">Optional, and best left until you know the game. A new class starts at level 1 and adds to your total level.</p>
-        ${select(`data-add-class="1"`, [["", "Add a class..."], ...all.filter(c => !c.taken).map(c => [c.id, c.name + (c.warning ? " (check with your DM)" : "")])], "")}</div>`;
+        ${all.some(c => c.alone && c.taken) ? `<p class="hint">This class is homebrew. The game works out its numbers; what its features do, you play out with your DM. It cannot be combined with another class yet.</p>` : `<div class="bd-group"><h4>Another class (multiclass)</h4><p class="hint">Optional, and best left until you know the game. A new class starts at level 1 and adds to your total level.</p>
+        ${select(`data-add-class="1"`, [["", "Add a class..."], ...all.filter(c => !c.taken && !c.alone).map(c => [c.id, c.name + (c.warning ? " (check with your DM)" : "")])], "")}</div>`}`;
     },
     background: () => drawGroups("background"),
     abilities() {
@@ -201,7 +201,7 @@ const Builder = (() => {
         `<div class="bd-gives"><b>Hit points: ${esc(d.hp.max)}</b> ${esc(d.hp.sources.map(s => s.source + " " + s.value).join(" + "))} · hit dice ${esc(d.hp.hitDiceText)}</div>`;
     },
     equipment() {
-      const first = B.build.advancement[0].classId, kit = Q.starting(first, data.ctx);
+      const first = B.build.advancement[0].classId, kit = Q.starting(first, data.ctx, B.build);
       return Q.summaryHtml(B.derived) + `<div class="bd-group"><h4>What you carry</h4>${Q.rowsHtml(Q.rows(B.build, B.derived, data.ctx))}</div>
         <details class="bd-start"${(B.build.equipment || []).length ? "" : " open"}><summary>Starting equipment</summary>${Q.startingHtml(kit, B.ui.start)}</details>
         ${Q.pickersHtml(Q.pickers(data.ctx))}
@@ -288,7 +288,7 @@ const Builder = (() => {
       if (t.tagName === "SELECT") return t.value === C.CUSTOM ? customForGroup(g) : change(b => C.setChoice(b, g.key, t.value ? [t.value] : [], data.ctx));
       return change(b => C.toggle(b, g, t.value, t.checked, data.ctx));
     }
-    if (d.firstClass) return change(b => C.changeClass(b, d.firstClass, t.value));
+    if (d.firstClass) return change(b => C.changeClass(b, d.firstClass, t.value, data.ctx));
     if (d.addClass) { const o = C.classOptions(B.build, B.derived).find(c => c.id === t.value); if (!o) return;
       return change(b => ({ build: C.addLevel(b, o.id), warning: o.warning })); }
     if (t.id === "bdMethod") return change(b => C.setAbilityMethod(b, t.value));
@@ -310,7 +310,7 @@ const Builder = (() => {
     for (const [key, field] of [["eqEquipped", "equipped"], ["eqAttuned", "attuned"], ["eqOffhand", "offHand"], ["eqBonus", "bonus"], ["eqBase", "baseItemId"], ["eqQty", "quantity"]])
       if (d[key] !== undefined) return change(b => Q.setItem(b, Number(d[key]), { [field]: t.type === "checkbox" ? t.checked : field === "bonus" ? Number(t.value) : t.value }, data.ctx));
     if (d.start !== undefined) { B.ui.start[Number(d.start)] = { key: t.value, picks: [] }; return render(); }
-    if (d.startPick !== undefined) { const i = Number(d.startPick), kit = Q.starting(B.build.advancement[0].classId, data.ctx), sel = B.ui.start[i] = B.ui.start[i] || { key: kit.choices[i].options[0].key, picks: [] }; sel.picks[Number(d.n)] = t.value; return; }
+    if (d.startPick !== undefined) { const i = Number(d.startPick), kit = Q.starting(B.build.advancement[0].classId, data.ctx, B.build), sel = B.ui.start[i] = B.ui.start[i] || { key: kit.choices[i].options[0].key, picks: [] }; sel.picks[Number(d.n)] = t.value; return; }
     // spells
     if (d.spell) return change(b => S.toggleSpell(b, B.derived, data.ctx, d.class, d.spell));
     if (d.ready) return change(b => S.toggleSpell(b, B.derived, data.ctx, d.class, d.ready, { prepare: true }));
@@ -339,7 +339,7 @@ const Builder = (() => {
     if (d.levelUp) return change(b => C.addLevel(b, d.levelUp));
     if (d.levelDown) return change(b => C.removeLevel(b, d.levelDown));
     if (d.pb) return change(b => C.setAbility(b, d.pb, b.baseAbilities[d.pb] + Number(d.d)));
-    if (d.suggest) return change(b => ({ ...b, baseAbilities: C.suggestAbilities(b.advancement[0].classId) }));
+    if (d.suggest) return change(b => ({ ...b, baseAbilities: C.suggestAbilities(b.advancement[0].classId, b) }));
     if (d.custom && d.for) { const g = groupByKey(d.for); return g ? customForGroup(g) : null; }
     if (d.custom === "spell") return customForm("spell", { classes: [d.class] }, made => change(b => S.toggleSpell(b, B.derived, data.ctx, d.class, C.refOf(made), { anyList: true })));
     if (d.any) { const u = B.ui.spells[d.any] = B.ui.spells[d.any] || {}; u.any = !u.any; return render(); }

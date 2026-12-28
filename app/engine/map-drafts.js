@@ -424,6 +424,10 @@ function create({ store, kits = [], now = Date.now, alive = () => true, warn = (
           return { id: b.id, name: b.name, scene: draft.scene, ...(map ? { published: { releaseId: r.id, version: r.version, name: r.name, map, current: r.revision === draft.revision } } : {}) };
         }) }));
     },
+    // the id pack() gives a project of the game, or null
+    sourceOf: (gameId, projectId) => { const p = store.projects().find(p => p.gameId === gameId && p.id === projectId); return p ? sourceOf(p) : null; },
+    // the ids adopt() would leave alone: what the projects of a game were first drawn as
+    adopted: gameId => store.projects().filter(p => p.gameId === gameId).map(sourceOf),
     // Projects from a campaign, or from the game this one is a copy of, become this game's own. One it has already is left alone.
     adopt(gameId, projects) {
       const had = new Set(store.projects().filter(p => p.gameId === gameId).map(sourceOf)); let taken = 0;

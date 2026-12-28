@@ -4,7 +4,7 @@
 const Contract = require("./content-contract.js");
 const Kinds = require("./homebrew-kinds.js");
 
-const LIMITS = Object.freeze({ findings: 1000, changes: 50, shown: 300 });
+const LIMITS = Object.freeze({ findings: 1000, changes: 50, shown: 300, given: 60000 });
 const isObject = v => !!v && typeof v === "object" && !Array.isArray(v);
 const own = (o, k) => isObject(o) && Object.hasOwn(o, k) ? o[k] : undefined;
 const placeOf = e => own(e, "kind") + ":" + own(e, "id");
@@ -21,10 +21,11 @@ function changesBetween(before, after) {
   return out;
 }
 
-// value: a parsed pack. known: Set of the keys that come with the application. installed: the entries of this collection that are there now,
+// value: a parsed pack. known: Set of the keys that come with the application. matched: the collections it needs that are installed in a
+// version it accepts, by id; null when nobody has looked. installed: the entries of this collection that are there now,
 // in the contract's normal form. select: "all", "valid" (whatever has no error) or a list of "<kind>:<id>".
 // already: findings made before, each with the index of its entry (a table's bad cells). nameOf(index): how to call an entry's place.
-function preview(value, { known = new Set(), installed = [], select = "all", already = [], nameOf = i => `Entry ${i + 1}` } = {}) {
+function preview(value, { known = new Set(), matched = null, installed = [], select = "all", already = [], table = false, nameOf = i => `Entry ${i + 1}` } = {}) {
   const findings = [], told = new Set(), blocked = new Set();
   const note = f => {
     const mark = JSON.stringify([f.index, f.path, f.code, f.message]); if (told.has(mark)) return;
@@ -39,7 +40,12 @@ function preview(value, { known = new Set(), installed = [], select = "all", alr
   const places = new Map();
   input.forEach((e, i) => { if (typeof own(e, "id") === "string" && typeof own(e, "kind") === "string") places.set(placeOf(e), [...(places.get(placeOf(e)) || []), i]); });
   for (const [, at] of places) if (at.length > 1) for (const i of at) { const other = at.find(x => x !== i); about(i, "error", "DUPLICATE_ENTRY", "/id", `${nameOf(other)} has the same kind and id. Give one of them another id.`); }
-  input.forEach((e, i) => { const kind = own(e, "kind"); if ((Contract.KINDS.includes(kind) || kind === "creature") && !Kinds.KINDS.includes(kind)) about(i, "error", "KIND_UNSUPPORTED", "/kind", `This server cannot check a ${kind} yet. It reads: ${Kinds.KINDS.join(", ")}.`); });
+  // the rules lists have classes and paths under one name, so these two share their ids
+  for (const [place, at] of places) if (place.startsWith("class:") && places.has("sub" + place)) for (const i of [...at, ...places.get("sub" + place)]) about(i, "error", "DUPLICATE_ENTRY", "/id", `A class and a subclass of this file are both called "${place.slice(6, 90)}". Give one of them another id.`);
+  input.forEach((e, i) => { const kind = own(e, "kind"); if (Contract.KINDS.includes(kind) && !Kinds.KINDS.includes(kind)) about(i, "error", "KIND_UNSUPPORTED", "/kind", `This server cannot check a ${kind} yet. It reads: ${Kinds.KINDS.join(", ")}.`); });
+
+  // a stat block, an effect and a class have parts of their own, which a row of cells cannot hold
+  if (table) input.forEach((e, i) => { const kind = own(e, "kind"); if (["monster", "creature", "effect", "class"].includes(kind)) about(i, "error", "KIND_UNSUPPORTED", "/kind", `A table cannot hold ${kind === "effect" ? "an effect" : kind === "class" ? "a whole class" : "a monster"}. Send it in a JSON file.`); });
 
   // The contract gives no pack while anything is wrong, so the entries with errors are taken out until the rest passes.
   const aside = new Set([...blocked].filter(i => findings.some(f => f.index === i && ["DUPLICATE_ENTRY", "KIND_UNSUPPORTED"].includes(f.code))));
@@ -77,7 +83,7 @@ function preview(value, { known = new Set(), installed = [], select = "all", alr
     }
   }
   (Array.isArray(own(value, "dependencies")) ? value.dependencies : []).forEach((d, i) => {
-    const id = own(d, "source"); if (!pack || [...known].some(k => k.startsWith(Contract.namespaceOf(id) + ":"))) return;
+    const id = own(d, "source"); if (!pack || (matched ? matched.includes(id) : [...known].some(k => k.startsWith(Contract.namespaceOf(id) + ":")))) return;
     const need = own(d, "required") !== false; if (need) packErrors = true;
     note({ severity: need ? "error" : "warning", code: "DEPENDENCY_MISSING", path: `/dependencies/${i}/source`, message: `The collection "${id}" is not installed in a version this one accepts.` + (need ? "" : " The pack works without it.") });
   });
@@ -91,21 +97,28 @@ function preview(value, { known = new Set(), installed = [], select = "all", alr
   // ----- compared with what is there -----
   const there = new Map(installed.map(e => [placeOf(e), e])), summary = { new: 0, changed: 0, unchanged: 0, blocked: 0, unchecked: 0, notChosen: 0 };
   // ("unchecked": the pack itself has an error, which is to be put right first)
+  const wrong = new Map(); for (const f of findings) if (f.severity === "error" && f.index !== undefined) wrong.set(f.index, [...(wrong.get(f.index) || []), f]);
   const entries = input.map((e, index) => {
     const place = placeOf(e), g = blocked.has(index) ? null : good.get(place), selected = select === "all" || wanted(place);
     const changes = g && there.has(place) ? changesBetween(there.get(place), g) : null;
     const status = !g ? (blocked.has(index) ? "blocked" : "unchecked") : !changes ? "new" : changes.length ? "changed" : "unchanged", word = v => typeof v === "string" ? v.slice(0, 120) : null;
     if (!selected) summary.notChosen++; else summary[status]++;
-    return { index, kind: word(own(e, "kind")), id: word(own(e, "id")), name: g ? g.name : word(own(e, "name")), status, selected, ...(g ? { ...(g.dmOnly ? { dmOnly: true } : {}), data: g.data } : {}),
+    return { index, kind: word(own(e, "kind")), id: word(own(e, "id")), name: g ? g.name : word(own(e, "name")), status, selected, ...(g ? { ...(g.dmOnly ? { dmOnly: true } : {}), data: g.data } : blocked.has(index) ? asGiven(e, wrong.get(index) || []) : {}),
       ...(changes && changes.length ? { changes: changes.slice(0, LIMITS.changes), changeCount: changes.length } : {}) };
   });
   const chosen = pack ? pack.entries.filter(e => good.has(placeOf(e)) && wanted(placeOf(e))) : [];
   const usable = !!pack && !packErrors && !needs.length && chosen.length > 0 && !entries.some(e => e.selected && e.status === "blocked");
-  return { usable, summary, needs, entries, findings, ...(pack ? { source: pack.source, packVersion: pack.packVersion, ruleset: pack.ruleset, dependencies: pack.dependencies.map(d => ({ source: d.source, versions: d.versions })) } : {}),
+  return { usable, summary, needs, entries, findings, ...(pack ? { source: pack.source, packVersion: pack.packVersion, ruleset: pack.ruleset, license: pack.license, dependencies: pack.dependencies.map(d => ({ source: d.source, versions: d.versions })) } : {}),
     // an entry the file no longer has stays installed until somebody takes it out
     absent: pack ? [...there.keys()].filter(k => !indexOf.has(k)).sort() : [],
     // what would be installed, word for word, and the name of exactly that
     ...(usable ? { digest: Contract.packDigest({ ...pack, entries: chosen }), pack: Contract.canonicalJson({ ...pack, entries: chosen }) } : {}) };
+}
+
+// An entry with errors, as the file has it, with what is wrong: the page asks for just that (client/homebrew-draft.js).
+function asGiven(e, errors) {
+  const data = own(e, "data"), fits = isObject(data) && JSON.stringify(data).length <= LIMITS.given;
+  return { ...(own(e, "dmOnly") === true ? { dmOnly: true } : {}), ...(fits ? { given: data } : {}), problems: errors.slice(0, 30).map(({ code, path, message }) => ({ code, path, message })) };
 }
 
 // The entries that come back to themselves: place -> the way round.

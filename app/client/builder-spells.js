@@ -204,6 +204,7 @@
     return `<section class="sp-class" data-class="${esc(view.classId)}">${head}<input type="search" class="sp-filter" data-filter="${esc(view.classId)}" placeholder="Find a spell by name" value="${esc(u.filter || "")}">${always}${body || `<p class="hint">No spell matches.</p>`}${bonus}${any}</section>`;
   }
 
-  const api = { casting, status, otherSpells, toggleSpell, toggleBonus, counters, useCounter, rest, countersHtml, restHtml, book, castingHtml, levelName };
+  // a class made at home is known through the hero's build (builder-core.js)
+  const api = { casting: Core.scoped(casting), status: Core.scoped(status), otherSpells, toggleSpell: Core.scoped(toggleSpell), toggleBonus: Core.scoped(toggleBonus), counters, useCounter, rest, countersHtml, restHtml, book, castingHtml, levelName };
   if (node) module.exports = api; else root.BuilderSpells = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);

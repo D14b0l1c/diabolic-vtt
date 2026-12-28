@@ -41,6 +41,8 @@ services:
       WORKSHOP: ${DVTT_WORKSHOP:-}
       # 1 as well: homebrew can be installed. This makes a database in the data volume; a backup of the whole installation holds it (docs/backup-and-restore.md)
       WORKSHOP_STORE: ${DVTT_WORKSHOP_STORE:-}
+      # 1 as well, and only in protected mode: people the DM invites can send homebrew files for review (docs/workshop.md, Invited creators)
+      WORKSHOP_CREATORS: ${DVTT_WORKSHOP_CREATORS:-}
       # empty (the default) = the complete application; or the tools to offer, with commas between them: play, maps, characters,
       # creator. DVTT_TOOLS=play is a table to play at and nothing else (docs/dm-dashboard.md, Choosing the tools)
       SERVER_TOOLS: ${DVTT_TOOLS:-}

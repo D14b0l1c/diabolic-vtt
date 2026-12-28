@@ -1,18 +1,17 @@
 "use strict";
 // What the Workshop knows about each kind of homebrew it can check: the fields of an entry's `data`, and the entries it refers to. The
 // fields are the rules catalog's own (rules-catalog.js), so what passes here is what the game already reads. Pure.
+const crypto = require("node:crypto");
 const RulesCatalog = require("./rules-catalog.js");
 const Rulesets = require("./rulesets.js");
 const Classes = require("./classes-2014.js");
+const HomebrewClass = require("./homebrew-class.js");
 const Effects = require("./effects.js");
 const Live = require("./effects-live.js");
+const Statblock = require("./monster-statblock.js");
 
 const F = RulesCatalog.FIELDS, TEXT = RulesCatalog.LIMITS.packText, NAME = RulesCatalog.LIMITS.name;
-const SCHOOLS = ["abjuration", "conjuration", "divination", "enchantment", "evocation", "illusion", "necromancy", "transmutation"];
-const DAMAGE = ["acid", "bludgeoning", "cold", "fire", "force", "lightning", "necrotic", "piercing", "poison", "psychic", "radiant", "slashing", "thunder"];
-const CLASSES = ["barbarian", "bard", "cleric", "druid", "fighter", "monk", "paladin", "ranger", "rogue", "sorcerer", "warlock", "wizard"];
-const SKILLS = Object.keys(require("./derive-sheet.js").SKILLS);
-const PROPERTIES = ["ammunition", "finesse", "heavy", "light", "loading", "reach", "special", "thrown", "two-handed", "versatile"];
+const { SCHOOLS, DAMAGE, CLASSES, SKILLS, PROPERTIES } = require("./homebrew-fields.js");
 const SIDES = [4, 6, 8, 10, 12, 20, 100];
 
 // A plain number of charges is the most the item holds.
@@ -40,21 +39,29 @@ const KINDS = Object.freeze({
   ability: Object.freeze({ fields: F.ability, required: [] }),
   // a path of one of the game's own classes. The rules catalog lists it as a "class" with subclassOf
   subclass: Object.freeze({ fields: Object.freeze({ subclassOf: F.class.subclassOf, featuresByLevel: features }), required: ["subclassOf", "featuresByLevel"] }),
+  // a whole class with its own paths: homebrew-class.js reads it, field by field
+  class: Object.freeze({ fields: Object.freeze(Object.fromEntries(HomebrewClass.FIELDS.map(k => [k, asIs]))), required: [] }),
   effect: Object.freeze({ fields: EFFECT, required: ["operations"] }),
+  monster: Object.freeze({ fields: Object.freeze({}), required: [] }), // read whole by monster-statblock.js (docs/monster-builder.md)
 });
 const HINTS = { weightLb: 'Write "weight", in pounds.', description: 'Write "text".', damageDice: 'Write "damage".', dc: 'Write "save", with the ability.' };
 const EXPECTED = {
   level: "a whole number from 0 (a cantrip) to 9", weight: "a number of pounds from 0 to 100000", cost: 'an amount and a coin, such as {"amount":5,"unit":"gp"} (cp, sp, ep, gp or pp)',
   damage: "dice such as 2d6 or 1d8+2", save: "str, dex, con, int, wis or cha", attack: "ranged or melee", components: 'a list such as ["V","S","M"]', charges: 'a whole number, or {"max":3,"recharge":"dawn"}',
   subclassOf: "one of the game's classes: " + CLASSES.join(", "), featuresByLevel: 'a list such as [{"level":3,"name":"Shadow Step","text":"..."}]',
-  contents: 'a list such as [{"id":"srd-5-1:item:rope","quantity":1}]', ...Object.fromEntries(["ritual", "concentration", "attunement", "consumable", "tool", "pack", "mountOrVehicle"].map(k => [k, "true or false"])),
+  rarity: 'a list such as ["Uncommon"]', size: "small, medium or large", speed: "a whole number of feet from 0 to 120", darkvision: "a whole number of feet from 0 to 300", weaponKind: "melee or ranged",
+  "weapon.category": "simple or martial", "armor.category": "light, medium, heavy or shield", baseAc: "a whole number from 0 to 30", dex: "full, max2 or none", "race.abilityBonus": 'abilities with whole numbers from -4 to 4, such as {"dex":2,"wis":1}',
+  "feat.abilityBonus": 'abilities with whole numbers from 0 to 2, such as {"dex":1}', "feat.speedBonus": "a whole number of feet from -60 to 60",
+  "item.speed": 'an amount and a unit, such as {"amount":4,"unit":"mph"}', contents: 'a list such as [{"id":"srd-5-1:item:rope","quantity":1}]', ...Object.fromEntries(["ritual", "concentration", "attunement", "consumable", "tool", "pack", "mountOrVehicle"].map(k => [k, "true or false"])),
 };
+const expected = (kind, k) => [kind + "." + k, k].map(x => Object.hasOwn(EXPECTED, x) && EXPECTED[x]).find(Boolean) || "a value the game knows for it";
 const called = kind => (/^[aeiou]/.test(kind) && kind !== "armor" ? "an " : kind === "armor" ? "" : "a ") + kind.replace("-", " ");
 // Fields that are kept and shown, and that no screen works out: whoever runs the table does.
 const MANUAL = { background: ["tools"], "magic-item": ["charges"], item: ["charges"] };
 const pointer = parts => parts.map(p => "/" + p.replace(/~/g, "~0").replace(/\//g, "~1")).join("");
 
 function check(kind, { name, data }) {
+  if (kind === "monster") return Statblock.validate({ name, data });
   const { fields, required } = KINDS[kind], out = [];
   const say = (severity, code, path, message) => out.push({ severity, code, path, message });
   if (name.length > NAME) say("error", "TOO_LARGE", "/name", `The name has ${name.length} characters; ${NAME} is the most.`);
@@ -66,14 +73,14 @@ function check(kind, { name, data }) {
     try { fields[k](v, true, k); }
     catch (e) {
       const inner = /^Invalid ([\w.-]+)$/.exec(e.message);
-      say("error", "BAD_VALUE", pointer(["data", ...(inner ? inner[1].split(".") : [k])]), `"${k}" must be ${Object.hasOwn(EXPECTED, k) ? EXPECTED[k] : "a value the game knows for it"}.`);
+      say("error", "BAD_VALUE", pointer(["data", ...(inner ? inner[1].split(".") : [k])]), `"${k}" must be ${expected(kind, k)}.`);
       continue;
     }
     if (k === "damage") for (const [, count, sides] of v.matchAll(/(\d+)d(\d+)/g))
       if (!SIDES.includes(Number(sides)) || Number(count) < 1) { say("error", "BAD_VALUE", at, `There is no die for "${v}": use d${SIDES.join(", d")}.`); break; }
     if (k === "damageType" && !DAMAGE.includes(v)) say("warning", "UNKNOWN_VALUE", at, `"${v}" is not one of the damage types, so nothing resists it.`);
     if (kind === "spell" && k === "school" && !SCHOOLS.includes(v)) say("warning", "UNKNOWN_VALUE", at, `"${v}" is not one of the eight schools of magic.`);
-    if (kind === "spell" && k === "classes") v.forEach((c, i) => { if (!CLASSES.includes(c)) say("warning", "UNKNOWN_VALUE", at + "/" + i, `"${c}" is not a class the game has, so nobody is offered the spell for it.`); });
+    if (kind === "spell" && k === "classes") v.forEach((c, i) => { if (!CLASSES.includes(c)) say("warning", "UNKNOWN_VALUE", at + "/" + i, `"${c}" is not one of the game's twelve classes. The spell is offered to a homebrew class only if that is its id.`); });
   }
   const each = (k, allowed, say2) => Array.isArray(data[k]) && data[k].forEach((v, i) => { if (!allowed.includes(v)) say("warning", "UNKNOWN_VALUE", `/data/${k}/${i}`, say2(v)); });
   if (kind === "weapon") each("properties", PROPERTIES, v => `"${v}" is not a weapon property the game knows, so it changes nothing.`);
@@ -89,6 +96,10 @@ function check(kind, { name, data }) {
       seen.add(same);
     });
     if (!data.featuresByLevel.some(f => f.level === first)) say("error", "BAD_VALUE", "/data/featuresByLevel", `There is nothing at level ${first}, when a ${data.subclassOf} chooses this path.`);
+  }
+  if (kind === "class") {
+    if (data.subclassOf !== undefined && data.subclassOf !== null) say("error", "BAD_VALUE", "/data/subclassOf", 'A path of a class the game has is an entry of the kind "subclass". The paths of a new class go in its "paths".');
+    HomebrewClass.read(data, (at, words) => say("error", / is missing\.$/.test(words) ? "FIELD_MISSING" : "BAD_VALUE", "/data" + at, words));
   }
   if (kind === "effect" && data.operations) {
     // which operation it is, when one of them is the trouble
@@ -110,20 +121,29 @@ function check(kind, { name, data }) {
 }
 
 // The entries an entry cannot do without: [{ ref, path }]. Only asked of an entry that passed its check.
-const refsOf = (kind, data) => kind === "item" && data.contents ? data.contents.map((c, i) => ({ ref: c.id, path: `/data/contents/${i}/id` })) : [];
+const refsOf = (kind, data) => kind === "item" && data.contents ? data.contents.map((c, i) => ({ ref: c.id, path: `/data/contents/${i}/id` }))
+  : kind === "class" ? [...(data.gear || []).map((g, i) => ({ ref: g.id, path: `/data/gear/${i}/id` })), ...((data.casting && data.casting.spells) || []).map((ref, i) => ({ ref, path: `/data/casting/spells/${i}` }))] : [];
 
 // The same for the database, which keeps them as links between entries. What the app's own rules hold is not in there: those are left out.
 const CORE = Rulesets.list().map(r => r.coreNamespace + ":");
-const references = Object.freeze({ item: e => refsOf("item", e.data).filter(r => !CORE.some(c => r.ref.startsWith(c))).map(r => ({ ...r, relation: "contains" })) });
+const linked = (kind, relation) => e => refsOf(kind, e.data).filter(r => !CORE.some(c => r.ref.startsWith(c))).map(r => ({ ...r, relation }));
+const references = Object.freeze({ item: linked("item", "contains"), class: linked("class", "offers") });
 // An installed entry as the rules catalog lists it, or null for a kind it does not have here. What the game does not work out is
 // listed in `manual`, in words, so that somebody at the table can.
 function optionOf({ kind, id, name, dmOnly, data }) {
-  if (!Object.hasOwn(KINDS, kind) || kind === "effect") return null; // effects are in no rules list (presetOf)
+  if (!Object.hasOwn(KINDS, kind) || kind === "effect" || kind === "monster") return null; // these are in no rules list (presetOf, creatureOf)
   const out = { kind, id, name: name.replace(/[<>]/g, "").trim().slice(0, NAME) || id, text: typeof data.text === "string" ? data.text : "" };
   if (dmOnly) out.dmOnly = true;
   for (const [k, read] of Object.entries(KINDS[kind].fields)) { if (data[k] == null) continue; const v = read(data[k], false, k); if (v !== undefined) out[k] = v; }
   const words = (v, k) => k === "charges" ? [typeof v === "number" ? v : v.max ?? v.roll, v.recharge && "back at " + v.recharge].filter(x => x !== undefined && x !== "").join(", ") : typeof v === "string" ? v : typeof v === "number" || typeof v === "boolean" ? String(v) : Array.isArray(v) && v.every(x => ["string", "number"].includes(typeof x)) ? v.join(", ") : JSON.stringify(v);
   const manual = Object.entries(data).filter(([k, v]) => v !== null && k !== "text" && (!Object.hasOwn(KINDS[kind].fields, k) || (Object.hasOwn(MANUAL, kind) && MANUAL[kind].includes(k)))).slice(0, 20).map(([k, v]) => (k + ": " + words(v, k)).slice(0, 200));
+  if (kind === "class") {
+    const made = HomebrewClass.read(data); if (!made) return null;
+    const told = (list, of = "") => list.filter(f => f.text).map(f => `${of}Level ${f.level}, ${f.name}. ${f.text}`);
+    for (const k of HomebrewClass.FIELDS) delete out[k];
+    Object.assign(out, made); manual.unshift("what its features do");
+    out.text = [out.text, ...told(data.featuresByLevel), ...(data.paths || []).flatMap(p => told(p.featuresByLevel, p.name + ". "))].filter(Boolean).join("\n\n").slice(0, TEXT);
+  }
   if (kind === "subclass") {
     manual.unshift("what its features do");
     out.kind = "class";
@@ -137,5 +157,14 @@ function presetOf({ id, name, data }, key) {
   const d = effectOf(key.length <= 120 ? key : id, name, data);
   return { ...d, hint: [typeof data.text === "string" ? data.text.slice(0, 600) : "", Live.notLive(d)].filter(Boolean).join(" ") };
 }
+// An installed monster as the table plays it: its profile (engine/creature-profiles.js), its page, and what stays with the DM.
+// The id is a digest of what it plays, so a creature on the map can keep it when the game takes another version.
+function creatureOf({ name, data }) {
+  const read = Statblock.check({ ...data, name }); if (!read.data) return null;
+  const { profile: made, byHand } = Statblock.compile(read.data), { token, tokenNames, powersNote, note: _file, ...profile } = made; // these name files of a campaign
+  const note = [read.data.form === "levels" ? "" : Statblock.markdown(read.data), byHand.length ? "## The DM's part\n\n" + byHand.map(x => "- " + x).join("\n") : ""].filter(Boolean).join("\n\n");
+  profile.name = read.data.name;
+  return { id: crypto.createHash("sha256").update(JSON.stringify([profile, note])).digest("hex").slice(0, 32), name: read.data.name, profile, note };
+}
 const validators = Object.freeze(Object.fromEntries(Object.keys(KINDS).map(k => [k, entry => check(k, entry)])));
-module.exports = { KINDS: Object.freeze(Object.keys(KINDS)), validators, refsOf, references, optionOf, presetOf, fieldsOf: kind => Object.keys(KINDS[kind].fields) };
+module.exports = { KINDS: Object.freeze(Object.keys(KINDS)), validators, refsOf, references, optionOf, presetOf, creatureOf, fieldsOf: kind => Object.keys(KINDS[kind].fields) };

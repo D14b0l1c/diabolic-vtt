@@ -12,17 +12,18 @@ const Growth = require("./hero-growth");
 const Notes = require("./feature-notes-2014");
 const Classes = require("./classes-2014");
 const HeroSpells = require("./hero-spells");
-const { CLASSES } = require("./character-build");
 
 const SKILLS = Classes.listClasses().find(c => c.id === "bard").skills;
 const LANGUAGES = ["Common", "Dwarvish", "Elvish", "Giant", "Gnomish", "Goblin", "Halfling", "Orc", "Abyssal", "Celestial", "Draconic", "Deep Speech", "Infernal", "Primordial", "Sylvan", "Undercommon"];
-const KNOWN_CASTERS = ["bard", "ranger", "sorcerer", "warlock"];
+const Spellcasting = require("./spellcasting-2014");
+const knowsSpells = id => Spellcasting.knownLimits(id, 1).mode === "known";
 const isObj = v => !!v && typeof v === "object" && !Array.isArray(v);
 const clone = v => JSON.parse(JSON.stringify(v));
 const lower = s => String(s || "").toLowerCase();
 const text = (v, max) => (typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, max) : "");
 const usesText = u => (u ? " (" + u.max + " / " + String(u.recharge).replace(/-/g, " ") + ")" : "");
-const classRows = sheet => (Array.isArray(sheet && sheet.classes) ? sheet.classes : []).filter(c => c && CLASSES.includes(c.classId) && Number.isInteger(c.level));
+const casts = id => !!Classes.getClass(id).spellAbility;
+const classRows = sheet => (Array.isArray(sheet && sheet.classes) ? sheet.classes : []).filter(c => c && Classes.isClass(c.classId) && Number.isInteger(c.level));
 
 // What was added by hand or from the catalog with this tool, each with the key remove() takes.
 function added(sheet, catalogs) {
@@ -47,10 +48,10 @@ function options(sheet, catalogs) {
       push({ ref: "feature:" + r.classId + ":" + s.id + ":" + Growth.slug(name), kind: "feature", name, note: Notes.note(Growth.slug(name), r.classId), level: Number(level), from: s.name + " " + level, ...(subs[r.classId] === s.id ? {} : { other: true }) });
   }
   for (const f of Array.isArray(catalogs && catalogs.feats) ? catalogs.feats : []) push({ ref: "feat:" + f.id, kind: "feat", name: f.name, note: text(f.prerequisite ? "Needs: " + f.prerequisite : f.note || "", 200) });
-  for (const s of Array.isArray(catalogs && catalogs.spells) ? catalogs.spells : []) push({ ref: "spell:" + s.id, kind: "spell", name: s.name, level: s.level, note: (s.level ? "Level " + s.level : "Cantrip") + " · " + (s.classes || []).join(", "), mine: rows.some(r => (s.classes || []).includes(r.classId)) });
+  for (const s of Array.isArray(catalogs && catalogs.spells) ? catalogs.spells : []) push({ ref: "spell:" + s.id, kind: "spell", name: s.name, level: s.level, note: (s.level ? "Level " + s.level : "Cantrip") + " · " + (s.classes || []).join(", "), mine: rows.some(r => Spellcasting.onList(s, r.classId)) });
   for (const n of SKILLS) push({ ref: "skill:" + n, kind: "skill", name: n, note: "Skill" });
   for (const n of LANGUAGES) push({ ref: "language:" + n, kind: "language", name: n, note: "Language" });
-  return { list, added: added(sheet, catalogs), classes: rows.map(r => ({ classId: r.classId, name: Classes.getClass(r.classId).name, level: r.level })), casts: rows.some(r => HeroSpells.CASTERS.includes(r.classId)) };
+  return { list, added: added(sheet, catalogs), classes: rows.map(r => ({ classId: r.classId, name: Classes.getClass(r.classId).name, level: r.level })), casts: rows.some(r => casts(r.classId)) };
 }
 
 // entry: { ref } for something of the list, or by hand { kind, name, note?, uses?: { max, recharge }, level? (a spell's),
@@ -105,13 +106,13 @@ function add(sheet, catalogs, entry) {
     if (refId && !def) throw new Error("That spell is not in the list.");
     if (!def && !name) throw new Error("Give the spell a name.");
     const level = def ? def.level : Number.isInteger(entry.level) && entry.level >= 0 && entry.level <= 9 ? entry.level : 0;
-    const rows = classRows(sheet).filter(r => HeroSpells.CASTERS.includes(r.classId));
+    const rows = classRows(sheet).filter(r => casts(r.classId));
     const caster = rows.find(r => r.classId === entry.classId) || (def && rows.find(r => (def.classes || []).includes(r.classId))) || rows[0] || null;
     const id = def ? def.id : Growth.slug(name).slice(0, 50) || "spell", mine = built ? (next.build.spells || []) : [...((isObj(next.casting) && next.casting.spells) || []), ...(growth.spells || [])];
     if (mine.some(s => (isObj(s) ? s.id : s) === id)) throw new Error((def ? def.name : name) + " is already on this hero.");
     const hand = def ? {} : { name, level, castingTime: "1 action", ...(note ? { note, description: [note] } : {}) };
     let item;
-    if (caster) item = { id, classId: caster.classId, ...hand, ...(level > 0 && !KNOWN_CASTERS.includes(caster.classId) ? { prepared: true } : {}), ...(!def || !(def.classes || []).includes(caster.classId) ? { anyList: true } : {}), ...(uses ? { uses } : {}), added: true };
+    if (caster) item = { id, classId: caster.classId, ...hand, ...(level > 0 && !knowsSpells(caster.classId) ? { prepared: true } : {}), ...(!def || !(def.classes || []).includes(caster.classId) ? { anyList: true } : {}), ...(uses ? { uses } : {}), added: true };
     // a hero with no spell slots casts it a number of times a day: once, when nothing else was said
     else item = { id, ...hand, ability: ["int", "wis", "cha"].includes(sheet.spellAbil) ? sheet.spellAbil : "int", ...(level > 0 ? { uses: uses || { max: 1, recharge: "long-rest" } } : {}), added: true, ...(built ? { source: "added" } : {}) };
     if (built) next.build.spells = [...(next.build.spells || []), item];
@@ -175,4 +176,6 @@ function remove(sheet, catalogs, key) {
   return { sheet: next, name: found.name };
 }
 
-module.exports = Object.freeze({ SKILLS, LANGUAGES, options, added, add, remove });
+// the class of a hero may be one made at home, which its build carries
+const own = fn => (sheet, ...rest) => Classes.within(isObj(sheet) ? sheet.build : null, () => fn(sheet, ...rest));
+module.exports = Object.freeze({ SKILLS, LANGUAGES, options: own(options), added, add: own(add), remove: own(remove) });

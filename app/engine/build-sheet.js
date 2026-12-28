@@ -9,7 +9,9 @@
 //   overHands    the weapons and shields a build marks as held that two hands cannot hold
 // Pure: no I/O, no clock, no randomness.
 const { deriveSheet, toLegacySheet, heldHands, cleanOverrides, cleanRaceCustom, cleanUses, CONDITIONS } = require("./derive-sheet");
-const { normalizeBuild, CLASSES, ABILITIES } = require("./character-build");
+const { normalizeBuild, ABILITIES } = require("./character-build");
+const Classes = require("./classes-2014");
+const Homebrew = require("./homebrew-class");
 const { normalizeDefinition } = require("./effects");
 const { EXTRA_SUBCLASSES } = require("./feature-notes-2014");
 const Origins = require("./content-origins");
@@ -64,7 +66,7 @@ const table = (keyOk, check, max) => v => {
   return out;
 };
 const dice = any(v => (typeof v === "string" && /^(\d{1,2}d\d{1,3}|\d{1,3})$/.test(v) ? v : undefined), int(0, 999));
-const bonus = int(-10, 10), ability = oneOf(...ABILITIES), classKey = k => CLASSES.includes(k), word = max => k => new RegExp("^[A-Za-z][A-Za-z0-9-]{0," + (max - 1) + "}$").test(k);
+const bonus = int(-10, 10), ability = oneOf(...ABILITIES), classKey = k => Classes.isClass(k), word = max => k => new RegExp("^[A-Za-z][A-Za-z0-9-]{0," + (max - 1) + "}$").test(k);
 const abilityMap = (lo, hi) => shape(Object.fromEntries(ABILITIES.map(k => [k, int(lo, hi)])));
 const uses = v => cleanUses(v) || undefined;
 // the numbers an item, a feat or a feature may add (docs/derive-sheet.md, "Inline and campaign entries")
@@ -81,7 +83,7 @@ const ITEM = { id, name: str(80), note: str(200), equipped: bool, attuned: bool,
   consumable: bool, ...BAG };
 const FEAT = { id, name: str(80), prerequisite: str(200), uses, note: str(400), added: bool, ...BAG };
 const FEATURE = { id, name: str(80), source: str(60), level: int(1, 20), uses, note: str(400), added: bool, values: table(word(30), any(int(-100000, 100000), str(60)), 12), ...BAG };
-const SPELL = { id, name: str(80), classId: oneOf(...CLASSES), source: v => (typeof v === "string" && /^[a-z][a-z0-9-]{0,39}$/.test(v) ? v : undefined), prepared: bool, arcanum: bool, anyList: bool,
+const SPELL = { id, name: str(80), classId: v => (Classes.isClass(v) ? v : undefined), source: v => (typeof v === "string" && /^[a-z][a-z0-9-]{0,39}$/.test(v) ? v : undefined), prepared: bool, arcanum: bool, anyList: bool,
   ability, level: int(0, 9), school: str(30), ritual: bool, concentration: bool, castingTime: str(160), range: str(80), components: names(3, 2), duration: str(80), classes: names(12, 30),
   description: names(10, 600), damage: dice, damageType: str(20), attack: oneOf("ranged", "melee"), save: ability, beams: bool, uses, note: str(400), added: bool };
 // one inline entry: an object with at least an id or a name
@@ -102,10 +104,12 @@ const PARTS = {
   equipment: list(400, ref(ITEM)), spells: list(400, ref(SPELL)), feats: list(40, ref(FEAT)), features: list(40, ref(FEATURE)), conditions: list(20, condition), effects: list(32, effect),
   // campaign entries looked up before the catalogs. Subclasses and backgrounds are checked in full by the engine's own
   // catalogs (subclasses-2014.js, backgrounds-2014.js) each time the sheet is derived; here they are only counted.
-  custom: shape({ weapons: list(40, entry(ITEM)), armor: list(40, entry(ITEM)), items: list(40, entry(ITEM)), spells: list(40, entry(SPELL)), feats: list(40, entry(FEAT)),
+  // A class made at home is one, whole (homebrew-class.js).
+  custom: shape({ classes: list(1, v => Homebrew.clean(v) || undefined), weapons: list(40, entry(ITEM)), armor: list(40, entry(ITEM)), items: list(40, entry(ITEM)), spells: list(40, entry(SPELL)), feats: list(40, entry(FEAT)),
     features: list(40, entry(FEATURE)), subclasses: list(20, v => (isObj(v) ? v : undefined)), backgrounds: list(20, v => (isObj(v) ? v : undefined)) }),
 };
-function cleanBuild(raw) {
+function cleanBuild(raw) { return Classes.within(raw, () => cleaned(raw)); }
+function cleaned(raw) {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) throw new TypeError("Invalid build");
   const b = {};
   for (const k of KEYS) if (raw[k] !== undefined && raw[k] !== null) b[k] = plain(raw[k]);
@@ -113,6 +117,8 @@ function cleanBuild(raw) {
   for (const k of ["choices", "custom", "background", "overrides"]) if (b[k] !== undefined && (typeof b[k] !== "object" || Array.isArray(b[k]))) throw new TypeError("Invalid " + k);
   for (const [k, check] of Object.entries(PARTS)) if (b[k] !== undefined) { const v = check(b[k]); if (v === undefined) delete b[k]; else b[k] = v; }
   if (b.origins !== undefined) { b.origins = Origins.clean(b.origins); if (!b.origins.length) delete b.origins; }
+  // a class made at home stays only while the hero has a level in it
+  if (b.custom && b.custom.classes && Array.isArray(b.advancement) && !b.custom.classes.some(c => b.advancement.some(e => isObj(e) && e.classId === c.id))) delete b.custom.classes;
   // Overrides: only the numbers the sheet and the builder offer to change, each a whole number in its range (OVERRIDES in
   // derive-sheet.js). Any other key or number is left out, so a sheet stored before this rule still saves.
   if (b.overrides) {
