@@ -15,9 +15,7 @@
   const FORMAT = "diabolic-vtt-homebrew", SCHEMA_VERSION = 1;
   // What a pack may hold. Being listed here does not make a kind playable: each builder says what it supports.
   const KINDS = Object.freeze(["item", "weapon", "armor", "spell", "ability", "feat", "class", "subclass", "race", "background", "condition",
-    "monster", "companion", "map", "encounter", "handout"]);
-  // Kinds that keys in today's catalogs also use. A key may name them; a pack may not hold them.
-  const KEY_KINDS = Object.freeze([...KINDS, "magic-item", "subrace", "effect"]);
+    "monster", "companion", "map", "encounter", "handout", "magic-item", "subrace", "effect"]);
   // The engine's catalog says "creature" for a monster. Both are read, "monster" is written.
   const publicKind = kind => kind === "creature" ? "monster" : kind;
   const engineKind = kind => kind === "monster" ? "creature" : kind;
@@ -75,7 +73,7 @@
     const parts = typeof text === "string" && text.length <= 200 ? text.split(":") : [];
     if (parts.length !== 3) return null;
     const [namespace, kind, id] = [parts[0], publicKind(parts[1]), parts[2]];
-    return isSlug(namespace) && KEY_KINDS.includes(kind) && isSlug(id) ? { namespace, kind, id } : null;
+    return isSlug(namespace) && KINDS.includes(kind) && isSlug(id) ? { namespace, kind, id } : null;
   }
   function formatKey({ namespace, kind, id } = {}) {
     const text = [namespace, kind, id].every(x => typeof x === "string") ? [namespace, publicKind(kind), id].join(":") : "";
@@ -365,7 +363,7 @@
     return "rel_" + digestOf(canonicalJson([sourceKey, rules.id, digest])).slice(7, 39);
   }
 
-  return Object.freeze({ FORMAT, SCHEMA_VERSION, KINDS, KEY_KINDS, RESERVED, BUILT_IN, SHARING, REDISTRIBUTION, TRANSPORT, LIMITS, CODES,
+  return Object.freeze({ FORMAT, SCHEMA_VERSION, KINDS, RESERVED, BUILT_IN, SHARING, REDISTRIBUTION, TRANSPORT, LIMITS, CODES,
     publicKind, engineKind, namespaceOf, parseKey, formatKey, parsePin, formatPin, isDigest, pointer, filePath, canonicalJson,
     checkPack, mayRedistribute, digestOf, packDigest, releaseId });
 });
