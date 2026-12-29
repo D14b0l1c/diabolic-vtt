@@ -55,3 +55,17 @@ for (const pack of ["winter-wonderland", "halloween-haunted-mansion"]) {
     assert.equal(g.steps.length, raw.steps.length);
   });
 }
+
+test("the server starts and says it once when the guide names a note, map, event or picture that is gone, or a folder", async t => {
+  const { server } = require("./server-test-kit.js"), root = fs.mkdtempSync(path.join(require("node:os").tmpdir(), "vtt-guide-")), content = path.join(root, "content"), data = path.join(root, "data");
+  for (const d of [path.join(content, "content"), path.join(content, "NPCs"), data]) fs.mkdirSync(d, { recursive: true });
+  fs.writeFileSync(path.join(content, "content", "dm-guide.json"), JSON.stringify({ version: 1, title: "Guide", steps: [
+    { id: "a", title: "A", map: "Attic", say: { note: "NPCs/Gone.md" }, buttons: [{ type: "picture", label: "P", ref: "gone.png" }, { type: "event", label: "E", ref: "gone" }] },
+    { id: "b", title: "B", say: { note: "NPCs" } }, { id: "c", title: "C", do: ["Look."] }] }));
+  fs.writeFileSync(path.join(content, "content", "room-materials.json"), "{"); // another file the campaign may have broken: said as well
+  const s = server(t, { root, data, content });
+  await s.start();
+  for (const what of ["map Attic", "text to read for it", "picture gone.png", "event gone"]) assert.equal(s.output.split(`step "a": the campaign has no ${what}.`).length, 2, what + " is said once: " + s.output);
+  assert.match(s.output, /step "b": the campaign has no text to read for it\./);
+  assert.match(s.output, /content\/room-materials\.json/);
+});
