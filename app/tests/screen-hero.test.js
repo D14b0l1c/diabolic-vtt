@@ -90,3 +90,11 @@ test("the DM looks at a group's map and comes back, a watching window follows th
   assert.match(story, /data-team-send="all"/);
   assert.match(story, /teamSend === "all"\) \{.*mayMeet\(url\)\) sendTold\(\{ type: "map", url \}\)/);
 });
+
+test("a state that comes while the page is still being read is drawn once, when every script is there", () => {
+  const js = fs.readFileSync(path.join(__dirname, "../client/app.js"), "utf8"), from = js.indexOf("let renderWaits"), body = js.slice(from, js.indexOf("\n", js.indexOf("function renderAll()", from))), later = [], drawn = [];
+  const names = [...new Set([...body.matchAll(/render\w+(?=\(\))/g)].map(m => m[0]))].filter(n => !["renderAll", "renderLater"].includes(n)), document = { readyState: "loading", addEventListener: (e, f) => later.push([e, f]) };
+  const all = new Function("document", "state", "RegionMap", "DmModes", ...names, body + "; return renderAll;")(document, {}, undefined, undefined, ...names.map(n => () => { drawn.push(n); }));
+  all(); all(); assert.deepEqual([drawn, later.map(l => l[0])], [[], ["DOMContentLoaded"]]);
+  document.readyState = "interactive"; later[0][1](); assert.ok(drawn.includes("renderEncounterControls")); assert.equal(drawn.length, new Set(drawn).size);
+});

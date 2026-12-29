@@ -311,7 +311,10 @@ function connect() {
 // Everything a state update redraws. Also used when this screen changes what it looks at (a player switching hero), so that
 // no part of the page is left showing the previous hero's room.
 function renderState(newMap) { if (typeof followGroup === "function" && followGroup()) newMap = true; renderMap(newMap); renderSheets(); renderMonster(); renderAll(); }
-function renderAll() { if (typeof RegionMap === "object") RegionMap.offered(state); renderInit(); renderStory(); renderTokCard(); renderClock(); renderRoomJump(); renderEncounterControls(); renderMonsterCombat(); renderLairGroups(); renderLairCombatGuide(); if (typeof DmModes === "object") DmModes.render(); /* Phase 3 modes: Combat by itself, the workspace follows the room (dm-modes.js) */ if (typeof renderExits === "function") renderExits(); if (typeof renderCombatTab === "function") renderCombatTab(); }
+// The first state may come while the page's later scripts are still being read (a quick reload): it is drawn once they are there.
+let renderWaits = false;
+function renderLater() { if (!renderWaits) document.addEventListener("DOMContentLoaded", () => { renderWaits = false; renderAll(); }, { once: true }); renderWaits = true; }
+function renderAll() { if (document.readyState === "loading") return renderLater(); if (typeof RegionMap === "object") RegionMap.offered(state); renderInit(); renderStory(); renderTokCard(); renderClock(); renderRoomJump(); renderEncounterControls(); renderMonsterCombat(); renderLairGroups(); renderLairCombatGuide(); if (typeof DmModes === "object") DmModes.render(); /* Phase 3 modes: Combat by itself, the workspace follows the room (dm-modes.js) */ if (typeof renderExits === "function") renderExits(); if (typeof renderCombatTab === "function") renderCombatTab(); }
 // DM only, and only when the party has split up: one button per room that has heroes in it
 function renderRoomJump() {
   const box = $("#roomJump"), rooms = new Map();
