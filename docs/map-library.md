@@ -27,7 +27,7 @@ A server keeps up to 500 maps this way.
 
 ## Add to a campaign or game
 
-**Add to a campaign or game** puts a copy there. Your map and the copy have nothing to do with each other afterwards: change one, and the other stays as it is.
+**Add to a campaign or game** puts a copy there. A change you make to your map afterwards does not go there by itself. **Add it to the same game again** while that game is open, and the page asks whether to update the copy or add a second one. An update gives the rooms in the game your drawing as it is now; heroes, doors and what was explored stay ([what stays and what is asked](map-publishing.md#bringing-a-change-into-the-game)). New rooms come in beside them; a room that got another size comes in as a new map. A game that got your map in an earlier version of Diabolic VTT gets a second copy, as does a campaign.
 
 - **The game that is running:** each room becomes a map of the game, and the drawing is there too. A room with a name the game has already gets a number behind it. Players hear nothing of it until you play the room.
 - **A game that is not running:** the map waits for it. When the game is opened, its rooms are on the Map tab.

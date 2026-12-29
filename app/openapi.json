@@ -5854,7 +5854,7 @@
             "dmConnection": []
           }
         ],
-        "description": "The body is the picture the DM's screen drew of the board. The room becomes a new map of the running game, which players are not told of until it is played; a map made of the board before stays as it is. All of it is done or nothing. Only on a server started with `MAP_BUILDER=1`; otherwise 404. In every mode the DM's own open screen is needed (`x-connection`).",
+        "description": "The body is the picture the DM's screen drew of the board. The room becomes a new map of the running game, which players are not told of until it is played; a map made of the board before stays as it is, unless `replace` names it: then that map takes the drawing at the same address, and heroes, doors and what was explored stay. All of it is done or nothing. Only on a server started with `MAP_BUILDER=1`; otherwise 404. In every mode the DM's own open screen is needed (`x-connection`).",
         "parameters": [
           {
             "name": "id",
@@ -5904,6 +5904,24 @@
                 "on",
                 "off"
               ]
+            }
+          },
+          {
+            "name": "replace",
+            "in": "query",
+            "required": false,
+            "description": "The address of the map in the game that takes this drawing: one that this board was put at. The picture has to be of the same kind (PNG, JPEG, WebP) as the one there.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "overwrite",
+            "in": "query",
+            "required": false,
+            "description": "With `replace`: also when the walls or lights of the map were changed in the game itself.",
+            "schema": {
+              "const": "1"
             }
           }
         ],
@@ -6003,7 +6021,7 @@
             "$ref": "#/components/responses/MethodNotAllowed"
           },
           "409": {
-            "description": "Nothing was changed. STALE_REVISION: the board was changed in the meantime, and `revision` is the one it has now. DRAFT_IN_USE: another screen is editing it. OPERATION_REUSED, NOTHING_TO_UNDO, NOTHING_TO_REDO, STALE_CONNECTION. `TOOL_DISABLED`: the map tools are switched off on this server.",
+            "description": "Nothing was changed. STALE_REVISION: the board was changed in the meantime, and `revision` is the one it has now. DRAFT_IN_USE: another screen is editing it. OPERATION_REUSED, NOTHING_TO_UNDO, NOTHING_TO_REDO, STALE_CONNECTION. `TOOL_DISABLED`: the map tools are switched off on this server. With `replace`: MAP_GONE (the map is not in the game, or not made of this board), CHANGED_IN_GAME (send `overwrite=1` to go on), ROOM_SIZE (other squares than the map there) or PICTURE_KIND.",
             "content": {
               "application/json": {
                 "schema": {
@@ -26999,7 +27017,7 @@
         ],
         "summary": "Put a copy of a map in a game or a campaign",
         "security": [],
-        "description": "Name one of the two. The running game and a campaign get each room as a map that can be played; a game that is not running gets them when it is next opened. Your map and the copy have nothing to do with each other afterwards. A repeated request adds nothing. Only on a server started with `MAP_BUILDER=1`; otherwise 404. For whoever may use the DM's dashboard; no game has to be open (docs/map-library.md).",
+        "description": "Name one of the two. The running game and a campaign get each room as a map that can be played; a game that is not running gets them when it is next opened. A later change of your map does not reach the copy by itself; `there: \"update\"` brings it into the running game. A repeated request adds nothing. Only on a server started with `MAP_BUILDER=1`; otherwise 404. For whoever may use the DM's dashboard; no game has to be open (docs/map-library.md).",
         "parameters": [
           {
             "name": "x-screen",
@@ -27067,6 +27085,18 @@
                   "sight": {
                     "type": "boolean",
                     "description": "Whether players see only what their heroes see there. On when left out."
+                  },
+                  "there": {
+                    "enum": [
+                      "copy",
+                      "ask",
+                      "update"
+                    ],
+                    "description": "What to do when the game has a copy of this map: add another (when left out), refuse with ALREADY_THERE, or update the newest copy, which needs the game to be running. Without a copy each adds one."
+                  },
+                  "overwrite": {
+                    "type": "boolean",
+                    "description": "With `there: \"update\"`: also when the copy was changed in the game itself."
                   }
                 },
                 "required": [
@@ -27103,6 +27133,10 @@
                     "templateVersion": {
                       "type": "integer",
                       "minimum": 0
+                    },
+                    "updated": {
+                      "const": true,
+                      "description": "The copy in the game was updated."
                     }
                   },
                   "required": [
@@ -27147,7 +27181,7 @@
             "$ref": "#/components/responses/MethodNotAllowed"
           },
           "409": {
-            "description": "OPERATION_REUSED, MAP_CHANGED, READ_ONLY_CAMPAIGN or CREATE_SESSION_OPEN. `TOOL_DISABLED`: the map tools are switched off on this server.",
+            "description": "OPERATION_REUSED, MAP_CHANGED, READ_ONLY_CAMPAIGN or CREATE_SESSION_OPEN. `TOOL_DISABLED`: the map tools are switched off on this server. ALREADY_THERE, NOT_OPEN (the game to update is not running) or CHANGED_IN_GAME, with `there`.",
             "content": {
               "application/json": {
                 "schema": {

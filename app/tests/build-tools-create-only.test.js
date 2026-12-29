@@ -30,3 +30,15 @@ test("Build can be chosen only in a Create session", () => {
   assert.equal(ctx.DmModes.current(), "play");
   assert.equal(tab.dataset.mode, "play");
 });
+
+test("the DM can change the room of a game being played, until going back to playing", () => {
+  const classes = new Set(["no-build"]), store = {}, button = { textContent: "", attr: {}, setAttribute(k, v) { this.attr[k] = v; }, addEventListener(_, f) { this.press = f; } };
+  const classList = { contains: c => classes.has(c), toggle: (c, on) => (on ? classes.add(c) : classes.delete(c)) }, tab = { dataset: {} };
+  const ctx = { document: { body: { classList }, getElementById: id => (id === "mapChange" ? button : null), querySelector: () => tab }, localStorage: { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = v; } } };
+  vm.createContext(ctx); vm.runInContext(read("map-tab-mode.js"), ctx); vm.runInContext(read("dm-modes.js"), ctx);
+  ctx.DmModes.building(false); assert.equal(button.textContent, "Change this room");
+  button.press(); assert.deepEqual([ctx.DmModes.current(), tab.dataset.mode, button.textContent, button.attr["aria-pressed"]], ["build", "build", "Back to playing", "true"]);
+  ctx.DmModes.building(false); assert.equal(ctx.DmModes.current(), "build", "the next news of the game does not take it away");
+  button.press(); assert.deepEqual([ctx.DmModes.current(), tab.dataset.mode, classes.has("no-build"), button.textContent], ["play", "play", true, "Change this room"]);
+  const html = read("index.html"); assert.match(html, /id="mapChangeRow"[^>]*hidden/); assert.ok(html.indexOf('data-tab="map"') < html.indexOf('id="mapChangeRow"'));
+});

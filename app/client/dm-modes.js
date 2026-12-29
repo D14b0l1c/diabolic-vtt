@@ -33,9 +33,18 @@
   const write = (k, v) => { const s = store(); try { if (s) s.setItem(k, String(v)); } catch (e) {} };
   const dm = () => typeof isDM === "function" && isDM();
   // Building the map (Build, here and in the Map tab) belongs to a Create session. index.html starts with "no-build", and
-  // app.js says which kind of game this is: a game being played shows none of it (style.css).
+  // app.js says which kind of game this is: a game being played shows none of it (style.css), until the DM presses "Change this
+// room" in the Map tab. That is for this screen, and until "Back to playing" is pressed or the page is loaded again.
   const canBuild = () => { const d = doc(), c = d && d.body && d.body.classList; return !(c && c.contains("no-build")); };
+  let changing = false;
+  function change(on) {
+    // the wall editor closes with the tools, and asks about what is not saved; with a No the tools stay
+    const editor = on ? null : byId("mapEditorPanel"); if (editor && !editor.hidden) { byId("mapEditorCancel").click(); if (!editor.hidden) return; }
+    changing = !!on; building(changing); if (changing) set("build", "click");
+  }
   function building(on) {
+    const b = byId("mapChange"); if (b) { b.textContent = changing ? "Back to playing" : "Change this room"; b.setAttribute("aria-pressed", String(changing)); }
+    on = on || changing;
     const d = doc(); if (d && d.body) d.body.classList.toggle("no-build", !on);
     if (typeof MapTabMode === "object" && MapTabMode) MapTabMode.set(on && mode === "build" ? "build" : "play", true);
     if (!on && mode === "build") { mode = "play"; write(KEY, mode); }
@@ -160,10 +169,11 @@
 
   // ---------- the page ----------
   for (const m of MODES) { const b = byId("dmMode" + LABELS[m]); if (b && b.addEventListener) b.addEventListener("click", () => set(m, "click")); }
+  const ch = byId("mapChange"); if (ch && ch.addEventListener) ch.addEventListener("click", () => change(!changing));
   const toggle = byId("sceneModeToggle"); if (toggle && toggle.addEventListener) toggle.addEventListener("click", () => fold(!folded()));
   const autoBox = byId("setDmModeAuto");
   if (autoBox) { autoBox.checked = autoOn(); if (autoBox.addEventListener) autoBox.addEventListener("change", () => { write(AUTO_KEY, autoBox.checked ? "1" : "0"); if (!autoBox.checked) auto = null; }); }
   paint();
   if (typeof MapTabMode === "object" && MapTabMode) { const want = mode === "build" ? "build" : "play"; if (MapTabMode.current() !== want) MapTabMode.set(want, true); }
-  root.DmModes = Object.freeze({ KEY, AUTO_KEY, FOLD_KEY, MODES, SECTIONS, TABS, stored, current, set, mapModeChanged, fold, folded, reveal, autoOn, render, workspace, clearPrepared, canBuild, building });
+  root.DmModes = Object.freeze({ KEY, AUTO_KEY, FOLD_KEY, MODES, SECTIONS, TABS, stored, current, set, mapModeChanged, fold, folded, reveal, autoOn, render, workspace, clearPrepared, canBuild, building, change });
 })(this);

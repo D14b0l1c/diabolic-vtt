@@ -12,11 +12,23 @@ The room setup (walls, doors, lights, areas) stays on the server as for every ma
 
 ## Drawing on
 
-A map in the game never changes because its drawing does. Putting the room in again makes another map, "v2", beside the first; whoever plays on the first goes on. Heroes, doors opened and what was explored stay with the map they belong to.
+A map in the game never changes by itself because its drawing does. When you want it to, there are two buttons.
+
+## Bringing a change into the game
+
+**Update the map in the game** gives the map that is there the new drawing. It stays the same map: heroes, pins, ways out and what was explored stay where they are, and the players on it see the new picture at once.
+
+- **Doors** stay as they are at the table, open, locked or found, unless you changed that door in the drawing itself.
+- **Changed in the game?** When the walls or lights of the map were changed with **Edit walls and lights** in the game, or the map comes from an earlier version, the page asks first: the drawing's walls and lights take their place.
+- **Another size?** A room with other squares than the map there cannot take its place, as what stands on it would move. Put it in as a new map.
+
+**Put it in as a new map** makes another map, "v2", beside the first; whoever plays on the first goes on. Later updates go to the one put in last.
+
+A map from [the Map Builder's own page](map-library.md) is updated from there: add it to the open game again and choose to update it. A small change to one wall, door or light needs no drawing: **Change this room** in the Map tab ([how](map-builder-guide.md#in-a-game-being-played)).
 
 ## All of it or nothing
 
-The server checks that the picture belongs to the drawing as it is now and that the game can play it. The room setup and the sight setting are written first and the picture takes its place among the maps last, which is what makes it a map. If anything fails before that, it is taken back. The same request sent again makes no second map.
+The server checks that the picture belongs to the drawing as it is now and that the game can play it. The room setup and the sight setting are written first and the picture takes its place among the maps last, which is what makes it a map. If anything fails before that, it is taken back. The same request sent again makes no second map. An update that fails leaves the map, its walls and its picture as they were.
 
 ## In a campaign
 

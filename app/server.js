@@ -77,7 +77,7 @@ const CampaignSend = require("./engine/campaign-send.js");
 const BuilderLibrary = require("./engine/builder-library.js"), BuilderKinds = require("./engine/builder-kinds.js"), HomebrewBuilder = require("./engine/homebrew-builder.js"); // what is made with the builders (docs/builder-library.md)
 const Creator = require("./engine/campaign-creator.js"), CampaignPackage = require("./engine/campaign-package.js"); // the Campaign Creator (docs/campaign-creator.md)
 const CampaignTheme = require("./engine/campaign-theme.js");
-const MapDrafts = require("./engine/map-drafts.js"), MapDraftFiles = require("./engine/map-draft-files.js"), MapKits = require("./engine/map-kits.js"), MapAtlasPack = require("./engine/map-atlas-pack.js"), AirRules = require("./engine/environment-rules.js"), VerticalMovement = require("./engine/vertical-movement.js"), BackupParts = require("./engine/backup-parts.js"), MapFile = require("./engine/map-file.js"), CampaignMap = require("./engine/campaign-map.js"), Atlas = require("./engine/atlas.js"), AtlasTravel = require("./engine/atlas-travel.js"), Environment = require("./engine/environment.js"); // rooms being drawn (docs/map-drafts.md)
+const MapUpdate = require("./engine/map-update.js"), MapDrafts = require("./engine/map-drafts.js"), MapDraftFiles = require("./engine/map-draft-files.js"), MapKits = require("./engine/map-kits.js"), MapAtlasPack = require("./engine/map-atlas-pack.js"), AirRules = require("./engine/environment-rules.js"), VerticalMovement = require("./engine/vertical-movement.js"), BackupParts = require("./engine/backup-parts.js"), MapFile = require("./engine/map-file.js"), CampaignMap = require("./engine/campaign-map.js"), Atlas = require("./engine/atlas.js"), AtlasTravel = require("./engine/atlas-travel.js"), Environment = require("./engine/environment.js"); // rooms being drawn (docs/map-drafts.md)
 
 // Where the games are kept (storage/legacy/chosen.js): in files; or, off unless GAME_STORAGE or EXPERIMENTAL_DATABASE asks for it, in the
 // database (docs/engineering/sqlite-foundation.md). The games are moved there first when they have to be, the database is opened, and this
@@ -719,6 +719,7 @@ function catalog() {
     const match = f.match(/^[a-f0-9]{24}-(.+)\.(png|jpg|webp)$/);
     if (match) maps.push(uploadedMapEntry(f, nonShadowingMapName(mapNames[f] || match[1], maps), mapDimensions(path.join(MAP_UPLOADS, f))));
   }
+  if (typeof mapReleases !== "undefined") for (const m of maps) { const r = mapReleases[m.custom ? decodeURIComponent(m.url.slice(13)) : m.url]; if (r && r.pic) m.pic = r.pic; } // a picture that was changed at its address
   let books = [];
   if (fs.existsSync(path.join(SRD, "SRD_CC_v5.1.pdf"))) books.push({ name: "Free rules: System Reference Document 5.1", url: "/srd/SRD_CC_v5.1.pdf" });
   try { books = books.concat(fs.readdirSync(BOOKS).filter(f => /\.pdf$/i.test(f)).sort().map(f => ({ name: f.replace(/\.pdf$/i, ""), url: "/books/" + encodeURIComponent(f) }))); } catch {}
@@ -12367,7 +12368,7 @@ function writeMapReleases(all) { keepFiles(path.join(GAME_DIR, "map-releases.jso
 // A drawn room becomes a map of the game (engine/map-drafts.js publish). Everything it needs is on the disk before its picture gets its
 // place among the maps, which is the one step that makes it a map: when anything before that fails, it is all taken back.
 function installDrawnMap({ key, name, ext, bytes, configurationFor, sight, release }) {
-  const files = fs.readdirSync(MAP_UPLOADS, { withFileTypes: true }).filter(f => f.isFile()), there = files.find(f => f.name.startsWith(key + "-"));
+  const files = fs.readdirSync(MAP_UPLOADS, { withFileTypes: true }).filter(f => f.isFile()), there = files.find(f => mapReleases[f.name]?.id === release.id) || files.find(f => f.name.startsWith(key + "-") && (!mapReleases[f.name] || mapReleases[f.name].homebrew)); // (one whose drawing was changed since is another room now)
   if (there) return "/map-uploads/" + encodeURIComponent(there.name);
   const full = m => { throw new MapDrafts.DraftError(507, "MAP_STORAGE_FULL", m + " Delete maps you do not need first."); };
   if (files.length >= MAP_COUNT_LIMIT) full("The game has " + MAP_COUNT_LIMIT + " maps of its own, which is the most it keeps.");
@@ -12378,7 +12379,7 @@ function installDrawnMap({ key, name, ext, bytes, configurationFor, sight, relea
   try {
     const configuration = configurationFor(url);
     writeMapConfiguration(url, configuration);
-    writeMapReleases({ ...mapReleases, [file]: release });
+    writeMapReleases({ ...mapReleases, [file]: { ...release, ...MapUpdate.marks(resolvedMapConfig(url).configuration) } });
     if (sight && hasVisionSetup(configuration)) { state.visionEnabled[url] = true; save(true); }
     keepFiles(path.join(MAP_UPLOADS, file)); writeUploadedMap(path.join(MAP_UPLOADS, file), bytes);
   } catch (e) {
@@ -12388,6 +12389,48 @@ function installDrawnMap({ key, name, ext, bytes, configurationFor, sight, relea
     throw e;
   }
   dropVision(url); refreshMapClients(state.visionEnabled[url] === true); // the DM's status line says whether vision is on
+  return url;
+}
+// The newer drawing of a room takes the place of the one in the game, at the same address: heroes, doors, pins, ways out and what was
+// explored stay. Only for a map of the game's own, or of its own copy of a campaign. Where its picture is, or null:
+function drawnMapFile(url) {
+  const at = typeof url === "string" ? url : ""; let file = null;
+  try { file = at.startsWith("/map-uploads/") ? safeJoin(MAP_UPLOADS, decodeURIComponent(at.slice(13))) : at.startsWith("/content/Lairs/images/") && GAME_RECORD && GAME_RECORD.layout !== "root" ? safeJoin(path.join(CONTENT, "Lairs", "images"), decodeURIComponent(at.slice(22))) : null; } catch {}
+  return file && validMap(at) && fs.existsSync(file) ? file : null;
+}
+// has the room the same shape and as many squares as the map there? What stands on it stays on its square then
+function sameRoom(file, squarePx, bytes, nextPx) {
+  const room = mapDimensions(file), size = imageDimensions(bytes);
+  return Math.abs(room.width / room.height - size.width / size.height) <= .01 && !(squarePx && Math.abs(room.width / squarePx - size.width / nextPx) > .1);
+}
+const releaseKey = url => url.startsWith("/map-uploads/") ? decodeURIComponent(url.slice(13)) : url; // in map-releases.json
+// what is remembered of the setup that was put in; of a campaign's room, the setup that the campaign has
+function drawnMapMarks(url) {
+  const had = mapReleases[releaseKey(url)]; if (had && had.setup) return had;
+  const shipped = url.startsWith("/content/") ? MapConfiguration.resolveConfiguration(url, () => null, () => readShippedMapConfig(MapConfiguration.campaignFilename(url))).configuration : null; return shipped ? MapUpdate.marks(shipped) : had;
+}
+const drawnMapChanged = url => MapUpdate.changed(resolvedMapConfig(url).configuration, drawnMapMarks(url));
+function updateDrawnMap({ url, ext, bytes, configurationFor, sight, release, overwrite }) {
+  const no = (code, m, more) => { throw new MapDrafts.DraftError(409, code, m, more); }, file = drawnMapFile(url), key = releaseKey(url); if (!file) no("MAP_GONE", "That map is not in the game any more. Put the room in as a new map.");
+  const kind = path.extname(file).toLowerCase(); if (kind !== "." + ext) no("PICTURE_KIND", "The picture has to be of the same kind as the one in the game.", { mime: TYPES[kind] });
+  const now = resolvedMapConfig(url).configuration, had = drawnMapMarks(url), next = MapConfiguration.validateEnvelope(MapUpdate.keepPlay(configurationFor(url), now, had), url);
+  if (!sameRoom(file, now && now.grid && now.grid.squareSizePx, bytes, next.grid.squareSizePx)) no("ROOM_SIZE", "The room has another size or other squares than the map in the game, so what stands there would move. Put it in as a new map.");
+  if (!overwrite && MapUpdate.changed(now, had)) no("CHANGED_IN_GAME", "The walls or lights of this map were changed in the game itself, or it is from an earlier version. An update takes the drawing's instead.");
+  const old = fs.readFileSync(file), own = roomSetups.load(GAME_ID, url), releases = mapReleases, seen = state.visionEnabled[url], grid = mapGridText(url), before = mapReleases[key];
+  const pic = ((before && before.pic) || 0) + 1; // so that no screen goes on with the picture it has
+  try {
+    writeMapConfiguration(url, next);
+    writeMapReleases({ ...mapReleases, [key]: { ...release, ...MapUpdate.marks(configurationFor(url)), pic } });
+    if (sight && seen === undefined && !hasVisionSetup(now) && hasVisionSetup(next)) state.visionEnabled[url] = true;
+    save(true);
+    keepFiles(file); SafeWrite.replaceFile(file, bytes, { retries: 20 });
+  } catch (e) {
+    const undo = f => { try { f(); } catch (x) { if (x.code !== "ENOENT") console.error("A map that was not updated is not wholly as it was", x); } };
+    undo(() => { if (!fs.readFileSync(file).equals(old)) SafeWrite.replaceFile(file, old, { retries: 20 }); }); undo(() => own === null ? roomSetups.remove(GAME_ID, url) : roomSetups.save(GAME_ID, url, own));
+    undo(() => { if (mapReleases !== releases) writeMapReleases(releases); }); if (seen === undefined) delete state.visionEnabled[url]; undo(() => save());
+    throw e;
+  }
+  mapDimensionCache.delete(file); mapConfigChanged(url, grid, false); refreshMapClients(true); broadcast({ type: "mapConfiguration" }, true);
   return url;
 }
 function refreshMapClients(includeState) {
@@ -13526,7 +13569,7 @@ function mapProjectRoute(req, res, url, p) {
   if (templates) return req.method === "POST" ? post(201, (c, input) => mapDrafts.addTemplate(owner(), templates[1], input)) : wrongMethod("POST");
   if (template) return req.method === "GET" ? answer(200, () => mapDrafts.template(owner(), template[1], template[2])) : req.method === "POST" ? post(200, (c, input) => mapDrafts.dropTemplate(owner(), template[1], template[2], input)) : wrongMethod("GET, POST");
   if (boards) return req.method === "POST" ? post(201, (c, input) => mapDrafts.createBoard(owner(), boards[1], input)) : wrongMethod("POST");
-  if (draft) return req.method === "GET" ? answer(200, c => mapDrafts.draft(owner(), draft[1], draft[2], c.id)) : wrongMethod("GET");
+  if (draft) return req.method === "GET" ? answer(200, c => { const d = mapDrafts.draft(owner(), draft[1], draft[2], c.id); return d.published ? { ...d, published: { ...d.published, there: !!drawnMapFile(d.published.url) } } : d; }) : wrongMethod("GET");
   if (look) return req.method === "POST" ? post(200, (c, input) => mapDrafts.preview(owner(), look[1], input)) : wrongMethod("POST");
   // the body is the picture the DM's screen drew of the board, the address says of which revision
   if (own && (publish || release)) return fail(res, 404, "NOT_FOUND", "There is no such API address."); // no game has these maps: see add
@@ -13535,9 +13578,9 @@ function mapProjectRoute(req, res, url, p) {
     const c = asker();
     if (!c || !c.dm) return answer(200, null);
     return body(req, res, MapDrafts.LIMITS.assetBytes, b => answer(200, () => {
-      const q = url.searchParams, names = [...q.keys()], revision = q.get("expectedRevision");
-      if (new Set(names).size !== names.length || !/^\d{1,15}$/.test(revision || "") || ![null, "on", "off"].includes(q.get("sight"))) throw new MapDrafts.DraftError(400, "BAD_REQUEST", "Send operationId, boardId, expectedRevision and sight (on or off) once each.");
-      return withDrawings(() => mapDrafts.publish(owner(), publish[1], { ...Object.fromEntries(q), expectedRevision: Number(revision), ...(q.has("sight") ? { sight: q.get("sight") === "on" } : {}) }, drawnPicture(b), { install: installDrawnMap }));
+      const q = url.searchParams, names = [...q.keys()], revision = q.get("expectedRevision"), { overwrite, ...asked } = Object.fromEntries(q);
+      if (new Set(names).size !== names.length || !/^\d{1,15}$/.test(revision || "") || ![null, "on", "off"].includes(q.get("sight")) || ![null, "1"].includes(q.get("overwrite"))) throw new MapDrafts.DraftError(400, "BAD_REQUEST", "Send operationId, boardId, expectedRevision and sight (on or off) once each.");
+      return withDrawings(() => mapDrafts.publish(owner(), publish[1], { ...asked, expectedRevision: Number(revision), ...(q.has("sight") ? { sight: q.get("sight") === "on" } : {}) }, drawnPicture(b), { install: installDrawnMap, update: r => updateDrawnMap({ ...r, overwrite: overwrite === "1" }) }));
     }), r => fail(r, 413, "TOO_LARGE", "A picture may be at most 20 MB."));
   }
   if (atlas) {
@@ -13618,9 +13661,9 @@ function mapLibraryRoute(req, res, url, p, { answer, post, wrongMethod, asker })
   }
   return fail(res, 404, "NOT_FOUND", "There is no such API address.");
 }
-function addMapTo(req, url, { game, campaign }, id, { operationId, pictures = {}, sight = true }) {
+function addMapTo(req, url, { game, campaign }, id, { operationId, pictures = {}, sight = true, there = "copy", overwrite = false }) {
   const L = MapDrafts.LIBRARY, map = mapDrafts.projects(L).find(x => x.id === id) || noMap(404, "NO_PROJECT", "There is no such map any more.");
-  if (typeof operationId !== "string" || !/^[A-Za-z0-9_-]{1,56}$/.test(operationId) || !pictures || typeof pictures !== "object" || Array.isArray(pictures) || typeof sight !== "boolean") noMap(400, "BAD_REQUEST", "operationId is 1 to 56 letters, digits, hyphens or underscores; pictures has one for each room; sight is true or false.");
+  if (typeof operationId !== "string" || !/^[A-Za-z0-9_-]{1,56}$/.test(operationId) || !pictures || typeof pictures !== "object" || Array.isArray(pictures) || typeof sight !== "boolean" || !["copy", "ask", "update"].includes(there) || typeof overwrite !== "boolean") noMap(400, "BAD_REQUEST", "operationId is 1 to 56 letters, digits, hyphens or underscores; pictures has one for each room; sight is true or false.");
   if (!map.boards.length) noMap(422, "NO_ROOMS", "This map has no room yet. Open it and make one first.");
   const drawn = new Map();
   for (const b of map.boards) {
@@ -13628,6 +13671,26 @@ function addMapTo(req, url, { game, campaign }, id, { operationId, pictures = {}
     const text = Object.hasOwn(pictures, b.id) ? pictures[b.id] : null; if (typeof text !== "string" || !/^[A-Za-z0-9+/]+={0,2}$/.test(text)) noMap(400, "NO_PICTURE", "The picture of “" + b.name + "” is missing.");
     const bytes = Buffer.from(text, "base64"); if (bytes.length > MapDrafts.LIMITS.assetBytes) noMap(413, "TOO_LARGE", "The picture of “" + b.name + "” is larger than 20 MB."); drawn.set(b.id, drawnPicture(bytes));
   }
+  // This map was added there before: ask says so, update takes the rooms that are there up to the drawing, copy adds another.
+  const had = game && there !== "copy" ? mapDrafts.cameFrom(game.id, id, operationId) : null;
+  if (had && there === "ask") noMap(409, "ALREADY_THERE", "“" + had.name + "” is in this game already.", { open: game.id === GAME_ID });
+  if (had && game.id !== GAME_ID) noMap(409, "NOT_OPEN", "Open that game first: a map that is played can only be updated while its game is open.");
+  if (had) return withDrawings(() => {
+    adoptDrawings();
+    // the map that a room is in the game; none when the room was made anew in another size, or its picture is of another kind: it comes in beside that one then
+    const url = b => {
+      const at = mapDrafts.placed(game.id, had.id, b).findLast(r => drawnMapFile(r.url))?.url, pic = drawn.get(b), grid = at && resolvedMapConfig(at).configuration?.grid; if (!at) return undefined;
+      return path.extname(drawnMapFile(at)).toLowerCase() === "." + pic.ext && sameRoom(drawnMapFile(at), grid && grid.squareSizePx, pic.bytes, pic.width / mapDrafts.squares(L, id, b)[0]) ? at : undefined;
+    }, changed = map.boards.map(b => b.id).filter(b => url(b) && drawnMapChanged(url(b)));
+    if (!overwrite && changed.length) noMap(409, "CHANGED_IN_GAME", "The walls or lights of a room of this map were changed in the game itself. An update takes the drawing's instead.");
+    const made = mapDrafts.renew(L, id, game.id, had.id, { overwrite }), maps = [];
+    for (const b of map.boards) {
+      const replace = url(b.id), expectedRevision = made.revisions[b.id], key = operationId + "-" + b.id.slice(-6), done = mapDrafts.placed(game.id, had.id, b.id).find(r => r.operationId === key);
+      if (done) maps.push(done.name); // asked again after a lost answer
+      else maps.push(mapDrafts.publish(game.id, had.id, { operationId: key, boardId: b.id, expectedRevision, sight, ...(replace ? { replace } : {}) }, drawn.get(b.id), { install: installDrawnMap, update: r => updateDrawnMap({ ...r, overwrite: true }) }).name);
+    }
+    return { game: game.id, waits: false, updated: true, maps };
+  });
   if (game && game.id !== GAME_ID) { mapDrafts.copyToWait(L, id, { operationId, name: map.name }, game.id, drawn, sight); return { game: game.id, waits: true, maps: [] }; }
   if (game) return withDrawings(() => {
     adoptDrawings(); const made = mapDrafts.copyProject(L, id, { operationId, name: map.name }, game.id), maps = [];
