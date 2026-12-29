@@ -223,6 +223,8 @@ jobs:
         run: docker build --pull --build-arg GIT_COMMIT=${GITHUB_SHA::12} --build-context licenses=. -t "$IMAGE" app
       - name: List what the image is built on, every license with its text
         run: node tools/distribution/image-manifest.js --out "$RUNNER_TEMP/image.spdx.json" --image "$IMAGE"
+      - name: Gather the source code that goes with the image (one trial, taken out again)
+        run: node tools/distribution/image-sources.js --out "$RUNNER_TEMP/sources.tar" --image "$IMAGE" && tar -tf "$RUNNER_TEMP/sources.tar"
       - name: Start a throwaway container
         run: >-
           docker run -d --name "$CONTAINER"
