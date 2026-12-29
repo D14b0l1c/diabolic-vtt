@@ -15580,6 +15580,7 @@ function restAsk(sh, ask) {
 function shortRestTold(sh) { const message = Powers.shortRest(sh); chat({ sys: true, text: message }); return { message }; }
 // ----- where the campaign lets the heroes rest, and the hard fights it warns of (engine/rest-rules.js; content/rest-rules.json) -----
 // Read again when the file or the maps change.
+function briefly(fn) { let kept = null; return () => { if (!kept) { kept = { is: fn() }; queueMicrotask(() => { kept = null; }); } return kept.is; }; } // one answer for everything done in one go
 var restFile; // var: read by functions that may run before this line is reached
 function restRules() {
   if (typeof CONTENT === "undefined" || typeof RestRules === "undefined") return null; // (tests run parts of this file on their own)
@@ -15603,14 +15604,16 @@ function mapSecure(map, away) {
 }
 // why the campaign does not let this hero rest where it stands, and why any rule of the game does not; "" when it may
 function campaignRestOff(sh, kind) {
-  const rules = restRules(); if (!rules || !sheetToken(sh)) return "";
+  const rules = restRulesNow(); if (!rules || !sheetToken(sh)) return "";
   return RestRules.refusal(rules, kind, mapOfHero(sh), mapSecure, m => publicRoomLabel(m, "the next room").replace(/^\d+ /, ""));
 }
 const restRefused = (sh, kind) => (typeof nightRestOff === "function" && nightRestOff(sh, kind)) || (typeof atlasNoRest === "function" && atlasNoRest(sh)) || campaignRestOff(sh, kind);
+// (every player's screen asks this at each update: the files behind it are looked at once for all of them)
+const restAtlases = briefly(() => typeof atlasNoRest === "function" && gameAtlases().length > 0), restRulesNow = briefly(restRules);
 // for a player's screen: why its hero cannot rest here, by kind (outside a fight, which the screen knows of itself)
 function restView(c) {
   const sh = doorHero(c); if (!sh || !sheetToken(sh) || state.init[mapOfHero(sh)]) return null;
-  const long = restRefused(sh, "long"), short = restRefused(sh, "short");
+  const air = restAtlases() ? atlasNoRest(sh) : "", off = kind => (typeof nightRestOff === "function" && nightRestOff(sh, kind)) || air || campaignRestOff(sh, kind), long = off("long"), short = off("short");
   return long || short ? { ...(long ? { long } : {}), ...(short ? { short } : {}) } : null;
 }
 // ----- before a hard fight -----
