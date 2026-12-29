@@ -7,7 +7,7 @@ The monsters of a campaign as one file, for someone who wants the creatures with
 | `winter-wonderland-monsters.json` | 23 | `campaigns/winter-wonderland/content/monster-profiles/` | CC BY-NC 4.0 |
 | `halloween-haunted-mansion-monsters.json` | 20 | `app/monster-profiles/` | CC BY-NC 4.0 |
 
-`tools/distribution/build-release.js` makes them with the other [release files](release-downloads.md). The code is `tools/distribution/monster-collections.js`. The contents, version and license come from `app/engine/built-in-packs.js`.
+`tools/distribution/build-release.js --monsters` makes them with the other [release files](release-downloads.md); a release leaves them out until the tabletop can install them. The code is `tools/distribution/monster-collections.js`. The contents, version and license come from `app/engine/built-in-packs.js`.
 
 ## What is in one
 

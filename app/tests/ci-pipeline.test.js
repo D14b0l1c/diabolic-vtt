@@ -83,6 +83,10 @@ test("release gate: SemVer, package.json and CHANGELOG must agree", () => {
     fs.writeFileSync(path.join(dir, "CHANGELOG.md"), "# Changelog\n\n## [Unreleased]\n\n## [0.5.0] - 2026-12-20\n\n## [0.4.0]\n");
     assert.equal(releaseChecks("v0.5.0", dir).ok, true);
     assert.equal(releaseChecks("v0.5.0", dir).results.some(x => x.skipped), false);
+
+    fs.mkdirSync(path.join(dir, "docs")); fs.writeFileSync(path.join(dir, "docs", "installer.md"), "**No release is published yet.**\n");
+    assert.equal(releaseChecks("v0.5.0", dir).ok, false, "the page in the download would say that there is none");
+    fs.writeFileSync(path.join(dir, "docs", "installer.md"), "Get it from the Releases page.\n"); assert.equal(releaseChecks("v0.5.0", dir).ok, true);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
@@ -98,9 +102,13 @@ test("release gate command line passes or fails with the right exit code", async
 const workflowFiles = fs.existsSync(WORKFLOWS) ? fs.readdirSync(WORKFLOWS).filter(f => /\.ya?ml$/.test(f)) : [];
 const skip = workflowFiles.length ? false : "no .github/workflows in this checkout";
 
-test("every workflow is read-only and cannot push, tag or publish", { skip }, () => {
-  for (const f of workflowFiles) {
-    const text = readText(path.join(WORKFLOWS, f));
+// publish.yml is the one that may write, and only the release check hands over to it
+const HANDOVER = /\n {2}publish:\n {4}name: Publish\n {4}needs: \[release-gate, release-image\]\n {4}if: github\.event_name == 'push' && github\.repository == '[\w/-]+'\n(?: {4,6}.*\n)*? {4}uses: \.\/\.github\/workflows\/publish\.yml\n$/;
+test("every workflow but the publishing one is read-only and cannot push, tag or publish", { skip }, () => {
+  for (const f of workflowFiles.filter(f => f !== "publish.yml")) {
+    let text = readText(path.join(WORKFLOWS, f));
+    if (f === "release.yml") { assert.match(text, HANDOVER, "only a pushed tag that passed every check goes on to publishing"); text = text.replace(HANDOVER, "\n"); }
+    assert.doesNotMatch(text, /publish\.yml$/m, `${f}: does not start the publishing`);
     assert.match(text, /^permissions:\n {2}contents: read\n/m, `${f}: top-level permissions are contents: read`);
     assert.doesNotMatch(text, /:\s*write\b|write-all/, `${f}: asks for no write permission`);
     assert.doesNotMatch(text, /secrets\./, `${f}: uses no secrets`);
@@ -116,10 +124,26 @@ test("every workflow is read-only and cannot push, tag or publish", { skip }, ()
   }
 });
 
+test("publishing starts from the release check alone, waits for a person, and ends at a draft", { skip }, () => {
+  const text = readText(path.join(WORKFLOWS, "publish.yml")), jobs = Object.fromEntries(text.split("\njobs:\n")[1].split(/^(?= {2}[a-z]+:$)/m).filter(j => /^ {2}[a-z]+:\n/.test(j)).map(j => [/^ {2}([a-z]+):/.exec(j)[1], j]));
+  assert.match(text, /^on:\n {2}workflow_call:\n\npermissions:\n {2}contents: read\n/m, "nothing else starts it");
+  assert.deepEqual(Object.keys(jobs), ["ready", "approval", "image", "draft", "try"]);
+  assert.match(jobs.approval, /^ {4}environment: release$/m); assert.match(jobs.ready, /required_reviewers/, "it stops when nobody would be asked"); assert.match(jobs.ready, /merge-base --is-ancestor "\$GITHUB_SHA" origin\/main/);
+  for (const j of ["ready", "approval"]) assert.doesNotMatch(jobs[j], /:\s*write\b/, j + " writes nothing");
+  assert.match(jobs.image, /needs: \[ready, approval\]/); assert.match(jobs.draft, /needs: \[ready, image\]/); assert.match(jobs.try, /needs: \[ready, draft\]/);
+  assert.ok(jobs.image.indexOf("smoke-health.js") < jobs.image.indexOf("docker push"), "an image is started before it is uploaded");
+  assert.equal((text.match(/gh release create .*--draft --verify-tag/g) || []).length, 1); assert.equal((text.match(/gh release create/g) || []).length, 1);
+  assert.doesNotMatch(text, /gh release (edit|delete|upload)|--draft=false|git (push|tag)|secrets\.|write-all|:latest|--latest/);
+  assert.doesNotMatch(jobs.try, /gh release create|docker push/);
+  assert.equal((text.match(/uses: actions\/checkout@/g) || []).length, (text.match(/persist-credentials: false/g) || []).length);
+  for (const [, ref] of text.matchAll(/uses: (\S+.*)$/gm)) assert.match(ref, /^actions\/[\w-]+@[0-9a-f]{40} # v\d+\.\d+\.\d+$/, ref);
+  assert.doesNotMatch(text.replace(/^ *(env|with|if|name|runs-on|environment|matrix|path|version|subject-\w+|VERSION|ARCH|GH_TOKEN|DIGEST):.*$/gm, ""), /run: .*\$\{\{/, "no value of GitHub is put into a command");
+});
+
 test("workflows call only scripts that exist, and CI runs the documented local commands", { skip }, () => {
   for (const f of workflowFiles) {
     const text = readText(path.join(WORKFLOWS, f));
-    for (const [, script] of text.matchAll(/node (tools\/ci\/[\w.-]+\.js)/g)) assert.ok(fs.existsSync(path.join(ROOT, script)), `${f}: ${script} exists`);
+    for (const [, script] of text.matchAll(/node (tools\/(?:ci|distribution)\/[\w.-]+\.js)/g)) assert.ok(fs.existsSync(path.join(ROOT, script)), `${f}: ${script} exists`);
     for (const [, wf] of text.matchAll(/uses: \.\/(\.github\/workflows\/[\w.-]+)/g)) assert.ok(fs.existsSync(path.join(ROOT, wf)), `${f}: ${wf} exists`);
   }
   const ci = readText(path.join(WORKFLOWS, "ci.yml"));

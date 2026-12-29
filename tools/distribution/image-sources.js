@@ -75,11 +75,11 @@ async function collect({ founds, dir, get = download, say = () => {} }) {
 module.exports = { wanted, checksums, collect };
 
 if (require.main === module) (async () => {
-  let o; try { o = Manifest.parseArgs(process.argv.slice(2)); } catch (e) { console.error(e.message); process.exitCode = 2; return; }
+  let o; try { o = Manifest.parseArgs(process.argv.slice(2)); if (!o.out) throw new Error("give --out"); } catch (e) { console.error(e.message); process.exitCode = 2; return; }
   const scratch = fs.mkdtempSync(path.join(os.tmpdir(), "dvtt-image-sources-")), top = "diabolic-vtt-image-sources";
   try {
     const dir = path.join(scratch, top); fs.mkdirSync(dir);
-    const made = await collect({ founds: o.images.map(Manifest.readImage), dir, say: console.log });
+    const made = await collect({ founds: o.images.map(i => Manifest.look(i).found), dir, say: console.log });
     tar(["--sort=name", "--mtime=@0", "--owner=0", "--group=0", "--numeric-owner", "--mode=u=rwX,go=rX", "-C", scratch, "-cf", path.resolve(o.out), top]);
     console.log("ok   the source of " + made.join(", ") + ": " + fs.statSync(o.out).size + " bytes");
   } catch (e) { console.error("FAIL " + e.message); process.exitCode = 1; }

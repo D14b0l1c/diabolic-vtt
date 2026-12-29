@@ -34,7 +34,7 @@ test("it stops at a license without a text, another commit and images that do no
   assert.throws(() => make([{ ...found(), build: "d".repeat(12) }]), /built from dddddddddddd/);
   assert.throws(() => make([found(), { ...found("arm64"), app: "1.2.4" }]), /same version/);
   assert.throws(() => Manifest.alpinePackages("nothing"), /cannot be read/);
-  for (const argv of [[], ["--out", "a"], ["--image", "a"], ["--out", "--image"], ["--what", "a"]]) assert.throws(() => Manifest.parseArgs(argv));
+  for (const argv of [[], ["--out", "a"], ["--image", "a"], ["--out", "--image"], ["--what", "a"], ["--save", "a", "--out", "b", "--image", "c"], ["--save", "a", "--image", "b", "--image", "c"]]) assert.throws(() => Manifest.parseArgs(argv));
 });
 
 test("every text is there, in the table and in the image", () => {

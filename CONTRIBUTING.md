@@ -131,7 +131,7 @@ To release application version X.Y.Z from an up-to-date `main`:
 
 1. On a branch `dev/vtt-release-X.Y.Z`, rename the `[X.Y.Z]` draft in `CHANGELOG.md` to `## [X.Y.Z] - <today's date>`, move every `[Unreleased]` entry into it, leave `[Unreleased]` empty, and update the comparison links at the bottom.
 2. Set `"version": "X.Y.Z"` in `app/package.json`, and the image tag, the `APP_VERSION` build argument and the `diabolic.version` label in `docker-compose.yml`, to the same value.
-3. Complete the X.Y.Z section of [docs/upgrade-guide.md](docs/upgrade-guide.md).
+3. Complete the X.Y.Z section of [docs/upgrade-guide.md](docs/upgrade-guide.md). For the first release with downloads, also take "is published yet" out of [selected campaigns](docs/selected-campaigns.md) and [the installer](docs/installer.md), and point both to the Releases page; the release check stops until that is done.
 4. Run the checks and fix anything they report:
 
    ```sh
@@ -140,7 +140,7 @@ To release application version X.Y.Z from an up-to-date `main`:
    ```
 
 5. Build the image on a disposable service, volume and port (never the live game's), and check that `GET /api/version` reports X.Y.Z and the commit, and that a copy of a real saved game loads.
-6. Merge to `main`, then tag the merge commit with an annotated tag and push it: `git tag -a vX.Y.Z -m "Diabolic VTT X.Y.Z"` and `git push origin vX.Y.Z`. Never move or delete a pushed tag; fix a mistake with a patch release.
+6. Merge to `main`, then tag the merge commit with an annotated tag and push it: `git tag -a vX.Y.Z -m "Diabolic VTT X.Y.Z"` and `git push origin vX.Y.Z`. Never move or delete a pushed tag; fix a mistake with a patch release. When the release check has passed, the publishing waits for your approval and makes a draft release: [Publish a release](docs/publishing.md).
 7. On `main`, set the next development version (for example `X.(Y+1).0-dev`) in `app/package.json` and `docker-compose.yml`, add an empty draft section for it to `CHANGELOG.md`, and commit.
 
 A campaign release is tagged `campaign/<name>/vX.Y.Z` and does not change the application version.

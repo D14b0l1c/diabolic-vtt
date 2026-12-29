@@ -8,6 +8,7 @@ Campaign packs have their own versions and notes in their folders under `campaig
 
 ### Added
 
+- **Downloads, prepared:** a publishing job makes the release files, uploads the image for Intel/AMD and ARM, signs both and ends at a draft release, after a maintainer has approved it. Nothing is published yet ([how](docs/publishing.md)).
 - **ARM processors:** the container image is built and started on a 64-bit ARM machine for every change, as Raspberry Pi and Docker on newer Apple computers use it.
 - **What the image is built on:** a tool lists Node.js, npm and every Alpine package of an image, with version and license, as an SPDX file; another gathers the source code that the GPL, LGPL and MPL packages ask for. The image carries their license texts ([how](docs/image-contents.md)).
 - **Backups for the ready-made image:** a guide to back up, bring back, update and go back without the source code, with the backup program inside the image ([how](docs/ready-made-backup.md)). It is in the setup and full downloads too.

@@ -4,6 +4,10 @@
 //
 //   node tools/distribution/image-manifest.js --out <file> --image <image> [--image <the same version for another processor>]
 //
+//   node tools/distribution/image-manifest.js --save <file.json> --image <image>      only keeps what the image says of itself
+//
+// Such a kept file can stand in the place of an image, also for image-sources.js: an image for another processor does not run here.
+//
 // It asks the image itself, in a container without a network, so it lists what is there and not what should be. It stops when a
 // package is under a license whose text the image does not carry (app/base-image-licenses/). The same images give the same bytes.
 // Exits 0, 1 when it cannot be made, 2 on bad usage. Needs Docker; Node built-ins only.
@@ -35,6 +39,9 @@ function inside() {
     apk: read("/usr/lib/apk/db/installed") || read("/lib/apk/db/installed"), npm, texts: fs.existsSync(texts) ? fs.readdirSync(texts) : [] }));
 }
 const readImage = image => JSON.parse(execFileSync("docker", ["run", "--rm", "--network", "none", "--read-only", "--cap-drop", "ALL", "--entrypoint", "node", image, "-e", "(" + inside + ")()"], { encoding: "utf8", maxBuffer: 1 << 26 }));
+
+// An image, or a .json file that --save made of one: { image, found }.
+const look = image => (image.endsWith(".json") ? JSON.parse(fs.readFileSync(image, "utf8")) : { image, found: readImage(image) });
 
 // Alpine's own list of what is installed: one block for each package, one letter for each field.
 function alpinePackages(text) {
@@ -83,22 +90,23 @@ function manifest({ images, commit, created }) {
 }
 
 function parseArgs(argv) {
-  const o = { out: "", images: [] };
+  const o = { out: "", save: "", images: [] };
   for (let i = 0; i < argv.length; i += 2) {
-    const [a, v] = [argv[i], argv[i + 1]]; if (!["--out", "--image"].includes(a) || !v || v.startsWith("--")) throw new Error("usage: --out <file> --image <image> [--image <image>]");
-    if (a === "--out") o.out = v; else o.images.push(v);
+    const [a, v] = [argv[i], argv[i + 1]]; if (!["--out", "--save", "--image"].includes(a) || !v || v.startsWith("--")) throw new Error("usage: --out <file> --image <image> [--image <image>]");
+    if (a === "--image") o.images.push(v); else o[a.slice(2)] = v;
   }
-  if (!o.out || !o.images.length) throw new Error("give --out and at least one --image");
+  if (!o.out === !o.save || !o.images.length || (o.save && o.images.length > 1)) throw new Error("give --out and at least one --image, or --save and one --image");
   return o;
 }
 
-module.exports = { TEXTS, readImage, alpinePackages, licenseIds, missingTexts, manifest, parseArgs };
+module.exports = { TEXTS, look, alpinePackages, licenseIds, missingTexts, manifest, parseArgs };
 
 if (require.main === module) {
   let o; try { o = parseArgs(process.argv.slice(2)); } catch (e) { console.error(e.message); process.exit(2); }
   try {
+    if (o.save) { fs.writeFileSync(o.save, JSON.stringify(look(o.images[0])) + "\n"); process.exit(0); }
     const [commit, time] = execFileSync("git", ["show", "-s", "--format=%H %ct", "HEAD"], { cwd: ROOT, encoding: "utf8" }).trim().split(" ");
-    const m = manifest({ images: o.images.map(image => ({ image, found: readImage(image) })), commit, created: new Date(time * 1000).toISOString().replace(".000Z", "Z") });
+    const m = manifest({ images: o.images.map(look), commit, created: new Date(time * 1000).toISOString().replace(".000Z", "Z") });
     fs.writeFileSync(o.out, JSON.stringify(m, null, 2) + "\n");
     console.log("ok   " + m.packages.length + " packages, every Alpine package with the text of its license in the image");
   } catch (e) { console.error("FAIL " + e.message); process.exitCode = 1; }
