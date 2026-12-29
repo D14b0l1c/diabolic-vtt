@@ -25,7 +25,7 @@ node tools/fight_simulator.js --campaign winter-wonderland --level 10 --series 4
 | `--no-dm` | One or two heroes meet weaker creatures and a guardian strikes after its power, as at a table without a Dungeon Master |
 | `--surprise` | `heroes` or `foes` lose their first turn |
 | `--die`, `--divide`, `--round`, `--per-hero`, `--most`, `--count` | How many come, with the rules of `app/engine/encounter-spawn.js` |
-| `--series`, `--rests` | Fights one after another, with rests `none`, `short`, `major` (a long rest before a fight marked major) or `needed` |
+| `--series`, `--rests` | Fights one after another, with rests `none`, `short`, `major` (a long rest before a fight marked major) or `needed`. In code also `places`: only where a fight's `rest` allows it |
 | `--fights`, `--seed`, `--json` | How many fights, another set of dice, every number as JSON |
 
 The same command always gives the same numbers, because the dice come from a seed. With 1,000 fights, a share of fights won is right to about 3 points either way.
@@ -54,6 +54,8 @@ The order of combat of the System Reference Document 5.1:
 | Dash, Dodge, Hide, Ready, Search | no | no |
 
 **`--play app`** (the default) lets creatures do what the app makes them do by itself: a power with a saving throw as soon as it reaches somebody, only one creature of a kind using it in a round, else all attacks with the first weapon on one hero, the nearest. What is left when that hero falls is lost. No legendary actions.
+
+A long rest gives every Hit Die back, as in the app; with `rules` half of them.
 
 **`--play rules`** lets them do what a Dungeon Master may: the weapons a Multiattack names, attacks that go on to the next hero, powers when they are worth the turn, powers with an attack roll, recharge, Regeneration, Magic Resistance, Legendary Resistance and legendary actions as attacks.
 

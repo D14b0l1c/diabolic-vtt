@@ -104,3 +104,13 @@ test("the command line plays ordinary monsters and a campaign's places", () => {
   const most = level => { const g = groupAt({ who: [{ creature: "Gift Mimic", die: 4 }] }, new Map([["Gift Mimic", winter("Gift Mimic")]]), level, 4, { rule }), R = dice("lv"); return Math.max(...Array.from({ length: 200 }, () => g(R).length)); };
   assert.deepEqual([most(16), most(17)], [6, 4], "a limit by level follows the level of the fight");
 });
+test("a party rests only where the way there has a place for it", () => {
+  const foes = () => Array.from({ length: 3 }, () => S.creature(srd("ogre"), 4).make());
+  const run = (...rest) => S.series({ party: { size: 4, level: 4 }, fights: [undefined, ...rest].map(r => ({ foes, rest: r })), rests: "places", runs: 100, seed: "p" });
+  const none = run(undefined, undefined), short = run("short", undefined), long = run("long", undefined);
+  assert.deepEqual([none.shortRests, none.longRests, short.longRests, long.shortRests], [0, 0, 0, 0]);
+  assert.ok(short.shortRests > 0 && long.longRests > 0 && none.through < long.through);
+});
+test("a long rest gives all Hit Dice back in the app and half of them by the rules", () => {
+  for (const [play, left] of [["app", 8], ["rules", 4]]) { const p = S.party(1, 8, {}); p[0].hd = 0; S.longRest(p, play); assert.equal(p[0].hd, left); }
+});

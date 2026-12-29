@@ -504,10 +504,11 @@ function shortRest(party, R) {
     if (h.cls === "Wizard" && h.recovery > 0) { h.recovery = 0; let budget = Math.ceil(h.L / 2); for (let i = Math.min(5, h.slots.length) - 1; i >= 0 && budget > 0; i--) while (h.slots[i] < h.slotsMax[i] && budget >= i + 1) { h.slots[i]++; budget -= i + 1; } }
   }
 }
-function longRest(party) {
+// play "app": the tabletop gives every Hit Die back; "rules": half of them (SRD 5.1)
+function longRest(party, play = "app") {
   for (const h of party) {
     if (h.dead) continue;
-    h.down = false; h.stable = false; h.hp = h.max; h.hd = Math.min(h.L, h.hd + Math.max(1, Math.floor(h.L / 2))); h.slots = [...h.slotsMax];
+    h.down = false; h.stable = false; h.hp = h.max; h.hd = play === "rules" ? Math.min(h.L, h.hd + Math.max(1, Math.floor(h.L / 2))) : h.L; h.slots = [...h.slotsMax];
     if (h.cls === "Fighter") { h.surge = h.L >= 2 ? (h.L >= 17 ? 2 : 1) : 0; h.wind = 1; }
     if (h.cls === "Wizard") h.recovery = 1;
   }
@@ -544,24 +545,28 @@ function measure({ party: who, foes, fights = 1000, seed = "", ...opts }) {
   return summary(list);
 }
 
-// Fights one after another by one party. fights: [{ foes: R => creatures, level, major }]; rests: how the party recovers.
+// Fights one after another by one party. fights: [{ foes: R => creatures, level, major, rest }]; rests: how the party recovers.
 //   none    nothing, but whoever is down wakes with 1 hit point
 //   short   a short rest after every fight that hurt them (Hit Dice run out)
 //   major   as short, and a long rest before a fight that is marked major
+//   places  only where the way there has a place for it: a fight's rest says what can be had before it, "short" or "long"
 //   needed  a long rest below half their hit points or a third of their spell slots, else a short rest below 70%
-const RESTS = ["none", "short", "major", "needed"];
+const RESTS = ["none", "short", "major", "needed", "places"];
 function series({ party: who, fights, rests = "short", runs = 500, seed = "", ...opts }) {
   if (!RESTS.includes(rests)) throw new Error("No such way to rest: " + rests);
   const R = rng(hashSeed(String(seed))), each = fights.map(() => ({ met: 0, won: 0 })), log = fights.map(() => []), rested = { short: 0, long: 0 };
   let through = 0, whole = 0, deaths = 0, potions = 0;
   for (let i = 0; i < runs; i++) {
     let heroes = typeof who === "function" ? who() : party(who.size, fights[0].level || who.level, who), lost = 0, over = false;
-    const long = () => { longRest(heroes); rested.long++; }, short = () => { shortRest(heroes, R); rested.short++; };
+    const long = () => { longRest(heroes, opts.play); rested.long++; }, short = () => { shortRest(heroes, R); rested.short++; };
     for (const [k, f] of fights.entries()) {
       if (f.level) heroes = levelUp(heroes, f.level);
       if (k) {
         const s = partyState(heroes);
-        if (rests === "major" && f.major) long();
+        if (rests === "places") {
+          const hurt = s.hp < 0.95 || heroes.some(h => h.down);
+          if (f.rest === "long" && (hurt || s.slots < 0.8)) long(); else if (f.rest === "short" && hurt) short();
+        } else if (rests === "major" && f.major) long();
         else if (rests === "needed" && (s.hp < 0.5 || s.slots < 1 / 3)) long();
         else if (rests !== "none" && (s.hp < (rests === "needed" ? 0.7 : 0.95) || heroes.some(h => h.down))) short();
         for (const h of heroes) if (h.down) { h.down = false; h.stable = false; h.hp = 1; }
