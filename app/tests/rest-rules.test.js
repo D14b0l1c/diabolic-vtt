@@ -155,6 +155,15 @@ test("with a DM at the table the same places hold for players and for the DM's r
   assert.equal(await told(f, dm, "rest"), "Fully rested: Hero A. Not Hero B: " + ROAD);
   await until("Hero A has slept", () => f.hero(A).hp === 40);
   assert.equal(dm.state().sheets.find(h => h.id === B).hp, 5);
+  // an offer taken along to a place without rest is asked by the rule again, where the hero stands when they answer
+  await f.dm({ type: "sheetHp", id: A, mode: "damage", amount: 10 });
+  assert.match(await told(f, dm, "offer"), /^Asked: Hero A\./);
+  await f.dm({ type: "room", id: A, url: OTHER }); await f.sync(dm);
+  const offer = Object.values(f.one.state().fightAsk || {}).find(q => /long rest is offered/.test((q || {}).text || ""));
+  assert.ok(offer, JSON.stringify(f.one.state().fightAsk));
+  assert.ok(!offer.options.some(o => o.key === "rest"), "the night is no longer among the answers");
+  await f.send(f.one, { type: "exitAnswer", id: offer.id, key: "rest" });
+  await new Promise(r => setTimeout(r, 300)); assert.equal(f.hero(A).hp, 30);
   await f.dm({ type: "sheetRest", id: B });
   await until("the DM's own word for one hero", () => dm.state().sheets.find(h => h.id === B).hp === 40);
 });
