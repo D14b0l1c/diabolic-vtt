@@ -88,5 +88,5 @@ test("the DM looks at a group's map and comes back, a watching window follows th
 
   const story = client("story.js");
   assert.match(story, /data-team-send="all"/);
-  assert.match(story, /teamSend === "all"\) return sendTold\(\{ type: "map"/);
+  assert.match(story, /teamSend === "all"\) \{.*mayMeet\(url\)\) sendTold\(\{ type: "map", url \}\)/);
 });

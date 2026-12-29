@@ -109,7 +109,9 @@ function teamSendStep(rows) {
 function dieBox(c) {
   const dieOn = typeof CampaignFeatures !== "object" || CampaignFeatures.on(catalog, "devilsDie");
   const ex = state.expedition, L = c.L || 1, heroes = partySheets(), name = id => (heroes.find(s => s.id === id) || {}).name;
-  const rows = Expedition.teamRows(state.sheets, state.teams), groupsN = Math.max(1, Expedition.groupCount(state.sheets, state.teams));
+  // (a hero that stepped out, because its player left, goes with no group until it is back)
+  const out = new Set(typeof awayHeroes === "undefined" ? [] : awayHeroes), going = (state.sheets || []).filter(s => !out.has(s.id));
+  const rows = Expedition.teamRows(going, state.teams), groupsN = Math.max(1, Expedition.groupCount(going, state.teams));
   const hall = typeof RoomMaterials !== "object" || RoomMaterials.of("tools", "devilsDie");
   const over = (c.round || 0) >= Expedition.ROUNDS; // every round is played: the Devil's Die is not rolled again
   let h = `<div class="die"><b>Expedition</b> · monster level <b>L ${L}</b> ${c.lockL ? `<span class="lock" title="Monsters are built for the average hero level (${L}) until the round ends.">locked</span> <button class="mini" data-a="unlock" title="Use the current average hero level again">unlock</button>`
@@ -153,8 +155,8 @@ $("#tracker").addEventListener("click", e => {
     if (!buildEncounter(e.target.dataset.build)) e.target.disabled = false;
     return;
   }
-  if (e.target.dataset.teamSend === "all") return sendTold({ type: "map", url: teamMapPick.all || viewMap() });
-  if (e.target.dataset.teamSend) { const n = Number(e.target.dataset.teamSend); return sendTold({ type: "teamRoom", group: n, url: teamMapPick[n] || viewMap() }); }
+  if (e.target.dataset.teamSend === "all") { const url = teamMapPick.all || viewMap(); if (mayMeet(url)) sendTold({ type: "map", url }); return; }
+  if (e.target.dataset.teamSend) { const n = Number(e.target.dataset.teamSend), url = teamMapPick[n] || viewMap(); if (mayMeet(url, SheetRoles.present(state.sheets).filter(s => ((state.teams || {})[s.id] || 1) === n).map(s => s.id))) sendTold({ type: "teamRoom", group: n, url }); return; }
   if (e.target.dataset.embark) { const d = state.expedition.dest.find(x => String(x.n) === e.target.dataset.embark); send({ type: "embark", n: d.n }); return jumpTo(d.map); }
   if (a === "unlock") return send({ type: "campaign", lock: false });
   if (a === "dieRoll") {
