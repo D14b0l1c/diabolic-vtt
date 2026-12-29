@@ -10,10 +10,14 @@ const START_GAME_MS=120000;
 function fetchTimed(url,{timeoutMs=REQUEST_MS,...options}={}){
   return fetch(url,{...options,signal:options.signal?AbortSignal.any([options.signal,AbortSignal.timeout(timeoutMs)]):AbortSignal.timeout(timeoutMs)});
 }
+// A start that moves the games into the database or back (GAME_STORAGE) first copies the whole installation: 122 MB in one
+// test, which a slow Windows disk did not finish within START_MS. It is given longer; every other start is not.
+const START_MOVING_MS=150000;
 // env: more environment for the server process (seeded-dice.js diceEnv, for one).
 // lifeMs: the most a server may live (LIFE_MS unless a long scenario asks for more).
 function server(t,{root,data,content,books=path.join(root,"books"),env={},lifeMs=LIFE_MS}){
   const s={streams:[],child:null,output:""};
+  const startMs=env.GAME_STORAGE?START_MOVING_MS:START_MS;
   let lifetime,expired=false;
   function waitExit(child,ms){
     if(child.exitCode!==null||child.signalCode!==null||!child.pid)return Promise.resolve(true);
@@ -56,7 +60,7 @@ function server(t,{root,data,content,books=path.join(root,"books"),env={},lifeMs
     },lifeMs);
     try{
       await new Promise((resolve,reject)=>{
-        const began=Date.now(),timer=setTimeout(()=>reject(Error("Test server startup timed out after "+Math.round((Date.now()-began)/1000)+" s: "+s.output)),START_MS);
+        const began=Date.now(),timer=setTimeout(()=>reject(Error("Test server startup timed out after "+Math.round((Date.now()-began)/1000)+" s: "+s.output)),startMs);
         const append=b=>{s.output=(s.output+b).slice(-16000);};
         child.stderr.on("data",append);
         child.stdout.on("data",b=>{append(b);const m=s.output.match(/ on :(\d+) \(content /);if(m){clearTimeout(timer);s.base="http://127.0.0.1:"+m[1];resolve();}});
