@@ -2,6 +2,7 @@
 // A campaign as one ZIP file, to carry it to another deployment (docs/campaign-creator.md, Export and import).
 //
 //   exportZip(dir, file)   every file of a campaign folder, in a folder named by the campaign's id, written to `file`
+//                          exportZipMeanwhile: the same while a game goes on
 //   readZip(buffer)        the files of a ZIP, every name checked and every size and checksum verified
 //   importZip(buffer, ...) a ZIP becomes a custom campaign of the library, only if it passes validatePack
 //
@@ -14,6 +15,7 @@ const zlib = require("node:zlib");
 const crypto = require("node:crypto");
 const Creator = require("./campaign-creator.js");
 const CampaignManifest = require("./campaign-manifest.js");
+const { printsOf } = require("./game-library.js");
 
 const CAMPAIGN_ID = /^[a-z0-9][a-z0-9-]{0,79}$/;
 const LIMITS = Object.freeze({ entries: 5000, bytes: Creator.LIMITS.packBytes, zipBytes: 200e6, nameChars: 240 });
@@ -25,8 +27,7 @@ const SAFE_PART = /^[^\u0000-\u001f\\:*?"<>|]+$/;
 
 class PackageError extends Error { constructor(message, code = "BAD_PACKAGE", status = 400, details = []) { super(message); this.code = code; this.status = status; this.details = details; } }
 
-const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
-function crc32(buf) { let c = 0xffffffff; for (let i = 0; i < buf.length; i++) c = CRC[(c ^ buf[i]) & 0xff] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; }
+const crc32 = buf => zlib.crc32(buf);
 
 // every regular file under dir (dot entries and links left out), as "/" paths
 function files(dir, rel = "", out = []) {
@@ -42,29 +43,36 @@ function files(dir, rel = "", out = []) {
 // make the same ZIP, whenever and wherever it is made
 const ZIP_TIME = 0, ZIP_DATE = ((2026 - 1980) << 9) | (1 << 5) | 1;
 
-// Writes a ZIP of entries [{ name, read() -> Buffer }], in that order, piece by piece through put(bytes). What is compressed
-// already (pictures, ZIPs) is stored as it is. Returns its size.
-function pack(entries, put) {
-  const central = [], time = ZIP_TIME, date = ZIP_DATE;
-  let offset = 0;
-  const write = b => { put(b); offset += b.length; };
-  for (const e of entries) {
-    const data = e.read(), name = Buffer.from(e.name, "utf8");
-    const stored = /\.(png|jpe?g|webp|gif|zip)$/i.test(e.name), packed = stored ? data : zlib.deflateRawSync(data, { level: 6 }), method = stored || packed.length >= data.length ? 0 : 8, body = method ? packed : data, crc = crc32(data);
+// The bytes of a ZIP, a piece at a time. entry(name, data, packed): the pieces of one file (packed: null when it is stored as it is, as what is
+// compressed already is); end(): those of its directory, after the last file.
+const STORED = /\.(png|jpe?g|webp|gif|zip)$/i, DEFLATE = { level: 6 };
+function pieces() {
+  const central = [], time = ZIP_TIME, date = ZIP_DATE; let offset = 0, out = [];
+  const write = b => { out.push(b); offset += b.length; }, given = () => { const o = out; out = []; return o; };
+  const entry = (called, data, packed) => {
+    const name = Buffer.from(called, "utf8"), method = !packed || packed.length >= data.length ? 0 : 8, body = method ? packed : data, crc = crc32(data);
     const h = Buffer.alloc(30); h.writeUInt32LE(0x04034b50, 0); h.writeUInt16LE(20, 4); h.writeUInt16LE(0x0800, 6); h.writeUInt16LE(method, 8); h.writeUInt16LE(time, 10); h.writeUInt16LE(date, 12);
     h.writeUInt32LE(crc, 14); h.writeUInt32LE(body.length, 18); h.writeUInt32LE(data.length, 22); h.writeUInt16LE(name.length, 26);
     central.push({ name, crc, method, size: body.length, raw: data.length, offset });
-    write(h); write(name); write(body);
-  }
-  const start = offset;
-  for (const c of central) {
-    const h = Buffer.alloc(46); h.writeUInt32LE(0x02014b50, 0); h.writeUInt16LE(20, 4); h.writeUInt16LE(20, 6); h.writeUInt16LE(0x0800, 8); h.writeUInt16LE(c.method, 10); h.writeUInt16LE(time, 12); h.writeUInt16LE(date, 14);
-    h.writeUInt32LE(c.crc, 16); h.writeUInt32LE(c.size, 20); h.writeUInt32LE(c.raw, 24); h.writeUInt16LE(c.name.length, 28); h.writeUInt32LE(c.offset, 42);
-    write(h); write(c.name);
-  }
-  const end = Buffer.alloc(22); end.writeUInt32LE(0x06054b50, 0); end.writeUInt16LE(central.length, 8); end.writeUInt16LE(central.length, 10); end.writeUInt32LE(offset - start, 12); end.writeUInt32LE(start, 16);
-  write(end);
-  return offset;
+    write(h); write(name); write(body); return given();
+  };
+  const end = () => {
+    const start = offset;
+    for (const c of central) {
+      const h = Buffer.alloc(46); h.writeUInt32LE(0x02014b50, 0); h.writeUInt16LE(20, 4); h.writeUInt16LE(20, 6); h.writeUInt16LE(0x0800, 8); h.writeUInt16LE(c.method, 10); h.writeUInt16LE(time, 12); h.writeUInt16LE(date, 14);
+      h.writeUInt32LE(c.crc, 16); h.writeUInt32LE(c.size, 20); h.writeUInt32LE(c.raw, 24); h.writeUInt16LE(c.name.length, 28); h.writeUInt32LE(c.offset, 42);
+      write(h); write(c.name);
+    }
+    const last = Buffer.alloc(22); last.writeUInt32LE(0x06054b50, 0); last.writeUInt16LE(central.length, 8); last.writeUInt16LE(central.length, 10); last.writeUInt32LE(offset - start, 12); last.writeUInt32LE(start, 16);
+    write(last); return given();
+  };
+  return { entry, end, size: () => offset };
+}
+// Writes a ZIP of entries [{ name, read() -> Buffer }], in that order, piece by piece through put(bytes). Returns its size.
+function pack(entries, put) {
+  const zip = pieces();
+  for (const e of entries) { const data = e.read(); zip.entry(e.name, data, STORED.test(e.name) ? null : zlib.deflateRawSync(data, DEFLATE)).forEach(put); }
+  zip.end().forEach(put); return zip.size();
 }
 // The same, written to `file` (a temporary name, then renamed).
 function writeZip(file, entries) {
@@ -75,6 +83,17 @@ function writeZip(file, entries) {
     return bytes;
   } catch (e) { try { fs.closeSync(fd); } catch {} try { fs.unlinkSync(tmp); } catch {} throw e; }
 }
+// The same, byte for byte, with others having their turn between any two files: entries with load() -> a promise of the Buffer in place of read().
+async function writeZipMeanwhile(file, entries) {
+  const tmp = file + "." + crypto.randomBytes(4).toString("hex") + ".tmp", out = await fs.promises.open(tmp, "wx"), zip = pieces();
+  const put = async parts => { for (const b of parts) for (let at = 0; at < b.length;) at += (await out.write(b, at)).bytesWritten; };
+  try {
+    for (const e of entries) { const data = await e.load(); await put(zip.entry(e.name, data, STORED.test(e.name) ? null : await deflate(data, DEFLATE))); }
+    await put(zip.end()); await out.close(); await fs.promises.rename(tmp, file);
+    return zip.size();
+  } catch (e) { await out.close().catch(() => {}); await fs.promises.rm(tmp, { force: true }).catch(() => {}); throw e; }
+}
+const deflate = require("node:util").promisify(zlib.deflateRaw);
 // The same in memory, in the folder `top`. files: [{ name, data }]. The same files always give the same bytes.
 function zip(files, { top }) {
   const by = new Map(files.map(f => [entryPath(f.name), f.data])), out = [];
@@ -88,7 +107,17 @@ function zip(files, { top }) {
 // campaign.json to pack for a folder that has none (a prebuilt pack such as the Halloween campaign), since an import needs one.
 // extra: { path: Buffer }, files to pack that the folder does not have (the licence notices of a download). Returns
 // { files, bytes, left } (left: what was left out).
-function exportZip(dir, file, { top, manifest, extra = {} }) {
+function exportZip(dir, file, about) { const { entries, left } = contents(dir, about); return { files: entries.length, bytes: writeZip(file, entries), left }; }
+// The same while the game goes on. A campaign that is changed meanwhile is packed again, once.
+async function exportZipMeanwhile(dir, file, about) {
+  for (let tries = 0; ; tries++) {
+    const was = printsOf(dir), { entries, left } = contents(dir, about); let bytes = null;
+    if (was) try { bytes = await writeZipMeanwhile(file, entries); } catch (e) { if (e.code !== "ENOENT") throw e; } // a file of it went away; without prints the whole folder did
+    if (bytes !== null && was === printsOf(dir)) return { files: entries.length, bytes, left };
+    if (tries >= 1) throw new PackageError("The campaign was changed while it was being exported. Try again.", "CHANGED", 409);
+  }
+}
+function contents(dir, { top, manifest, extra = {} }) {
   if (!CAMPAIGN_ID.test(top)) throw new PackageError("The campaign has no usable id.");
   const all = files(dir), list = all.filter(r => ALLOWED.test(r)), more = new Map(Object.entries(extra)), left = all.filter(r => !ALLOWED.test(r));
   for (const r of more.keys()) if (!ALLOWED.test(r) || entryPath(r) !== r || list.some(x => x.toLowerCase() === r.toLowerCase())) throw new PackageError("The file " + r + " cannot be added to the campaign.");
@@ -96,12 +125,9 @@ function exportZip(dir, file, { top, manifest, extra = {} }) {
   if (manifest && !list.includes("campaign.json")) { more.set("campaign.json", Buffer.from(JSON.stringify(manifest, null, 2) + "\n", "utf8")); list.unshift("campaign.json"); }
   if (list.length > LIMITS.entries) throw new PackageError("The campaign has more than " + LIMITS.entries + " files.", "TOO_MANY", 413);
   let total = 0;
-  const entries = list.map(rel => ({ name: top + "/" + rel, read: () => {
-    const data = more.has(rel) ? more.get(rel) : fs.readFileSync(path.join(dir, ...rel.split("/")));
-    total += data.length; if (total > LIMITS.bytes) throw new PackageError("The campaign is larger than " + Math.round(LIMITS.bytes / 1e6) + " MB.", "TOO_LARGE", 413);
-    return data;
-  } }));
-  return { files: list.length, bytes: writeZip(file, entries), left };
+  const counted = data => { total += data.length; if (total > LIMITS.bytes) throw new PackageError("The campaign is larger than " + Math.round(LIMITS.bytes / 1e6) + " MB.", "TOO_LARGE", 413); return data; };
+  const entries = list.map(rel => { const from = path.join(dir, ...rel.split("/")); return { name: top + "/" + rel, read: () => counted(more.has(rel) ? more.get(rel) : fs.readFileSync(from)), load: async () => counted(more.has(rel) ? more.get(rel) : await fs.promises.readFile(from)) }; });
+  return { entries, left };
 }
 
 // One entry name as a campaign path: plain parts, no "..", no hidden part, no drive letter, no backslash. Returns the path, or throws.
@@ -195,4 +221,4 @@ function importZip(buf, { customDir, taken = () => false, available, title = "",
   } catch (e) { fs.rmSync(stage, { recursive: true, force: true }); throw e; }
 }
 
-module.exports = { LIMITS, ALLOWED, PackageError, crc32, writeZip, zip, exportZip, readZip, importZip, entryPath };
+module.exports = { LIMITS, ALLOWED, PackageError, crc32, writeZip, zip, exportZip, exportZipMeanwhile, readZip, importZip, entryPath };

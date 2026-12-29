@@ -79,6 +79,19 @@ function copyPack(from, to) {
     fs.renameSync(tmp, to);
   } catch (e) { fs.rmSync(tmp, { recursive: true, force: true }); throw e; }
 }
+// Every file of a folder with its size and time: another text as soon as one was changed.
+const printOf = (name, s) => name + "\n" + [s.size, s.mtimeMs, s.ino].join(" ");
+const printsOf = dir => walk(dir).map(rel => printOf(rel, fs.statSync(path.join(dir, ...rel.split("/"))))).join("\n");
+const changedMeanwhile = () => refusal(409, "CHANGED", "The campaign was changed meanwhile. Look at it again and try once more.");
+// The same copy a file at a time, while the game goes on: { dir, prints }. dir is on the same disk and in no list of the library. Whoever uses it
+// looks first whether the pack is still as it was (prints); whoever asked for it takes the folder away afterwards, also when this fails.
+async function copyOf(from, dir) {
+  const prints = printsOf(from);
+  try {
+    for (const rel of walk(from)) { const dst = path.join(dir, ...rel.split("/")); await fs.promises.mkdir(path.dirname(dst), { recursive: true }); await fs.promises.copyFile(path.join(from, ...rel.split("/")), dst); }
+  } catch (e) { throw e.code === "ENOENT" ? changedMeanwhile() : e; }
+  return { dir, prints };
+}
 // A folder put somewhere else on the same disk in one step. Windows refuses it for as long as another program has a file of
 // it open (a backup, a virus scanner): tried again for about half a second.
 function moveFolder(from, to) {
@@ -105,7 +118,7 @@ function create({ dataDir, contentDir, packsDir = "", title = "Diabolic VTT", wa
   // What a stopped server left of a game being made or deleted (never a game: a game's folder is only its id) is removed at start.
   const LEFTOVER = /^\.(new-g-[a-z0-9]{10}|deleted-g-[a-z0-9]{10}-[0-9a-f]{8})$/;
   function discard(dir) { try { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 }); } catch (e) { warn("The leftover folder " + path.basename(dir) + " could not be removed now (" + (e.code || "error") + "); it is tried again later."); } }
-  try { for (const n of fs.readdirSync(DATA)) if (/^\.campaign-copy-[0-9a-f]{12}$/.test(n)) discard(path.join(DATA, n)); } catch {} // campaign-send.js
+  try { for (const n of fs.readdirSync(DATA)) if (/^\.(campaign-copy-[0-9a-f]{12}|export-[0-9a-f]{12}\.zip(\.[0-9a-f]{8}\.tmp)?)$/.test(n)) discard(path.join(DATA, n)); } catch {} // copies and exports of server.js
   try { for (const n of fs.readdirSync(GAMES)) if (LEFTOVER.test(n)) discard(path.join(GAMES, n)); } catch {}
 
   // ---------- campaigns ----------
@@ -243,13 +256,14 @@ function create({ dataDir, contentDir, packsDir = "", title = "Diabolic VTT", wa
   }
   // A copy of any campaign of the library as a custom campaign with its own id. A pack without campaign.json has every feature
   // on and starts with vision on (as it plays), so the copy's campaign.json says so. A draft's copy is a draft.
-  // copy: a folder that is a copy of it already, on the same disk, which becomes the new campaign. fill(dir): puts more into it before it is in the library
+  // copy: a copy of it that copyOf() made, which becomes the new campaign. fill(dir): puts more into it before it is in the library
   function duplicateCampaign(ref, title, { copy, fill } = {}) {
     const c = found(ref), name = text(title, 120) || copyName(c.title, campaigns().map(x => x.title), 120), id = freeCampaignId(name);
     const custom = path.join(CAMPAIGNS, "custom"), stage = path.join(custom, id + ".new-" + crypto.randomBytes(4).toString("hex"));
     fs.mkdirSync(custom, { recursive: true });
     try {
-      if (copy) moveFolder(copy, stage); else pinCopy(c.dir, stage);
+      if (copy && copy.prints !== printsOf(c.dir)) throw changedMeanwhile();
+      if (copy) moveFolder(copy.dir, stage); else pinCopy(c.dir, stage);
       let raw = null;
       try { raw = readJson(path.join(stage, "campaign.json")); CampaignManifest.normalizeManifest(raw); }
       catch (e) {
@@ -443,4 +457,4 @@ function publicCampaign(c) {
   return { ref: c.ref, id: c.id, kind: c.kind, source: c.source, title: c.title, description: c.description, schemaVersion: c.schemaVersion, templateVersion: c.templateVersion, status: c.status, features: c.features, theme: c.theme,
     ...(c.collections ? { collections: c.collections } : {}) };
 }
-module.exports = { create, publicGame, publicCampaign, themeOf, SCHEMA_VERSION, ROOT_ID, GAME_ID, CODE, fingerprint, walk, copyPack, moveFolder };
+module.exports = { create, publicGame, publicCampaign, themeOf, SCHEMA_VERSION, ROOT_ID, GAME_ID, CODE, fingerprint, walk, copyPack, printOf, printsOf, copyOf, moveFolder };
