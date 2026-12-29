@@ -14353,7 +14353,7 @@
             }
           },
           "409": {
-            "description": "CHANGED: ask for the list again. READ_ONLY_CAMPAIGN, NAME_TAKEN, GOAL_CYCLE, NOT_USABLE, GAME_CHANGED, NOT_AUTHORING, CREATE_SESSION. `TOOL_DISABLED`: that tool is switched off on this server.",
+            "description": "CHANGED: ask for the list again. BUSY: another one is under way, try again in a moment. READ_ONLY_CAMPAIGN, NAME_TAKEN, GOAL_CYCLE, NOT_USABLE, GAME_CHANGED, NOT_AUTHORING, CREATE_SESSION. `TOOL_DISABLED`: that tool is switched off on this server.",
             "content": {
               "application/json": {
                 "schema": {
