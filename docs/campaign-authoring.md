@@ -396,6 +396,28 @@ Otherwise a search also rolls each of the room's `check` entries once for that h
 
 House rules: a falling hero may try an Acrobatics check (15 or more) to halve the damage, and a plain locked door gives way to 15 or more when picked or forced.
 
+### Resting and hard fights
+
+`content/rest-rules.json` (optional) says where the heroes may rest and which fights the players are warned of. It works with a DM and without one. A campaign without the file lets heroes rest anywhere outside a fight.
+
+```json
+{ "version": 1, "cleared": "stay",
+  "places": [
+    { "maps": ["00 Hall"], "short": true, "long": true },
+    { "maps": ["03 Study"], "short": true, "long": { "cleared": ["02 Corridor"] } },
+    { "maps": ["09 Crypt"], "short": false, "long": false, "say": "Nobody sleeps here. Go back to the Hall." } ],
+  "elsewhere": { "short": false, "long": false, "say": "The road is no place to rest." },
+  "major": [
+    { "map": "05 Great Forge", "say": "A hard fight waits in the Forge." },
+    { "guardian": "07 Bell Tower" },
+    { "ending": "call" } ] }
+```
+
+- **Places.** `short` and `long` are `true`, `false`, or `{ "cleared": [maps] }` for a place that is safe only once those maps are cleared too. A place can be used once nothing hostile is left on its map; a guardian that still sleeps does not count. `elsewhere` is for every map that is in no place. `say` tells the players why not, and is best used to name where they can go.
+- **Players choose.** Nothing heals a hero by itself. **Long rest** and **Short rest** are on My hero, and the question after a fight offers the rests that can be had there. The DM's **Everyone rests** and **Offer a rest** always work.
+- **Hard fights.** The hero who leads the way is asked **Go on**, **Rest first** (where that can be done) or **Not yet**, with who is hurt: before a `map` whose fight is still to come, before the last job that wakes a map's sleeping `guardian` (`guardians` in `content/map-things.json`), and before a step of the `ending`. After **Go on** the same warning does not come again, unless the party is beaten.
+- **Cleared stays cleared.** With `"cleared": "stay"` a map whose monsters were beaten is not filled again by the table's dice when a DM is there. With no DM that is always so.
+
 ### An ending that plays itself
 
 `ending` in `content/map-things.json` carries a campaign to its last page when no DM is there. With a DM nothing in it happens.

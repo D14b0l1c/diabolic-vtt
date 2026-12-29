@@ -160,7 +160,9 @@ function renderMyHero() {
       <div class="bar big"><i></i></div>
       <div class="mh-hprow"><button data-a="hurt" class="danger">− I got hurt</button><input id="mhAmt" type="number" min="1" value="${mhAmt}" title="How many points"><button data-a="heal">＋ I got healed</button></div>
       <p class="hint">Type how many points, then tap hurt or healed.</p>
-      ${restNow(s) ? `<button class="mh-big" data-a="rest" title="A full night's sleep: back to full health">Long rest <small>(sleep and wake at full health)</small></button>` : ""}</div>
+      ${restNow(s) ? `<button class="mh-big" data-a="rest" title="A full night's sleep: back to full health">Long rest <small>(sleep and wake at full health)</small></button>` : ""}
+      ${shortNow(s) ? `<button class="mh-big" data-a="restShort" title="An hour of rest: spend hit dice to heal">Short rest <small>(an hour: your hit dice heal you)</small></button>` : ""}
+      ${restWhy(s) ? `<p class="hint">${esc(restWhy(s))}</p>` : ""}</div>
     ${s.hp <= 0 ? downBox(s) : ""}
     ${typeof ActiveEffects === "object" ? ActiveEffects.heroPanel(s, comps) : ""}
     <h3>Roll a die</h3>
@@ -193,7 +195,11 @@ function renderMyHero() {
   foldMyHero(box, !!it || myTurn);
 }
 // "Long rest" sits under Health whenever no fight is on where the hero stands (during a fight it is not offered at all).
-const restNow = s => !(state.tokens || []).some(t => t.sheetId === s.id && (state.init || {})[t.map]) && !(state.night && state.night.rest);
+const restNow = s => !(state.tokens || []).some(t => t.sheetId === s.id && (state.init || {})[t.map]) && !(state.night && state.night.rest) && !(state.restOff && state.restOff.long);
+const inFight = s => (state.tokens || []).some(t => t.sheetId === s.id && (state.init || {})[t.map]);
+const shortNow = s => s.hp > 0 && (state.tokens || []).some(t => t.sheetId === s.id) && !inFight(s) && !(state.restOff && state.restOff.short);
+// why the hero cannot sleep where it stands (state.restOff, by kind); a night that plays by itself says it when it is pressed
+const restWhy = s => (inFight(s) || (state.night && state.night.rest) ? "" : (state.restOff || {}).long || "");
 // The panel is short: each part under a heading (Roll a die, Try something, Fight, Spells, My hero...) folds under its title,
 // and a tap opens it. What the player opened stays open; Fight opens by itself while a fight is on.
 const mhOpen = new Set(), mhShut = new Set();
@@ -249,7 +255,12 @@ $("#myHero").addEventListener("click", e => {
     const no = HeroCues.noDeathSave(state, s, deathRolled); if (no) { toast(no, "bad"); return renderMyHero(); }
     return rollDeathSave(s);
   }
+  if (a === "restShort") {
+    if (!confirm("Take a short rest? An hour passes, and hit dice are spent to heal your hero.")) return;
+    return sendTold({ type: "sheetRest", id: s.id, kind: "short" });
+  }
   if (a === "rest") { if (state.night && state.night.rest) return toast(state.night.rest, "bad"); // a night that plays by itself: its own rule for rests
+    if (state.restOff && state.restOff.long) return toast(state.restOff.long, "bad"); // the campaign says where the heroes may rest
     if ((state.tokens || []).some(t => t.sheetId === s.id && (state.init || {})[t.map])) return toast("You can rest when the fight is over.", "bad");
     if (!confirm("Take a long rest? Your hero sleeps for the night and wakes at full health. Only do this when the story gives you a night's rest.")) return;
     SheetSync.longRest(s); /* spell slots and features come back too */ send({ type: "sheetRest", id: s.id }); toast("Fully rested!", "good"); return renderMyHero(); }

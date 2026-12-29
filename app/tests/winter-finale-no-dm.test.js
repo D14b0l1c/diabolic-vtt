@@ -126,7 +126,12 @@ async function table(t, { items = RELICS, sheets = {}, env = {} } = {}) {
     const npc = await f.eldrivar(i);
     const option = npc.options.find(o => o.label.startsWith(label));
     assert.ok(option, label + " is offered: " + JSON.stringify(npc.options.map(o => o.label)));
-    return f.send(i, { type: "npcDo", npcId: npc.id, key: option.key });
+    const reply = await f.send(i, { type: "npcDo", npcId: npc.id, key: option.key });
+    // (the campaign warns once before the Rite: the hero who chose it is asked, and goes on)
+    if (!/^A hard fight comes next\./.test(reply.message || "")) return reply;
+    const ask = await until("asked before the hard fight", () => { const x = (f.state(i).fightAsk || {}).exit; return x && x.options.some(o => o.key === "go") && x; });
+    assert.deepEqual(ask.options.map(o => o.label), ["Go on", "Rest first", "Not yet"]);
+    return f.send(i, { type: "exitAnswer", id: ask.id, key: "go" });
   };
   return f;
 }
