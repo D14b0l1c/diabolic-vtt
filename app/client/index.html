@@ -38,7 +38,7 @@
       <h2>DM dashboard</h2>
       <p id="dashRunning" class="hint"></p>
       <div class="dash-tabs" role="tablist" aria-label="DM dashboard">
-        <button data-dash="start" role="tab" class="on">Start</button><button data-dash="join" role="tab">Join</button><button data-dash="create" role="tab" id="dashCreateTab">Create</button>
+        <button data-dash="start" role="tab" class="on">Start</button><button data-dash="join" role="tab">Join</button><button data-dash="create" role="tab" id="dashCreateTab">Create or import</button>
       </div>
       <section data-dash-panel="start" role="tabpanel">
         <div id="dashNone" hidden>
@@ -53,6 +53,7 @@
         <label>Campaign <select id="dashCampaign"></select></label>
         <input id="dashGameName" aria-label="Game name" placeholder="Game name (for example: Friday group)" maxlength="80">
         <button id="dashStart">Start new game</button>
+        <p class="hint">Not in the list? <button id="dashNewImport" class="ghost mini">Import a campaign</button> <button id="dashNewCreate" class="ghost mini" data-tool="creator">Create a campaign</button></p>
         </div>
       </section>
       <section data-dash-panel="join" role="tabpanel" hidden>
@@ -62,11 +63,13 @@
         <button id="dashJoin">Join game</button>
       </section>
       <section data-dash-panel="create" role="tabpanel" hidden>
+        <div id="flowMake" hidden>
         <div data-tool="creator">
-        <p class="hint">Make a campaign of your own. The wizard names it and sets its look and its features; then the Campaign Creator opens, where you add maps, monsters, NPCs, handouts and events, place encounters, and Save to library. It then appears under Start.</p>
+        <h3>Create a campaign</h3>
         <ol id="wizSteps" class="wiz-steps"><li class="on">1 Name</li><li>2 Look</li><li>3 Features</li><li>4 Create</li></ol>
         <div data-wiz="1">
           <input id="dashTitle" aria-label="Campaign title" placeholder="Campaign title" maxlength="120">
+          <label>Begin with <select id="wizFrom"><option value="">An empty campaign</option></select></label>
           <textarea id="dashDesc" aria-label="About the campaign" placeholder="One paragraph about it (optional)" maxlength="500" rows="2"></textarea>
         </div>
         <div data-wiz="2" hidden>
@@ -74,15 +77,29 @@
           <label>Colours <select id="wizTheme" aria-label="Colours"></select></label>
           <label><input type="checkbox" id="wizVision"> Start every map with vision on (for maps that have a vision setup)</label>
         </div>
-        <div data-wiz="3" hidden><p class="hint">Switch on what your campaign uses. Anything left off is hidden and closed in play.</p><div id="wizFeatures" class="wiz-features"></div></div>
-        <div data-wiz="4" hidden><p id="wizReview" class="hint"></p></div>
-        <div class="row"><button id="wizBack" class="ghost mini" hidden>Back</button> <button id="wizNext" class="mini">Next</button> <button id="dashCreate" hidden>Create campaign</button></div>
+        <div data-wiz="3" hidden><p class="hint">Switch on what your campaign uses. Anything left off is hidden and closed in play. Not sure? Leave them as they are: you can change them later.</p><div id="wizFeatures" class="wiz-features"></div></div>
+        <div data-wiz="4" hidden><p id="wizReview" class="hint"></p><p class="hint">Next come its maps, its monsters and people, and its story, one step at a time. Then you start playing.</p></div>
+        <div class="row"><button id="wizBack" class="ghost mini">Back</button> <button id="wizNext" class="mini">Next</button> <button id="dashCreate" hidden>Create campaign</button></div>
+        </div>
+        </div>
+        <div id="flowBring" hidden>
+        <h3>Import a campaign</h3>
+        <ol id="flowSteps" class="wiz-steps"><li class="on">1 Choose</li><li>2 Check</li><li>3 Play</li></ol>
+        <div id="flowChoose">
+          <p class="hint">Choose a campaign file: a ZIP saved with Export, from this or another Diabolic VTT, or a ZIP of a campaign's folder. You see what is in it before anything is added.</p>
+          <input id="dashImportFile" type="file" accept=".zip,application/zip" aria-label="Campaign ZIP">
+          <div class="row"><button id="flowLeave" class="ghost mini">Back</button></div>
+        </div>
+        <div id="flowFound" role="region" aria-label="The campaign file" hidden></div>
+        </div>
+        <div id="flowPick">
+        <div class="flow-ways">
+          <button id="flowCreate" data-tool="creator"><b>Create a campaign</b><small>Give it a name, then add maps, monsters and a story, step by step.</small></button>
+          <button id="flowImport"><b>Import a campaign</b><small>Bring in a campaign file. It is checked first.</small></button>
         </div>
         <h3>Campaigns in the library</h3>
         <ul id="dashDrafts" class="dash-list"></ul>
-        <h3>Import a campaign</h3>
-        <p class="hint">A campaign ZIP made by Export, from this or another Diabolic VTT. It is checked first and added under Start only if it passes.</p>
-        <input id="dashImportFile" type="file" accept=".zip,application/zip" aria-label="Campaign ZIP"> <button id="dashImport" class="mini">Import</button>
+        </div>
       </section>
       <div id="dashKey" hidden></div>
       <p id="dashMsg" role="status"></p>
@@ -930,6 +947,7 @@
 <script src="/engine/map-grid.js"></script>
 <script src="grid-style.js"></script>
 <script src="/engine/rulesets.js"></script>
+<script src="campaign-flow.js"></script>
 <script src="dashboard.js"></script>
 <script src="/engine/monster-statblock.js"></script>
 <script src="import-gaps.js"></script>

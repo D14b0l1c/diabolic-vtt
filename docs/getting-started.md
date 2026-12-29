@@ -162,7 +162,7 @@ Both work only while nobody else is connected to the game being played; otherwis
 
 ### Making your own campaign
 
-Under **Create**, the wizard asks for a title, the look and the features, then opens the Campaign Creator. See [the Campaign Creator guide](campaign-creator.md).
+Under **Create or import**, **Create a campaign** asks for a title, the look and the features, then goes step by step through maps, monsters and the story to a running game. **Import a campaign** brings in a campaign file. See [the Campaign Creator guide](campaign-creator.md).
 
 ### Protecting the DM dashboard
 

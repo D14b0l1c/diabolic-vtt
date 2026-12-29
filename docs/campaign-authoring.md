@@ -99,7 +99,7 @@ Open the repository root as a vault in a Markdown notes app (the Diabolic VTT ma
 
 ## Build and run your own campaign
 
-The easiest way is the [Campaign Creator](campaign-creator.md), in the running Diabolic VTT: **Join as DM**, then **Create**. It saves the campaign in the library (the data volume), where it appears under **Start**, and exports it as a ZIP you can load into another Diabolic VTT.
+The easiest way is the [Campaign Creator](campaign-creator.md), in the running Diabolic VTT: **Join as DM**, then **Create or import**. It saves the campaign in the library (the data volume), where it appears under **Start**, and exports it as a ZIP you can load into another Diabolic VTT.
 
 A campaign written by hand, as a folder (a pack) of notes and pictures in the layout described below, can be added to the library without touching the program: put the folder in a new subfolder of `campaigns/` and add one line under `volumes:` of the `diabolic-vtt` service in `docker-compose.yml`, next to the shipped campaigns (every folder mounted under `/packs` is a campaign in the library, read only):
 
@@ -107,7 +107,7 @@ A campaign written by hand, as a folder (a pack) of notes and pictures in the la
       - ./campaigns/your-campaign-name:/packs/your-campaign-name:ro
 ```
 
-Then run `docker compose up -d` again. Its title comes from its `campaign.json`, or from the folder's name when it has none. Or zip the folder (with a `campaign.json`) and import it under **Create**.
+Then run `docker compose up -d` again. Its title comes from its `campaign.json`, or from the folder's name when it has none. Or zip the folder (with a `campaign.json`) and import it under **Create or import**.
 
 What the tabletop reads from a campaign pack today: lair notes and their map images under `Lairs/` (a lair note's front matter may hold `victory: "..."`, one quoted line saying what counts as winning the fight there when not every monster is down; the DM sees it as "Won when" while the lair's fight runs and in step 1 of After the fight, and players are sent none of it), monster notes under `Monsters/`, the door table in `Handouts/Monster-List.md` (one row per door, linking a lair), the villain under `Villain/`, and the guides and `Story & Rules` notes for the DM's reference list. A monster's level 1-20 numbers come from a profile file named after it in `app/monster-profiles`; a monster without one gets baseline numbers.
 

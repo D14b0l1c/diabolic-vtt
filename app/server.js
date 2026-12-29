@@ -14359,9 +14359,9 @@ function manageRoute(req, res, url, p, post) {
 }
 
 // ----- the Campaign Creator (docs/campaign-creator.md) -----
-// The routes of a Create session. The campaign being made is the Create session's own folder (CONTENT: the game's pinned copy of
+// The routes of a Create session, and of a game being played for its own copy of the campaign. In a Create session the campaign being made is the Create session's own folder (CONTENT: the game's pinned copy of
 // the draft), so everything written here is in the game's data and is written to the library by Save to library. Only the DM of
-// the running Create session may use them (mapDM: the DM's own connection; in protected mode, a signed-in DM): a player, a screen
+// the running game may use them (mapDM: the DM's own connection; in protected mode, a signed-in DM): a player, a screen
 // that has not joined and an anonymous request are refused, in both modes.
 const CREATOR_JSON_BYTES = 2e5, CREATOR_MONSTERS_BYTES = 3e6; // a file of monsters is many stat blocks at once
 function creatorChanged() {
@@ -14371,8 +14371,10 @@ function creatorChanged() {
 }
 function creatorRoute(req, res, url, p) {
   const json = (status, out) => v1Json(res, status, out), refuse = (status, code, message) => v1Error(res, status, code, message);
-  if (!mapDM(req)) return refuse(403, "DM_REQUIRED", "Only the DM of a Create session can use the Campaign Creator.");
-  if (!GAME_RECORD || GAME_RECORD.mode !== "authoring") return refuse(409, "NOT_AUTHORING", "The Campaign Creator works in a Create session. Open a draft campaign from Create on the DM dashboard.");
+  if (!mapDM(req)) return refuse(403, "DM_REQUIRED", "Only the DM can use the Campaign Creator.");
+  // A game being played has its own copy of its campaign (library.contentDir), so the DM can add to it and change it there too: the
+  // campaign in the library and its other games stay as they are. The server's first game reads the mounted campaign itself.
+  if (!GAME_RECORD || GAME_RECORD.layout === "root") return refuse(409, "NOT_AUTHORING", "This game plays the server's own campaign, which cannot be changed. Start a game of it, or open a campaign of yours, from the DM dashboard.");
   const guard = fn => { try { return fn(); } catch (e) { if (e instanceof Creator.CreatorError) return refuse(e.status, e.code, e.message); console.error("Creator request failed", e); return refuse(500, "SERVER", "The server could not do that. Its log says why."); } };
   const tellRules = () => { for (const r of Creator.RULE_FORM) broadcast({ type: "rulesCatalog", kind: r.kind }); }; // open screens fetch the option lists again
   const post = (fn, after, bytes = CREATOR_JSON_BYTES) => req.method !== "POST" ? refuse(405, "METHOD_NOT_ALLOWED", "Use POST.") : body(req, res, bytes, b => {
@@ -14431,11 +14433,13 @@ function libraryPackageRoute(req, res, url, p) {
     // step=check: the same unpacking and checks, in a folder of its own that is removed at once; the library is not touched
     const step = url.searchParams.get("step") || "apply";
     if (step !== "check" && step !== "apply") return refuse(400, "BAD_STEP", "step is check or apply.");
+    // title: what to call it; leave=1: files a campaign does not have are left out, not a reason to refuse it
+    const how = { title: url.searchParams.get("title") || "", leave: url.searchParams.get("leave") === "1", taken: id => library.campaigns().some(c => c.kind === "custom" && c.id === id), available: library.collections() };
     return body(req, res, CampaignPackage.LIMITS.zipBytes, b => {
       if (step === "check") {
         const scratch = path.join(DATA, ".import-check-" + crypto.randomBytes(6).toString("hex"));
         try {
-          const out = CampaignPackage.importZip(b, { customDir: scratch, taken: id => library.campaigns().some(c => c.kind === "custom" && c.id === id), available: library.collections() });
+          const out = CampaignPackage.importZip(b, { ...how, customDir: scratch });
           return json(200, { ...out, imported: false });
         } catch (e) {
           if (e instanceof CampaignPackage.PackageError) return v1Json(res, e.status, { error: { code: e.code, message: e.message, details: e.details } });
@@ -14443,7 +14447,7 @@ function libraryPackageRoute(req, res, url, p) {
         } finally { fs.rmSync(scratch, { recursive: true, force: true }); }
       }
       try {
-        const out = CampaignPackage.importZip(b, { customDir, taken: id => library.campaigns().some(c => c.kind === "custom" && c.id === id), available: library.collections() });
+        const out = CampaignPackage.importZip(b, { ...how, customDir });
         console.log("Campaign custom/" + out.id + " imported from a ZIP.");
         return json(201, { ...out, campaign: GameLibrary.publicCampaign(library.campaign("custom/" + out.id)) });
       } catch (e) {

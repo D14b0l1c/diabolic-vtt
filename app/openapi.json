@@ -14063,7 +14063,7 @@
             }
           },
           "409": {
-            "description": "NOT_AUTHORING: the running game is not a Create session. `TOOL_DISABLED`: that tool is switched off on this server.",
+            "description": "NOT_AUTHORING: the running game has no copy of its campaign of its own (the server's first game). `TOOL_DISABLED`: that tool is switched off on this server.",
             "content": {
               "application/json": {
                 "schema": {
@@ -15623,6 +15623,28 @@
                 "apply"
               ]
             }
+          },
+          {
+            "name": "title",
+            "in": "query",
+            "required": false,
+            "description": "What to call the campaign, in place of its own title. Needed for one that has none (`NEEDS_TITLE`).",
+            "schema": {
+              "type": "string",
+              "maxLength": 120
+            }
+          },
+          {
+            "name": "leave",
+            "in": "query",
+            "required": false,
+            "description": "`1`: files a campaign does not have are left out and named in `left`. Otherwise the ZIP is refused (`BAD_FILES`).",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            }
           }
         ],
         "requestBody": {
@@ -15639,7 +15661,7 @@
         },
         "responses": {
           "200": {
-            "description": "step=check: `{id, title, warnings, files, imported:false}`, the id it would be given; nothing was stored.",
+            "description": "step=check: `{id, title, description, warnings, files, summary, second, left, imported:false}`, the id it would be given; nothing was stored.",
             "content": {
               "application/json": {
                 "schema": {
@@ -15664,6 +15686,18 @@
                     "files": {
                       "type": "integer"
                     },
+                    "description": {
+                      "type": "string"
+                    },
+                    "summary": {
+                      "type": "object"
+                    },
+                    "second": {
+                      "type": "boolean"
+                    },
+                    "left": {
+                      "type": "array"
+                    },
                     "imported": {
                       "const": false
                     }
@@ -15673,7 +15707,7 @@
             }
           },
           "201": {
-            "description": "{id, title, warnings, files, campaign}",
+            "description": "{id, title, description, warnings, files, summary, second, left, campaign}",
             "content": {
               "application/json": {
                 "schema": {
@@ -15683,7 +15717,7 @@
             }
           },
           "400": {
-            "description": "BAD_PACKAGE, BAD_FILES (`details`), BAD_STEP.",
+            "description": "BAD_PACKAGE, BAD_FILES (`details`), NEEDS_TITLE, BAD_STEP.",
             "content": {
               "application/json": {
                 "schema": {
