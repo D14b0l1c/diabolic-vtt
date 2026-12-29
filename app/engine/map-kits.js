@@ -7,7 +7,7 @@ const crypto = require("node:crypto");
 
 const ID = /^[a-z0-9][a-z0-9-]{0,39}$/, VERSION = /^\d{1,6}\.\d{1,6}\.\d{1,6}$/, FILE = /^[a-z0-9][a-z0-9-]{0,39}\.(png|webp)$/;
 const KINDS = Object.freeze(["ground", "floor", "wall", "door", "window", "prop"]);
-const REDISTRIBUTION = Object.freeze(["allowed", "with-attribution", "not-allowed", "unknown"]);
+const { REDISTRIBUTION } = require("./content-contract.js");
 const LIMITS = Object.freeze({ assets: 2000, assetBytes: 5e6, side: 4096, squares: 40 });
 // which kinds each thing of a drawing may name
 const USES = Object.freeze({ floor: ["ground", "floor"], path: ["ground", "floor"], roof: ["ground", "floor"], wall: ["wall"], opening: ["door", "window"], prop: ["prop"] });

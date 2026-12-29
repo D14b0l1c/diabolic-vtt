@@ -7,9 +7,7 @@
 const { StorageError } = require("../contract.js");
 const Contract = require("../../engine/content-contract.js");
 const CampaignCollections = require("../../engine/campaign-collections.js");
-
-// what a value of the caller must be is checked by the database's own list of operations; leave out what is not given
-const given = o => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined));
+const { given } = require("./common.js");
 const pairs = (map, name, value) => Object.keys(map).sort().map(k => ({ [name]: k, [value]: map[k] }));
 
 // storage: an open database, from sqlite/client.js

@@ -4521,7 +4521,6 @@ function tokenSpeed(t) {
 }
 // Each room counts its own rounds. The id an effect keeps is made from the room's address (an address is no ledger id).
 function effectClockId(map) { return "room-" + crypto.createHash("sha256").update(String(map)).digest("hex").slice(0, 24); }
-function effectClock(map) { const c = state.effects && state.effects.clocks[effectClockId(map)]; return c ? c.clock : 0; }
 function effectRoundsLeft(e) { const c = state.effects && state.effects.clocks[e.clock]; return e.expiresAt === null ? null : Math.max(0, e.expiresAt - (c ? c.clock : 0)); }
 function effectDuration(e) {
   const d = e.definition.duration;
@@ -5038,7 +5037,6 @@ const EncounterPlayRules = require("./engine/encounter-play.js");
 // two creatures one of which swims or drifts are as far apart as the longer of the way across and the way up (docs/swimming-and-drifting.md)
 const EncounterPlay = { ...EncounterPlayRules, feet: (a, b, grid) => { const flat = EncounterPlayRules.feet(a, b, grid); return (a.afloat || b.afloat) && a.map === b.map ? Math.max(flat, Math.ceil(heightGap(a, b) / 5) * 5) : flat; } };
 const HeroOptions = require("./engine/hero-options.js");
-const AbilityCoverage = require("./engine/ability-coverage.js");
 const d20Plus = n => "1d20" + Scaling.sign(Math.round(n) || 0);
 const standing = t => !(Number.isFinite(t.hp) && t.hp <= 0);
 const heroSheetOf = t => (t && t.sheetId && state.sheets.find(s => s.id === t.sheetId && !s.role)) || null;
@@ -11449,7 +11447,6 @@ function nightData() {
   return data;
 }
 // the final fight of such a night, or its end: nobody is carried home from there
-const nightFinale = () => !!nightOn() && !!state.campaign.finale;
 const nightOn = () => (state.autoStory !== false && catalog().doors.length ? nightData() : null);
 function nightRun() {
   const N = nightOn(); if (!N) return false;

@@ -8,7 +8,6 @@ const Contract = require("./content-contract.js");
 const Csv = require("./homebrew-csv.js");
 const Fields = require("./homebrew-fields.js");
 const Kinds = require("./homebrew-kinds.js");
-const Packs = require("./built-in-packs.js");
 const Preview = require("./homebrew-preview.js");
 const Rulesets = require("./rulesets.js");
 

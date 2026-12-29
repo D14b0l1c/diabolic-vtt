@@ -11,7 +11,6 @@
 const Growth = require("./hero-growth");
 const Notes = require("./feature-notes-2014");
 const Classes = require("./classes-2014");
-const HeroSpells = require("./hero-spells");
 
 const SKILLS = Classes.listClasses().find(c => c.id === "bard").skills;
 const LANGUAGES = ["Common", "Dwarvish", "Elvish", "Giant", "Gnomish", "Goblin", "Halfling", "Orc", "Abyssal", "Celestial", "Draconic", "Deep Speech", "Infernal", "Primordial", "Sylvan", "Undercommon"];
