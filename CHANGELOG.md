@@ -85,6 +85,7 @@ Campaign packs have their own versions and notes in their folders under `campaig
 
 ### Fixed
 
+- Closing the window or the connection a server runs in, or a fault that ends it, no longer loses the last second of play when games are kept in files: chat, moves and the fight are saved first, as with Ctrl+C and `docker stop`.
 - The card of a candy that was already used or given away no longer offers Use or Eat, and Candy of Restoration says to feed it to a downed hero.
 - A file that is not a saved game (a homebrew file, a hero, a map or any other JSON file) is refused with what it is, when it is imported as a backup and when it is restored. It used to empty the table.
 - A screen with no hero, such as a shared television, can close "Who is your hero?" with **Just watch on this screen**.

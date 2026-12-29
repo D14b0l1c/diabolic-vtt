@@ -15161,8 +15161,10 @@ setInterval(ticking(() => { try { if (!paused() && ((state.noticeAsks || []).len
 setInterval(ticking(() => { try { autoTick(); } catch (e) { console.error("playing by itself: " + e.stack); } }), Math.max(50, Math.min(500, AUTO.step / 3))).unref();
 setInterval(ticking(() => { try { followWatch(); } catch (e) { console.error("monsters that follow: " + e.stack); } }), Math.max(50, FOLLOW_MS)).unref();
 setInterval(ticking(() => { try { if (awayWatch()) { save(); broadcastState(); } } catch (e) { console.error("a player who left: " + e.stack); } }), Math.max(50, Math.min(1000, AWAY_MS / 4))).unref();
-// Told to stop (docker stop, Ctrl+C): write a save that is still waiting, then go.
-for (const sig of ["SIGTERM", "SIGINT"]) process.on(sig, () => {
+// Told to stop (docker stop, Ctrl+C, the window or the connection it runs in is closed): write a save that is still waiting, then go.
+// However else it ends by itself, after a fault too, the waiting save is written last; only a server killed outright cannot.
+process.on("exit", () => { if (!PLAY) flushSave(); });
+for (const sig of ["SIGTERM", "SIGINT", "SIGHUP", "SIGBREAK"].filter(n => n in require("node:os").constants.signals)) process.on(sig, () => {
   const go = () => { if (PLAY) return void PLAY.close().finally(() => setTimeout(() => process.exit(0), 50)); flushSave(); process.exit(0); };
   if (!homebrewLibrary && !BUILDERS && !mapStore) return go();
   flushSave();
