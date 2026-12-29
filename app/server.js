@@ -12667,7 +12667,8 @@ const handleRequest = (req, res) => {
   mapStore.answerAfter(res, e => fail(res, e.code === "STORAGE_FULL" ? 507 : 500, e.code === "STORAGE_FULL" ? "STORAGE_FULL" : "SAVE_FAILED", "The maps could not be saved, so they are as they were before. " + (e.code === "STORAGE_FULL" ? "The server's disk is full." : "Try again in a moment.")));
   mapStore.hold(maps.ids).then(letGo => { if (res.destroyed) return letGo(); res.once("close", letGo); go(); }, e => { if (!maps.must) return go(); if (!res.destroyed) fail(res, 503, "TRY_AGAIN", MAPS_AWAY); });
 };
-http.createServer(handleRequest).on("checkContinue", handleRequest).on("clientError", (e, socket) => { try { socket.destroy(); } catch {} }) // a request that is not HTTP at all
+// keepAliveTimeout: with Node's 5 s a screen that acts every few seconds can send its next action on a connection just being closed, and it is lost
+http.createServer({ keepAliveTimeout: 65000 }, handleRequest).on("checkContinue", handleRequest).on("clientError", (e, socket) => { try { socket.destroy(); } catch {} }) // a request that is not HTTP at all
   .listen(PORT, function () { console.log(`${TITLE} on :${this.address().port} (content ${CONTENT}) Diabolic VTT ${APP.version}${APP.build ? " build " + APP.build : ""}`); });
 // API versioning (docs/versioning.md): every /api answer says the API generation it speaks in API-Version. A request that leans
 // on something deprecated is still answered as before, with Deprecation: true and a Warning that says what to send instead.
