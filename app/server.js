@@ -78,6 +78,8 @@ const LairCounterplay = require("./engine/lair-counterplay.js");
 const GameLibrary = require("./engine/game-library.js");
 const CampaignExport = require("./engine/campaign-export.js");
 const CampaignSend = require("./engine/campaign-send.js");
+const NewUi = require("./engine/new-ui.js"); // the new interface beside the present one
+const NEW_UI = NewUi.enabled(process.env); // off unless NEW_UI=1
 const BuilderLibrary = require("./engine/builder-library.js"), BuilderKinds = require("./engine/builder-kinds.js"), HomebrewBuilder = require("./engine/homebrew-builder.js"); // what is made with the builders (docs/builder-library.md)
 const Creator = require("./engine/campaign-creator.js"), CampaignPackage = require("./engine/campaign-package.js"); // the Campaign Creator (docs/campaign-creator.md)
 const CampaignTheme = require("./engine/campaign-theme.js");
@@ -14232,8 +14234,20 @@ function route(req, res, url, p) {
     if (allow.length) { res.setHeader("Allow", allow.join(", ")); return fail(res, 405, "METHOD_NOT_ALLOWED", `${p} takes ${allow.join(" or ")}.`); }
     return fail(res, 404, "NOT_FOUND", "There is no such API address.");
   }
-  const f = safeJoin(CLIENT, p === "/" ? "index.html" : p.slice(1));
-  return f ? sendFile(res, f) : (res.writeHead(403), res.end());
+  const page = p === "/" ? "index.html" : p.slice(1), f = safeJoin(CLIENT, page);
+  if (!f) { res.writeHead(403); return res.end(); }
+  if (NEW_UI) { if (NewUi.takesLoader(page)) return sendPage(res, f); }
+  else if (f.startsWith(path.join(CLIENT, NewUi.FOLDER))) { res.writeHead(404); return res.end("not found"); }
+  return sendFile(res, f);
+}
+// A page with the script that offers the new interface (engine/new-ui.js); only with NEW_UI=1.
+function sendPage(res, file) {
+  fs.readFile(file, "utf8", (err, html) => {
+    if (err) { res.writeHead(404); return res.end("not found"); }
+    const out = Buffer.from(NewUi.withLoader(html), "utf8");
+    res.writeHead(200, { "Content-Type": TYPES[".html"], "Content-Length": out.length, "Cache-Control": "no-cache" });
+    res.end(out);
+  });
 }
 // ----- the Workshop: /api/v1/workshop/... (docs/workshop.md) -----
 // Off unless WORKSHOP=1: every address of it is 404 then. Who asks is the open screen (x-connection) or, in
