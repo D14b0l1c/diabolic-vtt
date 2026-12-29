@@ -10,9 +10,12 @@ const FAULTS = {
   slow: commit => { wait(700); return commit(); },
   full: () => { throw Object.assign(new Error("database or disk is full"), { code: "ERR_SQLITE_ERROR", errcode: 13 }); }
 };
+// What the server puts in its own lists beside the game is not meant: it is the game's commit. (The worker hears of a request here first.)
+let aside = false; const port = require("node:worker_threads").parentPort, { on } = port ?? {}, ASIDE = ["system:built-in", "system:campaigns"];
+if (port) port.on = function (name, hear) { return on.call(this, name, name !== "message" ? hear : m => { aside = ["game.ship", "campaign.keep"].includes(m?.op) || ASIDE.includes(m?.args?.principal); return hear(m); }); };
 DatabaseSync.prototype.exec = function (sql) {
   const go = () => exec.call(this, sql);
-  if (sql !== "COMMIT") return go();
+  if (sql !== "COMMIT" || aside) return go();
   let what = ""; try { what = fs.readFileSync(FILE, "utf8"); } catch {}
   const [, name, when] = /^([\w-]+) if (.+)$/.exec(what) || [];
   if (name) { let there = false; try { there = !!this.prepare(when).get(); } catch {} what = there ? name : ""; } // another database, such as one that is only tried out, has no such table
