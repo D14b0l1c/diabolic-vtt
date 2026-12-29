@@ -14,7 +14,7 @@ const Builder = (() => {
   const STORY_KEYS = Object.keys(SheetSync.STORY).filter(k => k !== "background" && k !== "profs"); // the story boxes somebody types; those two come from the build
   // the screen's connection goes with it: on a table with a DM passphrase, only the DM's screen is given the DM's own entries
   const json = async url => { const r = await fetch(url, { headers: typeof connection === "string" && connection ? { "X-Connection": connection } : {} }); if (!r.ok) throw new Error(url + " answered " + r.status); return r.json(); };
-  const listUrl = kind => `/api/rules-catalog?kind=${kind}${isDM() ? "&role=dm" : ""}`;
+  const listUrl = kind => `/api/rules-catalog?kind=${kind}&replaced=1${isDM() ? "&role=dm" : ""}`;
   // The option lists and entries: the server's, or on a page with no game the page's own (characters-host.js BuilderLists).
   const lists = typeof BuilderLists === "undefined" ? null : BuilderLists;
   const optionsOf = async kind => (lists ? lists.options(kind) : (await json(listUrl(kind))).options);

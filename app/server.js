@@ -1186,6 +1186,44 @@ function powerEdge(sh, o, asked = null) {
   return !adv ? asked : asked === "dis" ? null : "adv";
 }
 const skilled = (sh, skill) => (sh.build ? !!((((fightDerived(sh) || {}).skills || {})[skill]) || {}).proficient : Number((sh.skills || {})[skill]) >= 1);
+// ----- candy (engine/candy-effects.js): what a hero has eaten is on its sheet, what was crushed on the monsters of later fights.
+// Run after every action, like the Essences: nothing changes when all is in step. state.candySheets: what was changed on hand-filled sheets.
+const CandyEffects = require("./engine/candy-effects.js");
+const candyEntry = id => { rulesCatalog(); return collectionCache.by.get(id) || null; };
+const candyOf = sheetId => (Array.isArray((state.campaign || {}).candyLog) && state.campaign.candyLog.length ? CandyEffects.treats(state.campaign, sheetId, candyEntry) : []);
+const candyDerive = sh => BuildSheet.applyBuild(sh, deriveCatalogs());
+function candySheetSync() {
+  const kept = state.candySheets || {};
+  for (const sh of state.sheets) {
+    if (sh.role || typeof sh.id !== "string") continue;
+    const list = candyOf(sh.id);
+    if (!list.length && !kept[sh.id] && !CandyEffects.marked(sh)) continue;
+    try {
+      const done = CandyEffects.write(sh, list, kept[sh.id], candyDerive);
+      if (done.changed) sh.rev = (sh.rev || 0) + 1;
+      if (done.record) kept[sh.id] = done.record; else delete kept[sh.id];
+    } catch (e) { console.error("The candy of " + sh.name + " is not on the sheet (" + e.message + ")."); }
+  }
+  for (const id of Object.keys(kept)) if (!state.sheets.some(sh => sh.id === id)) delete kept[id];
+  if (Object.keys(kept).length) state.candySheets = kept; else delete state.candySheets;
+}
+// The hero without this game's candy, as it goes to the saved heroes: in another game nobody has eaten it.
+function candyFree(sh) {
+  const kept = (state.candySheets || {})[sh.id];
+  if (!kept && !CandyEffects.marked(sh)) return sh;
+  const copy = JSON.parse(JSON.stringify(sh));
+  try { CandyEffects.write(copy, [], kept, candyDerive); return copy; } catch { return sh; }
+}
+// What candy does to a roll of this token that no number on a sheet holds: a hand-filled hero's attacks, and a monster's after Tricks.
+function candyOn(t) {
+  const sh = t.sheetId ? state.sheets.find(s => s.id === t.sheetId && !s.role) : null;
+  const value = sh ? (sh.build ? 0 : CandyEffects.attackOf(candyOf(sh.id))) : (tricksOn(t) || {}).attack || 0;
+  return value ? [{ instanceId: "candy", targetId: effectTarget(t), sourceId: "candy", expiresAt: null, remaining: null, definition: { id: "candy", name: sh ? "Candy" : "Tricks", operations: [{ kind: "add", stat: "attack", value }], duration: { kind: "permanent" }, resource: null } }] : [];
+}
+function tricksOn(t) {
+  const c = state.campaign || {}, it = (state.init || {})[t.map];
+  return it && Array.isArray(c.candyLog) && c.candyLog.length && isFoeToken(t) ? CandyEffects.tricks(c, it.encounter, candyEntry) : null;
+}
 // The sheets follow the ledger: a skill a held power gives is written on the hero (as "Add from the rulebooks" would), and
 // what a power wrote is taken off when the hero no longer has it. Run after every action; nothing changes when all is in step.
 function essenceSheetSync() {
@@ -1362,7 +1400,7 @@ function heroPictureOf(sh) {
 function keepHeroes() {
   try {
     const game = GAME_RECORD || library.games().find(g => g.id === library.ROOT_ID);
-    savedHeroes.sync(state.sheets.filter(sh => !sh.role && typeof sh.id === "string").map(sh => ({ sheet: sh, player: sh.owner, picture: heroPictureOf(sh), pack: x => HeroFile.carry(x, deriveCatalogs(), originOf) })),
+    savedHeroes.sync(state.sheets.filter(sh => !sh.role && typeof sh.id === "string").map(sh => ({ sheet: candyFree(sh), player: sh.owner, picture: heroPictureOf(sh), pack: x => HeroFile.carry(x, deriveCatalogs(), originOf) })),
       { id: GAME_ID, name: game ? game.name : TITLE });
   } catch (e) { console.error("The saved heroes were not updated (" + e.message + ")."); }
 }
@@ -1625,10 +1663,16 @@ let installedRead = homebrewLibrary && Promise.race([homebrewLibrary.opened, new
 state.customContent = RulesCatalog.cleanStored(state.customContent);
 let homebrewOfGame = () => null; // the installed entries the running game uses; the Workshop's routes below set it
 let rulesCache = { at: 0, pack: "", cat: null, warned: "" }, srdFiles = null;
+let collectionCache = { text: "", by: new Map() }; // the campaign's own entries (content/collection.json) by id
 function rulesCatalog() { // rebuilt when a custom entry changes or the campaign file does (looked at no more than every 5 s)
   if (!rulesCache.cat || Date.now() - rulesCache.at > 5000) {
     const pack = read("content/rules-catalog.json"); // a campaign without the file simply has no pack
     if (pack !== rulesCache.pack) { rulesCache.pack = pack; rulesCache.cat = null; }
+    const collection = read("content/collection.json");
+    if (collection !== collectionCache.text) {
+      collectionCache = { text: collection, by: new Map() }; rulesCache.cat = null;
+      try { for (const e of JSON.parse(collection || "{}").entries || []) if (e && typeof e.id === "string" && !collectionCache.by.has(e.id)) collectionCache.by.set(e.id, e); } catch {}
+    }
     rulesCache.at = Date.now();
   }
   if (!rulesCache.cat) {
@@ -1638,7 +1682,7 @@ function rulesCatalog() { // rebuilt when a custom entry changes or the campaign
       for (const f of ["weapons", "armor", "gear", "tools", "packs", "mounts-vehicles", "magic-items", "spells", "feats", "conditions"])
         try { srdFiles[f] = JSON.parse(fs.readFileSync(path.join(SRD, f + ".json"), "utf8")); } catch (e) { console.error("bad SRD catalog", f, e.message); }
     }
-    const cat = rulesCache.cat = RulesCatalog.createRulesCatalog({ srd: srdFiles, campaign: rulesCache.pack, custom: state.customContent, homebrew: homebrewOfGame() });
+    const cat = rulesCache.cat = RulesCatalog.createRulesCatalog({ srd: srdFiles, campaign: rulesCache.pack, collection: collectionCache.text, custom: state.customContent, homebrew: homebrewOfGame() });
     // a campaign pack that is rejected is reported once, not on every rebuild
     const warning = cat.warnings.join("; ");
     if (warning && warning !== rulesCache.warned) console.warn(warning + " (content/rules-catalog.json is ignored until it is fixed)");
@@ -1658,7 +1702,7 @@ function rulesCatalogRoute(p, query) {
   const kind = query.get("kind");
   if (!kind) return [200, { kinds: cat.kinds({ role }) }];
   if (!RulesCatalog.KINDS.includes(kind)) return [400, { error: { code: "UNKNOWN_KIND", message: "Unknown kind" } }];
-  return [200, { kind, options: cat.list(kind, { role, text: query.get("text") === "1" }) }];
+  return [200, { kind, options: cat.list(kind, { role, text: query.get("text") === "1", replaced: query.get("replaced") === "1" }) }];
 }
 try { rulesCatalog(); } catch (e) { console.error("rules catalog unavailable", e.message); } // report a bad campaign pack at start
 // What the derived-sheet engine reads for a sheet with a build: the SRD files as they are, plus the campaign's and the table's
@@ -1667,7 +1711,7 @@ let deriveCache = { cat: null, out: null };
 function deriveCatalogs() {
   const cat = rulesCatalog();
   if (deriveCache.cat !== cat) {
-    const extras = BuildSheet.EXTRA_KINDS.flatMap(kind => cat.list(kind, { role: "dm" }).filter(o => o.source !== "srd"));
+    const extras = BuildSheet.EXTRA_KINDS.flatMap(kind => cat.list(kind, { role: "dm", replaced: true }).filter(o => o.source !== "srd"));
     deriveCache = { cat, out: BuildSheet.catalogsFor(srdFiles, extras) };
   }
   return deriveCache.out;
@@ -1678,7 +1722,7 @@ function deriveCatalogs() {
 // globalThis.DiabolicEngine (and the derived-sheet API on globalThis.DeriveSheet), so the character builder derives a sheet in
 // the page with the very code the server uses on save. Built once per start; the ETag lets a browser keep its copy.
 const ENGINE_MODULES = { rulesets: "rulesets", races: "races-2014", classes: "classes-2014", subclasses: "subclasses-2014", backgrounds: "backgrounds-2014",
-  homebrewClass: "homebrew-class", multiclass: "multiclass-2014", build: "character-build", options: "class-options-2014", spellcasting: "spellcasting-2014", effects: "effects",
+  homebrewClass: "homebrew-class", multiclass: "multiclass-2014", build: "character-build", options: "class-options-2014", spellcasting: "spellcasting-2014", effects: "effects", contentEffects: "content-effects", itemEffects: "item-effects",
   abilities: "abilities-2014", featureNotes: "feature-notes-2014", derive: "derive-sheet", buildSheet: "build-sheet", heroGrowth: "hero-growth", heroSpells: "hero-spells",
   contentCatalog: "content-catalog", rulesCatalog: "rules-catalog", contentContract: "content-contract", contentOrigins: "content-origins", heroFile: "hero-file",
   classText: "../client/class-text", legacyLevel: "legacy-level" };
@@ -2112,6 +2156,7 @@ function visionFailed(url, e) {
 // null: vision is not applied to this map. { failed: true }: it is on but cannot be worked out, so players get their own
 // tokens only (never everything). Otherwise the map's vision configuration, its grid and the prepared engine.
 function mapVision(url) {
+  if (!url) return null; // a campaign without a map
   try {
     const room = catalog().maps.find(m => m.url === url), cols = state.grid[url] || (room && room.cols) || 30;
     const campaign = (() => { try { const n = MapConfiguration.campaignFilename(url); return n ? path.join(CONTENT, "content", "map-configs", n) : ""; } catch { return ""; } })();
@@ -4497,7 +4542,7 @@ function effectToken(target) {
 }
 function effectTargetKnown(target) { return target.startsWith("sheet:") ? state.sheets.some(s => s.id === target.slice(6)) : state.tokens.some(t => t.id === target.slice(6)); }
 const effectName = e => e.definition.name || e.definition.id;
-function effectsOn(t) { const k = effectTarget(t); return state.effects && k ? state.effects.ledger.effects.filter(e => e.targetId === k) : []; }
+function effectsOn(t) { const k = effectTarget(t); return k ? [...(state.effects ? state.effects.ledger.effects.filter(e => e.targetId === k) : []), ...(typeof candyOn === "function" ? candyOn(t) : [])] : []; }
 const effectSign = n => (n >= 0 ? "+" : "") + n;
 // A stat (ac, speed) of a token under its effects: add, then set, then minimum and maximum. names: the effects that touch it.
 function effectStat(t, stat, base) {
@@ -5059,6 +5104,10 @@ function fightGrid(map) {
 }
 // what the rules need of a monster: the campaign's own profile, else the tabletop's, else a plain creature
 function monsterNumbers(t) {
+  const n = monsterOwn(t), less = typeof tricksOn === "function" ? tricksOn(t) : null; // the Tricks crushed before this fight (engine/candy-effects.js)
+  return less ? { ...n, ac: Math.max(0, n.ac + less.ac), speed: n.speed > 0 ? Math.max(0, n.speed + less.speed) : n.speed } : n;
+}
+function monsterOwn(t) {
   const p = packProfileFor(t);
   if (p) {
     if (!CreatureProfiles.tracked(t)) packLock(t, p);
@@ -5147,6 +5196,19 @@ function fightDerived(sh) {
     const build = HeroSpells.buildOf({ ...sh, build: undefined, casting: sh.casting || { spells: [] } });
     return build ? require("./engine/derive-sheet.js").deriveSheet(build, deriveCatalogs()) : null;
   } catch { return null; }
+}
+// What a hero's items, feats and features help with while a die is rolled (engine/item-effects.js), read again when they change.
+let thingCache = new Map();
+function thingBoons(sheetId) {
+  const sh = state.sheets.find(s => s.id === sheetId && !s.role); if (!sh || !sh.build) return [];
+  const b = sh.build, cat = deriveCatalogs();
+  if (!(b.equipment || []).length && !(b.feats || []).length && !(b.features || []).length && !(b.advancement || []).some(a => a && a.feat)) return [];
+  const key = JSON.stringify([b.equipment, b.feats, b.features, b.advancement, b.custom]), had = thingCache.get(sheetId);
+  if (had && had.cat === cat && had.key === key) return had.list;
+  const list = (fightDerived(sh) || {}).lasting || [];
+  if (thingCache.size > 200) thingCache = new Map();
+  thingCache.set(sheetId, { cat, key, list });
+  return list;
 }
 const heroFeature = (derived, id) => ((derived && derived.features) || []).find(f => f.id === id) || null;
 // an entry on the tracker: the one whose turn it is when it is this token (a thief may have two)
@@ -5677,7 +5739,7 @@ function fightChoices(sh, token, target, sender, opt = {}) {
     const helped = Powers.boons(sh).reduce((t, b) => t + (b.hit ? Powers.die(b.hit) : 0) + (Number(b.hitPlus) || 0), 0) - (token.shaky ? 2 : 0);
     const sure = Powers.first(sh, "sureHit");
     let r = luckyRoll(derived, d20Plus(o.bonus + rules.bonus + inspire + helped), rules.mode);
-    const te = targetEntry(), threshold = (derived && sh.build && derived.criticalRange) || 20;
+    const te = targetEntry(), threshold = (derived && sh.build && derived.criticalRange) || CandyEffects.critOf(sh.build ? [] : candyOf(sh.id));
     const jinx = typeof villainJinx === "function" ? villainJinx(target, token) : 0;
     const lands = x => x.nat !== 1 && (x.nat >= threshold || x.total - jinx >= n.ac);
     let hit = lands(r);
@@ -6574,7 +6636,7 @@ var Powers = require("./engine/play-powers.js").create({
   tooSet: t => tooSetToCalm(t), pickUp: sh => pickUpThrown(sh), spellMove, pay: payMove, spellReady, spendSpell, spareWeapons, draw: drawWeapon, restPlay: restHeroPlay, restoreSlot, slotSpent, giveBack, longRest: sh => nightRest(sh), restOff: (sh, kind) => (typeof nightRestOff === "function" && nightRestOff(sh, kind)) || (typeof atlasNoRest === "function" ? atlasNoRest(sh) : ""), rested: sh => { if (typeof nightSlept === "function") nightSlept(sh); },
   light: sh => { (state.carriedLights = state.carriedLights || {})[sh.id] = "light"; }, reveal: revealNear, openNear, push: pushAway,
   endConcentration: t => concentrationEnd(effectTarget(t), "dispelled", "it was dispelled"),
-  lasting: sheetId => essenceBoons(sheetId), granted: sh => [...essenceButtons(sh), ...(typeof LorePlay !== "undefined" ? LorePlay.buttons(sh) : [])], // an absorbed Essence's power (engine/essence-powers.js), and the lore boosts
+  lasting: sheetId => [...essenceBoons(sheetId), ...thingBoons(sheetId)], granted: sh => [...essenceButtons(sh), ...(typeof LorePlay !== "undefined" ? LorePlay.buttons(sh) : [])], // an absorbed Essence's power (engine/essence-powers.js), and the lore boosts
   concentrate: (sh, token, name) => concentrationBegin({ creature: effectTarget(token), id: "conc-" + crypto.randomUUID(), name, source: sh.name, visibility: "named" })
 });
 
@@ -9747,6 +9809,7 @@ function act(a) {
   if (typeof sneakWatch === "function" && state.init) sneakWatch(); // who went out of sight, and who is asked to roll
   if (typeof flyingFalls === "function") flyingFalls(); // Phase 16E: a flyer that lost its speed falls
   if (typeof essenceSheetSync === "function") essenceSheetSync(); // what an absorbed Essence writes on its hero's sheet follows the ledger
+  if (typeof candySheetSync === "function") candySheetSync(); // and what a hero has eaten
   save(); broadcastState();
   return reply;
 }

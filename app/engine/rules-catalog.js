@@ -11,6 +11,8 @@
   const ContentCatalog = typeof module !== "undefined" && module.exports ? require("./content-catalog.js") : root.ContentCatalog;
   const Rulesets = typeof module !== "undefined" && module.exports ? require("./rulesets.js") : root.Rulesets;
 
+  const ContentEffects = typeof module !== "undefined" && module.exports ? require("./content-effects.js") : root.ContentEffects;
+
   // The kinds this catalog offers. "magic-item" is kept in the content catalog as an item; "ability" is a feature or trait.
   const KINDS = Object.freeze(["race", "class", "background", "feat", "spell", "weapon", "armor", "item", "magic-item", "ability", "condition"]);
   const CUSTOM_KINDS = Object.freeze(KINDS.filter(k => k !== "condition")); // what people may add at the table
@@ -106,28 +108,35 @@
   const ABILITY_KEYS = ["str", "dex", "con", "int", "wis", "cha"];
   const CLASS_IDS = ["barbarian", "bard", "cleric", "druid", "fighter", "monk", "paladin", "ranger", "rogue", "sorcerer", "warlock", "wizard"];
   const abilityMap = (lo, hi) => shape(Object.fromEntries(ABILITY_KEYS.map(k => [k, int(lo, hi)])));
+  // what a thing gives or takes, as data (docs/import-formats.md, "Effects"); the sheet carries out what holds by itself (item-effects.js)
+  const effects = (v, strict, key) => {
+    if (!Array.isArray(v) || !ContentEffects) return fail(strict, key);
+    const out = v.slice(0, ContentEffects.LIMITS.effects).filter(e => !ContentEffects.check({ effects: [e] }).length).map(e => { const { from, ...rest } = e; return JSON.parse(JSON.stringify(rest)); });
+    if (strict && out.length !== v.length) return fail(strict, key);
+    return out.length ? out : undefined;
+  };
   const FIELDS = Object.freeze({
-    ability: {}, condition: {},
+    ability: { effects }, condition: {},
     // The numbers the character builder fills a sheet with. All optional: an entry with a name and text only is a plain note.
     race: { size: oneOf("small", "medium", "large"), speed: int(0, 120), darkvision: int(0, 300), abilityBonus: abilityMap(-4, 4), languages: strings(8, 30),
       skills: strings(6, 20), tools: strings(6, 60), weapons: strings(12, 60), resistances: strings(10, 20), traits: strings(12, 60), hpPerLevel: int(0, 5) },
     // a "class" entry that names subclassOf is a subclass of that class: its features by the class level they arrive at
     class: { subclassOf: oneOf(...CLASS_IDS), featuresByLevel: listOf(40, shape({ level: int(1, 20), name: str(120) })) },
     background: { skills: strings(2, 20), tools: strings(2, 60), toolChoices: int(0, 2), languageChoices: int(0, 2), feature: str(120) },
-    feat: { prerequisite: str(200), benefits: strings(12, 600), page, abilityBonus: abilityMap(0, 2), acBonus: bonus, saveBonus: bonus, initiativeBonus: bonus,
+    feat: { effects, prerequisite: str(200), benefits: strings(12, 600), page, abilityBonus: abilityMap(0, 2), acBonus: bonus, saveBonus: bonus, initiativeBonus: bonus,
       speedBonus: int(-60, 60), hpPerLevel: int(0, 5), hpMaxBonus: int(0, 100) },
     // damage, damageType and attack or save give a cantrip its attack line on the sheet
     spell: { level: int(0, 9), school: str(30), ritual: bool, concentration: bool, castingTime: str(160), range: str(80),
       components: strings(3, 2), material: str(400), duration: str(80), classes: strings(12, 30), page,
       damage: dice, damageType: str(20), attack: oneOf("ranged", "melee"), save: oneOf(...ABILITY_KEYS) },
-    weapon: { category: oneOf("simple", "martial"), weaponKind: oneOf("melee", "ranged"), damage: dice, damageType: str(20),
+    weapon: { effects, category: oneOf("simple", "martial"), weaponKind: oneOf("melee", "ranged"), damage: dice, damageType: str(20),
       properties: strings(10, 30), range: reach, versatile: dice, attackBonus: bonus, damageBonus: bonus, cost, weight },
-    armor: { category: oneOf("light", "medium", "heavy", "shield"), baseAc: int(0, 30), dex: oneOf("full", "max2", "none"), ac: str(60),
+    armor: { effects, category: oneOf("light", "medium", "heavy", "shield"), baseAc: int(0, 30), dex: oneOf("full", "max2", "none"), ac: str(60),
       strength: int(0, 30), stealthDisadvantage: bool, acBonus: bonus, cost, weight },
     // tool, pack and mountOrVehicle say which equipment table an item belongs to; none of them means ordinary gear
-    item: { group: str(40), tool: bool, pack: bool, mountOrVehicle: bool, contents, speed: shape({ amount: number(0, 1000), unit: oneOf("ft.", "mph") }),
+    item: { effects, group: str(40), tool: bool, pack: bool, mountOrVehicle: bool, contents, speed: shape({ amount: number(0, 1000), unit: oneOf("ft.", "mph") }),
       capacity: number(0, 1e7), costMultiplier: number(0, 100), weightMultiplier: number(0, 100), page, acBonus: bonus, attackBonus: bonus, damageBonus: bonus, saveBonus: bonus, cost, weight },
-    "magic-item": { category: str(30), type: str(160), rarity: strings(6, 20), attunement: bool,
+    "magic-item": { effects, category: str(30), type: str(160), rarity: strings(6, 20), attunement: bool,
       acBonus: bonus, attackBonus: bonus, damageBonus: bonus, saveBonus: bonus, abilityCheckBonus: bonus, spellAttackBonus: bonus, spellDcBonus: bonus,
       // a "+1, +2 or +3" item: the bonuses to choose from, what they apply to and the rarity each has
       bonusChoices: listOf(5, bonus), bonusTo: strings(7, 20), bonusRarity: rarityByBonus,
@@ -226,6 +235,25 @@
     });
     return pack("campaign", NAMESPACES.campaign, entries, { campaignId: NAMESPACES.campaign, ...(raw.license != null ? { license: raw.license } : {}) });
   }
+  // The campaign's collection (content/collection.json): its things and rules under the 5e category they belong to, for the same
+  // pack. What an entry stands in for (`replaces`: a plain item of rules-catalog.json) is named in `replaced`: it is in no list any
+  // more, and still found by whoever has it. A rule that stands in for an item is listed with the rules ("ability").
+  const FROM_COLLECTION = { "magic-item": "magic-item", item: "item", weapon: "weapon", armor: "armor", feat: "feat", spell: "spell" };
+  function collectionEntries(raw, has = () => false) {
+    if (typeof raw === "string") { if (!raw.trim()) return null; raw = JSON.parse(raw); }
+    if (raw == null) return null;
+    if (typeof raw !== "object" || Array.isArray(raw) || !Array.isArray(raw.entries)) throw new TypeError("entries must be a list");
+    const entries = [], replaced = new Set();
+    for (const e of raw.entries.slice(0, LIMITS.packEntries)) {
+      if (!e || typeof e !== "object" || !e.data || typeof e.data !== "object" || typeof e.id !== "string" || !LOCAL_ID.test(e.id)) continue;
+      const stands = [e.data.replaces].flat().filter(r => typeof r === "string").map(r => r.split(":").slice(-2).join(":"));
+      const kind = Object.hasOwn(FROM_COLLECTION, e.kind) ? FROM_COLLECTION[e.kind] : e.kind === "mechanic" && stands.length ? "ability" : null;
+      if (!kind || has(kind, e.id)) continue;
+      let clean; try { clean = cleanEntry({ ...e.data, kind, name: e.name, text: e.data.text, dmOnly: e.dmOnly === true }, false, LIMITS.packText); } catch { continue; }
+      entries.push(packEntry(clean, e.id)); for (const r of stands) replaced.add(r);
+    }
+    return { entries, replaced };
+  }
   // homebrew: installed entries in the shape this list has, by namespace (homebrew-kinds.js has already checked every value).
   const homebrewPacks = groups => Object.entries(groups || {}).map(([namespace, entries]) => pack("local", namespace,
     entries.map(({ id, collection, ...e }) => packEntry(e, id, { collection }))));
@@ -309,16 +337,26 @@
   // homebrew: { "hb-...": [entries] }. Left out whole, and named in `warnings`, when it does not fit.
   // A campaign pack that is malformed, or that does not fit with the rest (a duplicate id, a reference to nothing, a
   // player-visible entry that references a DM-only one), is left out whole and named in `warnings`; the catalog is still built.
-  function createRulesCatalog({ srd, campaign = null, custom = [], homebrew = null } = {}) {
+  function createRulesCatalog({ srd, campaign = null, collection = null, custom = [], homebrew = null } = {}) {
     const warnings = [], core = srdPack(srd), local = customPack(cleanStored(custom));
     let camp = null, brews = homebrewPacks(homebrew);
     if (brews.length) try { ContentCatalog.createCatalog([core, ...brews], { includeLocal: true }); }
     catch (e) { brews = []; warnings.push("Installed homebrew left out: " + e.message); }
     try { camp = campaignPack(campaign); } catch (e) { warnings.push("Campaign rules catalog rejected: " + e.message); }
+    const known = camp;
+    try {
+      const more = collectionEntries(collection, (kind, id) => !!camp && camp.entries.some(e => { const at = inner(kind, id); return e.kind === at.kind && e.id === at.id; }));
+      if (more && more.entries.length) {
+        const old = (camp ? camp.entries : []).map(e => (more.replaced.has(publicId({ ...e, namespace: NAMESPACES.campaign }).split(":").slice(1).join(":")) ? { ...e, data: { ...e.data, replaced: true } } : e));
+        camp = pack("campaign", NAMESPACES.campaign, [...old, ...more.entries], { campaignId: NAMESPACES.campaign, ...(camp && camp.license != null ? { license: camp.license } : {}) });
+      }
+    } catch (e) { warnings.push("Campaign collection left out of the lists: " + e.message); }
     const make = packs => ContentCatalog.createCatalog(packs.filter(Boolean), { campaignId: NAMESPACES.campaign, includeLocal: true });
     let catalog, campaignLoaded = !!camp;
-    try { catalog = make([core, camp, local, ...brews]); }
-    catch (e) {
+    try {
+      try { catalog = make([core, camp, local, ...brews]); }
+      catch (e) { if (camp === known) throw e; camp = known; campaignLoaded = !!camp; catalog = make([core, camp, local, ...brews]); warnings.push("Campaign collection left out of the lists: " + e.message); }
+    } catch (e) {
       if (!camp) throw e;
       campaignLoaded = false;
       catalog = make([core, local, ...brews]); // throws only if the fault was not the campaign pack's
@@ -328,6 +366,7 @@
     function show(e, text) {
       const out = { id: publicId(e), kind: e.data.kind, name: e.name, source: e.namespace.startsWith("hb-") ? "homebrew" : SOURCES[e.source], ...e.data.fields };
       if (e.visibility === "dm") out.dmOnly = true;
+      if (e.data.replaced) out.replaced = true;
       if (e.data.creator) out.creator = e.data.creator;
       if (e.data.collection) out.collection = { ...e.data.collection };
       if (text) out.text = e.data.text;
@@ -336,9 +375,10 @@
     const ofKind = (kind, r) => catalog.list({ kind: inner(kind, "x").kind, role: role(r) }).filter(e => e.data.kind === kind);
     // The options of one kind, sorted by name: { id, kind, name, source, ...structured fields }, plus dmOnly: true on entries
     // only the DM sees and creator on custom entries. Descriptions are left out unless text is asked for.
-    function list(kind, { role: r = "player", text = false } = {}) {
+    // replaced: also what another entry of the campaign stands in for, marked `replaced`.
+    function list(kind, { role: r = "player", text = false, replaced = false } = {}) {
       if (!KINDS.includes(kind)) throw new RangeError("Unknown kind: " + String(kind).slice(0, 40));
-      return ofKind(kind, r).map(e => show(e, text));
+      return ofKind(kind, r).filter(e => replaced || !e.data.replaced).map(e => show(e, text));
     }
     // One entry with its description, or null when there is none or this role may not see it.
     function get(id, { role: r = "player" } = {}) {
@@ -348,7 +388,7 @@
     }
     // Every kind with its label, how many options this role sees, and whether people may add their own.
     function kinds({ role: r = "player" } = {}) {
-      return KINDS.map(kind => ({ kind, label: LABELS[kind], count: ofKind(kind, r).length, custom: CUSTOM_KINDS.includes(kind) }));
+      return KINDS.map(kind => ({ kind, label: LABELS[kind], count: ofKind(kind, r).filter(e => !e.data.replaced).length, custom: CUSTOM_KINDS.includes(kind) }));
     }
     return { list, get, kinds, warnings, campaignLoaded };
   }

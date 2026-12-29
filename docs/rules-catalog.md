@@ -11,6 +11,8 @@ The rules catalog is one merged list of what a character can be given: weapons, 
 
 The guided character builder fills its option lists from it, and a sheet with a build record is derived from it (see [derive-sheet.md](derive-sheet.md)). The hand-filled sheet still takes free text.
 
+A campaign with a collection (`content/collection.json`) has its things in the same namespace: magic items, items, weapons, armor, feats and spells under their 5e kind, with their `effects`. An entry that `replaces` an item of `content/rules-catalog.json` takes its place in every list (Halloween's candy is a magic item, its Tricks are rules); the item keeps its id for whoever has it, and `?replaced=1` lists it too, marked `replaced`. A collection that cannot be read is left out with a word in the log, and the rest stays.
+
 ## Kinds and ids
 
 Kinds: `race`, `class`, `background`, `feat`, `spell`, `weapon`, `armor`, `item`, `magic-item`, `ability` (an ability or feature) and `condition`.

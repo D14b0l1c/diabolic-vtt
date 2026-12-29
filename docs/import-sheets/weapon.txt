@@ -16,5 +16,6 @@ Bonus to attack rolls [for example: 1]:
 Bonus to damage [for example: 1]: 
 Price [for example: 5 gp]: 
 Weight in pounds [for example: 3]: 
+Effects [a line for each thing it does. For example: +1 Strength]: 
 Description: 
 Only for the DM [yes or no]: 
