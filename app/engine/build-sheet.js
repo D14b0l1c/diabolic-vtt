@@ -16,6 +16,7 @@ const { normalizeDefinition } = require("./effects");
 const { EXTRA_SUBCLASSES } = require("./feature-notes-2014");
 const Origins = require("./content-origins");
 
+const ABILITY_NAMES = { str: "Strength", dex: "Dexterity", con: "Constitution", int: "Intelligence", wis: "Wisdom", cha: "Charisma" };
 const BUILD_LIMIT = 30000; // characters of JSON
 const KEYS = ["version", "ruleset", "race", "backgroundId", "background", "baseAbilities", "abilityMethod", "advancement", "subclasses", "choices",
   "equipment", "spells", "feats", "features", "effects", "conditions", "custom", "origins", "overrides", "inventoryNotes"];
@@ -270,4 +271,19 @@ function setClassLevels(build, rows) {
   return b;
 }
 
-module.exports = { BUILD_LIMIT, EXTRA_KINDS, cleanBuild, repairStored, overHands, catalogsFor, applyBuild, trackers, cleanPlay, restPlay, levelUp, setClassLevels };
+// What is another number on the sheet `now` than on the sheet `was`, in words: ["Armor Class 15 → 17", ...]. Two sheets worked out from the
+// same build differ only when what the rules, the campaign or a homebrew collection say is another. The names of the attacks both have are compared too.
+function numbersChanged(was, now) {
+  const out = [], o = v => (v && typeof v === "object" ? v : {}), put = (what, a, b) => { if (a !== b && (Number.isFinite(b) || typeof b === "string") && (Number.isFinite(a) || typeof a === "string")) out.push(`${what} ${a} \u2192 ${b}`); };
+  put("Armor Class", was.ac, now.ac); put("hit point maximum", was.hpMax, now.hpMax); put("speed", was.speed, now.speed);
+  for (const k of Object.keys(ABILITY_NAMES)) put(ABILITY_NAMES[k], o(was.abil)[k], o(now.abil)[k]);
+  const a = o(was.rolls), b = o(now.rolls); put("initiative", a.init, b.init); put("spell attack", a.spell, b.spell);
+  for (const k of Object.keys(ABILITY_NAMES)) put(ABILITY_NAMES[k] + " save", o(a.saves)[k], o(b.saves)[k]);
+  for (const k of Object.keys(o(b.skills))) put(k, o(a.skills)[k], b.skills[k]);
+  const rows = s => (Array.isArray(s.attacks) ? s.attacks : []), before = new Map(rows(was).map(r => [r.name, r])), after = new Map(rows(now).map(r => [r.name, r]));
+  for (const [name, r] of after) { const x = before.get(name); if (!x) { out.push(name + " is a new attack"); continue; } put(name + " to hit", x.hit, r.hit); put(name + " damage", x.dmg, r.dmg); }
+  for (const name of before.keys()) if (!after.has(name)) out.push(name + " is no attack any more");
+  return out;
+}
+
+module.exports = { numbersChanged, BUILD_LIMIT, EXTRA_KINDS, cleanBuild, repairStored, overHands, catalogsFor, applyBuild, trackers, cleanPlay, restPlay, levelUp, setClassLevels };
