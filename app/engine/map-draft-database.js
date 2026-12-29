@@ -43,7 +43,7 @@ function create({ maps, files, reopen = async () => {}, forget = () => {}, warn 
     waiting.push(c); if (!last) begin();
   }
   function begin() { last = Promise.resolve().then(write); last.catch(() => {}); } // whoever asked is told through saved()
-  const touched = id => { const r = rows.get(id); if (r) r.at = now().toISOString(); };
+  const touched = (id, at = now().toISOString()) => { const r = rows.get(id); if (r) r.at = at; return at; };
 
   // ----- writing -----
   // A picture or a drawing can come before the project it belongs to: the project's row has to be there first.
@@ -164,8 +164,8 @@ function create({ maps, files, reopen = async () => {}, forget = () => {}, warn 
     // every edit after that copy, also those after the next one
     readEdits: (id, board, revision) => boardOf(id, board).edits.filter(e => e.revision > revision),
     appendEdit(id, board, revision, edit) {
-      const b = boardOf(id, board), kept = JSON.parse(JSON.stringify(edit)); touched(id);
-      change({ do: "edit", id, boardId: board, revision: edit.revision, edit: { ...kept, at: now().toISOString() }, there: true }); b.edits.push(kept);
+      const b = boardOf(id, board), kept = JSON.parse(JSON.stringify(edit)), at = touched(id); // the same time here and in the database
+      change({ do: "edit", id, boardId: board, revision: edit.revision, edit: { ...kept, at }, there: true }); b.edits.push(kept);
     }
   });
 

@@ -20,9 +20,9 @@ const Geometry = require("../engine/scene-geometry.js");
 const T = Geometry.TICKS, L = MapDrafts.LIBRARY, PICTURE = { bytes: Buffer.from("not looked at here"), mime: "image/png", width: 10, height: 10 };
 const wall = (id, y) => ({ type: "addEntity", entity: { layerId: "structure", id, kind: "wall", a: [0, y * T], b: [3 * T, y * T] } }), GRID = { columns: 8, rows: 8, feetPerSquare: 5, pixelsPerSquare: 32 };
 const folder = t => { const d = fs.mkdtempSync(path.join(os.tmpdir(), "dvtt-maps-")); t.after(() => fs.rmSync(d, { recursive: true, force: true })); return d; };
-async function database(t, dir, { change = m => m, warn = () => {} } = {}) {
+async function database(t, dir, { change = m => m, warn = () => {}, now } = {}) {
   const storage = await Beside.store(dir), library = Library.create(storage), pictures = Assets.create(dir); let drafts;
-  const db = Database.create({ maps: change(library.maps), files: pictures, forget: () => drafts.forget(), warn }); drafts = MapDrafts.create({ store: db.store, warn });
+  const db = Database.create({ maps: change(library.maps), files: pictures, forget: () => drafts.forget(), warn, now }); drafts = MapDrafts.create({ store: db.store, warn });
   const close = async () => { await db.close(); await storage.close(); }; t.after(close);
   return { db, drafts, library, pictures, storage, close };
 }
@@ -35,7 +35,8 @@ function made(drafts, owner = L, name = "Harbor") {
 const things = (drafts, owner, id, board) => drafts.draft(owner, id, board, "page:x").scene.entities.map(e => e.id);
 
 test("what is drawn is in the database when it is saved, and there again after a restart, with its undo", async t => {
-  const dir = folder(t); let d = await database(t, dir); await d.db.start();
+  let ms = Date.now() + 60000; const now = () => new Date(ms++); // no two readings of this clock are the same
+  const dir = folder(t); let d = await database(t, dir, { now }); await d.db.start();
   const { id, board } = made(d.drafts); await d.db.saved(); for (let i = 1; i <= 70; i++) edit(d.drafts, L, id, board, i, [wall("x" + i, i % 8)]);
   await d.db.saved(); const at = d.drafts.listed(L)[0].updatedAt; await d.close();
   d = await database(t, dir); await d.db.start(); assert.deepEqual(d.drafts.projects(L).map(p => [p.name, p.boards.length, p.assets.length]), [["Harbor", 1, 1]]); assert.equal(d.drafts.listed(L)[0].updatedAt, at);
