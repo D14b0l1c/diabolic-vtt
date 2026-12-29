@@ -63,7 +63,10 @@ test("campaigns that are there already come in with the games, a copy of a campa
   const start = async (ref, name) => { const g = await h.good("/api/games", { campaign: ref, name }); h.key = g.dmKey; await h.join(); games[name] = g; return g.game.id; };
   const copy = await h.good("/api/library/campaigns/duplicate", { ref: halloween.ref, title: "My mansion" }), own = await start(copy.ref ?? copy.campaign.ref, "Mine"), map = h.dm.state().map;
   await h.act({ type: "add", name: "Ghost 2", kind: "monster", map, x: 0.4, y: 0.4, hpMax: 9, url: "", hidden: true }); await h.act({ type: "partyLoot", op: "add", name: "Candy of Strength", qty: 1 });
-  const theirs = await start(halloween.ref, "Theirs"), pinned = path.join(h.data, "games", theirs, "campaign"); await h.act({ type: "partyLoot", op: "add", name: "Wisp Lantern", qty: 1 }); await h.stop();
+  const theirs = await start(halloween.ref, "Theirs"), pinned = path.join(h.data, "games", theirs, "campaign"); await h.act({ type: "partyLoot", op: "add", name: "Wisp Lantern", qty: 1 });
+  // from files a change is written a moment later, and on Windows a server that is stopped is ended at once
+  const written = (game, ...words) => until("the game is in its file", () => { try { const text = fs.readFileSync(path.join(h.data, "games", game, "state.json"), "utf8"); JSON.parse(text); return words.every(w => text.includes(w)); } catch { return false; } });
+  await written(own, "Ghost 2", "Candy of Strength"); await written(theirs, "Wisp Lantern"); await h.stop();
   // what was changed in the copy that one game has of a campaign of the application
   const file = path.join(pinned, "content", "rules-catalog.json"), rules = JSON.parse(fs.readFileSync(file)); rules.entries.push({ kind: "magic-item", id: "wisp-lantern", name: "Wisp Lantern", text: "It hums." }); fs.writeFileSync(file, JSON.stringify(rules));
   await h.start({ env: AUTO }); await until("they were sorted", () => /campaigns made here were sorted into its lists/.test(h.s.output));

@@ -127,7 +127,7 @@ if (PLAY) {
     const at = p.startsWith("/api/v1/") && !/^\/api\/v1\/(game|v1|workshop)(\/|$)/.test(p) ? "/api/" + p.slice(8) : p;
     if (p.startsWith("/api/")) res.setHeader("API-Version", API_VERSION); // also when it is refused before the route sees it
     if (at === "/api/health") return databaseHealth(res);
-    if (req.method !== "GET" && /^\/api\/(library|games|creator|builders|workshop|v1\/workshop)(\/|$)/.test(at)) res.once("finish", () => PLAY.campaignsChanged());
+    if (req.method !== "GET" && /^\/api\/(library|games|creator|builder|saved-heroes|workshop|v1\/workshop)(\/|$)/.test(at)) res.once("finish", () => PLAY.campaignsChanged());
     if (APART(at)) return files.route(req, res, url, p);
     inTurn(req, res, at, undefined, () => {
       req.asked = { path: at, game: GAME_ID, epoch: PLAY.at().epoch, dm: req.method === "POST" && mapDM(req) };
