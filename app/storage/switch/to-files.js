@@ -56,7 +56,8 @@ async function write(dataDir, lock, sqlite) {
     Unsettled.flushTree(stage);
     const own = Assets.create(dataDir), aside = await collectionsAside({ lock, sqlite, from: storage.db, games: [...rows.values()], stored: own, own, installation: now.installation });
     const generation = aside?.generation ?? Generations.create(lock, now.installation, sqlite);
-    SafeWrite.replaceFile(Elsewhere.at(dataDir, Elsewhere.BACK), JSON.stringify({ about: "The games go back to files. Start the server to end it.", generation, from: now.generation, at: new Date().toISOString() }, null, 2) + "\n");
+    try { SafeWrite.replaceFile(Elsewhere.at(dataDir, Elsewhere.BACK), JSON.stringify({ about: "The games go back to files. Start the server to end it.", generation, from: now.generation, at: new Date().toISOString() }, null, 2) + "\n"); }
+    catch (e) { if (!fs.existsSync(Elsewhere.at(dataDir, Elsewhere.BACK))) remove(path.dirname(Generations.databaseFile(dataDir, generation))); throw e; }
     return n;
   } finally { storage.close(); }
 }
@@ -85,7 +86,10 @@ async function toFiles(dataDir, { at = () => {}, ...runtime } = {}) {
   try {
     return await Generations.maintain(dataDir, runtime, async (lock, sqlite) => {
       let files = null;
-      if (!fs.existsSync(Elsewhere.at(dataDir, Elsewhere.BACK))) { at(step = "write"); Generations.sweep(lock); files = await write(dataDir, lock, sqlite); }
+      if (!fs.existsSync(Elsewhere.at(dataDir, Elsewhere.BACK))) { at(step = "write"); Generations.sweep(lock);
+        // what was written so far takes the room that the server needs to play on from the database, on a full disk above all
+        try { files = await write(dataDir, lock, sqlite); } catch (e) { if (!fs.existsSync(Elsewhere.at(dataDir, Elsewhere.BACK))) try { remove(Elsewhere.at(dataDir, Elsewhere.STAGE)); Generations.sweep(lock); } catch {} throw e; }
+      }
       at(step = "put"); put(dataDir, lock, sqlite);
       return { files };
     });
