@@ -10,9 +10,12 @@ const FAULTS = {
   slow: commit => { wait(700); return commit(); },
   full: () => { throw Object.assign(new Error("database or disk is full"), { code: "ERR_SQLITE_ERROR", errcode: 13 }); }
 };
+// The campaigns made here are sorted into the tables beside the game, a moment after something was asked. It is the game's commit that is meant.
+let aside = false; const port = require("node:worker_threads").parentPort, { on } = port ?? {};
+if (port) port.on = function (name, hear) { return on.call(this, name, name !== "message" ? hear : m => { aside = m?.op === "campaign.keep" || m?.args?.principal === "system:campaigns"; return hear(m); }); };
 DatabaseSync.prototype.exec = function (sql) {
   const go = () => exec.call(this, sql);
-  if (sql !== "COMMIT") return go();
+  if (sql !== "COMMIT" || aside) return go();
   let what = ""; try { what = fs.readFileSync(FILE, "utf8"); } catch {}
   const [, name, when] = /^([\w-]+) if (.+)$/.exec(what) || [];
   if (name) { let there = false; try { there = !!this.prepare(when).get(); } catch {} what = there ? name : ""; } // another database, such as one that is only tried out, has no such table

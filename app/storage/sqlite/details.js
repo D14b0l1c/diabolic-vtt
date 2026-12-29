@@ -86,7 +86,7 @@ function monster(d) {
   const form = d.form === undefined ? "stat-block" : oneOf("levels", "formula")(d.form), p = record(d.profile), named = v => line(record(v).name), of = { form, class: word(d.class), class_level: word(d.class) ? whole(1, 20)(d.classLevel) : null };
   if (form === "stat-block") return [["monster_details", { ...of, ...creature(d) }], ...Object.entries(SECTIONS).flatMap(([k, section]) => list(d[k]).filter(named).map(e => ["monster_features", { section, level: null, name: line(e.name) }]))];
   // armor class, hit points and a formula's ability scores are another number at each level: they stay in the profile
-  const about = form === "levels" ? creature({ ...kindLine(p.type), speed: p.speed, abilities: p.abilities, senses: p.senses }) : creature({});
+  const about = form === "levels" ? creature({ ...kindLine(p.type), speed: p.speed, abilities: p.abilities, senses: p.senses, ac: d.ac, hp: d.hp /* of one that is the same at every level */ }) : creature({});
   return [["monster_details", { ...of, ...about }], ...(form === "levels" ? list(p.attacks).filter(named).map(a => ["monster_features", { section: "action", level: null, name: line(a.name) }]) : []),
     ...list(form === "levels" ? p.powers : p.abilities).filter(named).map(a => ["monster_features", { section: POWERS[a.kind] ?? "trait", level: whole(0, 20)(a.level), name: line(a.name) }])];
 }

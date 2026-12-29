@@ -319,7 +319,7 @@ const HANDLERS = {
   },
   "game.use": use,
   "game.content": (db, { gameId }) => ({
-    releases: db.prepare("SELECT g.release_id AS releaseId, g.source_key AS sourceKey, s.source_id AS sourceId, s.name, r.version_label AS version, r.digest, g.ruleset_id AS ruleset FROM game_releases g JOIN releases r USING (release_id) JOIN content_sources s ON s.source_key = g.source_key WHERE g.game_id = ? ORDER BY s.source_id, g.release_id").all(gameId).map(plain),
+    releases: db.prepare("SELECT g.release_id AS releaseId, g.source_key AS sourceKey, s.source_id AS sourceId, s.name, r.version_label AS version, r.digest, g.ruleset_id AS ruleset, c.principal = 'system:campaigns' AS made FROM game_releases g JOIN releases r USING (release_id) JOIN content_sources s ON s.source_key = g.source_key JOIN creators c USING (creator_id) WHERE g.game_id = ? ORDER BY s.source_id, g.release_id").all(gameId).map(({ made, ...r }) => ({ ...plain(r), ...(made && { made: true }) })),
     bindings: db.prepare("SELECT public_id AS key, release_id AS releaseId FROM game_bindings WHERE game_id = ? ORDER BY public_id").all(gameId).map(b => ({ ...b }))
   }),
   "campaign.set": setCampaign,

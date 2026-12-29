@@ -18,6 +18,7 @@ const Notices = require("./switch/notices.js");
 const { free } = require("./switch/to-database.js");
 const { OWN } = require("./sqlite/play.js");
 const Shipped = require("./shipped.js");
+const OwnCampaigns = require("./own-campaigns.js");
 const Outbox = require("./outbox.js");
 const Turns = require("./turns.js");
 const Unsettled = require("./unsettled.js");
@@ -182,6 +183,7 @@ function play(storage, working, about, dataDir, tables, uses, rules) {
   // gets them with its first commit from then on.
   const stocked = Promise.withResolvers();
   let stopStock = () => {}, ending = false;
+  let made = null; // the campaigns that people make here (own-campaigns.js)
   async function stock(campaigns) {
     const began = performance.now(), { releases, published, problems } = await Shipped.stock(shared, { campaigns, stop: fn => { stopStock = fn; if (ending) fn(); } });
     for (const p of problems) console.error("This was not put in the database, and games are played all the same: " + p);
@@ -203,13 +205,15 @@ function play(storage, working, about, dataDir, tables, uses, rules) {
   const forGame = { ...about, states: through("states"), records: through("records"), setups: through("setups"),
     heroes: { load: () => working.heroes.load(), save: e => working.heroes.save(e), afterwards: fn => working.afterwards(fn) },
     // hooks: running() the running game's id; mark(); write() puts the running game into states and heroes; undo(mark, { tell })
+    // campaignList(): the campaigns made here and the games' copies, as own-campaigns.js wants them
     // campaignOf(gameId): the id of the shipped campaign it is a game of, or null; campaigns: the folder these are in, when it is another; rules(r): the free rules, when they are in the database only now
     start(h) {
       hooks = h;
-      stock(h.campaigns).catch(e => { if (!ending) console.error("The application's own collections could not be put in the database, and games are played all the same: " + e.message); }).finally(stocked.resolve);
+      stock(h.campaigns).catch(e => { if (!ending) console.error("The application's own collections could not be put in the database, and games are played all the same: " + e.message); }).finally(() => { stocked.resolve(); if (!ending && h.campaignList) { made = OwnCampaigns.create({ storage: shared, list: h.campaignList }); made.run(); } });
       return turns.run({ work: () => turns.changed() });
     },
-    stocked: () => stocked.promise, rules: () => rules,
+    // campaignsChanged: something was answered that may have changed a campaign, or which one a game is of
+    stocked: () => stocked.promise, campaignsChanged: () => made?.changed(), rules: () => rules,
     turn: turns.run, timer: work => () => { turns.runNow(work); }, changed: turns.changed, watch: outbox.watch,
     read: async gameId => { if (working.isOpen(gameId)) return; await proven(); working.put(gameId, await readGame(storage, gameId)); },
     copyGame: (from, to) => working.copyGame(from, to), flushTree: Unsettled.flushTree, beforeOf: Unsettled.beforeOf,
@@ -228,7 +232,7 @@ function play(storage, working, about, dataDir, tables, uses, rules) {
       const t = turns.health(), s = storage.health();
       return { experimental: true, ...t, database: s.state, schemaVersion: s.schemaVersion, restarts: s.restarts, walBytes: s.walBytes, ...wire.now() };
     },
-    close: () => closed ??= (async () => { ending = true; stopStock(); await turns.close(); await proven(); await storage.close(); })()
+    close: () => closed ??= (async () => { ending = true; stopStock(); await made?.close(); await turns.close(); await proven(); await storage.close(); })()
   };
   return forGame;
 }

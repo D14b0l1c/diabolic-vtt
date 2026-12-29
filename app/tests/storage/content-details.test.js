@@ -230,7 +230,7 @@ test("a database of step 3 is upgraded when asked, and gets the rows of the rele
   const at = await before(t, [SRD, ...(absent(HALLOWEEN) ? [] : [HALLOWEEN])], [pack("pier", "1.0.0", [entry("npc", "ada", { race: "Elf" })])]);
   await assert.rejects(opened(t, at.dir), refusal("SCHEMA_OUTDATED"));
   const storage = await opened(t, at.dir, { migrate: true }), repo = Repository.create(storage);
-  assert.deepEqual([storage.health().applied, storage.health().schemaVersion], [[4, 5, 6, 7, 8, 9], 9]);
+  assert.deepEqual([storage.health().applied, storage.health().schemaVersion], [[4, 5, 6, 7, 8, 9, 10], 10]);
   assert.deepEqual(await repo.checkDetails(), { ok: true, releases: [], wrong: [] });
   assert.equal((await storage.call("database.check")).ok, true);
   assert.deepEqual(names(await repo.findDefinitions({ gameId: "main", role: "dm", kind: "npc", filters: { race: "elf" } })), ["ada"]);

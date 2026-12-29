@@ -47,6 +47,7 @@ What uses it:
 | `beside-files.js` | Opens the database once for all who use it while the games are in files |
 | `repositories/actors.js` | Who is in a game, who holds what and who is in a fight, read from the [rows](#the-game-in-rows), for the DM or for one player |
 | `compat/` | Reads [today's files](#copying-a-data-folder), copies them into a database and writes them again: `discover.js`, `import.js`, `export.js`; `layout.js` knows where each file stands; `put-back.js` is the way out of a damaged [game in tables](#a-game-kept-in-tables) |
+| `own-campaigns.js` | Sorts the [campaigns made here](#campaigns-made-here) into the tables; `own-campaigns-pack.js` makes a collection of a folder, `own-campaigns-work.js` is the thread that does it |
 | `built-in.js` | Reads the [application's own collections](#the-applications-own-collections), publishes them and compares the result with the files |
 | `sqlite/connection.js` | Opens a file, sets and reads back the settings, runs a transaction |
 | `sqlite/probe.js` | Tries out the running Node.js and the kind of storage |
@@ -305,7 +306,7 @@ A server that plays from the database needs no command: after each start, once i
 1. A thread reads the files and makes the packs. Those whose version and contents are not in the database are published, each in one transaction, and read back. A campaign whose
    folder is not there is left out (Halloween Haunted Mansion then has its monsters alone, version `1.0.0`), and comes at the first start that finds it.
 2. Every game gets the SRD, and a game of one of the two campaigns that campaign's collection (`game.ship`). They stand in `game_releases` and `game_bindings` beside the homebrew. From
-   then on a new game gets them in the commit that makes it. Which campaign it is, its record says. A game on a campaign that somebody made in the Campaign Creator, also out of one of the two, gets the SRD alone.
+   then on a new game gets them in the commit that makes it. Which campaign it is, its record says. A game on a campaign that somebody made in the Campaign Creator, also out of one of the two, gets [that campaign's own collection](#campaigns-made-here) a moment later.
 3. The rows of these games are [looked up again](#the-game-in-rows).
 
 What goes wrong is said in the log and keeps no game from being played; the next start tries again.
@@ -330,6 +331,33 @@ What is still read from files, and why:
   of it is for the DM alone, so it cannot take the file's place;
 - the races, classes, subclasses and backgrounds, which are code of the engine;
 - the SRD tables that the Campaign Creator checks its own entries with, before there is a game.
+
+### Campaigns made here
+
+A campaign that a DM makes, duplicates or imports is sorted into the same tables, as a collection of its own ([own-campaigns.js](../../app/storage/own-campaigns.js)). Nobody has to do
+anything for it, and there is no switch. Only a server that [plays from the database](#playing-from-the-database) does it.
+
+| In the campaign's folder | Kind of entry |
+| --- | --- |
+| Rules options (`content/rules-catalog.json`) | What each says it is: item, magic item, weapon, armor, spell, feat and so on |
+| A monster's stat block, creature profile or note | Monster |
+| An NPC's note, or the sheet of somebody a new game starts with | NPC |
+| Handouts, area events | Lore |
+| House rules, goals | Rule of the campaign (`mechanic`) |
+| `content/collection.json`, map things, books | As in the [two campaigns of the application](#the-applications-own-collections) |
+
+The folder stays the campaign: it is played, edited and exported from there, and nothing is ever written to it from here. A moment (1.5 s) after a request that may have changed a
+campaign or a game, a thread looks at the folders, and what has changed is published as a new release. At a start every folder is looked at once, so campaigns from before come in too.
+
+- **Each game has its own copy** of its campaign, so it points at the release made from that copy. A change for the next game does not reach one that is being played.
+- **A game of Halloween Haunted Mansion or Winter Wonderland** points at that collection. If something in the game's copy was changed, only that is a collection beside it ("changed in a game"), and
+  it comes first where both have the name.
+- **A duplicate** of one of them is a campaign made here, with all of its entries.
+- **Earlier versions go.** These releases do not change either, but one that neither the library nor a game needs is deleted, whole (migration 0010). A release of anybody else is never deleted.
+- **They are nobody's homebrew.** They belong to the creator `system:campaigns`, are in none of the Workshop's lists, and are left out when games go back to files or are exported: they are made again
+  from the folders.
+
+What cannot be an entry is left out, the log says so once, and it is played all the same. Text over 16,000 characters is cut in the table, not in the file.
 
 ## Saved games
 
