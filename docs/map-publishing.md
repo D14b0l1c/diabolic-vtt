@@ -28,7 +28,7 @@ A map from [the Map Builder's own page](map-library.md) is updated from there: a
 
 ## All of it or nothing
 
-The server checks that the picture belongs to the drawing as it is now and that the game can play it. The room setup and the sight setting are written first and the picture takes its place among the maps last, which is what makes it a map. If anything fails before that, it is taken back. The same request sent again makes no second map. An update that fails leaves the map, its walls and its picture as they were.
+The server checks that the picture belongs to the drawing as it is now and that the game can play it. The room setup and the sight setting are written first and the picture takes its place among the maps last, which is what makes it a map. If anything fails before that, it is taken back. The same request sent again makes no second map. An update that fails leaves the map, its walls and its picture as they were, also when the server is stopped in the middle of it: it is taken back at the next start.
 
 ## In a campaign
 

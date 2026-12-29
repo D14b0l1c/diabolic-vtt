@@ -84,6 +84,7 @@ const MapUpdate = require("./engine/map-update.js"), MapDrafts = require("./engi
 const STORAGE = require("./storage/legacy/chosen.js").how(process.env, path.resolve(process.env.DATA_DIR || "/data")), PLAY = STORAGE.start === "database" ? require("./storage/play.js").ready() : null;
 {
   const dataDir = path.resolve(process.env.DATA_DIR || "/data"), again = () => { delete require.cache[__filename]; require(__filename); };
+  if (["files", "switch"].includes(STORAGE.start)) MapUpdate.settleAll(dataDir, m => console.log(m)); // a server stopped while a drawn room was updated
   if (["switch", "back"].includes(STORAGE.start)) return void require("./storage/switch/at-start.js").begin(STORAGE, dataDir, Number(process.env.PORT || 3000), again);
   if (STORAGE.start === "database" && !PLAY) return void require("./storage/play.js").begin(STORAGE.value, dataDir, again, STORAGE);
   // a folder whose games are in its database is left alone by a server that plays from files, which would show it empty
@@ -12318,6 +12319,8 @@ function updateDrawnMap({ url, ext, bytes, configurationFor, sight, release, ove
   if (!overwrite && MapUpdate.changed(now, had)) no("CHANGED_IN_GAME", "The walls or lights of this map were changed in the game itself, or it is from an earlier version. An update takes the drawing's instead.");
   const old = fs.readFileSync(file), own = roomSetups.load(GAME_ID, url), releases = mapReleases, seen = state.visionEnabled[url], grid = mapGridText(url), before = mapReleases[key];
   const pic = ((before && before.pic) || 0) + 1; // so that no screen goes on with the picture it has
+  if (!PLAY) MapUpdate.begin(GAME_DIR, { url, picture: file, old, was: own, next: mapConfigText(url, next), key, record: before }); // for a stop on the way
+  const noted = () => { if (!PLAY) try { MapUpdate.end(GAME_DIR); } catch (e) { console.error("The note of an updated map stays until the next start", e); } };
   try {
     writeMapConfiguration(url, next);
     writeMapReleases({ ...mapReleases, [key]: { ...release, ...MapUpdate.marks(configurationFor(url)), pic } });
@@ -12327,10 +12330,10 @@ function updateDrawnMap({ url, ext, bytes, configurationFor, sight, release, ove
   } catch (e) {
     const undo = f => { try { f(); } catch (x) { if (x.code !== "ENOENT") console.error("A map that was not updated is not wholly as it was", x); } };
     undo(() => { if (!fs.readFileSync(file).equals(old)) SafeWrite.replaceFile(file, old, { retries: 20 }); }); undo(() => own === null ? roomSetups.remove(GAME_ID, url) : roomSetups.save(GAME_ID, url, own));
-    undo(() => { if (mapReleases !== releases) writeMapReleases(releases); }); if (seen === undefined) delete state.visionEnabled[url]; undo(() => save());
+    undo(() => { if (mapReleases !== releases) writeMapReleases(releases); }); if (seen === undefined) delete state.visionEnabled[url]; undo(() => save()); noted();
     throw e;
   }
-  mapDimensionCache.delete(file); mapConfigChanged(url, grid, false); refreshMapClients(true); broadcast({ type: "mapConfiguration" }, true);
+  noted(); mapDimensionCache.delete(file); mapConfigChanged(url, grid, false); refreshMapClients(true); broadcast({ type: "mapConfiguration" }, true);
   return url;
 }
 function refreshMapClients(includeState) {
