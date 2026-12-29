@@ -16,6 +16,8 @@ Virtue Warmth, corrupted to Wrath. Primary damage affinity fire, secondary slash
 
 ## Shared rules
 
+> **Levels 8–12 (2026-12-28).** The regular creatures have smoothed rows at these levels: the level table in each creature's own note wins over the formulas and example rows here.
+
 Everything offensive is the same as [[Spirit Creature Scaling]] and [[Air Creature Scaling]]: L locked at initiative, the same PB, attack modifier (PB + 2 + floor(L/8)), signature DC (10 + PB + floor(L/8)), basic damage bands (1d6+1, 1d8+2, 2d6+3, 2d8+4) and level 5 Multiattack (two attacks); DC 12 for countermeasures that call for a check; no party-size change to individual creatures. Basic attacks don't all deal fire: the Soldier's fire stays in March of the Burning Guard and the Elemental's in Hearthburst.
 
 | Statistic | Ember Imp | Molten Toy Soldier | Wrath Elemental |

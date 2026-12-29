@@ -18,6 +18,8 @@ Baseline numbers for the three regular Spirit creatures of the [[Archives of Ete
 
 ## Shared statistics
 
+> **Levels 8–12 (2026-12-28).** The regular creatures have smoothed rows at these levels: the level table in each creature's own note wins over the formulas and example rows here.
+
 | Statistic | Hollow Spirit | Fallen Star Sentinel | Wraith of Despair |
 |---|---|---|---|
 | Type and size | Medium undead | Medium celestial | Medium undead |

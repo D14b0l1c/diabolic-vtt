@@ -83,8 +83,19 @@ const RULED = {
 const SMOOTHED = {
   "Avarice Golem": "554d60857642c934",
   "Corrupted Nutcracker": "629108aae9ce625d",
+  "Ember Imp": "897388920c7f1246",
+  "Fallen Star Sentinel": "f0b0c9c559549125",
+  "Frostbound Nymph": "017a19da470fe700",
+  "Frostwind Specter": "aea035de421bdb0c",
+  "Frozen Heart Elemental": "304d9b8bc4404569",
   "Gift Mimic": "8738ce2144eab6b6",
-  "Screaming Caroller": "1e4c859185eead92"
+  "Hollow Spirit": "8352fc637a9f9e78",
+  "Ice Revenant": "aa0eba7cdef6ac1b",
+  "Molten Toy Soldier": "70f9acc3ba437f38",
+  "Screaming Caroller": "1e4c859185eead92",
+  "Weeping Harpy": "5e3f870c78b59c9c",
+  "Wraith of Despair": "e1aad6d13c0ed057",
+  "Wrath Elemental": "105331f75d0be928"
 };
 const pinned = name => (raw[name].statsFrozen === "2026-12-28" && SMOOTHED[name]) || (raw[name].statsFrozen === "2026-12-23" && RULED[name]) || PINNED[name];
 

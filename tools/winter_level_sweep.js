@@ -16,7 +16,7 @@ const { mix } = require("../app/engine/encounters.js");
 const HERE = path.join(__dirname, "..", "campaigns", "winter-wonderland", "content", "monster-profiles");
 const PARTIES = { 2: ["Fighter", "Cleric"], 3: W.PARTY[3], 4: W.PARTY[4], 5: W.PARTY[5], 6: [...W.PARTY[5], "Fighter"] };
 // the creatures whose levels 8 to 12 were smoothed on 2026-12-28 (Planning note Monster Validation); --damage changes these
-const SMOOTHED = ["Corrupted Elf", "Gift Mimic", "Corrupted Nutcracker", "Avarice Golem", "Screaming Caroller"];
+const SMOOTHED = ["Corrupted Elf", "Gift Mimic", "Corrupted Nutcracker", "Avarice Golem", "Screaming Caroller", "Frostwind Specter", "Weeping Harpy"];
 const FORMS = ["spirit", "air", "fire", "earth", "water"];
 // who shares a map, with the dice that say how much of the group each one is (content/encounters.json)
 const PLACES = [

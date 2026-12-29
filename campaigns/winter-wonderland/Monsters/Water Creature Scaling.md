@@ -46,6 +46,8 @@ No Water regular permanently prevents healing, stops anyone stabilizing a dying 
 
 ## Shared rules
 
+> **Levels 8–12 (2026-12-28).** The regular creatures have smoothed rows at these levels: the level table in each creature's own note wins over the formulas and example rows here.
+
 Offense is the same as [[Spirit Creature Scaling]], [[Air Creature Scaling]], [[Fire Creature Scaling]] and [[Earth Creature Scaling]]: L locked at initiative, the same PB, attack PB + 2 + floor(L/8), signature DC 10 + PB + floor(L/8), basic damage 1d6+1 (L1–4, one attack), 1d8+2 (5–10, two), 2d6+3 (11–16, two), 2d8+4 (17–20, two), Multiattack at level 5, no party-size change to individual creatures; fixed DC 12 only where a counter says so.
 
 | Statistic | Frostbound Nymph | Frozen Heart Elemental | Ice Revenant |

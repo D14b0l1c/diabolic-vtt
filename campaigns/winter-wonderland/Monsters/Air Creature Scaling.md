@@ -12,6 +12,8 @@ Virtue Joy, corrupted to Sorrow. Damage affinities thunder and cold. Combat is a
 
 ## Shared rules
 
+> **Levels 8–12 (2026-12-28).** The regular creatures have smoothed rows at these levels: the level table in each creature's own note wins over the formulas and example rows here.
+
 Everything offensive is the same as [[Spirit Creature Scaling]]: L is the average participating hero level, locked when initiative begins; the same PB, attack modifier (PB + 2 + floor(L/8)), signature DC (10 + PB + floor(L/8)), basic damage bands (1d6+1, 1d8+2, 2d6+3, 2d8+4) and level 5 Multiattack; no party-size change to individual creatures. Each signature keeps its own damage, save, range and countermeasure. The standard DC 12 applies only to countermeasures that call for a check (Anchor the Draft and Answer the Lament don't).
 
 | Statistic | Screaming Caroller | Frostwind Specter | Weeping Harpy |

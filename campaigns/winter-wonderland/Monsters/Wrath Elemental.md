@@ -20,6 +20,8 @@ A large humanoid shape of swirling crimson and golden fire, laced with floating 
 ## Stat block
 
 > **Balance ruling (2026-12-23, owner approved).** At levels 1–8 this creature has at most 24 Hit Points, its saving-throw power does 1d6, and at levels 5–8 AC 13, +5 to hit, DC 12 and two strikes of 1d6 + 1. Its saving-throw power catches two heroes at the most. The level table below shows this; where the formulas, level bands, cards or CR rows elsewhere in the notes differ at levels 1–8, this ruling is the one in play.
+>
+> **Levels 8–12 smoothed (2026-12-28, owner approved for testing).** Hit Points, attack bonus, save DC and the basic attack's dice climb in even steps from the level 7 row to the level 13 row instead of jumping at level 9. The level table below shows this; it wins over the formulas, level bands, cards and CR rows elsewhere in the notes. Record: [[Monster Validation]].
 
 **Wrath Elemental.** Medium elemental (5 × 5 ft.), chaotic evil.
 
@@ -64,11 +66,11 @@ A large humanoid shape of swirling crimson and golden fire, laced with floating 
 | 5 | +3 | 24 | 13 | +5 | 12 | 1d6+1 | 2 | 1d6 |
 | 6 | +3 | 24 | 13 | +5 | 12 | 1d6+1 | 2 | 1d6 |
 | 7 | +3 | 24 | 13 | +5 | 12 | 1d6+1 | 2 | 1d6 |
-| 8 | +3 | 24 | 13 | +5 | 12 | 1d6+1 | 2 | 1d6 |
-| 9 | +4 | 59 | 13 | +7 | 15 | 1d8+2 | 2 | 3d6 |
-| 10 | +4 | 64 | 14 | +7 | 15 | 1d8+2 | 2 | 3d6 |
-| 11 | +4 | 69 | 14 | +7 | 15 | 2d6+3 | 2 | 4d6 |
-| 12 | +4 | 74 | 14 | +7 | 15 | 2d6+3 | 2 | 4d6 |
+| 8 | +3 | 33 | 13 | +5 | 12 | 1d6+2 | 2 | 1d6 |
+| 9 | +4 | 42 | 13 | +6 | 13 | 1d8+2 | 2 | 3d6 |
+| 10 | +4 | 52 | 14 | +6 | 14 | 1d8+2 | 2 | 3d6 |
+| 11 | +4 | 61 | 14 | +7 | 14 | 2d6+2 | 2 | 4d6 |
+| 12 | +4 | 70 | 14 | +7 | 15 | 2d6+3 | 2 | 4d6 |
 | 13 | +5 | 79 | 14 | +8 | 16 | 2d6+3 | 2 | 4d6 |
 | 14 | +5 | 84 | 14 | +8 | 16 | 2d6+3 | 2 | 4d6 |
 | 15 | +5 | 89 | 15 | +8 | 16 | 2d6+3 | 2 | 4d6 |

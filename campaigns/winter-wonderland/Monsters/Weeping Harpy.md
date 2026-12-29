@@ -22,6 +22,8 @@ Frost-covered wings, a humanoid upper body with bird talons, a pale mournful fac
 ## Stat block
 
 > **Balance ruling (2026-12-23, owner approved).** At levels 1–8 this creature has at most 24 Hit Points, and at levels 5–8 AC 13, +5 to hit, DC 12 and two strikes of 1d6 + 1. Its saving-throw power catches two heroes at the most. The level table below shows this; where the formulas, level bands, cards or CR rows elsewhere in the notes differ at levels 1–8, this ruling is the one in play.
+>
+> **Levels 8–12 smoothed (2026-12-28, owner approved for testing).** Hit Points, attack bonus, save DC and the basic attack's dice climb in even steps from the level 7 row to the level 13 row instead of jumping at level 9. The level table below shows this; it wins over the formulas, level bands, cards and CR rows elsewhere in the notes. Record: [[Monster Validation]].
 
 **Weeping Harpy.** Medium monstrosity, neutral evil.
 
@@ -72,11 +74,11 @@ Lock and PB as for the [[Hollow Spirit]].
 | 5 | +3 | 24 | 13 | +5 | 12 | +6 | +4 | 1d6+1 | 2 |
 | 6 | +3 | 24 | 13 | +5 | 12 | +6 | +4 | 1d6+1 | 2 |
 | 7 | +3 | 24 | 13 | +5 | 12 | +6 | +4 | 1d6+1 | 2 |
-| 8 | +3 | 24 | 13 | +5 | 12 | +6 | +4 | 1d6+1 | 2 |
-| 9 | +4 | 48 | 13 | +7 | 15 | +7 | +5 | 1d8+2 | 2 |
-| 10 | +4 | 52 | 14 | +7 | 15 | +7 | +5 | 1d8+2 | 2 |
-| 11 | +4 | 56 | 14 | +7 | 15 | +7 | +5 | 2d6+3 | 2 |
-| 12 | +4 | 60 | 14 | +7 | 15 | +7 | +5 | 2d6+3 | 2 |
+| 8 | +3 | 29 | 13 | +5 | 12 | +6 | +4 | 1d6+2 | 2 |
+| 9 | +4 | 36 | 13 | +6 | 13 | +7 | +5 | 1d8+2 | 2 |
+| 10 | +4 | 42 | 14 | +6 | 14 | +7 | +5 | 1d8+2 | 2 |
+| 11 | +4 | 49 | 14 | +7 | 14 | +7 | +5 | 2d6+2 | 2 |
+| 12 | +4 | 57 | 14 | +7 | 15 | +7 | +5 | 2d6+3 | 2 |
 | 13 | +5 | 64 | 14 | +8 | 16 | +8 | +6 | 2d6+3 | 2 |
 | 14 | +5 | 68 | 14 | +8 | 16 | +8 | +6 | 2d6+3 | 2 |
 | 15 | +5 | 72 | 15 | +8 | 16 | +8 | +6 | 2d6+3 | 2 |

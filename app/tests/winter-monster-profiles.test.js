@@ -23,7 +23,7 @@ const skip = !fs.existsSync(dir) && "the Winter Wonderland creature profiles are
 const files = skip ? [] : fs.readdirSync(dir).filter(f => f.endsWith(".json")).sort();
 const raws = files.map(f => JSON.parse(fs.readFileSync(path.join(dir, f), "utf8")));
 // the balance ruling of 2026-12-23 marks the profiles it changed with its date
-const RULED = raws.some(r => r.name === "Hollow Spirit" && r.statsFrozen === "2026-12-23");
+const RULED = raws.some(r => r.name === "Hollow Spirit" && r.statsFrozen >= "2026-12-23");
 const profiles = raws.map(r => Profiles.check(r, m => { throw Error(m); }));
 const byName = name => profiles.find(p => p.name === name);
 const urlOf = rel => "/content/" + encodeURI(rel);

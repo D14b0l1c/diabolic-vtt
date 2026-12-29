@@ -22,7 +22,7 @@ Campaign packs have their own versions and notes in their folders under `campaig
 
 ### Changed
 
-- Winter Wonderland: the Corrupted Elf, Gift Mimic, Corrupted Nutcracker, Avarice Golem and Screaming Caroller grow in even steps from level 7 to level 13. From level 8 to 9 their hit points used to double or more at once, with a better attack, save DC and damage. Levels 1 to 7 and 13 to 20 are unchanged, and a fight that has begun keeps its numbers. `node tools/winter_level_sweep.js` simulates the groups that wait on arrival, level by level, for two to six heroes.
+- Winter Wonderland: the Corrupted Elf and the fifteen regular creatures grow in even steps from level 7 to level 13. From level 8 to 9 their hit points used to double or more at once, with a better attack, save DC and damage. Levels 1 to 7 and 13 to 20 are unchanged, and a fight that has begun keeps its numbers. `node tools/winter_level_sweep.js` simulates the groups that wait on arrival, level by level, for two to six heroes.
 
 ### Fixed
 
