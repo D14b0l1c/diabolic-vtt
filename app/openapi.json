@@ -27982,6 +27982,10 @@
           "ok": {
             "type": "boolean"
           },
+          "ready": {
+            "type": "boolean",
+            "description": "Can somebody play now. False while the server moves its games at its start: it is well (`ok`) and must not be restarted."
+          },
           "uptimeS": {
             "type": "number"
           },
@@ -28005,7 +28009,7 @@
           },
           "preparing": {
             "type": "object",
-            "description": "Only while the server moves its games into or out of its database at its start (`GAME_STORAGE`); then the answer has `ok`, `uptimeS` and this alone, and every other route answers 503 `PREPARING`.",
+            "description": "Only while the server moves its games into or out of its database at its start (`GAME_STORAGE`); then the answer has `ok`, `ready`, `uptimeS` and this alone, and every other route answers 503 `PREPARING`.",
             "properties": {
               "step": {
                 "type": "string"
