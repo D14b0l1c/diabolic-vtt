@@ -61,7 +61,7 @@ const at = (root, rel) => path.join(root, ...rel.split("/"));
 // Left out: what a stopped write, upload, import or delete leaves, which the program never reads again, by the names the program
 // itself gives, and what belongs to a running database. "<campaign>.old-..." is not among them: the library puts it back.
 const TEMPORARY = [/\.tmp$/, /^\.new-g-[a-z0-9]{10}$/, /^\.deleted-g-[a-z0-9]{10}-[0-9a-f]{8}$/, /.\.(new|save|copy|deleted)-[0-9a-f]{8}$/,
-  /^\.import-check-[0-9a-f]{12}$/, /^\.export-[0-9a-f]{12}\.zip$/, /^\.map-(upload|delete)-[A-Za-z0-9]{6}$/];
+  /^\.(import-check|campaign-copy)-[0-9a-f]{12}$/, /^\.export-[0-9a-f]{12}\.zip$/, /^\.map-(upload|delete)-[A-Za-z0-9]{6}$/];
 const OF_RUNNING_DATABASE = /^db\/(lock\.sqlite|owner\.json|\.sqlite-probe-[^/]+|generations\/\.staging-[^/]+)$/;
 // Beside a database that the server made by itself: the backup of before, which is a set of its own, and its note about the last try.
 const OF_THE_SWITCH = [SETS, LAST_TRY];

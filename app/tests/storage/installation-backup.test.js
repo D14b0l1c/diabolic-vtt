@@ -176,7 +176,7 @@ test("odd names, long paths and empty files come back as they were; a name that 
 });
 
 test("only leftovers of the program's own unfinished steps are left out, and said", async t => {
-  const p = place(t), left = ["state.json.tmp", ".import-check-0123456789ab/a", ".export-0123456789ab.zip", ".map-upload-a1B2c3/image.tmp", ".map-delete-a1B2c3/image", "games/.new-g-0123456789/game.json",
+  const p = place(t), left = ["state.json.tmp", ".import-check-0123456789ab/a", ".campaign-copy-0123456789ab/a", ".export-0123456789ab.zip", ".map-upload-a1B2c3/image.tmp", ".map-delete-a1B2c3/image", "games/.new-g-0123456789/game.json",
     "games/.deleted-g-0123456789-01234567/state.json", "campaigns/custom/x.new-01234567/a", "campaigns/custom/x.save-01234567/a", "campaigns/custom/x.deleted-01234567/a"];
   const kept = ["campaigns/custom/x.old-01234567/campaign.json", ".exported", "campaigns/custom/renew/a.md", "state.corrupt-2026.json", "state-before-reset-2026.json", "backups/game-1.json"];
   for (const rel of [...left, ...kept]) put(p.data, rel);
@@ -184,7 +184,7 @@ test("only leftovers of the program's own unfinished steps are left out, and sai
   for (const rel of kept) assert.ok(files.includes(rel), rel);
   assert.deepEqual(list.leftOut.sort(), left.map(r => r.replace(/^((?:games\/|campaigns\/custom\/)?[^/]+).*/, "$1")).sort());
   assert.equal(files.length, kept.length + 5);
-  assert.match(p.text(), /left out, only temporary: .*state\.json\.tmp/);
+  assert.match(p.text(), /left out, only temporary: \.campaign-copy-0123456789ab, .* and 1 more/);
 });
 
 test("a backup that is killed halfway is no set, is never taken for one, and does not hinder the next", async t => {
