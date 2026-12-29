@@ -33,6 +33,8 @@ A server keeps up to 500 maps this way.
 - **A game that is not running:** the map waits for it. When the game is opened, its rooms are on the Map tab.
 - **A campaign of your own:** each room becomes one of its maps, and new games of the campaign have it. Games started before keep the campaign they have. A campaign that came with the server cannot be changed; copy it first. While a Create session of the campaign is open, add the map in that session instead.
 
+The Campaign Creator takes a map from here too, in a Create session and in a running game: **Add from your library** in its Maps step ([Campaign Creator](campaign-creator.md)).
+
 Each room is checked first, as with **Can it be played?**. When one cannot be played, nothing is added and the page says why.
 
 ## The file

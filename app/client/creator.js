@@ -80,7 +80,7 @@
   function mapsTab() {
     return `<p class="hint">Upload a map picture (PNG, JPG or WebP, 20 MB at most), then set it up in the Map Builder: grid, walls, doors, lights and vision. The setup is saved with the campaign.</p>
       <details class="creator-help"><summary>Heights, stairs and flying</summary><p class="hint">A map picture is flat. For a ledge, a pit, stairs, a balcony or a bridge, open the map in the Map Builder and draw a terrain area with a height: Raised or sunken ground for solid higher or lower ground, Stairs or ramp for ground creatures walk up, an Underside for a balcony or bridge with room beneath it, and a Wall height for crates or a parapet that a creature up high looks over. Walking up stairs is ordinary movement; climbing a sheer edge costs one extra foot per foot; a drop of 10 ft or more asks you about fall damage. Flying heights are set on a token card in play. Players see only the ground under their own tokens. A flat map needs none of it.</p></details>
-      ${has("mapBuilder") ? `<p class="hint">No picture? Draw or make a map on the <a href="/maps.html" target="_blank" rel="noopener">Map Builder's own page</a>, then choose <b>Add to a campaign or game</b> there and pick ${playing() ? "this game" : "this Create session"}.</p>` : ""}
+      ${has("mapBuilder") ? `<p class="hint">No picture? Draw or make a map on the <a href="/maps.html" target="_blank" rel="noopener">Map Builder's own page</a>, then add it here.</p>${libraryHtml("maps")}` : ""}
       <p><input type="file" id="creatorMapFile" accept="image/png,image/jpeg,image/webp" aria-label="Map picture"> <input id="creatorMapName" placeholder="Map name" maxlength="80" aria-label="Map name"> <button data-act="mapUpload">Upload map</button></p>
       <ul class="creator-list">${data.maps.map(m => `<li><span>${esc(m.name)} <small>${m.setup ? "set up in the Map Builder" : "no setup yet"}${m.uploaded ? "" : ", part of the campaign"}</small></span> <button class="mini" data-act="mapMaterials" data-name="${esc(m.name)}">Materials</button> <button class="mini" data-act="mapBuilder" data-url="${esc(m.url)}">Open in the Map Builder</button>${m.uploaded ? ` <button class="mini danger" data-act="mapDelete" data-url="${esc(m.url)}" data-name="${esc(m.name)}">Remove</button>` : ""}</li>`).join("") || "<li class=\"hint\">No map yet.</li>"}</ul>`;
   }
@@ -183,7 +183,8 @@
     const r = report, ready = data.maps.length > 0, here = playing();
     return `${here ? "" : ready ? `<p>${esc(data.campaign.title)} can be played. This saves it to your library, closes this session and starts a new game of it.</p><p><button data-act="play">Save and start a game</button></p>`
       : `<p>A game needs at least one map, and this campaign has none yet.</p><p><button type="button" data-tab-to="maps">Add a map</button></p>`}
-      ${here ? `<p><button data-act="validate" class="ghost">Check this game's campaign</button></p>` : `<h4>Or keep it for later</h4><p class="hint">Checks the files of this session. Uploaded maps and the tokens you placed are written into the campaign when you save it, so save, then check the saved campaign on the dashboard (Check) for the full count. Checks everything a campaign needs before it is shared or started. The campaign takes ${Math.round(data.packBytes / 1e5) / 10} MB of ${Math.round(data.limits.pack / 1e6)} MB.</p>
+      ${here ? `<p><button data-act="validate" class="ghost">Check this game's campaign</button></p><h4>Put it into your library</h4><p class="hint">Changes you make while playing are in this game only. Here you can choose which of them your campaign in the library gets too. The heroes, the tokens on the maps and everything else that happens in play stay in this game.</p>
+      ${sending ? CampaignFlow.sendHtml(sending) : `<p><button type="button" data-act="sendLook">See what is different</button></p>`}` : `<h4>Or keep it for later</h4><p class="hint">Checks the files of this session. Uploaded maps and the tokens you placed are written into the campaign when you save it, so save, then check the saved campaign on the dashboard (Check) for the full count. Checks everything a campaign needs before it is shared or started. The campaign takes ${Math.round(data.packBytes / 1e5) / 10} MB of ${Math.round(data.limits.pack / 1e6)} MB.</p>
       <p><button data-act="validate" class="ghost">Check the campaign</button> <button data-act="save" class="ghost">Save to library</button> <button data-act="export" class="ghost">Export as a ZIP</button></p>
       <p class="hint">Export writes the version saved in the library, so save first. The ZIP loads into any Diabolic VTT under Create or import.</p>`}
       ${r ? `<p class="${r.ok ? "" : "bad"}"><b>${r.ok ? "It passes." : "It does not pass."}</b></p><ul>${r.errors.map(e => `<li class="bad">${esc(e)}</li>`).join("")}${r.warnings.map(w => `<li>${esc(w)}</li>`).join("")}</ul>
@@ -210,20 +211,38 @@
   }
   // What was made on the builders' own pages (docs/builder-library.md), to add here. Only on a server that has them.
   const LIBRARY = { creatures: ["monster"], rules: ["race", "subclass", "background", "item", "magic-item", "weapon", "armor", "spell", "feat"] };
-  let shelf = null; // { tab, things }
+  let shelf = null, sending = null; // { tab, things }; what GET /api/creator/library said
   const has = what => !!(typeof Dashboard === "object" && (Dashboard.running() || {})[what]);
   function libraryHtml(of) {
-    if (!has("builders")) return "";
+    if (of !== "maps" && !has("builders")) return "";
     const list = shelf && shelf.tab === of ? shelf.things : null;
-    return `<p><button type="button" class="ghost" data-act="shelf" data-of="${of}">Add from your library</button></p>${!list ? "" : list.length ? `<ul class="creator-list">${list.map((t, i) => `<li><span>${esc(t.name)}${of === "rules" ? ` <small>${esc(t.kind.replace(/-/g, " "))}</small>` : ""}</span> <button type="button" class="mini" data-act="shelfAdd" data-index="${i}">Add</button></li>`).join("")}</ul>`
-      : `<p class="hint">Your library has none yet. Make some in the ${of === "creatures" ? "Monster" : "Homebrew"} Builder, from the first screen.</p>`}`;
+    return `<p><button type="button" class="ghost" data-act="shelf" data-of="${of}">Add from your library</button></p>${!list ? "" : list.length ? `<ul class="creator-list">${list.map((t, i) => `<li><span>${esc(t.name)}${of === "rules" ? ` <small>${esc(t.kind.replace(/-/g, " "))}</small>` : of === "maps" ? ` <small>${t.rooms.length ? t.rooms.length + (t.rooms.length === 1 ? " room" : " rooms") : "no room yet"}</small>` : ""}</span> <button type="button" class="mini" data-act="shelfAdd" data-index="${i}"${of === "maps" && !t.rooms.length ? " disabled" : ""}>Add</button></li>`).join("")}</ul>`
+      : `<p class="hint">Your library has none yet. Make some in the ${{ creatures: "Monster", rules: "Homebrew", maps: "Map" }[of]} Builder${of === "maps" ? "" : ", from the first screen"}.</p>`}`;
   }
   async function shelfCall(method, path, body) {
     const r = await fetch(path, { method, headers: { ...Dashboard.headers([game && game.id]), "X-Connection": connection }, body: body && JSON.stringify(body) });
     let out = null; try { out = await r.json(); } catch {}
-    if (!r.ok) throw new Error((out && out.error && out.error.message) || "That could not be done.");
+    if (!r.ok) throw Object.assign(new Error((out && out.error && out.error.message) || "That could not be done."), { code: out && out.error && out.error.code });
     return out;
   }
+  // The maps of the Map Builder's own page (docs/map-library.md). The server keeps no pictures of drawn rooms, so this page draws them, as that one does.
+  const newId = () => crypto.randomUUID ? crypto.randomUUID() : "c" + Date.now().toString(36) + Math.random().toString(36).slice(2), screen = newId().replace(/[^A-Za-z0-9]/g, "").padEnd(8, "0").slice(0, 40);
+  const mapHost = { own: true, base: "/api/v1/builder/map", headers: () => ({ ...Dashboard.headers([game && game.id]), "X-Connection": connection, "x-screen": screen }), add: null, closed: null };
+  async function mapCall(method, path, body) {
+    const r = await fetch(mapHost.base + path, { method, cache: "no-store", headers: { ...mapHost.headers(), "Content-Type": "application/json" }, body: body && JSON.stringify(body) }), out = await r.json().catch(() => null);
+    if (!r.ok) throw Object.assign(new Error((out && out.error && out.error.message) || "That could not be done."), { code: out && out.error && out.error.code });
+    return out;
+  }
+  const base64 = blob => new Promise((done, failed) => { const r = new FileReader(); r.onload = () => done(r.result.slice(r.result.indexOf(",") + 1)); r.onerror = () => failed(new Error("This browser could not read the picture it drew.")); r.readAsDataURL(blob); });
+  async function addMap(t) {
+    say("Drawing " + t.name + "..."); await MapBuilderLoad.load();
+    const pictures = {}; for (const [room, blob] of await MapBuilder.pictures(t.id, mapHost)) pictures[room] = await base64(blob);
+    t.operation = t.operation || newId().slice(0, 56); // asked again after a lost answer, it is the same request
+    const out = await mapCall("POST", "/" + t.id + "/add", { game: game.id, operationId: t.operation, pictures }); delete t.operation;
+    note = t.name + " added: " + out.maps.join(", ") + "."; bad = false;
+  }
+  // DM_REQUIRED: this server keeps its library behind the DM passphrase, which the DM of one game need not have typed yet
+  const asDM = fn => Dashboard.withPassphrase(async () => { try { return { out: await fn() }; } catch (e) { return { code: e.code, error: e }; } }).then(r => { if (r.error) throw r.error; return r.out; });
   const playing = () => typeof game === "object" && !!game && game.mode !== "authoring"; // a game being played: its own copy is changed
   const RENDER = { campaign: campaignTab, maps: mapsTab, materials: materialsTab, creatures: creaturesTab, encounter: encounterTab, handouts: handoutsTab, events: eventsTab, goals: goalsTab, rules: rulesTab, check: checkTab };
   const facts = () => CampaignFlow.done(data, typeof state === "object" && state && Array.isArray(state.tokens) ? state.tokens.filter(t => t && (t.kind === "monster" || t.kind === "npc")).length : 0);
@@ -232,7 +251,7 @@
     unsaved = leaving = "";
     if (started) return void (p.innerHTML = `<div class="creator-card">${startedHtml()}</div>`);
     p.innerHTML = `<div class="creator-card"><header><b>${playing() ? "This game" : "Campaign Creator"}: ${esc(data ? data.campaign.title : "")}</b> <button class="mini" data-act="close" aria-label="Close the Creator">Close</button></header>
-      ${playing() ? `<p class="hint">What you add or change here is in this game at once. The campaign in your library and its other games stay as they are: to change it for new games, choose <b>Games</b>, <b>Create or import</b>, then <b>Edit</b> beside it.</p>` : ""}
+      ${playing() ? `<p class="hint">What you add or change here is in this game at once. The campaign in your library and its other games stay as they are, until you put a change there yourself in the last step.</p>` : ""}
       ${CampaignFlow.stepsHtml(tab, have, Object.fromEntries(TABS), playing())}
       <p id="creatorNote" class="${bad ? "bad" : ""}" role="status">${esc(note)}</p><section>${data ? RENDER[tab]() : bad ? `<button data-act="retry">Try again</button>` : "Loading..."}</section>${data && !build && !bring ? CampaignFlow.nextHtml(tab, have) : ""}</div>`;
   }
@@ -310,8 +329,19 @@
     if (act === "close") return close();
     if (act === "play") { b.disabled = true; try { await playNow(); } finally { b.disabled = false; } return; }
     if (act === "enter") { location.href = location.pathname + (started.session ? "" : "?join=dm"); return; }
+    if (act === "shelf" && d.of === "maps") { shelf = { tab: "maps", things: (await asDM(() => mapCall("GET", ""))).things }; return render(); }
+    if (act === "shelfAdd" && shelf.tab === "maps") { b.disabled = true; try { await addMap(shelf.things[Number(d.index)]); } finally { b.disabled = false; } return refresh(); }
+    if (act === "sendLook") { const at = $("#creatorPanel").scrollTop; sending = await asDM(() => shelfCall("GET", "/api/creator/library")); render(); $("#creatorPanel").scrollTop = at; const first = $("#creatorSend input"); if (first) first.focus({ preventScroll: true }); return; }
+    if (act === "sendSame" || act === "sendNew") {
+      const keys = [...document.querySelectorAll("#creatorSend input:checked")].map(i => sending.items[Number(i.value)].key); if (!keys.length) return say("Tick at least one thing.", true);
+      const made = act === "sendNew"; b.disabled = true; say("Putting " + (keys.length === 1 ? "it" : "them") + " into the library...");
+      let out; try { out = await asDM(() => shelfCall("POST", "/api/creator/library", { to: made ? "new" : "same", ...(made ? { title: $("#creatorSendTitle").value.trim() } : {}), keys, seen: sending.seen })); }
+      catch (e) { if (e.code === "CHANGED") { sending = null; render(); } throw e; } finally { b.disabled = false; }
+      sending = null; render();
+      return say((out.sent.length === 1 ? out.sent[0] + " is" : out.sent.length + " things are") + " in " + out.campaign.title + (made ? ", a new campaign in your library." : " in your library.") + (out.left ? " A Create session of it has its own version of " + (out.left === 1 ? "one of them" : out.left + " of them") + ", which comes back when that session is saved." : ""));
+    }
     if (act === "shelf") { shelf = { tab: d.of, things: (await shelfCall("GET", "/api/builder?kinds=" + LIBRARY[d.of].join(","))).things }; return render(); }
-    if (act === "shelfAdd") { const t = shelf.things[Number(d.index)]; return run(() => shelfCall("POST", "/api/builder/" + t.kind + "/" + t.id + "/add", { game: game.id, operationId: crypto.randomUUID ? crypto.randomUUID() : "c" + Date.now().toString(36) + Math.random().toString(36).slice(2) }), t.name + " added." + (playing() && t.kind === "monster" ? " It is in this game's monster list, under Tokens." : "")); }
+    if (act === "shelfAdd") { const t = shelf.things[Number(d.index)]; return run(() => shelfCall("POST", "/api/builder/" + t.kind + "/" + t.id + "/add", { game: game.id, operationId: newId() }), t.name + " added." + (playing() && t.kind === "monster" ? " It is in this game's monster list, under Tokens." : "")); }
     if (act === "retry") { note = ""; bad = false; render(); return start(); }
     if (act === "mapMaterials") { tab = "materials"; matMap = d.name; return render(); }
     if (act === "matClear") return run(() => api("POST", "/api/creator/materials", { map: matMap, lists: null }), matMap + " shows everything.");
@@ -385,7 +415,7 @@
   }
   const start = () => refresh().catch(e => { say(e.message, true); if (!data) render(); });
   // the Creator opens where it was left, so that the way goes on after the Map Builder
-  function open(to, map) { if (typeof to === "string" && RENDER[to]) tab = to; shelf = null; matMap = map || matMap; report = editing = goal = house = rule = build = bring = null; note = ""; bad = false; $("#creatorPanel").hidden = false; render(); return start(); }
+  function open(to, map) { if (typeof to === "string" && RENDER[to]) tab = to; shelf = sending = null; matMap = map || matMap; report = editing = goal = house = rule = build = bring = null; note = ""; bad = false; $("#creatorPanel").hidden = false; render(); return start(); }
   function close() { if (!started) $("#creatorPanel").hidden = true; } // the game this page was in is not open any more
   // This screen has joined a game. The dashboard leaves word when it opens a Create session (dashboard.js: entered).
   function arrived(g) {
@@ -397,7 +427,7 @@
   // Another step or part. What is typed in a form and not saved would be lost, so that is said once.
   function go(to) {
     if (unsaved && leaving !== to) { leaving = to; return say("You typed something that is not kept yet. Press \u201c" + unsaved + "\u201d to keep it, or choose the step again to leave it.", true); }
-    tab = to; note = ""; bad = false; render(); $("#creatorPanel").scrollTop = 0;
+    tab = to; sending = null; note = ""; bad = false; render(); $("#creatorPanel").scrollTop = 0;
   }
   function wire() {
     const p = $("#creatorPanel");

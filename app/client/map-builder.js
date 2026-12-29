@@ -20,7 +20,7 @@ const MapBuilder = (() => {
   // ----- the server -----
   // On the table the rooms are the running game's. The Map Builder's own page (maps.html) says where its maps are instead, before this file is
   // loaded: MapBuilderHost = { own: true, base, headers(), add(project), closed() }.
-  const HOST = globalThis.MapBuilderHost || { base: "/api/v1/map-projects", headers: () => ({ "x-connection": connection }) };
+  let HOST = globalThis.MapBuilderHost || { base: "/api/v1/map-projects", headers: () => ({ "x-connection": connection }) };
   const wait = ms => new Promise(r => setTimeout(r, ms));
   async function ask(method, path, body, raw) {
     const r = await fetch(HOST.base + path, { method, cache: "no-store", headers: { ...HOST.headers(), ...(body && !raw ? { "Content-Type": "application/json" } : {}) }, body: body && !raw ? JSON.stringify(body) : body });
@@ -638,7 +638,14 @@ const MapBuilder = (() => {
     catch (e) { failed(e); }
   }
   // the picture of every room of a map, as players get it: a Map of room id -> blob. For the page's list, while the drawing page is closed.
-  async function pictures(id) {
+  // from: a host as above, for a map that is not one of this page's (the Campaign Creator takes one out of the Map Builder's library)
+  async function pictures(id, from) {
+    if (!from) return drawAll(id);
+    if (!el.hidden) throw new Error("Close the drawing page first."); await settled();
+    const mine = HOST; leave(); HOST = from;
+    try { return await drawAll(id); } finally { leave(); HOST = mine; projects = []; }
+  }
+  async function drawAll(id) {
     await settled(); const was = at; await list(); const out = new Map(), p = projects.find(x => x.id === id);
     try { for (const b of p ? p.boards : []) { await openBoard(id, b.id); out.set(b.id, await render()); } } finally { if (el.hidden) leave(); else if (was) await openBoard(was.project, was.board); }
     return out;

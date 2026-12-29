@@ -13902,6 +13902,297 @@
         "x-auth-need": "dm"
       }
     },
+    "/api/creator/library": {
+      "get": {
+        "tags": [
+          "Campaign Creator"
+        ],
+        "summary": "What the game being played has that its campaign in the library has not",
+        "description": "The things that differ between the running game's own copy of its campaign and the campaign in the library, for the DM to choose from. Nothing of the live game is among them.",
+        "security": [
+          {
+            "dmConnection": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "What differs.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "campaign": {
+                      "type": "object",
+                      "properties": {
+                        "ref": {
+                          "type": "string"
+                        },
+                        "title": {
+                          "type": "string"
+                        },
+                        "own": {
+                          "type": "boolean",
+                          "description": "false: it came with the server and cannot be changed"
+                        }
+                      }
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "key": {
+                            "type": "string"
+                          },
+                          "group": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "note": {
+                            "type": "string"
+                          },
+                          "change": {
+                            "type": "string",
+                            "enum": [
+                              "new",
+                              "changed"
+                            ]
+                          },
+                          "newer": {
+                            "type": "boolean",
+                            "description": "the library's own was written after the game began"
+                          }
+                        }
+                      }
+                    },
+                    "only": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "names of what only the library has"
+                    },
+                    "kept": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "names of what can only be in a game"
+                    },
+                    "seen": {
+                      "type": "string",
+                      "description": "a mark to send back with POST"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "DM_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NO_CAMPAIGN: the campaign is not in the library any more.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "METHOD_NOT_ALLOWED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "NOT_AUTHORING, or CREATE_SESSION: a Create session has Save to library. `TOOL_DISABLED`: that tool is switched off on this server.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "TOO_MANY wrong DM passphrases.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-auth-need": "dm"
+      },
+      "post": {
+        "tags": [
+          "Campaign Creator"
+        ],
+        "summary": "Put chosen things of the game into its campaign in the library, or into a new copy of it",
+        "description": "All of them or none. Nothing is taken out of the campaign. Create sessions of it get the same, except where they have a version of their own.",
+        "security": [
+          {
+            "dmConnection": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "to": {
+                    "type": "string",
+                    "enum": [
+                      "same",
+                      "new"
+                    ]
+                  },
+                  "keys": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "seen": {
+                    "type": "string"
+                  },
+                  "title": {
+                    "type": "string",
+                    "maxLength": 120,
+                    "description": "of the new campaign"
+                  }
+                },
+                "required": [
+                  "to",
+                  "keys",
+                  "seen"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "They are there.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "campaign": {
+                      "type": "object"
+                    },
+                    "sent": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "left": {
+                      "type": "integer",
+                      "description": "how many things a Create session kept as it had them"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "BAD_REQUEST or the reason a thing was refused.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "DM_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NO_CAMPAIGN",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "METHOD_NOT_ALLOWED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "CHANGED: ask for the list again. READ_ONLY_CAMPAIGN, NAME_TAKEN, GOAL_CYCLE, NOT_USABLE, GAME_CHANGED, NOT_AUTHORING, CREATE_SESSION. `TOOL_DISABLED`: that tool is switched off on this server.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "TOO_MANY wrong DM passphrases.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "507": {
+            "description": "TOO_MANY, PACK_FULL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-auth-need": "dm"
+      }
+    },
     "/api/creator/validate": {
       "get": {
         "tags": [

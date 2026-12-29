@@ -32,7 +32,7 @@
   // the row of steps, and under a step of several parts the names of its parts
   // playing: a game that is being played, where the last step is a check only
   function stepsHtml(tab, have, labels, playing = false) {
-    const now = stepOf(tab), named = s => playing && s.id === "play" ? { ...s, label: "Check", say: "Whether everything in this game's copy of the campaign can be used." } : s;
+    const now = stepOf(tab), named = s => playing && s.id === "play" ? { ...s, label: "Check and keep", say: "Whether everything in this game can be used, and what of it to put into your library as well." } : s;
     return `<nav aria-label="Steps"><ol class="wiz-steps">${STEPS.map(named).map((s, i) => `<li class="${s.id === now.id ? "on" : have[s.id] ? "done" : ""}"><button type="button" data-tab-to="${s.tabs[0]}"${s.id === now.id ? ' aria-current="step"' : ""}>${i + 1} ${esc(s.label)}${have[s.id] ? ' <span aria-hidden="true">\u2713</span><span class="visually-hidden"> (has something)</span>' : ""}</button></li>`).join("")}</ol></nav>` +
       (now.tabs.length > 1 ? `<nav class="creator-parts" role="tablist" aria-label="${esc(now.label)}">${now.tabs.map(t => `<button type="button" role="tab" class="${t === tab ? "on" : ""}" aria-selected="${t === tab}" data-tab-to="${t}">${esc(labels[t] || t)}</button>`).join("")}</nav>` : "") +
       `<p class="hint">${esc(named(now).say)}</p>`;
@@ -76,6 +76,21 @@
       <div class="row">${maps ? `<button data-flow="play">Start a game</button> ` : ""}${change} <button class="ghost" data-flow="done">Later</button></div>`;
   }
 
+  // ---------- from a game being played into the library ----------
+  // out: GET /api/creator/library. What differs, by kind, each with a tick. One that was changed in the library since the game began is
+  // left without one: the game's may be the older of the two.
+  function sendHtml(out) {
+    const groups = [...new Set(out.items.map(i => i.group))], title = out.campaign.title, own = out.campaign.own;
+    const about = i => [i.note, i.change === "new" ? "new" : "changed", i.newer ? "the library's own was changed later" : ""].filter(Boolean).join(", ");
+    const names = (list, say) => list.length ? `<details><summary>${esc(say)}</summary><p class="hint">${list.slice(0, 60).map(esc).join(", ")}${list.length > 60 ? " and " + (list.length - 60) + " more" : ""}</p></details>` : "";
+    const rest = names(out.only, some(out.only.length, "thing") + " only the library has. " + (out.only.length === 1 ? "It stays" : "They stay") + " there.") + names(out.kept, some(out.kept.length, "thing") + " that can only be in a game");
+    if (!out.items.length) return `<p>${esc(title)} in the library has everything this game has.</p>${rest}`;
+    return `${out.items.some(i => i.newer) ? `<p class="hint">What was changed in the library after this game began is not ticked. If you tick it, this game's version takes its place.</p>` : ""}
+      <div id="creatorSend">${groups.map(g => `<fieldset class="creator-send"><legend>${esc(g)}</legend>${out.items.map((i, n) => i.group === g ? `<label><input type="checkbox" value="${n}"${i.newer ? "" : " checked"}> ${esc(i.name)} <small>${esc(about(i))}</small></label>` : "").join("")}</fieldset>`).join("")}</div>${rest}
+      ${own ? `<p><button type="button" data-act="sendSame">Put the ticked ones into ${esc(title)}</button></p><p class="hint">New games of ${esc(title)} have them. Games already started stay as they are.</p>` : `<p class="hint">${esc(title)} came with this server and cannot be changed. A new campaign can be made of it, with the ticked things in it.</p>`}
+      <p><label>${own ? "Or leave it as it is, and make a new campaign called" : "The new campaign is called"} <input id="creatorSendTitle" maxlength="120" autocomplete="off" placeholder="Copy of ${esc(title)}"></label><button type="button" data-act="sendNew"${own ? ' class="ghost"' : ""}>Make a new campaign with the ticked ones</button></p>`;
+  }
+
   // ---------- going on with a campaign ----------
   // The Create session to go on in: the one last used whose work can still be saved to this campaign, and that this browser may
   // open. Without one a new session is made.
@@ -83,5 +98,5 @@
     return (games || []).filter(g => g.mode === "authoring" && g.campaign && g.campaign.ref === campaign.ref && (g.campaign.templateVersion ?? 0) === (campaign.templateVersion ?? 0) && mayOpen(g))
       .sort((a, b) => String(b.lastPlayedAt || b.createdAt || "").localeCompare(String(a.lastPlayedAt || a.createdAt || "")))[0] || null;
   }
-  return { STEPS, stepOf, done, nextStep, stepsHtml, nextHtml, contents, checkHtml, refusedHtml, addedHtml, sessionFor };
+  return { STEPS, stepOf, done, nextStep, stepsHtml, nextHtml, contents, checkHtml, refusedHtml, addedHtml, sendHtml, sessionFor };
 });

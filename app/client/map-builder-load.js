@@ -17,5 +17,5 @@ const MapBuilderLoad = (() => {
     note.textContent = "";
     try { await load(); MapBuilder.open(); } catch (e) { note.textContent = "The drawing page could not be loaded. Try again."; }
   });
-  return { offered };
+  return { offered, load };
 })();

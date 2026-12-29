@@ -17,14 +17,32 @@ A campaign that was imported is as open as one made here, at every point:
 
 - **While it is brought in:** its title in the Check step, and **Look through it and change it** as soon as it is added.
 - **In the library:** **Edit**, beside the campaign, at any time. Games started before keep the campaign they have; new ones have the change. A campaign that came with the server is changed in a copy (**Duplicate**, or **Create a campaign** beginning with a copy).
-- **While a game of it is played:** **Add or change** in the DM's menu opens the same steps for this game. What is added is there at once, for this game alone: each game has its own copy of its campaign, and the one in the library stays as it is. **Open in the Map Builder** there shows the building tools in this game until the page is loaded again. The server's first game, which plays the mounted campaign itself, does not have the button.
+- **While a game of it is played:** **Add or change** in the DM's menu opens the same steps for this game. What is added is there at once, for this game alone: each game has its own copy of its campaign, and the one in the library stays as it is until the DM puts a change there ([Into the library](#into-the-library)). **Open in the Map Builder** there shows the building tools in this game until the page is loaded again. The server's first game, which plays the mounted campaign itself, does not have the button.
+
+### Into the library
+
+What the DM made or changed while playing can go into the campaign too, so that new games have it. In a running game: **Add or change**, the last step, **See what is different**. The list shows what this game has that the campaign in the library has not, or has otherwise. The DM ticks what is to go and chooses:
+
+- **Put the ticked ones into** the campaign. New games of it have them; games already started stay as they are.
+- **Make a new campaign with the ticked ones:** a copy of the campaign, with a title of its own. The campaign itself stays as it is. For a campaign that came with the server this is the only way, since it cannot be changed.
+
+What can go: the title, look and features; maps with their walls, doors, lights and drawings; monsters and people with their pictures; events and goals; handouts and house rules; items, spells and other options; what belongs to each map; and what was added to the game from the Monster Builder and the Homebrew Builder.
+
+What never goes: heroes, tokens and where they stand, hit points, notes pinned on the map, chat, explored ground, and character sheets of monsters and people made in play. Classes, conditions, NPCs and effects of the Homebrew Builder can only be in a game; the list names them.
+
+- Nothing is taken out of the campaign. What only the library has is named and stays: it may have been removed in this game, or added to the library after the game began.
+- What was changed in the library after the game began is marked and not ticked. If it is ticked, the game's version takes its place.
+- Open Create sessions of the campaign get the same, so that saving one does not take it out again. A session that has its own version of a thing keeps it, and the DM is told.
+- Everything is tried on a copy and checked first. When something is refused, the campaign is as it was.
+
+With a DM passphrase on the server, this asks for it: the library is not every game's DM's.
 
 The words and choices of the way are in `app/client/campaign-flow.js`. It adds no way of its own to store a campaign: it uses the routes below.
 
 The steps hold these parts:
 
 - **Campaign:** title, description, rules, colours, features, vision at the start.
-- **Maps:** upload a map picture (20 MB at most), open it in the Map Builder to set the grid, walls, doors, lights and vision, or remove it.
+- **Maps:** upload a map picture (20 MB at most), open it in the Map Builder to set the grid, walls, doors, lights and vision, or remove it. **Add from your library** lists the maps of the [Map Builder's own page](map-library.md) and puts a copy of one here, with all its rooms, ready to play.
 - **Monsters and NPCs:** a form for armor class, hit points, attack bonus, save DC, abilities, up to three attacks and a power; a token picture. A creature with an attack gets a creature profile, so its attack buttons roll in the tabletop with its numbers at levels 1 to 20. **Build a full monster** and **Import monsters** make one from a whole stat block instead: see the [monster builder](monster-builder.md).
 - **Encounter:** put a group of one creature, hidden, on a map. A new game of the campaign starts with it there.
 - **Handouts:** text handouts and picture handouts, shown to players by the DM.
