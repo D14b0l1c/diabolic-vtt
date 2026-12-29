@@ -121,7 +121,7 @@ test("a fight asks the player to roll, offers nothing until then, and keeps to t
   assert.ok((await f.card()).choices.some(c => c.label === "Action Surge"));
 });
 
-test("walking out of reach is swung at by itself, and Step away safely stops it", async t => {
+test("walking out of reach is swung at by itself, and Disengage stops it", async t => {
   const f = await table(t, "rogue", 2);
   await f.fight();
   const rolls = () => f.one.messages.filter(m => m.type === "chat" && /as Hero A moves away|on the way out/.test(m.entry.text)).length;
@@ -131,7 +131,7 @@ test("walking out of reach is swung at by itself, and Step away safely stops it"
   await f.dm({ type: "initNext", map: HALL });
   await f.turnTo(f.token("Hero A").id);
   await f.dm({ type: "move", id: f.token("Hero A").id, x: 0.225, y: 0.525, drag: true });
-  const card = await f.card(), step = card.choices.find(c => c.label === "Step away safely");
+  const card = await f.card(), step = card.choices.find(c => c.label === "Disengage: step away safely");
   assert.ok(step, card.note + " " + card.choices.map(c => c.label).join(" | "));
   await f.do(step.key);
   await reply(f, { type: "move", id: f.token("Hero A").id, x: 0.125, y: 0.525 }, "Player One", f.one);

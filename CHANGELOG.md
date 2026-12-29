@@ -9,6 +9,8 @@ Campaign packs have their own versions and notes in their folders under `campaig
 ### Added
 
 - **Try Something Cool** ([how](docs/improvised-actions.md)), in every campaign: a player says what their hero does, however odd, and sees the roll, the cost and what comes of it before doing it. The DM approves, changes or refuses an idea nobody has a ruling for. The DM can put things to use on a map (a chandelier, a brazier, a drop, a gap), which also work without a DM. Nothing asks the internet or an AI.
+- **Every action in combat, for heroes and monsters** ([how](docs/tabletop-reference.md)): Attack, Cast a Spell, Dash, Disengage, Dodge, Help, Hide, Ready, Search and Use an Object, in every campaign that plays the fifth edition rules. Heroes find them under **Actions in combat**, and can also help a friend with a task, and ready a blow, a shot or a spell. The DM has the same ones for the monster whose turn it is, under **Monster combat**. A monster that plays its own turn dashes when it reaches nobody, and searches when every hero hides.
+- **The order of combat when the DM starts the fight:** **Roll initiative for everyone here** and **Ask players to roll initiative** now find out who is surprised, as a fight that starts by itself did, and give identical monsters ("Goblin 1", "Goblin 2") one roll. Fights that are already going keep their order.
 - **Change a room while you play:** **Change this room** in the Map tab of a game being played shows the building tools, so walls, doors, lights and the grid can be corrected at the table ([how](docs/map-builder-guide.md#in-a-game-being-played)). **Back to playing** puts them away.
 - **Update a drawn room in the game:** **Update the map in the game** on the drawing page gives the map that is there the new drawing. Heroes, doors, pins and what was explored stay, and players see the new picture at once. The Map Builder's own page does the same for the open game ([how](docs/map-publishing.md#bringing-a-change-into-the-game)).
 - A campaign of your own takes whole classes, effects, conditions, NPCs and packs from the Homebrew Builder ([how](docs/homebrew-builder.md#your-homebrew)). Every game started from it has them, also after the campaign was exported and imported.
@@ -86,6 +88,8 @@ Campaign packs have their own versions and notes in their folders under `campaig
 
 ### Fixed
 
+- **Monster combat**, **Ask a hero to roll** and the other buttons that open a place in the Scene panel work while the step-by-step guide has the panel folded; they did nothing then.
+- Dodge gives advantage on Dexterity saves and counts for attacks the DM rolls, and ends at a speed of 0. Help lasts until the helper's next turn; it was lost when the monster's own turn began. A readied blow is also offered when the DM moves the monster. A rogue whose bonus action is used can still Dash, Disengage or Hide with the action.
 - The card of a candy that was already used or given away no longer offers Use or Eat, and Candy of Restoration says to feed it to a downed hero.
 - A file that is not a saved game (a homebrew file, a hero, a map or any other JSON file) is refused with what it is, when it is imported as a backup and when it is restored. It used to empty the table.
 - A screen with no hero, such as a shared television, can close "Who is your hero?" with **Just watch on this screen**.

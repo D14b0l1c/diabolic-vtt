@@ -28116,6 +28116,9 @@
             "$ref": "#/components/schemas/Action_monsterGo"
           },
           {
+            "$ref": "#/components/schemas/Action_monsterAct"
+          },
+          {
             "$ref": "#/components/schemas/Action_autoFight"
           },
           {
@@ -28609,6 +28612,7 @@
             "fightCard": "#/components/schemas/Action_fightCard",
             "fightDo": "#/components/schemas/Action_fightDo",
             "monsterGo": "#/components/schemas/Action_monsterGo",
+            "monsterAct": "#/components/schemas/Action_monsterAct",
             "autoFight": "#/components/schemas/Action_autoFight",
             "monsterHp": "#/components/schemas/Action_monsterHp",
             "pause": "#/components/schemas/Action_pause",
@@ -29180,6 +29184,47 @@
         "required": [
           "type",
           "map"
+        ],
+        "x-who": "DM",
+        "x-dm-only": true
+      },
+      "Action_monsterAct": {
+        "title": "monsterAct",
+        "description": "One of the actions in combat, other than an attack or a spell, for the monster that is up. dash, disengage, dodge and ready are taken back by a second press. quick: a bonus action, so its action is still there.\n\nWho: DM.\n\nReply: 200 `{message}`; non-DM 403 `DM_REQUIRED`.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "monsterAct"
+          },
+          "map": {
+            "type": "string"
+          },
+          "key": {
+            "type": "string",
+            "enum": [
+              "dash",
+              "disengage",
+              "dodge",
+              "help",
+              "hide",
+              "ready",
+              "search",
+              "object"
+            ]
+          },
+          "quick": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "type",
+          "map",
+          "key"
         ],
         "x-who": "DM",
         "x-dm-only": true
