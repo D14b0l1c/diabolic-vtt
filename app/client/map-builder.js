@@ -26,7 +26,7 @@ const MapBuilder = (() => {
     const r = await fetch(HOST.base + path, { method, cache: "no-store", headers: { ...HOST.headers(), ...(body && !raw ? { "Content-Type": "application/json" } : {}) }, body: body && !raw ? JSON.stringify(body) : body });
     if (raw === "blob" && r.ok) return r.blob();
     const out = await r.json().catch(() => null);
-    if (!r.ok) throw Object.assign(new Error((out && out.error && out.error.message) || "The server could not do that."), { code: (out && out.error && out.error.code) || "SERVER", status: r.status });
+    if (!r.ok) throw Object.assign(new Error((out && out.error && out.error.message) || "The server could not do that."), { code: (out && out.error && out.error.code) || "SERVER", status: r.status, seen: out && out.error && out.error.seen });
     return out;
   }
   const say = (text, bad) => { const n = $("#mbSay"); if (n) { n.textContent = text; n.classList.toggle("bad", !!bad); } };
@@ -332,10 +332,10 @@ const MapBuilder = (() => {
     const q = new URLSearchParams({ operationId: putting.id, boardId: at.board, expectedRevision: revision, sight: sight ? "on" : "off" });
     if (over) q.set("replace", over.url);
     const send = () => ask("POST", "/" + at.project + "/publish?" + q, putting.blob, true); let r;
-    try { r = await send(); } catch (e) {
-      if (e.code !== "CHANGED_IN_GAME") throw e;
+    while (!r) try { r = await send(); } catch (e) { // changed once more while the question stood: it is asked again
+      if (e.code !== "CHANGED_IN_GAME" || !e.seen) throw e;
       if (!confirm(e.message + " Update it all the same?")) return say("The map in the game is as it was.");
-      q.set("overwrite", "1"); r = await send();
+      q.set("overwrite", e.seen);
     }
     putting = null;
     if (mine === opened) { published = { ...r, there: true }; say(over ? "“" + r.name + "” in the game has this drawing now. Heroes, doors and what was explored are as they were." : "“" + r.name + "” is now one of the game's maps. Players know nothing of it until you put it on the table."); refresh(); }
