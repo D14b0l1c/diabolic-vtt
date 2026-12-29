@@ -21,7 +21,7 @@ Use only the official SRD 5.1 document published by Wizards of the Coast as the 
 | `app/engine/*-2014.js` | Ability modifiers, the nine races and four subraces, the twelve classes and one subclass each, the Acolyte background, multiclass rules, class option lists, class starting equipment and spellcasting numbers, restated as data |
 | `app/client/player.js` | Hit dice, saving throws and starting gear in the new-hero kits |
 | `app/client/sheet.js`, `app/client/index.html` | Skill, condition and check names; the standard difficulty ladder and check wording |
-| `app/monster-profiles/` | Names of SRD spells, conditions and damage types used by original monsters |
+| `app/monster-profiles/` | Names of SRD spells, conditions and damage types used by original monsters; the monsters themselves are under CC BY-NC 4.0 (`LICENSE-CONTENT`) |
 | `campaigns/` | References to the same rules terms inside original campaign writing |
 
 Original campaign content is under the terms in `LICENSE-CONTENT` and original software under the MIT License in `LICENSE`. Third-party material keeps its own terms (see `THIRD-PARTY-NOTICES.md`), and `ASSET-LICENSES.md` records the source and license of every image. SRD-derived data inside the software stays under CC BY 4.0 with the attribution above.

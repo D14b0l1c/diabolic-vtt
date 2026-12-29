@@ -68,7 +68,7 @@ test("the Dockerfile copies package.json, checks the version it is told and labe
   assert.match(docker, /^RUN APP_BUILD="\$GIT_COMMIT" node -e "require\('\.\/version\.js'\)\.checkBuild\(\)"$/m);
   assert.match(docker, /org\.opencontainers\.image\.version="\$APP_VERSION"/);
   assert.match(docker, /org\.opencontainers\.image\.revision="\$GIT_COMMIT"/);
-  assert.match(docker, /org\.opencontainers\.image\.licenses="MIT"/);
+  assert.match(docker, /org\.opencontainers\.image\.licenses="MIT AND CC-BY-4\.0 AND CC-BY-NC-4\.0"/);
   assert.match(docker, /^ENV .*\bAPP_VERSION=\$APP_VERSION APP_BUILD=\$GIT_COMMIT\b/m);
   // the check comes before the image is finished: after the COPY lines, before CMD
   assert.ok(docker.indexOf("checkBuild") > docker.indexOf("COPY catalogs") && docker.indexOf("checkBuild") < docker.indexOf("CMD "));

@@ -302,8 +302,8 @@ The image runs on Node 26 LTS; continuous integration runs the Node suite on Nod
 
 ## License
 
-- Software (`app/`, `tools/`, `docker-compose.yml`, except `app/catalogs/srd-5.1/`): **MIT** (see `LICENSE`): use it, change it, ship it, keep the notice.
-- Original writing, maps and art: © the author, licensed **CC BY-NC 4.0** (see `LICENSE-CONTENT`): play it, share it, remix it, just don't sell it.
+- Software (`app/`, `tools/`, `docker-compose.yml`, except `app/catalogs/srd-5.1/` and `app/monster-profiles/`): **MIT** (see `LICENSE`): use it, change it, ship it, keep the notice.
+- Original writing, maps and art, and the Halloween monsters in `app/monster-profiles/`: © the author, licensed **CC BY-NC 4.0** (see `LICENSE-CONTENT`): play it, share it, remix it, just don't sell it.
 - Rules material from the D&D 5E System Reference Document 5.1 is used under **CC BY 4.0**. `LICENSE-SRD.md` has the required attribution and lists the files that use it.
 - Campaign packs under `campaigns/` are original writing, maps and art under the same CC BY-NC 4.0 terms unless a pack says otherwise.
 - Rulebook PDFs and anything taken from them are never part of this repository: `books/` and `local-content/` are ignored by Git.

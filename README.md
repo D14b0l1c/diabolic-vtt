@@ -128,6 +128,6 @@ The Map Builder draws walls, doors, lights and heights: ledges, pits, stairs, ba
 
 ## Free and open source
 
-Software: [MIT](LICENSE). Original campaign writing, maps and art: [CC BY-NC 4.0](LICENSE-CONTENT) (noncommercial). D&D SRD 5.1 material: [CC BY 4.0](LICENSE-SRD.md). Rulebook PDFs are not included. Third-party notices are in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) and the source and license of every image in [ASSET-LICENSES.md](ASSET-LICENSES.md). Not affiliated with or endorsed by Wizards of the Coast.
+Software: [MIT](LICENSE). Original campaign writing, maps, art and monsters: [CC BY-NC 4.0](LICENSE-CONTENT) (noncommercial). D&D SRD 5.1 material: [CC BY 4.0](LICENSE-SRD.md). Rulebook PDFs are not included. Third-party notices are in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) and the source and license of every image in [ASSET-LICENSES.md](ASSET-LICENSES.md). Not affiliated with or endorsed by Wizards of the Coast.
 
 *Built for adventurers, storytellers and world builders.*

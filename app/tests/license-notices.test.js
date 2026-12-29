@@ -26,6 +26,15 @@ test("the licence notices exist at the repository root", () => {
   assert.match(read("LICENSE-SRD.md"), /^License identifier: CC-BY-4\.0\.$/m);
 });
 
+test("the Halloween monsters beside the software are content, not software, wherever a notice says so", () => {
+  const dir = path.join(root, "app", "monster-profiles");
+  assert.deepEqual(fs.readdirSync(dir).filter(f => !f.endsWith(".json")), ["LICENSE.md"], "the folder holds the profiles and its own notice");
+  assert.match(read("app/monster-profiles/LICENSE.md"), /^License identifier: CC-BY-NC-4\.0$/m);
+  assert.match(read("LICENSE-CONTENT"), /app\/ without app\/monster-profiles\//);
+  for (const f of ["THIRD-PARTY-NOTICES.md", "CONTRIBUTING.md", "docs/tabletop-reference.md", "campaigns/halloween-haunted-mansion/README.md"])
+    assert.ok(read(f).split("\n").some(l => l.includes("app/monster-profiles/") && l.includes("CC BY-NC 4.0")), f);
+});
+
 test("the image copies every notice to /app/licenses from the named context, keeping ./app as the build context", () => {
   const docker = read("app/Dockerfile");
   const copy = docker.match(/^COPY --from=licenses (.+) \.\/licenses\/$/m);
