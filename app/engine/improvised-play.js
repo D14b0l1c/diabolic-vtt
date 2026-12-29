@@ -18,6 +18,7 @@ const ASKS = 24, LOG = 200, REACH = 5;
 function create(api) {
   const S = () => api.state(), clone = v => JSON.parse(JSON.stringify(v)), id = () => api.id();
   const isObject = v => !!v && typeof v === "object" && !Array.isArray(v);
+  const own = (o, k) => (o && Object.hasOwn(o, k) ? o[k] : undefined); // a thing may be called "constructor"
   // ----- what the campaign and the game say -----
   let cache = { root: null, at: 0, data: Rules.readFile(null).data };
   function campaign() {
@@ -37,10 +38,10 @@ function create(api) {
   const settings = () => Rules.settingsOf(campaign().settings, looked().settings);
   // the things of one map: the campaign's, changed or taken away by the game's
   function thingsOn(url) {
-    const mine = ((looked().things || {})[url] || []).filter(isObject), theirs = campaign().things[api.mapName(url)] || [], over = new Map(mine.map(t => [t.id, t]));
+    const mine = ((looked().things || {})[url] || []).filter(isObject), theirs = own(campaign().things, api.mapName(url)) || [], over = new Map(mine.map(t => [t.id, t]));
     return [...theirs.filter(t => !over.has(t.id)), ...mine.filter(t => !t.gone)];
   }
-  const nowOf = (url, thing) => (((looked().now || {})[url] || {})[thing.id]) || "";
+  const nowOf = (url, thing) => own((looked().now || {})[url], thing.id) || "";
   function rulings() {
     const s = settings(), own = new Map([...campaign().actions, ...(looked().actions || [])].map(a => [a.id, { ...a, key: "own:" + a.id }]));
     return [...Rules.BUILT.filter(a => !own.has(a.id) && !s.without.includes(a.id)), ...own.values()];
@@ -118,7 +119,7 @@ function create(api) {
     if (k.it && a.feet) k.walk(a.feet);
     const g = game();
     const effects = [...a.success, ...a.failure], marks = effects.some(e => e.do === "spot"); // a thing that is used up says so itself
-    if (a.repeat === "once" && !marks) g.used[a.key] = 1;
+    if (a.repeat === "once" && !marks && !(ask && a.key.startsWith("ask:"))) g.used[a.key] = 1;
     if (a.repeat === "encounter" && k.it) k.it.improv = [...(k.it.improv || []), useKey(k, a)].slice(-200);
     const rec = { id: id(), at: Date.now(), map, hero: sh.name, name: a.name, ...(ask && ask.said ? { said: ask.said } : {}), by: ask ? "DM" : a.source || (a.key || "").split(":")[0], ruling: jump && jump.sure ? `${a.jump} feet, within a leap of ${jump.can}` : Rules.rollWords({ ...a, dc }, s, dc) };
     let won = true, missed = 0, text = "";
@@ -268,7 +269,7 @@ function create(api) {
         if (mine().length >= 60) throw new Error("There are 60 things on this map already.");
         g.things[url] = [...mine().filter(t => t.id !== tid), { ...r.thing, id: tid }]; return { thing: { ...r.thing, id: tid } };
       }
-      if (input.removeThing !== undefined) { const tid = String(input.removeThing), theirs = (campaign().things[api.mapName(url)] || []).some(t => t.id === tid); g.things[url] = [...mine().filter(t => t.id !== tid), ...(theirs ? [{ id: tid, gone: true }] : [])]; if (g.now[url]) delete g.now[url][tid]; return {}; }
+      if (input.removeThing !== undefined) { const tid = String(input.removeThing), theirs = (own(campaign().things, api.mapName(url)) || []).some(t => t.id === tid); g.things[url] = [...mine().filter(t => t.id !== tid), ...(theirs ? [{ id: tid, gone: true }] : [])]; if (g.now[url]) delete g.now[url][tid]; return {}; }
       if (input.reset !== undefined) { // as it was: the brazier stands again
         if (input.reset === "all") { delete g.now[url]; for (const t of thingsOn(url)) for (const a of Rules.actionsOfThing(t)) delete g.used[a.key]; }
         else { if (g.now[url]) delete g.now[url][input.reset]; for (const key of Object.keys(g.used)) if (key.startsWith(`thing:${input.reset}:`)) delete g.used[key]; }
@@ -279,7 +280,7 @@ function create(api) {
   function drop(heroId, askId) { const g = game(); g.asks = g.asks.filter(x => !(x.id === askId && (heroId === null || x.heroId === heroId))); }
   // everything the DM's panel shows; layers apart, so that it can say what comes from the campaign
   function dmView(url) {
-    const c = campaign(), g = looked(), theirs = c.things[api.mapName(url)] || [], mine = ((g.things || {})[url] || []);
+    const c = campaign(), g = looked(), theirs = own(c.things, api.mapName(url)) || [], mine = ((g.things || {})[url] || []);
     return { settings: settings(), own: { game: Rules.readSettings(g.settings), campaign: c.settings }, map: url, mapName: api.mapName(url), things: thingsOn(url).map(t => ({ ...t, from: mine.some(q => q.id === t.id) ? "game" : "campaign", ...(nowOf(url, t) ? { now: nowOf(url, t) } : {}) })), taken: mine.filter(t => t.gone && theirs.some(q => q.id === t.id)).map(t => t.id),
       actions: rulings().map(a => ({ ...a, from: a.key.startsWith("built:") ? "rules" : (g.actions || []).some(q => q.id === a.id) ? "game" : "campaign" })), asks: (g.asks || []).map(dmAsk), log: (g.log || []).slice(-50).reverse() };
   }
@@ -295,6 +296,8 @@ function create(api) {
     for (const url of Object.keys(g.things || {})) { const name = nameOf(url); if (!name) continue; const list = thingsOn(url).map(clone); if (list.length) out.things[name] = list; else delete out.things[name]; }
     return out;
   }
-  return { look, ask, perform, performAsked, rule, set, drop, dmView, shown, together, settings, thingsOn, campaign, find: x => (looked().asks || []).find(q => q.id === x) || null, forget: () => { cache.at = 0; cache.root = null; } };
+  // what "together" put into the campaign is not kept twice; a map without a name of its own could not go there, and stays
+  function moved(nameOf) { const g = S().improv; if (isObject(g)) Object.assign(g, { settings: {}, actions: [], things: Object.fromEntries(Object.entries(g.things || {}).filter(([url]) => !nameOf(url))) }); }
+  return { moved, look, ask, perform, performAsked, rule, set, drop, dmView, shown, together, settings, thingsOn, campaign, find: x => (looked().asks || []).find(q => q.id === x) || null, forget: () => { cache.at = 0; cache.root = null; } };
 }
 module.exports = Object.freeze({ create });

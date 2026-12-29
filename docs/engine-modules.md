@@ -38,7 +38,7 @@ The rules modules in `app/engine/`; the map, height and campaign modules the ser
 
 Modules in `app/engine/` that run the board rather than the character rules. Each is pure: the server holds the game and
 calls them. A few are also served to the pages under `/engine/` (`vision.js`, `vision-check.js`, `exploration.js`,
-`map-grid.js`, `map-drawings.js`, `creature-profiles.js`, `monster-statblock.js`, `homebrew-fields.js`, `homebrew-text.js`, `import-formats.js`, `party-ledger.js`), so a page checks with the server's own code.
+`map-grid.js`, `map-drawings.js`, `creature-profiles.js`, `monster-statblock.js`, `homebrew-fields.js`, `homebrew-text.js`, `import-formats.js`, `party-ledger.js`, `improvised-actions.js`), so a page checks with the server's own code.
 
 | Module | What it does | Guide |
 |---|---|---|
@@ -49,6 +49,7 @@ calls them. A few are also served to the pages under `/engine/` (`vision.js`, `v
 | `vision-elevation.js` | Sight, light and cover with height: walls with a `height` and walls `onLevel`, lights with `heightFt`, ledge edges and level floors that hide what is below, a token's eye height, cover between two creatures | [Map Builder: sight, light and cover](map-builder-guide.md#sight-light-and-cover-with-height) |
 | `vision.js`, `vision-runtime.js`, `vision-check.js`, `sight-shape.js`, `one-way.js` | What each hero sees in a room, the room check of the Map Builder, the compact sight shape sent to a page, one-way walls | [Vision engine](vision-engine.md) |
 | `movement.js`, `terrain-cost.js`, `combat-movement.js` | Walls and doors that stop a move, the cost of difficult ground, the movement used in a fight's turn | [Map Builder: movement during combat](map-builder-guide.md#movement-during-combat) |
+| `improvised-actions.js`, `improvised-play.js` | "Try Something Cool": what a ruling is and what things on a map allow; carrying one out at the table | [Improvised actions](improvised-actions.md) |
 | `map-generators.js`, `map-noise.js`, `map-reach.js` | Maps made by the computer from a number, and the check that every part of one can be reached | [Making a map](map-generators.md) |
 | `scene-model.js`, `scene-geometry.js`, `scene-commands.js`, `scene-compile.js` | A drawn room: its document, its places and heights, its edits, and the room setup made from it | [Drawn rooms](map-scenes.md) |
 | `map-kits.js` | The art kits for drawn rooms, checked | [Art kits](map-kits.md) |

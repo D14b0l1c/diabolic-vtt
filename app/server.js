@@ -14697,7 +14697,7 @@ function creatorRoute(req, res, url, p) {
   if (p === "/api/creator/event") return post(input => ({ events: Creator.putEvent(CONTENT, input) }));
   if (p === "/api/creator/event/remove") return post(input => ({ events: Creator.removeEvent(CONTENT, input) }));
   if (p === "/api/creator/goal") return post(input => ({ goals: Creator.putGoal(CONTENT, input) })); // removed as any event: /api/creator/event/remove
-  if (p === "/api/creator/improvised") return post(input => Creator.putImprovised(CONTENT, input.file === undefined ? ImprovPlay.together(roomNameOf) : input.file), () => { ImprovPlay.forget(); if (state.improv) { state.improv.settings = {}; state.improv.actions = []; state.improv.things = {}; save(); } broadcastState(); }); // what the DM set in this game goes into its campaign
+  if (p === "/api/creator/improvised") return post(input => { const own = input.file === undefined, r = Creator.putImprovised(CONTENT, own ? ImprovPlay.together(roomNameOf) : input.file); if (own) ImprovPlay.moved(roomNameOf); return r; }, () => { ImprovPlay.forget(); save(); broadcastState(); }); // what the DM set in this game goes into its campaign
   if (p === "/api/creator/rule") return post(input => ({ rules: Creator.putRule(CONTENT, input) }), tellRules);
   if (p === "/api/creator/rule/remove") return post(input => ({ rules: Creator.removeRule(CONTENT, input) }), tellRules);
   if (p === "/api/creator/picture/remove") return post(input => Creator.removePicture(CONTENT, input));

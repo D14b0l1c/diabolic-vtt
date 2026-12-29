@@ -172,3 +172,20 @@ test("with no DM the rules decide: words nobody has a ruling for stay open, and 
   await f.stop(); await f.start(); f.watcher = await f.screen("dm", "Test DM"); f.one = await f.screen("player", "Player One", "hero-00a"); await f.sync(f.watcher, f.one);
   assert.match((await f.choice("Snow in the collar", m.id)).off, /done already/); assert.equal((await f.view()).things[0].name, "Gong"); assert.equal(f.watcher.state().improv.asks[0].said, "I negotiate with its shadow");
 });
+
+test("a tie changes nothing, a near miss half works only where the DM wants it, and a net, a crate and oil do what they say", async t => {
+  const f = await table(t, { die: 10 }), m = await f.monster(0.275, 0.525); await f.fight();
+  const ruling = { name: "Vault it", kind: "check", skill: "Acrobatics", target: "creature", range: 5, dc: 14, success: [{ do: "opening" }], failure: [{ do: "tell", text: "Not quite." }], partial: { within: 4, effects: [{ do: "shaky" }] }, repeat: "repeat" };
+  await f.dm({ type: "improvSet", action: ruling }); // 10 and 2 for Dexterity: two short of 14
+  assert.match((await f.do("Vault it", m.id)).message, /does not work\. Not quite/); await f.mine();
+  await f.dm({ type: "improvSet", settings: { nearMiss: true } });
+  const near = await f.do("Vault it", m.id); assert.match(near.message, /It half works\. The Grumble is thrown off/i); assert.equal(near.half, true); await f.mine();
+  // both roll 10 and add nothing: the contest is a tie
+  await f.dm({ type: "improvSet", action: { ...ruling, name: "Stare it down", kind: "contest", skill: "", ability: "wis", vs: ["Insight"], partial: undefined } });
+  const tie = await f.do("Stare it down", m.id), log = (await f.view()).log[0]; assert.equal(log.roll, log.against); assert.equal(log.won, false); assert.match(tie.message, /does not work/); await f.mine();
+  await f.thing({ kind: "net", name: "Curtain", x: 0.275, y: 0.575, dc: 30 }); await f.do("Throw the curtain over it", m.id);
+  assert.ok(f.at(m.id).conds.includes("blinded")); assert.match((await f.choice("Throw the curtain over it", m.id)).off, /pulled down/); await f.mine();
+  await f.thing({ kind: "overhead", name: "Crate", x: 0.225, y: 0.575, dc: 5, saveDc: 30 }); const hp = f.at(m.id).hp ?? 100, own = f.watcher.state().sheets[0].hp;
+  await f.do("Bring down the crate"); assert.ok(f.at(m.id).hp < hp, "it was under it"); assert.equal(f.watcher.state().sheets[0].hp, own, "who brings it down is not"); await f.mine();
+  await f.thing({ kind: "slippery", name: "Constructor", x: 0.275, y: 0.475, dc: 5, saveDc: 30 }); await f.do("Make them slip on the constructor"); assert.ok(f.at(m.id).conds.includes("prone"), "a thing may be called anything");
+});
