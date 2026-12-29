@@ -86,6 +86,15 @@ test("Winter Wonderland: never more Corrupted Elves than heroes, and two at most
   for (const level of [1, 2]) for (let i = 0; i < 60; i++) assert.ok(Encounters.generate(road, "29 Central Convergence", { heroes: 5, level }, n => 1 + Math.floor(Math.random() * n)).count <= 2);
 });
 
+test("two came and one is down: a hero who comes later still brings none past the most", async t => {
+  const f = await fixture(t, { configuration: null, names: ["Hero A", "Hero B", "Hero C"] }), dir = path.join(path.dirname(f.data), "content", "content"); fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(path.join(dir, "encounters.json"), JSON.stringify({ ...imps, tables: [{ ...imps.tables[0], most: { toLevel: 3, count: 2 } }] }));
+  const dm = await f.screen("dm", "Test DM"), imp = () => dm.state().tokens.filter(k => k.name.startsWith("Road Imp"));
+  await f.dm({ type: "room", id: "hero-00a", url: OTHER }); await f.dm({ type: "room", id: "hero-00b", url: OTHER }); await f.sync(dm); assert.equal(imp().length, 2);
+  await f.dm({ type: "update", id: imp()[0].id, hpMax: 9, hp: 0 }); await f.sync(dm); assert.equal(imp().filter(k => k.hp === 0).length, 1);
+  await f.dm({ type: "room", id: "hero-00c", url: OTHER }); await f.sync(dm); assert.equal(imp().length, 2);
+});
+
 test("a hero who comes later brings one more creature, but none past the most that may stand together", async t => {
   for (const [toLevel, after] of [[2, 2], [3, 1]]) { // (the heroes are of level 3)
     const f = await fixture(t, { configuration: null }), dir = path.join(path.dirname(f.data), "content", "content"); fs.mkdirSync(dir, { recursive: true });
