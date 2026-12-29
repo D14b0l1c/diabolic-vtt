@@ -297,6 +297,7 @@ function connect() {
     if (m.type === "rulesCatalog" && typeof Builder !== "undefined") Builder.catalogChanged(m.kind); // someone added to the option lists
     if (m.type === "hello" && typeof StorageNotice === "object") StorageNotice.show(isDM() && m.game ? m.game.storageNotice : null);
     if (m.type === "hello" && isDM() && typeof WorkshopPanel === "object") WorkshopPanel.joined();
+    if (m.type === "hello" && typeof CreatorPanel === "object") CreatorPanel.arrived(m.game); // a campaign being made: its steps open by themselves
     if ((m.type === "homebrewEffects" || m.type === "hello") && typeof ActiveEffects === "object") ActiveEffects.setHomebrew(m.effects); // a hello has none: the game may be another
     if (m.type === "state" || m.type === "hello") renderChannels();
     // a player's first time here, on a phone: the menu is what they need ("Make a new hero" is in it), not a dark map
@@ -915,7 +916,9 @@ function showGame(g) {
   code.textContent = code.hidden ? "" : "Code " + game.joinCode;
   $("#games").hidden = authMode === "protected" && !isDM(); // Phase 10: a signed-in DM goes back to the dashboard too
   save.hidden = !(isDM() && game && game.mode === "authoring");
-  $("#openCreator").hidden = save.hidden; // the Campaign Creator (creator.js) belongs to a Create session
+  // the Campaign Creator (creator.js): in a Create session, and in a game with a copy of its campaign of its own (all but the server's first)
+  const made = $("#openCreator"); made.hidden = !(isDM() && game && (game.mode === "authoring" || (game.id !== "main" && (typeof Capabilities !== "object" || Capabilities.on("creator")))));
+  made.textContent = game && game.mode !== "authoring" ? "Add or change" : "Creator";
   $("#mapMaterials").hidden = save.hidden;
   if (typeof DmModes === "object" && DmModes && DmModes.building) {
     if (isDM() && typeof Capabilities === "object" && Capabilities.mapsInPlay()) DmModes.building(true); // (a server with no Create sessions: capabilities.js)

@@ -19,6 +19,8 @@ const CAMPAIGN_ID = /^[a-z0-9][a-z0-9-]{0,79}$/;
 const LIMITS = Object.freeze({ entries: 5000, bytes: Creator.LIMITS.packBytes, zipBytes: 200e6, nameChars: 240 });
 // What a campaign folder holds: notes, structured content, pictures. Anything else (programs, scripts, pages, books) is refused.
 const ALLOWED = /\.(md|json|png|jpe?g|webp|gif|txt)$/i;
+// What a computer or a note-taking tool puts in a folder by itself. It is never part of a campaign, so it is passed over.
+const LEFTOVER = /(^|\/)(__MACOSX\/|\.obsidian\/|(\.DS_Store|Thumbs\.db|desktop\.ini)$)/i;
 const SAFE_PART = /^[^\u0000-\u001f\\:*?"<>|]+$/;
 
 class PackageError extends Error { constructor(message, code = "BAD_PACKAGE", status = 400, details = []) { super(message); this.code = code; this.status = status; this.details = details; } }
@@ -127,7 +129,7 @@ function readZip(buf, { files: most = LIMITS.entries, bytes: unpacked = LIMITS.b
     const flags = buf.readUInt16LE(p + 8), method = buf.readUInt16LE(p + 10), crc = buf.readUInt32LE(p + 16), csize = buf.readUInt32LE(p + 20), usize = buf.readUInt32LE(p + 24);
     const nlen = buf.readUInt16LE(p + 28), xlen = buf.readUInt16LE(p + 30), clen = buf.readUInt16LE(p + 32), attr = buf.readUInt32LE(p + 38), local = buf.readUInt32LE(p + 42);
     const name = buf.toString("utf8", p + 46, p + 46 + nlen); p += 46 + nlen + xlen + clen;
-    if (name.endsWith("/")) continue;
+    if (name.endsWith("/") || LEFTOVER.test(name)) continue;
     const rel = entryPath(name), key = rel.toLowerCase();
     if (flags & 1) throw new PackageError("The ZIP holds an encrypted file (" + rel.slice(0, 80) + ").");
     if (((attr >>> 16) & 0xf000) === 0xa000) throw new PackageError("The ZIP holds a link (" + rel.slice(0, 80) + "): links are not part of a campaign.");
@@ -148,18 +150,34 @@ function readZip(buf, { files: most = LIMITS.entries, bytes: unpacked = LIMITS.b
 
 // Take a campaign from a ZIP into `customDir` (the library's custom folder). It must hold one campaign (at the top or inside one
 // folder), only the kinds of file a campaign has, and pass validatePack. It is unpacked beside the library and renamed into place
-// under a free id (the one it has, else -2, -3 ...). available: as for validatePack. Returns { id, title, warnings, files }.
-function importZip(buf, { customDir, taken = () => false, available }) {
+// under a free id (the one it has, else -2, -3 ...). available: as for validatePack. title: what to call it, in place of its own
+// title; a folder of campaign notes with no campaign.json, or a campaign.json with no title, needs one (NEEDS_TITLE). leave: files
+// a campaign does not have are left out and named, where otherwise the ZIP is refused. Nothing left out is ever written.
+// Returns { id, title, description, warnings, files, summary (validatePack's counts), second (its id was taken), left }.
+const FOLDERS = /^(Lairs|Monsters|NPCs|Handouts|Handout Notes|content)\//;
+function importZip(buf, { customDir, taken = () => false, available, title = "", leave = false }) {
   const all = readZip(buf); if (!all.length) throw new PackageError("The ZIP is empty.");
   const first = all.map(e => e.name.split("/")[0]); let strip = 0;
   if (all.every(e => e.name.includes("/")) && first.every(f => f === first[0])) strip = 1;
-  const entries = all.map(e => ({ name: strip ? e.name.split("/").slice(1).join("/") : e.name, data: e.data }));
+  if (strip && FOLDERS.test(all[0].name)) strip = 0; // one folder of a campaign, not a campaign in a folder
+  let entries = all.map(e => ({ name: strip ? e.name.split("/").slice(1).join("/") : e.name, data: e.data }));
   const wrong = entries.filter(e => !ALLOWED.test(e.name)).map(e => e.name);
-  if (wrong.length) throw new PackageError("The ZIP holds files a campaign does not have: " + wrong.slice(0, 5).map(n => n.replace(/[^\x20-\x7e]/g, "?").slice(0, 60)).join(", ") + (wrong.length > 5 ? " and " + (wrong.length - 5) + " more" : "") + ".", "BAD_FILES", 400, wrong.slice(0, 50));
-  const manifestEntry = entries.find(e => e.name === "campaign.json");
-  if (!manifestEntry) throw new PackageError("The ZIP holds no campaign.json: it is not a campaign.");
-  if (manifestEntry.data.length > 65536) throw new PackageError("campaign.json is too large.");
-  let manifest; try { manifest = JSON.parse(manifestEntry.data.toString("utf8")); CampaignManifest.normalizeManifest(manifest); } catch (e) { throw new PackageError("campaign.json cannot be used: " + e.message); }
+  if (leave) entries = entries.filter(e => ALLOWED.test(e.name));
+  else if (wrong.length) throw new PackageError("The ZIP holds files a campaign does not have: " + wrong.slice(0, 5).map(n => n.replace(/[^\x20-\x7e]/g, "?").slice(0, 60)).join(", ") + (wrong.length > 5 ? " and " + (wrong.length - 5) + " more" : "") + ".", "BAD_FILES", 400, wrong.slice(0, 50));
+  const manifestEntry = entries.find(e => e.name === "campaign.json"), called = String(title || "").replace(/\s+/g, " ").trim();
+  if (called.length > 120) throw new PackageError("The title may be at most 120 characters.");
+  if (!manifestEntry && !entries.some(e => FOLDERS.test(e.name))) throw new PackageError("The ZIP holds no campaign.json: it is not a campaign.");
+  if (!manifestEntry && !called) throw new PackageError("The ZIP holds a campaign's folders but no campaign.json. Give it a title to bring it in.", "NEEDS_TITLE");
+  if (manifestEntry && manifestEntry.data.length > 65536) throw new PackageError("campaign.json is too large.");
+  const idOf = t => t.toLowerCase().normalize("NFKD").replace(/\p{M}/gu, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 74).replace(/-+$/, "") || "campaign";
+  let manifest;
+  try {
+    manifest = manifestEntry ? JSON.parse(manifestEntry.data.toString("utf8")) : CampaignManifest.unwritten({ id: idOf(called), title: called });
+    const record = manifest && typeof manifest === "object" && !Array.isArray(manifest);
+    if (record && manifest.version === 1 && !called && (typeof manifest.title !== "string" || !manifest.title.trim())) throw new PackageError("campaign.json has no title. Give the campaign one to bring it in.", "NEEDS_TITLE");
+    if (record && called) manifest.title = called;
+    CampaignManifest.normalizeManifest(manifest);
+  } catch (e) { throw e instanceof PackageError ? e : new PackageError("campaign.json cannot be used: " + e.message); }
   const base = CAMPAIGN_ID.test(manifest.id) ? manifest.id : "campaign";
   let id = base; for (let i = 2; fs.existsSync(path.join(customDir, id)) || taken(id); i++) id = base.slice(0, 74) + "-" + i;
   fs.mkdirSync(customDir, { recursive: true });
@@ -173,7 +191,7 @@ function importZip(buf, { customDir, taken = () => false, available }) {
     const check = Creator.validatePack(stage, { available });
     if (!check.ok) throw new PackageError("The campaign did not pass the checks and was not imported.", "INVALID_CAMPAIGN", 422, check.errors);
     fs.renameSync(stage, path.join(customDir, id));
-    return { id, title: manifest.title, warnings: check.warnings, files: entries.length };
+    return { id, title: manifest.title, description: typeof manifest.description === "string" ? manifest.description.slice(0, 500) : "", warnings: check.warnings, files: entries.length, summary: check.summary, second: id !== base, left: leave ? wrong.slice(0, 50) : [] };
   } catch (e) { fs.rmSync(stage, { recursive: true, force: true }); throw e; }
 }
 

@@ -30,7 +30,7 @@ To run a server that offers only the campaigns you pick, without the source code
 
 | To | Do this | What you get |
 |---|---|---|
-| Add it to a server's own campaigns | On the DM dashboard: **Create**, then **Import** | An editable copy in the data volume. A later download does not change it. |
+| Add it to a server's own campaigns | On the DM dashboard: **Create or import**, then **Import a campaign** | An editable copy in the data volume. A later download does not change it. |
 | Offer it read only | Unpack it into the folder mounted as `/packs`, so that `/packs/<id>/00 Campaign Home.md` exists, and restart | A campaign beside the others. Replacing the folder changes new games only. |
 | Read it | Unpack it anywhere | A folder of Markdown notes and pictures |
 
