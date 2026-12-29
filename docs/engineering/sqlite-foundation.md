@@ -303,7 +303,7 @@ A server that plays from the database needs no command: after each start, once i
 1. A thread reads the files and makes the packs. Those whose version and contents are not in the database are published, each in one transaction, and read back. A campaign whose
    folder is not there is left out (Halloween Haunted Mansion then has its monsters alone, version `1.0.0`), and comes at the first start that finds it.
 2. Every game gets the SRD, and a game of one of the two campaigns that campaign's collection (`game.ship`). They stand in `game_releases` and `game_bindings` beside the homebrew. From
-   then on a new game gets them in the commit that makes it. Which campaign it is, its record says. A game on a campaign that somebody made in the Campaign Creator, also out of one of the two, gets the SRD alone.
+   then on a new game gets them in the commit that makes it. Which campaign it is, its record says. A game on a campaign that somebody made in the Campaign Creator, also out of one of the two, gets [that campaign's own collection](#campaigns-made-here) a moment later.
 3. The rows of these games are [looked up again](#the-game-in-rows).
 
 What goes wrong is said in the log and keeps no game from being played; the next start tries again.
