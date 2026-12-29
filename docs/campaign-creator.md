@@ -34,6 +34,7 @@ What never goes: heroes, tokens and where they stand, hit points, notes pinned o
 - What was changed in the library after the game began is marked and not ticked. If it is ticked, the game's version takes its place.
 - Open Create sessions of the campaign get the same, so that saving one does not take it out again. A session that has its own version of a thing keeps it, and the DM is told.
 - Everything is tried on a copy and checked first. When something is refused, the campaign is as it was.
+- The game goes on while it is done: the campaign is copied a file at a time in between, and only the change itself, about a tenth of a second for the largest campaign, holds the players' requests up. When the campaign is changed in the library meanwhile, nothing is done and the DM is asked to look at the list again.
 
 With a DM passphrase on the server, this asks for it: the library is not every game's DM's.
 

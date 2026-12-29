@@ -14425,44 +14425,50 @@ function creatorRoute(req, res, url, p) {
 }
 // What the DM made or changed in the game being played, for the campaign in the library (engine/campaign-send.js): GET says what differs,
 // POST puts the chosen things there, or into a new campaign that is a copy of it. Only when the DM asks: a game never changes the library by itself.
+// The pictures are read and the campaign is copied while the game goes on; everything is looked at again after that, in one go with the change.
+let keeping = false; // one at a time
 function intoLibrary(req, res, url, { json, refuse, guard }) {
-  const rec = GAME_RECORD;
+  const rec = GAME_RECORD, later = work => work().catch(e => guard(() => { throw e; }));
   if (rec.mode === "authoring") return refuse(409, "CREATE_SESSION", "This is a Create session. Save to library puts all of it into its campaign.");
   if (!dashboardAllowed(req)) return refuse(...dashboardRefusal(req)); // the library is whoever may use the dashboard's, not every game's DM's
-  const c = library.campaign(rec.campaign.ref);
-  if (!c) return refuse(404, "NO_CAMPAIGN", "The campaign this game was started from is not in the library any more.");
-  const game = () => ({ creatures: state.builderCreatures, entries: state.builderEntries,
-    maps: catalog().maps.map(m => ({ url: m.url, name: m.name, file: m.custom ? safeJoin(MAP_UPLOADS, decodeURIComponent(m.url.slice(13))) : null, setup: roomSetups.load(GAME_ID, m.url) })) });
-  const own = c.kind === "custom";
-  if (req.method === "GET") return guard(() => { const { title, ref } = c; return json(200, { campaign: { ref, title, own }, ...CampaignSend.look({ from: CONTENT, to: c.dir, game: game(), since: (c.templateVersion ?? 0) === (rec.campaign.templateVersion ?? 0) && Date.parse(rec.createdAt) || 0 }) }); });
+  const inLibrary = () => library.campaign(rec.campaign.ref) || refuse(404, "NO_CAMPAIGN", "The campaign this game was started from is not in the library any more.") || null;
+  const sameGame = () => (GAME_RECORD && GAME_RECORD.id === rec.id) || (refuse(409, "GAME_CHANGED", "Another game was opened meanwhile. Nothing was changed."), false);
+  const about = c => ({ from: CONTENT, to: c.dir, game: { creatures: state.builderCreatures, entries: state.builderEntries,
+    maps: catalog().maps.map(m => ({ url: m.url, name: m.name, file: m.custom ? safeJoin(MAP_UPLOADS, decodeURIComponent(m.url.slice(13))) : null, setup: roomSetups.load(GAME_ID, m.url) })) } });
+  if (!inLibrary()) return;
+  if (req.method === "GET") return later(async () => {
+    await CampaignSend.warm(about(library.campaign(rec.campaign.ref)));
+    if (!sameGame()) return; const c = inLibrary(); if (!c) return;
+    const { title, ref } = c; return json(200, { campaign: { ref, title, own: c.kind === "custom" }, ...CampaignSend.look({ ...about(c), since: (c.templateVersion ?? 0) === (rec.campaign.templateVersion ?? 0) && Date.parse(rec.createdAt) || 0 }) });
+  });
   if (req.method !== "POST") return refuse(405, "METHOD_NOT_ALLOWED", "Use GET or POST.");
   return body(req, res, CREATOR_JSON_BYTES, b => {
     let input; try { input = JSON.parse(b.toString("utf8")); if (!input || typeof input !== "object" || Array.isArray(input)) throw 0; } catch { return refuse(400, "BAD_REQUEST", "The request could not be read."); }
     if (!["same", "new"].includes(input.to)) return refuse(400, "BAD_REQUEST", "to is same or new.");
-    if (input.to === "same" && !own) return refuse(409, "READ_ONLY_CAMPAIGN", c.title + " came with this server and cannot be changed. Make a new campaign of it instead.");
-    if (GAME_RECORD !== rec && (!GAME_RECORD || GAME_RECORD.id !== rec.id)) return refuse(409, "GAME_CHANGED", "Another game was opened meanwhile. Nothing was changed.");
+    if (!sameGame()) return; const c = inLibrary(); if (!c) return;
+    if (input.to === "same" && c.kind !== "custom") return refuse(409, "READ_ONLY_CAMPAIGN", c.title + " came with this server and cannot be changed. Make a new campaign of it instead.");
+    if (keeping) return refuse(409, "BUSY", "Something is being put into the library already. Try again in a moment.");
     // the maps' drawings go with them, so that they can be drawn on in a Create session
     const drawings = mapDrafts ? (dir, urls) => {
       const { warning } = adoptDrawings(); if (warning) throw new Error(warning);
       const went = new Set(urls.values()), there = u => u.startsWith("/content/") && fs.existsSync(safeJoin(dir, decodeURIComponent(u.slice(9))) || "") ? u : null;
       CampaignSend.writeDrawings(dir, mapDrafts.pack(GAME_ID, u => urls.get(u) || there(u)).filter(d => d.boards.some(x => x.published && went.has(x.published.map))));
     } : undefined;
-    guard(() => {
-      const things = game(), seen = CampaignSend.look({ from: CONTENT, to: c.dir, game: things }).seen; let target = c, made = null;
-      if (input.seen !== seen) return refuse(409, "CHANGED", "Something was changed meanwhile. Look at the list again.");
+    const aside = path.join(DATA, ".campaign-copy-" + crypto.randomBytes(6).toString("hex")); keeping = true;
+    return later(async () => {
       try {
-        if (input.to === "new") { target = made = library.duplicateCampaign(c.ref, input.title); }
-        const sessions = made ? [] : library.games().filter(g => g.mode === "authoring" && g.campaign.ref === c.ref && (g.campaign.templateVersion ?? 0) === (c.templateVersion ?? 0)).map(g => library.contentDir(g));
-        // a copy has a title of its own and may have a campaign.json its original has not: its mark is another one
-        const out = CampaignSend.send({ from: CONTENT, to: target.dir, game: things, keys: input.keys, seen: made ? CampaignSend.look({ from: CONTENT, to: made.dir, game: things }).seen : seen, sessions, drawings });
-        if (made && input.keys.includes("settings")) Creator.putSettings(made.dir, { title: made.title }); // the new campaign keeps the title it was given
+        await CampaignSend.warm(about(c));
+        if (GAME_RECORD && GAME_RECORD.id === rec.id && CampaignSend.look(about(c)).seen !== input.seen) return refuse(409, "CHANGED", "Something was changed meanwhile. Look at the list again."); // before the long part
+        const copy = await CampaignSend.copyOf(c.dir, aside);
+        if (!sameGame()) return; const now = inLibrary(); if (!now) return;
+        let target = now;
+        const how = input.to === "new" ? { make: fill => { target = library.duplicateCampaign(now.ref, input.title, { copy: copy.dir, fill }); } }
+          : { sessions: library.games().filter(g => g.mode === "authoring" && g.campaign.ref === now.ref && (g.campaign.templateVersion ?? 0) === (now.templateVersion ?? 0)).map(g => library.contentDir(g)) };
+        const out = CampaignSend.send({ ...about(now), keys: input.keys, seen: input.seen, copy, drawings, ...how });
         console.log(out.sent.length + " thing(s) of game " + GAME_ID + " put into the campaign " + target.ref + ".");
         return json(200, { campaign: GameLibrary.publicCampaign(library.campaign(target.ref)), ...out });
-      } catch (e) {
-        if (made) try { library.deleteCampaign(made.ref); } catch (x) { console.error("The new campaign " + made.ref + " could not be taken away again", x); }
-        if (e.refused) return refuse(e.status, e.code, e.message);
-        throw e;
-      }
+      } catch (e) { if (e.refused) return refuse(e.status, e.code, e.message); throw e; }
+      finally { keeping = false; fs.promises.rm(aside, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }).catch(e => console.error("The folder " + path.basename(aside) + " is removed at the next start (" + e.code + ").")); }
     });
   });
 }

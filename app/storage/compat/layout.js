@@ -9,7 +9,7 @@ const SETUP = /^[0-9a-f]{64}\.json$/, HERO = /^[a-f0-9]{32}\.json$/, HERO_PICTUR
 const BACKUPS = [["before-reset", "reset-copy", /^state-before-reset-.+$/], ["before-restore", "backup", /^before-restore-.+$/], ["manual", "backup", /^game-.+$/]];
 
 // What a stopped server leaves of work it had not finished: made again or thrown away by the next one, never read as data.
-const unfinished = parts => parts.some(p => /^\.(import-check|export|map-upload|map-delete)-/.test(p)) || (parts[0] === "games" && /^\.(new|deleted|unsettled)-(g-|files\.json$)/.test(parts[1] || "")) || /\.tmp$/.test(parts.at(-1));
+const unfinished = parts => parts.some(p => /^\.(import-check|campaign-copy|export|map-upload|map-delete)-/.test(p)) || (parts[0] === "games" && /^\.(new|deleted|unsettled)-(g-|files\.json$)/.test(parts[1] || "")) || /\.tmp$/.test(parts.at(-1));
 
 // Files that belong to the server and to no game, below the folder of this name. What is in them is known to the module that writes them.
 const SERVER_FOLDERS = { atlas: "map-drawing", "workshop-imports": "workshop-import", "workshop-creators": "workshop-creators" };
