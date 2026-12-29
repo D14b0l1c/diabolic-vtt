@@ -32,4 +32,4 @@ Share the Player's Guide, the player rules compatibility note and any informatio
 
 ## Licenses
 
-Original writing, maps and art are licensed under [CC BY-NC 4.0](https://github.com/D14b0l1c/diabolic-vtt/blob/main/LICENSE-CONTENT). D&D SRD 5.1 material is licensed under [CC BY 4.0](https://github.com/D14b0l1c/diabolic-vtt/blob/main/LICENSE-SRD.md). Diabolic VTT is independent of Wizards of the Coast. A stand-alone package of this campaign carries both notices in its `Licenses` folder.
+Original writing, maps, art and monsters, with the monster profiles that the application keeps in `app/monster-profiles/`, are licensed under [CC BY-NC 4.0](https://github.com/D14b0l1c/diabolic-vtt/blob/main/LICENSE-CONTENT). D&D SRD 5.1 material is licensed under [CC BY 4.0](https://github.com/D14b0l1c/diabolic-vtt/blob/main/LICENSE-SRD.md). Diabolic VTT is independent of Wizards of the Coast. A stand-alone package of this campaign carries both notices in its `Licenses` folder.
