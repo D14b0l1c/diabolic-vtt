@@ -17,7 +17,7 @@ function page() {
   p.ctx = vm.createContext({
     $, catalog: { monsters: [m], maps: [] }, state: { sheets: [] },
     viewMap: () => p.map, fetch: async () => ({ text: async () => "" }),
-    SheetRoles: { partyLevel: () => 1, heroes: () => [] },
+    SheetRoles: { partyLevel: () => 1, heroes: () => [], present: () => [] },
     Scaling: { build: () => ({ H: 1, T: 1 }), sign: n => String(n) },
     esc: String
   });

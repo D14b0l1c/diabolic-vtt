@@ -84,6 +84,11 @@ Campaign packs have their own versions and notes in their folders under `campaig
 - A file that is not a saved game (a homebrew file, a hero, a map or any other JSON file) is refused with what it is, when it is imported as a backup and when it is restored. It used to empty the table.
 - A screen with no hero, such as a shared television, can close "Who is your hero?" with **Just watch on this screen**.
 - In a campaign that plays by itself, the die the heroes gather around is drawn as a die with its name, not as a small round pin.
+- Asking an NPC for a later part of the story first no longer passes over the part before it: both are told, in order. In Winter Wonderland the Sanctum's doors stayed shut when the heroes asked Eldrivar about Santa before greeting him, while the line above the map told them to leave. That line now says what a shut door still waits for.
+- A road of Winter Wonderland never has more Corrupted Elves than heroes, as the campaign's notes say. Any table in `content/encounters.json` can set such a limit: `"perHero": 1`.
+- The DM is asked first when **Send all heroes here**, **Send** or a hero's room choice would bring heroes to a map where monsters appear on arrival.
+- A hero whose player has left is no longer listed under **Party split**, in the groups, on the village roads or in the DM's lists of targets, and neither that hero nor one the DM has hidden counts for how many monsters come.
+- A player whose tab closes or whose tablet sleeps on their own turn keeps the turn for a minute, and the table is told. It was lost after ten seconds without a word.
 - **Add to a campaign or game** on the Map Builder's page works for a room drawn just now; it said that the map has no room yet.
 - A hero that arrives in a room no longer lands on a square with a creature in it, hidden ones included.
 - After a restart, or when the DM's screen comes back, every screen shows whether the game is paused, and **Resume** works at once.

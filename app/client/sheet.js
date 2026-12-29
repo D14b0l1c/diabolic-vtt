@@ -20,6 +20,7 @@ const dirty = new Set(), inflight = new Map();
 // Either way the DM is told, as a pop-up and in their own log, and the select goes back to the room the hero is really in.
 async function sendHeroToRoom(id, url, select) {
   let r = null, told = "";
+  if (typeof mayMeet === "function" && !mayMeet(url, [id])) { const now = (state.sheets || []).find(x => x.id === id); select.value = (now && now.room) || state.map; return; }
   try { r = await sendTold({ type: "room", id, url }); } catch { told = "The hero could not be moved. Check the connection and try again."; }
   if (r && r.ok && r.status === 200) {
     try { const result = await r.json(); if (result && typeof result.message === "string") told = result.message; } catch {}

@@ -38,7 +38,7 @@
   }
   // The level a fight in the room on screen would be played at, as the server chooses it (fightLevel).
   function roomLevel() {
-    const heroes = typeof SheetRoles === "object" ? SheetRoles.heroes(state.sheets || []) : [], room = typeof viewMap === "function" ? viewMap() : null;
+    const heroes = typeof SheetRoles === "object" ? SheetRoles.present(state.sheets || []) : [], room = typeof viewMap === "function" ? viewMap() : null;
     const here = heroes.filter(s => (s.room || state.map) === room), average = l => SheetRoles.partyLevel(l);
     return { L: (state.campaign && state.campaign.lockL) || (here.length ? average(here) : heroes.length ? average(heroes) : 1), heroes: (here.length ? here : heroes).length || undefined };
   }

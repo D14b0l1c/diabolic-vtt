@@ -43,7 +43,7 @@ function page() {
     $, state, catalog: { monsters: [] }, profCache: {}, Option: function (label, value) { this.label = label; this.value = value; },
     document: { activeElement: null, createElement: () => new Box() },
     Scaling: { key: s => String(s).toLowerCase(), sign: n => (n >= 0 ? "+" : "") + n },
-    SheetRoles: { heroes: sheets => sheets || [] },
+    SheetRoles: { heroes: sheets => sheets || [], present: sheets => sheets || [] },
     isDM: () => true, viewMap: () => room, monsterStats: () => null,
     encounterSend() {}, encounterBonus() {}, confirm: () => true,
   };

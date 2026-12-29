@@ -42,7 +42,7 @@ function renderMonsterCombat(){
  if(!isDM())return;
  const room=viewMap(), L=state.campaign?.L||1;
  const tokens=(state.tokens||[]).filter(t=>t.map===room&&["monster","villain"].includes(t.kind)&&!t.sheetId&&t.hp>0);
- const heroes=SheetRoles.heroes(state.sheets).filter(s=>s.room===room);
+ const heroes=SheetRoles.present(state.sheets).filter(s=>s.room===room);
  const oldHero=$("#mcHero").value;
  encounterOptions($("#mcAttacker"),tokens.map(t=>[t.id,mcAttackerLabel(t,tokens)]));
  const turn=mcTurnPick((state.init||{})[room],tokens,room);

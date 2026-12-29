@@ -2994,6 +2994,12 @@ function playStep(step, heroes) {
   chat({ sys: true, secret: true, text: `🔒 Story: ${grantFiles({ kind: what[0], ref: what[1] }).name}.` });
   return true;
 }
+// the parts the same NPC tells before this one that the heroes have not heard, first to last
+function toldBefore(step) {
+  const steps = storySteps(), out = [];
+  for (let s = steps.find(x => x.id === step.after); s && s.talk && s.npc === step.npc && !happened(s.event) && !out.includes(s); s = steps.find(x => x.id === s.after)) out.unshift(s);
+  return out;
+}
 function storyRun() {
   if (state.autoStory === false) return false;
   const steps = storySteps(); if (!steps.length) return false;
@@ -3090,8 +3096,11 @@ function storyDoorWaits(a, who) {
   return storyLocked(ctx.url, [m.x, m.y]);
 }
 // What an NPC says once the questions are done. A step's "held" line takes its place when a hero already holds the item the
-// usual words send them to take: nobody is told to fetch what is in a friend's bag. "" when the step has no such words.
+// usual words send them to take: nobody is told to fetch what is in a friend's bag. While the door of this step still waits
+// for another part of the story, the words are what that door asks for, never "go out". "" when the step has no such words.
 function doneWords(step) {
+  const need = state.autoStory !== false && step.lock && step.lock.needs.find(n => n.event !== step.event && !happened(n.event));
+  if (need) return need.say;
   const held = step.held, name = held && held.item.toLowerCase();
   if (held) {
     const thing = thingList().find(t => t.holder && String(t.ref).toLowerCase() === name);
@@ -3341,14 +3350,19 @@ function npcDo(a, who) {
   if (step && step.event) {
     const here = state.sheets.filter(sh => !sh.role && (sh.room || state.map) === npc.map);
     const ref = npc.name + "|" + step.event, part = !happened(step.event) && storySteps().find(s => s.event === step.event);
+    // asked for a later part first: what this NPC tells before it comes first, a card of its own, so nothing the story (or a
+    // door it keeps shut) waits for is passed over
+    const skipped = part ? toldBefore(part) : [];
+    for (const s of skipped) if (!playStep(s, here)) return { message: "That could not be told now." };
+    const opens = skipped.length ? npc.name + "|" + skipped[0].event : ref;
     if (part ? !playStep(part, here) : !tellGrant("story", ref, here)) return { message: "That could not be told now." };
     markHappened(step.event);
     state.npcHeard = [...new Set([...(state.npcHeard || []), step.event])].slice(-200);
     // it opens on every screen in the room, also when it was told before; the DM's log names who has a screen to see it on
-    const seen = openTold("story", ref, here, clientsForDoor(a.connection, who));
+    const seen = openTold("story", opens, here, clientsForDoor(a.connection, who));
     chat({ sys: true, secret: true, text: `🔒 ${hero.name} chose "${step.label}" with ${npc.name}. The story is ${shownTo(here, seen.includes(hero) ? seen : [hero, ...seen])}${said}` });
     save(); broadcastState();
-    return { open: granted(hero, "story", ref) };
+    return { open: granted(hero, "story", opens) };
   }
   if (step && step.gives) {
     const book = typeof LIBRARY !== "undefined" && LIBRARY && LIBRARY.books.find(b => b.title === step.gives || b.id === step.gives.toLowerCase());
@@ -3513,6 +3527,7 @@ function viewFor(c, sight = sightFor(c)) {
   if (typeof partyView === "function") Object.assign(base, partyView(c));
   if (typeof sneakView === "function") Object.assign(base, sneakView(c)); // badges on heroes out of sight: the DM's, and a player's own
   if (typeof grantedFor === "function" && !c.dm) Object.assign(base, grantedFor(c), itemCardsFor(c));
+  if (c.dm && typeof encounterMaps === "function") { const list = encounterMaps(); if (list.length) base.meets = list; }
   if (c.dm && typeof heldShows === "function") { const list = heldShows(); if (list.length) base.heldShows = list; }
   if (!c.dm && typeof storyNow === "function" && typeof CONTENT !== "undefined" && storyNow()) base.storyNow = (typeof nightNowFor === "function" && !(state.ending && state.ending.next) && nightNowFor(c)) || storyNow();
   // the ending's words follow the party: on a map with a step of its own (a ward to set, a guardian, a thing to take) that step is the line
@@ -5470,7 +5485,7 @@ function skipSurprised(map) {
 // ("heroes" on its start token) is not in this game, nor one that "fades" with a creature that has fallen. One or two heroes
 // meet them one at a time.
 const placedLurker = t => isFoeToken(t) && t.kind !== "villain" && !t.story && t.hidden && standing(t) && !t.encounter && (!t.ambush || t.placed) && !reserved(t) && !asleep(t); // not one a DM laid in ambush: that keeps its own way
-const fewHeroes = () => state.sheets.filter(s => !s.role).length < 3;
+const fewHeroes = () => state.sheets.filter(heroCounts).length < 3;
 function placedNames(list) {
   const n = new Map(); for (const m of list) n.set(m.name, (n.get(m.name) || 0) + 1);
   const many = name => (name.includes(" of ") ? name.replace(" of ", "s of ") : name + "s");
@@ -5478,7 +5493,7 @@ function placedNames(list) {
 }
 function placedWatch(heroesOn) {
   if (!alone() || (typeof nightOn === "function" && nightOn()) || !state.tokens.some(placedLurker)) return; // a night of doors has its own way with what it hides
-  const party = Math.min(5, Math.max(1, state.sheets.filter(s => !s.role).length)), few = fewHeroes();
+  const party = Math.min(5, Math.max(1, state.sheets.filter(heroCounts).length)), few = fewHeroes();
   // one that is there only while another creature stands ("fades" on its start token) goes when that one has fallen
   // (with a DM screen at the table nothing is taken away: such a token only stays hidden)
   const faded = t => !!t.fades && !state.tokens.some(k => isFoeToken(k) && k.name === t.fades && standing(k));
@@ -8445,7 +8460,7 @@ function act(a) {
     // hero. A campaign without the Devil's Die sends its groups this way (two groups on two roads, then together again).
     case "teamRoom": {
       if (!dm || !validMap(a.url)) return;
-      const g = num(a.group, 1, 6, 1), who2 = state.sheets.filter(s => !s.role && teamOf(s.id) === g);
+      const g = num(a.group, 1, 6, 1), who2 = state.sheets.filter(s => !s.role && !(typeof isAway === "function" && isAway(s)) && teamOf(s.id) === g);
       if (!who2.length) return { message: `Group ${g} has no heroes.` };
       if (typeof sealedDepartures === "function" && sealedDepartures(who2, a.url)) { reply = { message: LairExitSeal.MESSAGE }; break; }
       const meet = typeof encounterSent === "function" ? encounterSent(a.url, who2) : () => {};
@@ -9008,7 +9023,7 @@ function act(a) {
       const ROUNDS = require("./client/expedition.js").ROUNDS;
       if (state.campaign.round >= ROUNDS) throw Error(`All ${ROUNDS} expedition rounds are played: the Devil's Die is not rolled again.`);
       // teams: which heroes travel together, e.g. [["id1","id2"],["id3"]]; without it, just a number of groups
-      const ids = new Set(state.sheets.filter(s => !s.role).map(s => s.id)), seen = new Set();
+      const ids = new Set(state.sheets.filter(s => !s.role && !(typeof isAway === "function" && isAway(s))).map(s => s.id)), seen = new Set();
       if (!ids.size) throw Error("There are no heroes yet, so there is nobody to roll the Devil's Die for. Make a hero first.");
       let teams = (Array.isArray(a.teams) ? a.teams : []).slice(0, 6).map(t => (Array.isArray(t) ? t : []).filter(id => ids.has(id) && !seen.has(id) && seen.add(id))).filter(t => t.length);
       // the usual way: neither teams nor a number of groups is sent, and the stored group numbers decide. Each group keeps its number.
@@ -10096,7 +10111,7 @@ function travelData() {
 }
 // a group is the heroes with one group number; it stands where they all stand, or nowhere the screen can offer paths from
 function travelGroup(data, group) {
-  const heroes = state.sheets.filter(s => !s.role && teamOf(s.id) === group), kept = state.travel?.heroes || {};
+  const heroes = state.sheets.filter(s => !s.role && !(typeof isAway === "function" && isAway(s)) && teamOf(s.id) === group), kept = state.travel?.heroes || {}; // (not one whose player has left)
   const places = heroes.map(s => VillageTravel.positionOf(data, Object.hasOwn(kept, s.id) ? kept[s.id] : null, s.room || state.map));
   const same = places.length > 0 && places.every(p => p && p.stop === places[0].stop && p.toward === places[0].toward && p.map === places[0].map);
   return { heroes, places, place: same ? places[0] : null };
@@ -10110,7 +10125,7 @@ function travelView() {
   if (!data) return {};
   const roads = state.travel?.roads || {}, name = id => VillageTravel.stopOf(data, id)?.name || "";
   const number = map => Number(/^\d+/.exec(data.paths.find(p => p.map === map)?.mapName || "")?.[0] ?? NaN);
-  const groups = [...new Set(state.sheets.filter(s => !s.role).map(s => teamOf(s.id)))].sort((a, b) => a - b).map(group => {
+  const groups = [...new Set(state.sheets.filter(s => !s.role && !(typeof isAway === "function" && isAway(s))).map(s => teamOf(s.id)))].sort((a, b) => a - b).map(group => {
     const { heroes, places, place } = travelGroup(data, group);
     const out = { group, heroes: heroes.map(s => s.name), heroId: heroes[0].id, options: [] };
     if (!place) {
@@ -10178,7 +10193,7 @@ function travel(a) {
   const first = state.autoFight !== false && !(state.rolledRooms || []).includes(map); // a first arrival always meets something
   const ahead = (due || first) && moving.length ? encounterAhead(map, heroes, at, true) : null;
   for (const s of moving) moveHero(s, map, at);
-  for (const s of heroes) kept[s.id] = next;
+  for (const s of state.sheets) if (!s.role && teamOf(s.id) === group) kept[s.id] = next; // one whose player has left too: it is with its group when it is back
   if (moving.length) chat({ sys: true, text: `Group ${group} (${moving.map(s => s.name).join(", ")}) ${moving.length > 1 ? "go" : "goes"} to ${publicRoomLabel(map, "another room")}.` });
   encounterArrives(ahead);
   return "";
@@ -10206,20 +10221,34 @@ const encounterTables = map => { const data = encounterData(); return data ? Enc
 const encounterOwn = (t, map, tables) => t.map === map && tables.some(x => x.name === t.encounter);
 // What the travel screen says of a road's roll: with a table of its own there is nothing for the DM to roll or to read.
 const roadRoll = (map, roll) => encounterTable(map) ? { due: false, words: "The table rolls for this road and places whatever is there when the group arrives." } : roll;
+// Whether a hero counts for how many monsters come and how strong they are: not one whose player has left, nor one whose
+// token the DM has hidden.
+function heroCounts(sh) { return !sh.role && !(typeof isAway === "function" && isAway(sh)) && !((typeof sheetToken === "function" && sheetToken(sh)) || {}).hidden; }
+// Whether heroes who go to this map now would have creatures put down there: it has a table, nothing of it still stands, and it
+// is not a map that is done. A room of its own is rolled once only; with no DM, so is every map, so a cleared one stays clear.
+function encounterComes(map, tables = encounterTables(map)) {
+  const table = tables.find(t => !t.maps[map].area) || tables[0];
+  if (!table || state.tokens.some(t => encounterOwn(t, map, tables) && !(t.hp <= 0))) return false;
+  return !((state.rolledRooms || []).includes(map) && (table.maps[map].once || noDM()));
+}
+// The maps where that is so, for the DM's screen: it asks before a button sends heroes there. Which creatures and how many
+// stays unknown until the dice are rolled.
+function encounterMaps() {
+  const data = state.autoFight === false ? null : encounterData(); if (!data) return [];
+  return [...new Set(data.tables.flatMap(t => Object.keys(t.maps)))].filter(map => encounterComes(map));
+}
 // The journey's roll for a group of hero sheets going to a map: null when the map has no table, or the table has rolled for it
 // before: what still stands there waits where it is, and a map that was cleared stays clear.
 function encounterAhead(map, heroes, at, walking) {
-  heroes = heroes.filter(s => !(typeof isAway === "function" && isAway(s))); // a hero whose player has left is not counted
+  heroes = heroes.filter(heroCounts); // a hero whose player has left, or whom the DM has hidden, is not counted
   const tables = encounterTables(map), table = tables.find(t => !t.maps[map].area) || tables[0];
   if (!heroes.length) return null;
-  if (!table || state.tokens.some(t => encounterOwn(t, map, tables) && !(t.hp <= 0))) return null;
-  // a room of its own is rolled that once only; with no DM, so is every map, so a cleared one stays clear
+  if (!encounterComes(map, tables)) return null;
   const room = table.maps[map], been = (state.rolledRooms || []).includes(map);
-  if (been && (room.once || noDM())) return null;
   if (!been) state.rolledRooms = [...(state.rolledRooms || []), map];
   // who was counted: a hero who gets there later adds their own (encounterJoin)
   state.counted = { ...(state.counted || {}), [map]: heroes.map(s => s.id) };
-  const all = state.sheets.filter(s => !s.role && !(typeof isAway === "function" && isAway(s))), level = state.campaign.lockL || (alone() ? Math.min(averageLevel(all), middleLevel(all)) : averageLevel(all)); // (fightLevel)
+  const all = state.sheets.filter(heroCounts), level = state.campaign.lockL || (alone() ? Math.min(averageLevel(all), middleLevel(all)) : averageLevel(all)); // (fightLevel)
   // the first road a party walks always has a fight; after it, and for heroes the DM sends, the dice decide
   const sure = !room.once && !!walking && state.autoFight !== false && !state.roadMet;
   if (walking && !room.once) state.roadMet = true;
@@ -10290,7 +10319,7 @@ function encounterArrives(ahead) {
   for (const p of parts) encounterPlaced({ table: p.table, map: ahead.map, level: ahead.level, rolled: p.rolled });
   const kept = parts.filter(p => p.rolled.count > 0).map(({ table, rolled }) => ({ creature: table.creature, count: rolled.count, ...(rolled.number ? { number: rolled.number, dice: rolled.numberDice.n + "d" + rolled.numberDice.die } : {}), ...(rolled.area ? { chamber: true } : {}), ...(rolled.group === "ambush" ? { hidden: true } : {}) }));
   if (!kept.length) return;
-  const lead = parts.find(p => !p.rolled.area), text = Encounters.words(kept, lead && { rolls: lead.rolled.countRolls, die: lead.table.dice.count, one: !!lead.table.maps[ahead.map].one }, ahead.more);
+  const lead = parts.find(p => !p.rolled.area), text = Encounters.words(kept, lead && { rolls: lead.rolled.countRolls, die: lead.table.dice.count, one: !!lead.table.maps[ahead.map].one, capped: !!lead.rolled.capped }, ahead.more);
   const was = ahead.more ? (state.appeared || {})[ahead.map] : null;
   state.appeared = { ...(state.appeared || {}), [ahead.map]: { list: [...(was ? was.list : []), ...kept], text: [was && was.text, text].filter(Boolean).join(" ") } };
   if (text) { (appearedTell.due = appearedTell.due || []).push({ map: ahead.map, text }); setImmediate(appearedTell); }
@@ -10339,9 +10368,9 @@ function encounterPlaced(ahead) {
       if (form?.entryRoll && rolled.element) t.form = { creature: who.creature.creature, tag: form.tag, auto: true, rolled: { n: rolled.element, ...(form.entryRoll.results?.[rolled.element - 1] ? { result: form.entryRoll.results[rolled.element - 1] } : {}) } };
     }
     const p = packProfileFor(t);
-    if (p) { const n = Math.max(1, state.sheets.filter(s => !s.role && (s.room || state.map) === map).length); CreatureProfiles.lock(t, p, { L: level, heroes: n }); if (alone() && state.autoFight !== false && n < 3) packEase(t, n / 3, 0); } // few heroes: a smaller fight
+    if (p) { const n = Math.max(1, state.sheets.filter(s => heroCounts(s) && (s.room || state.map) === map).length); CreatureProfiles.lock(t, p, { L: level, heroes: n }); if (alone() && state.autoFight !== false && n < 3) packEase(t, n / 3, 0); } // few heroes: a smaller fight
   }
-  say(`${label}: ${rolled.count} ${table.creature}${rolled.count > 1 ? " tokens" : ""}, ${rolled.area ? "waiting in its chamber" : rolled.group === "ambush" ? "hidden in ambush" : rolled.behaviour.toLowerCase()}, level ${level}. Dice: d${table.dice.encounter} ${rolled.encounter}, d${table.dice.count} ${rolled.countRolls.join(" + ")} (each halved), d${table.dice.behaviour} ${rolled.behaviourRoll}${rolled.number ? `, its share ${rolled.numberDice.n}d${rolled.numberDice.die} ${rolled.number}${rolled.total ? " of " + rolled.total + " in all" : ""}` : ""}.`);
+  say(`${label}: ${rolled.count} ${table.creature}${rolled.count > 1 ? " tokens" : ""}, ${rolled.area ? "waiting in its chamber" : rolled.group === "ambush" ? "hidden in ambush" : rolled.behaviour.toLowerCase()}, level ${level}. Dice: d${table.dice.encounter} ${rolled.encounter}, d${table.dice.count} ${rolled.countRolls.join(" + ")} (each halved${rolled.capped ? ", at most " + table.perHero + " for each hero" : ""}), d${table.dice.behaviour} ${rolled.behaviourRoll}${rolled.number ? `, its share ${rolled.numberDice.n}d${rolled.numberDice.die} ${rolled.number}${rolled.total ? " of " + rolled.total + " in all" : ""}` : ""}.`);
 }
 // ----- walking to another map (engine/map-exits.js; content/map-exits.json) -----
 // Read again when the file or the maps change. state.autoTravel === false: the DM has switched it off.
@@ -11203,7 +11232,7 @@ function packForm(t) {
 }
 // The level a fight in this room is played at, and how many heroes are in it.
 function fightLevel(map) {
-  const heroes = state.sheets.filter(s => !s.role), here = heroes.filter(s => (s.room || state.map) === map);
+  const all = state.sheets.filter(s => !s.role), counted = typeof heroCounts === "function" ? all.filter(heroCounts) : all, heroes = counted.length ? counted : all, here = heroes.filter(s => (s.room || state.map) === map);
   const whole = typeof encounterData === "function" && encounterData()?.level === "campaign" && heroes.length;
   // with no DM one hero far ahead of the others does not lift the fight above what they can take: the lower of the average
   // level and the middle one (an even party: the same number)
@@ -14695,6 +14724,7 @@ function partyRest(how) {
 // While no DM screen is connected (and at least one player's is), monsters take their turns, a question a player does not
 // answer gets its ordinary answer, and a player who has left is passed over. A DM screen that connects takes all of it back.
 const AUTO = { step: Number(process.env.AUTO_STEP_MS) || 1500, gone: Number(process.env.AUTO_GONE_MS) || 10000,
+  goneTurn: Number(process.env.AUTO_GONE_TURN_MS) || Number(process.env.AUTO_GONE_MS) || 60000, // how long a hero's turn waits for a player whose screen has closed
   answer: Number(process.env.AUTO_ANSWER_MS) || 60000, turn: Number(process.env.AUTO_TURN_MS) || 300000,
 questions: Number(process.env.AUTO_QUESTIONS_MS) || 600000, wipe: Number(process.env.AUTO_WIPE_MS) || 8000, cards: Number(process.env.AUTO_CARDS_MS) || 20000 };
 const TABLE = Object.freeze({ dm: true, auto: true, who: "The table" });
@@ -14731,7 +14761,7 @@ function turnMore(map, it, o) { const key = turnWaitKey(map, it, o); waits.delet
 // hero the DM moves by hand, or one the DM brought back, stays.
 const AWAY_MS = Number(process.env.AUTO_AWAY_MS) || 120000;
 const hadPlayer = new Set();
-function isAway(sh) { return !!sh && !!(state.away || {})[sh.id]; }
+function isAway(sh) { return !!sh && Object.hasOwn(state.away || {}, sh.id); } // (an old hero's id may be a word like "constructor")
 function stepOut(sh, kicked) {
   if (!sh || sh.role || isAway(sh)) return false;
   const ids = new Set([sh.id, ...state.sheets.filter(c => companionHero(c) === sh).map(c => c.id)]);
@@ -14973,6 +15003,14 @@ function autoTick() {
     if (there && !screenless()) continue;
     if (!sh.role && screen && typeof turnIdle === "function" && turnIdle(screen, sh, token)) { after("lost:" + key, AUTO.answer, () => { fightSay(`${sh.name} cannot see a monster and waits this turn out.`, map); next(); }); continue; }
     // (the player is told when the last part of the wait begins: their screen counts down from there)
+    // A player whose screen has just closed (a tablet that slept, a tab shut by mistake) keeps the turn for a while, and the
+    // table is told so. A hero nobody has played since the server started is passed over sooner.
+    if (!there && owner && hadPlayer.has(owner.id)) {
+      const lost = "gone:" + key;
+      if (!waits.has(lost)) { fightSay(`${owner.name}'s screen is closed. ${sh.name}'s turn waits a little for them.`, map); changed = true; }
+      after(lost, AUTO.goneTurn, () => { fightSay(`${sh.name} waits this turn out.`, map); next(); });
+      continue;
+    }
     if (there && waits.has(key) && !warned.has(key) && AUTO.turn - (Date.now() - waits.get(key)) <= AUTO.warn) { warned.add(key); changed = true; }
     after(key, there ? AUTO.turn : AUTO.gone, () => { warned.delete(key); fightSay(`${sh.name} waits this turn out.`, map); next(); });
   }
