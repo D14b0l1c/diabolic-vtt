@@ -301,4 +301,4 @@ If you only take out `EXPERIMENTAL_DATABASE=1`, the tabletop does not start: the
 | "The server did not say whether your last action was saved" | Look at the game, and do it again only if it is not there |
 
 A program version from before this page does not know the note in `db/games-in-database.json`. After the switch by hand nothing stops it: do not start an older version on such a folder. Use the way
-back to files first. (The switch that the server makes by itself does [stop it](#what-is-in-the-data-folder-afterwards).)
+back to files first, or start the server once with `GAME_STORAGE=auto`: from then on the folder has [the same guard](#what-is-in-the-data-folder-afterwards) as one that the server moved by itself.
