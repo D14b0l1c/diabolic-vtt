@@ -11,7 +11,7 @@
 //   improvDo { key | askId, targetId? }        a player: a ruling is carried out (the DM: askId, for the hero who asked)
 //   improvDrop { id }                          a player takes the question back
 //   improvRule { id, answer, ruling?, note?, keep? }  the DM: yes (with the ruling as it stands on the form) or no
-//   improvSet { settings? | map, thing? | map, removeThing? | action? | removeAction? | reset? }  the DM: how it is played here
+//   improvSet { settings? | map, thing? | map, removeThing? | map, restoreThing? | action? | removeAction? | reset? }  the DM: how it is played here
 const Rules = require("./improvised-actions.js");
 const ASKS = 24, LOG = 200, REACH = 5, DRAWN_FEET = 60; // (what is only drawn is offered from no farther than this)
 
@@ -286,16 +286,18 @@ function create(api) {
     return {};
   }
   function drop(heroId, askId) { const g = game(); g.asks = g.asks.filter(x => !(x.id === askId && (heroId === null || x.heroId === heroId))); }
+  // what the strength of a ruling is measured with (engine/improvised-simulate.js): the hero's own attack, and what the creature resists with
+  const yard = (heroId, targetId) => ({ hero: api.yardHero(heroId), foe: targetId ? api.yardFoe(targetId) : null });
   // everything the DM's panel shows; layers apart, so that it can say what comes from the campaign
   function dmView(url) {
     const c = campaign(), g = looked(), theirs = [...drawnOn(url), ...(own(c.things, api.mapName(url)) || [])], mine = ((g.things || {})[url] || []);
     return { settings: settings(), own: { game: Rules.readSettings(g.settings), campaign: c.settings }, map: url, mapName: api.mapName(url), things: thingsOn(url).map(t => ({ ...t, from: mine.some(q => q.id === t.id) ? "game" : t.drawn ? "room" : "campaign", ...(nowOf(url, t) ? { now: nowOf(url, t) } : {}) })), taken: [...mine, ...(own(c.things, api.mapName(url)) || [])].filter(t => t.gone).map(t => theirs.find(q => q.id === t.id && !q.gone)).filter(Boolean).map(t => ({ id: t.id, name: t.name })),
-      actions: rulings().map(a => ({ ...a, from: a.key.startsWith("built:") ? "rules" : (g.actions || []).some(q => q.id === a.id) ? "game" : c.actions.some(q => q.id === a.id) ? "campaign" : "homebrew" })), asks: (g.asks || []).map(dmAsk), log: (g.log || []).slice(-50).reverse() };
+      actions: rulings().map(a => ({ ...a, from: a.key.startsWith("built:") ? "rules" : (g.actions || []).some(q => q.id === a.id) ? "game" : c.actions.some(q => q.id === a.id) ? "campaign" : "homebrew" })), yard: api.yards(url), asks: (g.asks || []).map(dmAsk), log: (g.log || []).slice(-50).reverse() };
   }
   // what goes with every update: a player only whether it is on and what became of their question, the DM who is asking
   function shown(c, heroId) {
     const s = settings(), asks = looked().asks || [];
-    if (c.dm) return { on: s.on, ...(asks.length ? { asks: asks.map(dmAsk) } : {}) };
+    if (c.dm) return { on: s.on, ...(asks.length ? { asks: asks.map(x => ({ ...dmAsk(x), ...(x.status === "open" ? { yard: yard(x.heroId, x.targetId) } : {}) })) } : {}) };
     const mine = asks.filter(x => x.heroId === heroId); return { on: s.on, ...(mine.length ? { asks: mine.map(x => ({ id: x.id, status: x.status })) } : {}) };
   }
   // a campaign's file made of the campaign's own and what this game added (the Campaign Creator and "Send to the campaign")

@@ -663,6 +663,8 @@ The engine is built first, in the stages below, each on its own branch and merge
 - [x] The player's button, the DM's ruling (approve, change, refuse) and the log.
 - [x] Suggestions from things on a map, and play without a DM by rulings that exist.
 - [x] Settings, rulings and things in the saved game and in a campaign.
-- [ ] Things found by themselves in a drawn room (a brazier drawn on the map is offered without the DM placing it).
-- [ ] Rulings in the Homebrew Builder's library, to share between campaigns.
+- [x] Things found by themselves in a drawn room (a brazier drawn on the map is offered without the DM placing it).
+- [x] Rulings in the Homebrew Builder's library, to share between campaigns.
+- [x] How strong a ruling is, beside the hero's own attack, while the DM chooses its numbers.
+- [ ] The fight simulator chooses improvised actions in a whole fight.
 - [ ] Monsters that use things on the map.

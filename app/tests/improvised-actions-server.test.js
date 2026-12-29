@@ -189,3 +189,11 @@ test("a tie changes nothing, a near miss half works only where the DM wants it, 
   await f.do("Bring down the crate"); assert.ok(f.at(m.id).hp < hp, "it was under it"); assert.equal(f.watcher.state().sheets[0].hp, own, "who brings it down is not"); await f.mine();
   await f.thing({ kind: "slippery", name: "Constructor", x: 0.275, y: 0.475, dc: 5, saveDc: 30 }); await f.do("Make them slip on the constructor"); assert.ok(f.at(m.id).conds.includes("prone"), "a thing may be called anything");
 });
+
+test("the DM reads how strong a ruling is beside the hero's own attack; a player is told nothing of it", async t => {
+  const f = await table(t, { extra: { cls: "Fighter", level: 5, attacks: [{ name: "Dagger", hit: "+6", dmg: "1d4+3 piercing" }, { name: "Longsword", hit: "+6", dmg: "1d8+3 slashing" }, { name: "Fireball", hit: "", dmg: "DC 15 dex 8d6 fire" }] } }), m = await f.monster(0.275, 0.525);
+  await f.post({ type: "improvAsk", said: "I yank the rug from under it", targetId: m.id });
+  const { yard } = f.watcher.state().improv.asks[0]; assert.equal(yard.hero.name, "Hero A"); assert.deepEqual(yard.hero.attack, { name: "Longsword", hit: 6, dice: "1d8+3", type: "slashing", count: 2 });
+  assert.ok(yard.foe.ac > 5); assert.ok(Number.isFinite(yard.foe.skills.Athletics)); assert.ok(!JSON.stringify(f.one.messages).includes('"yard"'));
+  const v = await f.view(); assert.deepEqual(v.yard.heroes.map(x => x.name).sort(), ["Hero A", "Hero B"]); assert.equal(v.yard.foe.name, "Grumble");
+});

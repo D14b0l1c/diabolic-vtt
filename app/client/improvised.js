@@ -4,7 +4,7 @@
 // words go to the DM, whose panel shows a first proposal to approve, change or refuse. The DM's dialog holds the settings, the things on
 // the map that can be used, the rulings and the log. The server decides and rolls everything; every text is put on the page escaped.
 const Improv = (() => {
-  const node = typeof module === "object" && module && module.exports, R = node ? require("../engine/improvised-actions.js") : ImprovisedActions;
+  const node = typeof module === "object" && module && module.exports, R = node ? require("../engine/improvised-actions.js") : ImprovisedActions, S = node ? require("../engine/improvised-simulate.js") : ImprovisedSimulate;
   const h = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   const opts = (list, v) => list.map(([k, t]) => `<option value="${h(k)}"${String(k) === String(v ?? "") ? " selected" : ""}>${h(t)}</option>`).join("");
   const pairs = o => Object.entries(o);
@@ -78,12 +78,12 @@ const Improv = (() => {
     if (value === "") delete out[k]; else out[k] = value;
     return { action: out, redraw: false };
   }
-  // The chance that it works, for the DM while choosing the numbers. hero: { bonus(skill, ability), score(ability) } ; foe: a guess of what resists
-  function oddsText(a, hero, level = 1, foe = 2) {
+  // The chance that it works and how strong that is beside the hero's own attack, for the DM while choosing the numbers.
+  // yard: { hero, foe } as the server sends it (engine/improvised-simulate.js); bonus(skill, ability): this hero's checks
+  function oddsText(a, yard, bonus, settings = R.DEFAULTS) {
     const r = R.readAction(a, { ...R.DEFAULTS, autoSuccess: true }).action; if (!r) return "";
-    const bonus = r.skill || r.ability ? hero(r.skill, r.ability) : 0, mode = r.mode === "normal" ? null : r.mode, p = r.kind === "check" ? R.chance(bonus, R.dcOf(r), mode) : r.kind === "contest" ? R.contestChance(bonus, foe, mode) : r.kind === "attack" ? R.attackChance(bonus + (r.trained ? 2 : 0), 14, mode) : r.kind === "save" ? 1 - R.chance(foe, R.dcOf(r), null) : 1;
-    const hurt = r.success.filter(e => e.do === "damage").reduce((n, e) => n + R.average(R.dangerDice(e.dice, level)), 0), how = r.kind === "contest" || r.kind === "save" ? ` if the creature adds +${foe}` : r.kind === "attack" ? " against armor class 14" : "";
-    return `${Math.round(p * 100)} in 100 that it works${how}${r.kind === "check" || r.kind === "contest" ? ` (${bonus < 0 ? "" : "+"}${bonus} for this hero)` : ""}${hurt ? `, ${hurt % 1 ? hurt.toFixed(1) : hurt} damage on average when it does` : ""}.`;
+    const y = yard || {}, hero = { level: 1, prof: 2, mods: {}, ...y.hero, bonus }, foe = y.foe || {}, it = S.oneTry(r, hero, foe, settings), plus = r.kind === "check" || r.kind === "contest" ? bonus(r.skill, r.ability) : null;
+    return [`${Math.round(it.works * 100)} in 100 that it works${plus === null ? "" : ` (${plus < 0 ? "" : "+"}${plus} for ${(y.hero && y.hero.name) || "this hero"})`}${it.half > 0 ? `, ${Math.round(it.half * 100)} in 100 that it half works` : ""}.`, ...S.words(r, hero, foe, settings)].join(" ");
   }
   const api = { cardHtml, choiceHtml, askHtml, formHtml, change, oddsText };
   if (node) { module.exports = api; return api; }
@@ -96,8 +96,8 @@ const Improv = (() => {
   }
   const foeOf = t => !!t && !t.sheetId && (t.kind === "monster" || t.kind === "villain"), datalist = `<datalist id="improvDice">${["1d4", "1d6", "2d6", "2d10", "setback", "dangerous", "deadly"].map(x => `<option value="${x}">`).join("")}</datalist>`;
 
-  // ----- a player -----
-  const card = document.createElement("aside"); card.id = "improvCard"; card.setAttribute("aria-label", "Try Something Cool"); card.hidden = true; document.body.appendChild(card);
+  // ----- a player ----- (the cards are no <aside>: that is the page's menu, which slides away on a phone and is hidden with the menu closed)
+  const card = document.createElement("div"); card.id = "improvCard"; card.setAttribute("role", "complementary"); card.setAttribute("aria-label", "Try Something Cool"); card.hidden = true; document.body.appendChild(card);
   let mine = null; // { v, ui, sig, seq }
   const signature = () => { const it = (state.init || {})[viewMap()], hero = playing(); return JSON.stringify([viewMap(), hero && hero.id, hero && hero.hp > 0, it && [it.round, it.turn, !!it.waiting], (state.improv || {}).on, ((state.improv || {}).asks || []).map(x => x.id + x.status), (state.tokens || []).filter(t => t.map === viewMap()).map(t => [t.id, t.x, t.y, !!t.down]), state.turnGuide]); };
   function targets() { // the creatures on the map, with a number when two share a name
@@ -154,11 +154,16 @@ const Improv = (() => {
 
   // ----- the DM -----
   const dm = { view: null, forms: new Map(), part: "things", edit: null, note: "", placing: null, sig: "", loading: "" };
-  const box = document.createElement("aside"); box.id = "improvAsks"; box.setAttribute("aria-label", "Players want to try something"); box.hidden = true; document.body.appendChild(box);
+  const box = document.createElement("div"); box.id = "improvAsks"; box.setAttribute("role", "complementary"); box.setAttribute("aria-label", "Players want to try something"); box.hidden = true; document.body.appendChild(box);
   const dialog = document.createElement("dialog"); dialog.id = "improvDialog"; dialog.className = "gv-dialog improv-dialog"; dialog.setAttribute("aria-labelledby", "improvTitle");
   dialog.innerHTML = `<header><b id="improvTitle">Improvised actions</b> <button type="button" data-im="close">Close</button></header><div class="gv-body"></div>`; document.body.appendChild(dialog);
   const bodyOf = dialog.querySelector(".gv-body");
   const heroBonus = heroId => { const sh = (state.sheets || []).find(s => s.id === heroId); return (skill, ability) => (sh && typeof HeroCues === "object" && HeroCues.checkBonus ? HeroCues.checkBonus(sh, "check", ability, skill) : 0); };
+  const tableSet = () => (dm.view ? dm.view.settings : R.DEFAULTS);
+  const oddsForAll = a => { // a ruling every hero can use: a line for each hero on this map, or for a plain one when nobody is here
+    const y = (dm.view && dm.view.yard) || {}, all = (y.heroes || []).filter(Boolean);
+    return (all.length ? all : [null]).map(hero => { const t = oddsText(a, { hero, foe: y.foe }, hero ? heroBonus(hero.id) : () => 3, tableSet()); return t ? `<p>${hero ? `<b>${h(hero.name)}</b>: ` : ""}${h(t)}</p>` : ""; }).join("");
+  };
   const levelOf = heroId => Number(((state.sheets || []).find(s => s.id === heroId) || {}).level) || 1;
   function asksHtml(asks) {
     return asks.map(x => {
@@ -166,7 +171,7 @@ const Improv = (() => {
       if (x.status !== "open") return `<section class="im-dm"><p><b>${h(x.hero)}</b>: ${h(x.said)}</p><p>${x.status === "no" ? "You said no." : "Approved. Waiting for the player to do it."}</p>${x.status === "ruled" ? `<button type="button" class="mini" data-im="roll" data-id="${h(x.id)}">Do it for them</button> ` : ""}<button type="button" class="mini" data-im="dropAsk" data-id="${h(x.id)}">Take it away</button></section>`;
       return `<section class="im-dm" data-ask-id="${h(x.id)}"><p><b>${h(x.hero)}</b> wants to try: <q>${h(x.said)}</q>${x.target ? ` <small>on ${h(x.target)}</small>` : ""}${x.thing ? ` <small>with ${h(x.thing)}</small>` : ""}</p>${x.warn ? `<p class="im-warn">${h(x.warn)}</p>` : ""}
         ${f && f.open ? formHtml(a) + `<label><input type="checkbox" data-keep${f.keep ? " checked" : ""}> Keep it as a ruling every hero can use</label>` : lines(d)}
-        <p class="hint" data-odds>${h(oddsText(a, heroBonus(x.heroId), levelOf(x.heroId)))}</p><label>A word to the player <input data-note-to maxlength="200" value="${h(f ? f.note : "")}" placeholder="if you like"></label>
+        <p class="hint" data-odds>${h(oddsText(a, x.yard, heroBonus(x.heroId), tableSet()))}</p><label>A word to the player <input data-note-to maxlength="200" value="${h(f ? f.note : "")}" placeholder="if you like"></label>
         <p class="im-buttons"><button type="button" class="go" data-im="yes" data-id="${h(x.id)}">Approve</button> <button type="button" data-im="change" data-id="${h(x.id)}">${f && f.open ? "Close the form" : "Change it"}</button> <button type="button" data-im="no" data-id="${h(x.id)}">No</button></p><p class="im-warn" role="status">${h(f ? f.error : "")}</p></section>`;
     }).join("");
   }
@@ -183,7 +188,7 @@ const Improv = (() => {
   }
   box.addEventListener("change", e => {
     const at = e.target.closest("[data-ask-id]"), x = at && askNow(at.dataset.askId); if (!x) return; const f = formFor(x);
-    if (e.target.dataset.f) { fieldChanged(e.target, f, () => drawAsks(true)); const o = box.querySelector(`[data-ask-id="${CSS.escape(x.id)}"] [data-odds]`); if (o) o.textContent = oddsText(f.action, heroBonus(x.heroId), levelOf(x.heroId)); }
+    if (e.target.dataset.f) { fieldChanged(e.target, f, () => drawAsks(true)); const o = box.querySelector(`[data-ask-id="${CSS.escape(x.id)}"] [data-odds]`); if (o) o.textContent = oddsText(f.action, x.yard, heroBonus(x.heroId), tableSet()); }
     else if (e.target.dataset.keep !== undefined) f.keep = e.target.checked; else if (e.target.dataset.noteTo !== undefined) f.note = e.target.value;
   });
   box.addEventListener("click", async e => {
@@ -219,7 +224,7 @@ const Improv = (() => {
     const parts = {
       things: () => `<p class="hint">What heroes can use on <b>${h(v.mapName || "this map")}</b>. Each gives rulings the players see when they press Try Something Cool, and it works without a DM too.</p>${dm.edit && dm.edit.what === "thing" ? thingForm(dm.edit.thing) : `<button type="button" class="go" data-im="newThing">Add a thing</button>`}
         ${v.things.length ? `<ul class="im-list">${v.things.map(t => `<li><b>${h(t.name)}</b> <small>${h(R.THING_NAMES[t.kind])}, from ${FROM[t.from]}${t.hidden ? ", only you know of it" : ""}${t.now ? `, ${h(t.now)}` : ""}</small><br><small>${R.actionsOfThing(t, s).map(a => h(a.name + ": " + words(a))).join("<br>")}</small><br><button type="button" class="mini" data-im="editThing" data-id="${h(t.id)}">Change</button> ${t.now ? `<button type="button" class="mini" data-im="reset" data-id="${h(t.id)}">As it was</button> ` : ""}<button type="button" class="mini" data-im="removeThing" data-id="${h(t.id)}">Take away</button></li>`).join("")}</ul>` : `<p>Nothing on this map yet.</p>`}${(v.taken || []).length ? `<p class="im-taken"><small>Taken away:</small> ${v.taken.map(t => `<button type="button" class="mini" data-im="restoreThing" data-id="${h(t.id)}">Put back: ${h(t.name)}</button>`).join(" ")}</p>` : ""}`,
-      rulings: () => `<p class="hint">These can be tried in every room. Take away what you do not want, and write your own.</p>${dm.edit && dm.edit.what === "action" ? `<form data-im-form="action" class="im-edit"><h4>A ruling of your own</h4>${formHtml(dm.edit.action)}<label>Words players may use for it <input data-words value="${h((dm.edit.action.words || []).join(", "))}" size="40" placeholder="kick, table, flip"></label><p class="hint" data-odds>${h(oddsText(dm.edit.action, () => 3))}</p><p><button class="go">Save</button> <button type="button" data-im="cancel">Cancel</button></p></form>` : `<button type="button" class="go" data-im="newAction">Write a ruling</button>`}
+      rulings: () => `<p class="hint">These can be tried in every room. Take away what you do not want, and write your own.</p>${dm.edit && dm.edit.what === "action" ? `<form data-im-form="action" class="im-edit"><h4>A ruling of your own</h4>${formHtml(dm.edit.action)}<label>Words players may use for it <input data-words value="${h((dm.edit.action.words || []).join(", "))}" size="40" placeholder="kick, table, flip"></label><div class="hint" data-odds>${oddsForAll(dm.edit.action)}</div><p><button class="go">Save</button> <button type="button" data-im="cancel">Cancel</button></p></form>` : `<button type="button" class="go" data-im="newAction">Write a ruling</button>`}
         <ul class="im-list">${v.actions.map(a => `<li><b>${h(a.name)}</b> <small>${FROM[a.from]}</small><br><small>${h(words(a))}</small>${a.guarded ? `<br><small class="im-warn">${h(a.guarded)}${s.classProtection ? " Not offered while class features are protected." : ""}</small>` : ""}<br>${a.from === "rules" || a.from === "homebrew" ? `<button type="button" class="mini" data-im="without" data-id="${h(a.id)}">Take away</button>` : `<button type="button" class="mini" data-im="editAction" data-id="${h(a.id)}">Change</button>${a.from === "game" ? ` <button type="button" class="mini" data-im="removeAction" data-id="${h(a.id)}">Take away</button>` : ""} <button type="button" class="mini" data-im="toHomebrew" data-id="${h(a.id)}">Copy to my homebrew</button>`}</li>`).join("")}</ul>${s.without.length ? `<p><button type="button" class="mini" data-im="withAll">Bring back the ${s.without.length} you took away</button></p>` : ""}`,
       settings: () => `<div class="im-set">${tick("on", "Players have the button Try Something Cool")}${tick("suggestions", "Suggest what the things on the map allow")}${tick("drawn", "Things drawn in a room, such as a barrel, can be used by themselves")}${tick("freeText", "Players may write their own idea")}
         <label>While a DM is here, <select data-set="approval">${opts([["custom", "ideas without a ruling need my approval"], ["always", "every one needs my approval"], ["never", "none has to wait for me"]], s.approval)}</select></label>
@@ -242,7 +247,7 @@ const Improv = (() => {
     if (!dm.edit) return;
     if (d.words !== undefined) { dm.edit.action.words = el.value.split(","); return; }
     if (d.t) { const t = dm.edit.thing; if (el.type === "checkbox") t[d.t] = el.checked; else if (el.value === "") delete t[d.t]; else t[d.t] = el.value; if (d.t === "kind") { for (const k of Object.keys(THING_FIELDS)) delete t[k]; if (t.kind === "custom" && !t.actions) t.actions = [{ name: "", kind: "check", skill: "Athletics", dc: "medium", target: "object", success: [], repeat: "once" }]; drawDialog(); } return; }
-    if (d.f) { const holder = dm.edit.what === "thing" ? { get action() { return (dm.edit.thing.actions || [{}])[0]; }, set action(a) { dm.edit.thing.actions = [a]; } } : dm.edit; fieldChanged(el, holder, drawDialog); const o = bodyOf.querySelector("[data-odds]"); if (o && dm.edit.what === "action") o.textContent = oddsText(dm.edit.action, () => 3); }
+    if (d.f) { const holder = dm.edit.what === "thing" ? { get action() { return (dm.edit.thing.actions || [{}])[0]; }, set action(a) { dm.edit.thing.actions = [a]; } } : dm.edit; fieldChanged(el, holder, drawDialog); const o = bodyOf.querySelector("[data-odds]"); if (o && dm.edit.what === "action") o.innerHTML = oddsForAll(dm.edit.action); }
   });
   bodyOf.addEventListener("submit", e => {
     e.preventDefault(); const map = dm.view.map;

@@ -20,7 +20,7 @@ The cost is spent whether it works or not. In a fight it needs your turn, your r
 
 ## For the DM
 
-A question opens a panel with a first proposal: the skill the words sound like, a medium difficulty, one action. **Approve**, **Change it**, or **No**, with a word to the player if you like. The panel says how likely it is to work for that hero. You can keep a ruling, so that every hero can choose it from then on.
+A question opens a panel with a first proposal: the skill the words sound like, a medium difficulty, one action. **Approve**, **Change it**, or **No**, with a word to the player if you like. The panel says how likely it is to work for that hero, and [how strong it is](#how-strong-is-a-ruling). You can keep a ruling, so that every hero can choose it from then on.
 
 What a ruling is made of:
 
@@ -34,11 +34,17 @@ What a ruling is made of:
 | If it works, if it fails | damage, pushing, getting there, a condition, a fall, a shaky or an easier next attack, a change to the thing, your own words |
 | How often | once, once per encounter, repeatable |
 
+### How strong is a ruling?
+
+Under the numbers you read what one try does on average, beside what the same hero's own attack does to the same creature: "About as good as an attack: the hero's own Longsword (2 attacks) does 14.9." The hero's side is the best attack row of the sheet with all its attacks, critical hits counted, without extras such as Sneak Attack. The creature's side is its real armor class, saves, skills and resistances. With no creature chosen, armor class 14 and +2 stand in.
+
+A condition is told beside the damage with its chance and its length, never turned into damage: what being prone is worth depends on the fight, so you judge that. A bonus action, a reaction or movement is marked, because it comes on top of the attack. It is one try against one creature: friends and enemies who stand near are not counted, and the [fight simulator](roadmap.md#improvised-actions) does not choose improvised actions.
+
 **Combat tab, Improvised actions** holds the rest:
 
-- **On this map**: things heroes can use here. Give one a kind, a name, its numbers and its place on the map. Marks with a star show where they are; a dashed one only you know of.
-- **Rulings**: those built in, which you can take away, and your own.
-- **Settings**: when you are asked, what happens without a DM, whether things are used up, the six difficulties, half successes, and protection of class features.
+- **On this map**: things heroes can use here. Give one a kind, a name, its numbers and its place on the map. Marks with a star show where they are; a dashed one only you know of. Things drawn in a room are here by themselves (below); take one away, or put it back.
+- **Rulings**: those built in and those of your homebrew, which you can take away, and your own. **Copy to my homebrew** puts one of your own into the [Homebrew Builder](homebrew-builder.md), for other games and campaigns.
+- **Settings**: when you are asked, what happens without a DM, whether things are used up, the six difficulties, half successes, whether things drawn in a room can be used by themselves, and protection of class features.
 - **What was tried**: each ruling with its roll and outcome. The chat has the same.
 
 All of it is kept in the saved game. **Save it in the campaign** puts it into this game's copy of the campaign (`content/improvised-actions.json`); from there it can go [into the library](campaign-creator.md#into-the-library). The server's first game plays the mounted campaign itself, which cannot be changed.
@@ -64,6 +70,25 @@ All of it is kept in the saved game. **Save it in the campaign** puts it into th
 
 Damage written as `setback`, `dangerous` or `deadly` follows the hero's level (SRD page 196).
 
+### Things drawn in a room
+
+A room made in the Map Builder brings its things along when it is published: a drawn chandelier or vine can be swung from, a brazier, torch, lantern or campfire knocked over, a bookcase or statue brought down, a barrel or rug made slippery, a net, curtain or tapestry thrown over a creature, a bell or gong sounded. The name of the piece decides, at most 60 for a room. A hero is offered those within 60 feet that they can see, and of several alike the nearest one that is not used up. Small fires do 1d4. Change one and your version counts; the drawing stays as it is. Rooms published before this need publishing once more.
+
+### Rulings from the Homebrew Builder
+
+A **Campaign rule** has the field **Ruling for Try Something Cool**, one part on each line (or `|` between them):
+
+```
+Roll: Athletics, DC 15
+Costs: 1 action
+On: creature within 5 feet
+Works: 1d6 bludgeoning damage; prone
+Fails: hero prone
+Often: once per encounter
+```
+
+**Roll** can also be `Athletics against Acrobatics`, `Dexterity save, DC 13`, `Strength attack` or `none`. Add the rule to a game or a campaign and every hero there is offered it. Imports from a file or PDF read the same lines ([import formats](import-formats.md)).
+
 ## Without a DM
 
 Rulings that exist decide: the built-in ones, those of the things on the map, and those the campaign or the DM wrote. Words that fit none of them stay open until the player picks a ruling or a DM comes. The game never makes up an effect for them.
@@ -81,6 +106,8 @@ Rulings that exist decide: the built-in ones, those of the things on the map, an
 | --- | --- |
 | `app/engine/improvised-actions.js` | what a ruling is, reading and checking one, the kinds of things, matching words, chances |
 | `app/engine/improvised-play.js` | the table: what can be done now, the questions, carrying a ruling out |
+| `app/engine/improvised-simulate.js` | how strong a ruling is, counted exactly, beside the hero's own attack |
+| `app/engine/scene-compile.js` | which drawn things of a room can be used (`usable` in its [room setup](map-configuration.md)) |
 | `app/client/improvised.js`, `improvised.css` | the player's card, the DM's panel and dialog |
 
 A campaign's file: `{ "version": 1, "settings": {}, "actions": [ruling], "things": { "<map name>": [thing] } }`. A ruling: `{ "name", "kind", "skill" or "ability", "vs", "dc", "mode", "cost", "feet", "target", "range", "success", "failure", "partial", "repeat", "words" }`. What cannot be read is left out, said in the server's log and named by the Campaign Creator's check.

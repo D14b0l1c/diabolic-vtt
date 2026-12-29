@@ -64,7 +64,7 @@ test("the form changes a ruling field by field, and everything on the card is es
   let a = { ...good }; const put = (k, v) => { a = View.change(a, k, v).action; };
   put("kind", "save"); assert.equal(a.save, "dex"); assert.equal(a.target, "creature"); put("grade", "own"); assert.equal(a.dc, 15); put("dc", "13"); put("success.0.do", "damage"); put("success.0.dice", "2d6"); put("success.1.do", "push"); put("failure.0.do", "tell"); put("failure.0.text", "It laughs.");
   const r = I.readAction(a); assert.deepEqual(r.errors, []); assert.equal(r.action.dc, 13); assert.deepEqual(r.action.success.map(e => e.do), ["damage", "push"]); assert.equal(r.action.failure[0].text, "It laughs.");
-  put("success.1.do", ""); assert.equal(a.success.length, 1); assert.match(View.formHtml(a), /Saving throw/); assert.match(View.oddsText(a, () => 4), /in 100 that it works/);
+  put("success.1.do", ""); assert.equal(a.success.length, 1); assert.match(View.formHtml(a), /Saving throw/); assert.match(View.oddsText(a, null, () => 4), /in 100 that it works/);
   const bad = "<img src=x onerror=1>", ui = { said: bad, targetId: "", targets: [[bad, bad]], open: "k", told: bad, all: false }, c = { key: "k", name: bad, say: bad, roll: bad, cost: bad, success: bad, failure: bad, hits: [bad] };
   const html = View.cardHtml({ on: true, dm: true, freeText: true, said: bad, matched: [], note: bad, choices: [c], asks: [{ id: bad, said: bad, status: "no", note: bad }, { id: "2", said: bad, status: "ruled", ruling: c }] }, ui) + View.formHtml({ ...a, name: bad, success: [{ do: "tell", text: bad }] });
   assert.ok(!html.includes("<img")); assert.match(View.cardHtml({ on: false }, ui), /switched off/);
@@ -98,4 +98,9 @@ test("what is drawn in a room goes along with it, by its name alone, and nothing
   for (const bad of [{}, [{ ...c.usable[0], kind: "custom" }], [{ ...c.usable[0], x: 2 }], [c.usable[0], c.usable[0]], [{ ...c.usable[0], name: "<b>" }], [{ ...c.usable[0], more: 1 }], Array(61).fill(0)]) assert.throws(() => Config.validateEnvelope({ ...c, usable: bad }, map));
   for (const n of ["Table", "Barreled", "Bellows", "Notorious", ""]) assert.equal(I.kindOfName(n), null, n);
   function scene2(x) { return { ...x, entities: x.entities.filter(e => e.asset.endsWith("chair")) }; }
+});
+
+test("the cards over the map are not part of the page's menu, which slides away on a phone and is hidden while it is closed", () => {
+  const fs = require("node:fs"), path = require("node:path"), at = f => fs.readFileSync(path.join(__dirname, "../client", f), "utf8");
+  assert.match(at("style.css"), /body\.menu-closed aside:not\(#scene\)/); for (const f of ["improvised.js", "interact.js"]) assert.doesNotMatch(at(f), /createElement\("aside"\)/, f);
 });

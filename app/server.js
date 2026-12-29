@@ -6804,6 +6804,7 @@ function improvBeyond(from, over, feet) { // straight on over a thing, as many f
   return to.x > 0 && to.x < 1 && to.y > 0 && to.y < 1 ? freeSquare(from.map, to.x, to.y, state.tokens.filter(o => o.map === from.map && o !== from && !o.hidden && standing(o) && o.kind !== "object")) : null;
 }
 var ImprovPlay = require("./engine/improvised-play.js").create({
+  yardHero: improvYardHero, yardFoe: improvYardFoe, yards: improvYards,
   state: () => state, id: () => crypto.randomUUID(), root: () => (typeof CONTENT === "undefined" ? "" : CONTENT), read: rel => read(rel), warn: m => console.error(m), noDM, roll, chat, say: fightSay, note: fightNote, told: tableRoll, spoken, capital: EncounterPlay.capital, standing,
   mapName: url => roomNameOf(url) || "", homebrew: () => builderEntries().map(e => e.ruling).filter(Boolean), drawn: url => { try { return (resolvedMapConfig(url).configuration || {}).usable || []; } catch { return []; } }, validMap: url => validMap(url), feet: EncounterPlay.feet, isFoe: t => isFoeToken(t), ready: monsterReady, startFight, stuck: t => { const s = tokenSpeed(t); return !!s && s.speed === 0; }, wall: (t, to) => playerMoveBlocked(t, to), sees: (t, at) => overLine(t, at),
   size: t => { const sh = heroSheetOf(t), d = sh && fightDerived(sh); return sh ? (/small/i.test((d && d.size) || "") ? 0 : 1) : Number(t.size) > 1 ? Math.round(Number(t.size)) : Number(t.size) < 1 ? -1 : 1; },
@@ -6839,6 +6840,29 @@ var ImprovPlay = require("./engine/improvised-play.js").create({
   },
   with: (k, targetId) => { const t = !targetId ? k.token : state.tokens.find(x => x.id === targetId && x.map === k.token.map && !x.hidden); return !t ? null : t === k.target ? k : fightChoices(k.sh, k.token, t, k.sender || { who: k.who, dm: false }, { improv: kk => kk }); }
 });
+// What the strength of a ruling is measured with (engine/improvised-simulate.js), for the DM alone: the attack a hero does best with, and what a creature has against it.
+function improvYardHero(heroId) {
+  const sh = state.sheets.find(s => s.id === heroId); if (!sh) return null;
+  const HandSpells = require("./engine/hand-spells.js"), Strength = require("./engine/improvised-simulate.js"), derived = fightDerived(sh), level = Number(sh.level) || 1, prof = (derived && derived.proficiencyBonus) || 2 + Math.floor((level - 1) / 4);
+  const mods = Object.fromEntries(Object.keys(ImprovisedActions.ABILITIES).map(a => [a, derived && sh.build ? derived.abilities[a].mod : Math.floor((Number((sh.abil || {})[a] ?? 10) - 10) / 2)]));
+  const beast = Powers.beastOf(sh), arms = (sh.build && derived && derived.attacksPerAction) || (["fighter", "barbarian", "paladin", "ranger", "monk"].some(c => EncounterPlay.classLevel(sh, c) >= 5) ? 2 : 1), catalogs = deriveCatalogs();
+  const rows = (beast ? beast.attacks.map(a => ({ name: a.name, hit: a.hit, dmg: a.dmg + " " + a.type })) : sh.attacks || []).map(row => {
+    const spell = !beast && row && row.name ? HandSpells.spellOfRow(row, catalogs, sh) : null, info = require("./client/hero-cues.js").attackInfo(row || {}, spell ? level : undefined), hit = Number(row && row.hit);
+    if (!row || !row.name || !info.expr || info.save || !Number.isFinite(hit) || (spell && spell.level !== 0) || (!sh.build && !beast && EncounterPlay.featureRow(row))) return null;
+    return { name: String(row.name).replace(/ \(spell\)$/i, "").slice(0, 60), hit, dice: info.expr, type: ((info.type.toLowerCase().match(/[a-z]+/g) || []).find(w => ImprovisedActions.DAMAGE.includes(w))) || "", count: spell ? 1 : arms };
+  }).filter(Boolean).map(a => [a, Strength.ownAttack({ attack: a }, null).all]).sort((a, b) => b[1] - a[1]);
+  return { id: sh.id, name: sh.name, level, prof, mods, ...(rows.length ? { attack: rows[0][0] } : {}) };
+}
+function improvYardFoe(tokenId) {
+  const t = state.tokens.find(x => x.id === tokenId); if (!t || !isFoeToken(t)) return null;
+  const n = monsterNumbers(t), takes = Object.fromEntries(ImprovisedActions.DAMAGE.map(type => [type, EncounterPlay.harm(100, type, n.defenses).amount / 100]).filter(([, x]) => x !== 1));
+  return { name: t.name, ac: n.ac, saves: Object.fromEntries(Object.keys(ImprovisedActions.ABILITIES).map(a => [a, Number((n.saves || {})[a]) || 0])), skills: Object.fromEntries(["Athletics", "Acrobatics", "Insight", "Perception"].map(s => [s, monsterSkill(t, s)])), takes };
+}
+// for a ruling every hero can use: the heroes on the map, and the first creature there whose numbers are settled already
+function improvYards(url) {
+  const here = state.tokens.filter(t => t.map === url), foe = here.find(t => isFoeToken(t) && !t.hidden && standing(t) && (CreatureProfiles.tracked(t) || !packProfileFor(t)));
+  return { heroes: [...new Set(here.map(t => heroSheetOf(t)).filter(Boolean).map(s => s.id))].slice(0, 8).map(improvYardHero), foe: foe ? improvYardFoe(foe.id) : null };
+}
 // improvLook, improvAsk, improvDo, improvDrop: a player for the hero their screen plays. The DM may carry out a ruling for the hero who asked.
 function improvAct(a, who, dm) {
   if (a.type === "improvRule") return ImprovPlay.rule(a);
@@ -13072,6 +13096,7 @@ function route(req, res, url, p) {
   if (p.startsWith("/granted/")) return grantedRoute(res, p);
   if (p === "/engine/map-grid.js") return sendFile(res,path.join(__dirname,"engine","map-grid.js"));
   if (p === "/engine/monster-statblock.js") return sendFile(res,path.join(__dirname,"engine","monster-statblock.js")); // the Creator's page reads and previews a stat block with the server's own engine
+  if (p === "/engine/improvised-simulate.js") return sendFile(res,path.join(__dirname,"engine","improvised-simulate.js")); // how strong a ruling is, beside the hero's own attack
   if (p === "/engine/improvised-actions.js") return sendFile(res,path.join(__dirname,"engine","improvised-actions.js")); // the DM's form reads a ruling and counts its chances with the server's own rules
   if (p === "/engine/rulesets.js") return sendFile(res,path.join(__dirname,"engine","rulesets.js")); // the wizards offer the rulesets the server knows
   if (p === "/engine/homebrew-fields.js" || p === "/engine/import-formats.js" || p === "/engine/homebrew-text.js") return sendFile(res,path.join(__dirname,"engine",p.slice(8))); // the Homebrew panel reads a PDF's text and asks for what is missing with the server's own rules

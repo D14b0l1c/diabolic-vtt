@@ -13,3 +13,4 @@
 #improvMarks { position: absolute; inset: 0; pointer-events: none; } .im-mark { position: absolute; transform: translate(-50%, -50%); display: flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--scrim); color: var(--gold); border: 2px solid var(--gold); box-sizing: border-box; } .im-mark.unshown { border-style: dashed; opacity: .8; } .im-mark.spent { opacity: .4; }
 @media (max-width: 600px) { #improvCard { left: 8px; right: 8px; width: auto; max-height: 72dvh; } #improvAsks { left: 8px; width: auto; } }
 .improv-dialog [role=tab][aria-selected=true] { border-color: var(--gold); color: var(--gold); font-weight: bold; }
+[data-odds] p { margin: 4px 0; }

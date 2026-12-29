@@ -37,7 +37,7 @@ Monsters that came with a file are in the list too; they have a [builder of thei
 | | A game | A campaign of your own |
 |---|---|---|
 | Spells, items, weapons, armor, magic items, feats, backgrounds, races, paths, rules | yes | yes |
-| Poisons, diseases, traps, madness, campaign rules, story texts | yes | yes, as a rule; what it does is in its text |
+| Poisons, diseases, traps, madness, campaign rules, story texts | yes | yes, as a rule; what it does is in its text. A campaign rule with a [ruling](improvised-actions.md#rulings-from-the-homebrew-builder) is offered under Try Something Cool |
 | Classes, effects, conditions and NPCs | yes | yes |
 | A pack that holds other things of your homebrew | yes, with them | yes, with them |
 
