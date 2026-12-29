@@ -102,5 +102,5 @@ test("what is drawn in a room goes along with it, by its name alone, and nothing
 
 test("the cards over the map are not part of the page's menu, which slides away on a phone and is hidden while it is closed", () => {
   const fs = require("node:fs"), path = require("node:path"), at = f => fs.readFileSync(path.join(__dirname, "../client", f), "utf8");
-  assert.match(at("style.css"), /body\.menu-closed aside:not\(#scene\)/); for (const f of ["improvised.js", "interact.js"]) assert.doesNotMatch(at(f), /createElement\("aside"\)/, f);
+  assert.match(at("style.css"), /body\.menu-closed aside#sidePanel/); for (const f of ["improvised.js", "interact.js"]) assert.doesNotMatch(at(f), /createElement\("aside"\)/, f);
 });

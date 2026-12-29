@@ -9096,7 +9096,7 @@
             "$ref": "#/components/responses/MethodNotAllowed"
           },
           "409": {
-            "description": "BAD_CAMPAIGN, DM_SEATED. `TOOL_DISABLED`: that tool is switched off on this server.",
+            "description": "BAD_CAMPAIGN, CHANGED (the campaign was changed while it was copied; try again), DM_SEATED. `TOOL_DISABLED`: that tool is switched off on this server.",
             "content": {
               "application/json": {
                 "schema": {
@@ -16029,7 +16029,7 @@
             }
           },
           "409": {
-            "description": "PICTURE_NOT_CLEARED: a picture in the campaign's drawings may not be passed on, or nobody has said that it may. BAD_DRAWINGS: the drawings cannot be read.",
+            "description": "PICTURE_NOT_CLEARED: a picture in the campaign's drawings may not be passed on, or nobody has said that it may. BAD_DRAWINGS: the drawings cannot be read. CHANGED: the campaign was changed while it was packed, twice; try again.",
             "content": {
               "application/json": {
                 "schema": {
