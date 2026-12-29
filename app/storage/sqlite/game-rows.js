@@ -43,18 +43,21 @@ function indexOf(db, releaseId) {
 }
 // Answers entry(table, get): [release, key, kind], "custom" for one of the table's own, or null. get(column) gives a value of the row.
 function matcher(db, gameId) {
-  const releases = statement(db, "SELECT g.release_id AS id, s.namespace, s.source_type = 'built-in' AND s.source_id <> '" + OWN + "' AS campaign FROM game_releases g JOIN content_sources s USING (source_key) WHERE g.game_id = ?").all(gameId), campaigns = releases.filter(r => r.campaign === 1), known = new Map();
+  const releases = statement(db, "SELECT g.release_id AS id, s.namespace, s.source_type = 'built-in' AND s.source_id <> '" + OWN + "' AS campaign, c.principal = 'system:campaigns' AS made FROM game_releases g JOIN content_sources s USING (source_key) JOIN creators c USING (creator_id) WHERE g.game_id = ?").all(gameId), known = new Map();
+  // a campaign made here, or what a game changed in its copy, comes before the campaign that it was made from
+  const made = releases.filter(r => r.made === 1), sets = [made, releases.filter(r => r.campaign === 1)].filter(l => l.length), campaigns = sets.flat();
   // An entry whose kind was wrong in an earlier version, such as a candy that was a plain item, has one of the right kind that stands for it.
   const instead = (r, key, kinds) => { const n = statement(db, "SELECT public_id AS key FROM definition_edges WHERE to_release_id = ? AND to_public_id = ? AND release_id = to_release_id AND relation = 'replaces'").get(r, key), h = n && statement(db, "SELECT kind FROM game_bindings WHERE game_id = ? AND public_id = ? AND release_id = ?").get(gameId, n.key, r); return h && kinds.includes(h.kind) ? [n.key, h.kind] : null; };
   const bound = (key, kinds) => { const h = statement(db, "SELECT release_id AS r, kind FROM game_bindings WHERE game_id = ? AND public_id = ?").get(gameId, key); return h && kinds.includes(h.kind) ? [h.r, ...instead(h.r, key, kinds) ?? [key, h.kind]] : null; };
   const one = (keys, kinds) => { const hits = [...new Map([...new Set(keys)].map(k => bound(k, kinds)).filter(Boolean).map(h => [h[1], h])).values()]; return hits.length === 1 ? hits[0] : null; };
-  const among = (from, kinds, look) => one(from.flatMap(r => look(indexOf(db, r.id)) ?? []), kinds);
+  const first = (lists, find) => { for (const l of lists) { const hit = l.length ? find(l) : null; if (hit) return hit; } return null; };
+  const among = (from, kinds, look) => first(from === campaigns ? sets : [from.filter(r => made.includes(r)), from.filter(r => !made.includes(r))], l => one(l.flatMap(r => look(indexOf(db, r.id)) ?? []), kinds));
   function byId(id, kinds) {
     if (id.startsWith("custom:")) return statement(db, "SELECT 1 FROM custom_entries WHERE game_id = ? AND public_id = ?").get(gameId, id) ? "custom" : null;
     if (!releases.length) return null;
     if (kinds.includes("monster") && CREATURE.test(id)) return among(releases, kinds, i => i.creatures().get(id));
     const own = /^campaign:([^:]+):(.+)$/.exec(id); // a later version of the collection may have the same entry under another kind
-    if (own) return one(campaigns.map(c => [c.namespace, own[1], own[2]].join(":")), kinds) ?? one(campaigns.flatMap(c => kinds.map(k => [c.namespace, k, own[2]].join(":"))), kinds);
+    if (own) return first(sets, l => one(l.map(c => [c.namespace, own[1], own[2]].join(":")), kinds) ?? one(l.flatMap(c => kinds.map(k => [c.namespace, k, own[2]].join(":"))), kinds));
     return one(id.includes(":") ? [id] : kinds.map(k => OWN + ":" + k + ":" + id), kinds);
   }
   const thing = (name, from) => (statement(db, "SELECT 1 FROM custom_entries WHERE game_id = ? AND name = ?").get(gameId, name) ? null : among(from, THINGS, i => THINGS.flatMap(k => i.names(k).get(name) ?? [])));

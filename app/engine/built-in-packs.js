@@ -129,4 +129,4 @@ const NAMES = {
 };
 const references = ofEach(kind => entry => [...(NAMES[kind]?.(entry) ?? []), ...ContentEffects.links(entry.data)]);
 
-module.exports = { COLLECTIONS, CAMPAIGN_FILES, SRD_CREDIT, HOLDS, accepts, build, validators, references };
+module.exports = { COLLECTIONS, CAMPAIGN_FILES, SRD_CREDIT, HOLDS, accepts, idOf, campaignEntries, build, validators, references };

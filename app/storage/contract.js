@@ -137,6 +137,9 @@ const OPERATIONS = {
   "game.content": { kind: "read", args: { gameId: SLUG } },
   // what a game uses of the application's own collections, beside what a person gave it (sqlite/shipped.js)
   "game.shipped": { kind: "read", args: {} },
+  // the campaigns made here: which release each game has now, and which others stay (sqlite/own-campaigns.js)
+  "campaign.kept": { kind: "read", args: {} },
+  "campaign.keep": { kind: "write", args: { games: list(20000, record({ gameId: SLUG, releaseId: optional(RELEASE) })), keep: list(20000, RELEASE) } },
   "game.ship": { kind: "write", args: { gameId: SLUG, releases: list(10, RELEASE) } },
   "campaign.set": { kind: "write", args: { ...REQUEST, creatorId: CREATOR, campaignId: SLUG, title: LINE(120), ruleset: RULESET, collections: list(200, record({ sourceKey: SOURCE, releaseId: optional(RELEASE), required: flag })) } },
   "campaign.read": { kind: "read", args: { principal: PRINCIPAL, campaignKey: CAMPAIGN } },

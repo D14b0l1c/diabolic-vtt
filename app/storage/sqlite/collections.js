@@ -24,23 +24,27 @@ function columnsOf(db, table) {
 const put = (db, table, how = "") => { const names = columnsOf(db, table), s = db.prepare("INSERT INTO " + table + " (" + names.join(", ") + ") VALUES (" + names.map(() => "?").join(", ") + ")" + how); return row => s.run(...names.map(n => row[n])); };
 const rows = (db, table, where = "", ...values) => db.prepare("SELECT " + columnsOf(db, table).join(", ") + " FROM " + table + where).iterate(...values);
 
+// The campaigns made here are no part of it: they are made from their folders, wherever those are (../own-campaigns.js).
+const MADE_HERE = "SELECT creator_id FROM creators WHERE principal = 'system:campaigns'", MADE_SOURCES = "SELECT source_key FROM content_sources WHERE creator_id IN (" + MADE_HERE + ")", MADE_RELEASES = "SELECT release_id FROM releases WHERE source_key IN (" + MADE_SOURCES + ")";
+const NOT_MADE = { creators: ["creator_id", MADE_HERE], content_sources: ["source_key", MADE_SOURCES], releases: ["release_id", MADE_RELEASES], ...Object.fromEntries([...OF_A_RELEASE.filter(t => t !== "asset_refs"), "game_releases", "game_bindings"].map(t => [t, ["release_id", MADE_RELEASES]])) };
+const less = (table, where = "") => (NOT_MADE[table] ? (where ? where + " AND " : " WHERE ") + NOT_MADE[table][0] + " NOT IN (" + NOT_MADE[table][1] + ")" : where);
 // The games of a list that use homebrew. The application's own collections alone say nothing: a game played from the database has them anyway (../shipped.js).
-function using(db, games) { const uses = db.prepare("SELECT 1 FROM game_releases JOIN content_sources USING (source_key) WHERE game_id = ? AND source_type = 'homebrew' LIMIT 1"); return games.filter(id => uses.get(id)); }
+function using(db, games) { const uses = db.prepare("SELECT 1 FROM game_releases JOIN content_sources USING (source_key) WHERE game_id = ? AND source_type = 'homebrew' AND source_key NOT IN (" + MADE_SOURCES + ") LIMIT 1"); return games.filter(id => uses.get(id)); }
 // { collections, versions } of homebrew, and how many of the games (a list of ids) use some; made: how much is in the builders' library, when there is some
 function count(db, games) {
   const one = sql => db.prepare(sql).get();
-  const { versions, collections } = one("SELECT count(*) AS versions, count(DISTINCT source_key) AS collections FROM releases JOIN content_sources USING (source_key) WHERE source_type = 'homebrew' AND published_at IS NOT NULL");
+  const { versions, collections } = one("SELECT count(*) AS versions, count(DISTINCT source_key) AS collections FROM releases JOIN content_sources USING (source_key) WHERE source_type = 'homebrew' AND published_at IS NOT NULL AND source_key NOT IN (" + MADE_SOURCES + ")");
   const made = one("SELECT (SELECT count(*) FROM library_entries) + (SELECT count(*) FROM library_additions) + (SELECT count(*) FROM map_projects) AS n").n;
   return { collections, versions, games: using(db, games).length, ...(made ? { made } : {}) };
 }
 // The same for the same contents, wherever they stand
 function digest(db, games) {
   const hash = crypto.createHash("sha256"), add = (table, list) => { for (const r of list) hash.update(JSON.stringify([table, ...Object.values(r)]) + "\n"); };
-  const sorted = (table, by, where = "") => add(table, rows(db, table, where + " ORDER BY " + by));
+  const sorted = (table, by, where = "") => add(table, rows(db, table, less(table, where) + " ORDER BY " + by));
   sorted("creators", "creator_id"); sorted("content_licenses", "license_id"); sorted("content_sources", "source_key"); sorted("releases", "release_id"); sorted("release_dependencies", "release_id, source_id");
   sorted("definitions", "release_id, public_id"); sorted("definition_edges", "release_id, public_id, position"); sorted("asset_refs", "ref_id"); sorted("campaigns", "campaign_key"); sorted("campaign_sources", "campaign_key, source_key"); sorted("receipts", "principal, command_id", LIBRARY);
   for (const [table, by] of [["library_entries", "kind, entry_id"], ["library_additions", "position"], ["map_projects", "project_id"], ["map_drafts", "project_id, board_id, revision"], ["map_edits", "project_id, board_id, revision"], ["map_releases", "project_id, release_id"], ["map_assets", "project_id, digest"]]) sorted(table, by);
-  for (const id of using(db, games).sort()) { add("game_releases", rows(db, "game_releases", " WHERE game_id = ? ORDER BY release_id", id)); add("game_bindings", rows(db, "game_bindings", " WHERE game_id = ? ORDER BY public_id", id)); }
+  for (const id of using(db, games).sort()) { add("game_releases", rows(db, "game_releases", less("game_releases", " WHERE game_id = ?") + " ORDER BY release_id", id)); add("game_bindings", rows(db, "game_bindings", less("game_bindings", " WHERE game_id = ?") + " ORDER BY public_id", id)); }
   return "sha256:" + hash.digest("hex");
 }
 // null when there is nothing that a person installed: the application's own collections the Workshop puts in by itself
@@ -49,12 +53,12 @@ function about(db, games) { const n = count(db, games); return n.versions || n.g
 // Into a database that has none of it yet. keep(digest, bytes): puts a stored file in its place there.
 function copy(from, to, keep) {
   return Connection.transaction(to, () => {
-    for (const table of BEFORE) { const add = put(to, table, table === "rulesets" ? " ON CONFLICT DO NOTHING" : ""); for (const r of rows(from, table)) add(r); }
+    for (const table of BEFORE) { const add = put(to, table, table === "rulesets" ? " ON CONFLICT DO NOTHING" : ""); for (const r of rows(from, table, less(table))) add(r); }
     const blob = put(to, "asset_blobs");
     for (const b of from.prepare("SELECT * FROM asset_blobs WHERE digest IN (SELECT digest FROM asset_refs UNION SELECT digest FROM map_assets)").all()) { keep(b.digest, b.bytes); blob(b); }
     const handed = put(to, "asset_refs"); for (const r of rows(from, "asset_refs", " WHERE release_id IS NULL")) handed(r);
     const add = put(to, "releases"), publish = to.prepare("UPDATE releases SET published_at = ?" + RELEASE), parts = OF_A_RELEASE.map(t => [t, put(to, t)]);
-    for (const { id } of from.prepare("SELECT release_id AS id FROM releases WHERE published_at IS NOT NULL ORDER BY rowid").all()) {
+    for (const { id } of from.prepare("SELECT release_id AS id FROM releases WHERE published_at IS NOT NULL AND source_key NOT IN (" + MADE_SOURCES + ") ORDER BY rowid").all()) {
       const r = from.prepare("SELECT * FROM releases" + RELEASE).get(id);
       add({ ...r, published_at: null });
       for (const [table, one] of parts) for (const x of rows(from, table, RELEASE, id)) one(x);
@@ -67,7 +71,7 @@ function copy(from, to, keep) {
 }
 // What these games use, for those that use homebrew. They are there already.
 function copyUses(from, to, games) {
-  Connection.transaction(to, () => { for (const table of OF_A_GAME) { const add = put(to, table); for (const id of using(from, games)) for (const r of rows(from, table, " WHERE game_id = ?", id)) add(r); } });
+  Connection.transaction(to, () => { for (const table of OF_A_GAME) { const add = put(to, table); for (const id of using(from, games)) for (const r of rows(from, table, less(table, " WHERE game_id = ?"), id)) add(r); } });
 }
 
 // ---------- the database of a data folder that is only read ----------

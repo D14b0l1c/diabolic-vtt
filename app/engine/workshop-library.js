@@ -68,7 +68,7 @@ function create({ dataDir, games = () => [], layoutOf = () => "folder", changed 
   // What is looked at before a change must still be so when it is made: one change at a time.
   const alone = act => (...a) => { const run = last.then(() => act(...a)); last = run.catch(() => {}); return run; };
 
-  const own = c => Contract.BUILT_IN.includes(c.sourceId);
+  const own = c => Contract.BUILT_IN.includes(c.sourceId) || c.made === true; // made: a campaign of this server, which it keeps by itself (storage/own-campaigns.js)
   // What a game uses, without the application's own collections.
   async function usedBy(gameId) {
     const { releases, bindings } = await repo.readGameContent(gameId), needed = releases.filter(own).map(r => r.releaseId);
@@ -78,7 +78,7 @@ function create({ dataDir, games = () => [], layoutOf = () => "folder", changed 
   // In the database of the server a game keeps what it has of them, unless its homebrew asks for a later version, which holds that one.
   async function withNeeded(ids, gameId) {
     const more = new Map();
-    if (stocking) for (const r of (await repo.readGameContent(gameId)).releases.filter(own)) more.set(r.sourceId, { releaseId: r.releaseId, revision: (await repo.readRelease(r.releaseId, { principal: KEEPER })).revision, version: r.version });
+    if (stocking) for (const r of (await repo.readGameContent(gameId)).releases.filter(own)) more.set(r.sourceId, { releaseId: r.releaseId, revision: (await repo.readRelease(r.releaseId, { principal: KEEPER, gameId })).revision, version: r.version });
     for (const id of ids) for (const d of (await repo.readRelease(id, { principal: KEEPER }) || { dependencies: [] }).dependencies) if (own({ sourceId: d.source }) && d.required !== false && d.releaseId && more.get(d.source)?.releaseId !== d.releaseId && !(more.get(d.source)?.version && accepts(d.source, d.versions, more.get(d.source).version))) {
       const { revision } = await repo.readRelease(d.releaseId, { principal: KEEPER }); // two may have been matched with different versions: the newer holds the older
       if (!(more.get(d.source)?.revision > revision)) more.set(d.source, { releaseId: d.releaseId, revision });

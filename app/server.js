@@ -127,6 +127,7 @@ if (PLAY) {
     const at = p.startsWith("/api/v1/") && !/^\/api\/v1\/(game|v1|workshop)(\/|$)/.test(p) ? "/api/" + p.slice(8) : p;
     if (p.startsWith("/api/")) res.setHeader("API-Version", API_VERSION); // also when it is refused before the route sees it
     if (at === "/api/health") return databaseHealth(res);
+    if (req.method !== "GET" && /^\/api\/(library|games|creator|builders|workshop|v1\/workshop)(\/|$)/.test(at)) res.once("finish", () => PLAY.campaignsChanged());
     if (APART(at)) return files.route(req, res, url, p);
     inTurn(req, res, at, undefined, () => {
       req.asked = { path: at, game: GAME_ID, epoch: PLAY.at().epoch, dm: req.method === "POST" && mapDM(req) };
@@ -13961,8 +13962,21 @@ function shippedCampaign(gameId) {
     return kind === "custom" ? null : named(id) || named(path.basename((library.campaigns().find(c => c.ref === ref) || { dir: "" }).dir));
   } catch { return null; }
 }
+// The campaigns that people made or brought here, and the copy that each game has of its own, for storage/own-campaigns.js. Of a game on one of the two
+// campaigns that come with the program only what was changed in its copy is its own: base is the folder that it was begun from.
+function campaignList() {
+  const Own = Object.keys(require("./engine/built-in-packs.js").COLLECTIONS), all = library.campaigns(), comes = c => c.kind !== "custom" && (Own.includes(c.id) || Own.includes(path.basename(c.dir)));
+  const out = all.filter(c => !comes(c)).map(({ dir, id, title }) => ({ dir, id, title, base: null, library: true, games: [] })), main = out.find(c => c.dir === CONTENT_DIR);
+  if (main) main.games.push(library.ROOT_ID); // the first game reads that folder itself
+  for (const g of library.games()) if (g.layout !== "root") {
+    const from = all.find(c => c.ref === g.campaign.ref), base = shippedCampaign(g.id), dir = library.contentDir(g);
+    if (!base) out.push({ dir, id: String(g.campaign.ref).split("/")[1] || "campaign", title: from?.title || g.campaign.title || "Campaign", base: null, library: false, games: [g.id] });
+    else if (from) out.push({ dir, id: base, title: from.title, base: from.dir, library: false, games: [g.id] });
+  }
+  return out;
+}
 if (PLAY) {
   const useRules = r => { srdFiles = r.files; srdMonsters = null; WorkshopLibrary.readMonsters(r.monsters); };
   if (PLAY.rules()) useRules(PLAY.rules());
-  PLAY.start({ running: () => GAME_ID, mark: turnMark, write: writeTurn, undo: undoTurn, campaignOf: shippedCampaign, campaigns: process.env.CONTENT_PACKS_DIR || undefined, rules: useRules });
+  PLAY.start({ running: () => GAME_ID, mark: turnMark, write: writeTurn, undo: undoTurn, campaignOf: shippedCampaign, campaignList, campaigns: process.env.CONTENT_PACKS_DIR || undefined, rules: useRules });
 }
