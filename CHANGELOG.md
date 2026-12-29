@@ -101,6 +101,7 @@ Campaign packs have their own versions and notes in their folders under `campaig
 
 ### Fixed
 
+- **Create a campaign**, **Go on**, **Edit** and **Resume** on the DM dashboard no longer close the open game without a word. The DM is asked first, and the question says how many players are in that game.
 - A connection to the server stays open for 65 seconds between two requests, no longer 5. An action sent just as it was closed could fail.
 - With no DM connected, a screen that only watches (the TV) goes with the heroes instead of staying on the first room. When they split up it shows a room with a fight, else the room with the most heroes ([how](docs/tabletop-reference.md)).
 - **Monsters and fights come by themselves** in the Combat tab shows what is set. It always looked ticked, also when it was off, and once off a single click could not switch it on again.
