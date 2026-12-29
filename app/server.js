@@ -2495,12 +2495,19 @@ function heroPreview(url, heroId) {
 // answer in any form: no count, no id, no empty list.
 let pinsLogged = false;
 const shownPins = list => MapPins.forDM(list).filter(p => p.shown).map(({ id, x, y, title, note }) => ({ id, x, y, title, note }));
+// The die of a night that plays by itself is where the heroes gather, so its pin is drawn as a die with its name (mark: "die",
+// told to the screens only, never saved).
+function markDie(url, list) {
+  const N = nightData();
+  if (!N || !N.die || !list.some(p => p.title === N.die.title) || (mapUrlOf(N.hall) || summoningRoom()) !== url) return list;
+  return list.map(p => p.title === N.die.title ? { ...p, mark: "die" } : p);
+}
 function pinsFor(c, sight) {
   if (!state.pins) return {};
   try {
     if (c.dm) {
       const out = {};
-      for (const url of Object.keys(state.pins)) { const list = MapPins.forDM(pinsOf(url)).filter(p => !(typeof finaleHides === "function" && finaleHides("pins", p.title, p.shown !== true))); if (list.length) out[url] = list; }
+      for (const url of Object.keys(state.pins)) { const list = markDie(url, MapPins.forDM(pinsOf(url)).filter(p => !(typeof finaleHides === "function" && finaleHides("pins", p.title, p.shown !== true)))); if (list.length) out[url] = list; }
       return Object.keys(out).length ? { pins: out } : {};
     }
     const hero = c.heroId ? state.sheets.find(s => s.id === c.heroId && !s.role) : null, room = (hero && hero.room) || state.map; // as in sightFor
@@ -2509,7 +2516,7 @@ function pinsFor(c, sight) {
     const known = knownSquares(room, sight);
     if (known === false) return {};
     const list = known ? MapPins.forPlayer({ pins: all, ...known }) : shownPins(all);
-    return list.length ? { pins: { [room]: list } } : {};
+    return list.length ? { pins: { [room]: markDie(room, list) } } : {};
   } catch (e) {
     if (!pinsLogged) { pinsLogged = true; console.error("Map pins could not be sorted for a screen: it is sent none. " + (e && e.message)); }
     return {};
@@ -13597,12 +13604,22 @@ function writeBackup(prefix, text, parts = {}) {
   }
   throw Error("No free backup name.");
 }
+// The app's other files, by the format they name, for the sentence that refuses one as a saved game.
+const OTHER_FILES = {
+  "diabolic-vtt-homebrew": "a homebrew file", "diabolic-vtt-bundle": "a homebrew bundle", "diabolic-vtt-hero": "a hero file", "diabolic-vtt-heroes": "a file of heroes",
+  "diabolic-vtt-map": "a map file", "diabolic-vtt-map-setup": "a file of room setups", "diabolic-vtt-map-draft": "a map drawing", "diabolic-vtt-map-release": "a published map",
+  "diabolic-vtt-map-atlas": "a map archive", "diabolic-vtt-atlas-release": "a published region map", "diabolic-vtt-backup-part": "the drawings of a backup",
+};
 // Text that is to become the game (a backup to restore, a file to import), read and checked the way state.json is at start.
 // Throws when it cannot be read as a game.
 function parseGame(text) {
   let stored;
   try { stored = JSON.parse(text); } catch (e) { throw Error("The file is not a saved game (" + e.message + ")."); }
   if (!stored || typeof stored !== "object" || Array.isArray(stored)) throw Error("The file does not hold a game.");
+  // Every saved game has a list of tokens or of heroes; a file without either would only empty the table.
+  const kind = typeof stored.format === "string" && Object.hasOwn(OTHER_FILES, stored.format) ? OTHER_FILES[stored.format] : null;
+  if (kind) throw Error("It is " + kind + ", not a saved game.");
+  if (!Array.isArray(stored.tokens) && !Array.isArray(stored.sheets)) throw Error(Array.isArray(stored.entries) ? "It is a list of rules content, not a saved game." : "It has neither the tokens nor the heroes of a game.");
   return stored;
 }
 // A saved game becomes the game, through the same steps as state.json at start (adoptStored and the ones after it). Nothing is
@@ -14376,6 +14393,8 @@ function creatorRoute(req, res, url, p) {
   // A game being played has its own copy of its campaign (library.contentDir), so the DM can add to it and change it there too: the
   // campaign in the library and its other games stay as they are. The server's first game reads the mounted campaign itself.
   if (!GAME_RECORD || GAME_RECORD.layout === "root") return refuse(409, "NOT_AUTHORING", "This game plays the server's own campaign, which cannot be changed. Start a game of it, or open a campaign of yours, from the DM dashboard.");
+  // a campaign without a campaign.json (Halloween Haunted Mansion) gets one in the game's copy with the first change that belongs in it
+  const unwritten = CampaignManifest.unwritten({ id: GAME_RECORD.campaign.ref.split("/").pop(), title: GAME_RECORD.campaign.title || TITLE, schemaVersion: GameLibrary.SCHEMA_VERSION });
   const guard = fn => { try { return fn(); } catch (e) { if (e instanceof Creator.CreatorError) return refuse(e.status, e.code, e.message); console.error("Creator request failed", e); return refuse(500, "SERVER", "The server could not do that. Its log says why."); } };
   const tellRules = () => { for (const r of Creator.RULE_FORM) broadcast({ type: "rulesCatalog", kind: r.kind }); }; // open screens fetch the option lists again
   const post = (fn, after, bytes = CREATOR_JSON_BYTES) => req.method !== "POST" ? refuse(405, "METHOD_NOT_ALLOWED", "Use POST.") : body(req, res, bytes, b => {
@@ -14383,7 +14402,7 @@ function creatorRoute(req, res, url, p) {
     guard(() => { const out = fn(input); creatorChanged(); if (after) after(); return json(200, out); });
   });
   const overview = () => ({
-    campaign: Creator.getSettings(CONTENT), creatures: Creator.listCreatures(CONTENT), pictures: Creator.listPictures(CONTENT), handouts: Creator.listHandouts(CONTENT), events: Creator.listEvents(CONTENT),
+    campaign: Creator.getSettings(CONTENT, unwritten), creatures: Creator.listCreatures(CONTENT), pictures: Creator.listPictures(CONTENT), handouts: Creator.listHandouts(CONTENT), events: Creator.listEvents(CONTENT),
     goals: Creator.listGoals(CONTENT), rules: Creator.listRules(CONTENT), ruleForm: Creator.RULE_FORM,
     maps: catalog().maps.map(m => { let setup = false; try { setup = !!resolvedMapConfig(m.url).configuration; } catch {} return { name: m.name, url: m.url, uploaded: !!m.custom, setup }; }),
     limits: { picture: Creator.LIMITS.tokenBytes, map: 20e6, pack: Creator.LIMITS.packBytes, creatures: Creator.LIMITS.creatures, handouts: Creator.LIMITS.handouts }, packBytes: Creator.folderBytes(CONTENT),
@@ -14397,13 +14416,13 @@ function creatorRoute(req, res, url, p) {
       return { saved: true };
     });
   }
-  if (p === "/api/creator/validate") return req.method === "GET" ? guard(() => json(200, Creator.validatePack(CONTENT, { available: library.collections() }))) : refuse(405, "METHOD_NOT_ALLOWED", "Use GET.");
-  if (p === "/api/creator/settings") return post(input => { Creator.putSettings(CONTENT, input); return { campaign: Creator.getSettings(CONTENT) }; });
+  if (p === "/api/creator/validate") return req.method === "GET" ? guard(() => json(200, Creator.validatePack(CONTENT, { available: library.collections(), unwritten }))) : refuse(405, "METHOD_NOT_ALLOWED", "Use GET.");
+  if (p === "/api/creator/settings") return post(input => { Creator.putSettings(CONTENT, input, unwritten); return { campaign: Creator.getSettings(CONTENT, unwritten) }; });
   if (p === "/api/creator/creature") return post(input => ({ creature: Creator.putCreature(CONTENT, input) }));
   if (p === "/api/creator/monsters") return post(input => ({ creatures: Creator.putMonsters(CONTENT, input) }), null, CREATOR_MONSTERS_BYTES); // whole stat blocks (engine/monster-statblock.js)
   if (p === "/api/creator/creature/remove") return post(input => Creator.removeCreature(CONTENT, input));
-  if (p === "/api/creator/handout") return post(input => Creator.putHandout(CONTENT, input));
-  if (p === "/api/creator/handout/remove") return post(input => Creator.removeHandout(CONTENT, input.name));
+  if (p === "/api/creator/handout") return post(input => Creator.putHandout(CONTENT, input, unwritten));
+  if (p === "/api/creator/handout/remove") return post(input => Creator.removeHandout(CONTENT, input.name, unwritten));
   if (p === "/api/creator/event") return post(input => ({ events: Creator.putEvent(CONTENT, input) }));
   if (p === "/api/creator/event/remove") return post(input => ({ events: Creator.removeEvent(CONTENT, input) }));
   if (p === "/api/creator/goal") return post(input => ({ goals: Creator.putGoal(CONTENT, input) })); // removed as any event: /api/creator/event/remove

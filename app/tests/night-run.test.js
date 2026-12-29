@@ -87,7 +87,8 @@ test("with no DM the house welcomes the heroes, rolls the die when they gather a
   await until("the welcome", () => f.chat().some(x => x.includes("The Keeper") && x.includes("Welcome to the house.")));
   await until("a first candy each", () => { const c = f.one.state().campaign; return (c.recentCandy || []).length === 2; });
   assert.equal(f.one.state().storyNow, "Gather at the die.");
-  assert.equal((f.one.state().pins[HALL] || []).some(p => p.title === "The die"), true);
+  const pinned = f.one.state().pins[HALL].find(p => p.title === "The die");
+  assert.equal(pinned.mark, "die", "the screens are told to draw it as a die");
   assert.equal((f.one.state().granted || []).some(g => /The Keeper/.test(g.name || "")), true, "the welcome is a card of the hero's own");
   // one hero at the die is not the party
   await f.walk(f.one, "hero-00a", 0.525, 0.275);
