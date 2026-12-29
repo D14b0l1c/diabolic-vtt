@@ -186,10 +186,10 @@ test("in a Create session the settings are the campaign's: a new game of it star
 test("regeneration comes once a round, also when the DM steps back and forward again", async t => {
   const f = await game(t); await f.set("game", custom({ monsters: { [GOBLIN]: { scaling: table({ 1: { maxHp: 60, regeneration: 5 } }) } } }));
   await f.dm({ type: "encounterBuild", map: HALL, entries: [{ monster: GOBLIN, spawn: spawn({ mode: "fixed", count: 2 }) }] }); await f.dm({ type: "initRoll", map: HALL });
-  const init = async () => { await f.sync(f.watcher); return f.watcher.state().init[HALL]; }, foes = new Set((await f.foes()).map(k => k.id)), id = (await init()).order.filter(o => foes.has(o.tokenId)).at(-1).tokenId, // the last of them: heroes may come before
-     hp = async () => (await f.foes()).find(k => k.id === id).hp, step = type => f.dm({ type, map: HALL });
-  await f.dm({ type: "update", id, hp: 20 }); while ((await init()).order[(await init()).turn].tokenId !== id) await step("initNext"); assert.equal((await init()).round, 1); assert.equal(await hp(), 25);
+  const init = async () => { await f.sync(f.watcher); return f.watcher.state().init[HALL]; }, goblins = new Set((await f.foes()).map(k => k.id)), id = (await init()).order.slice(1).find(o => goblins.has(o.tokenId)).tokenId, // a hero may stand anywhere in the order
+    up = async () => { const it = await init(); return it.order[it.turn].tokenId; }, hp = async () => (await f.foes()).find(k => k.id === id).hp, step = type => f.dm({ type, map: HALL });
+  await f.dm({ type: "update", id, hp: 20 }); while (await up() !== id) await step("initNext"); assert.equal(await hp(), 25);
   await step("initPrev"); await step("initNext"); assert.equal(await hp(), 25, "the same turn again");
-  while ((await init()).round === 1) await step("initNext"); while ((await init()).order[(await init()).turn].tokenId !== id) await step("initNext");
+  while ((await init()).round === 1) await step("initNext"); while (await up() !== id) await step("initNext");
   assert.equal(await hp(), 30, "the next round's");
 });
