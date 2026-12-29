@@ -12,7 +12,7 @@ const Maps = (() => {
     let r; try { r = await fetch(HOST.base + path, { method, cache: "no-store", headers: { ...HOST.headers(), ...(body && !raw ? { "Content-Type": "application/json" } : {}) }, body: body && !raw ? JSON.stringify(body) : body }); } catch { throw new Error("The server did not answer. Try again."); }
     if (raw === "file" && r.ok) return r;
     const out = await r.json().catch(() => null);
-    if (!r.ok) throw Object.assign(new Error((out && out.error && out.error.message) || "The server could not do that."), { code: out && out.error && out.error.code, status: r.status });
+    if (!r.ok) throw Object.assign(new Error((out && out.error && out.error.message) || "The server could not do that."), { code: out && out.error && out.error.code, status: r.status, seen: out && out.error && out.error.seen });
     return out;
   }
 
@@ -68,7 +68,9 @@ const Maps = (() => {
       try { r = await send({ there: "ask" }); } catch (e) {
         if (e.code !== "ALREADY_THERE") throw e;
         const open = place.running !== false, up = open && confirm(e.message + "\n\nOK updates it with your changes. Heroes, doors and what was explored stay.\nCancel asks about adding a second one.");
-        if (up) { try { r = await send({ there: "update" }); } catch (x) { if (x.code !== "CHANGED_IN_GAME") throw x; if (!confirm(x.message + " Update it all the same?")) throw new Error("Nothing was changed."); r = await send({ there: "update", overwrite: true }); } }
+        if (up) for (let yes = {}; !r;) try { r = await send({ there: "update", ...yes }); } catch (x) { // changed once more while the question stood: it is asked again
+          if (x.code !== "CHANGED_IN_GAME" || !x.seen) throw x; if (!confirm(x.message + " Update it all the same?")) throw new Error("Nothing was changed."); yes = { overwrite: x.seen };
+        }
         else if (confirm((open ? "" : e.message + " To update it, open that game first.\n\n") + "Add “" + m.name + "” as a second map, beside the one that is there?")) r = await send({ there: "copy" }); else throw new Error("Nothing was added.");
       }
       if (r.updated) return m.name + " in " + place.name + " is as you have it here now.";

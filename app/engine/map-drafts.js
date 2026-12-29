@@ -302,14 +302,18 @@ function create({ store, kits = [], now = Date.now, alive = () => true, warn = (
     squares: (gameId, projectId, boardId) => { const { columns, rows } = opened(projectOf(gameId, projectId).id, boardId).draft.scene.grid; return [columns, rows]; },
     // where in the game a room was put: { url, name, operationId }, the newest last
     placed: (gameId, projectId, boardId) => ((projectOf(gameId, projectId).releases) || []).filter(r => r.boardId === boardId).map(({ url, name, operationId }) => ({ url, name, operationId })),
+    // the rooms of such a copy that were drawn on in the game since, and are not as the library has them: [[board id, revision]]
+    drawnOn(from, id, gameId, projectId) {
+      const source = projectOf(from, id), copy = projectOf(gameId, projectId), at = (copy.origin && copy.origin.revisions) || {};
+      return source.boards.filter(b => copy.boards.some(c => c.id === b.id)).map(b => [b.id, opened(copy.id, b.id).draft]).filter(([b, had]) => had.revision !== (at[b] || 0) && !isDeepStrictEqual(had.scene, opened(source.id, b).draft.scene)).map(([b, had]) => [b, had.revision]);
+    },
     // Such a copy takes the rooms as the library's map has them now: { revisions: board id -> its revision there }. Rooms that only the copy has
     // stay, and so do its region map and templates. Its undo of a changed room begins anew.
-    renew(from, id, gameId, projectId, { overwrite = false }) {
+    renew(from, id, gameId, projectId) {
       const source = projectOf(from, id), copy = projectOf(gameId, projectId), at = { ...(copy.origin && copy.origin.revisions) }, rooms = new Map(copy.boards.map(b => [b.id, b])), drafts = [], pictures = assetsOf(copy), revisions = {};
       for (const b of source.boards) {
         const { scene } = opened(source.id, b.id).draft, had = rooms.get(b.id) && opened(copy.id, b.id).draft;
         if (had && isDeepStrictEqual(had.scene, scene)) { revisions[b.id] = at[b.id] = had.revision; continue; }
-        if (had && !overwrite && had.revision !== (at[b.id] || 0)) refuse(409, "CHANGED_IN_GAME", "“" + b.name + "” was drawn on in the game itself. An update takes the drawing of your own map instead.");
         revisions[b.id] = at[b.id] = had ? had.revision + 1 : 0; drafts.push([b.id, { ...newDraft(scene), revision: at[b.id] }]);
       }
       if (rooms.size + source.boards.filter(b => !rooms.has(b.id)).length > LIMITS.boards) refuse(507, "TOO_MANY_BOARDS", "A map project holds at most " + LIMITS.boards + " boards.");
