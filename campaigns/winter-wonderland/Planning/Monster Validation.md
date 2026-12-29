@@ -174,3 +174,20 @@ The 22 profiles carry `"statsFrozen": "2026-12-18"`, and the tabletop's tests pi
 | Forsaken Claus: Aura of Lost Hope | 1d6 | 2d6 |
 
 Levels 9–20 of the regular creatures are unchanged; at levels 1–4 no creature has more than 24 HP. The five guardians and Morvanna are unchanged. The 22 profiles are now marked `"statsFrozen": "2026-12-23"`. The figures are estimates from average damage, not yet proven by another playthrough.
+
+## Group sizes, 2026-12-28 (owner approved)
+
+**Issue.** In simulated fights four tired heroes (60% of their hit points, no spell slots) won the fights in the district buildings 87 to 99% of the time at levels 4 to 10, but only 19 to 69% at levels 1 to 3 and 36 to 74% at levels 11 to 20.
+
+**Ruling.** Smaller groups at levels 1 to 3 and 11 to 20. The creatures and their numbers do not change, nor do the guardians. The table of limits is in `../content/README.md`.
+
+| Four tired heroes, fights won | 1 | 2 | 3 | 4 to 10 | 11 | 12 | 13 to 16 | 17 to 20 |
+|---|---|---|---|---|---|---|---|---|
+| District buildings, before | 19% | 41% | 69% | 87 to 99% | 74% | 60% | 49 to 59% | 36 to 41% |
+| District buildings, after | 99% | 91% | 91% | 87 to 99% | 94% | 88% | 83 to 89% | 82 to 87% |
+| Fallen Star Sentinels, before | 2% | 9% | 21% | 39 to 97% | 24% | 12% | 10 to 12% | 4 to 8% |
+| Fallen Star Sentinels, after | 95% | 100% | 87% | 73 to 97% | 89% | 82% | 78 to 84% | 60 to 70% |
+
+A hero alone, fresh, wins 92% or more of these fights with a DM and all of them without one. Three heroes have the hardest time: tired, 70 to 84% in the district buildings at levels 2 to 5, 9, 10 and 12 to 20.
+
+Each number is from 500 simulated fights for a room (`docs/fight-simulator.md` of the tabletop), with the creature numbers smoothed between levels 8 and 12. The heroes are a model with no magic items, on open ground. A playthrough has not confirmed it yet.

@@ -12,6 +12,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const S = require("../app/engine/fight-simulator.js");
 const Spawn = require("../app/engine/encounter-spawn.js");
+const Encounters = require("../app/engine/encounters.js");
 const ROOT = path.resolve(__dirname, "..");
 
 const read = file => JSON.parse(fs.readFileSync(file, "utf8"));
@@ -28,10 +29,11 @@ const profilesOf = dir => new Map(fs.readdirSync(dir).filter(f => f.endsWith(".j
 // The places of a campaign's encounter tables (content/encounters.json): who waits there, with the die of each one's share.
 // Places with the same creatures and the same limits are one row. one: a guardian or boss, exactly one of it.
 function placesOf(campaign) {
-  const maps = new Map(), out = new Map();
-  for (const t of read(path.join(ROOT, "campaigns", campaign, "content/encounters.json")).tables) for (const [name, m] of Object.entries(t.maps)) {
+  const maps = new Map(), out = new Map(), file = read(path.join(ROOT, "campaigns", campaign, "content/encounters.json")), bad = m => { throw new Error(m); };
+  for (const t of file.tables) for (const [name, m] of Object.entries(t.maps)) {
     const key = m.area ? name + " / " + t.creature : name; if (!maps.has(key)) maps.set(key, []);
-    maps.get(key).push({ creature: t.creature, die: Number(/d(\d+)/.exec(t.number || "1d4")[1]), ...(m.area ? { area: true } : {}), ...(m.one ? { one: true } : {}), ...(t.perHero ? { perHero: t.perHero } : {}), ...(t.most ? { most: t.most } : {}) });
+    maps.get(key).push({ creature: t.creature, die: Number(/d(\d+)/.exec(t.number || "1d4")[1]), ...(m.area ? { area: true } : {}), ...(m.one ? { one: true } : {}), ...(t.perHero ? { perHero: t.perHero } : {}), ...(t.most ? { most: t.most } : {}),
+      ...(!m.area && !m.one && (t.spawn || file.spawn) ? { spawn: Encounters.bands(t.spawn || file.spawn, t.name, bad) } : {}) });
   }
   for (const [name, who] of maps) { const key = JSON.stringify(who); if (!out.has(key)) out.set(key, { name, who, maps: [] }); out.get(key).maps.push(name); }
   return [...out.values()];
@@ -42,7 +44,7 @@ function groupAt(place, profiles, level, heroes, { rule, noDM = false } = {}) {
   const make = w => { const p = profiles.get(w.creature), one = form => S.creature(p, level, { heroes, form, noDM }); if (!p) throw new Error("No profile for " + w.creature); return p.forms && p.forms.length ? FORMS.map(one) : [one()]; };
   const kinds = place.who.map(w => [make(w), w.die]), first = place.who[0];
   return R => {
-    let n = first.one ? 1 : first.area ? (heroes >= 5 ? S.d(R, 2) : 1) : S.population(R, heroes, rule || S.SPAWN.now, { level });
+    let n = first.one ? 1 : first.area ? (heroes >= 5 ? S.d(R, 2) : 1) : S.population(R, heroes, rule || Encounters.ruleAt(first.spawn, level) || S.SPAWN.now, { level });
     if (!first.one && first.perHero) n = Math.min(n, first.perHero * heroes);
     if (first.most && level <= first.most.toLevel) n = Math.min(n, first.most.count);
     return S.groupOf(R, n, kinds).map(list => (list.length > 1 ? list[S.d(R, list.length) - 1] : list[0]).make());
