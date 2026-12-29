@@ -13156,10 +13156,9 @@ function route(req, res, url, p) {
       try { return v1Json(res, 200, scalingPreview(input)); } catch (e) { return fail(res, 400, "BAD_REQUEST", e.message); }
     }, "A scaling preview is 500 KB at most.");
   }
-  const scaledOne = p.match(/^\/api\/scaling\/kept\/([0-9a-f]{32})$/);
-  if (scaledOne && req.method === "GET") {
+  if (p.startsWith("/api/scaling/kept/") && req.method === "GET") {
     if (!mapDM(req)) return fail(res, 403, "DM_REQUIRED", "DM connection required");
-    const c = scaledEntry(scaledOne[1]); return c ? v1Json(res, 200, c) : fail(res, 404, "NOT_FOUND", "No creature keeps these numbers now.");
+    const c = scaledEntry(p.slice(18)); return c ? v1Json(res, 200, c) : fail(res, 404, "NOT_FOUND", "No creature keeps these numbers now.");
   }
   // The saved heroes a connected screen, or the Character Builder page, is offered (docs/saved-heroes.md).
   if (p === "/api/saved-heroes" && req.method === "GET") {
