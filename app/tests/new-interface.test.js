@@ -135,6 +135,6 @@ test("every page, and every script that draws controls, has a place", () => {
 
 test("the new interface's styles touch nothing unless it was chosen, and its files need no inline style or script", () => {
   const css = file("shell/shell.css").replace(/\/\*[\s\S]*?\*\//g, "");
-  for (const m of css.matchAll(/([^{}]+)\{/g)) if (!m[1].trim().startsWith("@")) for (const s of m[1].split(",")) assert.match(s.trim(), /^body\.ui-new\b/);
-  for (const n of ["choice.js", "shell.js"]) assert.doesNotMatch(file("shell/" + n), /\.cssText|setAttribute\("style"|\bon[a-z]+=|innerHTML/);
+  for (const m of css.matchAll(/([^{}]+)\{/g)) if (!m[1].trim().startsWith("@")) for (const s of m[1].split(/,(?![^(]*\))/)) assert.match(s.trim(), /^body\.ui-new\b/);
+  for (const n of ["choice.js", "shell.js", "parts.js", "sample.js"]) assert.doesNotMatch(file("shell/" + n), /\.cssText|setAttribute\("style"|\bon[a-z]+=|innerHTML/);
 });

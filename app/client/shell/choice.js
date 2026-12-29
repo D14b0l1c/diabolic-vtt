@@ -6,7 +6,7 @@
   if (typeof module === "object" && module.exports) module.exports = factory();
   else { root.UiChoice = factory(); root.UiChoice.start(document, window); }
 })(typeof globalThis === "object" ? globalThis : this, function () {
-  const KEY = "dvtt-ui", SCRIPTS = Object.freeze(["shell/places.js", "shell/shell.js"]), STYLE = "shell/shell.css";
+  const KEY = "dvtt-ui", SCRIPTS = Object.freeze(["shell/places.js", "shell/parts.js", "shell/shell.js"]), STYLE = "shell/shell.css";
   const read = store => { try { return store.getItem(KEY) === "new" ? "new" : "old"; } catch { return "old"; } };
   // the old screens are no entry at all, so a browser that went back is as it was before; false: this browser keeps nothing
   const write = (store, choice) => { try { if (choice === "new") store.setItem(KEY, "new"); else store.removeItem(KEY); return true; } catch { return false; } };

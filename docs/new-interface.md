@@ -1,8 +1,8 @@
 # The new interface beside the present one
 
 The screens are being reorganized: five sections (Home, Play, Create, Library, Settings) and a table with more room for the
-map. It is built in steps, and until it is finished the present screens stay the ones everybody gets. **So far there is only
-the switch and the plan of places; the new screens look like the old ones.**
+map. It is built in steps, and until it is finished the present screens stay the ones everybody gets. **So far there are
+the switch, the plan of places and the shared parts; the new screens still look like the old ones.**
 
 ## Trying it
 
@@ -21,6 +21,8 @@ Nothing about a game depends on the choice. The server's addresses, the rights a
 - **`shell/choice.js`** offers the choice, and loads the rest only in a browser that chose the new screens.
 - **`shell/places.js`** says where every present panel goes, for the DM and for a player. Panels move whole, with their ids, so
   the scripts that find a control by its id keep working.
+- **`shell/parts.js`** has the [shared parts](ui-design-system.md#parts-of-the-new-screens) every new screen is made of. With the switch on,
+  `/shell/parts.html` shows them with made-up things: a list, an editor, the DM's and a player's table and a TV.
 - **`shell/shell.js`** is the frame that will move them. It only marks the page (`body.ui-new`) so far.
 - **`shell/shell.css`** holds the new frame's styles. Every rule begins with `body.ui-new` and uses the tokens of the
   [design system](ui-design-system.md).
