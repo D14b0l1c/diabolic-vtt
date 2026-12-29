@@ -63,6 +63,7 @@ const VillainPowers = require("./engine/villain-powers.js"); // what the summoni
 const EssencePowers = require("./engine/essence-powers.js"); // what an absorbed Essence does for its hero (the Essence note's Power lines)
 const NightRun = require("./engine/night-run.js"); // a night that plays by itself (content/no-dm-night.json)
 const Encounters = require("./engine/encounters.js"); // monsters the table rolls and places (content/encounters.json)
+const RestRules = require("./engine/rest-rules.js"); // where the heroes may rest and which fights are warned of (content/rest-rules.json)
 const RoomMaterials = require("./engine/room-materials.js"); // what belongs to each map (content/room-materials.json)
 const GoalRules = require("./engine/goal-rules.js"); // Phase 10: goals that open or resolve by themselves
 const Authentication = require("./engine/authentication.js");
@@ -3394,6 +3395,12 @@ function npcDo(a, who) {
   if (!option) return { message: "You cannot do that from here." };
   const { ctx, npc } = found, hero = ctx.hero, words = clean(a.say, 200).trim(), said = words ? ` "${words}"` : "";
   const step = option.story;
+  // a choice that brings on a hard fight is asked about first
+  const major = step && (step.ending ? "ending:" + step.ending : step.marks && typeof wakesGuardian === "function" ? wakesGuardian(npc.map, step.marks) : "");
+  if (major && !(step.ending && (!endingGathered(endingData()) || state.init[npc.map]))) {
+    const first = typeof majorFirst === "function" && majorFirst(hero, major, { npc: { npcId: a.npcId, key: a.key, say: a.say } });
+    if (first) { save(); broadcastState(); return first; }
+  }
   if (step && step.ending !== undefined) return endingAsked(step.ending, hero.name);
   if (step && step.event) {
     const here = state.sheets.filter(sh => !sh.role && (sh.room || state.map) === npc.map);
@@ -3588,6 +3595,7 @@ function viewFor(c, sight = sightFor(c)) {
   if (!c.dm && !base.storyNow && typeof nextStepFor === "function" && typeof CONTENT !== "undefined") { const next = nextStepFor(c); if (next) base.storyNow = next; }
   if (!c.dm && typeof noDM === "function" && noDM()) base.selfRun = true; // the table runs itself: the next step pops up on the player's screen
   if (!c.dm && typeof nightView === "function" && typeof CONTENT !== "undefined") { const v = nightView(c); if (v) base.night = v; }
+  if (!c.dm && typeof restView === "function" && typeof CONTENT !== "undefined") { const v = restView(c); if (v) base.restOff = v; }
   if (!c.dm && typeof storyTarget === "function" && typeof CONTENT !== "undefined" && storyTarget()) base.storyTarget = storyTarget();
   if (c.dm && typeof finaleHides === "function" && typeof CONTENT !== "undefined") {
     const unseen = t => finaleHides("tokens", t.name, t.hidden === true);
@@ -6696,7 +6704,7 @@ var Powers = require("./engine/play-powers.js").create({
   monsterSave: (m, abil) => roll(d20Plus(Number((monsterNumbers(m).saves || {})[abil]) || 0)).total,
   packStats: t => { const p = packProfileFor(t); return p ? packShown(t, p) : null; }, profile: name => (profileOf(name) || {}).data || null, scalingDC: data => Scaling.saveDC(data, monsterL()).dc, fitMoves: (t, moves) => groupMoves(t, moves), moveUsed: t => { const it = state.init[t.map]; if (it && t.group && t.kind !== "villain") it.groupPower = true; }, alsoAttacks: t => !!(t.group && t.kind === "villain") || bossAlso(t),
   villainMoves: t => { const kit = villainKit(t), it = state.init[t.map]; return kit ? VillainPowers.rotate(kit.moves, it ? Math.floor(it.round / 2) : 0) : []; },
-  tooSet: t => tooSetToCalm(t), pickUp: sh => pickUpThrown(sh), spellMove, pay: payMove, spellReady, spendSpell, spareWeapons, draw: drawWeapon, restPlay: restHeroPlay, restoreSlot, slotSpent, giveBack, longRest: sh => nightRest(sh), restOff: (sh, kind) => (typeof nightRestOff === "function" && nightRestOff(sh, kind)) || (typeof atlasNoRest === "function" ? atlasNoRest(sh) : ""), rested: sh => { if (typeof nightSlept === "function") nightSlept(sh); },
+  tooSet: t => tooSetToCalm(t), pickUp: sh => pickUpThrown(sh), spellMove, pay: payMove, spellReady, spendSpell, spareWeapons, draw: drawWeapon, restPlay: restHeroPlay, restoreSlot, slotSpent, giveBack, longRest: sh => nightRest(sh), restOff: (sh, kind) => restRefused(sh, kind), rested: sh => { if (typeof nightSlept === "function") nightSlept(sh); },
   light: sh => { (state.carriedLights = state.carriedLights || {})[sh.id] = "light"; }, reveal: revealNear, openNear, push: pushAway,
   endConcentration: t => concentrationEnd(effectTarget(t), "dispelled", "it was dispelled"),
   lasting: sheetId => [...essenceBoons(sheetId), ...thingBoons(sheetId)], granted: sh => [...essenceButtons(sh), ...(typeof LorePlay !== "undefined" ? LorePlay.buttons(sh) : [])], // an absorbed Essence's power (engine/essence-powers.js), and the lore boosts
@@ -6864,6 +6872,8 @@ function exitAnswer(a, who) {
   if (own && own.id === a.id) return leaveAnswer(sh, own, a.key);
   const woke = sh && (state.wakeAsks || {})[sh.id];
   if (woke && woke.id === a.id) return wakeAnswer(sh, a.key);
+  const major = sh && (state.majorAsks || {})[sh.id];
+  if (major && major.id === a.id) return majorAnswer(sh, major, a, who);
   const notice = sh && (state.noticeAsks || []).find(n => n.id === a.id && n.viewer === sh.id);
   if (notice) return noticeAnswer(sh, notice);
   if (sh && String(a.id).startsWith("rejoin:")) return rejoinAnswer(sh, a.key);
@@ -6941,6 +6951,7 @@ function storyGo(sh) {
   const go = storyGoFor(sh), map = sh && mapOfHero(sh);
   if (!go) return { message: "That moment has passed." };
   const down = friendDown(sh, map); if (down) return downWords(down);
+  const first = typeof majorFirst === "function" && majorFirst(sh, "map:" + go.place.map, { story: true }); if (first) return first;
   const band = bandOf(sh.id);
   const came = state.sheets.filter(o => !o.role && o.id !== sh.id && o.hp > 0 && sheetToken(o) && mapOfHero(o) === map && sameGroup(band, o));
   if (state.exitAsk) delete state.exitAsk;
@@ -6979,6 +6990,8 @@ function placeAnswer(sh, key) {
     encounterArrives(ahead);
     return { went: sh.id, message: "Something is on the road! Beat it, then keep going." };
   }
+  // (asked only when nothing is on the road: after a fight there, "Keep going" asks, with the heroes as they are by then)
+  const first = typeof majorFirst === "function" && majorFirst(sh, "map:" + place.map, { place: key }); if (first) return first;
   leaveFor(sh, place.id, place.map, undefined, came);
   return { went: sh.id, message: "You go to " + place.name + "." };
 }
@@ -6998,7 +7011,10 @@ function onwardFor(sh) {
 function onwardAnswer(sh, key) {
   const on = onwardFor(sh), map = mapOfHero(sh);
   if (!on || !on.clear) return { message: "That moment has passed." };
-  if (key === "go") { const down = friendDown(sh, map); if (down) return downWords(down); }
+  if (key === "go") {
+    const down = friendDown(sh, map); if (down) return downWords(down);
+    const first = typeof majorFirst === "function" && majorFirst(sh, "map:" + on.place.map, { onward: true }); if (first) return first;
+  }
   const mates = state.sheets.filter(o => !o.role && o.id !== sh.id && o.hp > 0 && sheetToken(o) && mapOfHero(o) === map && (state.onward || {})[o.id] === on.place.id);
   for (const o of [sh, ...mates]) delete state.onward[o.id];
   if (key !== "go") return { message: "You stay here." };
@@ -7093,8 +7109,11 @@ function groupAsks(sh) {
   else if (lead && x.ask.includes(sh.id) && !x.joins.includes(sh.id) && !x.stays.includes(sh.id)) out.exit = { id: x.id, text: `${lead.name} is going to ${publicRoomLabel(x.map, "the next place")}. Go together?`, options: [{ key: "join", label: "Go", sub: "Go together", pick: true }, { key: "stay", label: "Stay", sub: "" }] };
   const woke = (state.wakeAsks || {})[sh.id];
   // (never during a fight where the hero stands: it comes when the fight is over; one asked for being hurt goes once the hero is better)
-  if (woke && !out.exit && Date.now() - woke.at < 600000 && !state.init[mapOfHero(sh)] && sh.hp > 0 && !(woke.hurt && sh.hp * 2 > sh.hpMax)) out.exit = woke.party ? { id: woke.id, text: restWords(sh, woke), options: REST_CHOICES }
-    : { id: woke.id, text: woke.hurt ? `The fight is over. You are hurt: ${sh.hp} of ${sh.hpMax} HP. Rest to feel better?` : WOKE, options: [{ key: "rest", label: "Rest", sub: "Feel better", pick: true }, { key: "later", label: "Not now", sub: "" }] };
+  if (woke && !out.exit && Date.now() - woke.at < 600000 && !state.init[mapOfHero(sh)] && sh.hp > 0 && !(woke.hurt && sh.hp * 2 > sh.hpMax)) out.exit = restAsk(sh, woke);
+  // a hard fight comes next: the one who leads the way there is asked first (dropped when that hero is somewhere else by now)
+  const major = (state.majorAsks || {})[sh.id];
+  if (major && major.from !== mapOfHero(sh)) delete state.majorAsks[sh.id];
+  else if (major && !state.init[major.from]) out.exit = { id: major.id, text: major.text, options: majorChoices(sh) };
   const own = (state.leaveAsks || {})[sh.id];
   if (own) out.exit = { id: own.id, text: own.text, options: own.choice ? Sneak.exitOptions(exitPreferred(sh)) : [{ key: "go", label: "Go", sub: "" }, { key: "stay", label: "Stay", sub: "" }] };
   const away = !out.exit && partyElsewhere(sh);
@@ -8851,7 +8870,7 @@ function act(a) {
       if (a.mode === "damage" && typeof concentrationDamage === "function") concentrationDamage("sheet:" + sh.id, amount); // a concentrating hero is asked for a save
       break;
     }
-    // sheetRest { id }: a long rest
+    // sheetRest { id, kind }: a long rest, or with kind "short" a short one
     case "sheetRest": {
       if (a.party === "rest" || a.party === "offer") { if (!dm) throw dmRequired(); reply = partyRest(a.party); break; }
       const sh = state.sheets.find(x => x.id === a.id);
@@ -8859,7 +8878,14 @@ function act(a) {
       // a player's hero does not sleep in the middle of a fight (the DM's own rest is the DM's call)
       if (!dm && state.tokens.some(t => t.sheetId === sh.id && state.init[t.map])) { reply = { message: "You can rest when the fight is over." }; break; }
       if (typeof atlasNoRest === "function" && atlasNoRest(sh)) { reply = { message: atlasNoRest(sh) }; break; }
-      if (!dm && typeof nightRestOff === "function") { const off = nightRestOff(sh, "long"); if (off) { reply = { message: off }; break; } nightSlept(sh); }
+      const short = a.kind === "short";
+      if (!dm && typeof restRefused === "function") { const off = restRefused(sh, short ? "short" : "long"); if (off) { reply = { message: off }; break; } }
+      if (short) {
+        if (!(sh.hp > 0)) { reply = { message: `${sh.name} is down and cannot take a short rest.` }; break; }
+        if (state.tokens.some(t => t.sheetId === sh.id && state.init[t.map])) { reply = { message: "You can rest when the fight is over." }; break; }
+        reply = shortRestTold(sh); break;
+      }
+      if (!dm && typeof nightSlept === "function") nightSlept(sh);
       if (typeof nightRest === "function") nightRest(sh);
       else { require("./client/sheet-sync.js").longRest(sh); sh.rev = (sh.rev || 0) + 1; }
       break;
@@ -9345,7 +9371,7 @@ function act(a) {
       if (typeof forgetExplored === "function") forgetExplored(); // a new night: nothing is explored yet
       const first = (catalog().maps[0] || {}).url || state.map;
       state.campaign = { round: 0, trust: 0, essences: [], clues: [false, false, false, false, false], lockL: null };
-      state.expedition = null; for (const k of ["sneak", "night", "rolledRooms", "reactions", "pendingHit", "monsterTurn", "monsterMove", "moveRound", "fall", "rescue", "leftSaid", "behind", "askedOf", "placeShut", "onward", "counted", "bands", "exitAsk", "leaveAsks", "joinAsks", "loreDone", "guided", "guidedDue", "catalogNotes", "boons", "shapes", "timed", "hitDice", "picked", "dmAsks", "ammoUsed", "potionsUsed", "inspired", "atlas"]) delete state[k]; state.visits = {}; state.progress = {}; state.counterplay = {}; state.init = {}; state.encounterRolls = []; state.monsterCombatRolls = [];
+      state.expedition = null; for (const k of ["sneak", "night", "rolledRooms", "reactions", "pendingHit", "monsterTurn", "monsterMove", "moveRound", "fall", "rescue", "leftSaid", "behind", "askedOf", "placeShut", "onward", "counted", "bands", "exitAsk", "leaveAsks", "joinAsks", "majorAsks", "majorSaid", "loreDone", "guided", "guidedDue", "catalogNotes", "boons", "shapes", "timed", "hitDice", "picked", "dmAsks", "ammoUsed", "potionsUsed", "inspired", "atlas"]) delete state[k]; state.visits = {}; state.progress = {}; state.counterplay = {}; state.init = {}; state.encounterRolls = []; state.monsterCombatRolls = [];
       // every active effect ends with the campaign, and so does the record of ended ones
       if (state.effects && state.effects.concentration) for (const k of Object.keys(state.effects.concentration.by)) { const t = effectToken(k); if (t && Array.isArray(t.conds)) t.conds = t.conds.filter(c => c !== "concentrating"); }
       if (state.effects) { const n = state.effects.ledger.effects.length; delete state.effects; if (n) chat({ sys: true, secret: true, text: `🔒 ${n} active ${n === 1 ? "effect" : "effects"} ended: the campaign was reset.` }); }
@@ -10278,7 +10304,8 @@ function heroCounts(sh) { return !sh.role && !(typeof isAway === "function" && i
 function encounterComes(map, tables = encounterTables(map)) {
   const table = tables.find(t => !t.maps[map].area) || tables[0];
   if (!table || state.tokens.some(t => encounterOwn(t, map, tables) && !(t.hp <= 0))) return false;
-  return !((state.rolledRooms || []).includes(map) && (table.maps[map].once || noDM()));
+  // (a campaign whose rest rules say so keeps a cleared map clear with a DM at the table too)
+  return !((state.rolledRooms || []).includes(map) && (table.maps[map].once || noDM() || (typeof restRules === "function" && (restRules() || {}).stay)));
 }
 // The maps where that is so, for the DM's screen: it asks before a button sends heroes there. Which creatures and how many
 // stays unknown until the dice are rolled.
@@ -10611,6 +10638,9 @@ function walkThrough(t, was, ordered) {
   if (exit.closed && (exitDoor(exit.to, exit.closed.door) || {}).state === "closed") ({ to: map, arrive: at } = exit.closed);
   // the lair exit seal: a spot with no door (a trapdoor, a passage not yet there) simply does nothing while it holds
   if (typeof sealedDepartures === "function" && sealedDepartures([sh], map)) { if (!exit.door) return null; Object.assign(t, was); return { message: LairExitSeal.MESSAGE }; }
+  // a hard fight waits there: asked first. The hero stays where the walk began until it is answered
+  const first = typeof majorFirst === "function" && majorFirst(sh, "map:" + map, { exit: { map: exit.map, to: exit.to, name: exit.name || "", stop: exit.stop || "" } });
+  if (first) { Object.assign(t, was); return first; }
   // with no DM, whoever leaves asks the others of the group first ("Who's with me?")
   if (state.leaveAsks) delete state.leaveAsks[sh.id];
   // the one leaving chooses first: ask the others along, or go alone without a word
@@ -14847,7 +14877,7 @@ function rescueParty(only) {
   state.joinAsks = (state.joinAsks || []).filter(j => !ids.has(j.from) && !ids.has(j.leader));
   state.dmAsks = (state.dmAsks || []).filter(x => !ids.has(x.death) && !rooms.has(x.map));
   for (const sh of fallen) {
-    for (const k of ["leaveAsks", "sneak"]) if (state[k]) delete state[k][sh.id];
+    for (const k of ["leaveAsks", "majorAsks", "sneak"]) if (state[k]) delete state[k][sh.id];
     if (state.travel && state.travel.heroes) delete state.travel.heroes[sh.id];
     nightRest(sh);
     if (state.wakeAsks) delete state.wakeAsks[sh.id];
@@ -14855,6 +14885,7 @@ function rescueParty(only) {
     for (const c of state.sheets) if (companionHero(c) === sh && !(c.hp > 0)) nightRest(c);
   }
   endingRetreat(foes);
+  delete state.majorSaid; // the way back to the fight that was lost is asked about again
   trackRound();
   const name = publicRoomLabel(home, "").replace(/^\d+ /, ""), place = !name || /^start$/i.test(name) ? "back where the adventure began" : "in the " + name;
   tellRescue("safe", `Help came! Your heroes wake up safe ${place}, rested and healthy. You keep everything you found.` +
@@ -14879,19 +14910,114 @@ function restOffer(map) {
   const calm = !(typeof nightOn === "function" && nightOn()) && !foesNearOn(map, true).length;
   for (const sh of state.sheets.filter(s => !s.role && s.hp > 0 && sheetToken(s) && mapOfHero(s) === map)) {
     if (asks[sh.id]) asks[sh.id].at = Date.now();
+    else if (calm && campaignRestOff(sh, "long") && campaignRestOff(sh, "short")) continue; // no place to rest: nothing is offered
     else if (calm) asks[sh.id] = { id: crypto.randomUUID(), at: Date.now(), party: true };
   }
 }
 // The words and the two answers of "Rest now?": after a fight, or when the DM offers a long rest to everyone.
 const REST_CHOICES = [{ key: "rest", label: "Rest now", sub: "Sleep and wake at full health", pick: true }, { key: "later", label: "Keep going", sub: "" }];
-const restWords = (sh, ask) => (ask.offered ? "A long rest is offered." : "The fight is over.") + (sh.hpMax > 0 && sh.hp * 2 <= sh.hpMax ? ` You are hurt: ${sh.hp} of ${sh.hpMax} HP.` : "")
+const restWords = (sh, ask) => (ask.offered ? "A long rest is offered." : ask.before ? "A hard fight comes next." : "The fight is over.") + (sh.hpMax > 0 && sh.hp * 2 <= sh.hpMax ? ` You are hurt: ${sh.hp} of ${sh.hpMax} HP.` : "")
   + (state.tokens.some(t => t.follows && t.map === mapOfHero(sh) && isFoeToken(t) && !t.hidden && standing(t)) ? " A monster still follows you." : "") + " Rest now?";
+// The question and its answers on this hero's screen. Where the campaign says who may rest where (content/rest-rules.json) the
+// answers are the rests that can be had here, and the words say why not; what the DM offers can always be taken.
+function restAsk(sh, ask) {
+  const off = kind => (ask.offered ? "" : campaignRestOff(sh, kind)), long = off("long"), short = off("short");
+  const party = !!ask.party, text = party ? restWords(sh, ask) : ask.hurt ? `The fight is over. You are hurt: ${sh.hp} of ${sh.hpMax} HP. Rest to feel better?` : WOKE;
+  const options = party ? REST_CHOICES : [{ key: "rest", label: "Rest", sub: "Feel better", pick: true }, { key: "later", label: "Not now", sub: "" }];
+  if (!restRules()) return { id: ask.id, text, options };
+  const said = !long ? text : `${text.replace(/ (Rest now\?|Rest to feel better[.?])$/, "")} ${long}${short ? "" : " A short rest is fine here."}`;
+  const shorter = short ? [] : [{ key: "short", label: "Short rest", sub: "An hour: your hit dice heal you", ...(long ? { pick: true } : {}) }];
+  return { id: ask.id, text: said, options: [...(long ? [] : [options[0]]), ...shorter, long && short ? { key: "later", label: "OK", sub: "" } : options[1]] };
+}
+function shortRestTold(sh) { const message = Powers.shortRest(sh); chat({ sys: true, text: message }); return { message }; }
+// ----- where the campaign lets the heroes rest, and the hard fights it warns of (engine/rest-rules.js; content/rest-rules.json) -----
+// Read again when the file or the maps change.
+var restFile; // var: read by functions that may run before this line is reached
+function restRules() {
+  if (typeof CONTENT === "undefined" || typeof RestRules === "undefined") return null; // (tests run parts of this file on their own)
+  const file = path.join(CONTENT, RestRules.FILE);
+  let at = -1; try { at = fs.statSync(file).mtimeMs; } catch { return null; }
+  const maps = catalog().maps, key = [file, at, maps.map(m => m.url).join("|")].join("|");
+  if (restFile?.key === key) return restFile.rules;
+  let rules = null;
+  try { rules = RestRules.normalize(JSON.parse(fs.readFileSync(file, "utf8")), name => maps.find(m => m.name === name)?.url || "", m => console.error(RestRules.FILE + ": " + m)); }
+  catch (e) { console.error(RestRules.FILE + " was not used: " + e.message); }
+  restFile = { key, rules };
+  return rules;
+}
+// Is nothing hostile left on this map? What sleeps until its puzzle is done, keeps to its own chamber or cannot reach anybody is
+// no threat. With no DM what lies in wait counts too (a DM knows of it, and is not given away). away: a map the heroes are not
+// on, which must also have been visited when the table's dice still have monsters for it.
+function mapSecure(map, away) {
+  if (away && state.autoFight !== false && encounterTables(map).length && !(state.rolledRooms || []).includes(map)) return false;
+  return !state.init[map] && !state.tokens.some(t => t.map === map && isFoeToken(t) && standing(t) && !asleep(t) && !t.waits && !t.lost && !(t.conds || []).includes("charmed")
+    && (!t.hidden || (alone() && (t.ambush || placedLurker(t)) && !reserved(t))));
+}
+// why the campaign does not let this hero rest where it stands, and why any rule of the game does not; "" when it may
+function campaignRestOff(sh, kind) {
+  const rules = restRules(); if (!rules || !sheetToken(sh)) return "";
+  return RestRules.refusal(rules, kind, mapOfHero(sh), mapSecure, m => publicRoomLabel(m, "the next room").replace(/^\d+ /, ""));
+}
+const restRefused = (sh, kind) => (typeof nightRestOff === "function" && nightRestOff(sh, kind)) || (typeof atlasNoRest === "function" && atlasNoRest(sh)) || campaignRestOff(sh, kind);
+// for a player's screen: why its hero cannot rest here, by kind (outside a fight, which the screen knows of itself)
+function restView(c) {
+  const sh = doorHero(c); if (!sh || !sheetToken(sh) || state.init[mapOfHero(sh)]) return null;
+  const long = restRefused(sh, "long"), short = restRefused(sh, "short");
+  return long || short ? { ...(long ? { long } : {}), ...(short ? { short } : {}) } : null;
+}
+// ----- before a hard fight -----
+// key: "map:<address>", "guardian:<address>" or "ending:<step>". The hero who leads the way there is asked once: go on, rest first (where
+// that can be done here) or not yet. go: what was pressed, done again on "Go on". null when there is nothing to ask.
+function majorFirst(sh, key, go) {
+  const rules = restRules();
+  if (!rules || !rules.major.has(key) || !guiding() || !screenOf(sh.id) || (state.majorSaid || []).includes(key)) return null;
+  const map = key.startsWith("map:") ? key.slice(4) : "", here = mapOfHero(sh);
+  // (a map whose fight has been fought asks nothing: only what is still to come, or still stands there awake)
+  if (map && (state.autoFight === false || !(encounterComes(map) || !mapSecure(map)))) return null;
+  const text = RestRules.warning(rules.major.get(key), majorGroup(sh));
+  (state.majorAsks = state.majorAsks || {})[sh.id] = { id: crypto.randomUUID(), at: Date.now(), key, from: here, text, go };
+  return { message: "A hard fight comes next. Are you ready?" };
+}
+// "guardian:<address>" when this event is the last one a guardian that still sleeps on the map waits for, else ""
+function wakesGuardian(map, event) {
+  const wakes = state.tokens.some(t => { const g = t.map === map && isFoeToken(t) && standing(t) && asleep(t); return g && g.until.includes(event) && g.until.every(e => e === event || happened(e)); });
+  return wakes ? "guardian:" + map : "";
+}
+// the hero and everyone of its group beside it
+const majorGroup = sh => { const map = mapOfHero(sh), band = bandOf(sh.id); return [sh, ...state.sheets.filter(o => !o.role && o.id !== sh.id && sheetToken(o) && !isAway(o) && mapOfHero(o) === map && sameGroup(band, o))]; };
+function majorChoices(sh) {
+  const rest = !restRefused(sh, "long") || !restRefused(sh, "short");
+  return [{ key: "go", label: "Go on", sub: "We are ready" }, ...(rest ? [{ key: "rest", label: "Rest first", sub: "Everyone here is asked" }] : []), { key: "stay", label: "Not yet", sub: rest ? "" : "This is no place to rest" }];
+}
+function majorAnswer(sh, ask, a, who) {
+  delete state.majorAsks[sh.id];
+  const here = mapOfHero(sh);
+  if (here !== ask.from || state.init[here]) return { message: "That moment has passed." };
+  if (a.key === "rest") {
+    if (restRefused(sh, "long") && restRefused(sh, "short")) return { message: restRefused(sh, "long") };
+    const asks = state.wakeAsks = state.wakeAsks || {};
+    for (const o of majorGroup(sh)) if (o.hp > 0) asks[o.id] = { id: crypto.randomUUID(), at: Date.now(), party: true, before: true };
+    return { message: "Each of you chooses: rest, or keep going." };
+  }
+  if (a.key !== "go") return { message: "You wait." };
+  state.majorSaid = [...new Set([...(state.majorSaid || []), ask.key])].slice(-200);
+  const go = ask.go || {};
+  if (go.story) return storyGo(sh);
+  if (go.place) return placeAnswer(sh, go.place);
+  if (go.onward) return onwardAnswer(sh, "go");
+  if (go.npc) return npcDo({ ...go.npc, connection: a.connection }, who);
+  const t = sheetToken(sh), exit = go.exit && ((exitData() || {}).exits || []).find(e => e.map === go.exit.map && e.to === go.exit.to && (e.name || "") === go.exit.name && (e.stop || "") === go.exit.stop);
+  return (t && exit && walkThrough(t, { x: t.x, y: t.y }, exit)) || { message: "That moment has passed." };
+}
 function wakeAnswer(sh, key) {
   // (pressed as a fight began: the question stays, and comes back when the fight is over)
   if (key === "rest" && state.init[mapOfHero(sh)]) return { message: "Not in the middle of a fight. You can rest when it is over." };
   if (key === "rest" && typeof atlasNoRest === "function" && atlasNoRest(sh)) return { message: atlasNoRest(sh) };
   const ask = state.wakeAsks[sh.id] || {};
+  const off = (key === "rest" || key === "short") && !ask.offered ? campaignRestOff(sh, key === "rest" ? "long" : "short") : "";
+  if (off) return { message: off }; // (something came in since: the question stays and says so)
   delete state.wakeAsks[sh.id];
+  if (key === "short" && restRules()) return state.init[mapOfHero(sh)] ? { message: "Not in the middle of a fight. You can rest when it is over." } : shortRestTold(sh);
   if (key !== "rest") { if (ask.offered) chat({ sys: true, secret: true, text: `${sh.name} keeps going: no rest.` }); return { message: "You can rest later, under My hero." }; }
   nightRest(sh);
   if (ask.party) chat({ sys: true, text: `${sh.name} takes a long rest.` });
@@ -14965,7 +15091,7 @@ function stepOut(sh, kicked) {
   // a hit that waited for this hero's answer lands as it is; every other question to it is dropped
   if (state.pendingHit && state.pendingHit.sheetId === sh.id) { try { act({ type: "fightDefend", id: state.pendingHit.id, key: "take" }, TABLE); } catch {} if (state.pendingHit && state.pendingHit.sheetId === sh.id) delete state.pendingHit; }
   if (state.reactions) state.reactions = state.reactions.filter(r => r.sheetId !== sh.id);
-  for (const key of ["leaveAsks", "wakeAsks"]) if (state[key]) delete state[key][sh.id];
+  for (const key of ["leaveAsks", "wakeAsks", "majorAsks"]) if (state[key]) delete state[key][sh.id];
   if (state.joinAsks) state.joinAsks = state.joinAsks.filter(j => j.from !== sh.id && j.leader !== sh.id);
   if (state.exitAsk) { const x = state.exitAsk; if (x.leader === sh.id) delete state.exitAsk; else x.ask = x.ask.filter(id => id !== sh.id); }
   (state.away = state.away || {})[sh.id] = { at: Date.now(), ...(kicked ? { kicked: true } : {}), tokens };

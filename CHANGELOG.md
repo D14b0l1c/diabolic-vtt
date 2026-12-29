@@ -8,6 +8,8 @@ Campaign packs have their own versions and notes in their folders under `campaig
 
 ### Added
 
+- **Resting where the campaign allows it** ([how](docs/campaign-authoring.md#resting-and-hard-fights)): a campaign can say where the heroes may take a short or a long rest and which rooms must be cleared first, with a DM or without one. Winter Wonderland does. Players have a **Short rest** button under **My hero**, and are told why when a place is not safe.
+- **A warning before a hard fight:** where the campaign says so, the players are told who is hurt and choose to go on, rest first or wait. Resting is always the players' choice.
 - **Change a room while you play:** **Change this room** in the Map tab of a game being played shows the building tools, so walls, doors, lights and the grid can be corrected at the table ([how](docs/map-builder-guide.md#in-a-game-being-played)). **Back to playing** puts them away.
 - **Update a drawn room in the game:** **Update the map in the game** on the drawing page gives the map that is there the new drawing. Heroes, doors, pins and what was explored stay, and players see the new picture at once. The Map Builder's own page does the same for the open game ([how](docs/map-publishing.md#bringing-a-change-into-the-game)).
 - A campaign of your own takes whole classes, effects, conditions, NPCs and packs from the Homebrew Builder ([how](docs/homebrew-builder.md#your-homebrew)). Every game started from it has them, also after the campaign was exported and imported.

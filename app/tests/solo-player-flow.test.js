@@ -262,7 +262,12 @@ test("Winter Wonderland with no DM: the next step is never empty; on the roads t
   }).catch(e => { throw Error(e.message + JSON.stringify([one.state().fightAsk, one.state().storyNow, one.state().selfRun, Object.keys(one.state().init || {}), one.state().tokens.map(k => [k.name, k.hp, k.kind])])); });
   const on = one.state().fightAsk.exit;
   assert.deepEqual([on.text, on.options.map(o => o.label)], ["The road is clear!", ["Keep going to Hall of Silent Bells", "Stay here"]]);
-  assert.equal((await as(one, { type: "exitAnswer", id: on.id, key: "go" })).went, "hero-00a");
+  // the campaign warns before the Hall's hard fight, once: this is the moment, with the road behind them
+  assert.equal((await as(one, { type: "exitAnswer", id: on.id, key: "go" })).message, "A hard fight comes next. Are you ready?");
+  await until("the warning", () => /^A hard fight waits in the Hall of Silent Bells\./.test(((one.state().fightAsk || {}).exit || {}).text || ""));
+  const warned = one.state().fightAsk.exit;
+  assert.deepEqual(warned.options.map(o => o.label), ["Go on", "Not yet"], "a road is no place to rest");
+  assert.equal((await as(one, { type: "exitAnswer", id: warned.id, key: "go" })).went, "hero-00a");
   await until("both are in the Hall", () => ["hero-00a", "hero-00b"].every(id => room(two, id) === hall));
   // the Hall's own next step (when what waits in the Hall starts a fight at once, the fight's own prompts come first)
   await until("the Hall's next step", () => two.state().storyNow === "Ring the Ceremonial Bells in the right order." || Object.keys(two.state().init || {}).includes(hall)).catch(e => { throw Error(e.message + JSON.stringify([two.state().storyNow, two.state().fightAsk])); });
