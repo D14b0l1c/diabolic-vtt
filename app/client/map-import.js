@@ -70,7 +70,7 @@
   function gaps(d) {
     const wrong = d.wrong || {}, box = g => ({ help: "", box: "text", value: "", ...g, ...(Object.hasOwn(wrong, g.path) ? { why: wrong[g.path], found: false, optional: false } : {}) });
     return [box({ path: "/name", label: "Name of the map", value: d.name, skip: "it is called " + d.name, found: true }),
-      box({ path: "/across", label: "How many squares wide is it?", box: "number", help: "Count the squares along the top edge. A square is 5 feet. The lines on the small picture show your number.", value: d.across ? String(Math.round(d.across * 100) / 100) : "", skip: "it counts as 30 until you set Squares across on this tab", ...(d.across ? { found: true } : {}) }),
+      box({ path: "/across", label: "How many squares wide is it?", box: "number", help: "Count the squares along the top edge. A square is 5 feet. The lines on the small picture show your number.", value: d.across ? String(Math.round(d.across * 100) / 100) : "", skip: "it counts as 30 until you set Squares across", ...(d.across ? { found: true } : {}) }),
       ...(inside(d) ? [box({ path: "/setup", label: "Its " + inside(d), box: "choice", options: [USE, LEAVE], value: USE, skip: "they are used", found: true })] : []),
       box({ path: "/ambient", label: "How light is it there?", box: "choice", options: Object.keys(LIGHT), help: d.vtt && d.vtt.lights.length ? "Its lights matter in the dark." : "", skip: "it is bright", ...(barriers(d) || d.vtt && d.vtt.lights.length ? {} : { optional: true }) }),
       ...(barriers(d) ? [box({ path: "/sight", label: "Do players see only what their heroes can see?", box: "choice", options: ["Yes", "No"], value: "Yes", skip: "yes", found: true })] : [])];
