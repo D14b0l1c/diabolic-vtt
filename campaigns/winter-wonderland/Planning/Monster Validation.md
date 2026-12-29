@@ -221,3 +221,20 @@ The same party in the Hall of Silent Bells (Screaming Caroller, Frostwind Specte
 | Smoothed | 97% / 0.4 | 97% / 0.4 | 86% / 1.0 | 84% / 1.1 | 65% / 1.9 | 55% / 2.2 | 55% / 2.2 |
 
 A fresh party wins at least 98% of these fights at every level and size, before and after; the change shows in the hit points it loses. The same limits apply as above: a model, not table play.
+
+## Group sizes, 2026-12-28 (owner approved)
+
+**Issue.** In simulated fights four tired heroes (60% of their hit points, no spell slots) won the fights in the district buildings 87 to 99% of the time at levels 4 to 10, but only 19 to 69% at levels 1 to 3 and 36 to 74% at levels 11 to 20.
+
+**Ruling.** Smaller groups at levels 1 to 3 and 11 to 20. The creatures and their numbers do not change, nor do the guardians. The table of limits is in `../content/README.md`.
+
+| Four tired heroes, fights won | 1 | 2 | 3 | 4 to 10 | 11 | 12 | 13 to 16 | 17 to 20 |
+|---|---|---|---|---|---|---|---|---|
+| District buildings, before | 19% | 41% | 69% | 87 to 99% | 74% | 60% | 49 to 59% | 36 to 41% |
+| District buildings, after | 99% | 91% | 91% | 87 to 99% | 94% | 88% | 83 to 89% | 82 to 87% |
+| Fallen Star Sentinels, before | 2% | 9% | 21% | 39 to 97% | 24% | 12% | 10 to 12% | 4 to 8% |
+| Fallen Star Sentinels, after | 95% | 100% | 87% | 73 to 97% | 89% | 82% | 78 to 84% | 60 to 70% |
+
+A hero alone, fresh, wins 92% or more of these fights with a DM and all of them without one. Three heroes have the hardest time: tired, 70 to 84% in the district buildings at levels 2 to 5, 9, 10 and 12 to 20.
+
+Each number is from 500 simulated fights for a room (`docs/fight-simulator.md` of the tabletop), with the creature numbers smoothed between levels 8 and 12. The heroes are a model with no magic items, on open ground. A playthrough has not confirmed it yet.

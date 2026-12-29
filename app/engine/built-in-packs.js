@@ -15,24 +15,25 @@ const SRD_CREDIT = 'This work includes material taken from the System Reference 
 // The terms of LICENSE-CONTENT, for what a campaign has of its own
 const original = (what, from) => ({ id: "CC-BY-NC-4.0", url: "https://creativecommons.org/licenses/by-nc/4.0/legalcode", redistribution: "with-attribution",
   attribution: `${what}, copyright (c) the Diabolic VTT author, under the Creative Commons Attribution-NonCommercial 4.0 International License: not for commercial use.\n\n${from}: ${SRD_CREDIT}` });
-const campaign = (name, version, form, more) => ({ version, ...more, name, author: "Diabolic VTT", entries: monsterEntries(form), license: original(name + " monsters, people, items, magic items, feats, powers, traps and rules", "Names of spells, conditions and damage types, and the numbers of familiars"),
-  // the first version had the monsters alone. It is what a campaign folder with none of the other files still gives.
-  first: { version: "1.0.0", license: original(name + " monsters", "Names of spells, conditions and damage types") } });
+const campaign = (name, version, form, { alone = "1.0.0", ...more } = {}) => ({ version, ...more, name, author: "Diabolic VTT", entries: monsterEntries(form), license: original(name + " monsters, people, items, magic items, feats, powers, traps and rules", "Names of spells, conditions and damage types, and the numbers of familiars"),
+  // the first version had the monsters alone. It is what a campaign folder with none of the other files still gives: alone is its label.
+  first: { version: alone, license: original(name + " monsters", "Names of spells, conditions and damage types") } });
 
 // version: the label of what the files say now. It is written here by hand, and raised by hand when the files change and are to be
 // published again. Until then a database that has the label with other contents refuses them (VERSION_REUSED).
 // inCampaign: its files lie in the folder of the campaign of the same id, so it is there only with that campaign.
 // SRD: the edition of the document, a hyphen, and the number of this extraction of it. A campaign: MAJOR.MINOR.PATCH.
-// A version that keeps every entry of an earlier one as it was, and only adds to it, is named in HOLDS below.
+// A version that keeps every entry of an earlier one as it was, and only adds to it, is named in HOLDS below. Winter Wonderland's 1.3.0 has other
+// numbers for sixteen monsters between levels 7 and 13, so it holds none of the versions before.
 const COLLECTIONS = Object.freeze({
   "srd-5-1": { version: "5.1-2", name: "System Reference Document 5.1", author: "Wizards of the Coast LLC", entries: srdEntries,
     license: { id: "CC-BY-4.0", url: "https://creativecommons.org/licenses/by/4.0/legalcode", redistribution: "with-attribution",
       attribution: SRD_CREDIT + "\n\nChanges: extracted from the document and reformatted as data. These changes are not endorsed by Wizards of the Coast LLC." } },
-  "winter-wonderland": campaign("Winter Wonderland", "1.2.0", "levels", { inCampaign: true }),
+  "winter-wonderland": campaign("Winter Wonderland", "1.3.0", "levels", { inCampaign: true, alone: "1.0.1" }),
   "halloween-haunted-mansion": campaign("Halloween Haunted Mansion", "1.2.0", "formula")
 });
 // What a homebrew file asked of an earlier version it finds in these: { collection: { version: [the earlier versions it holds whole] } }.
-const HOLDS = Object.freeze({ "srd-5-1": { "5.1-2": ["5.1-1"] }, "winter-wonderland": { "1.1.0": ["1.0.0"], "1.2.0": ["1.0.0", "1.1.0"] }, "halloween-haunted-mansion": { "1.1.0": ["1.0.0"], "1.2.0": ["1.0.0", "1.1.0"] } });
+const HOLDS = Object.freeze({ "srd-5-1": { "5.1-2": ["5.1-1"] }, "winter-wonderland": { "1.1.0": ["1.0.0"], "1.2.0": ["1.0.0", "1.1.0"], "1.3.0": ["1.0.1"] }, "halloween-haunted-mansion": { "1.1.0": ["1.0.0"], "1.2.0": ["1.0.0", "1.1.0"] } });
 // Whether a release of a collection is one that a dependency accepts. A collection that is not the application's own holds nothing but itself.
 const accepts = (source, versions, version) => versions.includes(version) || (Object.hasOwn(HOLDS, source) && HOLDS[source][version] || []).some(v => versions.includes(v));
 

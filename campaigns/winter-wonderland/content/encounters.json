@@ -1,6 +1,10 @@
 {
  "version": 1,
  "level": "campaign",
+ "spawn": [
+  {"levels": "1-3", "schemaVersion": 1, "spawn": {"mode": "dice", "dice": {"count": 1, "sides": 4}, "rollPer": "hero", "divisor": 2, "rounding": "floor", "minimum": 1, "maximum": {"type": "perHero", "count": 1.5, "levels": {"1": 0.5, "2": 1, "3": 1.5}}}},
+  {"levels": "11-20", "schemaVersion": 1, "spawn": {"mode": "dice", "dice": {"count": 1, "sides": 4}, "rollPer": "hero", "divisor": 2, "rounding": "floor", "minimum": 1, "maximum": {"type": "perHero", "count": 1.5, "levels": {"17": 1.25}}}}
+ ],
  "tables": [
   {
    "name": "Corrupted Elf roads",
@@ -9,6 +13,9 @@
    "note": "Monsters/Corrupted Elf Encounters.md",
    "perHero": 1,
    "most": { "toLevel": 2, "count": 2 },
+   "spawn": [
+    {"levels": "1-2", "schemaVersion": 1, "spawn": {"mode": "dice", "dice": {"count": 1, "sides": 4}, "rollPer": "hero", "divisor": 2, "rounding": "floor", "minimum": 1, "maximum": {"type": "perHero", "count": 0.5}}}
+   ],
    "dice": {
     "encounter": 20,
     "count": 4,
@@ -174,7 +181,12 @@
   {"name": "Frostbound Nymph in its rooms", "creature": "Frostbound Nymph", "number": "1d4", "token": "/content/Artwork/Tokens/Water/Frostbound%20Nymph%20-%20Token%20-%20512.webp", "dice": {"encounter": 20, "count": 4, "behaviour": 2}, "outcomes": [{"from": 1, "to": 20, "kind": "patrol"}], "behaviours": [{"text": "Wandering", "group": "moving"}, {"text": "Keeping watch", "group": "guarding"}],
    "maps": {
     "14 Starlit Reindeer Barn": {"once": true, "grid": [36, 24]}}},
-  {"name": "Fallen Star Sentinel in its rooms", "creature": "Fallen Star Sentinel", "token": "/content/Artwork/Tokens/Spirit/Fallen%20Star%20Sentinel%20-%20Token%20-%20512.webp", "dice": {"encounter": 20, "count": 4, "behaviour": 2}, "outcomes": [{"from": 1, "to": 20, "kind": "patrol"}], "behaviours": [{"text": "Wandering", "group": "moving"}, {"text": "Keeping watch", "group": "guarding"}],
+  {"name": "Fallen Star Sentinel in its rooms", "creature": "Fallen Star Sentinel",
+   "spawn": [
+    {"levels": "1-4", "schemaVersion": 1, "spawn": {"mode": "dice", "dice": {"count": 1, "sides": 4}, "rollPer": "hero", "divisor": 2, "rounding": "floor", "minimum": 1, "maximum": {"type": "perHero", "count": 1.5, "levels": {"1": 0.5, "3": 1, "4": 1.5}}}},
+    {"levels": "9-10", "schemaVersion": 1, "spawn": {"mode": "dice", "dice": {"count": 1, "sides": 4}, "rollPer": "hero", "divisor": 2, "rounding": "floor", "minimum": 1, "maximum": {"type": "perHero", "count": 1.5}}},
+    {"levels": "11-20", "schemaVersion": 1, "spawn": {"mode": "dice", "dice": {"count": 1, "sides": 4}, "rollPer": "hero", "divisor": 2, "rounding": "floor", "minimum": 1, "maximum": {"type": "perHero", "count": 1}}}],
+   "token": "/content/Artwork/Tokens/Spirit/Fallen%20Star%20Sentinel%20-%20Token%20-%20512.webp", "dice": {"encounter": 20, "count": 4, "behaviour": 2}, "outcomes": [{"from": 1, "to": 20, "kind": "patrol"}], "behaviours": [{"text": "Wandering", "group": "moving"}, {"text": "Keeping watch", "group": "guarding"}],
    "maps": {
     "16 Crown of Eternal Frost - Entrance": {"once": true, "grid": [30, 30]},
     "18 Throne of the First Winter": {"once": true, "grid": [26, 26]}}},

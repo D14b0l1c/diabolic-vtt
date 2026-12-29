@@ -40,18 +40,21 @@ test("a player's list tells nothing that the players have not found", { skip }, 
   assert.deepEqual(open(WINTER).map(e => e.data.type), Array(5).fill("Sacred relic")); // as in 1.1.0
 });
 
-// The 1.1.0 of each campaign, made again from the entries of today: its digest is the one it was published with.
-const FIRST = { [WINTER]: "sha256:52eb28449b283f4a360c3dd291ef0ae70cce6c377b1cfb4a649717c44ec1eb99", [HALLOWEEN]: "sha256:5079f1f937d8b837ac3745c8d751b486f0a73d83f795d3b713bc571a7f2774ae" };
+// The 1.1.0 of the Halloween campaign, made again from the entries of today: its digest is the one it was published with.
+const FIRST = { [HALLOWEEN]: "sha256:5079f1f937d8b837ac3745c8d751b486f0a73d83f795d3b713bc571a7f2774ae" };
 const earlier = id => {
   const were = require("./fixtures/campaign-entries-1.1.0.json")[id], { pack } = loaded[id];
   return { ...pack, packVersion: "1.1.0", license: { ...pack.license, attribution: pack.license.attribution.replace("items, magic items, feats, powers, traps and rules", "items and feats") }, entries: pack.entries.filter(e => Object.hasOwn(were, e.kind + ":" + e.id)) };
 };
+// Winter Wonderland's 1.3.0 has other numbers for these, and for nothing else.
+const CHANGED = ["avarice-golem", "corrupted-elf", "corrupted-nutcracker", "ember-imp", "fallen-star-sentinel", "frostbound-nymph", "frostwind-specter", "frozen-heart-elemental", "gift-mimic", "hollow-spirit", "ice-revenant", "molten-toy-soldier", "screaming-caroller", "weeping-harpy", "wraith-of-despair", "wrath-elemental"].map(n => "monster:" + n);
 test("every entry of the version before is there as it was, so whatever names one finds it", { skip }, () => {
   for (const id of BOTH) {
     const were = require("./fixtures/campaign-entries-1.1.0.json")[id], now = new Map(loaded[id].pack.entries.map(e => [e.kind + ":" + e.id, e]));
-    for (const [k, digest] of Object.entries(were)) assert.equal(now.has(k) && Contract.digestOf(Contract.canonicalJson(now.get(k))).slice(7, 23), digest, `${id}:${k} changed, so HOLDS in built-in-packs.js is no longer true`);
-    assert.equal(Contract.packDigest(earlier(id), { builtIn: true }), FIRST[id], id);
-    assert.deepEqual([["1.0.0"], ["1.1.0"], ["1.2.0"], ["2.0.0"]].map(v => Packs.accepts(id, v, "1.2.0")), [true, true, true, false]);
+    for (const k of id === WINTER ? CHANGED : []) assert.ok(now.has(k) && Contract.digestOf(Contract.canonicalJson(now.get(k))).slice(7, 23) !== were[k], k);
+    for (const [k, digest] of Object.entries(were)) if (id !== WINTER || !CHANGED.includes(k)) assert.equal(now.has(k) && Contract.digestOf(Contract.canonicalJson(now.get(k))).slice(7, 23), digest, `${id}:${k} changed, so HOLDS in built-in-packs.js is no longer true`);
+    if (id === HALLOWEEN) assert.equal(Contract.packDigest(earlier(id), { builtIn: true }), FIRST[id], id);
+    assert.deepEqual([["1.0.0"], ["1.1.0"], ["1.2.0"], ["2.0.0"]].map(v => Packs.accepts(id, v, loaded[id].version)), id === WINTER ? [false, false, false, false] : [true, true, true, false]);
   }
 });
 

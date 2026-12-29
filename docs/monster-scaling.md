@@ -63,6 +63,14 @@ Settings (`content/scaling.json` of a campaign; the saved game keeps the same): 
 
 `rollPer` is `hero` or `group`. `divide` is `total` (the dice are added, then divided) or `each` (every die is divided and rounded by itself, as the campaigns' own encounter tables do). `rounding` is `floor`, `ceil` or `round`. `maximum` is `none`, `fixed` or `perHero`; per hero it may be a part of a monster, which is rounded up for the whole party. It may have `levels`: `{ "5": 2, "11": 3 }`. An exact number is `{ "mode": "fixed", "count": 3 }`.
 
+A campaign's own encounter tables (`content/encounters.json`) can hold such rules for some levels, in a list `spawn` beside `tables` for the whole file, or in one table, which then counts instead of the file's:
+
+```json
+"spawn": [ { "levels": "1-3", "schemaVersion": 1, "spawn": { "mode": "dice", "dice": { "count": 1, "sides": 4 }, "rollPer": "hero", "divisor": 2, "rounding": "floor", "minimum": 1, "maximum": { "type": "perHero", "count": 1.5, "levels": { "1": 0.5, "2": 1, "3": 1.5 } } } } ]
+```
+
+A level in none of them keeps the table's own dice. A rule that cannot be read is said in the server's window and left out. What a DM sets for a monster goes before the campaign's rule, and a difficulty's count and limit apply to it. A creature that keeps to an area, and a guardian of which there is exactly one, follow no rule. A hero who comes later brings their share only up to what the rule lets come for everybody counted.
+
 ## Where it is in the code
 
 `app/engine/monster-scaling.js` reads and resolves a scaling profile, and holds the difficulties (`PRESETS`). `app/engine/encounter-spawn.js` is the dice: `validate(raw).spawn`, `roll(rule, { heroes, level, times, most }, die).count`, `preview(rule, ...)`. Both are pure and used by the server and the screens. `resolve` answers an ordinary creature profile, which the combat rules use like any other. The saved game keeps it in `scaledCreatures` under its hash, and the token names it in `scaled`; players are sent neither. It needs no table of its own in the database.

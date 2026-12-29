@@ -280,11 +280,11 @@ The tabletop reads its own files (`candy.json`, `lore-boosts.json`, `villain-pow
 - **SRD rows** keep every field as the file writes it, also empty ones. Two things are said in the rules catalog's words: a weapon's `kind` is
   `weaponKind`, and `tool`, `pack` or `mountOrVehicle` marks an item of those tables. Races, classes and backgrounds are engine code; the
   pack has a copy of them, made from that code. Only what the SRD 5.1 has is in it.
-- **Versions** are written by hand in `app/engine/built-in-packs.js`: `5.1-2` is the second extraction of the SRD 5.1, and a campaign is at `1.2.0`. After changing a file,
+- **Versions** are written by hand in `app/engine/built-in-packs.js`: `5.1-2` is the second extraction of the SRD 5.1, the Halloween campaign is at `1.2.0` and Winter Wonderland at `1.3.0`. After changing a file,
   raise the version of its collection before it is published again. Until then a database that has the old contents refuses the new ones
   (`VERSION_REUSED`), keeps what it has, and the report names the entries that differ. The application's own version would not do: it
   stays the same while files change, and changes while they do not.
-- **Earlier versions** stay as they are, in the games that use them. `5.1-2` has every entry of `5.1-1` unchanged, and a campaign's `1.2.0` every entry of its `1.0.0` and `1.1.0`: the candy that was an `item` is still there under that key, beside the magic item that `replaces` it. `HOLDS` in the
+- **Earlier versions** stay as they are, in the games that use them. `5.1-2` has every entry of `5.1-1` unchanged, and the `1.2.0` of either campaign every entry of its `1.0.0` and `1.1.0`: the candy that was an `item` is still there under that key, beside the magic item that `replaces` it. Winter Wonderland's `1.3.0` has other numbers for sixteen monsters, so a game that began with an earlier version keeps that one. `HOLDS` in the
   same file says so, and a homebrew file that asks for the earlier version gets the later one.
 - **In the Workshop** the server does this itself when its database opens, for each collection whose version is not there with these contents. One
   that is refused is named in the server's log and holds nothing up. A game gets those its homebrew needs, and no list of the Workshop

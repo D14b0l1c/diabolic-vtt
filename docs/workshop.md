@@ -252,7 +252,7 @@ People can send you files without being in a game. This is off unless `DVTT_WORK
 - **Each game uses its own list of versions**, at most one of each collection, with the collections they need. To go back, choose the earlier version. To
   stop using a collection, leave it out. When two collections have the same entry, say which one counts in `choose`.
 - **A file may need the collections that come with the app**: `"dependencies": [{ "source": "srd-5-1", "versions": ["5.1-1"] }]` for the basic rules,
-  or `winter-wonderland` or `halloween-haunted-mansion`, version `1.0.0`, for the monsters of a campaign that is there. A game gets them by itself with
+  or `winter-wonderland`, version `1.3.0`, or `halloween-haunted-mansion`, version `1.0.0`, for the monsters of a campaign that is there. A game gets them by itself with
   the homebrew that needs them, and they are in no list to choose from. The preview says when there is no such version. This is only needed to
   hold a file to one version, and a later version that has all of the one you name will do: naming an entry such as `srd-5-1:item:torch` works without it.
 - **At the table** its entries are in the rules lists and the hero builder beside the others, marked "homebrew", and their numbers count

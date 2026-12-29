@@ -140,13 +140,13 @@ test("the SRD pack names no race, class, path or background that the engine's ow
 });
 
 test("a later version holds every entry of the first as it was, so a file that asks for the first gets it", { skip: absent(WINTER) || absent(HALLOWEEN) }, () => {
-  // the digests of the entries as they were first published
-  const FIRST = { [WINTER]: [23, "sha256:b783dc5023864dfa245ca71fc991be106374afb22b5daec0acf9e0bbfe38a915"], [HALLOWEEN]: [20, "sha256:3af0a28f681ebe88f15efa2a9d92afe7846e41c82df57db2d1aae666fb35316c"], [SRD]: [1119, "sha256:5caa91f7dc138992fafa66eac19f036d52e7c221562e2c44c0ad4bcae380452f"] };
+  // the digests of the entries as they were first published; the monsters of Winter Wonderland as they are since 1.0.1
+  const FIRST = { [WINTER]: [23, "sha256:b406dd96952c7625e4526110f22c428ecd8dc6b0b8818d0b56b98d373ac96670"], [HALLOWEEN]: [20, "sha256:3af0a28f681ebe88f15efa2a9d92afe7846e41c82df57db2d1aae666fb35316c"], [SRD]: [1119, "sha256:5caa91f7dc138992fafa66eac19f036d52e7c221562e2c44c0ad4bcae380452f"] };
   const LATER = ["race", "subrace", "class", "subclass", "background"];
   for (const [id, [n, digest]] of Object.entries(FIRST)) {
     const entries = loaded[id].pack.entries.filter(e => id === SRD ? !LATER.includes(e.kind) : e.kind === "monster");
     assert.deepEqual([entries.length, Contract.digestOf(Contract.canonicalJson(entries))], [n, digest], id + ": an entry of the first version changed, so HOLDS in built-in-packs.js is no longer true");
-    assert.ok(Packs.accepts(id, [id === SRD ? "5.1-1" : "1.0.0"], loaded[id].version) && !Packs.accepts(id, ["9"], loaded[id].version));
+    assert.ok(Packs.accepts(id, [id === SRD ? "5.1-1" : id === WINTER ? "1.0.1" : "1.0.0"], loaded[id].version) && !Packs.accepts(id, ["9"], loaded[id].version));
   }
   assert.ok(!Packs.accepts("harbor-lab", ["1.0.0"], "1.1.0"));
 });
