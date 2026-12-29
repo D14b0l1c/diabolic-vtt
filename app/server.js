@@ -1656,6 +1656,18 @@ function tellHomebrewEffects(c, changed = false) {
 // Heroes may wear what is installed, so requests wait until that is read (handleRequest); a database that does not answer keeps nobody waiting for long.
 let installedRead = homebrewLibrary && Promise.race([homebrewLibrary.opened, new Promise(r => setTimeout(r, 10000).unref())]).then(() => { installedRead = null; });
 
+// What the campaign has from the Homebrew Builder (content/homebrew.json, homebrew-builder.js readCampaign): the same list until the file changes.
+const builderRead = new WeakMap(); // builderEntries, each checked once
+let campaignBrew = { at: 0, from: "", text: "", list: [] };
+function campaignHomebrew() {
+  if (campaignBrew.from !== CONTENT || Date.now() - campaignBrew.at > 5000) {
+    const text = read("content/homebrew.json"), kept = campaignBrew.from === CONTENT && text === campaignBrew.text;
+    if (!kept) { const { entries, problems } = HomebrewBuilder.readCampaign(text); for (const p of problems.slice(0, 5)) console.warn("content/homebrew.json: " + p + ". It was left out."); campaignBrew = { from: CONTENT, text, list: entries }; }
+    campaignBrew.at = Date.now();
+  }
+  return campaignBrew.list;
+}
+
 // ---------- rules catalog: the option lists for building and equipping characters ----------
 // One merged catalog (engine/rules-catalog.js) of the SRD 5.1 files, the campaign's optional content/rules-catalog.json and the
 // custom entries people add at the table. Custom entries live in the game state under customContent, so they are saved with it
@@ -1673,6 +1685,7 @@ function rulesCatalog() { // rebuilt when a custom entry changes or the campaign
       collectionCache = { text: collection, by: new Map() }; rulesCache.cat = null;
       try { for (const e of JSON.parse(collection || "{}").entries || []) if (e && typeof e.id === "string" && !collectionCache.by.has(e.id)) collectionCache.by.set(e.id, e); } catch {}
     }
+    const brew = typeof campaignHomebrew === "function" ? campaignHomebrew() : null; if (brew !== rulesCache.brew) { rulesCache.brew = brew; rulesCache.cat = null; }
     rulesCache.at = Date.now();
   }
   if (!rulesCache.cat) {
@@ -13134,7 +13147,6 @@ function route(req, res, url, p) {
 // ----- the Workshop: /api/v1/workshop/... (docs/workshop.md) -----
 // Off unless WORKSHOP=1: every address of it is 404 then. Who asks is the open screen (x-connection) or, in
 // protected mode, the signed-in session; a screen named by its connection must be one of the running game.
-const builderRead = new WeakMap(); // builderEntries, each checked once
 homebrewOfGame = () => {
   const own = builderEntries().map(e => e.option).filter(Boolean); // what was added from the Homebrew Builder is in the saved game itself
   return homebrewLibrary || own.length ? { ...(homebrewLibrary ? homebrewLibrary.contentOf(GAME_ID) : {}), ...(own.length ? { [HomebrewBuilder.NAMESPACE]: own } : {}) } : null;
@@ -13921,7 +13933,11 @@ function seedNewGame() {
   const known = new Set(catalog().maps.map(m => m.url));
   for (const raw of Array.isArray(start.sheets) ? start.sheets.slice(0, 200) : []) {
     if (!raw || (raw.role !== "npc" && raw.role !== "monster")) continue;
-    const sh = cleanSheet(raw); sh.id = /^[\w-]{6,40}$/.test(raw.id) ? raw.id : crypto.randomUUID(); sh.role = raw.role; sh.owner = "";
+    const id = /^[\w-]{6,40}$/.test(raw.id) ? raw.id : crypto.randomUUID();
+    // an NPC of the campaign's homebrew that stood on a map when it was saved: the same person, with what only the DM knows
+    const person = typeof raw.brew === "string" && raw.role === "npc" ? gamePeople().find(p => p.key === raw.brew) : null;
+    if (person) state.homebrewPeople = { ...(plainRecord(state.homebrewPeople) ? state.homebrewPeople : {}), [id]: { key: person.key, notes: person.dmNotes } };
+    const sh = cleanSheet({ ...raw, id }); sh.id = id; sh.role = raw.role; sh.owner = "";
     if (typeof raw.room === "string" && known.has(raw.room)) sh.room = raw.room; else sh.room = state.map;
     healSheet(sh); state.sheets.push(sh);
   }
@@ -14184,32 +14200,30 @@ function placeInGame(copy, { gameId, replace = false, another = false }) {
   broadcastCatalog();
 }
 // What a game has from the Homebrew Builder (state.builderEntries), as the rules lists and the DM's list of effects have it. Checked once each,
-// since a saved game may come from anywhere.
+// since a saved game may come from anywhere. Its campaign may bring some too (campaignHomebrew); one the game has by the same key goes before it.
+function builderEntriesRaw() {
+  const own = (Array.isArray(state.builderEntries) ? state.builderEntries : []).filter(e => e && typeof e === "object"), has = new Set(own.map(e => e.kind + ":" + e.id));
+  return [...campaignHomebrew().filter(e => !has.has(e.kind + ":" + e.id)), ...own];
+}
 function builderEntries() {
-  return (Array.isArray(state.builderEntries) ? state.builderEntries : []).filter(e => e && typeof e === "object").map(e => {
+  return builderEntriesRaw().map(e => {
     if (!builderRead.has(e)) { let out = null; try { const { data, name } = Object.hasOwn(BuilderKinds.KINDS, e.kind) && typeof e.id === "string" ? BuilderKinds.KINDS[e.kind].check(e) : {}; if (data) out = HomebrewBuilder.inGame({ ...HomebrewBuilder.entryOf(e), name, data }); } catch (x) { console.error("A thing added to the game cannot be used: " + x.message); } builderRead.set(e, out); }
     return builderRead.get(e);
   }).filter(Boolean);
 }
+// Open screens fetch the option lists again, and the DM's their effects.
+function tellHomebrew() {
+  rulesCache.cat = null; for (const kind of HomebrewKinds.KINDS) if (!["effect", "npc", "condition"].includes(kind)) broadcast({ type: "rulesCatalog", kind });
+  for (const c of clients) tellHomebrewEffects(c, true);
+}
 // Things of the Homebrew Builder in the running game, all or none: the one that was asked for comes first, then what it cannot do without.
 function placeEntries(things, { gameId, replace = false, another = false }) {
   if (GAME_ID !== gameId) throw builderRefusal(409, "GAME_CHANGED", "Another game was opened meanwhile. Nothing was added.");
-  const before = state.builderEntries, next = Array.isArray(before) ? [...before] : [], same = (a, b) => JSON.stringify([a.kind, a.id, a.name, !!a.dmOnly, a.data]) === JSON.stringify([b.kind, b.id, b.name, !!b.dmOnly, b.data]);
-  things.forEach((t, i) => {
-    const e = HomebrewBuilder.entryOf(t), at = next.findIndex(o => o && o.kind === e.kind && o.id === e.id), called = n => next.some((o, k) => k !== at && o && o.kind === e.kind && String(o.name).toLowerCase() === n.toLowerCase());
-    if (at >= 0 && same(next[at], e)) return;
-    if (at >= 0 && !replace && !another) throw builderRefusal(409, "NAME_TAKEN", (next[at].name === e.name ? "The game has another state of " + e.name : "The game has " + e.name + " as " + next[at].name) + (i ? ", which this needs" : "") + ". Put this one in its place?");
-    if (at < 0 && !i && called(e.name)) {
-      if (!replace && !another) throw builderRefusal(409, "NAME_TAKEN", e.name + " is in this game already. Put this one in its place?");
-      // heroes know the one that is there by its id, so the new one takes that over
-      if (replace) { const k = next.findIndex(o => o && o.kind === e.kind && String(o.name).toLowerCase() === e.name.toLowerCase()); next[k] = { ...e, id: next[k].id }; return; }
-      const base = e.name.slice(0, 70) + " copy"; e.name = base; for (let n = 2; called(e.name); n++) e.name = base + " " + n;
-    }
-    if (at >= 0) next[at] = e; else next.push(e);
-  });
+  const before = state.builderEntries, brought = new Set(campaignHomebrew()); // what the campaign brings stays there; the game keeps what is its own
+  let next; try { next = HomebrewBuilder.placed(builderEntriesRaw(), things, { replace, another }).filter(e => !brought.has(e)); } catch (e) { throw e.status ? builderRefusal(e.status, e.code, e.message) : e; }
   if (JSON.stringify(next) === JSON.stringify(before || [])) return;
   if (next.length > GAME_ENTRIES) throw builderRefusal(507, "TOO_MANY", "A game holds up to " + GAME_ENTRIES + " things of your own.");
-  const heard = () => { rulesCache.cat = null; for (const kind of HomebrewKinds.KINDS) if (!["effect", "npc", "condition"].includes(kind)) broadcast({ type: "rulesCatalog", kind }); for (const c of clients) tellHomebrewEffects(c, true); broadcastCatalog(); };
+  const heard = () => { tellHomebrew(); broadcastCatalog(); };
   const undo = () => { state.builderEntries = before; if (before === undefined) delete state.builderEntries; rulesCache.cat = null; };
   state.builderEntries = next; rulesCache.cat = null;
   // one thing that refers to nothing would keep all the others out of the lists
@@ -14238,7 +14252,7 @@ function builderTarget(req, url, kind, { game, campaign, replace }) {
   if ((typeof game === "string") === (typeof campaign === "string")) throw builderRefusal(400, "TARGET_NEEDED", "Choose one campaign or one game.");
   const does = BuilderKinds.KINDS[kind] || {}, again = replace === true, mine = g => dmOfGame(req, url, g) && (g.dmKeyHash || mayLeaveRunningGame(req, url));
   const intoFolders = dirs => async copy => {
-    let name; try { name = does.toCampaign(dirs(), copy, { replace: again }); } catch (e) { if (e.status) throw builderRefusal(e.status, e.code, e.message); throw e; }
+    let name; try { const things = copy.kind === "monster" ? [copy] : await wholeThing(copy); name = does.toCampaign(dirs(), copy, { replace: again, things }); } catch (e) { if (e.status) throw builderRefusal(e.status, e.code, e.message); throw e; }
     if (GAME_RECORD && GAME_RECORD.mode === "authoring" && dirs().includes(CONTENT)) await changeRunningGame(creatorChanged);
     return name;
   };
@@ -14446,8 +14460,9 @@ function manageRoute(req, res, url, p, post) {
 // that has not joined and an anonymous request are refused, in both modes.
 const CREATOR_JSON_BYTES = 2e5, CREATOR_MONSTERS_BYTES = 3e6; // a file of monsters is many stat blocks at once
 function creatorChanged() {
-  catCache = null; packProfiles.cache = null; rulesCache.at = 0;
+  const brew = campaignBrew.from === CONTENT ? campaignBrew.list : null; catCache = null; packProfiles.cache = null; rulesCache.at = 0; campaignBrew.at = 0;
   bindGame(GAME_RECORD); // campaign.json, the theme, the area events: read again
+  if (campaignHomebrew() !== brew) tellHomebrew();
   try { broadcastCatalog(); } catch (e) { console.error("Catalog broadcast failed", e); }
 }
 function creatorRoute(req, res, url, p) {

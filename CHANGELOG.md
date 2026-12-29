@@ -8,6 +8,7 @@ Campaign packs have their own versions and notes in their folders under `campaig
 
 ### Added
 
+- A campaign of your own takes whole classes, effects, conditions, NPCs and packs from the Homebrew Builder ([how](docs/homebrew-builder.md#your-homebrew)). Every game started from it has them, also after the campaign was exported and imported.
 - **Create or import a campaign, step by step** ([how](docs/campaign-creator.md#the-way-through)): the DM dashboard asks which of the two, and each goes on to a game that is played. Creating begins empty or with a copy of another campaign, then the Creator leads through maps, monsters and people, placing them, the story and the campaign's own rules, and **Save and start a game** ends it. An import shows what is in the file, lets its title be changed, names what it leaves out and asks for a title that is missing, before anything is added. **Edit** and **Go on** open the Create session a campaign was left in, with its work, where a new one was made each time.
 - **Add or change while you play:** the DM of a running game opens the Campaign Creator's steps for that game: maps, monsters and people, events, goals, handouts, and rules and items of the campaign's own. It changes this game's copy of the campaign; the one in the library and its other games stay as they are.
 - A player whose hero stands in the dark with no light is told so in **My hero**, with **Light a torch** to press.

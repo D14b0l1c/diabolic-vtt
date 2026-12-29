@@ -171,13 +171,13 @@
       <button>${house ? "Save changes" : "Add house rule"}</button> ${house ? `<button type="button" class="ghost" data-act="houseNew">New house rule</button>` : ""}</form>
       <ul class="creator-list">${data.handouts.filter(x => x.houseRule).map(x => `<li><span>${esc(x.name)}</span> <button class="mini" data-act="houseEdit" data-name="${esc(x.name)}">Edit</button> <button class="mini danger" data-act="handoutDelete" data-name="${esc(x.name)}">Remove</button></li>`).join("") || `<li class="hint">None yet.</li>`}</ul>
       <h4>Races, subclasses, backgrounds, items, weapons, spells and feats of this campaign</h4>${data.rules.problem ? `<p class="bad">${esc(data.rules.problem)}</p>` : ""}
-      <form data-form="rule"><p class="hint">What heroes can be built and equipped with in this campaign, beside the free rules. The numbers count on a hero's sheet; a race, subclass or background is offered in the hero builder.</p>
+      <form data-form="rule"><p class="hint">What heroes can be built and equipped with in this campaign, beside the free rules. The numbers count on a hero's sheet; a race, subclass or background is offered in the hero builder. Whole classes, effects, conditions and NPCs made in the Homebrew Builder are in the list below; change them there and add them again.</p>
       <div class="creator-row"><label>Kind <select name="kind" data-act="ruleKind"${rule ? " disabled" : ""}>${data.ruleForm.map(x => `<option value="${x.kind}"${x === form ? " selected" : ""}>${esc(x.label)}</option>`).join("")}</select></label>${input("name", "Name", r.name, 'maxlength="80" required')}</div>
       <label>What it does <textarea name="text" rows="3" maxlength="6000">${esc(r.text)}</textarea></label>
       <div class="creator-row">${form.fields.map(f => ruleField(f, r)).join("")}</div>
       <label><input type="checkbox" name="dmOnly"${!rule || r.dmOnly ? " checked" : ""}> Only the DM sees it in the lists</label>
       <button>${rule ? "Save changes" : "Add to the campaign"}</button> ${rule ? `<button type="button" class="ghost" data-act="ruleNew">New option</button>` : ""}</form>
-      <ul class="creator-list">${list.map(x => `<li><span>${esc(x.name)} <small>${esc(kindName(x.kind).toLowerCase())}${x.dmOnly ? ", DM only" : ""}</small></span> ${x.editable ? `<button class="mini" data-act="ruleEdit" data-key="${esc(x.key)}">Edit</button>` : ""} <button class="mini danger" data-act="ruleDelete" data-key="${esc(x.key)}" data-name="${esc(x.name)}">Remove</button></li>`).join("") || `<li class="hint">None yet.</li>`}</ul>`;
+      <ul class="creator-list">${list.map(x => `<li><span>${esc(x.name)} <small>${esc((x.label === "NPC" ? x.label : (x.label || kindName(x.kind)).toLowerCase()))}${x.dmOnly ? ", DM only" : ""}</small></span> ${x.editable ? `<button class="mini" data-act="ruleEdit" data-key="${esc(x.key)}">Edit</button>` : ""} <button class="mini danger" data-act="ruleDelete" data-key="${esc(x.key)}" data-name="${esc(x.name)}">Remove</button></li>`).join("") || `<li class="hint">None yet.</li>`}</ul>`;
   }
   function checkTab() {
     const r = report, ready = data.maps.length > 0, here = playing();

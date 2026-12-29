@@ -1,8 +1,9 @@
 "use strict";
 // What the builders' library (engine/builder-library.js) knows of each kind.
 //   check({ id, name, dmOnly, data })     { name, data, findings }: as it is kept, data null when it cannot be
-//   toCampaign(dirs, copy, { replace })   puts a copy in these folders of one campaign: in all of them, or in none when it is refused
+//   toCampaign(dirs, copy, { replace, things })   puts a copy in these folders of one campaign: in all of them, or in none when it is refused
 //   toGame(copy)                          what a game keeps of it: { id, name, profile, note } for a creature, the entry for anything else
+//                                         things: the copy, and what else of the library it cannot do without
 // copy: a record of the library, with the operationId it is added under. A kind without toCampaign or toGame is not added there.
 const crypto = require("node:crypto");
 const Statblock = require("./monster-statblock.js");
@@ -41,7 +42,11 @@ const homebrew = kind => ({
     const about = findings.filter(f => f.index !== undefined).map(({ severity, code, path, message }) => ({ severity, code, path, message })), e = pack && pack.entries[0];
     return { name: e ? e.name : "", data: e ? e.data : null, findings: about };
   },
-  toCampaign(dirs, copy, { replace = false } = {}) {
+  toCampaign(dirs, copy, { replace = false, things = [copy] } = {}) {
+    if (Builder.keptWhole(copy) || dirs.some(dir => Creator.hasHomebrew(dir, copy))) {
+      for (const dir of dirs) Creator.addHomebrew(dir, things, { replace, check: true });
+      return dirs.map(dir => Creator.addHomebrew(dir, things, { replace }).name)[0];
+    }
     const option = Builder.forCampaign(copy);
     for (const dir of dirs) Creator.addRule(dir, option, { replace, check: true });
     return dirs.map(dir => Creator.addRule(dir, option, { replace }).entry.name)[0];
