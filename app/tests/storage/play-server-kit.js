@@ -7,6 +7,7 @@ const path = require("node:path");
 const { execFileSync } = require("node:child_process");
 const { build, normalise, HIDDEN } = require("./../storage-fixture-kit.js");
 const { server, fetchTimed } = require("../server-test-kit.js");
+const { stocked } = require("./storage-kit.js");
 
 const TIME = { timeout: 170000 }, APP = path.join(__dirname, "../.."), TOOL = path.join(APP, "../tools/import_saved_games.js");
 const tool = (...args) => execFileSync(process.execPath, [TOOL, ...args], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], env: { ...process.env, DATA_DIR: "" } });
@@ -16,7 +17,7 @@ const PLAIN = { AUTH_MODE: "", DM_PASSPHRASE: "", ONE_CODE: "", CONTENT_PACKS_DI
 async function on(t, f, data, env = {}) {
   await f.s.stop();
   const s = server(t, { root: f.root, data, content: f.content, env: { ...PLAIN, ...env } });
-  await s.start();
+  await s.start(); if (env.EXPERIMENTAL_DATABASE) await stocked(data);
   Object.defineProperty(f.s, "base", { configurable: true, get: () => s.base, set() {} });
   Object.assign(f.s, { connect: s.connect, stop: s.stop, start: s.start }); f.server = s;
 }

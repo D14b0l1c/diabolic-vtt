@@ -147,7 +147,10 @@ function forCampaign(t) {
   const what = { class: "a class", effect: "an effect", npc: "an NPC", condition: "a condition" }[t.kind];
   if (what) refuse(422, "NOT_IN_CAMPAIGN", `"${t.name}" is ${what}. A campaign cannot carry these yet. Add it to a game.`);
   const own = Kinds.refsOf(t.kind, t.data).some(r => r.ref.startsWith(NAMESPACE + ":")); if (own) refuse(422, "NOT_IN_CAMPAIGN", `"${t.name}" holds other things of your library. A campaign cannot carry that yet. Add it to a game.`);
-  const { manual, collection, id, ...option } = Kinds.optionOf(entryOf(t)); return option;
+  const { manual, collection, id, ...option } = Kinds.optionOf(entryOf(t));
+  // A campaign keeps no field for what a thing does, nor for how a trap, a poison and the like work: that is said in its text.
+  const told = Fields.of(t.kind).filter(f => f.key !== "text" && f.key !== "page" && t.data[f.key] != null && (f.key === "effects" || option.kind !== t.kind && t.kind !== "subclass")).map(f => `${f.label}: ${Fields.show(t.kind, f.key, t.data[f.key]).replace(/\n/g, "; ")}`);
+  return told.length ? { ...option, text: [option.text, told.join("\n")].filter(Boolean).join("\n\n") } : option;
 }
 
 module.exports = { SOURCE, NAMESPACE, KINDS, LIMITS, BuilderError, check, open, table, arrive, originals, whole, licenseOf, file, inGame, forCampaign, entryOf, keyOf };

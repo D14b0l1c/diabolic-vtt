@@ -19,6 +19,7 @@ Bonus to saving throws [for example: 1]:
 Bonus to ability checks [for example: 1]: 
 Bonus to spell attacks [for example: 1]: 
 Bonus to spell save DC [for example: 1]: 
+Effects [a line for each thing it does. For example: +1 Strength]: 
 Description: 
 Page in the book [for example: 12]: 
 Only for the DM [yes or no]: 

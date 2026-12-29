@@ -11,7 +11,7 @@ const Contract = require("../../engine/content-contract.js");
 const { until } = require("../storage-fixture-kit.js");
 const { server, fetchTimed, START_GAME_MS } = require("../server-test-kit.js");
 const { tool, PLAIN } = require("./play-server-kit.js");
-const { folder } = require("./storage-kit.js");
+const { folder, stocked } = require("./storage-kit.js");
 
 const W = "/api/v1/workshop", ALL = { WORKSHOP: "1", WORKSHOP_STORE: "1", MAP_BUILDER: "1" }, OFF = { WORKSHOP: "", WORKSHOP_STORE: "", MAP_BUILDER: "", WORKSHOP_CREATORS: "" };
 const PASS = "a long enough passphrase", T = 1024, SAMPLES = path.join(__dirname, "../../../docs/homebrew-samples"), sample = name => fs.readFileSync(path.join(SAMPLES, name)), key = () => crypto.randomUUID();
@@ -32,14 +32,14 @@ async function host(t, { data, content, packs = "", env = ALL, protect = false }
     h.s = server(t, { root: path.join(root, "own"), data: h.data, content: h.content, lifeMs: 380000, env: { ...PLAIN, ...OFF, EXPERIMENTAL_DATABASE: "", CONTENT_PACKS_DIR: packs, ...(protect ? { AUTH_MODE: "protected", DM_PASSPHRASE: PASS } : {}), ...h.env,
       ...(h.env.EXPERIMENTAL_DATABASE ? { NODE_OPTIONS: "--require " + JSON.stringify(path.join(__dirname, "commit-faults.js")), FAULT_FILE: fault } : {}) } });
     if (h.env.EXPERIMENTAL_DATABASE === "") delete h.env.EXPERIMENTAL_DATABASE;
-    await h.s.start(); if (protect) h.cookie = await login(h); await h.join(); return h;
+    await h.s.start(); if (h.env.EXPERIMENTAL_DATABASE) await stocked(h.data); if (protect) h.cookie = await login(h); await h.join(); return h;
   };
   h.next = what => fs.writeFileSync(fault, what); h.well = () => fs.rmSync(fault, { force: true });
   const gameKey = () => (h.key ? "&gamekey=" + encodeURIComponent(h.key) : "");
   h.join = async () => { h.dm = await screen(h, "role=dm&name=DM" + gameKey()); return h.dm; };
   h.player = async (name, code = "") => screen(h, "role=player&name=" + name + (code ? "&code=" + code : ""));
   h.ask = async (at, body, { method, as = h.dm, headers = {}, raw = false } = {}) => {
-    const r = await fetchTimed(h.s.base + at, { method: method || (body === undefined ? "GET" : "POST"), timeoutMs: START_GAME_MS, headers: { ...(as ? { "x-connection": as.id } : {}), ...(h.key ? { "x-game-key": h.key } : {}), ...(h.cookie ? { cookie: h.cookie } : {}), ...(Buffer.isBuffer(body) ? {} : { "content-type": "application/json" }), ...headers }, body: body === undefined ? undefined : Buffer.isBuffer(body) ? body : JSON.stringify(body) });
+    const r = await fetchTimed(h.s.base + at, { method: method || (body === undefined ? "GET" : "POST"), timeoutMs: START_GAME_MS, headers: { ...(as ? { "x-connection": as.id } : {}), ...(h.key && !(as && as !== h.dm) ? { "x-game-key": h.key } : {}), ...(h.cookie ? { cookie: h.cookie } : {}), ...(Buffer.isBuffer(body) ? {} : { "content-type": "application/json" }), ...headers }, body: body === undefined ? undefined : Buffer.isBuffer(body) ? body : JSON.stringify(body) });
     const bytes = Buffer.from(await r.arrayBuffer()); if (raw) return { status: r.status, bytes };
     let out = null; try { out = JSON.parse(bytes.toString("utf8")); } catch { out = bytes.toString("utf8"); } return { status: r.status, body: out, etag: r.headers.get("etag"), code: out?.error?.code ?? out?.code };
   };

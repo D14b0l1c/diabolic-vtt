@@ -15,8 +15,9 @@ const { MAX_BYTES } = require("../engine/map-configuration.js");
 const failure = (code, message) => Object.assign(new Error(message), { code });
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
-// games: [{ gameId, epoch, rev, record, joinCode, dmKeyHash, savedAt }]; active: { gameId, note }; heroes: [{ heroId, text, seen }]; tables: games are to be kept in tables
-function create({ games, active, heroes, tables = false }) {
+// games: [{ gameId, epoch, rev, record, joinCode, dmKeyHash, savedAt }]; active: { gameId, note }; heroes: [{ heroId, text, seen }]; tables: games are to be kept in tables;
+// shipped(gameId): the releases of the application's own collections that a new game uses
+function create({ games, active, heroes, tables = false, shipped = () => [] }) {
   const rows = new Map(games.map(g => [g.gameId, g])), docs = new Map(), library = new Map(heroes.map(h => [h.heroId, h]));
   let note = active.note, stamps = 0, change = null, after = [], undone = [];
   const fresh = () => ({ games: new Map(), removed: new Set(), note: undefined, heroes: new Map() });
@@ -155,7 +156,7 @@ function create({ games, active, heroes, tables = false }) {
       const e = change.games.get(gameId) ?? { setups: new Map() }, row = rows.get(gameId), changed = e.text === undefined ? null : rowsChanged(gameId, e);
       return {
         gameId, epoch: row?.epoch ?? 1, rev: row?.rev ?? 0, ...(e.replaced && { replaced: true }),
-        ...(!row && e.copyOf && { copyOf: e.copyOf }), ...(!row && { create: { ruleset: Rulesets.DEFAULT, layout: gameId === Layout.ROOT_ID ? "root" : "folder" } }),
+        ...(!row && e.copyOf && { copyOf: e.copyOf }), ...(!row && { create: { ruleset: Rulesets.DEFAULT, layout: gameId === Layout.ROOT_ID ? "root" : "folder", ...(shipped(gameId).length && { shipped: shipped(gameId) }) } }),
         ...(e.record && { record: { record: e.record.record, joinCode: e.record.joinCode, dmKeyHash: e.record.dmKeyHash } }), ...(e.text !== undefined && { state: { savedAt: at, text: e.text, ...(tables && { tables }), ...changed } }),
         ...(e.setups.size && { setups: [...e.setups].map(([key, s]) => (s ? { key, map: s.map, savedAt: s.savedAt, text: s.text } : { key, savedAt: at })) }), ...(e.names && { names: e.names }),
         ...(e.custom !== undefined && { custom: Documents.customEntries(JSON.parse(e.custom)) })

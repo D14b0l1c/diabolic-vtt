@@ -45,6 +45,17 @@
     m = /^(.+?)\s+is\s+(at least\s+|at most\s+)?(\d{1,3})$/i.exec(x); if (m && (k = wordOf(STATS, m[1]))) return { kind: !m[2] ? "set" : /least/i.test(m[2]) ? "minimum" : "maximum", stat: k, value: Number(m[3]) };
     return bad(`"${x.slice(0, 60)}" is not a change the game knows, such as +1 saving throws, advantage on attack rolls or resistance to fire.`);
   }
+  // an effect of any thing (content-effects.js): a change as above, or dice, healing or a condition; more than that is written as in a file
+  function outcome(x) {
+    let m = /^(\d{1,2}d\d{1,3}(?:[+-]\d{1,3})?|\d{1,3}) ([a-z]+) damage$/i.exec(x); if (m && DAMAGE.includes(m[2].toLowerCase())) return { kind: "damage", damage: m[2].toLowerCase(), dice: m[1].toLowerCase() };
+    m = /^(?:regain )?(\d{1,2}d\d{1,3}(?:[+-]\d{1,3})?|\d{1,3}) (temporary )?hit points$/i.exec(x); if (m) return { kind: m[2] ? "temporary-hp" : "heal", dice: m[1].toLowerCase() };
+    m = /^(ends |immune to )?(blinded|charmed|deafened|exhaustion|frightened|grappled|incapacitated|invisible|paralyzed|petrified|poisoned|prone|restrained|stunned|unconscious)$/i.exec(x);
+    return m ? { kind: !m[1] ? "condition" : /^e/i.test(m[1]) ? "end-condition" : "condition-immunity", id: m[2].toLowerCase() } : change(x);
+  }
+  const outcomeText = o => {
+    const plainly = !o || typeof o !== "object" ? String(o) : o.kind === "damage" ? `${o.dice} ${o.damage} damage` : o.kind === "heal" ? `regain ${o.dice} hit points` : o.kind === "temporary-hp" ? `${o.dice} temporary hit points` : o.kind === "condition" ? String(o.id) : o.kind === "end-condition" ? "ends " + o.id : o.kind === "condition-immunity" ? "immune to " + o.id : changeText(o);
+    try { return JSON.stringify(outcome(plainly)) === JSON.stringify(o) ? plainly : JSON.stringify(o); } catch { return JSON.stringify(o); } // (words that would lose a part of it are no words for it)
+  };
   const changeText = o => !o || typeof o !== "object" ? String(o) : o.kind === "add" && STATS[o.stat] ? signed(o.value) + " " + STATS[o.stat] : o.kind === "roll-mode" && ROLLS[o.roll] ? o.mode + " on " + ROLLS[o.roll] : o.kind === "defense" ? o.mode + " to " + o.damage : BOUNDS[o.kind] && STATS[o.stat] ? STATS[o.stat] + " " + BOUNDS[o.kind] + " " + o.value : JSON.stringify(o);
 
   // ---------- reading one answer: the value, or a FieldError that says what was expected ----------
@@ -65,6 +76,8 @@
       return some.map(x => x.trim()).filter(Boolean).map(x => { const m = LEVEL.exec(x) || bad(`"${x.slice(0, 60)}" is not a level and a feature, such as 3: Shadow Step.`), t = /^(.{1,100}?)\.\s+(\S.*)$/s.exec(m[2]); return { level: Number(m[1]), name: t ? t[1] : m[2], ...(t ? { text: t[2] } : {}) }; });
     },
     changes: v => v.split(/[;\n]/).map(x => x.trim()).filter(Boolean).map(change),
+    effects: v => v.split("\n").map(x => x.trim()).filter(Boolean).map(outcome),
+    difficulty: v => /^\d{1,2}$/.test(v) ? Number(v) : v.replace(/\s+/g, " "),
     lasts: v => {
       const t = v.toLowerCase().replace(/^(for|lasts?|until)\s+/, "").replace(/^(the|an?)\s+/, "").replace(/\.$/, ""), m = /^(\d{1,5}) ?(rounds?|minutes?|hours?)$/.exec(t);
       if (m) return { kind: "rounds", rounds: Number(m[1]) * (m[2][0] === "r" ? 1 : m[2][0] === "m" ? 10 : 600) };
@@ -102,7 +115,7 @@
   // the same values as the text somebody would type
   const inLine = t => t.replace(/\s+/g, " ").trim(), signed = n => (n < 0 ? "" : "+") + n, joined = v => Array.isArray(v) ? v.join(", ") : v;
   const SHOW = {
-    changes: v => Array.isArray(v) ? v.map(changeText).join("\n") : v,
+    changes: v => Array.isArray(v) ? v.map(changeText).join("\n") : v, effects: v => Array.isArray(v) ? v.map(outcomeText).join("\n") : v,
     lasts: v => !v || typeof v !== "object" ? v : v.kind === "rounds" ? v.rounds + (v.rounds === 1 ? " round" : " rounds") : v.kind === "event" && ENDS[v.event] ? "until " + ENDS[v.event] : v.kind === "permanent" ? "until the DM takes it off" : v,
     does: v => Array.isArray(v) ? v.map(x => DOES[x] || x).join("\n") : v, scores: v => isObject(v) ? Object.entries(v).map(([k, n]) => k[0].toUpperCase() + k.slice(1) + " " + n).join(", ") : v,
     entries: v => Array.isArray(v) ? v.map(e => e && e.name + ". " + e.text).join("\n") : v,
@@ -116,6 +129,8 @@
   const YES = [["yes", "Yes"], ["no", "No"]], pick = list => list.map(v => [v, v[0].toUpperCase() + v.slice(1)]), ABILITY = Object.entries(ABILITIES).map(([k, v]) => [v, k[0].toUpperCase() + k.slice(1)]);
   const f = (key, label, how, ask, example, more = {}) => Object.freeze({ key, label, how, ask, example, ...(how === "bool" ? { options: YES } : {}), ...more });
   const TEXT = f("text", "Description", "text", "usual", "", { skip: "Players see only the numbers." });
+  const EFFECTS = f("effects", "Effects", "effects", "more", "+1 Strength", { long: true, help: "One in a line, such as +1 armor class, resistance to fire, 2d6 fire damage, or poisoned." });
+  const SAVE = f("save", "Saving throw", "ability", "usual", "", { options: ABILITY, skip: "Nobody rolls against it." }), DC = f("dc", "Difficulty", "difficulty", "usual", "15", { skip: "The DM says it." });
   const PAGE = f("page", "Page in the book", "whole", "more", "12"), COST = f("cost", "Price", "cost", "usual", "5 gp", { skip: "It has no price." }), WEIGHT = f("weight", "Weight in pounds", "weight", "usual", "3", { skip: "Its weight does not count." });
   const BONUS = { acBonus: "Bonus to armor class", attackBonus: "Bonus to attack rolls", damageBonus: "Bonus to damage", saveBonus: "Bonus to saving throws", abilityCheckBonus: "Bonus to ability checks", spellAttackBonus: "Bonus to spell attacks", spellDcBonus: "Bonus to spell save DC", initiativeBonus: "Bonus to initiative" };
   const bonuses = (...keys) => keys.map(k => f(k, BONUS[k], "whole", "more", "1"));
@@ -133,9 +148,9 @@
       f("attack", "Spell attack", "word", "more", "", { options: [["ranged", "Ranged"], ["melee", "Melee"]] }), f("save", "Saving throw", "ability", "more", "", { options: ABILITY }), TEXT, PAGE],
     item: [COST, WEIGHT, f("group", "Group", "line", "more", "Adventuring gear"), f("tool", "Is a tool", "bool", "more"), f("pack", "Is a pack of several things", "bool", "more"), f("mountOrVehicle", "Is a mount or vehicle", "bool", "more"), f("capacity", "Carries, in pounds", "number", "more", "480"),
       f("type", "Kind of magic item", "line", "more", "Wondrous item"), f("category", "Category", "line", "more", "wondrous item"), f("rarity", "Rarity", "list", "more", "uncommon"), f("attunement", "Needs attunement", "bool", "more"), f("charges", "Charges", "charges", "more", "3, back at dawn"), f("consumable", "Is used up", "bool", "more"),
-      ...bonuses("acBonus", "attackBonus", "damageBonus", "saveBonus", "abilityCheckBonus", "spellAttackBonus", "spellDcBonus"), { ...TEXT, ask: "more" }, PAGE],
+      ...bonuses("acBonus", "attackBonus", "damageBonus", "saveBonus", "abilityCheckBonus", "spellAttackBonus", "spellDcBonus"), EFFECTS, { ...TEXT, ask: "more" }, PAGE],
     "magic-item": [f("type", "Kind of magic item", "line", "usual", "Wondrous item"), f("category", "Category", "line", "more", "wondrous item"), f("rarity", "Rarity", "list", "usual", "", { options: pick(RARITIES) }), f("attunement", "Needs attunement", "bool", "usual", "", { skip: "It counts as one that needs none." }),
-      f("charges", "Charges", "charges", "more", "3, back at dawn"), f("consumable", "Is used up", "bool", "more"), f("weight", "Weight in pounds", "weight", "more", "3"), ...bonuses("acBonus", "attackBonus", "damageBonus", "saveBonus", "abilityCheckBonus", "spellAttackBonus", "spellDcBonus"), TEXT, PAGE],
+      f("charges", "Charges", "charges", "more", "3, back at dawn"), f("consumable", "Is used up", "bool", "more"), f("weight", "Weight in pounds", "weight", "more", "3"), ...bonuses("acBonus", "attackBonus", "damageBonus", "saveBonus", "abilityCheckBonus", "spellAttackBonus", "spellDcBonus"), EFFECTS, TEXT, PAGE],
     weapon: [
       f("category", "Simple or martial", "word", "must", "", { options: pick(["simple", "martial"]), ...without("item", "Without it the weapon is kept as a thing to carry, with no attack.") }), f("weaponKind", "Melee or ranged", "word", "must", "", { options: pick(["melee", "ranged"]), ...without("item", "Without it the weapon is kept as a thing to carry, with no attack.") }),
       f("damage", "Damage", "dice", "must", "1d8", without("item", "Without damage it is kept as a thing to carry, with no attack.")), f("damageType", "Damage type", "word", "must", "", { options: pick(DAMAGE), ...without("item", "Without it the weapon is kept as a thing to carry, with no attack.") }),
@@ -144,7 +159,7 @@
       f("category", "Kind of armor", "word", "must", "", { options: pick(["light", "medium", "heavy", "shield"]), ...without("item", "Without it the armor is kept as a thing to carry that does not protect.") }), f("baseAc", "Armor class without Dexterity (a shield: 2)", "whole", "must", "14", without("item", "Without an armor class it is kept as a thing to carry that does not protect.")),
       f("dex", "Dexterity that counts", "dex", "usual", "", { options: [["full", "All of it"], ["max2", "2 at most"], ["none", "None"]], skip: "The sheet goes by the kind of armor." }), f("strength", "Strength needed", "whole", "more", "13"), f("stealthDisadvantage", "Disadvantage on Stealth", "bool", "more"), ...bonuses("acBonus"), COST, WEIGHT, { ...TEXT, ask: "more" }],
     feat: [f("prerequisite", "Prerequisite", "line", "more", "Dexterity 13 or higher"), f("abilityBonus", "Ability scores that go up", "abilities", "more", "dex +1"), ...bonuses("acBonus", "saveBonus", "initiativeBonus"),
-      f("speedBonus", "Feet of speed more", "whole", "more", "10"), f("hpPerLevel", "Hit points more for each level", "whole", "more", "2"), f("hpMaxBonus", "Hit points more", "whole", "more", "5"), TEXT, PAGE],
+      f("speedBonus", "Feet of speed more", "whole", "more", "10"), f("hpPerLevel", "Hit points more for each level", "whole", "more", "2"), f("hpMaxBonus", "Hit points more", "whole", "more", "5"), EFFECTS, TEXT, PAGE],
     background: [f("skills", "Two skills it teaches", "skills", "must", "Insight, Religion", { help: "Two, with a comma between them.", ...without("ability", "Without its two skills it is kept as a rule to look up, not offered to new heroes.") }),
       f("toolChoices", "Tools to choose", "whole", "usual", "", { options: [["0", "None"], ["1", "One"], ["2", "Two"]], help: "Tools and languages come to two together.", skip: "The hero builder decides." }), f("languageChoices", "Languages to choose", "whole", "usual", "", { options: [["0", "None"], ["1", "One"], ["2", "Two"]], skip: "The hero builder decides." }),
       f("tools", "Tools it names", "names", "more", "Forgery kit"), f("feature", "Its feature", "line", "usual", "Shelter of the Faithful"), TEXT],
@@ -171,10 +186,18 @@
         ...[["traits", "Traits", "Lamp Sight. She sees in dim light as if it were bright."], ["actions", "Actions", "Dagger. Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 4 (1d4 + 2) piercing damage."], ["reactions", "Reactions", "Shutter. She closes the lamp when somebody comes near."]].map(([k, l, e]) => [k, l, "entries", "more", e])]
         .map(([k, label, how, ask, example, skip]) => f("statBlock/" + k, label, how, ask, example, { ...(skip ? { skip } : {}), ...(how === "entries" ? { long: true } : {}) }))],
     condition: [f("does", "What it does", "does", "usual", "Disadvantage on its attack rolls, Speed 0", { long: true, help: "One in a line, from the list on the page of standard formats.", skip: "It is a label, with no effect on any roll." }), TEXT],
-    ability: [TEXT],
+    ability: [EFFECTS, TEXT],
+    poison: [f("type", "How it gets in", "word", "usual", "", { options: pick(["contact", "ingested", "inhaled", "injury"]) }), COST, SAVE, DC, { ...EFFECTS, ask: "usual" }, TEXT, PAGE],
+    disease: [f("starts", "How somebody catches it", "line", "usual", "the bite of a rat"), f("lasts", "How long it lasts, and what ends it", "line", "usual", "until three saving throws succeed"), SAVE, DC, { ...EFFECTS, ask: "usual" }, TEXT, PAGE],
+    trap: [f("type", "Kind of trap", "word", "usual", "", { options: pick(["mechanical", "magic", "hazard"]) }), f("starts", "What sets it off", "line", "usual", "stepping on the loose plank"), f("detect", "How it is found", "line", "usual", "DC 15 Wisdom (Perception)"), f("disarm", "How it is taken away", "line", "usual", "DC 15 Dexterity with thieves' tools"),
+      SAVE, DC, { ...EFFECTS, ask: "usual" }, TEXT, PAGE],
+    madness: [f("type", "Kind of madness", "word", "usual", "", { options: [["short-term", "Short-term"], ["long-term", "Long-term"], ["indefinite", "Indefinite"]] }), f("lasts", "How long it lasts, and what ends it", "line", "usual", "1d10 minutes"), SAVE, DC, { ...EFFECTS, ask: "usual" }, TEXT, PAGE],
+    // what has no place among the rules of the game
+    mechanic: [f("group", "Group", "line", "more", "Harbor tides"), EFFECTS, TEXT, PAGE],
+    lore: [f("group", "Group", "line", "more", "Harbor songs"), TEXT, PAGE],
   };
   for (const list of Object.values(FIELDS)) Object.freeze(list); Object.freeze(FIELDS);
-  const CALLED = { spell: "Spell", item: "Item", "magic-item": "Magic item", weapon: "Weapon", armor: "Armor", feat: "Feat", background: "Background", race: "Race", subclass: "Path of a class", ability: "Rule or feature", monster: "Monster", class: "Class", effect: "Effect", npc: "NPC", condition: "Condition" };
+  const CALLED = { spell: "Spell", item: "Item", "magic-item": "Magic item", weapon: "Weapon", armor: "Armor", feat: "Feat", background: "Background", race: "Race", subclass: "Path of a class", ability: "Rule or feature", monster: "Monster", class: "Class", effect: "Effect", npc: "NPC", condition: "Condition", poison: "Poison", disease: "Disease", trap: "Trap", madness: "Madness", mechanic: "Campaign rule", lore: "Story text" };
   const of = kind => Object.hasOwn(FIELDS, kind) ? FIELDS[kind] : [], fieldOf = (kind, key) => of(kind).find(x => x.key === key);
   function read(kind, key, text) {
     const d = fieldOf(kind, key) || bad("This kind has no such field."), v = valueOf(d, String(text).trim());

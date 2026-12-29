@@ -43,6 +43,15 @@ DATABASE  Changing over.
 DATABASE  DONE in 3.5 s. The games are in the database, and the server plays from it from now on. ...
 ```
 
+A moment later, once for each database:
+
+```
+DATABASE  The application's own collections were put in it: the free rules (SRD 5.1) 5.1-2, 1157 entries; Winter Wonderland 1.1.0, 96 entries; ... 4 games now point at their entries. It took 0.7 s, beside the game.
+```
+
+The free rules, Winter Wonderland and Halloween Haunted Mansion are set up in the database by themselves, also on a new installation and after an update of the program, whether or not the Workshop is on. You play meanwhile, and there is nothing to press. If the log says that one of them
+was not put in, all games are played all the same, and the next start tries again.
+
 Is that the number of games you have? Then it went well. `/api/health` has a part named `database` from then on.
 
 ### When it is not possible
@@ -292,4 +301,4 @@ If you only take out `EXPERIMENTAL_DATABASE=1`, the tabletop does not start: the
 | "The server did not say whether your last action was saved" | Look at the game, and do it again only if it is not there |
 
 A program version from before this page does not know the note in `db/games-in-database.json`. After the switch by hand nothing stops it: do not start an older version on such a folder. Use the way
-back to files first. (The switch that the server makes by itself does [stop it](#what-is-in-the-data-folder-afterwards).)
+back to files first, or start the server once with `GAME_STORAGE=auto`: from then on the folder has [the same guard](#what-is-in-the-data-folder-afterwards) as one that the server moved by itself.

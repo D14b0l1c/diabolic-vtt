@@ -48,8 +48,9 @@ const entry = (kind, id, data = {}, more = {}) => ({ kind, id, name: id, data, .
 
 // ---------- the standard and the columns ----------
 test("every field of the standard sheets has a column or was decided to have none, and its example fills its column", () => {
-  // the detail tables are of step 4, and what a condition does came with the step for own NPCs and conditions
-  const columns = {}, sql = Migrations.loadMigrations().filter(m => ["content-details", "own-npcs-and-conditions"].includes(m.name)).map(m => m.sql).join("\n");
+  // the detail tables are of step 4, and what a condition does came with the step for own NPCs and conditions;
+  // what a thing of any kind does, the hazards and what a campaign made up came with step 9
+  const columns = {}, sql = Migrations.loadMigrations().filter(m => ["content-details", "own-npcs-and-conditions", "effects-and-hazards"].includes(m.name)).map(m => m.sql).join("\n");
   for (const [, table, body] of sql.matchAll(/CREATE TABLE (\w+) \(\n([^]*?)\n\)/g)) if (!/^ {2}game_id /m.test(body)) columns[table] = [...body.matchAll(/^ {2}([a-z_]+) (?:TEXT|INTEGER|REAL)/gm)].map(m => m[1]);
   for (const kind of ImportFormats.KINDS) {
     const standard = ImportFormats.of(kind), { fields, tables } = Details.KINDS[kind];
@@ -229,7 +230,7 @@ test("a database of step 3 is upgraded when asked, and gets the rows of the rele
   const at = await before(t, [SRD, ...(absent(HALLOWEEN) ? [] : [HALLOWEEN])], [pack("pier", "1.0.0", [entry("npc", "ada", { race: "Elf" })])]);
   await assert.rejects(opened(t, at.dir), refusal("SCHEMA_OUTDATED"));
   const storage = await opened(t, at.dir, { migrate: true }), repo = Repository.create(storage);
-  assert.deepEqual([storage.health().applied, storage.health().schemaVersion], [[4, 5, 6, 7, 8], 8]);
+  assert.deepEqual([storage.health().applied, storage.health().schemaVersion], [[4, 5, 6, 7, 8, 9, 10], 10]);
   assert.deepEqual(await repo.checkDetails(), { ok: true, releases: [], wrong: [] });
   assert.equal((await storage.call("database.check")).ok, true);
   assert.deepEqual(names(await repo.findDefinitions({ gameId: "main", role: "dm", kind: "npc", filters: { race: "elf" } })), ["ada"]);

@@ -79,6 +79,8 @@ Every field these files can carry, with examples, is in [campaign authoring: con
 
 No script, no code and no program change is part of a campaign. `app/tests/campaign-creator.test.js` checks that the engine names no shipped campaign and that a campaign made through the routes plays (a started game rolls the made monster's attack).
 
+On a server that plays from its database, what is written here is also sorted into the database's lists by its 5e category, by itself ([how](engineering/sqlite-foundation.md#campaigns-made-here)). The files stay the campaign.
+
 ## Round trip
 
 A campaign written by hand opens in the Creator and is saved back as it was: the Creator changes what the DM changes and nothing else. A pack is put in the library's `custom/` folder (or imported as a ZIP), opened with **Create**, and **Save to library** writes it again.

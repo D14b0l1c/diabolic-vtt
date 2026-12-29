@@ -7,6 +7,8 @@ const Content = require("./content.js");
 const Details = require("./details.js");
 const SavedGames = require("./saved-games.js");
 const Play = require("./play.js");
+const Shipped = require("./shipped.js");
+const OwnCampaigns = require("./own-campaigns.js");
 const GameRows = require("./game-rows.js");
 const Library = require("./library.js");
 
@@ -43,6 +45,8 @@ const HANDLERS = {
   ...Details.HANDLERS,
   ...SavedGames.HANDLERS,
   ...Play.HANDLERS,
+  ...Shipped.HANDLERS,
+  ...OwnCampaigns.HANDLERS,
   ...GameRows.HANDLERS,
   ...Library.HANDLERS
 };

@@ -57,7 +57,8 @@ const Maps = (() => {
   // ----- to a campaign or a game: a copy, with the pictures of its rooms as this page draws them -----
   const base64 = blob => new Promise((done, failed) => { const r = new FileReader(); r.onload = () => done(r.result.slice(r.result.indexOf(",") + 1)); r.onerror = () => failed(new Error("This browser could not read the picture it drew.")); r.readAsDataURL(blob); });
   async function addMap(id) {
-    const m = maps.find(x => x.id === id) || (await ask("GET", "")).things.find(x => x.id === id); if (!m.rooms.length) throw new Error("This map has no room yet. Open it and make one first.");
+    const m = (await ask("GET", "")).things.find(x => x.id === id); // asked now: rooms drawn since the list was shown are not in it
+    if (!m) throw new Error("This map is not there any more."); if (!m.rooms.length) throw new Error("This map has no room yet. Open it and make one first.");
     let drawn = null; const ids = new Map(); // asked again after a lost answer, the same place gets the same request
     const out = await AddTo.open({ name: m.name, kinds: ["game", "campaign"], note: "A copy goes there. What is changed there or here afterwards stays apart. Players see nothing of it until you play it.", async onPick(place) {
       const key = place.kind + place.id, pictures = {}; if (!ids.has(key)) ids.set(key, newId());

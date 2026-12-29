@@ -9,6 +9,7 @@ const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 const { DM, OTHER, fixture, until } = require("../darkness-kit.js");
+const { stocked } = require("./storage-kit.js");
 
 const TIME = { timeout: 170000 };
 const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAFgwJ/l7sRKQAAAABJRU5ErkJggg==", "base64");
@@ -16,7 +17,7 @@ const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
 async function table(t) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "vtt-play-")), fault = path.join(dir, "fault");
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
-  const f = await fixture(t, { configuration: null, env: { NODE_OPTIONS: "--require " + JSON.stringify(path.join(__dirname, "commit-faults.js")), FAULT_FILE: fault } });
+  const f = await fixture(t, { configuration: null, env: { NODE_OPTIONS: "--require " + JSON.stringify(path.join(__dirname, "commit-faults.js")), FAULT_FILE: fault } }); await stocked(f.data);
   f.next = what => fs.writeFileSync(fault, what); f.well = () => fs.rmSync(fault, { force: true });
   return f;
 }

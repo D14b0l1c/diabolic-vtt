@@ -8,6 +8,7 @@ const crypto = require("node:crypto");
 const { StorageError } = require("../contract.js");
 const { mapError } = require("./connection.js");
 const Rows = require("../game-rows.js");
+const Scaling = require("../../client/scaling.js"); // key(): what the game knows a creature by
 
 const TABLES = Object.entries(Rows.TABLES), NAMES = Object.keys(Rows.TABLES), HERO_NAMES = Object.keys(Rows.HERO_TABLES);
 const marks = n => Array(n).fill("?").join(", ");
@@ -20,35 +21,89 @@ const kept = new WeakMap(); // connection -> its prepared statements
 const statement = (db, sql) => { if (!kept.has(db)) kept.set(db, new Map()); const of = kept.get(db); if (!of.has(sql)) of.set(sql, db.prepare(sql)); return of.get(sql); };
 
 // ---------- which entry of a collection is meant ----------
-// Only an exact key of what the game uses. An id without a collection is one of the application's own rulebook, as the builder reads it, and
-// means an entry only when one kind alone has it. Answers [resolution, release, key, kind].
-const OWN = "srd-5-1";
-function matcher(db, gameId) {
-  const some = statement(db, "SELECT 1 FROM game_bindings WHERE game_id = ? LIMIT 1").get(gameId), one = "SELECT release_id AS r, kind FROM game_bindings WHERE game_id = ? AND public_id = ?", custom = "SELECT 1 FROM custom_entries WHERE game_id = ? AND public_id = ?", known = new Map();
-  const find = (id, kinds) => {
-    if (id.startsWith("custom:")) return [statement(db, custom).get(gameId, id) ? "custom" : "unmatched", null, null, null];
-    const keys = some ? (id.includes(":") ? [id] : kinds.map(k => OWN + ":" + k + ":" + id)) : [], hits = keys.map(k => [k, statement(db, one).get(gameId, k)]).filter(([, h]) => h && kinds.includes(h.kind));
-    return hits.length === 1 ? ["pinned", hits[0][1].r, hits[0][0], hits[0][1].kind] : ["unmatched", null, null, null];
+// Only entries of what the game uses, and never a guess: what could be two is none. By id: the key as it stands; an id without a collection,
+// which is one of the application's own rulebook, as the builder reads it, when one kind alone has it; "campaign:<kind>:<id>", which the rules
+// options of a campaign have; and what a monster is put on the map with (homebrew-kinds.js creatureOf). By name, only where the game itself
+// goes by the name: a creature on the map that no id names plays the profile its campaign has under that name (also in a form, "Corrupted Elf - Fire Form"), and a thing in a list is the
+// rules entry of that name, as when a hero takes it. Then written_id stays null, and that is how a row says it. What a person wrote on a sheet is never looked at.
+const OWN = "srd-5-1", THINGS = PLAN.held_items.pin, CREATURE = /^[0-9a-f]{32}$/;
+const indexes = new WeakMap(); // connection -> release -> what its entries are called; a release never changes
+function indexOf(db, releaseId) {
+  if (!indexes.has(db)) indexes.set(db, new Map());
+  const of = indexes.get(db);
+  if (!of.has(releaseId)) of.set(releaseId, {});
+  const index = of.get(releaseId), made = (name, fill) => (index[name] ??= (() => { const m = new Map(); fill((k, key) => m.set(k, [...(m.get(k) ?? []), key])); return m; })());
+  const bodies = kind => statement(db, "SELECT public_id AS key, name, body FROM definitions WHERE release_id = ? AND kind = ? ORDER BY public_id").all(releaseId, kind).map(d => ({ ...d, data: JSON.parse(d.body) }));
+  return {
+    names: kind => made("names " + kind, add => { for (const d of statement(db, "SELECT public_id AS key, name FROM definitions WHERE release_id = ? AND kind = ?").all(releaseId, kind)) add(d.name, d.key); }),
+    creatures: () => made("creatures", add => { const { creatureOf } = require("../../engine/homebrew-kinds.js"); for (const d of bodies("monster")) if (!d.data.profile) { const c = creatureOf(d); if (c) add(c.id, d.key); } }),
+    profiles: () => made("profiles", add => { for (const d of bodies("monster")) for (const n of new Set([d.name, ...(d.data.profile?.tokenNames ?? [])].map(Scaling.key))) if (n) add(n, d.key); }),
+    sheets: () => made("sheets", add => { for (const d of bodies("npc")) if (typeof d.data.sheet?.id === "string") add("sheet:" + d.data.sheet.id, d.key); })
   };
-  return (id, kinds) => { const k = kinds[0] + " " + id; if (!known.has(k)) known.set(k, find(id, kinds)); return known.get(k); };
 }
-// A row's values as they go into the table: with the entry it means, where the game's own part left that open
+// Answers entry(table, get): [release, key, kind], "custom" for one of the table's own, or null. get(column) gives a value of the row.
+function matcher(db, gameId) {
+  const releases = statement(db, "SELECT g.release_id AS id, s.namespace, s.source_type = 'built-in' AND s.source_id <> '" + OWN + "' AS campaign, c.principal = 'system:campaigns' AS made FROM game_releases g JOIN content_sources s USING (source_key) JOIN creators c USING (creator_id) WHERE g.game_id = ?").all(gameId), known = new Map();
+  // a campaign made here, or what a game changed in its copy, comes before the campaign that it was made from
+  const made = releases.filter(r => r.made === 1), sets = [made, releases.filter(r => r.campaign === 1)].filter(l => l.length), campaigns = sets.flat();
+  // An entry whose kind was wrong in an earlier version, such as a candy that was a plain item, has one of the right kind that stands for it.
+  const instead = (r, key, kinds) => { const n = statement(db, "SELECT public_id AS key FROM definition_edges WHERE to_release_id = ? AND to_public_id = ? AND release_id = to_release_id AND relation = 'replaces'").get(r, key), h = n && statement(db, "SELECT kind FROM game_bindings WHERE game_id = ? AND public_id = ? AND release_id = ?").get(gameId, n.key, r); return h && kinds.includes(h.kind) ? [n.key, h.kind] : null; };
+  const bound = (key, kinds) => { const h = statement(db, "SELECT release_id AS r, kind FROM game_bindings WHERE game_id = ? AND public_id = ?").get(gameId, key); return h && kinds.includes(h.kind) ? [h.r, ...instead(h.r, key, kinds) ?? [key, h.kind]] : null; };
+  const one = (keys, kinds) => { const hits = [...new Map([...new Set(keys)].map(k => bound(k, kinds)).filter(Boolean).map(h => [h[1], h])).values()]; return hits.length === 1 ? hits[0] : null; };
+  const first = (lists, find) => { for (const l of lists) { const hit = l.length ? find(l) : null; if (hit) return hit; } return null; };
+  const among = (from, kinds, look) => first(from === campaigns ? sets : [from.filter(r => made.includes(r)), from.filter(r => !made.includes(r))], l => one(l.flatMap(r => look(indexOf(db, r.id)) ?? []), kinds));
+  function byId(id, kinds) {
+    if (id.startsWith("custom:")) return statement(db, "SELECT 1 FROM custom_entries WHERE game_id = ? AND public_id = ?").get(gameId, id) ? "custom" : null;
+    if (!releases.length) return null;
+    if (kinds.includes("monster") && CREATURE.test(id)) return among(releases, kinds, i => i.creatures().get(id));
+    const own = /^campaign:([^:]+):(.+)$/.exec(id); // a later version of the collection may have the same entry under another kind
+    if (own) return first(sets, l => one(l.map(c => [c.namespace, own[1], own[2]].join(":")), kinds) ?? one(l.flatMap(c => kinds.map(k => [c.namespace, k, own[2]].join(":"))), kinds));
+    return one(id.includes(":") ? [id] : kinds.map(k => OWN + ":" + k + ":" + id), kinds);
+  }
+  const thing = (name, from) => (statement(db, "SELECT 1 FROM custom_entries WHERE game_id = ? AND name = ?").get(gameId, name) ? null : among(from, THINGS, i => THINGS.flatMap(k => i.names(k).get(name) ?? [])));
+  function creature(get) {
+    if (!campaigns.length) return null;
+    if (get("source") === "sheet") return ["npc", "companion"].includes(get("role")) ? among(campaigns, ["npc"], i => i.sheets().get(get("actor_id"))) : null; // the campaign's own people, as they came with it
+    const name = get("role") === "monster" ? get("label") : get("role") === "npc" ? get("name") : null, race = get("race");
+    return (get("role") === "monster" && race !== null && among(campaigns, ["monster"], i => i.profiles().get(Scaling.key(race)) ?? i.profiles().get(Scaling.key(race.split(" - ")[0])))) || (name !== null && among(campaigns, ["npc"], i => i.names("npc").get(name))) || null;
+  }
+  const once = (key, find) => { if (!known.has(key)) known.set(key, find()); return known.get(key); };
+  return (table, get) => {
+    const id = get("written_id");
+    if (id !== null) return once(PLAN[table].pin[0] + " " + id, () => byId(id, PLAN[table].pin));
+    if (!releases.length) return null;
+    if (table === "held_items") {
+      if (get("name") === null || get("written") !== null) return null;
+      const built = get("list") === "equipment"; // the builder gives a thing of the rules its id, so there a mere name can only be a campaign's thing
+      return once((built ? "built " : "thing ") + get("name"), () => thing(get("name"), built ? campaigns : releases));
+    }
+    return table === "actors" ? creature(get) : null;
+  };
+}
+// What a row says of its entry: [resolution, release_id, definition_key, definition_kind]
+function said(table, get, match) {
+  const hit = match(table, get);
+  if (Array.isArray(hit)) return ["pinned", ...hit];
+  return [get("written_id") !== null ? hit ?? "unmatched" : table === "actors" || table === "actor_conditions" ? null : "free-text", null, null, null];
+}
+// A row's values as they go into the table: with the entry it means, unless the entry is written on the sheet itself
 function complete(name, values, match) {
   const { cols, pin } = PLAN[name];
   if (!pin) return values;
-  const id = values[cols.indexOf("written_id")], at = cols.indexOf("resolution");
-  if (id === null || values[at] !== null) return [...values, null, null, null];
-  const [resolution, ...entry] = match(id, pin);
+  const at = cols.indexOf("resolution");
+  if (values[at] === "inline") return [...values, null, null, null];
+  const [resolution, ...entry] = said(name, c => values[cols.indexOf(c)], match);
   return [...values.with(at, resolution), ...entry];
 }
-// What the game uses, or its own entries, are others now: the rows that name an entry are looked up again.
+// What the game uses, or its own entries, are others now: the rows are looked up again.
+const LOOKS = { actors: ["source", "role", "name", "label", "race"], held_items: ["name", "written", "list"] };
 function matchAgain(db, gameId) {
-  const match = matcher(db, gameId);
+  const match = matcher(db, gameId), FOUR = ["resolution", ...Rows.PIN];
   for (const [name, { key, cols, pin }] of TABLES) if (pin) {
-    const keys = cols.slice(0, key), set = statement(db, `UPDATE ${name} SET resolution = ?, release_id = ?, definition_key = ?, definition_kind = ? WHERE game_id = ? AND ${keys.map(k => k + " = ?").join(" AND ")}`);
-    for (const r of statement(db, `SELECT ${keys.join(", ")}, written_id, resolution, release_id, definition_key, definition_kind FROM ${name} WHERE game_id = ? AND resolution IN ('pinned', 'custom', 'unmatched')`).all(gameId)) {
-      const next = match(r.written_id, pin);
-      if ([r.resolution, r.release_id, r.definition_key, r.definition_kind].some((v, i) => v !== next[i])) set.run(...next, gameId, ...keys.map(k => r[k]));
+    const keys = cols.slice(0, key), set = statement(db, `UPDATE ${name} SET ${FOUR.map(c => c + " = ?").join(", ")} WHERE game_id = ? AND ${keys.map(k => k + " = ?").join(" AND ")}`);
+    for (const r of statement(db, `SELECT ${[...keys, "written_id", ...FOUR, ...(LOOKS[name] ?? [])].join(", ")} FROM ${name} WHERE game_id = ? AND resolution IS NOT 'inline'`).all(gameId)) {
+      const next = said(name, c => r[c], match);
+      if (FOUR.some((c, i) => r[c] !== next[i])) set.run(...next, gameId, ...keys.map(k => r[k]));
     }
   }
 }
@@ -248,6 +303,10 @@ const placesOf = (db, gameId, actorId, dm) => statement(db, "SELECT p.token_id A
 const SEEN = "EXISTS (SELECT 1 FROM placements p WHERE p.game_id = a.game_id AND p.actor_id = a.actor_id AND " + SHOWN + ")";
 const OPEN = "(a.role IN ('hero', 'companion') OR " + SEEN + ")"; // a hero is known to the table; anybody else once a token of it is shown
 
+// Whether players may know of an entry. What an item turns out to be, the DM tells: until then a player's row says only what is written in it.
+const open = (db, releaseId, key) => releaseId === null || statement(db, "SELECT dm_only FROM definitions WHERE release_id = ? AND public_id = ?").get(releaseId, key)?.dm_only === 0;
+const HIDDEN = { release_id: null, definition_key: null, definition_kind: null };
+
 const HANDLERS = {
   "rows.check": check,
   "rows.checkHeroes": checkHeroes,
@@ -315,10 +374,11 @@ const HANDLERS = {
     const fx = all("active_effects", "target_actor", (dm ? "" : " AND secret = 0") + " ORDER BY position").map(({ source, source_actor, turn_of, ...e }) => (dm ? { ...forDm(e, e.secret), source, source_actor, turn_of } : e)); // who put it on may be somebody unseen
     // an own condition may be one that the DM alone knows of: a player is told of it only when its entry is there and says that it is not
     const told = c => c.written_id === null || (c.release_id !== null && statement(db, "SELECT dm_only FROM definitions WHERE release_id = ? AND public_id = ?").get(c.release_id, c.definition_key)?.dm_only === 0);
-    if (!dm && own.role === "companion") for (const k of ["written_id", "release_id", "definition_key", "definition_kind", "resolution"]) own[k] = null; // which entry of a collection it is, is the DM's
+    if (!dm && own.role === "companion") Object.assign(own, HIDDEN, { written_id: null, resolution: null }); // which entry of a collection it is, is the DM's
+    const held = list => list.map(r => (dm || open(db, r.release_id, r.definition_key) ? r : { ...r, ...HIDDEN, resolution: r.written_id === null ? "free-text" : "unmatched" }));
     const clocks = new Map(statement(db, "SELECT clock_id, clock FROM effect_clocks WHERE game_id = ?").all(gameId).map(c => [c.clock_id, c.clock]));
     return { ...own, ...(dm && { dmOnly: dm_only === 1 }), places: placesOf(db, gameId, actorId, dm), scores: all("actor_scores"), skills: all("actor_skills", "actor_id", " ORDER BY position"), classes: all("actor_classes", "actor_id", " ORDER BY position"), purse: all("purses")[0] ?? null,
-      items: all("held_items", "actor_id", " ORDER BY position"), spells: all("actor_spells", "actor_id", " ORDER BY position"), slots: all("slot_pools"), resources: all("actor_resources"), conditions: all("actor_conditions", "actor_id", " ORDER BY position").filter(c => dm || told(c)),
+      items: held(all("held_items", "actor_id", " ORDER BY position")), spells: held(all("actor_spells", "actor_id", " ORDER BY position")), slots: all("slot_pools"), resources: all("actor_resources"), conditions: all("actor_conditions", "actor_id", " ORDER BY position").filter(c => dm || told(c)),
       effects: fx.map(e => ({ ...e, rounds_left: e.expires_at === null || !clocks.has(e.clock_id) ? null : Math.max(0, e.expires_at - clocks.get(e.clock_id)) })), concentration: all("concentrations").filter(c => dm || c.visibility !== "secret") };
   },
   // Who holds what. A player: what its own heroes and companions hold, and what of the party's was shown. What lies on the ground is the DM's
@@ -329,8 +389,8 @@ const HANDLERS = {
     const sql = what => `SELECT ${what} FROM $ i LEFT JOIN actors a ON a.game_id = i.game_id AND a.actor_id = i.actor_id WHERE i.game_id = :gameId AND (:actorId IS NULL OR i.actor_id = :actorId)`;
     const ask = (table, what, shown, order) => statement(db, sql(what).replace("$", table) + (dm ? "" : ` AND (${mine} OR ${shown})`) + order).all({ gameId, actorId, ...(!dm && { player }) });
     return {
-      items: ask("held_items", "i.item_id AS itemId, i.place, i.actor_id AS actorId, i.container_id AS containerId, i.map, i.x, i.y, i.list, i.name, i.written, i.written_id AS writtenId, i.definition_key AS definition, i.resolution, ifnull(i.quantity, 1) AS quantity, ifnull(i.equipped, 0) AS equipped, ifnull(i.attuned, 0) AS attuned, i.note, i.secret",
-        "(i.place = 'party' AND i.secret = 0)", " ORDER BY i.place, i.actor_id, i.position").map(({ secret, equipped, attuned, ...i }) => ({ ...i, equipped: equipped === 1, attuned: attuned === 1, ...(dm && { dmOnly: secret === 1 || i.place === "ground" }) })),
+      items: ask("held_items", "i.item_id AS itemId, i.place, i.actor_id AS actorId, i.container_id AS containerId, i.map, i.x, i.y, i.list, i.name, i.written, i.written_id AS writtenId, i.definition_key AS definition, i.release_id AS release, i.resolution, ifnull(i.quantity, 1) AS quantity, ifnull(i.equipped, 0) AS equipped, ifnull(i.attuned, 0) AS attuned, i.note, i.secret",
+        "(i.place = 'party' AND i.secret = 0)", " ORDER BY i.place, i.actor_id, i.position").map(({ secret, equipped, attuned, release, ...i }) => ({ ...i, ...(!dm && !open(db, release, i.definition) && { definition: null, resolution: i.writtenId === null ? "free-text" : "unmatched" }), equipped: equipped === 1, attuned: attuned === 1, ...(dm && { dmOnly: secret === 1 || i.place === "ground" }) })),
       purses: ask("purses", "i.purse_id AS purseId, i.place, i.actor_id AS actorId, i.copper", "i.place = 'party'", " ORDER BY i.purse_id").map(p => (dm ? forDm(p, p.place === "set-aside") : asDm(p)))
     };
   },
@@ -343,6 +403,23 @@ const HANDLERS = {
       const now = waiting === 1 ? null : all.find(p => p.position === turn && (dm || p.shown === 1))?.id ?? null;
       return { ...f, ...(dm && { number }), waiting: waiting === 1, now, order: all.filter(p => dm || p.shown === 1).map(({ shown, hero, pending, position, modifier, ...p }) => ({ ...p, hero: hero === 1, pending: pending === 1, ...(dm && { modifier, dmOnly: shown !== 1 }) })) };
     }).filter(f => dm || f.order.length);
+  },
+  // The magic items somebody holds and what each does. A player: those it may see held, and of these the ones that are no secret.
+  "holding.magic": (db, { gameId, reader, player }) => {
+    need(db, gameId, reader, player);
+    const dm = reader === "dm", list = statement(db, `SELECT i.item_id AS itemId, i.place, i.actor_id AS actorId, coalesce(a.name, a.label) AS holder, i.name, i.secret, ifnull(i.quantity, 1) AS quantity, ifnull(i.equipped, 0) AS equipped, ifnull(i.attuned, 0) AS attuned, i.release_id AS r, i.definition_key AS definition, d.name AS entry, d.dm_only AS dmOnly, d.body, s.name AS collection
+      FROM held_items i JOIN definitions d ON d.release_id = i.release_id AND d.public_id = i.definition_key JOIN releases USING (release_id) JOIN content_sources s USING (source_key) LEFT JOIN actors a ON a.game_id = i.game_id AND a.actor_id = i.actor_id
+      WHERE i.game_id = :gameId AND i.definition_kind = 'magic-item' AND i.place <> 'ground'${dm ? "" : ` AND d.dm_only = 0 AND ((i.actor_id IS NOT NULL AND ifnull(${MINE}, 0)) OR (i.place = 'party' AND i.secret = 0))`} ORDER BY i.place, i.actor_id, i.position`).all({ gameId, ...(!dm && { player }) });
+    return list.map(({ r, body, secret, dmOnly, equipped, attuned, ...i }) => {
+      const { release_id, public_id, kind, ...details } = statement(db, "SELECT * FROM magic_item_details WHERE release_id = ? AND public_id = ?").get(r, i.definition) ?? {};
+      return { ...i, equipped: equipped === 1, attuned: attuned === 1, ...(dm && { dmOnly: secret === 1 || dmOnly === 1 }), details, rarities: statement(db, "SELECT rarity FROM magic_item_rarities WHERE release_id = ? AND public_id = ? ORDER BY rarity").all(r, i.definition).map(x => x.rarity), data: JSON.parse(body) };
+    });
+  },
+  // Who of a fight has which stat block. For the DM alone: there is no other side to ask it from.
+  "fight.blocks": (db, { gameId, map = null }) => {
+    current(db, gameId);
+    return statement(db, `SELECT o.map, o.participant_id AS id, o.actor_id AS actorId, o.name, a.definition_key AS definition, d.name AS entry, s.name AS collection, d.body FROM participants o JOIN encounters e USING (game_id, map) JOIN actors a ON a.game_id = o.game_id AND a.actor_id = o.actor_id JOIN definitions d ON d.release_id = a.release_id AND d.public_id = a.definition_key
+      JOIN releases USING (release_id) JOIN content_sources s USING (source_key) WHERE o.game_id = :gameId AND a.definition_kind = 'monster' AND (:map IS NULL OR o.map = :map) ORDER BY e.position, o.position`).all({ gameId, map }).map(({ body, ...b }) => ({ ...b, data: JSON.parse(body) }));
   }
 };
 

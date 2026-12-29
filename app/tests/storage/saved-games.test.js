@@ -46,6 +46,7 @@ test("an installation made by the server itself goes in and comes out the same, 
   const seen = await shown(), before = await f.capture();
   assert.deepEqual([seen.games.games.length, seen.heroes.heroes.length, seen.pictures.length > 1, seen.pictures[0][1], seen.backups.length, seen.rooms.map(r => r.doorIds)], [2, 2, true, 200, 1, [["landing-gate", "secret-panel"], ["cellar-shade"]]]);
   await f.s.stop();
+  for (const file of [f.stateFile, f.second.stateFile]) fs.rmSync(file + ".tmp", { force: true }); // on Windows a server that is stopped is ended at once, also while it writes one
   const target = path.join(f.root, "target"), out = path.join(f.root, "out"), was = tree(f.data);
   const r = await importFiles(f.data, target, { activate: true });
   assert.deepEqual([r.status, r.activated, r.blocked, codes(r, true), codes(r, false)], ["imported", true, false, [], ["FIRST_GAME_CAMPAIGN", "PICTURE_MISSING"]]);

@@ -16747,7 +16747,13 @@
                       "ability",
                       "subclass",
                       "condition",
-                      "npc"
+                      "npc",
+                      "poison",
+                      "disease",
+                      "trap",
+                      "madness",
+                      "mechanic",
+                      "lore"
                     ],
                     "description": "What the whole table holds; left out when a column says it."
                   },
@@ -34763,7 +34769,13 @@
               "ability",
               "subclass",
               "condition",
-              "npc"
+              "npc",
+              "poison",
+              "disease",
+              "trap",
+              "madness",
+              "mechanic",
+              "lore"
             ],
             "description": "What the whole table holds; left out when a column says it."
           },

@@ -131,6 +131,7 @@ if (PLAY) {
     const at = p.startsWith("/api/v1/") && !/^\/api\/v1\/(game|v1|workshop)(\/|$)/.test(p) ? "/api/" + p.slice(8) : p;
     if (p.startsWith("/api/")) res.setHeader("API-Version", API_VERSION); // also when it is refused before the route sees it
     if (at === "/api/health") return databaseHealth(res);
+    if (req.method !== "GET" && /^\/api\/(library|games|creator|builder|saved-heroes|workshop|v1\/workshop)(\/|$)/.test(at)) res.once("finish", () => PLAY.campaignsChanged());
     if (APART(at)) return files.route(req, res, url, p);
     inTurn(req, res, at, undefined, () => {
       req.asked = { path: at, game: GAME_ID, epoch: PLAY.at().epoch, dm: req.method === "POST" && mapDM(req) };
@@ -1267,8 +1268,9 @@ function dawnTick(map) {
 function putSheetToken(sh, map, at) { // move (or create) a hero's token into a room; at: where on it, for a party coming by road
   let t = state.tokens.find(t => t.sheetId === sh.id);
   if (!t) { t = { id: crypto.randomUUID(), url: heroUrl(sh), name: sh.name, kind: "player", owner: sh.owner, sheetId: sh.id, size: 1, hidden: false }; state.tokens.push(t); if (typeof guidedArrive === "function") guidedArrive(sh, map); } // (a new hero has arrived in its first room)
-  // heroes arrive side by side, not stacked: the squares the other characters with a sheet stand on are taken
-  const occupied = state.tokens.filter(o => o !== t && o.map === map && o.sheetId), n = occupied.length;
+  // heroes arrive side by side, not stacked: the squares the other characters with a sheet stand on are taken, and those of
+  // creatures that stand, hidden ones too (a hero's token would cover them on the DM's own screen)
+  const occupied = state.tokens.filter(o => o !== t && o.map === map && (o.sheetId || (o.kind !== "object" && o.kind !== "player" && !(o.hp <= 0)))), n = occupied.length;
   // A campaign can say where heroes arrive in a room (content/room-scenes.json: arrival.x / arrival.y as fractions of the map,
   // x = preferred columns, y = [first row, last row]); they fill free squares from the first row. Otherwise: the free square
   // nearest the middle of the map.
@@ -1603,8 +1605,8 @@ const WORKSHOP = process.env.WORKSHOP === "1"; // the Workshop for homebrew file
 // What is installed, in the server's database. Off unless WORKSHOP_STORE=1 as well: without it no database is loaded or made.
 const homebrewLibrary = WORKSHOP && process.env.WORKSHOP_STORE === "1" ? WorkshopLibrary.create({ dataDir: DATA, warn: m => console.warn(m), games: () => [...new Set([GAME_ID, ...library.games().map(g => g.id)])], layoutOf: id => id === GameLibrary.ROOT_ID ? "root" : "folder",
   shipped: () => require("./storage/built-in.js").load(process.env.CONTENT_PACKS_DIR ? { campaigns: process.env.CONTENT_PACKS_DIR } : {}),
-  // played from the database it is the same one, opened and locked once
-  ...(PLAY ? { open: PLAY.store, ownGames: false } : {}),
+  // played from the database it is the same one, opened and locked once, and stocked by the server
+  ...(PLAY ? { open: PLAY.store, ownGames: false, stocking: PLAY.stocked } : {}),
   changed: id => { const tell = () => { if (id !== GAME_ID) return; rulesCache.cat = null; for (const kind of HomebrewKinds.KINDS) if (!["effect", "npc", "condition"].includes(kind)) broadcast({ type: "rulesCatalog", kind }); for (const c of clients) tellHomebrewEffects(c, true); if (typeof broadcastCatalog === "function") broadcastCatalog(); };
     if (id === GAME_ID) rulesCache.cat = null;
     return PLAY ? id === GAME_ID && clients.size ? PLAY.turn({ work: tell, must: true }) : undefined : tell(); } }) : null; // between two changes, so that no screen hears of it in the middle of one
@@ -1630,6 +1632,7 @@ function rulesCatalog() { // rebuilt when a custom entry changes or the campaign
     rulesCache.at = Date.now();
   }
   if (!rulesCache.cat) {
+    if (!srdFiles && typeof PLAY !== "undefined" && PLAY && PLAY.rules()) srdFiles = PLAY.rules().files; // the same, out of the database (storage/shipped.js)
     if (!srdFiles) {
       srdFiles = {};
       for (const f of ["weapons", "armor", "gear", "tools", "packs", "mounts-vehicles", "magic-items", "spells", "feats", "conditions"])
@@ -3453,7 +3456,7 @@ function viewFor(c, sight = sightFor(c)) {
   // a private group chat is its members' business: each screen is sent only the groups its own name is in
   const base = { map: state.map, sheets: c.dm ? state.sheets : playerSheets(sight, c), grid: state.grid, gridStyle: state.gridStyle, groups: state.groups.filter(g => g && Array.isArray(g.members) && g.members.includes(c.name)), teams: teamsView(), ...carriedLightsFor(c), ...pinsFor(c, sight), ...drawingsFor(c, sight) };
   if (typeof foeHpShown === "function" && !foeHpShown()) base.monsterHp = false; // the DM's switch "Players see monster HP" is off
-  if (typeof paused === "function" && paused()) base.paused = true;
+  if (typeof paused === "function" && (paused() || (c.dm && state.paused === true))) base.paused = true; // (a DM's screen is told so already while it connects)
   if (typeof gameAtlases === "function" && gameAtlases().length) base.regionMap = true; // the page asks for it when it is opened (/api/play/atlas)
   if (typeof partyView === "function") Object.assign(base, partyView(c));
   if (typeof sneakView === "function") Object.assign(base, sneakView(c)); // badges on heroes out of sight: the DM's, and a player's own
@@ -10976,7 +10979,7 @@ function homebrewProfile(id) {
 const SRD_MONSTER = /^srd-5-1:monster:([a-z0-9][a-z0-9-]{0,59})$/;
 let srdMonsters = null;
 function srdCreature(id) {
-  if (!srdMonsters) srdMonsters = new Map(JSON.parse(fs.readFileSync(path.join(SRD, "monsters.json"), "utf8")).map(({ id, ...m }) => [id, m]));
+  if (!srdMonsters) srdMonsters = new Map((typeof PLAY !== "undefined" && PLAY && PLAY.rules() ? PLAY.rules().monsters : JSON.parse(fs.readFileSync(path.join(SRD, "monsters.json"), "utf8"))).map(({ id, ...m }) => [id, m]));
   const m = srdMonsters.get(id), c = m && HomebrewKinds.creatureOf({ name: m.name, data: m });
   if (!c) throw Error("The free rules have no such monster.");
   return c;
@@ -12573,7 +12576,8 @@ function route(req, res, url, p) {
     const sight = sightFor(c, maps);
     send(c, { type: "hello", you: { name: c.name, connection: c.id, dm: c.dm, ...(req.dmKeyWait ? { dmKeyWait: req.dmKeyWait } : {}), ...(c.dm && !PROTECTED ? { contentKey: dmContentKey } : {}) }, game: helloGame(c), catalog: catalogFor(c), state: { ...viewFor(c, sight), chat: chatHistory(c, sight) } });
     tellHomebrewEffects(c);
-    clients.add(c); presence(); veilMoved(); const left = () => { clients.delete(c); if (c.heroId && !c.dm) hadPlayer.add(c.heroId); /* a player's screen played this hero: it may step out when they stay away (awayWatch) */ presence(); veilMoved(); };
+    const held = paused(); clients.add(c); presence(); veilMoved(); if (held !== paused()) broadcastState(); /* a pause holds only beside a DM's screen: the others hear that it does again, or no longer */
+    const left = () => { const held = paused(); clients.delete(c); if (c.heroId && !c.dm) hadPlayer.add(c.heroId); /* a player's screen played this hero: it may step out when they stay away (awayWatch) */ presence(); veilMoved(); if (held !== paused()) broadcastState(); };
     req.on("close", typeof PLAY !== "undefined" && PLAY ? () => PLAY.turn({ work: left, must: true }) : left); return;
   }
   const lt = p.match(/^\/letter\/([A-Z0-9_])-(\d{1,3})\.svg$/);
@@ -14925,7 +14929,34 @@ for (const sig of ["SIGTERM", "SIGINT"]) process.on(sig, () => {
   setTimeout(go, 2000); // what was installed is safe either way: closing only tidies up
   Promise.allSettled([homebrewLibrary && homebrewLibrary.close(), builderStore && builderStore.close(), mapStore && mapStore.close(), heroesBeside && heroesBeside.close()]).finally(go);
 });
-if (PLAY) PLAY.start({ running: () => GAME_ID, mark: turnMark, write: writeTurn, undo: undoTurn });
+// Which of the two campaigns that come with the program a game is played on, by what its record says it was begun from; null for any other,
+// also for a campaign that somebody made out of one of them.
+function shippedCampaign(gameId) {
+  const Own = Object.keys(require("./engine/built-in-packs.js").COLLECTIONS).slice(1), named = v => Own.find(id => id === v) || null;
+  try {
+    if (gameId === library.ROOT_ID) return named((library.campaigns().find(c => c.dir === CONTENT_DIR) || {}).id) || named(path.basename(CONTENT_DIR));
+    const { ref } = library.game(gameId).campaign, [kind, id] = ref.split("/");
+    return kind === "custom" ? null : named(id) || named(path.basename((library.campaigns().find(c => c.ref === ref) || { dir: "" }).dir));
+  } catch { return null; }
+}
+// The campaigns that people made or brought here, and the copy that each game has of its own, for storage/own-campaigns.js. Of a game on one of the two
+// campaigns that come with the program only what was changed in its copy is its own: base is the folder that it was begun from.
+function campaignList() {
+  const Own = Object.keys(require("./engine/built-in-packs.js").COLLECTIONS), all = library.campaigns(), comes = c => c.kind !== "custom" && (Own.includes(c.id) || Own.includes(path.basename(c.dir)));
+  const out = all.filter(c => !comes(c)).map(({ dir, id, title }) => ({ dir, id, title, base: null, library: true, games: [] })), main = out.find(c => c.dir === CONTENT_DIR);
+  if (main) main.games.push(library.ROOT_ID); // the first game reads that folder itself
+  for (const g of library.games()) if (g.layout !== "root") {
+    const from = all.find(c => c.ref === g.campaign.ref), base = shippedCampaign(g.id), dir = library.contentDir(g);
+    if (!base) out.push({ dir, id: String(g.campaign.ref).split("/")[1] || "campaign", title: from?.title || g.campaign.title || "Campaign", base: null, library: false, games: [g.id] });
+    else if (from) out.push({ dir, id: base, title: from.title, base: from.dir, library: false, games: [g.id] });
+  }
+  return out;
+}
+if (PLAY) {
+  const useRules = r => { srdFiles = r.files; srdMonsters = null; WorkshopLibrary.readMonsters(r.monsters); };
+  if (PLAY.rules()) useRules(PLAY.rules());
+  PLAY.start({ running: () => GAME_ID, mark: turnMark, write: writeTurn, undo: undoTurn, campaignOf: shippedCampaign, campaignList, campaigns: process.env.CONTENT_PACKS_DIR || undefined, rules: useRules });
+}
 if (BUILDERS && !PLAY) {
   heroesBeside = require("./storage/heroes-beside.js").create({ warn: m => console.warn(m), open: () => require("./storage/beside-files.js").store(DATA), heroes: { all: savedHeroes.everyone, bringBack: savedHeroes.bringBack } });
   heroesBeside.start();

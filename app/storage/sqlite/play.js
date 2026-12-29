@@ -4,6 +4,7 @@
 const { StorageError } = require("../contract.js");
 const { rulesetOf, keepRuleset } = require("./content.js");
 const GameRows = require("./game-rows.js");
+const { give } = require("./shipped.js");
 
 // Who a receipt belongs to that no browser asked for by an id. Only the newest is kept: it settles one commit whose answer was lost.
 const OWN = "system:commit";
@@ -45,6 +46,7 @@ function putGame(db, g) {
     db.prepare("INSERT INTO game_releases (game_id, release_id, source_key, ruleset_id) SELECT ?, release_id, source_key, ruleset_id FROM game_releases WHERE game_id = ?").run(gameId, copyOf);
     db.prepare("INSERT INTO game_bindings (game_id, public_id, release_id, kind) SELECT ?, public_id, release_id, kind FROM game_bindings WHERE game_id = ?").run(gameId, copyOf);
   }
+  if (create?.shipped && !copyOf) give(db, gameId, create.shipped); // a copy uses the versions of the game it was made from
   const next = db.prepare("UPDATE games SET rev = rev + 1, epoch = epoch + ? WHERE game_id = ? AND epoch = ? AND rev = ? RETURNING epoch, rev").get(Number(replaced), gameId, epoch, rev);
   if (!next) throw new StorageError("REVISION_CONFLICT", gameId + " is not at " + epoch + "." + rev + " any more.");
   if (g.record) db.prepare("UPDATE games SET metadata = ?, join_code = ?, dm_key_hash = ? WHERE game_id = ?").run(g.record.record, g.record.joinCode ?? null, g.record.dmKeyHash ?? null, gameId);

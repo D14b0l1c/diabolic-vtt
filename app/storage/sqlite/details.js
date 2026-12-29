@@ -10,9 +10,10 @@ const { StorageError } = require("../contract.js");
 const { transaction } = require("./connection.js");
 const Contract = require("../../engine/content-contract.js");
 const { DOES } = require("../../engine/homebrew-fields.js");
+const ContentEffects = require("../../engine/content-effects.js");
 
 // Raise it when the same data would give other rows. Every database then makes its rows again when it opens.
-const FORMAT = 2;
+const FORMAT = 3;
 
 // ---------- reading one value: what the column takes, or null ----------
 const record = v => v !== null && typeof v === "object" && !Array.isArray(v) ? v : {};
@@ -72,7 +73,7 @@ const magic = d => ["magic_item_details", { type: line(d.type), category: word(d
   ability_check_bonus: bonus(d.abilityCheckBonus ?? record(d.bonus).abilityChecks), spell_attack_bonus: bonus(d.spellAttackBonus ?? record(d.bonus).spellAttack), spell_dc_bonus: bonus(d.spellDcBonus ?? record(d.bonus).spellDc) }];
 const rarities = d => [...new Set(list(typeof d.rarity === "string" ? [d.rarity] : d.rarity).map(oneWord(...RARITIES)).filter(Boolean))].map(rarity => ["magic_item_rarities", { rarity }]);
 const words = (table, column, v) => [...new Set(list(v).map(word).filter(Boolean))].map(w => [table, { [column]: w }]);
-const MAGIC = { type: "magic_item_details.type", category: "magic_item_details.category", rarity: "magic_item_rarities.rarity", attunement: "magic_item_details.attunement", charges: ["magic_item_details.charges_max", "magic_item_details.recharge"], consumable: "magic_item_details.consumable",
+const MAGIC = { effects: "definition_effects.operation", type: "magic_item_details.type", category: "magic_item_details.category", rarity: "magic_item_rarities.rarity", attunement: "magic_item_details.attunement", charges: ["magic_item_details.charges_max", "magic_item_details.recharge"], consumable: "magic_item_details.consumable",
   acBonus: "magic_item_details.ac_bonus", attackBonus: "magic_item_details.attack_bonus", damageBonus: "magic_item_details.damage_bonus", saveBonus: "magic_item_details.save_bonus", abilityCheckBonus: "magic_item_details.ability_check_bonus", spellAttackBonus: "magic_item_details.spell_attack_bonus", spellDcBonus: "magic_item_details.spell_dc_bonus" };
 const isMagic = d => ["type", "category", "rarity", "attunement", "charges", "consumable", "acBonus", "attackBonus", "damageBonus", "saveBonus", "abilityCheckBonus", "spellAttackBonus", "spellDcBonus"].some(k => d[k] != null);
 const race = kind => d => [["race_details", { subrace_of: kind === "subrace" ? word(d.subraceOf) : null, size: oneWord(...SIZES)(d.size), speed: feet(d.speed), darkvision: feet(d.darkvision), hp_per_level: bonus(d.hpPerLevel) }], ...list(d.traits).map(line).filter(Boolean).map(name => ["race_traits", { name }])];
@@ -85,11 +86,14 @@ function monster(d) {
   const form = d.form === undefined ? "stat-block" : oneOf("levels", "formula")(d.form), p = record(d.profile), named = v => line(record(v).name), of = { form, class: word(d.class), class_level: word(d.class) ? whole(1, 20)(d.classLevel) : null };
   if (form === "stat-block") return [["monster_details", { ...of, ...creature(d) }], ...Object.entries(SECTIONS).flatMap(([k, section]) => list(d[k]).filter(named).map(e => ["monster_features", { section, level: null, name: line(e.name) }]))];
   // armor class, hit points and a formula's ability scores are another number at each level: they stay in the profile
-  const about = form === "levels" ? creature({ ...kindLine(p.type), speed: p.speed, abilities: p.abilities, senses: p.senses }) : creature({});
+  const about = form === "levels" ? creature({ ...kindLine(p.type), speed: p.speed, abilities: p.abilities, senses: p.senses, ac: d.ac, hp: d.hp /* of one that is the same at every level */ }) : creature({});
   return [["monster_details", { ...of, ...about }], ...(form === "levels" ? list(p.attacks).filter(named).map(a => ["monster_features", { section: "action", level: null, name: line(a.name) }]) : []),
     ...list(form === "levels" ? p.powers : p.abilities).filter(named).map(a => ["monster_features", { section: POWERS[a.kind] ?? "trait", level: whole(0, 20)(a.level), name: line(a.name) }])];
 }
 const monsterColumns = (...names) => names.map(n => "monster_details." + n);
+// a difficulty is a number, or words for one that grows
+const hazard = d => [["hazard_details", { type: word(d.type), cost_copper: price(d.cost), starts: line(d.starts), lasts: line(d.lasts), detect: line(d.detect), disarm: line(d.disarm), save: oneOf(...ABILITIES)(d.save), dc: whole(1, 40)(d.dc), dc_rule: line(d.dc) }]];
+const hazardFields = (...keys) => ({ ...Object.fromEntries(keys.map(k => [k, "hazard_details." + k])), save: "hazard_details.save", dc: ["hazard_details.dc", "hazard_details.dc_rule"], effects: "definition_effects.operation", text: null, page: null });
 const KINDS = {
   race: { tables: ["race_details", "race_traits"], rows: race("race"),
     fields: { size: "race_details.size", speed: "race_details.speed", darkvision: "race_details.darkvision", hpPerLevel: "race_details.hp_per_level", traits: "race_traits.name", abilityBonus: null, languages: null, skills: null, tools: null, weapons: null, resistances: null, text: null } },
@@ -100,9 +104,9 @@ const KINDS = {
     rows: d => [["subclass_details", { class: word(d.subclassOf) }], ...features("class_features", d.featuresByLevel)] },
   background: { tables: ["background_details"], fields: { toolChoices: "background_details.tool_choices", languageChoices: "background_details.language_choices", feature: "background_details.feature", skills: null, tools: null, text: null },
     rows: d => [["background_details", { tool_choices: whole(0, 10)(d.toolChoices), language_choices: whole(0, 10)(d.languageChoices), feature: line(d.feature) }]] },
-  feat: { tables: ["feat_details"], fields: { prerequisite: "feat_details.prerequisite", abilityBonus: null, acBonus: null, saveBonus: null, initiativeBonus: null, speedBonus: null, hpPerLevel: null, hpMaxBonus: null, text: null, page: null },
+  feat: { tables: ["feat_details"], fields: { prerequisite: "feat_details.prerequisite", abilityBonus: null, acBonus: null, saveBonus: null, initiativeBonus: null, speedBonus: null, hpPerLevel: null, hpMaxBonus: null, effects: "definition_effects.operation", text: null, page: null },
     rows: d => [["feat_details", { prerequisite: line(d.prerequisite) }]] },
-  ability: { tables: ["ability_details"], fields: { text: null }, rows: () => [["ability_details", {}]] },
+  ability: { tables: ["ability_details"], fields: { effects: "definition_effects.operation", text: null }, rows: () => [["ability_details", {}]] },
   condition: { tables: ["condition_details", "condition_effects"], fields: { does: "condition_effects.does", text: null }, rows: d => [["condition_details", { levels: list(d.levels).length || null }], ...[...new Set(list(d.does))].filter(c => typeof c === "string" && Object.hasOwn(DOES, c)).map(does => ["condition_effects", { does }])] },
   spell: { tables: ["spell_details", "spell_classes"],
     fields: { level: "spell_details.level", school: "spell_details.school", castingTime: "spell_details.casting_time", range: "spell_details.range", components: ["spell_details.verbal", "spell_details.somatic", "spell_details.material"], duration: "spell_details.duration", concentration: "spell_details.concentration", ritual: "spell_details.ritual",
@@ -138,17 +142,25 @@ const KINDS = {
       ...Object.fromEntries(["subclass", "text", "dmNotes", "picture", ...["hitDice", "speed", "abilities", "saves", "skills", "vulnerabilities", "resistances", "immunities", "conditionImmunities", "senses", "languages", "cr", "traits", "actions", "reactions"].map(k => "statBlock/" + k)].map(k => [k, null])) },
     rows: d => { const n = record(d.statBlock ?? d.sheet), name = word(d.class);
     return [["npc_details", { race: line(d.race), class: name, level: name ? whole(1, 20)(d.level) : null, role: line(d.role), size: oneWord(...SIZES)(d.size ?? n.size), type: word(d.type ?? record(d.statBlock).type), alignment: line(d.alignment ?? n.alignment), ac: whole(1, 40)(n.ac), hp: whole(1, 9999)(n.hpMax ?? n.hp),
-      stats: d.statBlock ? "stat-block" : d.sheet ? "sheet" : d.monster ? "monster" : null, monster_id: !d.statBlock && !d.sheet && Contract.parseKey(d.monster) ? d.monster : null }]]; } }
+      stats: d.statBlock ? "stat-block" : d.sheet ? "sheet" : d.monster ? "monster" : null, monster_id: !d.statBlock && !d.sheet && Contract.parseKey(d.monster) ? d.monster : null }]]; } },
+  poison: { tables: ["hazard_details"], rows: hazard, fields: { ...hazardFields("type"), cost: "hazard_details.cost_copper" } },
+  disease: { tables: ["hazard_details"], rows: hazard, fields: hazardFields("starts", "lasts") },
+  trap: { tables: ["hazard_details"], rows: hazard, fields: hazardFields("type", "starts", "detect", "disarm") },
+  madness: { tables: ["hazard_details"], rows: hazard, fields: hazardFields("type", "lasts") },
+  mechanic: { tables: ["campaign_details"], rows: d => [["campaign_details", { item_group: line(d.group) }]], fields: { group: "campaign_details.item_group", effects: "definition_effects.operation", text: null, page: null } },
+  lore: { tables: ["campaign_details"], rows: d => [["campaign_details", { item_group: line(d.group) }]], fields: { group: "campaign_details.item_group", text: null, page: null } }
 };
+// an entry of any kind may say what it does (engine/content-effects.js)
+for (const k of Object.values(KINDS)) k.tables.push(...ContentEffects.TABLES);
 // parents before their children, and the other way round to take them away
-const ORDERED = new Set(["condition_effects", "race_traits", "class_features", "effect_operations", "monster_features"]);
+const ORDERED = new Set(["condition_effects", "race_traits", "class_features", "effect_operations", "monster_features", "definition_effects"]);
 const TABLES = [...new Set(Object.values(KINDS).flatMap(k => k.tables))].sort((a, b) => Number(!a.endsWith("_details")) - Number(!b.endsWith("_details")));
 
 // The rows of one definition: [table, row] with the key, and the position where the table has one.
 function rowsOf(kind, data) {
   if (!Object.hasOwn(KINDS, kind)) return [];
   const at = new Map();
-  return KINDS[kind].rows(record(data)).map(([table, row]) => {
+  return [...KINDS[kind].rows(record(data)), ...ContentEffects.rows(kind, record(data))].map(([table, row]) => {
     if (!ORDERED.has(table)) return [table, { ...(table.endsWith("_details") && { kind }), ...row }];
     const position = at.get(table) ?? 0;
     at.set(table, position + 1);
@@ -210,7 +222,9 @@ const HANDLERS = {
   // release that it does not use, and of two with one key the one that was chosen. A player is not told of what only the DM may see.
   "definition.find": (db, { gameId, role, kind, text: part, filters = {}, limit = 100, offset = 0 }) => {
     if (!Object.hasOwn(KINDS, kind)) throw new StorageError("INVALID_ARGUMENT", "definition.find: kind.");
-    const table = KINDS[kind].tables[0], where = [], values = [];
+    const table = KINDS[kind].tables[0], values = [];
+    // an entry that another of its collection stands for is kept for the games that name it, and is in no list
+    const where = ["NOT EXISTS (SELECT 1 FROM definition_edges e WHERE e.to_release_id = d.release_id AND e.to_public_id = d.public_id AND e.to_kind = d.kind AND e.release_id = d.release_id AND e.relation = 'replaces')"];
     if (role !== "dm") where.push("d.dm_only = 0");
     if (part) { where.push("instr(lower(d.name), lower(?)) > 0"); values.push(part); }
     for (const [k, v] of Object.entries(filters)) {
