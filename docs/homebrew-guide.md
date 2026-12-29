@@ -29,7 +29,7 @@ you send the file from a page of its own and read there what they want different
 |---|---|---|
 | something to carry | `item` | in the lists; weight and price count |
 | a weapon, a suit of armor or a shield | `weapon`, `armor` | its attack line and armor class are worked out on the sheet |
-| something with magic in it | `magic-item` | its bonuses count while it is worn, and attuned if it needs that. Charges are counted by you |
+| something with magic in it | `magic-item` | its bonuses count while it is worn, and attuned if it needs that. Its `effects` that always hold count too. Charges have a counter, and you count them down |
 | a spell or a cantrip | `spell` | offered to its `classes`. `damage` with `attack` or `save` gives a cantrip an attack line |
 | a feat, a background, a people | `feat`, `background`, `race` | offered in the hero builder, their numbers count |
 | a path of a class the game has | `subclass` | the hero gets each feature's name at its level |
@@ -48,13 +48,14 @@ Mark an entry `"dmOnly": true` beside its name when players must not see it. Tha
 
 The game counts numbers. It does not read your text. These are shown, and a person at the table does them:
 
-- **What a feature does**, of a class, a subclass, a race's traits or a feat. Only the numbers in fields of their own count.
+- **What a feature does**, of a class, a subclass, a race's traits or a feat. Only the numbers in fields of their own count, and for an item or a feat of a hero made with the builder what its
+  [`effects`](import-formats.md#what-a-thing-does) say that always holds.
 - **Prerequisites** of a feat, and the tools a background names.
-- **Charges** of an item and when they come back.
+- **Spending charges** of an item. A hero made with the builder has a counter for them, which a rest brings back; somebody has to count them down.
 - **Fields the game does not know.** They are kept, shown to the DM as "not worked out by the app", and the preview says so while you still can change it.
 - **A monster's action that is not written in the usual way.** Write "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 6 (1d8 + 2) bludgeoning
   damage." and "must make a DC 11 Dexterity saving throw, taking 7 (2d6) fire damage on a failed save": the game reads those. The rest stays with the DM, and the page of the monster says what.
-- **Some effects**, such as resistance to a damage type. The preview says "cannot be put on a creature" when that is so.
+- **Some effects** that the DM puts on a creature (kind `effect`), such as resistance to a damage type. The preview says "cannot be put on a creature" when that is so.
 
 Not possible at all yet: a homebrew class together with a second class, a path of your own for a homebrew class in another file, starting gear to choose from,
 programs or macros in a file, a link to a picture on the internet, and files of other programs (their PDFs can be [read](homebrew-pdf.md)).

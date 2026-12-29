@@ -106,7 +106,7 @@ An attack row for a spell that calls for a saving throw has no attack roll: it a
 
 ## Browser
 
-The file is a plain script as well as a CommonJS module. In a page it reads its ten dependencies from `globalThis.DiabolicEngine` (`races`, `classes`, `subclasses`, `backgrounds`, `multiclass`, `build`, `options`, `spellcasting`, `effects`, `itemEffects`) and puts its API on `globalThis.DeriveSheet`. Those nine files are CommonJS and cannot be plain scripts as they stand, so the page has to wrap each one (with `rulesets.js` and `homebrew-class.js`, which some of them require, among the sources):
+The file is a plain script as well as a CommonJS module. In a page it reads its ten dependencies from `globalThis.DiabolicEngine` (`races`, `classes`, `subclasses`, `backgrounds`, `multiclass`, `build`, `options`, `spellcasting`, `effects`, `itemEffects`) and puts its API on `globalThis.DeriveSheet`. Those ten files are CommonJS and cannot be plain scripts as they stand, so the page has to wrap each one (with `rulesets.js` and `homebrew-class.js`, which some of them require, among the sources):
 
 ```js
 const cache = {};
