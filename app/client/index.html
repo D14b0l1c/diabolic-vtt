@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="import-gaps.css">
 <link rel="stylesheet" href="creator.css">
 <link rel="stylesheet" href="monster-library.css">
+<link rel="stylesheet" href="scaling.css">
 <link rel="stylesheet" href="import-gaps.css">
 </head>
 <body class="no-build">
@@ -882,6 +883,11 @@
         <button id="removeDefeated" class="mini" title="Take the monsters at 0 HP in this room off the map. Heroes, NPCs and companions stay.">Remove defeated monsters</button>
       </section>
       <section>
+        <h3>Monster scaling</h3>
+        <button class="mini" type="button" data-scaling="encounter" title="Any mix of monsters, with dice for how many of each come">Build an encounter</button>
+        <button class="mini" type="button" data-scaling="settings" title="Difficulty, and monsters whose numbers follow the party's level">Scaling and difficulty</button>
+      </section>
+      <section>
         <h3>In the Scene panel</h3>
         <button class="mini" type="button" data-scene="monsterCombat" title="Open the Scene panel at Monster combat">Monster combat</button>
         <button class="mini" type="button" data-scene="encounterControls" title="Open the Scene panel at Ask a hero to roll">Ask a hero to roll</button>
@@ -950,7 +956,10 @@
 <script src="/engine/rulesets.js"></script>
 <script src="campaign-flow.js"></script>
 <script src="dashboard.js"></script>
+<script src="/engine/monster-scaling.js"></script>
+<script src="/engine/encounter-spawn.js"></script>
 <script src="/engine/monster-statblock.js"></script>
+<script src="scaling-form.js"></script>
 <script src="import-gaps.js"></script>
 <script src="monster-builder.js"></script>
 <script src="monster-files.js"></script>
@@ -976,6 +985,7 @@
 <script src="sheet.js"></script>
 <script src="scaling.js"></script>
 <script src="/engine/creature-profiles.js"></script>
+<script src="scaling-panel.js"></script>
 <script src="creature-profile-view.js"></script>
 <script src="monsters.js"></script>
 <script src="initiative.js"></script>

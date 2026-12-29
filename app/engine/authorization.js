@@ -89,6 +89,9 @@ const ROUTES = Object.freeze([
   { path: "/api/v1/workshop/sources", need: "dm" },
   { prefix: "/api/v1/workshop/games/", need: "dm" },
   { prefix: "/api/v1/workshop/creatures/", need: "dm" },
+  { path: "/api/scaling", need: "dm" },          // monster scaling: the DM's settings, previews and kept numbers
+  { path: "/api/scaling/preview", need: "dm" },
+  { prefix: "/api/scaling/kept/", need: "dm" },
   { path: "/api/v1/game/state", need: "dm" },
   { path: "/api/v1/game/backups", need: "dm" },
   { prefix: "/api/v1/game/backups/", need: "dm" },

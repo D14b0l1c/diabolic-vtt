@@ -17,6 +17,8 @@ const CampaignTheme = require("./campaign-theme.js");
 const GoalRules = require("./goal-rules.js");
 const HomebrewBuilder = require("./homebrew-builder.js");
 const MapConfiguration = require("./map-configuration.js");
+const EncounterSpawn = require("./encounter-spawn.js");
+const MonsterScaling = require("./monster-scaling.js");
 const Pack = require("./map-atlas-pack.js");
 const RoomMaterials = require("./room-materials.js");
 const { copyPack } = require("./game-library.js");
@@ -169,6 +171,14 @@ function things(from, list, kept) {
 }
 const homebrewOnly = (to, from, list) => { const has = new Set([...(Array.isArray(list) ? list : []).filter(record), ...Creator.readHomebrew(from).entries].flatMap(e => [HomebrewBuilder.keyOf(e), e.kind + "/" + String(e.name).toLowerCase()])); return Creator.readHomebrew(to).entries.filter(e => !has.has(HomebrewBuilder.keyOf(e)) && !has.has(e.kind + "/" + e.name.toLowerCase())).map(e => e.name); };
 
+// The monster scaling the DM set for this saved game becomes the campaign's own, so that every new game of it starts with it (monster-scaling.js).
+const SCALING = "content/scaling.json";
+function scaling(set) {
+  if (!record(set)) return [];
+  const { settings } = MonsterScaling.settings(set, EncounterSpawn.validate); if (!settings) return [];
+  return [{ key: "scaling", group: "Campaign", name: "Monster scaling", is: same(settings), file: SCALING, there: dir => { const v = jsonOf(at(dir, SCALING)); return v ? same(v) : null; }, write(dir) { Creator.writeJson(at(dir, SCALING), settings); } }];
+}
+
 function materials(from) {
   const read = dir => { const raw = jsonOf(at(dir, RoomMaterials.FILE)); return raw && record(raw.rooms) ? raw : { version: 1, rooms: {} }; };
   const what = map => dir => { const { rooms } = read(dir); return Object.hasOwn(rooms, map) ? same(rooms[map]) : null; };
@@ -211,7 +221,7 @@ function setUp(dir, url, text) { const env = JSON.parse(text); env.map = url; Cr
 // ---------- both together ----------
 // game: { creatures, entries, maps } beside the folder: the things the saved game holds (state.builderCreatures, state.builderEntries), the maps
 function everything(from, game, { kept = [], sent = () => {} } = {}) {
-  return [...settings(from), ...maps(game.maps || [], sent), ...materials(from), ...creatures(from), ...added(game.creatures), ...events(from), ...handouts(from), ...rules(from), ...things(from, game.entries, kept)];
+  return [...settings(from), ...scaling(game.scaling), ...maps(game.maps || [], sent), ...materials(from), ...creatures(from), ...added(game.creatures), ...events(from), ...handouts(from), ...rules(from), ...things(from, game.entries, kept)];
 }
 // What differs. from: the game's copy of its campaign; to: the campaign in the library; since: when the game began (ms).
 // { items: [{ key, group, name, note?, change: "new" | "changed", newer }], only: names of what the campaign has and the game has not,

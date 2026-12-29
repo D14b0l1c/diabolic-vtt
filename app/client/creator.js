@@ -254,6 +254,7 @@
       ${playing() ? `<p class="hint">What you add or change here is in this game at once. The campaign in your library and its other games stay as they are, until you put a change there yourself in the last step.</p>` : ""}
       ${CampaignFlow.stepsHtml(tab, have, Object.fromEntries(TABS), playing())}
       <p id="creatorNote" class="${bad ? "bad" : ""}" role="status">${esc(note)}</p><section>${data ? RENDER[tab]() : bad ? `<button data-act="retry">Try again</button>` : "Loading..."}</section>${data && !build && !bring ? CampaignFlow.nextHtml(tab, have) : ""}</div>`;
+    if (build && typeof MonsterBuilder.scalingTab === "function") MonsterBuilder.scalingTab(p, { get: () => build, set: b => { build = b; }, values: formValues, keep: keepForm, draw: render });
   }
   const refresh = async () => { await load(); render(); };
   const formValues = form => Object.fromEntries([...new FormData(form).entries()].map(([k, v]) => [k, typeof v === "string" ? v : ""]));

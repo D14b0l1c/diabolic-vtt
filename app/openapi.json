@@ -6990,6 +6990,58 @@
         "x-auth-need": "public"
       }
     },
+    "/engine/monster-scaling.js": {
+      "get": {
+        "tags": [
+          "Files"
+        ],
+        "summary": "Engine module",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "The file.",
+            "content": {
+              "text/javascript": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFoundText"
+          }
+        },
+        "x-auth-need": "public"
+      }
+    },
+    "/engine/encounter-spawn.js": {
+      "get": {
+        "tags": [
+          "Files"
+        ],
+        "summary": "Engine module",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "The file.",
+            "content": {
+              "text/javascript": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFoundText"
+          }
+        },
+        "x-auth-need": "public"
+      }
+    },
     "/engine/map-drawings.js": {
       "get": {
         "tags": [
@@ -20341,6 +20393,366 @@
         ]
       }
     },
+    "/api/scaling": {
+      "get": {
+        "tags": [
+          "Join screen, catalogs and actions"
+        ],
+        "summary": "The game's monster scaling",
+        "security": [
+          {
+            "dmConnection": []
+          }
+        ],
+        "description": "The DM's. The settings of the campaign, the saved game and its maps, the monsters they may be given to, and the level and heroes on each map (docs/monster-scaling.md).",
+        "responses": {
+          "200": {
+            "description": "The settings.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "schemaVersion",
+                    "campaign",
+                    "game",
+                    "maps",
+                    "monsters",
+                    "rooms",
+                    "level",
+                    "heroes"
+                  ],
+                  "properties": {
+                    "schemaVersion": {
+                      "const": 1
+                    },
+                    "campaign": {
+                      "type": [
+                        "object",
+                        "null"
+                      ]
+                    },
+                    "game": {
+                      "type": [
+                        "object",
+                        "null"
+                      ]
+                    },
+                    "maps": {
+                      "type": "object"
+                    },
+                    "monsters": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "from": {
+                            "enum": [
+                              "campaign",
+                              "homebrew",
+                              "srd"
+                            ]
+                          }
+                        }
+                      }
+                    },
+                    "rooms": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    },
+                    "level": {
+                      "type": "integer"
+                    },
+                    "heroes": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/DmRequired"
+          }
+        },
+        "x-auth-need": "dm"
+      }
+    },
+    "/api/scaling/preview": {
+      "post": {
+        "tags": [
+          "Join screen, catalogs and actions"
+        ],
+        "summary": "What a monster's scaling would give",
+        "security": [
+          {
+            "dmConnection": []
+          }
+        ],
+        "description": "The DM's. Changes nothing. Without `scaling`, `spawn` or `difficulty`, the settings that hold on that map count; null means none.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "monster"
+                ],
+                "properties": {
+                  "monster": {
+                    "type": "string",
+                    "description": "An id from GET /api/scaling."
+                  },
+                  "map": {
+                    "type": "string"
+                  },
+                  "level": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 20
+                  },
+                  "heroes": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 12
+                  },
+                  "count": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 200,
+                    "description": "How many of it there are, for a shared budget."
+                  },
+                  "scaling": {
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  },
+                  "spawn": {
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  },
+                  "difficulty": {
+                    "enum": [
+                      "story",
+                      "standard",
+                      "hard"
+                    ]
+                  },
+                  "presets": {
+                    "type": "object"
+                  },
+                  "recommend": {
+                    "type": "boolean",
+                    "description": "Also answer a table of recommended numbers."
+                  },
+                  "challenge": {
+                    "type": "number"
+                  },
+                  "meets": {
+                    "enum": [
+                      "group",
+                      "alone"
+                    ]
+                  },
+                  "profile": {
+                    "type": "boolean",
+                    "description": "Also answer the monster's unscaled creature profile."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The original and the scaled numbers, each change with where it comes from, levels 1 to 20, the chances of how many come, and what was wrong with the input (`findings`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "monster",
+                    "name",
+                    "level",
+                    "heroes",
+                    "original",
+                    "scaled",
+                    "changes",
+                    "skipped",
+                    "findings",
+                    "levels"
+                  ],
+                  "properties": {
+                    "monster": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "level": {
+                      "type": "integer"
+                    },
+                    "heroes": {
+                      "type": "integer"
+                    },
+                    "original": {
+                      "type": "object"
+                    },
+                    "scaled": {
+                      "type": "object"
+                    },
+                    "changes": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    },
+                    "skipped": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "findings": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    },
+                    "levels": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    },
+                    "spawn": {
+                      "type": "object"
+                    },
+                    "recommended": {
+                      "type": [
+                        "object",
+                        "null"
+                      ]
+                    },
+                    "profile": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`BAD_JSON`, or `BAD_REQUEST`: no such monster, or a number out of range.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/DmRequired"
+          }
+        },
+        "x-auth-need": "dm"
+      }
+    },
+    "/api/scaling/kept/{key}": {
+      "get": {
+        "tags": [
+          "Join screen, catalogs and actions"
+        ],
+        "summary": "The numbers a scaled creature keeps",
+        "security": [
+          {
+            "dmConnection": []
+          }
+        ],
+        "description": "The DM's. What a creature on a map was given when its fight began.",
+        "parameters": [
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "description": "The `scaled` of a token.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The creature.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "name",
+                    "level",
+                    "changes",
+                    "profile"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "level": {
+                      "type": "integer"
+                    },
+                    "difficulty": {
+                      "type": "string"
+                    },
+                    "changes": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    },
+                    "profile": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/DmRequired"
+          },
+          "404": {
+            "description": "`NOT_FOUND`: no creature keeps these numbers now.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-auth-need": "dm"
+      }
+    },
     "/engine/import-formats.js": {
       "get": {
         "tags": [
@@ -27963,6 +28375,15 @@
             "$ref": "#/components/schemas/Action_monsterLevel"
           },
           {
+            "$ref": "#/components/schemas/Action_scalingSet"
+          },
+          {
+            "$ref": "#/components/schemas/Action_scalingToken"
+          },
+          {
+            "$ref": "#/components/schemas/Action_encounterBuild"
+          },
+          {
             "$ref": "#/components/schemas/Action_monsterPower"
           },
           {
@@ -28386,6 +28807,9 @@
             "update": "#/components/schemas/Action_update",
             "creatureForm": "#/components/schemas/Action_creatureForm",
             "monsterLevel": "#/components/schemas/Action_monsterLevel",
+            "scalingSet": "#/components/schemas/Action_scalingSet",
+            "scalingToken": "#/components/schemas/Action_scalingToken",
+            "encounterBuild": "#/components/schemas/Action_encounterBuild",
             "monsterPower": "#/components/schemas/Action_monsterPower",
             "monsterTrack": "#/components/schemas/Action_monsterTrack",
             "remove": "#/components/schemas/Action_remove",
@@ -29685,6 +30109,141 @@
         },
         "required": [
           "type"
+        ],
+        "x-who": "DM",
+        "x-dm-only": true
+      },
+      "Action_scalingSet": {
+        "title": "scalingSet",
+        "description": "Sets the monster scaling of the saved game or of one map; null takes it away. A creature whose fight has begun keeps its numbers.\n\nWho: DM.\n\nReply: 200 `{message}`; 400 with what is wrong and where; non-DM 403 `DM_REQUIRED`.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "scalingSet"
+          },
+          "scope": {
+            "enum": [
+              "game",
+              "map"
+            ]
+          },
+          "map": {
+            "type": "string",
+            "description": "With scope map."
+          },
+          "settings": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "description": "{ schemaVersion: 1, mode, difficulty, presets, monsters }: docs/monster-scaling.md."
+          }
+        },
+        "required": [
+          "type",
+          "scope",
+          "settings"
+        ],
+        "x-who": "DM",
+        "x-dm-only": true
+      },
+      "Action_scalingToken": {
+        "title": "scalingToken",
+        "description": "Gives one creature on a map other numbers now, on top of those it has; null works its numbers out again. Damage it has taken stays, and one at 0 hit points stays there.\n\nWho: DM.\n\nReply: 200 `{message}`; 400 no monster, or a value that cannot be used; non-DM 403 `DM_REQUIRED`.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "scalingToken"
+          },
+          "tokenId": {
+            "type": "string"
+          },
+          "values": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "description": "One level's values, like { maxHp: 40 }."
+          }
+        },
+        "required": [
+          "type",
+          "tokenId",
+          "values"
+        ],
+        "x-who": "DM",
+        "x-dm-only": true
+      },
+      "Action_encounterBuild": {
+        "title": "encounterBuild",
+        "description": "Builds an encounter of any mix of monsters: each kind with its own rule for how many come, rolled by the server, and its own scaling. All of it is placed, or nothing. Their numbers are kept from then on.\n\nWho: DM.\n\nReply: 200 `{message}`; 400 an unknown monster, a bad rule, nobody came, more than 40, or no room; non-DM 403 `DM_REQUIRED`.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "encounterBuild"
+          },
+          "map": {
+            "type": "string"
+          },
+          "entries": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 12,
+            "items": {
+              "type": "object",
+              "required": [
+                "monster"
+              ],
+              "properties": {
+                "monster": {
+                  "type": "string",
+                  "description": "An id from GET /api/scaling."
+                },
+                "spawn": {
+                  "type": "object",
+                  "description": "A spawn rule."
+                },
+                "scaling": {
+                  "description": "A scaling profile, or `fixed` for the monster's own numbers.",
+                  "type": [
+                    "object",
+                    "string"
+                  ]
+                }
+              }
+            }
+          },
+          "difficulty": {
+            "enum": [
+              "story",
+              "standard",
+              "hard"
+            ]
+          },
+          "hidden": {
+            "type": "boolean",
+            "default": true
+          }
+        },
+        "required": [
+          "type",
+          "map",
+          "entries"
         ],
         "x-who": "DM",
         "x-dm-only": true

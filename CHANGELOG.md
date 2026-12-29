@@ -8,6 +8,8 @@ Campaign packs have their own versions and notes in their folders under `campaig
 
 ### Added
 
+- **Monster scaling** ([how](docs/monster-scaling.md)), off until a DM turns it on: any monster, of the free rules, a campaign, homebrew or your own, can follow the party's level, share one budget, or be changed by a difficulty (Story, Standard, Hard, or your own numbers). Recommended numbers for levels 1 to 20 are filled in for you to change. The original is never changed, and a creature keeps its numbers once its fight has begun. The Monster Builder has a **Scaling** tab, and the scaling goes with a monster's file.
+- **Build an encounter** in the Combat tab: any mix of monsters, each with its own dice for how many come, with the exact chances shown before you build it.
 - **Change a room while you play:** **Change this room** in the Map tab of a game being played shows the building tools, so walls, doors, lights and the grid can be corrected at the table ([how](docs/map-builder-guide.md#in-a-game-being-played)). **Back to playing** puts them away.
 - **Update a drawn room in the game:** **Update the map in the game** on the drawing page gives the map that is there the new drawing. Heroes, doors, pins and what was explored stay, and players see the new picture at once. The Map Builder's own page does the same for the open game ([how](docs/map-publishing.md#bringing-a-change-into-the-game)).
 - A campaign of your own takes whole classes, effects, conditions, NPCs and packs from the Homebrew Builder ([how](docs/homebrew-builder.md#your-homebrew)). Every game started from it has them, also after the campaign was exported and imported.

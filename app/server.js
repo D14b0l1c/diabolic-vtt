@@ -62,6 +62,8 @@ const MapExits = require("./engine/map-exits.js"); // walking to another map (co
 const VillainPowers = require("./engine/villain-powers.js"); // what the summoning Essences give the villain (content/villain-powers.json)
 const EssencePowers = require("./engine/essence-powers.js"); // what an absorbed Essence does for its hero (the Essence note's Power lines)
 const NightRun = require("./engine/night-run.js"); // a night that plays by itself (content/no-dm-night.json)
+const MonsterScaling = require("./engine/monster-scaling.js"); // any monster's numbers by level, budget and difficulty (docs/monster-scaling.md)
+const EncounterSpawn = require("./engine/encounter-spawn.js"); // how many of a monster come
 const Encounters = require("./engine/encounters.js"); // monsters the table rolls and places (content/encounters.json)
 const RoomMaterials = require("./engine/room-materials.js"); // what belongs to each map (content/room-materials.json)
 const GoalRules = require("./engine/goal-rules.js"); // Phase 10: goals that open or resolve by themselves
@@ -1114,8 +1116,9 @@ function placeVillain(m, map, who, L) {
   const at = spot && [spot.x, spot.y].every(v => typeof v === "number" && v >= 0 && v <= 1) ? { x: spot.x, y: spot.y } : { x: .5, y: .5 };
   const u = Scaling.umbraeth(L), t = { id: crypto.randomUUID(), url: m.token || "/minion.svg", name: m.name, kind: "villain", owner: who,
     map, ...(grid ? grid.snapNormalized({ x: at.x * room.width, y: at.y * room.height }, 2) : at), size: 2, hidden: true, conds: [], hpMax: u.hp, hp: u.hp };
+  if (typeof scaleVillain === "function") scaleVillain(t);
   state.tokens.push(t);
-  chat({ sys: true, secret: true, text: `🔒 ${m.name} (L ${L}): ${u.hp} HP, AC ${u.ac}. Placed hidden: right-click to reveal.` });
+  chat({ sys: true, secret: true, text: `🔒 ${m.name} (L ${L}): ${t.hpMax} HP, AC ${t.scaled ? villainBase(t).ac : u.ac}. Placed hidden: right-click to reveal.` });
   return t;
 }
 // The room where the villain is summoned: the one room-scenes.json gives a villain spot, otherwise the first map (the hub).
@@ -3221,7 +3224,7 @@ function endingPlay(end, step) {
   } catch (e) { console.error("the ending's note: " + e.message); }
   if (step.becomes) for (const t of state.tokens.filter(t => t.map === url && t.name === end.boss)) {
     Object.assign(t, { name: step.becomes.name, url: enc(step.becomes.art), kind: "npc", conds: [] });
-    delete t.stat; delete t.hp; delete t.hpMax;
+    delete t.stat; delete t.scaled; delete t.hp; delete t.hpMax;
   }
   const ids = grantsList().filter(g => !had.has(g.id)).map(g => g.id);
   state.ending = { done: [...((state.ending || {}).done || []), step.id], next: step.next, ...(ids.length ? { cards: { at: Date.now(), ids, ...(step.summon ? { summon: true } : {}) } } : {}) };
@@ -3574,7 +3577,7 @@ function viewFor(c, sight = sightFor(c)) {
   // the vision setting; a screen with no hero chosen (the table view) is sent every revealed room, as before (docs/security-model.md)
   const playing = typeof doorHero === "function" ? doorHero(c) : null;
   const rooms = playing ? new Set(state.sheets.filter(s => !s.role && ownHero(c, s)).map(s => typeof s.room === "string" ? s.room : state.map)) : null;
-  const tokens = state.tokens.filter(t => !t.hidden && (!rooms || rooms.has(t.map)) && !hidden.has(t.map) && !(sight && sight.unseen.has(t.id))).map(t => isMonster(t) ? { ...t, ...foeHp(t), ac: undefined, form: undefined, stat: undefined, brew: undefined, temp: undefined, group: undefined, copies: undefined, returned: undefined, summoned: undefined, healed: undefined, raisedBy: undefined, ...(t.hpMax && t.hp <= 0 ? { down: true } : {}) } : t.form ? { ...t, form: undefined } : t).map(t => typeof withGround === "function" ? withGround(t, c) : t).map(t => typeof playerConds === "function" ? playerConds(t) : t);
+  const tokens = state.tokens.filter(t => !t.hidden && (!rooms || rooms.has(t.map)) && !hidden.has(t.map) && !(sight && sight.unseen.has(t.id))).map(t => isMonster(t) ? { ...t, ...foeHp(t), ac: undefined, form: undefined, stat: undefined, scaled: undefined, brew: undefined, temp: undefined, group: undefined, copies: undefined, returned: undefined, summoned: undefined, healed: undefined, raisedBy: undefined, ...(t.hpMax && t.hp <= 0 ? { down: true } : {}) } : t.form ? { ...t, form: undefined } : t).map(t => typeof withGround === "function" ? withGround(t, c) : t).map(t => typeof playerConds === "function" ? playerConds(t) : t);
   if (typeof ownConditionsOn === "function") Object.assign(base, ownConditionsOn(tokens));
   if (typeof sneakMarkers === "function") tokens.push(...sneakMarkers(c)); // "someone is here": an invisible hero this screen has only located
   const init = {};
@@ -3996,7 +3999,7 @@ function initStep(it, dir) {
   // what ends with this creature's turn ends; what starts with the next one's starts
   const room = dir > 0 && typeof Powers !== "undefined" && !it.waiting ? Object.keys(state.init).find(m => state.init[m] === it) : null;
   if (room) Powers.turnEnd(room, it.order[it.turn]);
-  if (dir > 0) { it.turn++; if (it.turn >= it.order.length) { it.turn = 0; it.round++; } if (it.order[it.turn]) newTurn(it.order[it.turn]); if (room) Powers.turnStart(room, it.order[it.turn]); } // whose turn starts has its action, bonus action and reaction again (engine/turn-guide.js)
+  if (dir > 0) { it.turn++; if (it.turn >= it.order.length) { it.turn = 0; it.round++; } if (it.order[it.turn]) newTurn(it.order[it.turn]); if (room) { if (typeof scaledRegain === "function") scaledRegain(it.order[it.turn]); Powers.turnStart(room, it.order[it.turn]); } } // whose turn starts has its action, bonus action and reaction again (engine/turn-guide.js)
   else if (it.turn <= 0 && it.round <= 1) return; // the first turn of round 1: there is nothing before it
   else { it.turn--; if (it.turn < 0) { it.turn = it.order.length - 1; it.round = Math.max(1, it.round - 1); } }
 }
@@ -5140,15 +5143,15 @@ function monsterNumbers(t) {
 function monsterOwn(t) {
   const p = packProfileFor(t);
   if (p) {
-    if (!CreatureProfiles.tracked(t)) packLock(t, p);
-    const s = packShown(t, p);
-    return { ac: s.ac, hp: s.hp, saves: s.saves || {}, count: s.attacks || 1, defenses: p.defenses, speed: parseInt(p.speed, 10) || 30,
+    if (!CreatureProfiles.tracked(t)) { packLock(t, p); return monsterOwn(t); } // (its numbers are kept from here on, perhaps scaled ones)
+    const s = packShown(t, p), walk = parseInt(p.speed, 10);
+    return { ac: s.ac, hp: s.hp, saves: s.saves || {}, count: s.attacks || 1, defenses: p.defenses, speed: walk || (walk === 0 && t.scaled ? 0 : 30),
       wis: p.abilities ? Math.floor((p.abilities.wis - 10) / 2) : 0, ...HeroOptions.senses(p),
       attacks: s.attackList.filter(a => a.expr).map(a => ({ name: a.name, kind: a.kind, reach: a.reach || 5, range: a.range || 60, bonus: a.bonus, expr: a.expr, type: a.damageType || "" })) };
   }
   const data = profileOf(t.name)?.data, whole = t.group && data ? Scaling.build(data, t.group.L) : null;
   if (whole && t.kind !== "villain") { // one of a lair's group the table set down: the group is the fight, not each creature
-    const g = Scaling.group(t.group.L, t.group.P, t.group.N), mates = state.tokens.filter(k => k.map === t.map && k.group && k.kind !== "villain" && standing(k));
+    const g = groupNumbers(t), mates = state.tokens.filter(k => k.map === t.map && k.group && k.kind !== "villain" && standing(k));
     const it = (state.init || {})[t.map], count = Scaling.share(g.P, mates.length, Math.max(0, mates.indexOf(t)), it ? it.round : 0);
     return { ac: g.ac, hp: g.hp, saves: whole.saves, count, speed: 30, wis: whole.saves.wis || 0, ...HeroOptions.senses(data), attacks: [{ name: "attack", kind: "melee", reach: 5, bonus: g.atk, expr: g.dmg, type: "" }] };
   }
@@ -8429,6 +8432,10 @@ function act(a) {
     case "creatureForm": { if (!dm) throw dmRequired(); reply = formAction(a); break; }
     // monsterLevel { map, tokenId?, level? }, monsterPower { tokenId, power | spell, spellLevel?, undo? }, monsterTrack { tokenId,
     // temp?, pools?, used?, influence? }: the DM's hand on a creature that has a profile in the pack (engine/creature-profiles.js)
+    // scaling (docs/monster-scaling.md): scalingSet { scope: "game" | "map", map?, settings | null }, scalingToken { tokenId, values },
+    // encounterBuild { map, entries: [{ monster, spawn?, count?, scaling? }], difficulty?, hidden? }: the DM's
+    case "scalingSet": case "scalingToken": { if (!dm) throw dmRequired(); reply = scalingAction(a); break; }
+    case "encounterBuild": { if (!dm) throw dmRequired(); reply = scaledEncounter(a, who); break; }
     case "monsterLevel": case "monsterPower": case "monsterTrack": { if (!dm) throw dmRequired(); reply = packAction(a, who); break; }
     case "remove": { // the DM removes any token; a player only a player token, as the player's screen offers
       const gone = state.tokens.filter(t => t.id === a.id);
@@ -8628,7 +8635,7 @@ function act(a) {
       const pack=typeof packAttack==="function"?packAttack(t,a):null; // a creature of the pack's own profiles (engine/creature-profiles.js)
       const p=pack?null:profileOf(t.name)?.data, L=pack?pack.L:monsterL(), boss=!pack&&t.kind==="villain";
       if(!pack&&!p&&!boss)throw Error("Monster profile unavailable");
-      const stats=pack||(boss?Scaling.umbraeth(L):Scaling.build(p,L));
+      const stats=pack||(boss?(t.scaled?villainBase(t):Scaling.umbraeth(L)):Scaling.build(p,L));
       // acMode: "sheet" (the hero's sheet AC, then its active effects), "base" (the AC typed is the base: effects are added
       // once) or "final" (the AC typed is used as it is). Without acMode: "base" when ac is given, else "sheet", as before.
       const acMode=a.acMode??(a.ac==null?"sheet":"base");
@@ -9126,7 +9133,8 @@ function act(a) {
       const ex = state.expedition, dest = ex && (groupOpen || !a.fresh) && ex.dest.find(x => x.monster === m.name && !x.built && (!groupOpen || x.map===map));
       const groups = dest ? dest.groups : [...Array(groupOpen ? 1 : num(a.groups, 1, 6, 1))].map((_, i) => ({ g: i + 1, d4: d(4), d6: d(6) }));
       if (dest) dest.built = true;
-      const qty = groups.reduce((s, g) => s + g.d4, 0), st = (typeof packStats === "function" && packStats(m.name, map)) || Scaling.build((profileOf(m.name) || {}).data, L);
+      const asked = typeof scaleSpawn === "function" ? scaleSpawn(map, m.name, L) : null, theirs = asked && (asked.rule ? EncounterSpawn.roll(asked.rule, { heroes: fightLevel(map).heroes, level: L, times: asked.times, most: asked.most }, d) : null);
+      const diced = groups.reduce((s, g) => s + g.d4, 0), qty = !asked ? diced : Math.max(1, theirs ? theirs.count : Math.min(asked.most ? EncounterSpawn.forAll(asked.most, fightLevel(map).heroes) : diced * 4, Math.round(diced * asked.times))), st = (typeof packStats === "function" && packStats(m.name, map)) || Scaling.build((profileOf(m.name) || {}).data, L);
       const prev = state.visits[lairName], twists = lairTwists(m.lair), rowOf = r => twists.findIndex(x => r >= x.lo && r <= x.hi);
       const previousCount = prev?.count || 0;
       const newVisit = !previousCount || prev.open === false;
@@ -9153,7 +9161,7 @@ function act(a) {
         chat({sys:true,secret:true,text:"Opened lair group: "+selected.map(sh=>sh.name).join(", ")+" → "+lairName+(dest?" (committed expedition)":" (manual encounter setup; no expedition credit)")});
       }
       chat({ sys: true, secret: true, text: `🔒 Encounter in ${lairName} (L ${L}): ` +
-        `${groups.length > 1 ? groups.map(g => "d4 " + g.d4).join(" + ") + " = " : "d4 = "}${qty} × ${m.name}, each ${st.hp} HP, AC ${st.ac}, ` +
+        `${groups.length > 1 ? groups.map(g => "d4 " + g.d4).join(" + ") + " = " : "d4 = "}${qty !== diced ? diced + ", by the scaling settings " : ""}${qty} × ${m.name}, each ${st.hp} HP, AC ${st.ac}, ` +
         `+${st.atk} to hit ×${st.attacks}, ${st.dmg}, DC ${st.dc}. ` +
         (used.length ? "Twist: " + used.map(i => twists[i].text.replace(/\.\s*$/, "")).join(" | ") + ". " : "") +
         (repeatVisit ? `Repeat visit #${visitCount}: familiar trap checks have advantage; add one telegraphed hard trap. ` : "") +
@@ -10267,7 +10275,7 @@ function encounterAhead(map, heroes, at, walking) {
   // the first road a party walks always has a fight; after it, and for heroes the DM sends, the dice decide
   const sure = !room.once && !!walking && state.autoFight !== false && !state.roadMet;
   if (walking && !room.once) state.roadMet = true;
-  return { table, map, level, parts: Encounters.generateAll(tables, map, { level, heroes: heroes.length, party: all.length, from: at ? { x: at.x[0], y: at.y[0] } : null, sure, ...openGround(map, at) }, n => crypto.randomInt(1, n + 1)) };
+  return { table, map, level, parts: Encounters.generateAll(tables, map, { level, heroes: heroes.length, party: all.length, from: at ? { x: at.x[0], y: at.y[0] } : null, sure, spawn: table => scaleSpawn(map, table.creature, level), ...openGround(map, at) }, n => crypto.randomInt(1, n + 1)) };
 }
 // A hero who was not counted when a map's creatures were put down brings their own (a d4, halved) on getting there, while any
 // of them still stands. A boss or a lone guardian stays one. A party coming back finds the defeated gone.
@@ -10283,7 +10291,8 @@ function encounterJoin(sh, map) {
   if (!table || !up.length || table.maps[map].one) return;
   const level = (up.find(t => t.stat) || {}).stat?.L || state.campaign.lockL || averageLevel(state.sheets.filter(s => !s.role));
   const token = state.tokens.find(t => t.sheetId === sh.id && t.map === map), from = token && { x: token.x, y: token.y };
-  const parts = Encounters.generateAll(tables, map, { level, heroes: 1, from, sure: true, ...openGround(map, from && { x: [from.x], y: [from.y] }) }, n => crypto.randomInt(1, n + 1), "roaming");
+  const rule = scaleSpawn(map, table.creature, level); if (rule && rule.rule && (rule.rule.spawn.mode === "fixed" || rule.rule.spawn.rollPer === "group")) return; // so many for the whole group, however many heroes
+  const parts = Encounters.generateAll(tables, map, { level, heroes: 1, from, sure: true, spawn: table => scaleSpawn(map, table.creature, level), ...openGround(map, from && { x: [from.x], y: [from.y] }) }, n => crypto.randomInt(1, n + 1), "roaming");
   if (up.every(t => t.hidden && t.ambush)) for (const p of parts) p.rolled.group = "ambush"; // they lie in wait with the others
   encounterArrives({ table, map, level, parts, more: sh.name });
 }
@@ -10334,7 +10343,7 @@ function encounterArrives(ahead) {
   for (const p of parts) encounterPlaced({ table: p.table, map: ahead.map, level: ahead.level, rolled: p.rolled });
   const kept = parts.filter(p => p.rolled.count > 0).map(({ table, rolled }) => ({ creature: table.creature, count: rolled.count, ...(rolled.number ? { number: rolled.number, dice: rolled.numberDice.n + "d" + rolled.numberDice.die } : {}), ...(rolled.area ? { chamber: true } : {}), ...(rolled.group === "ambush" ? { hidden: true } : {}) }));
   if (!kept.length) return;
-  const lead = parts.find(p => !p.rolled.area), text = Encounters.words(kept, lead && { rolls: lead.rolled.countRolls, die: lead.table.dice.count, one: !!lead.table.maps[ahead.map].one, capped: !!lead.rolled.capped }, ahead.more);
+  const lead = parts.find(p => !p.rolled.area), text = Encounters.words(kept, lead && { rolls: lead.rolled.countRolls, ...(lead.rolled.rule ? { rule: lead.rolled.rule } : {}), die: lead.table.dice.count, one: !!lead.table.maps[ahead.map].one, capped: !!lead.rolled.capped }, ahead.more);
   const was = ahead.more ? (state.appeared || {})[ahead.map] : null;
   state.appeared = { ...(state.appeared || {}), [ahead.map]: { list: [...(was ? was.list : []), ...kept], text: [was && was.text, text].filter(Boolean).join(" ") } };
   if (text) { (appearedTell.due = appearedTell.due || []).push({ map: ahead.map, text }); setImmediate(appearedTell); }
@@ -10382,10 +10391,10 @@ function encounterPlaced(ahead) {
       const form = who.creature.forms.find(f => f.tag === (t.form?.tag || who.form?.tag));
       if (form?.entryRoll && rolled.element) t.form = { creature: who.creature.creature, tag: form.tag, auto: true, rolled: { n: rolled.element, ...(form.entryRoll.results?.[rolled.element - 1] ? { result: form.entryRoll.results[rolled.element - 1] } : {}) } };
     }
-    const p = packProfileFor(t);
-    if (p) { const n = Math.max(1, state.sheets.filter(s => heroCounts(s) && (s.room || state.map) === map).length); CreatureProfiles.lock(t, p, { L: level, heroes: n }); if (alone() && state.autoFight !== false && n < 3) packEase(t, n / 3, 0); } // few heroes: a smaller fight
+    const plain = packProfileFor(t);
+    if (plain) { const n = Math.max(1, state.sheets.filter(s => heroCounts(s) && (s.room || state.map) === map).length), p = scaleLock(t, { L: level, heroes: n, count: rolled.count }) || plain; CreatureProfiles.lock(t, p, { L: level, heroes: n }); if (alone() && state.autoFight !== false && n < 3 && !scaledBudget(t)) packEase(t, n / 3, 0); } // few heroes: a smaller fight
   }
-  say(`${label}: ${rolled.count} ${table.creature}${rolled.count > 1 ? " tokens" : ""}, ${rolled.area ? "waiting in its chamber" : rolled.group === "ambush" ? "hidden in ambush" : rolled.behaviour.toLowerCase()}, level ${level}. Dice: d${table.dice.encounter} ${rolled.encounter}, d${table.dice.count} ${rolled.countRolls.join(" + ")} (each halved${rolled.capped ? ", at most " + table.perHero + " for each hero" : ""}), d${table.dice.behaviour} ${rolled.behaviourRoll}${rolled.number ? `, its share ${rolled.numberDice.n}d${rolled.numberDice.die} ${rolled.number}${rolled.total ? " of " + rolled.total + " in all" : ""}` : ""}.`);
+  say(`${label}: ${rolled.count} ${table.creature}${rolled.count > 1 ? " tokens" : ""}, ${rolled.area ? "waiting in its chamber" : rolled.group === "ambush" ? "hidden in ambush" : rolled.behaviour.toLowerCase()}, level ${level}. Dice: d${table.dice.encounter} ${rolled.encounter}, ${rolled.rule ? "how many (" + rolled.rule + ")" : "d" + table.dice.count} ${rolled.countRolls.join(" + ") || "without dice"}${rolled.rule ? "" : " (each halved"}${rolled.rule ? "" : (rolled.capped ? ", at most " + table.perHero + " for each hero" : "") + ")"}, d${table.dice.behaviour} ${rolled.behaviourRoll}${rolled.number ? `, its share ${rolled.numberDice.n}d${rolled.numberDice.die} ${rolled.number}${rolled.total ? " of " + rolled.total + " in all" : ""}` : ""}.`);
 }
 // ----- walking to another map (engine/map-exits.js; content/map-exits.json) -----
 // Read again when the file or the maps change. state.autoTravel === false: the DM has switched it off.
@@ -11040,6 +11049,7 @@ function formAction(a) {
 // that room, else the party's. A later level-up changes nothing for it; the DM may choose again (monsterLevel). The token's hit
 // points and armor class become the profile's then (damage already taken stays taken) and the DM is told in the log. t.stat and
 // t.temp (temporary hit points) are the DM's alone (viewFor). Files are read once per campaign folder; a bad one is left out.
+DM_ACTIONS.add("scalingSet"); DM_ACTIONS.add("scalingToken"); DM_ACTIONS.add("encounterBuild");
 DM_ACTIONS.add("monsterLevel"); DM_ACTIONS.add("monsterPower"); DM_ACTIONS.add("monsterTrack");
 function packProfiles() {
   if (typeof CONTENT === "undefined" || typeof path === "undefined") return { by: {}, list: [] }; // (tests run act on its own)
@@ -11103,6 +11113,7 @@ function placeHomebrew(t, id) {
   const used = new Set(state.tokens.map(o => o.brew)), kept = state.homebrewCreatures;
   state.homebrewCreatures = { ...Object.fromEntries(Object.entries(kept && typeof kept === "object" ? kept : {}).filter(([k]) => used.has(k))), [c.id]: { name: c.name, profile: c.profile, note: c.note } };
   const s = CreatureProfiles.stats(homebrewProfile(c.id), fightLevel(t.map).L, { heroes: fightLevel(t.map).heroes });
+  if (c.key || free) state.homebrewCreatures[c.id].key = free ? id : c.key; // the id its scaling settings go by, whatever its version
   Object.assign(t, { brew: c.id, name: c.name, kind: "monster", sheetId: "", size: packSize(c.profile).size || 1, hpMax: s.hp, hp: s.hp });
 }
 // ----- NPCs and conditions of homebrew collections (docs/workshop.md) -----
@@ -11225,6 +11236,12 @@ function packListed(monsters) {
 // the longest creature name its own name begins with ("Corrupted Elf - Spirit Form" under a picture that is not a form's).
 function packProfileFor(t) {
   if (!t || !isFoeToken(t)) return null;
+  if (typeof scaledFor !== "function") return packOwn(t); // (tests run act on its own)
+  const kept = t.scaled ? scaledKept(t.scaled) : null; if (kept) return kept; // what it was when its fight began
+  const now = scaledFor(t); return now ? now.checked : packOwn(t);
+}
+// The same without any scaling: the monster as it was made.
+function packOwn(t) {
   if (t.brew) return homebrewProfile(t.brew);
   const { by, list } = packProfiles(); if (!list.length) return null;
   const who = typeof CREATURE_FORMS !== "undefined" && CREATURE_FORMS.length ? CreatureForms.identify(t, CREATURE_FORMS) : null;
@@ -11313,8 +11330,9 @@ function packLock(t, p, level) {
   const f = fightLevel(t.map), old = t.stat || {};
   const floor = old.floor || (!Number.isInteger(old.L) && !t.encounter && Number.isFinite(t.hpMax) ? t.hpMax : 0);
   const share = old.ease || (alone() && state.autoFight !== false && f.heroes < 3 ? f.heroes / 3 : 0);
-  const text = CreatureProfiles.lock(t, p, { L: level || f.L, heroes: f.heroes });
-  chat({ sys: true, secret: true, text: "🔒 " + text + packEase(t, share, floor) });
+  if (typeof scaleLock === "function" && (!t.scaled || level !== undefined)) p = scaleLock(t, { L: level || f.L, heroes: f.heroes }) || p;
+  const text = CreatureProfiles.lock(t, p, { L: level || f.L, heroes: f.heroes }), scaled = typeof scaledNote === "function" ? scaledNote(t) : "";
+  chat({ sys: true, secret: true, text: "🔒 " + text + scaled + (typeof scaledBudget === "function" && scaledBudget(t) ? "" : packEase(t, share, floor)) });
 }
 // A token's numbers for a roll. A form of several influences whose roll named none takes one of them by itself, so no damage
 // waits for a choice; the DM may still change it on the creature's card.
@@ -11339,8 +11357,8 @@ function packStats(name, map) {
 }
 // The attack the DM rolls for a token (monsterCombatRoll { attack? }): null when the token has no pack profile.
 function packAttack(t, a) {
-  const p = packProfileFor(t); if (!p) return null;
-  if (!CreatureProfiles.tracked(t)) packLock(t, p);
+  let p = packProfileFor(t); if (!p) return null;
+  if (!CreatureProfiles.tracked(t)) { packLock(t, p); p = packProfileFor(t); }
   const s = packShown(t, p), at = a.attack === undefined || a.attack === "" ? s.attackList[0] : s.attackList.find(x => x.name === a.attack);
   if (!at) throw Error(`${t.name} has no attack "${String(a.attack).slice(0, 60)}".`);
   if (!at.expr) throw Error(`${at.name} has no damage dice at level ${s.L} in the profile.`);
@@ -11357,17 +11375,253 @@ function packAction(a, who) {
     return { message: `Level chosen for ${list.length} ${list.length > 1 ? "creatures" : "creature"}.` };
   }
   const t = state.tokens.find(t => t.id === a.tokenId); if (!t || !isFoeToken(t)) throw Error("That is not a monster token on the map.");
-  const p = packProfileFor(t);
+  let p = packProfileFor(t);
   if (a.type === "monsterTrack") {
     if (!p && ["pools", "used", "influence"].some(k => a[k] !== undefined)) throw Error(`${t.name} has no creature profile: only its temporary hit points are kept.`);
     return say(CreatureProfiles.adjust(t, p, a, packForm(t)));
   }
   if (!p) throw Error(`${t.name} has no creature profile.`);
-  if (!CreatureProfiles.tracked(t)) packLock(t, p);
+  if (!CreatureProfiles.tracked(t)) { packLock(t, p); p = packProfileFor(t); }
   if (a.spell !== undefined) return say(CreatureProfiles.castSpell(t, p, String(a.spell), { spellLevel: a.spellLevel, form: packForm(t) }).text);
   const r = CreatureProfiles.usePower(t, p, String(a.power), { undo: a.undo === true, form: packForm(t) }), w = r.power, out = say(r.text);
   if (a.undo !== true && w.expr) { const d = roll(w.expr); if (d) chat({ who, roll: d, label: `${t.name}: ${w.name} damage${w.damageType ? ", " + w.damageType : ""}${w.attack ? " (on a hit)" : ""}`, secret: true }); }
   return out;
+}
+// ----- monster scaling (engine/monster-scaling.js, encounter-spawn.js; docs/monster-scaling.md) -----
+// Any monster's numbers may follow the party's level, be shared among a group, or be changed by a difficulty. What its maker wrote (scaling in its
+// profile) counts unless scaling is off; what the DM set counts when the mode is "custom". Settings come from three places, the narrower one first:
+// the map (state.scaling.maps), the saved game (state.scaling.game) and the campaign (content/scaling.json). A creature takes its numbers when its
+// fight starts, as every creature with a profile does: the finished profile is kept in the saved game (state.scaledCreatures, by the hash of
+// it) and its token names it (t.scaled). From then on nothing changes it but the DM: no level, no setting, no other version of the monster.
+// The monster itself is never written to. Formula monsters (app/monster-profiles) take part through engine/formula-profile.js.
+function scaleCampaign() {
+  if (typeof CONTENT === "undefined") return null;
+  const kept = scaleCampaign.cache; if (kept && kept.content === CONTENT) return kept.settings;
+  let settings = null;
+  try {
+    const r = MonsterScaling.settings(JSON.parse(fs.readFileSync(path.join(CONTENT, "content", "scaling.json"), "utf8")), EncounterSpawn.validate); settings = r.settings;
+    if (!settings) console.error("content/scaling.json was not used: " + r.findings.find(f => f.severity === "error").message);
+  } catch (e) { if (e.code !== "ENOENT") console.error("content/scaling.json was not used: " + e.message); }
+  scaleCampaign.cache = { content: CONTENT, settings }; return settings;
+}
+var scaleRead = new WeakMap(), scaleMerged = new Map(); // var: read by functions that may run before this line is reached
+function scaleOwn(v) { // settings of the saved game, read again: that may come from anywhere
+  if (!plainRecord(v)) return null;
+  if (!scaleRead.has(v)) scaleRead.set(v, MonsterScaling.settings(v, EncounterSpawn.validate).settings);
+  return scaleRead.get(v);
+}
+function scaleSettings(map) {
+  const all = plainRecord(state.scaling) ? state.scaling : {}, camp = scaleCampaign(), game = scaleOwn(all.game), here = plainRecord(all.maps) && Object.hasOwn(all.maps, map) ? scaleOwn(all.maps[map]) : null, had = scaleMerged.get(map);
+  if (had && had.camp === camp && had.game === game && had.here === here) return had.settings;
+  if (scaleMerged.size > 300) scaleMerged.clear();
+  const settings = MonsterScaling.merge(camp, game, here); scaleMerged.set(map, { camp, game, here, settings }); return settings;
+}
+const scaleId = name => "campaign:monster:" + MonsterScaling.slug(name);
+var formulaBases = new Map();
+function formulaBase(data, L) {
+  const k = data.name + "|" + L; if (!formulaBases.has(k)) formulaBases.set(k, require("./engine/formula-profile.js").of(data, L));
+  return formulaBases.get(k);
+}
+// What a token is, unscaled: { id: the monster's stable id, base: its checked profile, formula }, or null for one without numbers of its own.
+function scaleSource(t, L) {
+  const own = packOwn(t); if (own) return { id: t.brew ? (homebrewKept(t.brew) || {}).key || t.brew : scaleId(own.name), base: own };
+  const f = t.brew || t.kind === "villain" ? null : profileOf(t.name); return f ? { id: scaleId(f.data.name), base: formulaBase(f.data, L), formula: true } : null;
+}
+var scaleCache = new WeakMap(), scaleTags = new WeakMap(), scaleTag = 0;
+const tagOf = o => { if (!o) return 0; if (!scaleTags.has(o)) scaleTags.set(o, ++scaleTag); return scaleTags.get(o); };
+// The monster of a source at a level for so many heroes; count: how many of it there are. Kept, since it is asked for often.
+function scaleResolve(src, choice, { L, heroes, count, override }) {
+  const D = choice.difficulty, budget = !!choice.scaling && choice.scaling.method === "budget", key = [L, heroes, budget ? count : 0, tagOf(choice.scaling), ...Object.values(D), override ? JSON.stringify(override) : ""].join("|");
+  if (!scaleCache.has(src.base)) scaleCache.set(src.base, new Map()); const of = scaleCache.get(src.base); if (of.has(key)) return of.get(key);
+  const r = MonsterScaling.resolve(src.base, { level: L, heroes, count, scaling: choice.scaling, difficulty: D, override }), out = { ...r, checked: CreatureProfiles.check(r.profile), budget, difficulty: D.name };
+  if (of.size > 200) of.clear(); of.set(key, out); return out;
+}
+// how many of the same monster stand on its map, itself among them
+const scaleMates = (t, id, L) => Math.max(1, state.tokens.filter(o => o === t || (o.map === t.map && isFoeToken(o) && standing(o) && (scaleSource(o, L) || {}).id === id)).length);
+function scaleFor(t, { L, heroes, count, force = false }) {
+  const settings = scaleSettings(t.map); if (settings.mode === "off" && !force) return null;
+  const src = scaleSource(t, L); if (!src || (settings.mode === "authored" && !src.base.scaling && !force)) return null;
+  const choice = MonsterScaling.choose(settings, src.id, src.base.scaling); if (t.group && !choice.scaling && !force) return null; // a lair's group keeps its own ruling, with the difficulty on top (groupNumbers)
+  if (!choice.changed && !(force && src.formula)) return null;
+  try { return { ...scaleResolve(src, choice, { L, heroes, count: count || (choice.scaling && choice.scaling.method === "budget" ? scaleMates(t, src.id, L) : 0) }), id: src.id }; } catch (e) { console.error(`${t.name} was not scaled: ${e.message}`); return null; }
+}
+// What a creature would have if its fight started now, or null when nothing scales it.
+function scaledFor(t) {
+  if (typeof CONTENT === "undefined" || CreatureProfiles.tracked(t)) return null; // one that has its numbers keeps them
+  const settings = scaleSettings(t.map); if (settings.mode === "off") return null;
+  if (settings.mode === "authored" && !((packOwn(t) || {}).scaling)) return null;
+  const f = fightLevel(t.map); return scaleFor(t, { L: f.L, heroes: f.heroes });
+}
+// ----- what is kept -----
+function scaledEntry(key) { const all = state.scaledCreatures, c = plainRecord(all) && typeof key === "string" && Object.hasOwn(all, key) ? all[key] : null; return plainRecord(c) ? c : null; }
+var scaledChecked = new WeakMap();
+function scaledKept(key) {
+  const c = scaledEntry(key); if (!c) return null;
+  if (!scaledChecked.has(c)) scaledChecked.set(c, CreatureProfiles.check(c.profile, m => console.error("A scaled creature of the saved game: " + m)) || null);
+  return scaledChecked.get(c);
+}
+const scaledBudget = t => !!(scaledEntry(t.scaled) || {}).budget;
+function scaleKeep(t, r) {
+  const about = { id: r.id, name: r.profile.name, level: r.level, difficulty: r.difficulty, ...(r.budget ? { budget: true } : {}), changes: r.changes.slice(0, 80), profile: r.profile }, key = crypto.createHash("sha256").update(JSON.stringify(about)).digest("hex").slice(0, 32);
+  t.scaled = key; const used = new Set(state.tokens.map(o => o.scaled)); used.add(key); // the ones no token has are forgotten here
+  const kept = Object.entries(plainRecord(state.scaledCreatures) ? state.scaledCreatures : {}).filter(([k]) => used.has(k) && k !== key); state.scaledCreatures = { ...Object.fromEntries(kept), [key]: scaledEntry(key) || about };
+  return scaledKept(key);
+}
+// A creature takes its numbers (packLock, encounterPlaced): the scaled profile, kept from here on, or null when it plays as it was made.
+function scaleLock(t, o) {
+  const had = !!t.scaled; delete t.scaled; if (typeof CONTENT === "undefined") return null;
+  const r = scaleFor(t, { ...o, force: had }); if (!r) return had ? packOwn(t) : null;
+  if (t.group && t.kind !== "villain") delete t.group; // it has numbers of its own now, not those of a lair's group
+  return scaleKeep(t, r);
+}
+function scaledNote(t) {
+  const c = scaledEntry(t.scaled); if (!c) return ""; const n = c.changes.length;
+  return ` Scaled (${[c.budget ? "shared budget" : "", c.difficulty !== "standard" ? MonsterScaling.DIFFICULTY[c.difficulty] : "", n + (n === 1 ? " number" : " numbers") + " changed"].filter(Boolean).join(", ")}).`;
+}
+// What a creature gets back at the start of its turn, by its regeneration. Never one that is down.
+function scaledRegain(o) {
+  const t = o && state.tokens.find(k => k.id === o.tokenId); if (!t || !isFoeToken(t) || !CreatureProfiles.tracked(t) || !(t.hp > 0) || !(t.hp < t.hpMax)) return;
+  const p = packProfileFor(t), n = p ? Number((CreatureProfiles.lineAt(p, t.stat.L) || {}).regeneration) || 0 : 0; if (!n) return;
+  const back = Math.min(n, t.hpMax - t.hp); t.hp += back; fightNote(`${t.name} regenerates ${back}: HP ${t.hp}/${t.hpMax}.`);
+}
+// ----- the villain, who has rules of his own (engine/villain-powers.js) -----
+function villainSource(name, u) {
+  const save = typeof u.saves === "object" ? u.saves : Object.fromEntries(CreatureProfiles.ABIL.map(k => [k, u.saves]));
+  return { id: scaleId(name), base: CreatureProfiles.check({ version: 1, name: String(name).replace(/[<>]/g, "").slice(0, 60), attacks: [{ name: "Shadow Claw", kind: "melee", reach: 5, fixedDamage: u.claw }], statLines: [{ levels: "1-20", hp: u.hp, ac: u.ac, attack: u.atk, dc: u.dc, attacksPerAction: Math.min(6, u.claws), saves: save }] }) };
+}
+function scaleVillain(t) {
+  delete t.scaled; if (typeof CONTENT === "undefined" || packOwn(t)) return;
+  const u = villainBase(t), src = villainSource(t.name, u); if (!src.base) return;
+  const choice = MonsterScaling.choose(scaleSettings(t.map), src.id, null); if (!choice.changed) return;
+  const r = scaleResolve(src, choice, { L: u.L, heroes: u.P || fightLevel(t.map).heroes, count: 1 }), p = scaleKeep(t, { ...r, id: src.id }); t.hpMax = t.hp = CreatureProfiles.stats(p, u.L).hp;
+}
+function villainScaled(t, u) {
+  const p = scaledKept(t.scaled); if (!p) return u; const s = CreatureProfiles.stats(p, u.L), same = s.attacks === Math.min(6, u.claws);
+  return { ...u, hp: s.hp, ac: s.ac, atk: s.atk, dc: s.dc, claw: s.attackList[0].expr || u.claw, claws: same ? u.claws : s.attacks };
+}
+// The difficulty of a lair's group, kept with it: { ease } or nothing.
+function groupEase(t) {
+  const D = MonsterScaling.choose(scaleSettings(t.map), scaleId(t.name.replace(/ \d+$/, "")), null).difficulty; const { name: _n, count: _c, most: _m, ...rest } = D;
+  return Object.entries(MonsterScaling.PRESETS.standard).some(([k, v]) => !["count", "most"].includes(k) && D[k] !== v) ? { ease: rest } : {};
+}
+// ----- how many come -----
+// For a campaign's own encounters: { rule: the DM's or the campaign's rule or null, times: the difficulty's number }, or null when nothing is set.
+function scaleSpawn(map, name, level) {
+  if (typeof CONTENT === "undefined") return null;
+  const c = MonsterScaling.choose(scaleSettings(map), scaleId(name), null), { count: times, most } = c.difficulty; return c.spawn || times !== 1 || most ? { rule: c.spawn, times, most, level } : null;
+}
+// ----- the DM's panel -----
+function scaleMonsters() {
+  const all = catalog().monsters, seen = new Set(), out = [], add = (id, name, from) => { if (!seen.has(id)) { seen.add(id); out.push({ id, name, from }); } };
+  for (const m of all) { const p = packProfiles().by[Scaling.key(m.name)] || profileOf(m.name); if (p || m.villain) add(scaleId(p ? p.data.name : m.name), p ? p.data.name : m.name, "campaign"); }
+  for (const c of gameCreatures()) add(c.key || c.id, c.name, "homebrew");
+  try { srdCreature("goblin"); } catch {} for (const [id, m] of srdMonsters || []) add("srd-5-1:monster:" + id, m.name, "srd");
+  return out;
+}
+// A monster by its id, unscaled, at a level.
+function scaleById(id, L) {
+  if (typeof id !== "string" || !MonsterScaling.MONSTER_ID.test(id)) throw Error("Choose a monster from the list.");
+  const free = SRD_MONSTER.exec(id), own = free ? srdCreature(free[1]) : gameCreatures().find(c => (c.key || c.id) === id);
+  if (own) { const base = CreatureProfiles.check(own.profile); if (base) return { id, base, brew: free ? id : own.id }; }
+  const pack = packProfiles().list.find(e => scaleId(e.data.name) === id), formula = pack ? null : Object.values(profiles).find(e => scaleId(e.data.name) === id);
+  if (pack || formula) return { id, base: pack ? pack.data : formulaBase(formula.data, L), formula: !!formula };
+  const boss = catalog().monsters.find(m => m.villain && scaleId(m.name) === id); if (boss) return { ...villainSource(boss.name, Scaling.umbraeth(L)), villain: true };
+  throw Error("This game has no such monster now. Choose one from the list again.");
+}
+function scalingView() {
+  const all = plainRecord(state.scaling) ? state.scaling : {}, f = fightLevel(state.map);
+  return { schemaVersion: MonsterScaling.SCHEMA, campaign: scaleCampaign(), game: scaleOwn(all.game), maps: Object.fromEntries(Object.entries(plainRecord(all.maps) ? all.maps : {}).map(([k, v]) => [k, scaleOwn(v)]).filter(([, v]) => v)),
+    monsters: scaleMonsters(), rooms: catalog().maps.map(m => { const { L, heroes } = fightLevel(m.url); return { url: m.url, name: m.name, level: L, heroes }; }), level: f.L, heroes: f.heroes };
+}
+// A checked profile as it is written in a file, for a screen to check with the same code.
+const rawProfile = ({ lines, scaling, ...p }) => ({ version: 1, ...p, statLines: lines.map(({ from, to, ...l }) => ({ levels: from + "-" + to, ...l })) });
+// What a DM's choice would give, for looking at: { monster, map?, level?, heroes?, count?, scaling?, spawn?, difficulty?, presets?, recommend?, meets?, challenge? }.
+// Without scaling, the settings that hold on that map count. Changes nothing.
+function scalingPreview(a) {
+  const f = fightLevel(validMap(a.map) ? a.map : state.map), whole = (v, lo, hi, d) => v === undefined ? d : Number.isInteger(v) && v >= lo && v <= hi ? v : (() => { throw Error(`This is a whole number from ${lo} to ${hi}.`); })();
+  const L = whole(a.level, 1, 20, f.L), heroes = whole(a.heroes, 1, 12, Math.min(12, f.heroes || 1)), here = scaleById(a.monster, L), findings = [], settings = scaleSettings(validMap(a.map) ? a.map : state.map);
+  let choice = MonsterScaling.choose(settings, here.id, here.base.scaling);
+  if (a.scaling !== undefined) { const r = a.scaling === null ? { scaling: null, findings: [] } : MonsterScaling.validate(a.scaling, here.base); findings.push(...r.findings); choice = { ...choice, scaling: r.scaling && r.scaling.enabled && r.scaling.method !== "fixed" ? r.scaling : null }; }
+  if (a.difficulty !== undefined || a.presets !== undefined) choice = { ...choice, difficulty: MonsterScaling.difficulty(a.difficulty ?? settings.difficulty, a.presets === undefined ? settings.presets : MonsterScaling.presets(a.presets, (path, message) => findings.push({ severity: "error", code: "BAD_VALUE", path, message }))) };
+  let spawn = choice.spawn; if (a.spawn !== undefined) { const r = a.spawn === null ? { spawn: null, findings: [] } : EncounterSpawn.validate(a.spawn); findings.push(...r.findings.map(x => ({ ...x, path: "/spawn" + x.path }))); spawn = r.spawn; }
+  const { count: times, most } = choice.difficulty, seen = spawn && EncounterSpawn.preview(spawn, { heroes, level: L, times, most }), count = whole(a.count, 1, 200, seen ? Math.max(1, Math.round(seen.average)) : heroes);
+  const at = l => { const src = l === L ? here : scaleById(a.monster, l), r = scaleResolve(src, choice, { L: l, heroes, count }); return { r, original: MonsterScaling.summary(src.base, l, heroes), scaled: MonsterScaling.summary(r.checked, l, heroes) }; }, now = at(L);
+  return { monster: here.id, name: here.base.name, level: L, heroes, count, difficulty: choice.difficulty, actions: MonsterScaling.actionIds(here.base), original: now.original, scaled: now.scaled, changes: now.r.changes, skipped: now.r.skipped, findings,
+    levels: Array.from({ length: 20 }, (_, i) => { const { original, scaled } = at(i + 1), few = s => ({ maxHp: s.maxHp, armorClass: s.armorClass, attackBonus: s.attackBonus, saveDc: s.saveDc, multiattack: s.multiattack, damage: (s.attacks[0] || {}).damage || "" }); return { level: i + 1, original: few(original), scaled: few(scaled) }; }),
+    ...(spawn ? { spawn: { ...seen, words: EncounterSpawn.words(spawn) } } : {}), own: here.base.scaling || null, challenge: MonsterScaling.challengeOf(here.base),
+    ...(a.profile === true ? { profile: rawProfile(here.base) } : {}), ...(a.recommend ? { recommended: MonsterScaling.recommend(here.base, { challenge: a.challenge, meets: a.meets }) } : {}) };
+}
+function scalingAction(a) {
+  if (a.type === "scalingSet") {
+    const all = plainRecord(state.scaling) ? state.scaling : {}, maps = plainRecord(all.maps) ? all.maps : {}; let settings = null;
+    if (!["game", "map"].includes(a.scope)) throw Error("scope is game or map."); if (a.scope === "map" && !validMap(a.map)) throw Error("Choose a map.");
+    if (a.settings !== null) { const r = MonsterScaling.settings(a.settings, EncounterSpawn.validate); if (!r.settings) { const f = r.findings.find(x => x.severity === "error"); throw Error(f.message + (f.path ? ` (${f.path})` : "")); } settings = r.settings; }
+    if (settings && a.scope === "map" && !Object.hasOwn(maps, a.map) && Object.keys(maps).length >= MonsterScaling.LIMIT.maps) throw Error(`Settings are kept for ${MonsterScaling.LIMIT.maps} maps at most.`);
+    const next = { schemaVersion: MonsterScaling.SCHEMA, ...(a.scope === "game" ? (settings ? { game: settings } : {}) : all.game ? { game: all.game } : {}), maps: Object.fromEntries([...Object.entries(maps).filter(([k]) => !(a.scope === "map" && k === a.map)), ...(a.scope === "map" && settings ? [[a.map, settings]] : [])]) };
+    if (!Object.keys(next.maps).length) delete next.maps; if (next.game || next.maps) state.scaling = next; else delete state.scaling;
+    const now = scaleSettings(a.scope === "map" ? a.map : state.map), text = `Monster scaling${a.scope === "map" ? " on this map" : ""}: ${settings ? MonsterScaling.MODES[now.mode].toLowerCase() + (now.mode === "custom" ? ", " + (now.difficulty ? MonsterScaling.DIFFICULTY[now.difficulty] : "no difficulty") : "") : "nothing set"}. Creatures whose fight has begun keep their numbers.`;
+    chat({ sys: true, secret: true, text: "🔒 " + text }); return { message: text };
+  }
+  // scalingToken { tokenId, values: one level's values, or null }: the DM changes this one creature, now. Null: its numbers are worked out again.
+  const t = state.tokens.find(t => t.id === a.tokenId); if (!t || !isFoeToken(t)) throw Error("That is not a monster token on the map.");
+  const f = fightLevel(t.map), L = CreatureProfiles.tracked(t) ? t.stat.L : f.L, heroes = CreatureProfiles.tracked(t) && t.stat.heroes || f.heroes, src = t.kind === "villain" && !packOwn(t) ? villainSource(t.name, villainBase(t)) : scaleSource(t, L);
+  if (!src || !src.base) throw Error(`${t.name} has no numbers that could be changed here.`);
+  const boss = t.kind === "villain" && !packOwn(t);
+  if (a.values === null) { if (boss) { const lost = t.hpMax - t.hp; delete t.scaled; t.hpMax = villainBase(t).hp; scaleVillain(t); t.hp = Math.max(0, t.hpMax - lost); } else packLock(t, packProfileFor(t) || src.base, L); return { message: `${t.name} has the numbers of level ${L} again.` }; }
+  if (!boss && !CreatureProfiles.tracked(t)) { const p = packProfileFor(t); if (p) packLock(t, p); }
+  const base = scaledKept(t.scaled) || src.base, found = [], values = MonsterScaling.values(a.values, "/values", (path, message) => found.push(`${message} (${path})`), MonsterScaling.actionIds(base)); if (found.length) throw Error(found[0]);
+  const r = MonsterScaling.resolve(base, { level: L, heroes, override: values }), had = scaledEntry(t.scaled) || {}; if (!r.changes.length) throw Error(r.skipped[0] || "Nothing would change.");
+  const p = scaleKeep(t, { ...r, id: src.id, difficulty: had.difficulty || "standard", budget: had.budget, changes: [...(had.changes || []), ...r.changes] }); let text;
+  if (boss) { const lost = t.hpMax - t.hp; t.hpMax = CreatureProfiles.stats(p, L).hp; t.hp = t.hp <= 0 ? 0 : Math.max(1, t.hpMax - lost); text = `${t.name}: HP ${t.hp}/${t.hpMax}.`; }
+  else { if (t.group) delete t.group; const { ease, floor } = t.stat || {}; text = CreatureProfiles.lock(t, p, { L, heroes }); if (ease) text += packEase(t, ease, floor); }
+  text += " By the DM: " + r.changes.slice(0, 6).map(c => `${c.label}${c.of ? " (" + c.of + ")" : ""} ${c.original ?? "none"} → ${c.value}`).join(", ") + ".";
+  chat({ sys: true, secret: true, text: "🔒 " + text }); return { message: text };
+}
+// "Build encounter here" for any mix of monsters: each kind with its own rule for how many come and its own scaling. The server rolls. All of it is
+// put down, hidden unless the DM says otherwise, or nothing is.
+const SCALED_KINDS = 12;
+function scaledEncounter(a, who) {
+  if (!validMap(a.map)) throw Error("Choose a map for the encounter.");
+  if (!Array.isArray(a.entries) || !a.entries.length || a.entries.length > SCALED_KINDS) throw Error(`An encounter has 1 to ${SCALED_KINDS} kinds of monsters.`);
+  if (a.difficulty !== undefined && !Object.hasOwn(MonsterScaling.PRESETS, String(a.difficulty))) throw Error("The difficulty is story, standard or hard.");
+  const f = fightLevel(a.map), L = f.L, heroes = Math.min(12, f.heroes || 1), settings = scaleSettings(a.map), D = a.difficulty === undefined ? null : MonsterScaling.difficulty(a.difficulty, settings.presets), groups = [];
+  for (const e of a.entries) {
+    if (!plainRecord(e)) throw Error("A kind of monster is { monster, spawn }.");
+    const src = scaleById(e.monster, L); if (src.villain) throw Error(`${src.base.name} is placed from the monster list: the end of the campaign has rules of its own.`);
+    const choice = MonsterScaling.choose(settings, src.id, src.base.scaling); if (D) choice.difficulty = D;
+    if (e.scaling === "fixed") { choice.scaling = null; choice.difficulty = { ...MonsterScaling.difficulty(), count: choice.difficulty.count, most: choice.difficulty.most }; }
+    else if (e.scaling !== undefined) { const r = MonsterScaling.validate(e.scaling, src.base); if (!r.scaling) throw Error(src.base.name + ": " + r.findings.find(x => x.severity === "error").message); choice.scaling = r.scaling.enabled && r.scaling.method !== "fixed" ? r.scaling : null; }
+    let rule = choice.spawn || { schemaVersion: 1, spawn: { mode: "fixed", count: 1, minimum: 0, maximum: { type: "none" } } };
+    if (e.spawn !== undefined) { const r = EncounterSpawn.validate(e.spawn); if (!r.spawn) throw Error(src.base.name + ": " + r.findings.find(x => x.severity === "error").message); rule = r.spawn; }
+    const came = EncounterSpawn.roll(rule, { heroes, level: L, times: choice.difficulty.count, most: choice.difficulty.most }, d); groups.push({ src, choice, rule, came });
+  }
+  const total = groups.reduce((n, g) => n + g.came.count, 0); if (!total) throw Error("The dice brought nobody. Build it again, or set a minimum.");
+  if (total > EncounterSpawn.MOST) throw Error(`That would be ${total} monsters; an encounter has ${EncounterSpawn.MOST} at most.`);
+  roomFor("tokens", state.tokens.length + total - 1);
+  const there = state.tokens.filter(t => t.map === a.map), placed = [], hidden = a.hidden !== false, before = state.homebrewCreatures, scaledBefore = state.scaledCreatures, said = [];
+  try {
+    for (const { src, choice, rule, came } of groups) {
+      if (!came.count) { said.push(`no ${src.base.name}`); continue; }
+      const m = src.brew ? null : catalog().monsters.find(m => Scaling.key(m.name) === Scaling.key(src.base.name)), first = { id: "", url: "", name: m && m.tokenName || src.base.name, kind: "monster", sheetId: "", owner: who, map: a.map, x: 0.5, y: 0.5, size: packSize(src.base).size || 1, hidden, conds: [] };
+      if (src.brew) { // (what an earlier kind of this encounter brought is not forgotten: it has no token yet)
+        const kept = state.homebrewCreatures; placeHomebrew(first, src.brew); state.homebrewCreatures = { ...(plainRecord(kept) ? kept : {}), ...state.homebrewCreatures }; first.url = PictureUrl.letterUrl(first.name);
+      } else first.url = m && m.token ? m.token : PictureUrl.letterUrl(first.name);
+      const plain = scaleSource(first, L), scaled = choice.changed || choice.scaling || D ? scaleResolve({ ...src, base: plain ? plain.base : src.base }, choice, { L, heroes, count: came.count }) : null, use = scaled && scaled.changes.length ? scaled : null;
+      const numbers = [...there, ...placed].map(t => t.name === first.name ? 1 : String(t.name).startsWith(first.name + " ") ? Number(t.name.slice(first.name.length + 1)) : 0).filter(Number.isSafeInteger), last = Math.max(0, ...numbers), alone = came.count === 1 && !last;
+      for (let i = 0; i < came.count; i++) {
+        const spot = freeBlock(a.map, first.size, [...there, ...placed]); if (!spot) throw Error("There is no free space for all of them on this map. Build fewer, or clear some tokens.");
+        const t = { ...first, id: crypto.randomUUID(), name: alone ? first.name : `${first.name} ${last + i + 1}`, x: spot.x, y: spot.y, conds: [] }; placed.push(t);
+        // its numbers are taken now, for the heroes who are here: the scaled ones, or its own
+        const kept = state.scaledCreatures, p = use ? scaleKeep(t, { ...use, id: src.id }) : src.formula ? null : packOwn(t); if (use) state.scaledCreatures = { ...(plainRecord(kept) ? kept : {}), ...state.scaledCreatures };
+        if (p) CreatureProfiles.lock(t, p, { L, heroes }); else { const s = Scaling.build(profileOf(src.base.name).data, L); t.hpMax = t.hp = s.hp; }
+      }
+      const t = placed.at(-1), n = t.stat ? CreatureProfiles.stats(packProfileFor(t), L, { heroes }) : null;
+      said.push(`${came.count} × ${first.name} (${EncounterSpawn.words(rule)}${came.rolls.length ? ": " + came.rolls.join(", ") : ""}; each ${t.hpMax} HP${n ? `, AC ${n.ac}, ${CreatureProfiles.sign(n.atk || 0)} to hit, ${n.dmg || "no attack"}` : ""}${use ? ", scaled" : ""})`);
+    }
+  } catch (e) { state.homebrewCreatures = before; if (before === undefined) delete state.homebrewCreatures; state.scaledCreatures = scaledBefore; if (scaledBefore === undefined) delete state.scaledCreatures; throw e; }
+  state.tokens.push(...placed);
+  const text = `Encounter for ${heroes} ${heroes === 1 ? "hero" : "heroes"}, level ${L}${D ? ", " + MonsterScaling.DIFFICULTY[D.name] : ""}: ${said.join("; ")}.${hidden ? " All placed hidden: right-click to reveal." : ""}`;
+  chat({ sys: true, secret: true, text: "🔒 " + text }); return { message: text };
 }
 // ----- monsters left behind -----
 // A campaign monster's token: placed from the monster list or by an encounter. Never a hero, an NPC, a companion or any token with a sheet.
@@ -11425,14 +11679,21 @@ function villainKit(t) {
   return u.budget ? VillainPowers.limit(kit, u) : kit;
 }
 // his own numbers: those of the fair fight for the heroes who met him when the table set him down, else the campaign's old ones
-function villainBase(t) { return t && t.group ? Scaling.villain(t.group.L, t.group.P) : Scaling.umbraeth(monsterL()); }
+function villainBase(t) {
+  const u = t && t.group ? Scaling.villain(t.group.L, t.group.P) : Scaling.umbraeth(monsterL());
+  return t && t.scaled && typeof villainScaled === "function" ? villainScaled(t, u) : u;
+}
+// A lair group's numbers under the fair-fight ruling, with the difficulty that held when it was set down (t.group.ease).
+function groupNumbers(t) {
+  const g = Scaling.group(t.group.L, t.group.P, t.group.N), D = t.group.ease; if (!D) return g;
+  return { ...g, hp: Math.max(1, Math.round(g.hp * D.hp)), ac: g.ac + D.armorClass, atk: g.atk + D.attackBonus, dc: g.dc + D.saveDc, dmg: MonsterScaling.timesDamage(g.dmg, D.damage), area: MonsterScaling.timesDamage(g.area, D.damage) };
+}
 // A lair group's powers under the fair-fight ruling: the whole group has one use of an area or condition power in a fight;
 // its damage is the group's own, a condition holds one hero for one round.
 function groupMoves(t, moves) {
   if (!t.group || t.kind === "villain") return moves;
   const it = (state.init || {})[t.map]; if (it && it.groupPower) return [];
-  const g = Scaling.group(t.group.L, t.group.P, t.group.N);
-  return Scaling.fit(moves, g);
+  return Scaling.fit(moves, groupNumbers(t));
 }
 // What a blow does to him: fire and acid stop his wounds closing on his next turn, the light the host let in doubles radiant
 // damage for a round, and weapons that are not magical do half while an Essence makes him so.
@@ -11588,7 +11849,7 @@ function nightRun() {
     if (villainDown()) { press({ type: "campaignEnd", outcome: "victory" }); return true; }
     if (heroes.every(sh => !up(sh))) { press({ type: "campaignEnd", outcome: "defeat" }); return true; }
     if (!boss.hidden) { const it = state.init[hall]; return !!it && nightAid(N, n, boss, it, heroes); }
-    { const P = heroes.filter(up).length || 1, u = Scaling.villain(monsterL(), P); boss.group = { L: u.L, P }; boss.hpMax = boss.hp = u.hp; }
+    { const P = heroes.filter(up).length || 1, u = Scaling.villain(monsterL(), P); boss.group = { L: u.L, P }; boss.hpMax = boss.hp = u.hp; scaleVillain(boss); }
     boss.hidden = false; n.now = N.words.now.finale;
     { const data = villainData(), kit = data && villainKit(boss); if (kit) say(VillainPowers.shape(data, kit, boss.name)); }
     if (state.calm) delete state.calm[hall];
@@ -11637,7 +11898,7 @@ function nightRun() {
     // nothing is shown by hand: each is seen once a hero has it in view
     const came = state.tokens.filter(t => !before.has(t.id) && t.map === x.map && isFoeToken(t));
     for (const t of came) t.hidden = false;
-    { const g = Scaling.group(monsterL(), team.length, came.length); for (const t of came) { t.group = { L: g.L, P: g.P, N: g.N }; t.hpMax = t.hp = g.hp; } }
+    { const g = Scaling.group(monsterL(), team.length, came.length); for (const t of came) { t.group = { L: g.L, P: g.P, N: g.N, ...groupEase(t) }; t.hpMax = t.hp = groupNumbers(t).hp; } }
     nightScatter(x.map, came, state.tokens.filter(t => t.map === x.map && ids.includes(t.sheetId)));
     // the group is told how many wait behind its door, with the dice (the twist is not told)
     if (came.length && typeof appearedTell === "function") { (appearedTell.due = appearedTell.due || []).push({ map: x.map, text: Encounters.words([{ creature: x.monster, count: came.length }], { rolls: x.groups.map(g => g.d4), die: 4, whole: true }) }); setImmediate(appearedTell); }
@@ -12806,6 +13067,7 @@ function route(req, res, url, p) {
   if (p === "/engine/rulesets.js") return sendFile(res,path.join(__dirname,"engine","rulesets.js")); // the wizards offer the rulesets the server knows
   if (p === "/engine/homebrew-fields.js" || p === "/engine/import-formats.js" || p === "/engine/homebrew-text.js") return sendFile(res,path.join(__dirname,"engine",p.slice(8))); // the Homebrew panel reads a PDF's text and asks for what is missing with the server's own rules
   if (p === "/engine/creature-profiles.js") return sendFile(res,path.join(__dirname,"engine","creature-profiles.js")); // the DM's panel reads a pack profile with the server's own engine
+  if (p === "/engine/monster-scaling.js" || p === "/engine/encounter-spawn.js") return sendFile(res,path.join(__dirname,"engine",p.slice(8))); // the builder and the DM's panel check and preview scaling with the server's own code
   if (p === "/engine/party-ledger.js") return sendFile(res,path.join(__dirname,"engine","party-ledger.js")); // the page reads a hero's things and points with the server's own rules
   if (p === "/engine/map-drawings.js") return sendFile(res,path.join(__dirname,"engine","map-drawings.js")); // the page thins a freehand stroke with the module's own simplify
   if (p === "/engine/vision.js") return sendFile(res,path.join(__dirname,"engine","vision.js")); // the DM's wall editor checks limits with the server's own engine
@@ -12883,6 +13145,21 @@ function route(req, res, url, p) {
     const c = senderConnection(req);
     if (!c) return fail(res, 403, "JOIN_REQUIRED", "Join the game first.");
     return v1Json(res, 200, atlasView(c));
+  }
+  // Monster scaling, the DM's alone (docs/monster-scaling.md): the settings and the monsters of this game, a preview that changes nothing, and the
+  // numbers a creature on a map keeps.
+  if (p === "/api/scaling" && req.method === "GET") return mapDM(req) ? v1Json(res, 200, scalingView()) : fail(res, 403, "DM_REQUIRED", "DM connection required");
+  if (p === "/api/scaling/preview" && req.method === "POST") {
+    if (!mapDM(req)) return fail(res, 403, "DM_REQUIRED", "DM connection required");
+    return mapBody(req, res, 500000, b => {
+      let input; try { input = JSON.parse(b.toString("utf8")); if (!plainRecord(input)) throw 0; } catch { return fail(res, 400, "BAD_JSON", "The request must be a JSON object."); }
+      try { return v1Json(res, 200, scalingPreview(input)); } catch (e) { return fail(res, 400, "BAD_REQUEST", e.message); }
+    }, "A scaling preview is 500 KB at most.");
+  }
+  const scaledOne = p.match(/^\/api\/scaling\/kept\/([0-9a-f]{32})$/);
+  if (scaledOne && req.method === "GET") {
+    if (!mapDM(req)) return fail(res, 403, "DM_REQUIRED", "DM connection required");
+    const c = scaledEntry(scaledOne[1]); return c ? v1Json(res, 200, c) : fail(res, 404, "NOT_FOUND", "No creature keeps these numbers now.");
   }
   // The saved heroes a connected screen, or the Character Builder page, is offered (docs/saved-heroes.md).
   if (p === "/api/saved-heroes" && req.method === "GET") {
@@ -14553,7 +14830,7 @@ function manageRoute(req, res, url, p, post) {
 // that has not joined and an anonymous request are refused, in both modes.
 const CREATOR_JSON_BYTES = 2e5, CREATOR_MONSTERS_BYTES = 3e6; // a file of monsters is many stat blocks at once
 function creatorChanged() {
-  const brew = campaignBrew.from === CONTENT ? campaignBrew.list : null; catCache = null; packProfiles.cache = null; rulesCache.at = 0; campaignBrew.at = 0;
+  const brew = campaignBrew.from === CONTENT ? campaignBrew.list : null; catCache = null; packProfiles.cache = null; scaleCampaign.cache = null; rulesCache.at = 0; campaignBrew.at = 0;
   bindGame(GAME_RECORD); // campaign.json, the theme, the area events: read again
   if (campaignHomebrew() !== brew) tellHomebrew();
   try { broadcastCatalog(); } catch (e) { console.error("Catalog broadcast failed", e); }
@@ -14620,7 +14897,7 @@ function intoLibrary(req, res, url, { json, refuse, guard }) {
   if (!dashboardAllowed(req)) return refuse(...dashboardRefusal(req)); // the library is whoever may use the dashboard's, not every game's DM's
   const c = library.campaign(rec.campaign.ref);
   if (!c) return refuse(404, "NO_CAMPAIGN", "The campaign this game was started from is not in the library any more.");
-  const game = () => ({ creatures: state.builderCreatures, entries: state.builderEntries,
+  const game = () => ({ creatures: state.builderCreatures, entries: state.builderEntries, scaling: plainRecord(state.scaling) ? state.scaling.game : null,
     maps: catalog().maps.map(m => ({ url: m.url, name: m.name, file: m.custom ? safeJoin(MAP_UPLOADS, decodeURIComponent(m.url.slice(13))) : null, setup: roomSetups.load(GAME_ID, m.url) })) });
   const own = c.kind === "custom";
   if (req.method === "GET") return guard(() => { const { title, ref } = c; return json(200, { campaign: { ref, title, own }, ...CampaignSend.look({ from: CONTENT, to: c.dir, game: game(), since: (c.templateVersion ?? 0) === (rec.campaign.templateVersion ?? 0) && Date.parse(rec.createdAt) || 0 }) }); });

@@ -12,8 +12,8 @@
 //   attackRow, attackText   an attack's text as the builder's fields, and back
 // Pure: no file, no network, no dice. The server checks with it and the Creator's page previews with the same code.
 (function (root, factory) {
-  if (typeof module !== "undefined" && module.exports) module.exports = factory(() => require("./creature-profiles.js"), require("./rulesets.js")); else root.MonsterStatblock = factory(() => root.CreatureProfiles, root.Rulesets);
-})(typeof globalThis !== "undefined" ? globalThis : this, function (profiles, Rulesets) {
+  if (typeof module !== "undefined" && module.exports) module.exports = factory(() => require("./creature-profiles.js"), require("./rulesets.js"), () => require("./monster-scaling.js")); else root.MonsterStatblock = factory(() => root.CreatureProfiles, root.Rulesets, () => root.MonsterScaling);
+})(typeof globalThis !== "undefined" ? globalThis : this, function (profiles, Rulesets, Scaling) {
   const FORMAT = "diabolic-vtt-homebrew", RULESET = Rulesets.DEFAULT;
   const ABIL = ["str", "dex", "con", "int", "wis", "cha"];
   const ABILITY = { strength: "str", dexterity: "dex", constitution: "con", intelligence: "int", wisdom: "wis", charisma: "cha" };
@@ -25,7 +25,7 @@
   const LIMIT = { monsters: 200, fileChars: 2e6, entries: 30, name: 60, line: 400, text: 4000, profile: 200000, attacks: 12, powerText: 600, note: 300 };
   // the text fields and how long each may be
   const LINES = { type: 60, tags: 80, alignment: 80, class: 60, acNote: 120, hitDice: 40, speed: 120, saves: 120, skills: 300, vulnerabilities: LIMIT.line, resistances: LIMIT.line, immunities: LIMIT.line, conditionImmunities: LIMIT.line, senses: 160, languages: LIMIT.line, legendaryIntro: 1000 };
-  const KNOWN = new Set(["id", "name", "page", "size", "ac", "hp", "abilities", "cr", "xp", "classLevel", "source", ...Object.keys(LINES), ...SECTIONS]);
+  const KNOWN = new Set(["id", "name", "page", "size", "ac", "hp", "abilities", "cr", "xp", "classLevel", "source", "scaling", ...Object.keys(LINES), ...SECTIONS]);
   const record = v => v !== null && typeof v === "object" && !Array.isArray(v);
   const sign = n => (n >= 0 ? "+" : "") + n;
   const mod = score => Math.floor((score - 10) / 2);
@@ -105,13 +105,18 @@
         if (n.length > 80) return err(at + ".name", "The name is longer than 80 characters.");
         if (!t) return err(at + ".text", n + " has no text.", "MISSING");
         if (t.length > LIMIT.text) return err(at + ".text", n + " is longer than " + LIMIT.text + " characters.");
-        list.push({ name: n, text: t });
+        list.push({ ...(typeof e.id === "string" && /^[a-z0-9][a-z0-9-]{0,79}$/.test(e.id) ? { id: e.id } : {}), name: n, text: t });
       });
       if (list.length) out[s] = list;
     }
     if (record(raw.source)) {
       const s = {}; for (const [k, max] of [["name", 120], ["license", 120], ["attribution", 600]]) if (typeof raw.source[k] === "string" && clean(raw.source[k])) s[k] = clean(raw.source[k]).slice(0, max);
       if (Object.keys(s).length) out.source = s;
+    }
+    // how its numbers follow the party's level (engine/monster-scaling.js), read against the attacks and powers it has
+    if (raw.scaling !== undefined && raw.scaling !== null && Scaling()) {
+      const whole = !findings.some(f => f.severity === "error") && profiles().check({ ...compile(out).profile }), read = Scaling().validate(raw.scaling, whole || undefined);
+      for (const f of read.findings) findings.push({ ...f, path: "/data/scaling" + f.path }); if (read.scaling) out.scaling = read.scaling;
     }
     const extra = Object.keys(raw).filter(k => !KNOWN.has(k)).slice(0, 12);
     if (extra.length) warn("", "Not kept, because the format has no such field: " + extra.map(k => clean(k).slice(0, 40)).join(", ") + ".", "UNKNOWN_FIELD");
@@ -339,7 +344,7 @@
     let toHit = null, dc = null, perAction = 1, resist = 0;
     const power = (section, e) => {
       const limited = /\((?:[^)]*?)(\d+)\/(day|turn)/i.exec(e.name), recharge = /\(recharge (\d)/i.exec(e.name), text = e.text;
-      const w = { name: unique(pnames, e.name), kind: { traits: "passive", actions: "action", reactions: "reaction", legendaryActions: "legendary" }[section], text: shorten(text, LIMIT.powerText, " ... (the rest is on its page)") };
+      const w = { name: unique(pnames, e.name), ...(e.id ? { id: e.id } : {}), kind: { traits: "passive", actions: "action", reactions: "reaction", legendaryActions: "legendary" }[section], text: shorten(text, LIMIT.powerText, " ... (the rest is on its page)") };
       if (limited) { w.uses = Math.min(20, Math.max(1, Number(limited[1]))); w.per = limited[2].toLowerCase(); }
       else if (recharge) { w.uses = 1; w.per = "encounter"; if (Number(recharge[1]) >= 2 && Number(recharge[1]) <= 6) w.recharge = Number(recharge[1]); }
       const save = section !== "traits" && /DC (\d+) (Strength|Dexterity|Constitution|Intelligence|Wisdom|Charisma) saving throw/i.exec(text);
@@ -366,7 +371,7 @@
       if (!row || !row.damage || attacks.length + (row.mode === "both" ? 2 : 1) > LIMIT.attacks) { power(section, e); continue; }
       if (toHit === null) toHit = Math.min(30, Math.max(-5, row.toHit));
       const one = (kind, name) => {
-        const a = { name: unique(names, name), kind, [kind === "melee" ? "reach" : "range"]: Math.min(1000, Math.max(1, (kind === "melee" ? row.reach : row.range) || (kind === "melee" ? 5 : 60))), damageType: row.damageType.slice(0, 40), fixedDamage: row.damage };
+        const a = { name: unique(names, name), ...(e.id ? { id: kind === "ranged" && row.mode === "both" ? e.id.slice(0, 73) + "-thrown" : e.id } : {}), kind, [kind === "melee" ? "reach" : "range"]: Math.min(1000, Math.max(1, (kind === "melee" ? row.reach : row.range) || (kind === "melee" ? 5 : 60))), damageType: row.damageType.slice(0, 40), fixedDamage: row.damage };
         if (row.extraDamage) { a.extraFixed = row.extraDamage; a.extraType = row.extraType.slice(0, 40); }
         const bonus = Math.min(10, Math.max(-10, row.toHit - toHit)); if (bonus) a.bonus = bonus;
         const note = [kind === "ranged" && row.long ? "Disadvantage beyond " + row.range + " ft., to " + row.long + " ft. at most." : "", cap(row.after.replace(/^[,;] ?(?:and )?/, ""))].filter(Boolean).join(" ");
@@ -389,6 +394,7 @@
     const profile = { version: 1, name: data.name, type: typeLine(data).slice(0, 120), speed: data.speed, ...(data.senses ? { senses: data.senses } : {}), abilities: { ...abil }, defenses, attacks, ...(powers.length ? { powers } : {}), statLines: [line],
       notes: [["Challenge", data.cr && data.cr + " (" + (data.xp ?? XP[data.cr]) + " XP)"], ["Skills", data.skills], ["Languages", data.languages]].filter(x => x[1]).map(x => (x[0] + ": " + x[1]).slice(0, 400)) };
     if (!profile.notes.length) delete profile.notes;
+    if (data.scaling) profile.scaling = data.scaling;
     return { profile, support, byHand };
   }
   const typeLine = d => d.size + " " + d.type + (d.tags ? " (" + d.tags + ")" : "") + (d.alignment ? ", " + d.alignment : "");

@@ -12,9 +12,9 @@
 //                 damageType?, text?, counter? }],
 //     pools?: [{ name, start, max }],
 //     statLines: [{ levels: 3 | "1-4", pb?, hp?, ac?, attack?, dc?, attacksPerAction?, saves?, damage?, values?, pools?,
-//                   legendaryActions?, legendaryResistance?, maxSpellLevel? }],
+//                   legendaryActions?, legendaryResistance?, maxSpellLevel?, regeneration?, spellAttack?, spellDc? }],
 //     forms?: { <form tag>: { attack?, resistance?, casting?, powers?, spells?, influences? } },
-//     spellcasting?: { pool, costs, saveBase? }, notes? }
+//     spellcasting?: { pool, costs, saveBase? }, notes?, scaling? (engine/monster-scaling.js) }
 // Every stat line that covers a level is merged, in the file's order (a later line wins), so a pack may write twenty whole
 // lines or a few bands. A number may be written by the number of heroes in the fight, { "3": 50, "4": 62, "5": 74 }: the
 // column for the heroes present is used, the nearest one when there are fewer or more.
@@ -72,17 +72,20 @@
     for (const [k, v] of Object.entries(o).slice(0, max)) { const name = text(k, 60), val = check(v); if (name && val !== undefined && val !== null) out[name] = val; }
     return out;
   };
+  // An attack or a power may carry an id of its own, by which a scaling profile knows it whatever it is called (engine/monster-scaling.js).
+  const idOf = o => (typeof o.id === "string" && /^[a-z0-9][a-z0-9-]{0,79}$/.test(o.id) ? { id: o.id } : {});
+  const scalingModule = () => (typeof module !== "undefined" && module.exports ? require("./monster-scaling.js") : typeof MonsterScaling === "object" ? MonsterScaling : null);
   // ---- one file, checked: the profile as the tabletop uses it, or null with one line of why ----
   function attack(a, why) {
     if (!record(a)) return why("an attack is not an object");
     const name = text(a.name, 60); if (!name) return why("an attack has no name");
     if (a.kind !== "melee" && a.kind !== "ranged") return why(`the attack ${name} is neither melee nor ranged`);
-    const out = { name, kind: a.kind };
+    const out = { name, ...idOf(a), kind: a.kind };
     for (const k of ["reach", "range"]) if (a[k] !== undefined) { if (int(a[k], 1, 1000) === null) return why(`the ${k} of ${name} is not a number of feet`); out[k] = a[k]; }
     for (const k of ["damageType", "extraType"]) if (a[k] !== undefined) { const v = text(a[k], 40); if (!v) return why(`the ${k} of ${name} is not a short text`); out[k] = v; }
     for (const k of ["damage", "extraDamage"]) if (a[k] !== undefined) { const v = text(a[k], 60); if (!v) return why(`the ${k} of ${name} does not name a damage column`); out[k] = v; }
     for (const k of ["fixedDamage", "extraFixed"]) if (a[k] !== undefined) { const v = rollable(a[k]); if (!v) return why(`the ${k} of ${name} is not dice or a number`); out[k] = v; }
-    if (a.bonus !== undefined) { if (int(a.bonus, -10, 10) === null) return why(`the bonus of ${name} is not a small number`); out.bonus = a.bonus; }
+    if (a.bonus !== undefined) { if (int(a.bonus, -35, 35) === null) return why(`the bonus of ${name} is not a small number`); out.bonus = a.bonus; }
     if (a.multiattack === true) out.multiattack = true;
     if (a.extraNotDoubled === true) out.extraNotDoubled = true;
     if (a.note !== undefined) { const v = text(a.note, 300); if (v) out.note = v; }
@@ -91,7 +94,7 @@
   function power(p, why) {
     if (!record(p)) return why("a power is not an object");
     const name = text(p.name, 60); if (!name) return why("a power has no name");
-    const out = { name, level: 1, kind: "action" };
+    const out = { name, ...idOf(p), level: 1, kind: "action" };
     if (p.level !== undefined) { if (int(p.level, 1, 20) === null) return why(`the level of ${name} is not 1 to 20`); out.level = p.level; }
     if (p.kind !== undefined) { if (!KINDS.includes(p.kind)) return why(`the kind of ${name} is not one of ${KINDS.join(", ")}`); out.kind = p.kind; }
     if (p.uses !== undefined) { if (int(p.uses, 1, 20) === null) return why(`the uses of ${name} are not a small number`); out.uses = p.uses; out.per = PER.includes(p.per) ? p.per : "encounter"; }
@@ -115,7 +118,7 @@
     if (!record(l)) return why("a stat line is not an object");
     const span = levels(l.levels); if (!span) return why("a stat line's levels are not a level or a band like 1-4");
     const out = { from: span[0], to: span[1] };
-    for (const [k, lo, hi] of [["pb", 0, 10], ["ac", 0, 40], ["attack", -5, 30], ["dc", 1, 40], ["attacksPerAction", 1, 6], ["maxSpellLevel", 0, 9]])
+    for (const [k, lo, hi] of [["pb", 0, 10], ["ac", 0, 40], ["attack", -5, 30], ["dc", 1, 40], ["attacksPerAction", 1, 6], ["maxSpellLevel", 0, 9], ["regeneration", 0, 999], ["spellAttack", -5, 30], ["spellDc", 1, 40]])
       if (l[k] !== undefined) { if (int(l[k], lo, hi) === null) return why(`${k} of the stat line for ${l.levels} is not a whole number in range`); out[k] = l[k]; }
     for (const [k, lo, hi] of [["hp", 1, 9999], ["legendaryActions", 0, 10], ["legendaryResistance", 0, 10]])
       if (l[k] !== undefined) { const v = amount(l[k], lo, hi); if (v === undefined) return why(`${k} of the stat line for ${l.levels} is not a number, or numbers by heroes`); out[k] = v; }
@@ -211,6 +214,11 @@
     const every = [...out.attacks, ...out.powers, ...Object.values(out.forms || {}).flatMap(f => f.powers)];
     for (const a of every) for (const k of ["damage", "extraDamage"]) if (a[k] && !columns.has(a[k])) return why(`${a.name} names the damage column "${a[k]}", which no stat line has`);
     for (const a of out.attacks) if (!a.damage && !a.fixedDamage) return why(`the attack ${a.name} has no damage`);
+    // how it may follow the party's level, as its maker set it; one that cannot be read is left out, the monster stays
+    if (raw.scaling !== undefined) {
+      const S = scalingModule(), read = S ? S.validate(raw.scaling, out) : { scaling: raw.scaling, findings: [] }, wrong = read.findings.find(f => f.severity === "error");
+      if (read.scaling) out.scaling = read.scaling; else warn(`The scaling of a creature profile${label} was not used: ${wrong.message}`);
+    }
     return out;
   }
   // ---- the numbers at a level ----
@@ -259,7 +267,7 @@
     const casting = shown && shown.casting ? shown.casting : null;
     const maxSpell = casting ? Math.min(casting.maxSpellLevel ?? 9, l.maxSpellLevel ?? 9) : null;
     const spells = casting && p.spellcasting ? {
-      ...casting, attack: (l.pb || 0) + casting.modifier, dc: p.spellcasting.saveBase + (l.pb || 0) + casting.modifier, maxSpellLevel: maxSpell, pool: p.spellcasting.pool, costs: p.spellcasting.costs,
+      ...casting, attack: l.spellAttack ?? (l.pb || 0) + casting.modifier, dc: l.spellDc ?? p.spellcasting.saveBase + (l.pb || 0) + casting.modifier, maxSpellLevel: maxSpell, pool: p.spellcasting.pool, costs: p.spellcasting.costs,
       ...(p.spellcasting.capValue && l.values[p.spellcasting.capValue] !== undefined ? { cap: forHeroes(l.values[p.spellcasting.capValue], heroes), capLabel: p.spellcasting.capValue } : {}),
       list: shown.spells.filter(s => s.level <= L && (s.spellLevel === undefined || s.spellLevel <= maxSpell)),
     } : null;
@@ -271,7 +279,7 @@
       ...(p.powersWithAttacks ? { powersWithAttacks: true } : {}),
       attacks: l.attacksPerAction || 1, dmg: first ? first.damageText : "", init: p.initiative !== undefined ? p.initiative : p.abilities ? mod(p.abilities.dex) : null,
       saves: l.saves, values: Object.fromEntries(Object.entries(l.values).map(([k, v]) => [k, forHeroes(v, heroes)])),
-      legendaryActions: forHeroes(l.legendaryActions, heroes), legendaryResistance: forHeroes(l.legendaryResistance, heroes),
+      legendaryActions: forHeroes(l.legendaryActions, heroes), legendaryResistance: forHeroes(l.legendaryResistance, heroes), ...(l.regeneration ? { regeneration: l.regeneration } : {}),
       attackList, powers: all.filter(w => w.level <= L).map(resolve), locked: all.filter(w => w.level > L).map(resolve), pools, spells, resistance, choosing, influences: form && form.influences ? [...new Set(form.influences.filter(Boolean))] : null,
       type: p.type, speed: p.speed, senses: p.senses, abilities: p.abilities, defenses: p.defenses, notes: p.notes,
     };
