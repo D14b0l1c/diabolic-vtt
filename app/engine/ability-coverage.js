@@ -59,7 +59,7 @@ const STORY = Object.freeze({
 const NOTES = Object.freeze({
   "destroy-undead": "judged by hit points, not by challenge rating",
   "wild-shape": "a short list of beasts",
-  "metamagic": "quickened, empowered, twinned and heightened; careful, distant, extended and subtle change nothing here",
+  "metamagic": "careful, quickened, empowered, twinned and heightened; distant, extended and subtle change nothing here",
   "eldritch-invocations": "the at-will spells and the blast and blade ones; the rest are on the sheet",
   "indomitable-might": "saving throws and Athletics",
   "superior-hunters-defense": "Evasion and standing against the tide; uncanny dodge is offered when hit",

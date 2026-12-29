@@ -14,7 +14,7 @@ const Fight = (() => {
     const big = sorted.slice(0, BIG), rest = choices.filter(c => !big.includes(c)).sort((a, b) => (a.group === "extra") - (b.group === "extra"));
     return big.length ? { big, rest } : { big: rest.slice(0, BIG), rest: rest.slice(BIG) };
   }
-  const button = c => `<button type="button" class="fc-do fc-${h(c.group)}" data-fight="do" data-key="${h(c.key)}"${c.off ? " disabled" : ""}><b>${h(c.label)}</b><small>${h(c.off || c.sub || "")}</small></button>`;
+  const button = c => `<button type="button" class="fc-do fc-${h(c.group)}" data-fight="do" data-key="${h(c.key)}"${c.area || c.people ? ` data-plan="1"` : ""}${c.off ? " disabled" : ""}><b>${h(c.label)}</b><small>${h(c.off || [c.area, c.sub].filter(Boolean).join(" · "))}</small></button>`;
   // "Sneak": how this hero goes out of sight, always in view on the hero's own card, each with one plain line
   const sneakHtml = choices => { const list = choices.filter(c => c.group === "sneak"); return list.length ? `<section class="fc-sneak"><h4>Sneak</h4><div class="fc-list">${list.map(button).join("")}</div></section>` : ""; };
   // "Actions in combat": what every hero can do with an action, by the names the rules give it. Always in view, never behind "More"
@@ -30,6 +30,17 @@ const Fight = (() => {
       (rest.length ? `<button type="button" class="mini fc-more" data-fight="more" aria-expanded="${!!more}">${more ? "Fewer" : "More"}</button>${more ? `<div class="fc-list">${rest.map(button).join("")}</div>` : ""}` : "") +
       (tooFar(card) ? `<button type="button" class="mh-big go" data-fight="walk">Walk next to it</button>` : "") +
       combatHtml(card) + sneakHtml(card.choices) + (card.canEnd ? `<button type="button" class="mh-big go" data-fight="end">End my turn</button>` : "");
+  }
+  // Before a spell with an area is cast (or a healing shared by several): who it catches, in words, the places the game offers,
+  // and the button that does it. aim: what the server answered to fightAim. People to help are ticked, never more than "most".
+  function aimHtml(aim) {
+    const people = aim.people || [], full = people.filter(p => p.picked).length >= aim.most, friends = Number(aim.friends) || 0;
+    return `<header><b>${h(aim.label)}${aim.text ? `<small>${h(aim.text)}${aim.range && (aim.shape || {}).from !== "self" ? `, up to ${h(aim.range)} ft away` : ""}</small>` : ""}</b><button type="button" class="mini" data-fight="back" aria-label="Back">✕</button></header>` +
+      `<p class="fc-aim${friends ? " fc-warn" : ""}" role="status">${h(aim.words || "")}</p>` + (aim.off && aim.off !== aim.words ? `<p class="fc-note fc-warn">${h(aim.off)}</p>` : "") +
+      (people.length ? `<div class="fc-list fc-people">${people.map(p => `<label class="fc-person"><input type="checkbox" data-fight="who" value="${h(p.id)}"${p.picked ? " checked" : ""}${!p.picked && (p.off || full) ? " disabled" : ""}><span><b>${h(p.name)}</b><small>${h(Math.max(0, p.hp))} / ${h(p.hpMax)} HP${p.off ? ` · ${h(p.off)}` : ""}</small></span></label>`).join("")}</div>` : "") +
+      (aim.movable ? `<p class="fc-note">Tap the map to aim it somewhere else.</p>` : "") +
+      ((aim.spots || []).length > 1 ? `<div class="fc-list">${aim.spots.map((s, i) => `<button type="button" class="fc-spot" data-fight="spot" data-i="${i}"${aim.at && Math.hypot(aim.at.x - s.at.x, aim.at.y - s.at.y) < 1e-6 ? ` aria-pressed="true"` : ""}><b>${h(s.label)}</b><small>${h(s.words)}</small></button>`).join("")}</div>` : "") +
+      `<button type="button" class="mh-big go" data-fight="cast"${aim.off ? " disabled" : ""}>${friends ? "Do it anyway" : "Do it"}</button><button type="button" class="mh-big" data-fight="back">Back</button>`;
   }
   // the DM's one button for the turn on the tracker: null when a hero (or nobody) is up
   function monsterTurn(state, map) {
@@ -81,7 +92,7 @@ const Fight = (() => {
   const waitingOn = (state, map) => [...askParts(state, false, map).filter(p => !p.soft).map(p => p.text), ...((state.init || {})[map] ? ["fight " + map] : [])];
   // a turn about to pass by itself (fightAsk.hurry): the words of its countdown; "" when there is nothing to say
   const hurryText = secs => (secs > 0 ? `Your turn ends in ${secs} second${secs === 1 ? "" : "s"}.` : "Your turn is ending.");
-  const api = { isFoe, isFriend, split, tooFar, cardHtml, monsterTurn, heroRooms, whereTo, askParts, askHtml, waitingOn, hurryText };
+  const api = { isFoe, isFriend, split, tooFar, cardHtml, aimHtml, monsterTurn, heroRooms, whereTo, askParts, askHtml, waitingOn, hurryText };
   if (node) { module.exports = api; return api; }
 
   // ---------- on the page ----------
@@ -97,9 +108,23 @@ const Fight = (() => {
   function draw() {
     const el = box(); if (!el) return;
     el.hidden = !open || !open.card;
-    el.innerHTML = el.hidden ? "" : cardHtml(open.card, open.said, open.more);
+    const aim = !el.hidden && open.aim;
+    el.classList.toggle("aiming", !!aim);
+    el.innerHTML = el.hidden ? "" : aim ? aimHtml(aim) : cardHtml(open.card, open.said, open.more);
+    if (aim && aim.shape) AreaAim.show(aim, at => look({ at })); else AreaAim.clear();
   }
   const close = () => { open = null; draw(); };
+  // what the chosen spell would do from here: asked before it is cast, and again for every other place or person
+  async function look(more, key) {
+    const mine = open; if (!mine) return;
+    mine.key = key || mine.key; mine.how = more || {};
+    const turn = mine.asked = (mine.asked || 0) + 1, spots = mine.aim && mine.aim.spots;
+    const reply = await ask({ type: "fightAim", connection, targetId: mine.targetId, key: mine.key, ...mine.how });
+    if (open !== mine || mine.asked !== turn) return;
+    if (!reply.aim) { mine.aim = null; mine.said = reply.message || "You cannot do that now."; return draw(); }
+    mine.aim = { ...reply.aim, spots: (reply.aim.spots || []).length || !spots ? reply.aim.spots : spots }; draw(); // (the places offered first stay on the card)
+  }
+  const back = () => { if (open) { open.aim = null; open.asked = (open.asked || 0) + 1; draw(); } };
   async function show(targetId) {
     const npc = $("#npcCard"); if (npc) { npc.hidden = true; npc.innerHTML = ""; }
     const mine = open = { targetId, card: null, said: "", more: false, sig: signature() };
@@ -108,10 +133,11 @@ const Fight = (() => {
     if (!reply.card) { close(); if (reply.message) toast(reply.message); return; }
     open.card = reply.card; draw();
   }
-  async function press(key) {
+  async function press(key, how) {
     const mine = open; if (!mine) return;
+    mine.aim = null; if (how) draw();
     for (const b of box().querySelectorAll("button[data-fight=do]")) b.disabled = true; // one press, one thing
-    const reply = await ask({ type: "fightDo", connection, targetId: mine.targetId, key });
+    const reply = await ask({ type: "fightDo", connection, targetId: mine.targetId, key, ...how });
     if (open !== mine) return;
     mine.said = reply.message || ""; if (reply.card) mine.card = reply.card;
     mine.sig = signature(); draw();
@@ -139,7 +165,10 @@ const Fight = (() => {
     mine.sig = sig;
     const reply = await ask({ type: "fightCard", connection, targetId: mine.targetId });
     if (open !== mine) return;
-    if (reply.card) { mine.card = reply.card; draw(); } else close();
+    if (!reply.card) return close();
+    mine.card = reply.card;
+    // (while it is being aimed the shape stays, and who is in it is asked again: somebody has moved)
+    if (mine.aim) look(mine.how); else draw();
   }
   // under My hero: a button for every monster in the room, one for the hero's own moves, and friends who need help
   function picker() {
@@ -241,11 +270,18 @@ const Fight = (() => {
     if (what === "open") return show(b.dataset.id);
     if (what === "close") return close();
     if (what === "more" && open) { open.more = !open.more; return draw(); }
-    if (what === "do") return press(b.dataset.key);
+    if (what === "do") return b.dataset.plan ? look(null, b.dataset.key) : press(b.dataset.key);
+    if (what === "back") return back();
+    if (what === "spot" && open && open.aim) return look({ at: open.aim.spots[Number(b.dataset.i)].at });
+    if (what === "cast" && open && open.aim) return press(open.key, open.aim.people ? { picks: open.aim.people.filter(p => p.picked).map(p => p.id) } : open.aim.at && open.aim.movable ? { at: open.aim.at } : {});
     if (what === "walk") { b.disabled = true; return walkUp(); }
     if (what === "end") { const hero = playing(), it = hero && (state.init || {})[viewMap()]; close(); if (it) endMyTurn(viewMap(), hero.id); }
   });
-  document.addEventListener("keydown", e => { if (e.key === "Escape" && open) close(); });
+  document.addEventListener("change", e => {
+    const box = e.target.closest && e.target.closest("input[data-fight=who]"); if (!box || !open || !open.aim) return;
+    look({ picks: [...document.querySelectorAll("#fightCard input[data-fight=who]:checked")].map(x => x.value) });
+  });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && open) (open.aim ? back : close)(); });
   const go = $("#monsterGo");
   if (go) go.addEventListener("click", async () => { go.disabled = true; const reply = await ask({ type: "monsterGo", map: go.dataset.map }); go.disabled = false; if (reply.message && !reply.message.startsWith("The ")) toast(reply.message); });
   const auto = $("#autoFight");

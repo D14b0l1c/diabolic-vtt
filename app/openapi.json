@@ -27879,6 +27879,9 @@
             "$ref": "#/components/schemas/Action_fightCard"
           },
           {
+            "$ref": "#/components/schemas/Action_fightAim"
+          },
+          {
             "$ref": "#/components/schemas/Action_fightDo"
           },
           {
@@ -28361,6 +28364,7 @@
             "npcCard": "#/components/schemas/Action_npcCard",
             "npcDo": "#/components/schemas/Action_npcDo",
             "fightCard": "#/components/schemas/Action_fightCard",
+            "fightAim": "#/components/schemas/Action_fightAim",
             "fightDo": "#/components/schemas/Action_fightDo",
             "monsterGo": "#/components/schemas/Action_monsterGo",
             "monsterAct": "#/components/schemas/Action_monsterAct",
@@ -28878,6 +28882,59 @@
         "x-who": "non-DM screen playing a hero",
         "x-dm-only": false
       },
+      "Action_fightAim": {
+        "title": "fightAim",
+        "description": "What a spell with an area, a breath or a help shared by several would do, before anything is spent: its shape, the places the game offers and who is caught, or who gets the healing. Changes nothing.\n\nWho: non-DM screen playing a hero.\n\nReply: 200 `{aim}` or `{message}`; DM silent 204.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "fightAim"
+          },
+          "connection": {
+            "type": "string"
+          },
+          "targetId": {
+            "type": "string"
+          },
+          "key": {
+            "type": "string"
+          },
+          "at": {
+            "type": "object",
+            "description": "Where the area is put: a place on the map (`x`, `y`: 0 to 1) or a creature (`id`). Without it the game takes the place that still catches the target and harms the fewest friends.",
+            "properties": {
+              "x": {
+                "type": "number"
+              },
+              "y": {
+                "type": "number"
+              },
+              "id": {
+                "type": "string"
+              }
+            }
+          },
+          "picks": {
+            "type": "array",
+            "description": "Token ids: who gets a help that several share. Without it the target and the worst hurt.",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "type",
+          "connection",
+          "key"
+        ],
+        "x-who": "non-DM screen playing a hero",
+        "x-dm-only": false
+      },
       "Action_fightDo": {
         "title": "fightDo",
         "description": "Does one choice of the card: walks up if needed, rolls, applies it, marks the turn and tells the room.\n\nWho: non-DM screen playing a hero.\n\nReply: 200 `{message, card?}`; DM silent 204.",
@@ -28899,6 +28956,28 @@
           },
           "key": {
             "type": "string"
+          },
+          "at": {
+            "type": "object",
+            "description": "Where the area is put: a place on the map (`x`, `y`: 0 to 1) or a creature (`id`). Without it the game takes the place that still catches the target and harms the fewest friends.",
+            "properties": {
+              "x": {
+                "type": "number"
+              },
+              "y": {
+                "type": "number"
+              },
+              "id": {
+                "type": "string"
+              }
+            }
+          },
+          "picks": {
+            "type": "array",
+            "description": "Token ids: who gets a help that several share. Without it the target and the worst hurt.",
+            "items": {
+              "type": "string"
+            }
           }
         },
         "required": [

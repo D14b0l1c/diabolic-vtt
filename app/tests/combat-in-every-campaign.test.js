@@ -17,7 +17,7 @@ const { diceEnv } = require("./seeded-dice.js");
 
 const REPO = path.join(__dirname, "..", ".."), STARTER = path.join(REPO, "VTT Engine", "Starter Campaign");
 const files = (dir, rel = "") => fs.readdirSync(path.join(dir, rel), { withFileTypes: true }).flatMap(e => e.isDirectory() ? files(dir, path.posix.join(rel, e.name)) : [path.posix.join(rel, e.name)]);
-const HERO = { id: "hero-every-a", name: "Hero A", cls: "Fighter", level: 3, hp: 60, hpMax: 60, ac: 14, speed: 30, abil: { str: 16, dex: 30, con: 14, int: 10, wis: 10, cha: 10 }, skills: { Stealth: 2 }, attacks: [{ name: "Longsword", hit: 7, dmg: "1d8+3 slashing" }] };
+const HERO = { id: "hero-every-a", name: "Hero A", cls: "Fighter", level: 3, hp: 60, hpMax: 60, ac: 14, speed: 30, abil: { str: 16, dex: 30, con: 14, int: 10, wis: 10, cha: 10 }, skills: { Stealth: 2 }, spells: "Spell slots: one level 3. Fireball", attacks: [{ name: "Longsword", hit: 7, dmg: "1d8+3 slashing" }] };
 
 // A server with this pack mounted: post, and a screen that keeps what it is sent.
 async function running(t, content) {
@@ -112,6 +112,20 @@ for (const [kind, open] of Object.entries(KINDS)) test("the 5e order of combat a
   // a campaign's own number wins over the roll (a villain that always acts at 20): what the DM sets stays
   await dmDo({ type: "initSet", map, id: entry("Goblin 2").id, value: 20 });
   assert.equal(entry("Goblin 2").value, 20); assert.notEqual(entry("Goblin 1").value, 20);
+  // a spell with an area catches everybody in it, by one roll, and the player is told who before it is cast
+  await dmDo({ type: "sheet", owner: "Player Two", sheet: { id: "hero-every-b", name: "Hero B", cls: "Fighter", level: 3, hp: 90, hpMax: 90, ac: 14, speed: 30, abil: { str: 10, dex: 1, con: 10, int: 10, wis: 10, cha: 10 } } });
+  await dmDo({ type: "move", id: token("Hero B").id, x: token("Goblin 1").x, y: token("Goblin 1").y });
+  if (it()) { await dmDo({ type: "initEnd", map }); await now(); }
+  await dmDo({ type: "initRoll", map }); if (it().waiting) await hero({ type: "initMine", sheetId: HERO.id });
+  await turn("Hero A");
+  const goblins = ["Goblin 1", "Goblin 2"], at = { id: token("Goblin 1").id }, health = goblins.map(n => token(n).hp ?? 90), key = (await card("Goblin 1")).find(c => c.label === "Cast Fireball");
+  assert.equal(key.area, "20-foot ball");
+  const { aim } = await hero({ type: "fightAim", key: key.key, targetId: at.id, at });
+  assert.match(aim.words, /^Catches 2 monsters, .*Hero B/);
+  await hero({ type: "fightDo", key: key.key, targetId: at.id, at });
+  const thrown = dm.messages.filter(m => m.roll && /Fireball damage/.test(m.label || "")), full = thrown.at(-1).roll.total, hurt = goblins.map((n, i) => health[i] - token(n).hp);
+  assert.equal(thrown.length, 1); for (const n of hurt) assert.ok(n === full || n === Math.floor(full / 2) || n === full * 2, n + " of " + full);
+  assert.ok(dm.last.sheets.find(s => s.id === "hero-every-b").hp < 90, "a friend in it is hurt too");
 });
 
 test("which rules a campaign plays is written in its campaign.json: one with none named is 5e-2014, any other ruleset is refused", () => {

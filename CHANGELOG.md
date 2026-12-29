@@ -8,6 +8,8 @@ Campaign packs have their own versions and notes in their folders under `campaig
 
 ### Added
 
+- **Spells with an area catch everybody in it** ([how](docs/tabletop-reference.md)), in every campaign that plays the fifth edition rules: balls, cones, lines, cubes and cylinders, also a dragonborn's breath and the monsters' own. The damage is rolled once; each creature makes its own saving throw and its own resistance, immunity or vulnerability counts. Friends in it are hurt too, and walls protect. Before casting, the player sees the shape on the map and who is in it, and taps the map to aim. Sculpt Spells and Careful Spell spare friends.
+- **Healing for a group:** Mass Healing Word, Mass Cure Wounds and Prayer of Healing heal up to six at once, by one roll. Preserve Life and Mass Heal share one amount. The player ticks who gets it; Bless and Aid go to three.
 - **Every action in combat, for heroes and monsters** ([how](docs/tabletop-reference.md)): Attack, Cast a Spell, Dash, Disengage, Dodge, Help, Hide, Ready, Search and Use an Object, in every campaign that plays the fifth edition rules. Heroes find them under **Actions in combat**, and can also help a friend with a task, and ready a blow, a shot or a spell. The DM has the same ones for the monster whose turn it is, under **Monster combat**. A monster that plays its own turn dashes when it reaches nobody, and searches when every hero hides.
 - **The order of combat when the DM starts the fight:** **Roll initiative for everyone here** and **Ask players to roll initiative** now find out who is surprised, as a fight that starts by itself did, and give identical monsters ("Goblin 1", "Goblin 2") one roll. Fights that are already going keep their order.
 - **Change a room while you play:** **Change this room** in the Map tab of a game being played shows the building tools, so walls, doors, lights and the grid can be corrected at the table ([how](docs/map-builder-guide.md#in-a-game-being-played)). **Back to playing** puts them away.
@@ -87,6 +89,9 @@ Campaign packs have their own versions and notes in their folders under `campaig
 
 ### Fixed
 
+- A plain weapon does half damage to a monster that resists nonmagical attacks, and none to one immune to them. A monster with Magic Resistance rolls two dice against spells, a paralyzed or stunned one fails Strength and Dexterity saves, and a condition it cannot have is not given to it.
+- Prayer of Healing, which takes ten minutes, is no longer offered in a fight to a hero whose sheet is filled in by hand.
+- On a phone, the card of a monster, friend or person on the map also shows while the menu is closed.
 - **Monster combat**, **Ask a hero to roll** and the other buttons that open a place in the Scene panel work while the step-by-step guide has the panel folded; they did nothing then.
 - Dodge gives advantage on Dexterity saves and counts for attacks the DM rolls, and ends at a speed of 0. Help lasts until the helper's next turn; it was lost when the monster's own turn began. A readied blow is also offered when the DM moves the monster. A rogue whose bonus action is used can still Dash, Disengage or Hide with the action.
 - The card of a candy that was already used or given away no longer offers Use or Eat, and Candy of Restoration says to feed it to a downed hero.

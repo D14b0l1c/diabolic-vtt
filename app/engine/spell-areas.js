@@ -1,0 +1,111 @@
+"use strict";
+// Diabolic VTT - the area of a spell and who may be caught in it (SRD 5.1, p. 102 and 103), and how many creatures a spell
+// for a group reaches. Read from the spell's own text, so a spell a campaign writes itself has the area its own words give;
+// the few whose words do not say it in the usual way are named below. Pure: no game state, no I/O, no dice.
+//
+// An area: { kind, size, from, ... }
+//   kind    "sphere" | "cylinder" (size: the radius; height) | "cube" (size: its side) | "cone" | "line" (size: the length; width)
+//   from    "point": a place the caster chooses within the range · "self": it starts at the caster and is aimed (a cone, a
+//           line, a cube) or lies around the caster (a sphere)
+//   around  it spreads around corners
+//   choose  the caster chooses who is meant: friends are never caught. A number: that many at the most
+// A creature is caught when its body overlaps the shape (engine/area-3d.js). Lengths are feet.
+const Area3d = require("./area-3d.js");
+
+const point = (kind, size, more = {}) => ({ kind, size, from: "point", ...more });
+const self = (kind, size, more = {}) => ({ kind, size, from: "self", ...more });
+// Not read from the words: what the words tell in another way, or name for something else than who is caught.
+const NAMED = Object.freeze({
+  "call-lightning": point("sphere", 5),
+  "fire-storm": point("cube", 30),                   // ten cubes of 10 feet side by side, laid out as a square
+  "spirit-guardians": self("sphere", 15, { choose: true }),
+  "gust-of-wind": self("line", 60, { width: 10 }),
+  "slow": point("cube", 40, { choose: 6 }),
+  "reverse-gravity": point("cylinder", 50, { height: 100 }),
+  "sleep": point("sphere", 20),
+  "web": point("cube", 20),
+  // one creature, or a wall the players draw themselves: no area here
+  "disintegrate": null, "flaming-sphere": null, "blade-barrier": null, "wall-of-fire": null, "wall-of-ice": null, "wall-of-thorns": null, "wind-wall": null, "prismatic-wall": null,
+  "branding-smite": null, "flame-blade": null, "produce-flame": null, "fire-shield": null, "spike-growth": null, "storm-of-vengeance": null
+});
+// What a failed save does besides the damage. push: feet away from the caster.
+const RIDERS = Object.freeze({ "thunderwave": { push: 10 }, "sunburst": { cond: "blinded", rounds: 10 }, "sunbeam": { cond: "blinded", rounds: 1 }, "black-tentacles": { cond: "restrained", rounds: 10 }, "weird": { cond: "frightened", rounds: 10 } });
+// Damage of two types, or dice the words do not give in one roll. up: what each slot level above the spell's own adds to the first.
+const PARTS = Object.freeze({
+  "flame-strike": { dice: [["4d6", "fire"], ["4d6", "radiant"]], up: 1 }, "ice-storm": { dice: [["2d8", "bludgeoning"], ["4d6", "cold"]], up: 1 },
+  "meteor-swarm": { dice: [["20d6", "fire"], ["20d6", "bludgeoning"]], up: 0 }, "delayed-blast-fireball": { dice: [["12d6", "fire"]], up: 1 }, "prismatic-spray": { rays: true }
+});
+const partsOf = (id, steps) => { const p = PARTS[id]; return p && p.dice ? p.dice.map(([d, type], i) => ({ dice: i ? d : d.replace(/^\d+/, n => Number(n) + Math.max(0, steps || 0) * p.up), type })) : null; };
+// The rays of Prismatic Spray by the d8 (8: two of the others)
+const RAYS = Object.freeze([["red", "fire"], ["orange", "acid"], ["yellow", "lightning"], ["green", "poison"], ["blue", "cold"], ["indigo", "", "restrained"], ["violet", "", "blinded"]]);
+// Spells the game sums up in a sentence (engine/spell-outcomes.js) whose area catches every creature in it, friend or foe.
+const EVERYBODY = new Set([...Object.keys(PARTS), "color-spray", "confusion", "earthquake", "entangle", "faerie-fire", "fear", "grease", "gust-of-wind", "hypnotic-pattern", "reverse-gravity", "sleep", "sleet-storm", "slow", "stinking-cloud", "web"]);
+const tidy = def => [].concat((def && def.description) || []).join(" ").replace(/-{2,}\s*/g, "-").replace(/\s+/g, " ");
+const CAUGHT = /\b(?:each|any|every|all|a) (?:other )?(?:creatures?|targets?|humanoids?)\b|\bcreatures? (?:in|within|that)\b/i;
+
+function areaOf(def) {
+  if (!def) return null;
+  if (Object.hasOwn(NAMED, def.id)) return NAMED[def.id];
+  const text = tidy(def), range = String(def.range || "").replace(/-{2,}\s*/g, "-");
+  if (!CAUGHT.test(text)) return null;
+  const around = /spreads? around corners/i.test(text) ? { around: true } : {}, n = Number;
+  let m;
+  const wide = () => n((/(\d+)[ -]f(?:ee|oo)t[ -]wide/i.exec(text) || [])[1]) || 5;
+  // from the caster
+  if ((m = /^self \((\d+)-foot[ -](cone|line|cube|radius|sphere)/i.exec(range))) {
+    const kind = m[2].toLowerCase();
+    return self(kind === "radius" ? "sphere" : kind, n(m[1]), { ...(kind === "line" ? { width: wide() } : {}), ...around });
+  }
+  if (/^self/i.test(range) && (m = /(\d+)-foot cone/i.exec(text))) return self("cone", n(m[1]));
+  if (/^(self|touch)/i.test(range)) return null;
+  // around a place within the range
+  if ((m = /(\d+)-foot-? ?radius(?:, (\d+)-foot(?:-| )(?:high|tall))? (sphere|cylinder|circle)/i.exec(text))) {
+    const high = n(m[2]) || (m[3].toLowerCase() === "cylinder" ? 40 : 0);
+    return point(high ? "cylinder" : "sphere", n(m[1]), { ...(high ? { height: high } : {}), ...around });
+  }
+  if ((m = /(\d+)-foot(?:-| )radius centered on a point/i.exec(text)) || (m = /creature within (\d+) feet of (?:that|the) point/i.exec(text))) return point("sphere", n(m[1]), around);
+  if ((m = /(\d+)-foot(?:-| )(?:cube|square)/i.exec(text))) return point("cube", n(m[1]), around);
+  return null;
+}
+
+// the area a harmful spell is cast with, or null. summed: the game knows it by its outcome, not by a roll of its own
+const areaFor = (def, summed) => (!def || (summed && !EVERYBODY.has(def.id)) ? null : areaOf(def));
+
+// A breath or another power that says its shape in a few words: "15-foot cone", "5 by 30 feet line". Null when it does not.
+function areaOfWords(shape, range) {
+  const text = `${range || ""} ${shape || ""}`, cone = /(\d+)[ -]?(?:foot|feet|ft\.?)?[ -]*cone/i.exec(text), both = /(\d+)\s*(?:by|x|×)\s*(\d+)/i.exec(text), long = /(\d+)/.exec(text);
+  if (cone) return self("cone", Number(cone[1]));
+  if (/line/i.test(text) && both) return self("line", Math.max(Number(both[1]), Number(both[2])), { width: Math.min(Number(both[1]), Number(both[2])) });
+  if (/line/i.test(text) && long) return self("line", Number(long[1]), { width: 5 });
+  if (/cone/i.test(text) && long) return self("cone", Number(long[1]));
+  return null;
+}
+// "up to six creatures of your choice" that get hit points back: how many, how far, and whether they stand around a point
+function groupOf(def) {
+  const text = tidy(def), NUM = { two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, twelve: 12 };
+  const m = /up to (\w+) creatures/i.exec(text), most = m && (NUM[m[1].toLowerCase()] || Number(m[1]));
+  if (!most || !/regains? (?:a number of )?hit points/i.test(text)) return null;
+  const around = /(\d+)-foot-? ?radius sphere/i.exec(text);
+  return { most, ...(around ? { radius: Number(around[1]) } : {}) };
+}
+
+// the shape in a few words for a button: "20-foot ball", "15-foot cone"
+const words = a => (a.kind === "sphere" || a.kind === "cylinder" ? `${a.size}-foot ${a.from === "self" ? "ring around you" : "ball"}` : a.kind === "line" ? `${a.size}-foot line` : `${a.size}-foot ${a.kind}`);
+const aimed = a => a.from === "self" && a.kind !== "sphere";
+
+// The ids of the creatures whose bodies the area overlaps. origin and toward: { x, y, z } in feet; creatures: [{ id, x, y, z, size, tall }].
+function caught(area, { origin, toward, creatures, exclude = [] }) {
+  const list = creatures.filter(c => !exclude.includes(c.id));
+  if (area.kind === "cube" && area.from === "point") {
+    const half = area.size / 2;
+    return list.filter(c => {
+      const r = (c.size > 0 ? Math.min(6, c.size) : 1) * 2.5, tall = c.tall > 0 ? c.tall : 5;
+      return Math.abs(c.x - origin.x) < half + r - 1e-6 && Math.abs(c.y - origin.y) < half + r - 1e-6 && c.z < origin.z + area.size - 1e-6 && c.z + tall > origin.z + 1e-6;
+    }).map(c => c.id);
+  }
+  // a cube that starts at the caster is as wide as it is long
+  const shape = area.kind === "cube" ? { kind: "line", size: area.size, width: area.size } : area.kind === "cylinder" ? { kind: "cylinder", size: area.size, height: area.height || 40 } : { kind: area.kind, size: area.size, ...(area.kind === "line" ? { width: area.width || 5 } : {}) };
+  return Area3d.within({ shape, origin, toward, creatures: list });
+}
+
+module.exports = Object.freeze({ areaOf, areaFor, areaOfWords, partsOf, PARTS, RAYS, RIDERS, groupOf, words, aimed, caught, NAMED });

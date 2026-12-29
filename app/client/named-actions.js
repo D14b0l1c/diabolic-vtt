@@ -6,7 +6,7 @@
 // Loaded before app.js, which hands it what it needs (NamedActions.use). create() is for the tests.
 var NamedActions = (() => {
   // The screen sends these by itself, or they only look: sent as ever.
-  const UNNAMED = new Set(["typing", "storyRead", "playing", "fightSeen", "playerDoorMarkers", "npcCard", "fightCard", "thingLook"]);
+  const UNNAMED = new Set(["typing", "storyRead", "playing", "fightSeen", "playerDoorMarkers", "npcCard", "fightCard", "fightAim", "thingLook"]);
   const LIMIT_MS = 45000, WAITS_MS = [500, 1000, 2000, 4000], QUIET_MS = 3000;
   const LOST = "The server did not say whether your last action was saved. Look at the game before you do it again.";
   const WAITING = "The server does not answer. Your last action is being sent again. Wait a moment.";
