@@ -105,7 +105,7 @@ test("a game keeps its copy: in the rules lists at once, with what it needs, hid
   for (const [kind, name] of [["spell", "Lamp Call"], ["item", "Keeper's Satchel"], ["class", "Lamplighter"], ["feat", "Night Watch"]]) assert.ok((await again(kind)).includes(name), name + " after a restart");
 });
 
-test("a campaign of the DM's own gets a copy among its rules; a class, an effect or a set of things says why not", async t => {
+test("a campaign of the DM's own gets a copy among its rules; classes, effects, conditions, NPCs and packs go into its homebrew file", async t => {
   const f = await apiFixture(t, { env: { BUILDERS: "1" } }), ask = caller(f), HB = "/api/homebrew-builder/"; let n = 0;
   const [, opened] = await ask("POST", HB + "open", { file: sample() }), [, { things }] = await ask("POST", HB + "bring", opened), named = x => things.find(y => y.name === x);
   const [, camp] = await ask("POST", "/api/library/campaigns", { title: "Mine" }), add = (x, more = {}) => ask("POST", `/api/builder/${x.kind}/${x.id}/add`, { operationId: "operation-" + n++, campaign: camp.ref, ...more });
@@ -113,7 +113,10 @@ test("a campaign of the DM's own gets a copy among its rules; a class, an effect
   for (const x of ["Lantern Call", "Glimmerfolk", "Everlit Wick", "Night Watch"]) { const r = await add(named(x)); assert.equal(r[0], 200, x + JSON.stringify(r[1])); assert.ok(file().includes(x)); }
   assert.equal((await add(named("Lantern Call")))[0], 200, "the same thing again changes nothing"); await ask("PUT", "/api/builder/spell/" + named("Lantern Call").id, { rev: 1, dmOnly: true });
   assert.deepEqual(code(await add(named("Lantern Call"))), [409, "NAME_TAKEN"]); assert.equal((await add(named("Lantern Call"), { replace: true }))[0], 200); assert.equal(file().split('"Lantern Call"').length, 2);
-  for (const x of ["Lamplighter", "Steady Light", "Mira Tallow", "Tar-soaked", "Keeper's Satchel"]) assert.deepEqual(code(await add(named(x))), [422, "NOT_IN_CAMPAIGN"], x);
+  // (played, in both kinds of storage: storage/campaign-homebrew.test.js)
+  const whole = () => JSON.parse(fs.readFileSync(path.join(f.data, "campaigns", "custom", camp.id, "content", "homebrew.json"), "utf8")).entries.map(e => e.name);
+  for (const x of ["Lamplighter", "Steady Light", "Mira Tallow", "Tar-soaked", "Keeper's Satchel"]) { assert.equal((await add(named(x)))[0], 200, x); assert.ok(whole().includes(x) && !file().includes(x), x); }
+  assert.ok(whole().includes("Lantern Call"), "the class came with its spell"); assert.ok(!file().includes("Lantern Call") || !whole().includes("Lantern Call"), "which is there once");
 });
 
 test("a trap or a poison is a rule in a campaign, and what it does is said in its text", () => {

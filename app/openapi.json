@@ -15500,7 +15500,7 @@
             }
           },
           "409": {
-            "description": "NOT_AUTHORING. `TOOL_DISABLED`: that tool is switched off on this server.",
+            "description": "`IN_USE`: something else of the campaign needs it. NOT_AUTHORING. `TOOL_DISABLED`: that tool is switched off on this server.",
             "content": {
               "application/json": {
                 "schema": {

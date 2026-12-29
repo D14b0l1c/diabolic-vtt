@@ -30,8 +30,10 @@ const RoomMaterials = require("./room-materials.js");
 const MapConfiguration = require("./map-configuration.js");
 const MapAtlasPack = require("./map-atlas-pack.js");
 const RulesCatalog = require("./rules-catalog.js");
+const HomebrewFields = require("./homebrew-fields.js");
 const GoalRules = require("./goal-rules.js");
 const Rulesets = require("./rulesets.js");
+const Homebrew = require("./homebrew-builder.js");
 
 const LIMITS = Object.freeze({
   packBytes: 300e6,        // the whole campaign folder
@@ -40,6 +42,7 @@ const LIMITS = Object.freeze({
   creatures: 200, handouts: 100, pictures: 400, attacks: 8, powers: 12,
   areas: 60, areaEvents: 200, textChars: 6000,
   rules: 300,              // the campaign's own rules options
+  homebrew: 1000, homebrewBytes: 5e6, // content/homebrew.json
   rulesBytes: 2e6,         // content/rules-catalog.json
 });
 const PICTURE = /\.(png|jpe?g|webp|gif)$/i;
@@ -639,8 +642,10 @@ function checkRules(v) {
 const ruleKey = e => e.kind + ":" + e.id;
 // { entries, problem }: the options as the form shows them; problem says why the file cannot be used (then the form changes nothing)
 function listRules(dir) {
-  try { return { entries: readRules(dir).entries.map(e => ({ ...e, key: ruleKey(e), editable: RULE_FORM.some(r => r.kind === e.kind) })), problem: "" }; }
-  catch (e) { return { entries: [], problem: "content/rules-catalog.json cannot be used: " + e.message }; }
+  const whole = readHomebrew(dir), more = whole.entries.map(({ kind, id, name, dmOnly }) => ({ kind, id, name, ...(dmOnly ? { dmOnly } : {}), key: Homebrew.keyOf({ kind, id }), label: HomebrewFields.called(kind), editable: false }));
+  const problem = whole.problems.length ? HOMEBREW_FILE + ": " + whole.problems[0] + (whole.problems.length > 1 ? ` (and ${whole.problems.length - 1} more)` : "") : "";
+  try { return { entries: [...readRules(dir).entries.map(e => ({ ...e, key: ruleKey(e), editable: RULE_FORM.some(r => r.kind === e.kind) })), ...more], problem }; }
+  catch (e) { return { entries: more, problem: "content/rules-catalog.json cannot be used: " + e.message }; }
 }
 const usableRules = dir => { try { return readRules(dir); } catch (e) { bad("content/rules-catalog.json cannot be used, so nothing was changed: " + e.message, "BAD_RULES"); } };
 // { key?, kind, name, text?, dmOnly?, ...fields of RULE_FORM }. key: the entry to change ("weapon:bone-club"); its kind stays.
@@ -712,7 +717,48 @@ function addRule(dir, option, { replace = false, check = false } = {}) {
   if (check) checkedRules(file); else writeRules(dir, file);
   return { entry, replaced: !!old };
 }
+// ---------- what the rules options have no place for (content/homebrew.json, homebrew-builder.js readCampaign) ----------
+const HOMEBREW_FILE = "content/homebrew.json";
+function readHomebrew(dir) {
+  const file = path.join(dir, ...HOMEBREW_FILE.split("/"));
+  try { if (fs.statSync(file).size > LIMITS.homebrewBytes) return { entries: [], credit: "", problems: ["it is larger than " + LIMITS.homebrewBytes / 1e6 + " MB"] }; return Homebrew.readCampaign(fs.readFileSync(file, "utf8")); }
+  catch (e) { if (e.code === "ENOENT") return { entries: [], credit: "", problems: [] }; throw e; }
+}
+// to change it: nothing that cannot be read is written over
+const usableHomebrew = dir => { const v = readHomebrew(dir); if (v.problems.length) bad(HOMEBREW_FILE + " cannot be used as it is, so nothing was changed: " + v.problems[0] + ".", "BAD_RULES"); return v; };
+const hasHomebrew = (dir, { kind, id }) => readHomebrew(dir).entries.some(e => e.kind === kind && e.id === id);
+function writeHomebrew(dir, entries, about) {
+  const out = inside(dir, ...HOMEBREW_FILE.split("/"));
+  if (!entries.length) { try { fs.unlinkSync(out); } catch (e) { if (e.code !== "ENOENT") throw e; } return; }
+  room(dir, 20000); writeJson(out, Homebrew.campaignFile(entries, about));
+}
+// Things of the Homebrew Builder as they are, the one that was asked for first and then what it cannot do without: all of them or none.
+function addHomebrew(dir, things, { replace = false, check = false } = {}) {
+  const { entries, credit } = usableHomebrew(dir), first = things[0], next = Homebrew.placed(entries, things, { where: "campaign", replace });
+  // the same thing may be among the rules options, from when it held nothing else
+  const option = Homebrew.inGame(first).option, rules = option ? usableRules(dir) : null, old = option && !entries.some(e => e.kind === first.kind && e.id === first.id) ? rules.entries.find(e => e.kind === option.kind && !e.subclassOf === !option.subclassOf && e.name.toLowerCase() === option.name.toLowerCase()) : null;
+  // and so may what comes along with it: then it is there once, here
+  const alike = (a, b) => JSON.stringify(Object.entries(a).sort()) === JSON.stringify(Object.entries(b).sort()), along = things.slice(1).filter(t => !entries.some(e => e.kind === t.kind && e.id === t.id) && Homebrew.inGame(t).option && !Homebrew.keptWhole(t)).map(Homebrew.forCampaign);
+  const listed = along.length ? usableRules(dir) : rules, twice = new Set(listed ? listed.entries.filter(e => { const { id, ...rest } = e; return e === old || along.some(o => alike(o, rest)); }) : []);
+  if (old && !replace) bad("The campaign has a rules option called " + old.name + " already. Put this one in its place?", "NAME_TAKEN", 409);
+  if (next.length > LIMITS.homebrew) bad("A campaign holds up to " + LIMITS.homebrew + " of these.", "TOO_MANY", 507);
+  if (Buffer.byteLength(JSON.stringify(Homebrew.campaignFile(next, { credit, things }), null, 2)) > LIMITS.homebrewBytes) bad("The campaign's homebrew would be over " + LIMITS.homebrewBytes / 1e6 + " MB.", "TOO_LARGE", 507);
+  const { warnings } = RulesCatalog.createRulesCatalog({ srd: srdCatalog(), homebrew: { [Homebrew.NAMESPACE]: next.map(e => Homebrew.inGame(e).option).filter(Boolean) } });
+  if (warnings.length) bad(first.name + " refers to something the campaign does not have, so it was not added.", "NOT_USABLE", 422);
+  if (!check) {
+    if (JSON.stringify(next) !== JSON.stringify(entries)) writeHomebrew(dir, next, { credit, things });
+    const now = listed && listed.entries.filter(e => !twice.has(e) && !(old && e.kind === old.kind && e.id === old.id)); if (now && now.length < listed.entries.length) writeRules(dir, { ...listed, entries: now });
+  }
+  return { name: first.name };
+}
+function removeHomebrew(dir, key) {
+  const { entries, credit } = usableHomebrew(dir), gone = entries.find(e => Homebrew.keyOf(e) === key), kept = entries.filter(e => e !== gone);
+  if (!gone) bad("There is no such rules option.", "NOT_FOUND", 404);
+  const needs = Homebrew.needing(kept, key); if (needs.length) bad(needs[0].name + " needs " + gone.name + ". Remove " + needs[0].name + " first.", "IN_USE", 409);
+  writeHomebrew(dir, kept, { credit });
+}
 function removeRule(dir, { key }) {
+  if (typeof key === "string" && key.startsWith(Homebrew.NAMESPACE + ":")) { removeHomebrew(dir, key); return listRules(dir); }
   const file = usableRules(dir), kept = file.entries.filter(e => ruleKey(e) !== key);
   if (kept.length === file.entries.length) bad("There is no such rules option.", "NOT_FOUND", 404);
   file.entries = kept; writeRules(dir, file);
@@ -814,5 +860,5 @@ function validatePack(dir, { available = CampaignCollections.builtIn(), unwritte
 }
 
 module.exports = { LIMITS, PROFILES, FEATURE_LABELS, SKILL_NAMES, CLASS_IDS, CreatorError, fileName, getSettings, putSettings, putPicture, removePicture, listPictures, putHandout, removeHandout, listHandouts,
-  putCreature, putMonsters, listCreatures, removeCreature, listEvents, putEvent, removeEvent, RULE_FORM, listGoals, putGoal, listRules, putRule, addRule, removeRule, validatePack, folderBytes,
+  putCreature, putMonsters, listCreatures, removeCreature, listEvents, putEvent, removeEvent, RULE_FORM, listGoals, putGoal, listRules, putRule, addRule, removeRule, hasHomebrew, addHomebrew, validatePack, folderBytes,
   readEvents, writeEvents, readRules, writeRules, writeAtomic, writeJson }; // for campaign-send.js, which writes the same files

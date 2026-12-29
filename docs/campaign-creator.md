@@ -90,6 +90,7 @@ Everything is the ordinary campaign format, so a campaign made here and one writ
 | goals | `content/area-events.json`: an area `Goals: <chapter>` with one event of type `Goal` for each goal |
 | house rule | `Handout Notes/<Name>.md`, listed in `extraNotes` in the group `House rules` |
 | items, spells and other rules options | `content/rules-catalog.json` |
+| classes, effects, conditions, NPCs and packs from the [Homebrew Builder](homebrew-builder.md) | `content/homebrew.json`, an ordinary homebrew file |
 | maps and their setups | the lair notes and map pictures, and the saved map setups |
 | the encounter | the tokens of `content/game-start.json` |
 
