@@ -85,6 +85,7 @@ Campaign packs have their own versions and notes in their folders under `campaig
 
 ### Fixed
 
+- Closing the window or the connection a server runs in, or a fault that ends it, no longer loses the last second of play when games are kept in files: chat, moves and the fight are saved first, as with Ctrl+C and `docker stop`.
 - The card of a candy that was already used or given away no longer offers Use or Eat, and Candy of Restoration says to feed it to a downed hero.
 - The server starts again when the DM guide of a campaign names a note, map, event or picture that is not there any more, or when a campaign's `content/room-materials.json` cannot be read. It stopped with an error; now it says what is missing and plays on.
 - A file that is not a saved game (a homebrew file, a hero, a map or any other JSON file) is refused with what it is, when it is imported as a backup and when it is restored. It used to empty the table.
