@@ -714,3 +714,11 @@ test("a shared screen can close the hero chooser: only the map stays, and the me
   ctx.hero = { id: "h" }; ctx.renderHeroAsk("", true); ctx.hero = null; ctx.renderHeroAsk("", true);
   assert.equal(el.hidden, false, "asked again once a hero was played and left");
 });
+
+test("the cards beside the map do not move or close with the side menu: what a phone does with the menu is said of the menu alone", () => {
+  const css = client("style.css"), html = client("index.html");
+  for (const id of ["npcCard", "fightCard"]) assert.match(html, new RegExp('<aside id="' + id + '"'), id + " is an aside too");
+  // each rule that folds, slides or places an aside names which one it is for
+  for (const m of css.matchAll(/^[^\n{}]*\baside[^\n{}]*\{[^}]*\}/gm)) if (/display: none|[ ;{]transform:|position: fixed/.test(m[0])) assert.match(m[0], /^[^{]*#(sidePanel|scene)\b/, m[0].slice(0, 90));
+  assert.doesNotMatch(css, /aside:not\(#scene\)/);
+});

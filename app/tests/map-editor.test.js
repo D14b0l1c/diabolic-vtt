@@ -3004,7 +3004,7 @@ test("editor control groups use the setup panel bounded wrapping pattern",()=>{
  assert.match(css,/#mapEditor \.setup-control-actions label \{[^}]*display: flex;[^}]*flex-wrap: wrap;[^}]*min-width: 0;[^}]*max-width: 100%;/);
  assert.match(css,/#mapEditor \.setup-control-actions \.gridrow, #mapEditorRoomNav,[^{}]*\{[^}]*flex-wrap: wrap;[^}]*min-width: 0;[^}]*max-width: 100%;/);
  assert.match(css,/aside \{ overflow-y: auto; \}/);
- assert.match(css,/@media \(max-width: 900px\) \{[\s\S]*?aside \{ position: fixed; left: 0; right: 0; bottom: 0; width: auto;/);
+ assert.match(css,/@media \(max-width: 900px\) \{[\s\S]*?aside:where\(#sidePanel, #scene\) \{ position: fixed; left: 0; right: 0; bottom: 0; width: auto;/);
 });
 
 test("collapsed Trace help covers the actual editor keyboard and mouse shortcuts",()=>{
