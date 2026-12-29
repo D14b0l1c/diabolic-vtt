@@ -22,9 +22,19 @@ test("Dice sits beside Measure above the map, for everyone", () => {
 
 test("the rolls and the DM's Secret box are Chat's, unchanged", () => {
   const chat = html.slice(html.indexOf('<div class="tab chat" data-tab="chat">'));
-  assert.match(chat, /^<div class="tab chat" data-tab="chat">\s*<div class="qty"><label>Quantity <input type="number" id="qty" value="1" min="1" max="50" title="[^"]+"><\/label><label>Modifier <input type="number" id="dmod" value="0" title="[^"]+"><\/label><label class="dm-only"><input type="checkbox" id="secret"> Secret \(DM only\)<\/label><\/div>\s*<div class="dice">/);
-  assert.match(app, /const secret = \(\) => isDM\(\) && \$\("#secret"\)\.checked;\nfunction roll\(expr, label, adv\) \{ send\(\{ type: "roll", expr, label, adv, secret: secret\(\) \}\); \}/);
+  assert.match(chat, /^<div class="tab chat" data-tab="chat">\s*<div class="qty"><label>Quantity <input type="number" id="qty" value="1" min="1" max="50" title="[^"]+"><\/label><label>Modifier <input type="number" id="dmod" value="0" title="[^"]+"><\/label><label class="dm-only"><input type="checkbox" id="secretRoll"> Secret \(DM only\)<\/label><\/div>\s*<div class="dice">/);
+  assert.match(app, /const secret = \(\) => isDM\(\) && \$\("#secretRoll"\)\.checked;\nfunction roll\(expr, label, adv\) \{ send\(\{ type: "roll", expr, label, adv, secret: secret\(\) \}\); \}/);
   assert.match(app, /document\.querySelectorAll\("\.dice button"\)\.forEach\(b => b\.onclick = \(\) => \{/);
+});
+
+// two fields with one id: the page answers with the first, and the other one does nothing
+test("no page of the app gives an id to two things", () => {
+  const dir = path.join(__dirname, "..", "client"), pages = fs.readdirSync(dir).filter(f => f.endsWith(".html"));
+  assert.ok(pages.includes("index.html"));
+  for (const f of pages) {
+    const ids = [...fs.readFileSync(path.join(dir, f), "utf8").replace(/<!--[\s\S]*?-->/g, "").matchAll(/\sid="([^"]+)"/g)].map(m => m[1]);
+    assert.deepEqual(ids.filter((id, i) => ids.indexOf(id) !== i), [], f);
+  }
 });
 
 function page({ narrow = false, menuClosed = false } = {}) {
