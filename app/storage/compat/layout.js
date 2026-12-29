@@ -48,6 +48,7 @@ function ofGame(parts) {
     if (top === "map-releases.json") return { kind: "map-release" };
     if (top === "map-atlas.json") return { kind: "region-map" };
     if (top === "restore-unfinished.json") return { kind: "unfinished-restore" }; // a restore that a stop cut short: whoever opens the game ends it
+    if (top === "map-update-unfinished.json") return { kind: "unfinished-map-update" }; // an update of a drawn room that a stop cut short: the next start on files ends it
     if (/^state\.corrupt-.+\.json$/.test(top)) return { kind: "unread-state" };
     return copy(top, "reset-copy");
   }
