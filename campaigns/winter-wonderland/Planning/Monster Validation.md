@@ -174,3 +174,31 @@ The 22 profiles carry `"statsFrozen": "2026-12-18"`, and the tabletop's tests pi
 | Forsaken Claus: Aura of Lost Hope | 1d6 | 2d6 |
 
 Levels 9–20 of the regular creatures are unchanged; at levels 1–4 no creature has more than 24 HP. The five guardians and Morvanna are unchanged. The 22 profiles are now marked `"statsFrozen": "2026-12-23"`. The figures are estimates from average damage, not yet proven by another playthrough.
+
+## Levels 8 to 12 smoothed, 2026-12-28 (owner approved for testing)
+
+**Issue.** The ruling above holds the regular creatures down through level 8 and stops there. From level 8 to level 9 their Hit Points doubled or more (24 to 43–61), with +2 to hit, DC +3 and bigger dice at once.
+
+**Change.** The five reviewed creatures climb in even steps from the unchanged level 7 row to the unchanged level 13 row:
+
+| Level | Elf HP | Gift Mimic HP | Nutcracker HP | Golem HP | Caroller HP | Attack | DC | Basic damage |
+|---|---|---|---|---|---|---|---|---|
+| 7 (as before) | 24 | 24 | 24 | 24 | 24 | +5 | 12 | 1d6 + 1 |
+| 8 | 28 | 29 | 32 | 33 | 28 | +5 | 12 | 1d6 + 2 |
+| 9 | 33 | 35 | 41 | 43 | 34 | +6 | 13 | 1d8 + 2 |
+| 10 | 39 | 41 | 50 | 53 | 40 | +6 | 14 | 1d8 + 2 |
+| 11 | 46 | 48 | 59 | 62 | 47 | +7 | 14 | 2d6 + 2 |
+| 12 | 53 | 55 | 68 | 72 | 55 | +7 | 15 | 2d6 + 3 |
+| 13 (as before) | 59 | 62 | 77 | 81 | 60 | +8 | 16 | 2d6 + 3 |
+
+Two attacks at every one of these levels. Armor Class, saving throws and the dice of the signature powers are unchanged, so those still step up at level 9. The other eleven regular creatures still jump at level 9. The four frozen profiles are marked `"statsFrozen": "2026-12-28"`; the elf was never frozen.
+
+**Simulated fights.** `node tools/winter_level_sweep.js` plays the groups that wait on arrival (each hero's d4, halved; one elf for each hero) for two to six heroes, with the model of the attrition run. Four heroes in the Grand Workshop, tired (60% of their hit points, no spell slots left), 2,000 fights a cell, won / heroes down at the end:
+
+| Level | 7 | 8 | 9 | 10 | 11 | 12 | 13 |
+|---|---|---|---|---|---|---|---|
+| Before | 96% / 0.4 | 99% / 0.2 | 59% / 2.1 | 63% / 1.9 | 51% / 2.4 | 52% / 2.4 | 54% / 2.3 |
+| Smoothed | 96% / 0.4 | 95% / 0.5 | 83% / 1.1 | 85% / 1.0 | 68% / 1.8 | 57% / 2.2 | 54% / 2.3 |
+| Smoothed, 1d10 + 2 at level 10 | 96% / 0.4 | 95% / 0.5 | 83% / 1.1 | 76% / 1.5 | 68% / 1.8 | 57% / 2.2 | 54% / 2.3 |
+
+A fresh party wins at least 98% of these fights at every level and size, before and after; the change shows in the hit points it loses. The same limits apply as above: a model, not table play.

@@ -20,6 +20,10 @@ Campaign packs have their own versions and notes in their folders under `campaig
 - Add from the rulebooks, on every hero's sheet: a searchable list (features of the hero's classes, feats, spells, skills, languages) and a small form to write in something from a rulebook the table owns, with links to the Library's books. What is added lands in its box on the sheet, has a Use/Undo counter when it has uses, can be cast from the spell buttons when it is a spell, and can be removed.
 - The Assassin and the Circle of the Moon can be chosen as paths, with their features by level in short summaries.
 
+### Changed
+
+- Winter Wonderland: the Corrupted Elf, Gift Mimic, Corrupted Nutcracker, Avarice Golem and Screaming Caroller grow in even steps from level 7 to level 13. From level 8 to 9 their hit points used to double or more at once, with a better attack, save DC and damage. Levels 1 to 7 and 13 to 20 are unchanged, and a fight that has begun keeps its numbers. `node tools/winter_level_sweep.js` simulates the groups that wait on arrival, level by level, for two to six heroes.
+
 ### Fixed
 
 - A power cut can no longer leave a saved game, a game record or a saved hero cut short: each is flushed to the disk before it takes the old one's place. A save that fails leaves no temporary file behind.

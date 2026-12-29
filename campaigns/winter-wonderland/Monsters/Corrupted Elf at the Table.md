@@ -96,7 +96,7 @@ Rulings of the design review (2026-12-16):
 
 ## 6. The six forms
 
-Numbers for every form (locked when initiative is rolled; L is the participating heroes' average level): HP 7 + 4L, AC 12 + floor(L/5), attack PB + 2 + floor(L/8), signature DC 10 + PB + floor(L/8), speed 30 ft., initiative +2. Basic damage 1d6 + 2 (L1–4), 1d8 + 2 with two attacks (L5–10), 2d6 + 3 (L11–16), 2d8 + 4 (L17–20). Signature damage 1d8, 2d8, 3d8, 4d8 in the same bands. Corruption charges per encounter: 1 at L1–4, 2 from L5. Full level table: [[Corrupted Elf Scaling]].
+Numbers for every form (locked when initiative is rolled; L is the participating heroes' average level): HP 7 + 4L, AC 12 + floor(L/5), attack PB + 2 + floor(L/8), signature DC 10 + PB + floor(L/8), speed 30 ft., initiative +2. Basic damage 1d6 + 2 (L1–4), 1d8 + 2 with two attacks (L5–10), 2d6 + 3 (L11–16), 2d8 + 4 (L17–20). Signature damage 1d8, 2d8, 3d8, 4d8 in the same bands. Corruption charges per encounter: 1 at L1–4, 2 from L5. Levels 5 to 12 have rows of their own. Full level table: [[Corrupted Elf Scaling]].
 
 | Form | Card | Token | Basic attack | Level 1 power | Level 5 power and resistance | Countermeasure |
 |---|---|---|---|---|---|---|

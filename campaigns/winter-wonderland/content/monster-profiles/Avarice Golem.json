@@ -1,6 +1,6 @@
 {
  "version": 1,
- "statsFrozen": "2026-12-23",
+ "statsFrozen": "2026-12-28",
  "name": "Avarice Golem",
  "note": "Monsters/Avarice Golem.md",
  "powersNote": "Monsters/Signature Powers/Avarice Golem - Powers.md",
@@ -107,6 +107,11 @@
   {"levels": "5-8", "hp": 24},
   {"levels": "5-8", "ac": 13},
   {"levels": "5-8", "attack": 5, "dc": 12},
-  {"levels": "5-8", "damage": {"Hoardbound Slam": "1d6+1"}}
+  {"levels": "5-8", "damage": {"Hoardbound Slam": "1d6+1"}},
+  {"levels": "8", "hp": 33, "attack": 5, "dc": 12, "damage": {"Hoardbound Slam": "1d6+2"}},
+  {"levels": "9", "hp": 43, "attack": 6, "dc": 13, "damage": {"Hoardbound Slam": "1d8+2"}},
+  {"levels": "10", "hp": 53, "attack": 6, "dc": 14, "damage": {"Hoardbound Slam": "1d8+2"}},
+  {"levels": "11", "hp": 62, "attack": 7, "dc": 14, "damage": {"Hoardbound Slam": "2d6+2"}},
+  {"levels": "12", "hp": 72, "attack": 7, "dc": 15, "damage": {"Hoardbound Slam": "2d6+3"}}
  ]
 }
