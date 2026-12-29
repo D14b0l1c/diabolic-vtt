@@ -655,3 +655,14 @@ The engine is built first, in the stages below, each on its own branch and merge
 - [x] Halloween: elevation on the rooms that have stairs, balconies and raised platforms, with a play-through test.
 - [x] Winter Wonderland: the Sanctum of the First Star balcony, raised platforms, staircases, underground passages and palace terrain, with a play-through test.
 - [x] The Campaign Creator and the Map Builder walkthrough explain elevation to a new DM.
+
+## Improvised actions
+
+"Try Something Cool" ([guide](improvised-actions.md)). Improvising an action is an official rule of the SRD 5.1; the button and the suggestions from things on a map are Diabolic VTT's own.
+
+- [x] The player's button, the DM's ruling (approve, change, refuse) and the log.
+- [x] Suggestions from things on a map, and play without a DM by rulings that exist.
+- [x] Settings, rulings and things in the saved game and in a campaign.
+- [ ] Things found by themselves in a drawn room (a brazier drawn on the map is offered without the DM placing it).
+- [ ] Rulings in the Homebrew Builder's library, to share between campaigns.
+- [ ] Monsters that use things on the map.

@@ -63,6 +63,7 @@ const ROUTES = Object.freeze([
   { path: "/api/builder/map", need: "dm" },        // the Map Builder's own page (docs/map-library.md)
   { prefix: "/api/builder/map/", need: "dm" },
   // the campaign library and the Campaign Creator (docs/campaign-creator.md): making, saving, uploading, exporting and importing
+  { path: "/api/improvised", need: "dm" },         // improvised actions: settings, rulings, things on a map, the DM's log
   { prefix: "/api/creator", need: "dm" },
   { prefix: "/api/library/", need: "dm" },
   { path: "/api/builder", need: "dm" },            // what is made with the builders (docs/builder-library.md)

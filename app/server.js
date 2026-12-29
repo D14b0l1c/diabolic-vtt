@@ -20,6 +20,7 @@ const TurnGuide = require("./engine/turn-guide.js"); // what each hero in a figh
 const combatMovement = require("./engine/combat-movement.js").create({ baseSpeed: (t, own) => effectSpeed(t, own) }); // speed under active effects (effectSpeed)
 const DoorInteraction = require("./engine/door-interaction.js");
 const MapThings = require("./engine/map-things.js"); // what a hero can use on a map and try with an NPC
+const ImprovisedActions = require("./engine/improvised-actions.js"); // what a ruling for an improvised action is made of (docs/improvised-actions.md)
 const GridStyle = require("./client/grid-style.js");
 const BuildSheet = require("./engine/build-sheet.js");
 const PictureUrl = require("./engine/picture-url.js");
@@ -1820,7 +1821,7 @@ function playerExpedition() {
 function playerInit(it, seen) {
   const hid = o => !!o.hidden || (!!seen && !seen.has(o.tokenId));
   const cur = it.waiting ? null : it.order[it.turn], shown = it.order.filter(o => !hid(o));
-  const { order, turn, encounter, foes, auto, ...rest } = it; // encounter: the campaign ledger's count, the DM's
+  const { order, turn, encounter, foes, auto, improv, ...rest } = it; // encounter: the campaign ledger's count, the DM's
   return { ...rest, turn: it.waiting ? 0 : cur && !hid(cur) ? shown.indexOf(cur) : -1, ...(cur && hid(cur) ? { hiddenTurn: true } : {}),
     order: shown.map(o => ({ id: o.id, name: o.name, tokenId: o.tokenId, value: o.hero && !o.pending ? o.value : undefined, hero: o.hero, ...(o.pending ? { pending: true } : {}) })) };
 }
@@ -3542,6 +3543,7 @@ function viewFor(c, sight = sightFor(c)) {
   if (typeof partyView === "function") Object.assign(base, partyView(c));
   if (typeof sneakView === "function") Object.assign(base, sneakView(c)); // badges on heroes out of sight: the DM's, and a player's own
   if (typeof grantedFor === "function" && !c.dm) Object.assign(base, grantedFor(c), itemCardsFor(c));
+  if (typeof ImprovPlay === "object") base.improv = ImprovPlay.shown(c, c.dm || typeof doorHero !== "function" ? null : (doorHero(c) || {}).id);
   if (c.dm && typeof encounterMaps === "function") { const list = encounterMaps(); if (list.length) base.meets = list; }
   if (c.dm && typeof heldShows === "function") { const list = heldShows(); if (list.length) base.heldShows = list; }
   if (!c.dm && typeof storyNow === "function" && typeof CONTENT !== "undefined" && storyNow()) base.storyNow = (typeof nightNowFor === "function" && !(state.ending && state.ending.next) && nightNowFor(c)) || storyNow();
@@ -5254,7 +5256,7 @@ const noDM = () => ![...clients].some(c => c.dm) || Date.now() - dmActed > DM_ID
 // and what a player would do to the game waits. The DM can still move tokens and correct hit points. It holds only while a
 // DM's screen is connected, so a table whose DM has gone is never stuck.
 const paused = () => state.paused === true && !screenless();
-const PAUSE_HOLDS = new Set(["move", "tokenFly", "fightDo", "fightReact", "fightLost", "fightDefend", "initDone", "initDash", "turnMark", "exploreDo", "npcDo", "thingTake", "doorTry", "playerDoor", "exitAnswer", "atlasTravel", "joinAnswer", "storyGo", "sheetHeal", "sheetRest", "castSpell", "candyUse", "essenceUse"]);
+const PAUSE_HOLDS = new Set(["move", "tokenFly", "fightDo", "fightReact", "fightLost", "fightDefend", "initDone", "initDash", "turnMark", "exploreDo", "npcDo", "thingTake", "doorTry", "playerDoor", "exitAnswer", "atlasTravel", "joinAnswer", "storyGo", "sheetHeal", "sheetRest", "castSpell", "candyUse", "essenceUse", "improvDo"]);
 // The players are guided (asked what they would like to do in a room, asked whether they come along when a friend walks out)
 // whenever the table lets things happen by themselves: the DM's switch "Monsters and fights come by themselves" is on (it is
 // unless the DM unticks it), or no DM is at work. A DM who is busy never takes these questions away by pressing something:
@@ -5763,6 +5765,7 @@ function fightChoices(sh, token, target, sender, opt = {}) {
     // a reckless swing gives advantage to every melee attack with Strength of that turn: the second swing and the quick one too
     const wild = o.reckless || (!!up && !!mine().reckless && !!melee && !o.spell && !(finesse && mod("dex") > mod("str")));
     const n = monsterNumbers(target), side = edge(shot, wild);
+    if (o.asked) { side.why.push("the ruling"); side.mode = side.mode && side.mode !== o.asked ? null : o.asked; } // (a ruling with advantage or disadvantage)
     if (Powers.first(sh, "adv")) { side.why.push("magic help"); side.mode = side.mode === "dis" ? null : "adv"; }
     const rules = conditionRoll("attack", null, token, target, side.mode);
     const inspire = o.inspire ? roll("1" + o.inspire).total : 0;
@@ -5786,7 +5789,9 @@ function fightChoices(sh, token, target, sender, opt = {}) {
     if (state.sneak) delete state.sneak[sh.id];
     if (entry) entry.attacked = [...(entry.attacked || []), target.id];
     let text = `${sh.name} misses ${spoken(target)} with ${name}.`;
-    if (hit) {
+    if (hit && o.landed) o.landed();
+    if (hit && o.quiet) text = `${sh.name} hits ${spoken(target)} with ${name}!`; // (a ruling whose hit does no damage of its own)
+    else if (hit) {
       const dice = x => roll(critical ? critDice(x) : x).total;
       const heavyHands = !o.spell && melee && JSON.stringify((feature("fighting-style") || {}).choices || []).includes('"great-weapon-fighting"') && /great|maul|glaive|halberd|pike|two-handed/i.test(name);
       let total = Math.max(0, dice(expr) + (heavyHands ? rerollLow(expr) : 0)), extra = "";
@@ -6239,10 +6244,12 @@ function fightChoices(sh, token, target, sender, opt = {}) {
   // ----- what everybody can do -----
   const trick = (key, label, sub, cost, off, run, group = "trick") => add({ key: "trick:" + key, group, label, sub, off: blockedBy(cost) || off || "", run() { spend(cost, "hand"); return run(); } });
   const quick = rogue >= 2 ? "bonus" : "action";
-  const check = (skill, ability) => {
+  const both = (asked, ability, skill) => { const own = Powers.checkMode(sh, ability, skill); return conditionRoll("check", ability, token, null, asked && own && asked !== own ? null : asked || own).mode; };
+  // asked: "adv" or "dis" of a ruling (improvised actions), or null; then what is on the hero (poisoned and the like) counts too
+  const check = (skill, ability, asked) => {
     let more = heroBonus(sh, ability, skill) + (skill === "Stealth" ? Powers.sum(sh, "stealth") : 0);
     for (const b of Powers.boons(sh).filter(b => b.check)) { more += Powers.die(b.check); if (b.once) Powers.drop(sh, b.name); }
-    const r = luckyRoll(derived, d20Plus(more), (skill === "Stealth" && feature("supreme-sneak")) ? "adv" : Powers.checkMode(sh, ability, skill));
+    const r = luckyRoll(derived, d20Plus(more), asked !== undefined ? both(asked, ability, skill) : (skill === "Stealth" && feature("supreme-sneak")) ? "adv" : Powers.checkMode(sh, ability, skill));
     for (const b of Powers.boons(sh).filter(b => b.checkAdv && b.once)) Powers.drop(sh, b.name); // advantage made ready for one check is used up by it
     if (skill === "Athletics" && feature("indomitable-might")) r.total = Math.max(r.total, Number((sh.abil || {}).str) || 0);
     // a rogue's reliable talent: the die never counts as less than 10 on a trained skill, and the roll line says so
@@ -6250,6 +6257,10 @@ function fightChoices(sh, token, target, sender, opt = {}) {
     return r;
   };
   const plus = (skill, ability) => `${skill} ${Scaling.sign(heroBonus(sh, ability, skill))}`;
+  // an improvised action (engine/improvised-play.js) is paid for, rolled and carried out with the same moves as every other choice
+  if (opt.improv) return opt.improv({ sh, token, target, who, map, it, entry, up, derived, grid, level, prof, mod, dist, walled, tooFar, starts, declare, blockedBy, spend, check, strike, targetEntry, moveLeft,
+    moved: () => { const a = combatMovement.allowance(state, token, who, companionOwner), left = a && combatMovement.remaining(state, token, who, companionOwner); return left === null || !a ? 0 : a.speed - left; },
+    swing: () => { if (entry) entry.swings = swings + 1; spend("action", "attack"); }, walk: feet => combatMovement.add(state, token, who, companionOwner, feet) });
   // a check the DM judges; without a DM's number, 12 or more works
   const judged = (skill, ability, what) => { const r = check(skill, ability); chat({ who, roll: r, label: `${sh.name}: ${skill}` }); askDM(`${sh.name} ${what} (${skill} ${r.total}). Say what happens.`, r.total >= 12 ? `It works for ${sh.name}!` : `It does not work this time.`); return r.total >= 12 ? "It works!" : "No luck this time."; };
   if (foe && standing(target)) {
@@ -6683,6 +6694,85 @@ var LorePlay = require("./engine/lore-play.js").create({
   spell: id => (deriveCatalogs().spells || []).find(s => s.id === id) || null, hasOutcome: id => !!require("./engine/spell-outcomes.js").outcome(id),
   uses: (sh, key, max) => powerUses(sh, null, key, max)
 });
+// ----- improvised actions, "Try Something Cool" (engine/improvised-actions.js rules, engine/improvised-play.js table; docs/improvised-actions.md) -----
+// What the rulings need of a creature: how it resists, how big it is, and what falling, being pushed and landing somewhere do.
+function monsterSkill(t, skill) { // its own skill line when it has one, else the ability behind it (its saves, for one of the tabletop's own)
+  const n = monsterNumbers(t), ability = ImprovisedActions.SKILLS[skill], p = packProfileFor(t), data = p || (profileOf(t.name) || {}).data || {}, line = new RegExp("\\b" + skill + "\\s*([+-]\\s*\\d+)", "i").exec(String((data && data.skills) || ""));
+  if (line) return Number(line[1].replace(/\s/g, ""));
+  const score = Number(((data && data.abilities) || {})[ability]);
+  return Number.isFinite(score) ? Math.floor((score - 10) / 2) : ability === "wis" ? Number(n.wis) || 0 : Number((n.saves || {})[ability]) || 0;
+}
+function improvPlace(t, to) { // a swing or a leap ends here: over the ground, so no climbing and no steps between; walking out of reach still provokes
+  const was = { x: t.x, y: t.y, map: t.map }; Object.assign(t, { x: to.x, y: to.y });
+  if (t.x === was.x && t.y === was.y) return "";
+  delete t.located; const level = levelAfterMove(t, to, was, null); if (level !== undefined) setLevel(t, level);
+  formMoved(t, was); provoke(t, was); standApart(t, was); // (what a swing on the way out does is told to the table by provoke itself)
+  return "";
+}
+function improvBeyond(from, over, feet) { // straight on over a thing, as many feet from the hero as asked: the middle of that square
+  const g = fightGrid(from.map), sq = g.squareSizePx ?? g.width / g.squaresAcross, dx = (over.x - from.x) * g.width, dy = (over.y - from.y) * g.height, far = Math.max(Math.abs(dx), Math.abs(dy));
+  if (!far) return null;
+  const k = Math.round(feet / 5) * sq / far, to = { x: from.x + dx * k / g.width, y: from.y + dy * k / g.height };
+  return to.x > 0 && to.x < 1 && to.y > 0 && to.y < 1 ? freeSquare(from.map, to.x, to.y, state.tokens.filter(o => o.map === from.map && o !== from && !o.hidden && standing(o) && o.kind !== "object")) : null;
+}
+var ImprovPlay = require("./engine/improvised-play.js").create({
+  state: () => state, id: () => crypto.randomUUID(), root: () => (typeof CONTENT === "undefined" ? "" : CONTENT), read: rel => read(rel), warn: m => console.error(m), noDM, roll, chat, say: fightSay, note: fightNote, told: tableRoll, spoken, capital: EncounterPlay.capital, standing,
+  mapName: url => roomNameOf(url), validMap: url => validMap(url), feet: EncounterPlay.feet, isFoe: t => isFoeToken(t), ready: monsterReady, startFight, stuck: t => { const s = tokenSpeed(t); return !!s && s.speed === 0; }, wall: (t, to) => playerMoveBlocked(t, to), sees: (t, at) => overLine(t, at),
+  size: t => { const sh = heroSheetOf(t), d = sh && fightDerived(sh); return sh ? (/small/i.test((d && d.size) || "") ? 0 : 1) : Number(t.size) > 1 ? Math.round(Number(t.size)) : Number(t.size) < 1 ? -1 : 1; },
+  near: (map, at, feet) => { const g = fightGrid(map); return state.tokens.filter(t => t.map === map && !t.hidden && t.kind !== "object" && (heroSheetOf(t) ? heroSheetOf(t).hp > 0 : isFoeToken(t) && standing(t)) && EncounterPlay.feet(t, at, g) <= feet && overLine({ map, x: at.x, y: at.y, level: t.level, levelId: t.levelId }, t)); },
+  beside: (t, foe) => { // the free square next to a creature that lies nearest the hero
+    const g = fightGrid(t.map), sq = g.squareSizePx ?? g.width / g.squaresAcross, sx = sq / g.width, sy = sq / g.height, taken = state.tokens.filter(o => o !== t && o.map === t.map && !o.hidden && standing(o)); if (EncounterPlay.feet(t, foe, g) <= 5) return { x: t.x, y: t.y };
+    const spots = []; for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) if (i || j) spots.push({ x: foe.x + i * sx, y: foe.y + j * sy });
+    return spots.filter(p => p.x > 0 && p.x < 1 && p.y > 0 && p.y < 1 && !taken.some(o => Math.abs(o.x - p.x) < sx * 0.5 && Math.abs(o.y - p.y) < sy * 0.5) && !playerMoveBlocked(t, p)).sort((p, q) => EncounterPlay.feet(t, p, g) - EncounterPlay.feet(t, q, g) || Math.hypot(p.x - t.x, p.y - t.y) - Math.hypot(q.x - t.x, q.y - t.y))[0] || null;
+  },
+  beyond: improvBeyond, place: improvPlace, set: (t, at) => { const was = { x: t.x, y: t.y }; Object.assign(t, { x: at.x, y: at.y }); const level = levelAfterMove(t, at, was, null); if (level !== undefined) setLevel(t, level); if (t.x !== was.x || t.y !== was.y) formMoved(t, was); },
+  push: (m, from, feet) => { // straight away, as far as walls let it; what the ground does to it on the way (a drop) is worked out as for any move
+    const was = { x: m.x, y: m.y, map: m.map }; pushAway(from, m, feet); const to = { x: m.x, y: m.y }; if (to.x === was.x && to.y === was.y) return `${EncounterPlay.capital(spoken(m))} has nowhere to go.`;
+    Object.assign(m, was); const elev = elevationMove(m, to, was), level = levelAfterMove(m, to, was, elev); Object.assign(m, to); if (level !== undefined) setLevel(m, level); formMoved(m, was);
+    return `${EncounterPlay.capital(spoken(m))} is pushed ${feet} feet back.`;
+  },
+  fall: (t, feet) => { const dice = ImprovisedActions.fallDice(feet), sh = heroSheetOf(t); if (dice) { startFall(t, feet, dice); return ""; } return `${sh ? sh.name : EncounterPlay.capital(spoken(t))} drops ${feet} feet and is not hurt.`; },
+  best: (t, skills) => { const sh = heroSheetOf(t); return skills.map(skill => ({ skill, bonus: sh ? heroBonus(sh, ImprovisedActions.SKILLS[skill], skill) : monsterSkill(t, skill) })).sort((a, b) => b.bonus - a.bonus)[0]; },
+  rollFor: (t, vs) => { const rules = conditionRoll("check", ImprovisedActions.SKILLS[vs.skill], t, null, null); return roll(d20Plus(vs.bonus + rules.bonus), rules.mode); },
+  save: (t, abil, dc) => {
+    const sh = heroSheetOf(t); if (sh) return Powers.save(sh, t, { abil, dc });
+    const n = monsterNumbers(t), rules = conditionRoll("save", abil, t, null, null), r = roll(d20Plus((Number((n.saves || {})[abil]) || 0) + rules.bonus), rules.mode), made = !rules.autoFail && r.total >= dc;
+    tableRoll(t, `${spoken(t)} rolls a ${abil.toUpperCase()} save: ${r.nat} on the die, ${made ? "made" : "failed"}.`); return { made, total: r.total };
+  },
+  hurt: (t, n, type) => {
+    const sh = heroSheetOf(t); if (sh) { const took = Powers.lessen(sh, n, type); sh.rev = (sh.rev || 0) + 1; return took ? `${sh.name} takes ${took} ${type} damage.${hurtHero(sh, took)}` : `${sh.name} is not hurt.`; }
+    monsterReady(t); const got = EncounterPlay.harm(n, type, monsterNumbers(t).defenses); return `${EncounterPlay.capital(spoken(t))} ${got.amount ? `takes ${got.amount} ${type} damage.` + hurtMonster(t, got.amount) : "is not hurt."}`;
+  },
+  condition: (t, cond, rounds, by) => {
+    const sh = heroSheetOf(t), name = sh ? sh.name : EncounterPlay.capital(spoken(t)), immune = sh ? require("./engine/save-rules.js").immune(fightDerived(sh), cond, { source: "" }) : ((monsterNumbers(t).defenses || {}).conditionImmunities || []).some(c => String(c).toLowerCase() === cond);
+    if (immune) return `${name} cannot be ${cond}.`;
+    if (rounds && state.init[t.map] && cond !== "prone") Powers.condition(t, cond, { rounds, keep: true }); else t.conds = [...new Set([...(t.conds || []), cond])]; // (who lies on the floor gets up by itself)
+    return `${name} is ${cond}.`;
+  },
+  with: (k, targetId) => { const t = !targetId ? k.token : state.tokens.find(x => x.id === targetId && x.map === k.token.map && !x.hidden); return !t ? null : t === k.target ? k : fightChoices(k.sh, k.token, t, k.sender || { who: k.who, dm: false }, { improv: kk => kk }); }
+});
+// improvLook, improvAsk, improvDo, improvDrop: a player for the hero their screen plays. The DM may carry out a ruling for the hero who asked.
+function improvAct(a, who, dm) {
+  if (a.type === "improvRule") return ImprovPlay.rule(a);
+  if (a.type === "improvSet") return ImprovPlay.set(a);
+  if (dm) {
+    const x = ImprovPlay.find(a.askId || a.id); if (!x) return { message: "That question is not open any more." };
+    if (a.type === "improvDrop") { ImprovPlay.drop(null, x.id); return {}; }
+    const sh = state.sheets.find(s => s.id === x.heroId), token = sh && sheetToken(sh);
+    if (a.type !== "improvDo" || !token || !(sh.hp > 0) || helpless(token)) return { message: "That hero cannot do that now." };
+    return ImprovPlay.performAsked(fightChoices(sh, token, token, { who: sh.owner, dm: false }, { improv: k => k }), x);
+  }
+  const found = fightAsked(a, who); if (!found) return { message: "You cannot see that now." };
+  if (a.type === "improvDrop") { ImprovPlay.drop(found.sh.id, a.id); return { improv: ImprovPlay.look(improvMoves(found), "") }; }
+  if (!(found.sh.hp > 0) || helpless(found.token)) return { message: "You cannot do that now." };
+  if (found.target !== found.token && isFoeToken(found.target) && asleep(found.target)) return { message: asleep(found.target).say || "It does not stir yet." };
+  if (a.type === "improvLook") return { improv: ImprovPlay.look(improvMoves(found), a.said) };
+  if (a.type === "improvAsk") return { ...ImprovPlay.ask(improvMoves(found), a), improv: ImprovPlay.look(improvMoves(found), noDM() ? a.said : "") };
+  const x = a.askId ? ImprovPlay.find(a.askId) : null; if (a.askId && (!x || x.heroId !== found.sh.id)) return { message: "That question is not open any more." };
+  const r = x ? ImprovPlay.performAsked(improvMoves(found), x) : ImprovPlay.perform(improvMoves(found), a);
+  return { ...r, ...(found.sh.hp > 0 && state.tokens.includes(found.token) ? { improv: ImprovPlay.look(improvMoves(state.tokens.includes(found.target) ? found : { ...found, target: found.token }), "") } : {}) };
+}
+const improvMoves = f => fightChoices(f.sh, f.token, f.target, f.sender, { improv: k => k });
 const loreFor = c => LorePlay.shown(sh => !c.dm && ownHero(c, sh), !!c.dm);
 
 // ----- falling with no DM (2014: 1d6 bludgeoning for each full 10 feet, 20d6 at most; prone after taking damage) -----
@@ -9311,7 +9401,7 @@ function act(a) {
       if (typeof forgetExplored === "function") forgetExplored(); // a new night: nothing is explored yet
       const first = (catalog().maps[0] || {}).url || state.map;
       state.campaign = { round: 0, trust: 0, essences: [], clues: [false, false, false, false, false], lockL: null };
-      state.expedition = null; for (const k of ["sneak", "night", "rolledRooms", "reactions", "pendingHit", "monsterTurn", "monsterMove", "moveRound", "fall", "rescue", "leftSaid", "behind", "askedOf", "placeShut", "onward", "counted", "bands", "exitAsk", "leaveAsks", "joinAsks", "loreDone", "guided", "guidedDue", "catalogNotes", "boons", "shapes", "timed", "hitDice", "picked", "dmAsks", "ammoUsed", "potionsUsed", "inspired", "atlas"]) delete state[k]; state.visits = {}; state.progress = {}; state.counterplay = {}; state.init = {}; state.encounterRolls = []; state.monsterCombatRolls = [];
+      state.expedition = null; for (const k of ["sneak", "night", "rolledRooms", "reactions", "pendingHit", "monsterTurn", "monsterMove", "moveRound", "fall", "rescue", "leftSaid", "behind", "askedOf", "placeShut", "onward", "counted", "bands", "exitAsk", "leaveAsks", "joinAsks", "loreDone", "guided", "guidedDue", "catalogNotes", "boons", "shapes", "timed", "hitDice", "picked", "dmAsks", "ammoUsed", "potionsUsed", "inspired", "atlas"]) delete state[k]; if (state.improv) { const { settings, actions, things } = state.improv; state.improv = { settings, actions, things }; } state.visits = {}; state.progress = {}; state.counterplay = {}; state.init = {}; state.encounterRolls = []; state.monsterCombatRolls = [];
       // every active effect ends with the campaign, and so does the record of ended ones
       if (state.effects && state.effects.concentration) for (const k of Object.keys(state.effects.concentration.by)) { const t = effectToken(k); if (t && Array.isArray(t.conds)) t.conds = t.conds.filter(c => c !== "concentrating"); }
       if (state.effects) { const n = state.effects.ledger.effects.length; delete state.effects; if (n) chat({ sys: true, secret: true, text: `🔒 ${n} active ${n === 1 ? "effect" : "effects"} ended: the campaign was reset.` }); }
@@ -9601,6 +9691,10 @@ function act(a) {
     }
     // lore boosts (engine/lore-play.js): study a book in hand, make a choice that waits, make a book ready; loreSet is the DM's
     case "loreStudy": case "loreChoose": case "loreReady": case "loreSet": { reply = LorePlay.act(a, { dm, who }); break; }
+    // improvised actions (engine/improvised-play.js): a player looks, asks the DM, does it or takes the question back; the DM rules and sets
+    case "improvLook": return dm ? undefined : improvAct(a, who, dm);
+    case "improvAsk": case "improvDrop": case "improvDo": { if (dm && a.type === "improvAsk") return; reply = improvAct(a, who, dm); break; }
+    case "improvRule": case "improvSet": { if (!dm) throw dmRequired(); reply = improvAct(a, who, dm); break; }
     case "candyUse": case "candyGive": case "candyFeed": {
       const sh = state.sheets.find(x => x.id === a.heroId && !x.role);
       if (!sh) throw Error("Pick one of the heroes.");
@@ -10959,6 +11053,7 @@ function atlasSail(a, sh) {
 // The DM's (action atlasSet): { op: "time", minutes } lets time pass for every hero in a drawn room; { op: "gear", heroId, medium, on }
 // says that a hero can breathe under water or in empty space, or no longer.
 DM_ACTIONS.add("atlasSet");
+DM_ACTIONS.add("improvRule"); DM_ACTIONS.add("improvSet"); // improvised actions (engine/improvised-play.js)
 function atlasSet(a) {
   const heroes = state.sheets.filter(s => !s.role && atlasStands(s));
   if (a.op === "time" && Number.isInteger(a.minutes) && a.minutes >= 1 && a.minutes <= 525600) {
@@ -12803,6 +12898,7 @@ function route(req, res, url, p) {
   if (p.startsWith("/granted/")) return grantedRoute(res, p);
   if (p === "/engine/map-grid.js") return sendFile(res,path.join(__dirname,"engine","map-grid.js"));
   if (p === "/engine/monster-statblock.js") return sendFile(res,path.join(__dirname,"engine","monster-statblock.js")); // the Creator's page reads and previews a stat block with the server's own engine
+  if (p === "/engine/improvised-actions.js") return sendFile(res,path.join(__dirname,"engine","improvised-actions.js")); // the DM's form reads a ruling and counts its chances with the server's own rules
   if (p === "/engine/rulesets.js") return sendFile(res,path.join(__dirname,"engine","rulesets.js")); // the wizards offer the rulesets the server knows
   if (p === "/engine/homebrew-fields.js" || p === "/engine/import-formats.js" || p === "/engine/homebrew-text.js") return sendFile(res,path.join(__dirname,"engine",p.slice(8))); // the Homebrew panel reads a PDF's text and asks for what is missing with the server's own rules
   if (p === "/engine/creature-profiles.js") return sendFile(res,path.join(__dirname,"engine","creature-profiles.js")); // the DM's panel reads a pack profile with the server's own engine
@@ -12879,6 +12975,10 @@ function route(req, res, url, p) {
   }
   // ----- end Phase 16E -----
   // The region maps, as far as the asking screen may know them (docs/region-maps.md).
+  if (p === "/api/improvised" && req.method === "GET") { // improvised actions: the settings, the rulings, the things on one map and what was ruled (docs/improvised-actions.md)
+    if (!mapDM(req)) return fail(res, 403, "DM_REQUIRED", "DM connection required");
+    const map = url.searchParams.get("map") || state.map; return validMap(map) ? v1Json(res, 200, ImprovPlay.dmView(map)) : fail(res, 404, "NOT_FOUND", "There is no such map.");
+  }
   if (p === "/api/play/atlas" && req.method === "GET") {
     const c = senderConnection(req);
     if (!c) return fail(res, 403, "JOIN_REQUIRED", "Join the game first.");
@@ -14597,6 +14697,7 @@ function creatorRoute(req, res, url, p) {
   if (p === "/api/creator/event") return post(input => ({ events: Creator.putEvent(CONTENT, input) }));
   if (p === "/api/creator/event/remove") return post(input => ({ events: Creator.removeEvent(CONTENT, input) }));
   if (p === "/api/creator/goal") return post(input => ({ goals: Creator.putGoal(CONTENT, input) })); // removed as any event: /api/creator/event/remove
+  if (p === "/api/creator/improvised") return post(input => Creator.putImprovised(CONTENT, input.file === undefined ? ImprovPlay.together(roomNameOf) : input.file), () => { ImprovPlay.forget(); if (state.improv) { state.improv.settings = {}; state.improv.actions = []; state.improv.things = {}; save(); } broadcastState(); }); // what the DM set in this game goes into its campaign
   if (p === "/api/creator/rule") return post(input => ({ rules: Creator.putRule(CONTENT, input) }), tellRules);
   if (p === "/api/creator/rule/remove") return post(input => ({ rules: Creator.removeRule(CONTENT, input) }), tellRules);
   if (p === "/api/creator/picture/remove") return post(input => Creator.removePicture(CONTENT, input));
@@ -14620,7 +14721,7 @@ function intoLibrary(req, res, url, { json, refuse, guard }) {
   if (!dashboardAllowed(req)) return refuse(...dashboardRefusal(req)); // the library is whoever may use the dashboard's, not every game's DM's
   const c = library.campaign(rec.campaign.ref);
   if (!c) return refuse(404, "NO_CAMPAIGN", "The campaign this game was started from is not in the library any more.");
-  const game = () => ({ creatures: state.builderCreatures, entries: state.builderEntries,
+  const game = () => ({ creatures: state.builderCreatures, entries: state.builderEntries, ...(state.improv ? { improvised: ImprovPlay.together(roomNameOf) } : {}),
     maps: catalog().maps.map(m => ({ url: m.url, name: m.name, file: m.custom ? safeJoin(MAP_UPLOADS, decodeURIComponent(m.url.slice(13))) : null, setup: roomSetups.load(GAME_ID, m.url) })) });
   const own = c.kind === "custom";
   if (req.method === "GET") return guard(() => { const { title, ref } = c; return json(200, { campaign: { ref, title, own }, ...CampaignSend.look({ from: CONTENT, to: c.dir, game: game(), since: (c.templateVersion ?? 0) === (rec.campaign.templateVersion ?? 0) && Date.parse(rec.createdAt) || 0 }) }); });

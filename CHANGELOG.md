@@ -8,6 +8,7 @@ Campaign packs have their own versions and notes in their folders under `campaig
 
 ### Added
 
+- **Try Something Cool** ([how](docs/improvised-actions.md)), in every campaign: a player says what their hero does, however odd, and sees the roll, the cost and what comes of it before doing it. The DM approves, changes or refuses an idea nobody has a ruling for. The DM can put things to use on a map (a chandelier, a brazier, a drop, a gap), which also work without a DM. Nothing asks the internet or an AI.
 - **Change a room while you play:** **Change this room** in the Map tab of a game being played shows the building tools, so walls, doors, lights and the grid can be corrected at the table ([how](docs/map-builder-guide.md#in-a-game-being-played)). **Back to playing** puts them away.
 - **Update a drawn room in the game:** **Update the map in the game** on the drawing page gives the map that is there the new drawing. Heroes, doors, pins and what was explored stay, and players see the new picture at once. The Map Builder's own page does the same for the open game ([how](docs/map-publishing.md#bringing-a-change-into-the-game)).
 - A campaign of your own takes whole classes, effects, conditions, NPCs and packs from the Homebrew Builder ([how](docs/homebrew-builder.md#your-homebrew)). Every game started from it has them, also after the campaign was exported and imported.

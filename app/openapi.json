@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Diabolic VTT HTTP API",
-    "version": "1.9.0",
+    "version": "1.10.0",
     "description": "The HTTP API of a self-hosted Diabolic VTT server, as docs/api.md describes it.\n\n**Versioned names.** Every `/api/<path>` below also answers as `/api/v1/<path>` with the same handler, so the same status, headers and body (for example `/api/v1/map-configuration`, `/api/v1/events`, `/api/v1/action`, `/api/v1/openapi.json`). `/api/v1/game/...` and `/api/v1/workshop/...` are v1's own routes and have no other name.\n\n**DM requests** carry `x-connection: <id>`, the id the DM's screen was given in its event-stream `hello` (`hello.you.connection`), or, on a trusted table whose server has `DM_PASSPHRASE`, the passphrase as `x-dm-key`; without either a DM-only route answers 403.\n\n**Errors.** Every refusal of every `/api` route is JSON `{\"error\":{\"code\",\"message\"}}` (`components/schemas/Error`): `code` is a fixed upper-case word a program tests (`DM_REQUIRED`, `ACTION_REFUSED`, `TOO_LARGE`...), `message` the sentence a person is shown; a few add `details`. The status says the kind: 400 the request cannot be used, 401 nobody is signed in (protected mode), 403 not allowed, 404 no such thing, 405 the route takes another method (with `Allow`), 409 a conflict with the game as it is, 413 too large, 415 wrong media type, 422 a package that fails its checks, 429 too many tries, 500 the server failed, 503 not healthy, 507 storage full. An `/api` address no route answers is 404 `NOT_FOUND`. An address that cannot be read is 400 `BAD_ADDRESS`; a handler that fails unexpectedly is 500 `SERVER`. The files outside `/api` (pages, campaign files, pictures) answer an empty or plain-text 403 or 404.\n\n**Protected mode.** A server started with `AUTH_MODE=protected` (and `DM_PASSPHRASE`) asks everybody to sign in (`/api/auth/...`). Every route is then checked on the server before it runs: the sign-in routes, health, version, this description and the page's own files are open; everything else needs a session (`sessionCookie` or `bearerSession`), and the DM's routes, marked `dmConnection` here, need the DM's session. Nobody signed in is 401 `AUTH_REQUIRED`; a player on a DM route is 403 `DM_REQUIRED`; a player acting on another player's character is 403 `NOT_YOUR_CHARACTER`; a changing request from another site is 403 `CROSS_SITE`. In trusted mode (the default) none of this applies. See docs/security-model.md.\n\n**Versions.** `info.version` is the revision of this description, in SemVer: its major is the HTTP API generation (the `1` of `/api/v1/` and `\"api\":\"1\"` in `GET /api/version`), and its minor and patch count revisions of the description within that generation. It is not the application version (`version` in `GET /api/version`). Every `/api` answer carries the header `API-Version: 1`. Within v1 nothing is removed or changed in a way an existing client would notice; a deprecated feature (marked `deprecated: true` here) keeps working, and a request that uses one is answered with `Deprecation: true` and a `Warning` that says what to send instead. A change that breaks clients comes only with `/api/v2/`, served beside v1 for at least one minor application release. See docs/versioning.md.\n\n**Who may call an operation.** `x-auth-need` on every operation is what it needs in protected mode, as `app/engine/authorization.js` decides it: `public`, `player` (any signed-in person) or `dm`. In trusted mode (the default) the `security` of the operation says what the route checks itself."
   },
   "servers": [
@@ -27632,6 +27632,237 @@
         },
         "x-auth-need": "player"
       }
+    },
+    "/engine/improvised-actions.js": {
+      "get": {
+        "tags": [
+          "Files"
+        ],
+        "summary": "Engine module",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "The file.",
+            "content": {
+              "text/javascript": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFoundText"
+          }
+        },
+        "x-auth-need": "public"
+      }
+    },
+    "/api/creator/improvised": {
+      "post": {
+        "tags": [
+          "Campaign Creator"
+        ],
+        "summary": "Keep the improvised actions in the campaign",
+        "security": [
+          {
+            "dmConnection": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Done.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "BAD_REQUEST or the reason the input was refused.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "DM_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "METHOD_NOT_ALLOWED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "NOT_AUTHORING or NAME_TAKEN. `TOOL_DISABLED`: that tool is switched off on this server.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "507": {
+            "description": "TOO_MANY",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-auth-need": "dm",
+        "description": "Without `file`: what the DM set in this game (settings, rulings, things on maps) goes into the campaign's `content/improvised-actions.json`, and every new game made from it starts with it. With `file`: that whole file is written, or taken away with null (docs/improvised-actions.md)."
+      }
+    },
+    "/api/improvised": {
+      "get": {
+        "tags": [
+          "Files"
+        ],
+        "summary": "Improvised actions, as the DM sees them",
+        "description": "The settings, the rulings, the things on one map, the open questions and the last 50 of what was tried (docs/improvised-actions.md).",
+        "security": [
+          {
+            "dmConnection": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "map",
+            "in": "query",
+            "required": false,
+            "description": "A map's address; without it the map in play.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "What is set.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "settings",
+                    "map",
+                    "things",
+                    "actions",
+                    "asks",
+                    "log"
+                  ],
+                  "properties": {
+                    "settings": {
+                      "type": "object"
+                    },
+                    "own": {
+                      "type": "object"
+                    },
+                    "map": {
+                      "type": "string"
+                    },
+                    "mapName": {
+                      "type": "string"
+                    },
+                    "things": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    },
+                    "taken": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "actions": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    },
+                    "asks": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    },
+                    "log": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "DM_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: no such map.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-auth-need": "dm"
+      }
     }
   },
   "components": {
@@ -28342,6 +28573,24 @@
           },
           {
             "$ref": "#/components/schemas/Action_sheetAdd"
+          },
+          {
+            "$ref": "#/components/schemas/Action_improvLook"
+          },
+          {
+            "$ref": "#/components/schemas/Action_improvAsk"
+          },
+          {
+            "$ref": "#/components/schemas/Action_improvDo"
+          },
+          {
+            "$ref": "#/components/schemas/Action_improvDrop"
+          },
+          {
+            "$ref": "#/components/schemas/Action_improvRule"
+          },
+          {
+            "$ref": "#/components/schemas/Action_improvSet"
           }
         ],
         "discriminator": {
@@ -28512,7 +28761,13 @@
             "levelMine": "#/components/schemas/Action_levelMine",
             "sheetAdd": "#/components/schemas/Action_sheetAdd",
             "atlasTravel": "#/components/schemas/Action_atlasTravel",
-            "atlasSet": "#/components/schemas/Action_atlasSet"
+            "atlasSet": "#/components/schemas/Action_atlasSet",
+            "improvLook": "#/components/schemas/Action_improvLook",
+            "improvAsk": "#/components/schemas/Action_improvAsk",
+            "improvDo": "#/components/schemas/Action_improvDo",
+            "improvDrop": "#/components/schemas/Action_improvDrop",
+            "improvRule": "#/components/schemas/Action_improvRule",
+            "improvSet": "#/components/schemas/Action_improvSet"
           }
         }
       },
@@ -35260,6 +35515,224 @@
           "updatedAt",
           "data"
         ]
+      },
+      "Action_improvLook": {
+        "title": "improvLook",
+        "description": "What the hero can try here and now beyond the listed actions, each with its roll, cost, success and failure, and which of it the player's words may mean. Changes nothing.\n\nWho: non-DM screen playing a hero.\n\nReply: 200 `{improv}`; DM silent 204.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "improvLook"
+          },
+          "connection": {
+            "type": "string"
+          },
+          "targetId": {
+            "type": "string"
+          },
+          "said": {
+            "type": "string",
+            "maxLength": 300
+          }
+        },
+        "required": [
+          "type",
+          "connection"
+        ],
+        "x-who": "non-DM screen playing a hero",
+        "x-dm-only": false
+      },
+      "Action_improvAsk": {
+        "title": "improvAsk",
+        "description": "Asks the DM for a ruling on the player's own words (or on a ruling of the list, by its `key`). One open question for each hero: a new one replaces the last. With no DM it stays open.\n\nWho: non-DM screen playing a hero.\n\nReply: 200 `{message, improv}`; DM silent 204.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "improvAsk"
+          },
+          "connection": {
+            "type": "string"
+          },
+          "said": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "targetId": {
+            "type": "string"
+          },
+          "thingId": {
+            "type": "string"
+          },
+          "key": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "connection"
+        ],
+        "x-who": "non-DM screen playing a hero",
+        "x-dm-only": false
+      },
+      "Action_improvDo": {
+        "title": "improvDo",
+        "description": "Carries out a ruling: `key` from the list, or `askId` of a question the DM approved. The cost is spent, the dice are rolled and the effects applied by the server; what came of it is written to the log.\n\nWho: non-DM screen playing a hero; the DM with `askId`, for the hero who asked.\n\nReply: 200 `{message, won?, half?, improv?}`.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "improvDo"
+          },
+          "connection": {
+            "type": "string"
+          },
+          "key": {
+            "type": "string"
+          },
+          "askId": {
+            "type": "string"
+          },
+          "targetId": {
+            "type": "string"
+          },
+          "said": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type"
+        ],
+        "x-who": "non-DM screen playing a hero; the DM with `askId`, for the hero who asked",
+        "x-dm-only": false
+      },
+      "Action_improvDrop": {
+        "title": "improvDrop",
+        "description": "Takes a question back.\n\nWho: non-DM screen playing a hero, for its own; DM, for any.\n\nReply: 200 `{improv}`; 200 `{}` for the DM.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "improvDrop"
+          },
+          "connection": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "id"
+        ],
+        "x-who": "non-DM screen playing a hero, for its own; DM, for any",
+        "x-dm-only": false
+      },
+      "Action_improvRule": {
+        "title": "improvRule",
+        "description": "The DM's answer to a question: yes with the ruling as it stands on the form (without `ruling` the proposal is approved as it is), or no. `keep`: every hero can choose it from now on.\n\nWho: DM.\n\nReply: 200 `{message?}`; 400 when the ruling is not complete; 403 for a player.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "improvRule"
+          },
+          "id": {
+            "type": "string"
+          },
+          "answer": {
+            "enum": [
+              "yes",
+              "no"
+            ]
+          },
+          "ruling": {
+            "type": "object"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "keep": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "type",
+          "id",
+          "answer"
+        ],
+        "x-who": "DM",
+        "x-dm-only": true
+      },
+      "Action_improvSet": {
+        "title": "improvSet",
+        "description": "How improvised actions are played in this game: `settings` (null: as the campaign says), a ruling of one's own (`action`, `removeAction`), and with `map` a thing heroes can use there (`thing`, `removeThing`) or one made as it was (`reset`: its id or \"all\").\n\nWho: DM.\n\nReply: 200 `{thing?}` or `{action?, message?}`; 400 with what is wrong; 403 for a player.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "improvSet"
+          },
+          "settings": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "map": {
+            "type": "string"
+          },
+          "thing": {
+            "type": "object"
+          },
+          "removeThing": {
+            "type": "string"
+          },
+          "action": {
+            "type": "object"
+          },
+          "replaces": {
+            "type": "string"
+          },
+          "removeAction": {
+            "type": "string"
+          },
+          "reset": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type"
+        ],
+        "x-who": "DM",
+        "x-dm-only": true
       }
     },
     "responses": {

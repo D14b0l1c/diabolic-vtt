@@ -14,6 +14,7 @@
 //   goals           the campaign's goals by chapter: area events of the type "Goal", so the Events panel runs and tracks them
 //   house rules     text rules: handouts in the group "House rules", the DM's until the DM shows them
 //   rules options   the campaign's own items, weapons, spells, feats... (content/rules-catalog.json, engine/rules-catalog.js)
+//   improvised      what heroes can try beyond the listed actions: rulings and things on maps (content/improvised-actions.json)
 //   validatePack    every check a campaign must pass before it is published, shared, imported or started
 // Every name becomes a plain file name, every path is built here and checked to stay inside the folder, every file is written
 // whole through a temporary file, and the folder as a whole is capped.
@@ -34,6 +35,7 @@ const HomebrewFields = require("./homebrew-fields.js");
 const GoalRules = require("./goal-rules.js");
 const Rulesets = require("./rulesets.js");
 const Homebrew = require("./homebrew-builder.js");
+const ImprovisedActions = require("./improvised-actions.js");
 
 const LIMITS = Object.freeze({
   packBytes: 300e6,        // the whole campaign folder
@@ -852,6 +854,8 @@ function validatePack(dir, { available = CampaignCollections.builtIn(), unwritte
   if (ae && ae.areas) for (const m of GoalRules.problems(ae)) (/wait on each other|after itself/.test(m) ? err : warn)(m);
   // the campaign's own rules options
   const rules = listRules(dir); summary.rules = rules.entries.length; if (rules.problem) err(rules.problem + ".");
+  // improvised actions: a ruling or a thing that cannot be read is left out in play
+  try { const f = inside(dir, "content", "improvised-actions.json"); if (fs.existsSync(f)) { const r = ImprovisedActions.readFile(JSON.parse(fs.readFileSync(f, "utf8"))); summary.improvised = r.data.actions.length + Object.values(r.data.things).reduce((n, l) => n + l.length, 0); for (const m of r.errors.slice(0, 20)) warn("Improvised actions, " + m); } } catch { err("content/improvised-actions.json cannot be read."); }
   // the manifest's own references
   if (manifest && manifest.creatureForms) for (const cf of manifest.creatureForms) if (!profileNames.has(CreatureProfiles.key(cf.creature)) && !creatures.some(c => CreatureProfiles.key(c.name) === CreatureProfiles.key(cf.creature))) warn("creatureForms names " + cf.creature + ", a creature the campaign does not have.");
   const named = manifest && manifest.collections ? CampaignCollections.resolve(manifest.collections, manifest.ruleset, available) : null;
@@ -859,6 +863,16 @@ function validatePack(dir, { available = CampaignCollections.builtIn(), unwritte
   return { ok: !errors.length, errors, warnings, summary, ...(named ? { collections: named.collections } : {}), id: manifest && manifest.id || null, title: manifest && manifest.title || null };
 }
 
+// The campaign's improvised actions (improvised-actions.js): its settings, its own rulings and the things on its maps. Null takes the file away.
+const IMPROVISED_FILE = "content/improvised-actions.json";
+function putImprovised(dir, file) {
+  const out = inside(dir, ...IMPROVISED_FILE.split("/"));
+  if (file === null) { try { fs.unlinkSync(out); } catch (e) { if (e.code !== "ENOENT") throw e; } return { file: null }; }
+  const { data, errors } = ImprovisedActions.readFile(file);
+  if (errors.length) throw new CreatorError(errors.slice(0, 5).join(" "), "BAD_REQUEST", 400);
+  room(dir, 60000); writeJson(out, data); return { file: data };
+}
+
 module.exports = { LIMITS, PROFILES, FEATURE_LABELS, SKILL_NAMES, CLASS_IDS, CreatorError, fileName, getSettings, putSettings, putPicture, removePicture, listPictures, putHandout, removeHandout, listHandouts,
-  putCreature, putMonsters, listCreatures, removeCreature, listEvents, putEvent, removeEvent, RULE_FORM, listGoals, putGoal, listRules, putRule, addRule, removeRule, hasHomebrew, addHomebrew, validatePack, folderBytes,
+  putCreature, putMonsters, listCreatures, removeCreature, listEvents, putEvent, removeEvent, RULE_FORM, listGoals, putGoal, listRules, putRule, addRule, removeRule, putImprovised, IMPROVISED_FILE, hasHomebrew, addHomebrew, validatePack, folderBytes,
   readEvents, writeEvents, readRules, writeRules, readHomebrew, writeAtomic, writeJson }; // for campaign-send.js, which writes the same files

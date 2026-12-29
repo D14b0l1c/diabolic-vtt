@@ -80,6 +80,7 @@ const MATRIX = [
   ["/api/builder/map/map-1/file", 401, 403, 200],
   ["/api/builder/map/map-1/add", 401, 403, 200],
   ["/api/play/atlas", 401, 200, 200],
+  ["/api/improvised", 401, 403, 200],
   ["/api/darkness-door", 401, 403, 200],
   ["/api/exit-seal", 401, 403, 200],
   ["/api/room-light-state", 401, 403, 200],

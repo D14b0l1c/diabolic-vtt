@@ -20,14 +20,14 @@ const Fight = (() => {
   // a monster out of reach: one button walks the hero up to it (the server finds the way; in a fight it costs movement)
   // (card.walk: an attack was left off the card because the monster is beyond its range)
   const tooFar = card => card.kind === "monster" && (!!card.walk || card.choices.some(c => /Move (\d+ ft )?(closer|next to it) first/.test(c.off || "")));
-  function cardHtml(card, said, more) {
+  function cardHtml(card, said, more, cool) { // cool: the table has "Try Something Cool" on (improvised.js)
     const { big, rest } = split(card.choices);
     return `<header><img src="${h(typeof ContentKey === "object" ? ContentKey.src(card.picture) : card.picture)}" alt=""><b>${h(card.name)}${card.hpMax ? `<small>${h(card.hp)} / ${h(card.hpMax)} HP</small><progress class="fc-hp" value="${h(card.hp)}" max="${h(card.hpMax)}"></progress>` : card.health && card.kind !== "self" ? `<small>${h(card.health)}</small>` : ""}</b><button type="button" class="mini" data-fight="close">Close</button></header>` +
       (said ? `<p class="fc-said" role="status">${h(said)}</p>` : "") + (card.note ? `<p class="fc-note">${h(card.note)}</p>` : "") + (card.range ? `<p class="fc-note fc-range">${h(card.range)}</p>` : "") +
       `<div class="fc-list">${big.map(button).join("")}</div>` +
       (rest.length ? `<button type="button" class="mini fc-more" data-fight="more" aria-expanded="${!!more}">${more ? "Fewer" : "More"}</button>${more ? `<div class="fc-list">${rest.map(button).join("")}</div>` : ""}` : "") +
       (tooFar(card) ? `<button type="button" class="mh-big go" data-fight="walk">Walk next to it</button>` : "") +
-      sneakHtml(card.choices) + (card.canEnd ? `<button type="button" class="mh-big go" data-fight="end">End my turn</button>` : "");
+      sneakHtml(card.choices) + (cool ? `<button type="button" class="mh-big" data-improv-open="${card.kind === "self" ? "" : h(card.targetId)}">Try Something Cool</button>` : "") + (card.canEnd ? `<button type="button" class="mh-big go" data-fight="end">End my turn</button>` : "");
   }
   // the DM's one button for the turn on the tracker: null when a hero (or nobody) is up
   function monsterTurn(state, map) {
@@ -95,7 +95,7 @@ const Fight = (() => {
   function draw() {
     const el = box(); if (!el) return;
     el.hidden = !open || !open.card;
-    el.innerHTML = el.hidden ? "" : cardHtml(open.card, open.said, open.more);
+    el.innerHTML = el.hidden ? "" : cardHtml(open.card, open.said, open.more, (state.improv || {}).on);
   }
   const close = () => { open = null; draw(); };
   async function show(targetId) {
@@ -150,7 +150,7 @@ const Fight = (() => {
     const html = !own ? "" : (fighting ? `<h3>Fight!</h3><p class="hint">Tap who you want to do something to.</p>` : "") +
       foes.map(t => `<button type="button" class="mh-big fp-foe" data-fight="open" data-id="${h(t.id)}">${h(name(t))}</button>`).join("") +
       hurt.map(t => `<button type="button" class="mh-big" data-fight="open" data-id="${h(t.id)}">Help ${h(t.name)}</button>`).join("") +
-      `<button type="button" class="mh-big" data-fight="open" data-id="${h(own.id)}">My moves</button>`;
+      `<button type="button" class="mh-big" data-fight="open" data-id="${h(own.id)}">My moves</button>` + ((state.improv || {}).on ? `<button type="button" class="mh-big fp-cool" data-improv-open="">Try Something Cool</button>` : "");
     el.hidden = !html;
     if (el.dataset.html !== html) { el.dataset.html = html; el.innerHTML = html; }
   }
@@ -225,7 +225,7 @@ const Fight = (() => {
     el.hidden = false;
   }
   function render() {
-    follow(); picker(); dmButton(); refresh(); prompts(); hurryDraw();
+    follow(); picker(); dmButton(); refresh(); prompts(); hurryDraw(); if (typeof Improv === "object") Improv.render();
     const auto = $("#autoFight"); if (auto && isDM()) auto.checked = state.autoFight !== false;
     const seeHp = $("#monsterHp"); if (seeHp && isDM()) seeHp.checked = state.monsterHp !== false;
     const paused = $("#pausedBanner"); if (paused) paused.hidden = !state.paused;
