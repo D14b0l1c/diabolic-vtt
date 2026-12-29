@@ -4078,7 +4078,7 @@ function initStep(it, dir) {
   // what ends with this creature's turn ends; what starts with the next one's starts
   const room = dir > 0 && typeof Powers !== "undefined" && !it.waiting ? Object.keys(state.init).find(m => state.init[m] === it) : null;
   if (room) Powers.turnEnd(room, it.order[it.turn]);
-  if (dir > 0) { it.turn++; if (it.turn >= it.order.length) { it.turn = 0; it.round++; } if (it.order[it.turn]) newTurn(it.order[it.turn], it); if (room) { if (typeof scaledRegain === "function") scaledRegain(it.order[it.turn]); Powers.turnStart(room, it.order[it.turn]); } } // whose turn starts has its action, bonus action and reaction again (engine/turn-guide.js)
+  if (dir > 0) { it.turn++; if (it.turn >= it.order.length) { it.turn = 0; it.round++; } if (it.order[it.turn]) newTurn(it.order[it.turn], it); if (room) { if (typeof scaledRegain === "function") scaledRegain(it.order[it.turn], it.round); Powers.turnStart(room, it.order[it.turn]); } } // whose turn starts has its action, bonus action and reaction again (engine/turn-guide.js)
   else if (it.turn <= 0 && it.round <= 1) return; // the first turn of round 1: there is nothing before it
   else { it.turn--; if (it.turn < 0) { it.turn = it.order.length - 1; it.round = Math.max(1, it.round - 1); } }
 }
@@ -12154,10 +12154,12 @@ function scaledNote(t) {
   const c = scaledEntry(t.scaled); if (!c) return ""; const n = c.changes.length;
   return ` Scaled (${[c.budget ? "shared budget" : "", c.difficulty !== "standard" ? MonsterScaling.DIFFICULTY[c.difficulty] : "", n + (n === 1 ? " number" : " numbers") + " changed"].filter(Boolean).join(", ")}).`;
 }
-// What a creature gets back at the start of its turn, by its regeneration. Never one that is down.
-function scaledRegain(o) {
-  const t = o && state.tokens.find(k => k.id === o.tokenId); if (!t || !isFoeToken(t) || !CreatureProfiles.tracked(t) || !(t.hp > 0) || !(t.hp < t.hpMax)) return;
-  const p = packProfileFor(t), n = p ? Number((CreatureProfiles.lineAt(p, t.stat.L) || {}).regeneration) || 0 : 0; if (!n) return;
+// What a creature gets back at the start of its turn, by its regeneration. Never one that is down, and once for
+// each round: the DM may step back and forward again (o.regained is the last round it was due, which only the DM's screen is sent).
+function scaledRegain(o, round) {
+  const t = o && state.tokens.find(k => k.id === o.tokenId); if (!t || !isFoeToken(t) || !CreatureProfiles.tracked(t) || !(t.hp > 0)) return;
+  const p = packProfileFor(t), n = p ? Number((CreatureProfiles.lineAt(p, t.stat.L) || {}).regeneration) || 0 : 0; if (!n || o.regained >= round) return;
+  o.regained = round; if (!(t.hp < t.hpMax)) return;
   const back = Math.min(n, t.hpMax - t.hp); t.hp += back; fightNote(`${t.name} regenerates ${back}: HP ${t.hp}/${t.hpMax}.`);
 }
 // ----- the villain, who has rules of his own (engine/villain-powers.js) -----
