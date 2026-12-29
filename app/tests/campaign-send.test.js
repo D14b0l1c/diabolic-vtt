@@ -125,20 +125,29 @@ test("what was changed on both sides is marked, a Create session keeps its own w
   assert.deepEqual(fs.readdirSync(root).sort(), ["game", "library", "session"]);
 });
 
-test("classes, conditions, NPCs, effects and packs added to a game go into the campaign, with what they need", t => {
+test("classes, conditions, NPCs, effects and packs added to a game go into the campaign, with what they need", async t => {
   const root = tmp(t), [from, to, session] = ["game", "library", "session"].map(n => path.join(root, n)); for (const d of [from, to, session]) copyPack(STARTER, d);
   const all = Brew.readCampaign(fs.readFileSync(path.join(__dirname, "..", "..", "docs", "homebrew-samples", "lamp-keepers.json"), "utf8")).entries, named = n => all.find(e => e.name === n), have = d => Creator.readHomebrew(d).entries;
   const satchel = named("Keeper's Satchel"), lens = named("Signal Lens"), entries = JSON.parse(JSON.stringify(all)), game = { creatures: [], entries, maps: [] }, look = () => Send.look({ from, to, game });
-  const send = names => { const s = look(); return Send.send({ from, to, game, keys: s.items.filter(i => names.includes(i.name)).map(i => i.key), seen: s.seen, sessions: [session] }); };
+  const send = async names => { const s = look(), aside = path.join(root, "copy"); fs.rmSync(aside, { recursive: true, force: true }); return Send.send({ copy: await Send.copyOf(to, aside), from, to, game, keys: s.items.filter(i => names.includes(i.name)).map(i => i.key), seen: s.seen, sessions: [session] }); };
   const first = look(); assert.deepEqual(first.kept, []); assert.deepEqual(first.items.map(i => i.name).sort(), all.map(e => e.name).sort());
-  send(["Keeper's Satchel"]); for (const d of [to, session]) assert.deepEqual(have(d).map(e => e.name).sort(), ["Keeper's Satchel", "Signal Lens"], "with what the pack holds");
+  await send(["Keeper's Satchel"]); for (const d of [to, session]) assert.deepEqual(have(d).map(e => e.name).sort(), ["Keeper's Satchel", "Signal Lens"], "with what the pack holds");
   assert.ok(!look().items.some(i => ["Keeper's Satchel", "Signal Lens"].includes(i.name)), "what came along is not offered again");
-  send(all.map(e => e.name)); assert.deepEqual(look().items, []); assert.equal(Creator.validatePack(to).ok, true); for (const n of ["Lamplighter", "Mira Tallow", "Tar-soaked", "Steady Light"]) assert.ok(have(to).some(e => e.name === n), n);
+  await send(all.map(e => e.name)); assert.deepEqual(look().items, []); assert.equal(Creator.validatePack(to).ok, true); for (const n of ["Lamplighter", "Mira Tallow", "Tar-soaked", "Steady Light"]) assert.ok(have(to).some(e => e.name === n), n);
   // what a thing needs is there otherwise: it is changed only when it is ticked too
   entries.find(e => e.id === satchel.id && e.kind === "item").data.text = "Heavier."; entries.find(e => e.id === lens.id && e.kind === "item").data.text = "Cracked.";
   assert.deepEqual(look().items.map(i => [i.name, i.change]).sort(), [["Keeper's Satchel", "changed"], ["Signal Lens", "changed"]]);
-  send(["Keeper's Satchel"]); assert.deepEqual(look().items.map(i => i.name), ["Signal Lens"]); assert.equal(have(to).find(e => e.id === lens.id).data.text, lens.data.text);
-  send(["Signal Lens"]); assert.equal(have(to).find(e => e.id === lens.id).data.text, "Cracked.");
+  await send(["Keeper's Satchel"]); assert.deepEqual(look().items.map(i => i.name), ["Signal Lens"]); assert.equal(have(to).find(e => e.id === lens.id).data.text, lens.data.text);
+  await send(["Signal Lens"]); assert.equal(have(to).find(e => e.id === lens.id).data.text, "Cracked.");
   // a game that has none of them names them, and takes nothing out
   copyPack(to, path.join(root, "new")); game.entries = []; assert.ok(look().only.includes("Lamplighter")); const next = Send.look({ from: path.join(root, "new"), to, game }); assert.deepEqual([next.items, next.only], [[], []], "a new game of the campaign has nothing of its own");
+});
+
+test("many things go at once with the same result as one by one, and a refusal says which thing it is about", t => {
+  const root = tmp(t), [one, many] = ["one", "many"].map(n => path.join(root, n)); for (const d of [one, many]) copyPack(STARTER, d);
+  const all = Brew.readCampaign(fs.readFileSync(path.join(__dirname, "..", "..", "docs", "homebrew-samples", "lamp-keepers.json"), "utf8")).entries, put = dir => { for (const e of all) if (Brew.keptWhole(e)) Creator.addHomebrew(dir, [e, ...Brew.needs(e, all)], { replace: true }); else if (e.kind !== "monster" && !Creator.hasHomebrew(dir, e)) Creator.addRule(dir, Brew.forCampaign(e), { replace: true }); };
+  put(one); Creator.together(many, () => put(many)); assert.ok(Creator.readRules(one).entries.length > 3); assert.deepEqual(read(many), read(one));
+  const bow = { kind: "weapon", name: "Bow", category: "simple", weaponKind: "ranged", damage: "1d6", damageType: "piercing" };
+  assert.throws(() => Creator.together(many, () => { Creator.addRule(many, bow); Creator.addHomebrew(many, [{ kind: "item", id: "sack", name: "Odd Sack", data: { text: "x", contents: [{ item: Brew.NAMESPACE + ":item:none", qty: 1 }] } }]); }), /Odd Sack|not/);
+  assert.equal(Creator.listRules(one).problem, ""); assert.equal(Creator.validatePack(many).ok, true);
 });

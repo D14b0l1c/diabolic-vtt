@@ -175,16 +175,17 @@ function rules(from) {
 // Things of the Homebrew Builder: those added to the game (list), and those its campaign brings (content/homebrew.json), which goes after them as
 // it does in play (builderEntriesRaw in server.js). A campaign has a thing whole, in that file, or as a rules option (builder-kinds.js toCampaign).
 // kept: those that cannot be used as they are
+const homebrewIn = dir => listed("homebrew", dir, Creator.readHomebrew).entries;
 const HOMEBREW = "content/homebrew.json", bareThing = e => same([e.kind, e.name, !!e.dmOnly, e.data]);
 function things(from, list, kept) {
-  const own = (Array.isArray(list) ? list : []).filter(record), has = new Set(own.map(HomebrewBuilder.keyOf)), all = [...own, ...Creator.readHomebrew(from).entries.filter(e => !has.has(HomebrewBuilder.keyOf(e)))];
+  const own = (Array.isArray(list) ? list : []).filter(record), has = new Set(own.map(HomebrewBuilder.keyOf)), all = [...own, ...homebrewIn(from).filter(e => !has.has(HomebrewBuilder.keyOf(e)))];
   return all.flatMap(t => {
     // a monster is among them for the NPC that uses its numbers
     let option = null; const whole = t.kind === "monster" || HomebrewBuilder.keptWhole(t); try { HomebrewBuilder.campaignFile([...HomebrewBuilder.needs(t, all), t]); if (!whole) option = HomebrewBuilder.forCampaign(t); } catch { kept.push(String(t.name || "A thing").slice(0, 80)); return []; }
-    const held = dir => { const l = Creator.readHomebrew(dir).entries; return l.find(e => e.kind === t.kind && e.id === t.id) || l.find(e => e.kind === t.kind && e.name.toLowerCase() === t.name.toLowerCase()); };
-    const listed = dir => option && Creator.readRules(dir).entries.find(o => o.kind === option.kind && o.name.toLowerCase() === option.name.toLowerCase()), is = bareThing(t);
+    const held = dir => { const l = homebrewIn(dir); return l.find(e => e.kind === t.kind && e.id === t.id) || l.find(e => e.kind === t.kind && e.name.toLowerCase() === t.name.toLowerCase()); };
+    const among = dir => option && listed("rules", dir, Creator.readRules).entries.find(o => o.kind === option.kind && o.name.toLowerCase() === option.name.toLowerCase()), is = bareThing(t);
     return [{ key: "thing:" + t.kind + ":" + t.id, group: "Items, spells and other options", name: t.name, note: kindName(t.kind), is,
-      there: dir => { const e = held(dir); if (e) return bareThing(e); const o = listed(dir); return o ? bareRule(o) === same(option) ? is : bareRule(o) : null; },
+      there: dir => { const e = held(dir); if (e) return bareThing(e); const o = among(dir); return o ? bareRule(o) === same(option) ? is : bareRule(o) : null; },
       fileIn: dir => held(dir) ? HOMEBREW : RULES,
       // what it needs comes along when the campaign has none of it; one that is there otherwise is a thing of the list of its own
       write(dir) {
@@ -195,7 +196,7 @@ function things(from, list, kept) {
       } }];
   });
 }
-const homebrewOnly = (to, from, list) => { const has = new Set([...(Array.isArray(list) ? list : []).filter(record), ...Creator.readHomebrew(from).entries].flatMap(e => [HomebrewBuilder.keyOf(e), e.kind + "/" + String(e.name).toLowerCase()])); return Creator.readHomebrew(to).entries.filter(e => !has.has(HomebrewBuilder.keyOf(e)) && !has.has(e.kind + "/" + e.name.toLowerCase())).map(e => e.name); };
+const homebrewOnly = (to, from, list) => { const has = new Set([...(Array.isArray(list) ? list : []).filter(record), ...homebrewIn(from)].flatMap(e => [HomebrewBuilder.keyOf(e), e.kind + "/" + String(e.name).toLowerCase()])); return homebrewIn(to).filter(e => !has.has(HomebrewBuilder.keyOf(e)) && !has.has(e.kind + "/" + e.name.toLowerCase())).map(e => e.name); };
 
 function materials(from) {
   const read = dir => { const raw = jsonOf(at(dir, RoomMaterials.FILE)); return raw && record(raw.rooms) ? raw : { version: 1, rooms: {} }; };
@@ -278,7 +279,7 @@ function send({ from, to, game, keys, seen, copy, sessions = [], drawings, make 
   const now = look({ from, to, game }); if (now.seen !== seen || copy.prints !== printsOf(to)) refuse("Something was changed meanwhile. Look at the list again.", "CHANGED");
   const want = new Set(keys), offered = new Set(now.items.map(i => i.key)); if (keys.some(k => !offered.has(k))) refuse("That is not in the list any more. Look at it again.", "CHANGED");
   const urls = new Map(), all = everything(from, game, { sent: (dir, was, is) => { if (!urls.has(dir)) urls.set(dir, new Map()); urls.get(dir).set(was, is); } }).filter(t => want.has(t.key));
-  const into = (dir, list) => { for (const t of list) t.write(dir); if (drawings && urls.has(dir)) drawings(dir, urls.get(dir)); };
+  const into = (dir, list) => { const options = list.filter(t => /^(rule|thing):/.test(t.key)); for (const t of list) if (!options.includes(t)) t.write(dir); if (options.length) Creator.together(dir, () => { for (const t of options) t.write(dir); }); if (drawings && urls.has(dir)) drawings(dir, urls.get(dir)); };
   const fill = dir => {
     const before = new Set(Creator.validatePack(dir).errors); into(dir, all);
     const wrong = Creator.validatePack(dir).errors.filter(e => !before.has(e)); if (wrong.length) refuse("The campaign could not be used with this in it: " + wrong[0]);
