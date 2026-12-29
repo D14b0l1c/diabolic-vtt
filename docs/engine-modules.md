@@ -56,6 +56,8 @@ calls them. A few are also served to the pages under `/engine/` (`vision.js`, `v
 | `scene-model.js`, `scene-geometry.js`, `scene-commands.js`, `scene-compile.js` | A drawn room: its document, its places and heights, its edits, and the room setup made from it | [Drawn rooms](map-scenes.md) |
 | `map-kits.js` | The art kits for drawn rooms, checked | [Art kits](map-kits.md) |
 | `map-drafts.js`, `map-draft-files.js` | Rooms being drawn: projects, edits, undo, pictures, putting a room in the game, and their files. Off unless `MAP_BUILDER=1` or `BUILDERS=1` | [Map drafts](map-drafts.md), [Map publishing](map-publishing.md) |
+| `map-update.js` | What a room in play keeps when it gets its new drawing: doors, pins, what was explored | [Map publishing](map-publishing.md) |
+| `campaign-send.js` | What the DM made or changed in a running game, put into its campaign in the library when the DM asks | [Campaign Creator](campaign-creator.md#into-the-library) |
 | `map-draft-database.js`, `map-draft-carry.js` | With `BUILDERS=1`: the same maps in the server's database, held in memory while they are used, and bringing those kept as files over once | [The map library](map-library.md#in-the-database) |
 | `map-file.js`, `campaign-map.js` | One map as a file for another server, and a map put into a campaign made here | [The map library](map-library.md) |
 | `map-atlas-pack.js` | The drawings in a campaign's folder: written by Save to library, checked when read | [Map publishing](map-publishing.md#in-a-campaign) |
