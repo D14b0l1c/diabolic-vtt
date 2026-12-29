@@ -174,7 +174,7 @@ test("a landscape tablet keeps most of the width for the map, and the monster ca
 });
 
 test("the phone layout is the drawer layout from 900 pixels down, with fingertip targets", () => {
-  assert.match(css, /@media \(max-width: 900px\) \{\n  body\.menu-closed aside:not\(#scene\) \{ display: flex; \}/);
+  assert.match(css, /@media \(max-width: 900px\) \{\n  body\.menu-closed aside#sidePanel \{ display: flex; \}/);
   assert.match(css, /\.dice button \{ min-height: 44px; \}/);
   assert.match(css, /input, select, textarea \{ font-size: var\(--fs-field\); \} \/\* stops phones zooming in when you type \*\//);
   assert.match(css, /^\.qty \{ display: flex; flex-wrap: wrap;/m, "the dice row wraps in a narrow panel");
