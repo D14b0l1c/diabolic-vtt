@@ -351,8 +351,8 @@ body.dm .tab[data-filter="monster"] [data-kind]:not([data-kind="monster"]), body
 .map-pin.unshown { background: var(--panel); border: 2px dashed var(--accent); } /* the DM's own: not shown to players */
 .map-pin.open, .map-pin:focus-visible { outline: 2px solid var(--ink); }
 /* the die a night's heroes gather around: a bone die showing five, with its name under it */
-.map-pin.die { border-radius: 18%; border: 3px solid var(--gold); background: #f1e6cc; }
-.map-pin-pip { position: absolute; width: 18%; height: 18%; transform: translate(-50%, -50%); border-radius: 50%; background: #2a1a10; pointer-events: none; }
+.map-pin.die { border-radius: 18%; border: 3px solid var(--gold); background: var(--ink); }
+.map-pin-pip { position: absolute; width: 18%; height: 18%; transform: translate(-50%, -50%); border-radius: 50%; background: var(--bg); pointer-events: none; }
 body:not(.dm) .map-pin.die { min-width: calc(44px * var(--unzoom, 1)); min-height: calc(44px * var(--unzoom, 1)); }
 .map-pin-name { position: absolute; left: 50%; top: calc(100% + 6px * var(--unzoom, 1)); transform: translateX(-50%); white-space: nowrap; pointer-events: none; background: var(--overlay); color: var(--ink); border-radius: 6px; padding: 0 .4em; font-size: calc(14px * var(--unzoom, 1)); font-weight: 700; }
 #board.map-editing .map-pin { opacity: .45; pointer-events: none; }
