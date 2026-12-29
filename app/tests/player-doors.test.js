@@ -152,9 +152,9 @@ test("marker-only refresh sends changed projections only, including removal, wit
   const one={name:"One",heroId:"hero"},two={name:"Two"},dm={dm:true},away={heroId:"away"};
   const state={map,sheets:[{id:"hero",room:map},{id:"away",room:other}]},clients=[one,two,dm,away],sent=[];
   const projections=new Map([[one,{}],[two,{}]]);
-  const api=new Function("state","clients","doorHero","playerDoorsFor","send",
+  const api=new Function("state","clients","viewedRoom","playerDoorsFor","send",
     between("function doorMarkerSnapshot(","function playerDoorAction(")+"\nreturn {doorMarkerSnapshot,refreshDoorMarkers};")(
-    state,clients,c=>state.sheets.find(h=>h.id===c.heroId),c=>projections.get(c)||{},(c,msg)=>sent.push([c,msg]));
+    state,clients,c=>(state.sheets.find(h=>h.id===c.heroId)||{}).room||state.map,c=>projections.get(c)||{},(c,msg)=>sent.push([c,msg]));
   const change=next=>{const before=api.doorMarkerSnapshot([map]);projections.set(one,next);api.refreshDoorMarkers(before);};
   const marker=state=>({playerDoors:{map,markers:[{handle:"0123456789abcdef0123456789abcdef",x:.5,y:.5,state}]}});
   change({});assert.deepEqual(sent,[]);

@@ -810,7 +810,7 @@ let journalLogged = false;
 function journalFor(c) {
   if (c.dm || !state.pins) return {};
   try {
-    const hero = c.heroId ? state.sheets.find(s => s.id === c.heroId && !s.role) : null, room = (hero && hero.room) || state.map; // as in pinsFor
+    const hero = c.heroId ? state.sheets.find(s => s.id === c.heroId && !s.role) : null, room = viewedRoom(c); // as in pinsFor
     const heroes = hero ? [hero] : state.sheets.filter(s => !s.role && typeof s.id === "string"), urls = new Set();
     for (const h of heroes) for (const u of (state.visited && Object.hasOwn(state.visited, h.id) && state.visited[h.id]) || []) if (u !== room) urls.add(u);
     if (![...urls].some(url => pinsOf(url).some(p => p.shown))) return {};
@@ -2513,7 +2513,7 @@ function sightFor(c, maps = visionMaps(), veiled = typeof veiledTokens === "func
   const describe = h => ({ heroId: h.id, darkvisionFeet: darkvisionFeet(h), companionIds: state.sheets.filter(s => companionHero(s) === h).map(s => s.id) });
   const hero = doorHero(c);
   const viewer = hero ? describe(hero) : { heroId: null, darkvisionFeet: 0, companionIds: [] }, heroes = hero ? [] : state.sheets.filter(s => !s.role && !(state.cloaks || {})[s.id]).map(describe); // the table view does not look through a hero out of sight
-  const seen = new Map(), unseen = new Set(), felt = new Set(), room = (hero && hero.room) || state.map;
+  const seen = new Map(), unseen = new Set(), felt = new Set(), room = viewedRoom(c);
   let at = null;
   for (const [url, v] of maps) {
     const tokens = state.tokens.filter(t => t.map === url);
@@ -2604,7 +2604,7 @@ function pinsFor(c, sight) {
       for (const url of Object.keys(state.pins)) { const list = markDie(url, MapPins.forDM(pinsOf(url)).filter(p => !(typeof finaleHides === "function" && finaleHides("pins", p.title, p.shown !== true)))); if (list.length) out[url] = list; }
       return Object.keys(out).length ? { pins: out } : {};
     }
-    const hero = c.heroId ? state.sheets.find(s => s.id === c.heroId && !s.role) : null, room = (hero && hero.room) || state.map; // as in sightFor
+    const hero = c.heroId ? state.sheets.find(s => s.id === c.heroId && !s.role) : null, room = viewedRoom(c); // as in sightFor
     const all = pinsOf(room);
     if (!all.some(p => p.shown)) return {};
     const known = knownSquares(room, sight);
@@ -2652,7 +2652,7 @@ function drawingsFor(c, sight) {
       for (const url of Object.keys(state.drawings)) { const list = MapDrawings.forDM(drawingsOf(url)); if (list.length) out[url] = list; }
       return Object.keys(out).length ? { drawings: out } : {};
     }
-    const hero = c.heroId ? state.sheets.find(s => s.id === c.heroId && !s.role) : null, room = (hero && hero.room) || state.map; // as in sightFor
+    const hero = c.heroId ? state.sheets.find(s => s.id === c.heroId && !s.role) : null, room = viewedRoom(c); // as in sightFor
     const all = drawingsOf(room);
     if (!all.some(d => d.shown)) return {};
     const known = knownSquares(room, sight);
@@ -2668,9 +2668,32 @@ function drawingsFor(c, sight) {
 function doorHero(c) {
   return c.heroId?state.sheets.find(h=>!h.role&&h.id===c.heroId)||null:null;
 }
+// The map a screen looks at: its hero's. A screen that only watches (the TV, the table view) is on the DM's map while a DM is
+// connected. With none it goes where the heroes are who are played at a screen now: when they have split up, to a room with a
+// fight, else to the one with the most of them. It leaves a fight only when that is over, and stays where it is while another
+// room has no more heroes than its own. When a DM comes back it stays there until the DM moves the party (tableStays, below).
+var tableAt = null; // { game, map }: where the watching screens were brought; kept in memory only
+function viewedRoom(c) {
+  const hero = doorHero(c);
+  return (hero && hero.room) || (c.dm ? state.map : tableRoom());
+}
+function tableStays() { tableAt = null; }
+function tableRoom() {
+  const game = typeof GAME_ID === "undefined" ? "" : GAME_ID, held = tableAt && tableAt.game === game ? tableAt.map : null, now = held || state.map;
+  if (typeof screenless !== "function" || !screenless()) return now;
+  const heroes = state.sheets.filter(s => !s.role && s.room && (typeof heroCounts !== "function" || heroCounts(s))), played = heroes.filter(s => screenOf(s.id));
+  if (!played.length && held) return held; // every player is away for a moment
+  const rooms = new Map(), fight = url => !!(state.init[url] && state.init[url].order && state.init[url].order.length);
+  for (const s of played.length ? played : heroes) rooms.set(s.room, (rooms.get(s.room) || 0) + 1);
+  if (!rooms.size) return now;
+  let best = rooms.has(now) ? now : null;
+  if (!best || !fight(best)) for (const [url, n] of rooms) if (!best || (fight(url) !== fight(best) ? fight(url) : n > rooms.get(best))) best = url;
+  tableAt = { game, map: best };
+  return best;
+}
 function doorContext(c, lights=false) {
   try {
-    const hero=doorHero(c),url=hero?.room||state.map;
+    const hero=doorHero(c),url=viewedRoom(c);
     if(!url)return null;
     const saved=resolvedMapConfig(url),authored=saved.configuration,config=typeof DarknessDoors==="undefined"?authored:DarknessDoors.effective(authored,state.darknessDoorState);
     if(saved.warnings.length||!(lights?config?.vision.lights.length:config?.vision.doors.length))return null;
@@ -3500,7 +3523,7 @@ function thingsForDM() {
 }
 function doorMarkerSnapshot(urls) {
   const rooms=new Set(urls),before=new Map();
-  for(const c of clients)if(!c.dm&&rooms.has(doorHero(c)?.room||state.map))before.set(c,JSON.stringify({...playerDoorsFor(c),...(typeof playerLightsFor==="function"?playerLightsFor(c):{}),...(typeof playerThingsFor==="function"?playerThingsFor(c):{})}));
+  for(const c of clients)if(!c.dm&&rooms.has(viewedRoom(c)))before.set(c,JSON.stringify({...playerDoorsFor(c),...(typeof playerLightsFor==="function"?playerLightsFor(c):{}),...(typeof playerThingsFor==="function"?playerThingsFor(c):{})}));
   return before;
 }
 function refreshDoorMarkers(before) {
@@ -3575,7 +3598,7 @@ const partyRef = o => o.source === "srd" ? String(o.id).split(":").pop() : o.id;
 function partyEntry(test, kinds) { for (const kind of kinds) { const o = rulesCatalog().list(kind, { role: "player" }).find(test); if (o) return partyRef(o); } return null; }
 function viewFor(c, sight = sightFor(c)) {
   // a private group chat is its members' business: each screen is sent only the groups its own name is in
-  const base = { map: state.map, sheets: c.dm ? state.sheets : playerSheets(sight, c), grid: state.grid, gridStyle: state.gridStyle, groups: state.groups.filter(g => g && Array.isArray(g.members) && g.members.includes(c.name)), teams: teamsView(), ...carriedLightsFor(c), ...pinsFor(c, sight), ...drawingsFor(c, sight) };
+  const base = { map: c.dm || (typeof doorHero === "function" && doorHero(c)) || typeof tableRoom !== "function" ? state.map : tableRoom(), sheets: c.dm ? state.sheets : playerSheets(sight, c), grid: state.grid, gridStyle: state.gridStyle, groups: state.groups.filter(g => g && Array.isArray(g.members) && g.members.includes(c.name)), teams: teamsView(), ...carriedLightsFor(c), ...pinsFor(c, sight), ...drawingsFor(c, sight) };
   if (typeof foeHpShown === "function" && !foeHpShown()) base.monsterHp = false; // the DM's switch "Players see monster HP" is off
   if (typeof paused === "function" && (paused() || (c.dm && state.paused === true))) base.paused = true; // (a DM's screen is told so already while it connects)
   if (typeof gameAtlases === "function" && gameAtlases().length) base.regionMap = true; // the page asks for it when it is opened (/api/play/atlas)
@@ -3638,8 +3661,8 @@ function canSee(e, c) {
   if (e.toDM) return c.dm;
   if (e.to) return e.to.includes(c.name);
   if (e.group) { const g = state.groups.find(g => g.id === e.group); return !!g && g.members.includes(c.name); }
-  // a line about what happens in one room (e.at, a map): only the players whose hero is there (the table view: the party's room)
-  if (e.at && !c.dm) { const h = doorHero(c); if (((h && h.room) || state.map) !== e.at) return false; }
+  // a line about what happens in one room (e.at, a map): only the players whose hero is there (the table view: the room it looks at)
+  if (e.at && !c.dm) { if (viewedRoom(c) !== e.at) return false; }
   if (e.heroes && !c.dm) { const h = doorHero(c); if (!h || !e.heroes.includes(h.id)) return false; } // a line for some heroes only (those help carried home)
   return true;
 }
@@ -4977,7 +5000,7 @@ function effectsView(c, sight, tokens) {
   // heroes and companions wherever they are: a token of another room is sent for the party, its effects are not
   const hero = typeof doorHero === "function" ? doorHero(c) : null;
   const rooms = new Set(hero ? [hero.room] : state.sheets.filter(s => !s.role && ownHero(c, s)).map(s => s.room));
-  rooms.delete(undefined); rooms.delete(null); if (!rooms.size) rooms.add(state.map);
+  rooms.delete(undefined); rooms.delete(null); if (!rooms.size) rooms.add(typeof viewedRoom === "function" ? viewedRoom(c) : state.map);
   const sent = new Set((tokens || []).filter(t => rooms.has(t.map) || effectMine(c, t)).map(t => t.id)), onTokens = {};
   const pub = fx.ledger.effects.filter(effectPublic).map(e => [e, effectToken(e.targetId)]).filter(([, t]) => sent.has(t.id));
   for (const [e, t] of pub) { const list = onTokens[t.id] || (onTokens[t.id] = []); if (!list.includes(effectName(e))) list.push(effectName(e)); }
@@ -8276,7 +8299,7 @@ function act(a) {
   const priorRooms = ["move", "atlasTravel", "map", "room", "teamRoom", "travel", "embark", "lairGroupOpen", "sheetDelete", "campaignReset"].includes(a.type)
     ? new Set(state.sheets.filter(sh => !sh.role).map(sh => sh.room)) : null;
   switch (a.type) {
-    case "map": if (dm && validMap(a.url)) { if(typeof sealedDepartures==="function"&&sealedDepartures(state.sheets.filter(s=>!s.role),a.url)){reply={message:LairExitSeal.MESSAGE};break;} const meet = typeof encounterSent === "function" ? encounterSent(a.url, state.sheets.filter(s => !s.role)) : () => {}; state.map = a.url; state.sheets.filter(s => !s.role).forEach(s => moveHero(s, a.url)); chat({ sys: true, text: `The whole party moves to ${publicRoomLabel(a.url, "a new room")}.` }); meet(); } break;
+    case "map": if (dm && validMap(a.url)) { if(typeof sealedDepartures==="function"&&sealedDepartures(state.sheets.filter(s=>!s.role),a.url)){reply={message:LairExitSeal.MESSAGE};break;} const meet = typeof encounterSent === "function" ? encounterSent(a.url, state.sheets.filter(s => !s.role)) : () => {}; state.map = a.url; if (typeof tableStays === "function") tableStays(); state.sheets.filter(s => !s.role).forEach(s => moveHero(s, a.url)); chat({ sys: true, text: `The whole party moves to ${publicRoomLabel(a.url, "a new room")}.` }); meet(); } break;
     case "room": { const sh = state.sheets.find(s => s.id === a.id); if (!dm || !sh || sh.role || !validMap(a.url)) return; if(typeof sealedDepartures==="function"&&sealedDepartures([sh],a.url)){reply={message:LairExitSeal.MESSAGE};break;} const meet = typeof encounterSent === "function" ? encounterSent(a.url, [sh]) : () => {}; moveHero(sh, a.url); chat({ sys: true, text: `${sh.name} is sent to ${publicRoomLabel(a.url, "another room")}.` }); meet(); break; }
     case "place": { const sh = state.sheets.find(s => s.id === a.id); if (!sh || sh.role) return; /* NPC and monster sheets are placed by the DM with "add" */
       if (typeof isAway === "function" && isAway(sh)) { if (dm) hadPlayer.delete(sh.id); stepIn(sh); break; } // a hero that stepped out comes back beside the others (the DM's "Bring back": it then stays)
@@ -9392,7 +9415,7 @@ function act(a) {
       if(state.darknessDoorState)state.darknessDoorState={};
       if(state.liftedExitSeals)state.liftedExitSeals={};
       state.teams = {}; state.sent = []; state.fought = {}; // every hero is back in group 1, nobody is in a lair
-      state.map = first;
+      state.map = first; if (typeof tableStays === "function") tableStays();
       if (a.heroes === "delete") {
         // the heroes go, and each companion with its hero. The NPC and monster sheets the DM built are kept (healed, off the map).
         state.sheets = state.sheets.filter(sh => sh.role && !companionHero(sh)); state.tokens = [];
@@ -9711,7 +9734,7 @@ function act(a) {
       const finale = CampaignLedger.toll(c, { types: a.types }, { at: Date.now(), level });
       c.lockL = c.lockL ?? level; state.expedition = null; state.sent = []; state.fought = {};
       for (const sh of state.sheets.filter(sh => !sh.role)) moveHero(sh, hall);
-      state.map = hall;
+      state.map = hall; if (typeof tableStays === "function") tableStays();
       const villain = catalog().monsters.find(m => m.villain);
       if (villain && !state.tokens.some(t => t.kind === "villain" && t.map === hall)) placeVillain(villain, hall, who, c.lockL);
       chat({ sys: true, text: "🔔 The Fifth Toll. The Grandfather Clock strikes midnight." });
@@ -13163,7 +13186,7 @@ function route(req, res, url, p) {
           // Heroes and their companions have moved (moveHero). Whatever is still on the deleted map goes with it: monsters,
           // hidden ones too, and every other token that is not a hero's or a companion's.
           dropTokens(state.tokens.filter(t => t.map === map.url));
-          if (state.map === map.url) state.map = start.url;
+          if (state.map === map.url) state.map = start.url; if (typeof tableStays === "function") tableStays();
           delete state.grid[map.url]; if (state.gridStyle) delete state.gridStyle[map.url]; delete state.init[map.url]; delete state.progress[map.url];
           delete state.visionEnabled[map.url];
           if(state.roomLightState)delete state.roomLightState[map.url];
