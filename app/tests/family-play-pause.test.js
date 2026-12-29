@@ -53,3 +53,24 @@ test("a paused game: every screen says so, the turn does not pass, nobody moves,
   assert.ok(!f.one.state().paused);
   await until("the turns go on", () => turn() !== before);
 });
+
+// The first screen that connects is told of the game before it counts as connected. A pause holds only beside a DM's screen, so
+// the DM who came back after a restart was told of a running game, pressed Pause again, and nothing happened.
+test("a paused game after a restart: the DM's own screen and the players' say so as soon as the DM is back, and one press goes on", async t => {
+  const f = await fixture(t, { configuration: null, env: { AUTO_DM_IDLE_MS: "600000" } });
+  await f.dm({ type: "sheet", owner: "Player One", sheet: sheet("hero-00a", "Hero A", {}) });
+  await f.dm({ type: "pause", on: true });
+  await f.stop();
+  await f.start();
+  f.one = await f.screen("player", "Player One", "hero-00a");
+  assert.ok(!f.one.hello.state.paused, "without a DM's screen nothing is held");
+  const dm = await f.screen("dm", "Test DM");
+  assert.equal(dm.hello.state.paused, true, "the DM's button has to say Resume");
+  await until("the player is told", () => f.one.state().paused === true, 5000);
+  dm.res.destroy();
+  await until("the DM has gone, and the table is not held up", () => !f.one.state().paused, 5000);
+  const back = await f.screen("dm", "Test DM");
+  assert.equal(back.hello.state.paused, true);
+  await f.dm({ type: "pause", on: !back.hello.state.paused });
+  await until("it goes on", () => !f.one.state().paused && !back.state().paused, 5000);
+});

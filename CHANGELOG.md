@@ -61,6 +61,9 @@ Campaign packs have their own versions and notes in their folders under `campaig
 
 ### Fixed
 
+- **Add to a campaign or game** on the Map Builder's page works for a room drawn just now; it said that the map has no room yet.
+- A hero that arrives in a room no longer lands on a square with a creature in it, hidden ones included.
+- After a restart, or when the DM's screen comes back, every screen shows whether the game is paused, and **Resume** works at once.
 - With vision on, a hero inside a drawn room or a map file no longer sees the ground outside: only the wall itself is shown with what the hero sees. (A lair's picture, whose painted walls are deep, is shown as before.)
 - In a fight a death save is rolled once, on the hero's own turn, whichever button rolls it: the hero panel's button could be pressed any number of times, and a save rolled there was offered again on the map.
 - **Load a saved hero** with many heroes: the button below the list keeps its height, and the letters on the pictures stand in the middle.

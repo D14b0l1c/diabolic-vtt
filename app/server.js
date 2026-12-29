@@ -1268,8 +1268,9 @@ function dawnTick(map) {
 function putSheetToken(sh, map, at) { // move (or create) a hero's token into a room; at: where on it, for a party coming by road
   let t = state.tokens.find(t => t.sheetId === sh.id);
   if (!t) { t = { id: crypto.randomUUID(), url: heroUrl(sh), name: sh.name, kind: "player", owner: sh.owner, sheetId: sh.id, size: 1, hidden: false }; state.tokens.push(t); if (typeof guidedArrive === "function") guidedArrive(sh, map); } // (a new hero has arrived in its first room)
-  // heroes arrive side by side, not stacked: the squares the other characters with a sheet stand on are taken
-  const occupied = state.tokens.filter(o => o !== t && o.map === map && o.sheetId), n = occupied.length;
+  // heroes arrive side by side, not stacked: the squares the other characters with a sheet stand on are taken, and those of
+  // creatures that stand, hidden ones too (a hero's token would cover them on the DM's own screen)
+  const occupied = state.tokens.filter(o => o !== t && o.map === map && (o.sheetId || (o.kind !== "object" && o.kind !== "player" && !(o.hp <= 0)))), n = occupied.length;
   // A campaign can say where heroes arrive in a room (content/room-scenes.json: arrival.x / arrival.y as fractions of the map,
   // x = preferred columns, y = [first row, last row]); they fill free squares from the first row. Otherwise: the free square
   // nearest the middle of the map.
@@ -3455,7 +3456,7 @@ function viewFor(c, sight = sightFor(c)) {
   // a private group chat is its members' business: each screen is sent only the groups its own name is in
   const base = { map: state.map, sheets: c.dm ? state.sheets : playerSheets(sight, c), grid: state.grid, gridStyle: state.gridStyle, groups: state.groups.filter(g => g && Array.isArray(g.members) && g.members.includes(c.name)), teams: teamsView(), ...carriedLightsFor(c), ...pinsFor(c, sight), ...drawingsFor(c, sight) };
   if (typeof foeHpShown === "function" && !foeHpShown()) base.monsterHp = false; // the DM's switch "Players see monster HP" is off
-  if (typeof paused === "function" && paused()) base.paused = true;
+  if (typeof paused === "function" && (paused() || (c.dm && state.paused === true))) base.paused = true; // (a DM's screen is told so already while it connects)
   if (typeof gameAtlases === "function" && gameAtlases().length) base.regionMap = true; // the page asks for it when it is opened (/api/play/atlas)
   if (typeof partyView === "function") Object.assign(base, partyView(c));
   if (typeof sneakView === "function") Object.assign(base, sneakView(c)); // badges on heroes out of sight: the DM's, and a player's own
@@ -12575,7 +12576,8 @@ function route(req, res, url, p) {
     const sight = sightFor(c, maps);
     send(c, { type: "hello", you: { name: c.name, connection: c.id, dm: c.dm, ...(req.dmKeyWait ? { dmKeyWait: req.dmKeyWait } : {}), ...(c.dm && !PROTECTED ? { contentKey: dmContentKey } : {}) }, game: helloGame(c), catalog: catalogFor(c), state: { ...viewFor(c, sight), chat: chatHistory(c, sight) } });
     tellHomebrewEffects(c);
-    clients.add(c); presence(); veilMoved(); const left = () => { clients.delete(c); if (c.heroId && !c.dm) hadPlayer.add(c.heroId); /* a player's screen played this hero: it may step out when they stay away (awayWatch) */ presence(); veilMoved(); };
+    const held = paused(); clients.add(c); presence(); veilMoved(); if (held !== paused()) broadcastState(); /* a pause holds only beside a DM's screen: the others hear that it does again, or no longer */
+    const left = () => { const held = paused(); clients.delete(c); if (c.heroId && !c.dm) hadPlayer.add(c.heroId); /* a player's screen played this hero: it may step out when they stay away (awayWatch) */ presence(); veilMoved(); if (held !== paused()) broadcastState(); };
     req.on("close", typeof PLAY !== "undefined" && PLAY ? () => PLAY.turn({ work: left, must: true }) : left); return;
   }
   const lt = p.match(/^\/letter\/([A-Z0-9_])-(\d{1,3})\.svg$/);
