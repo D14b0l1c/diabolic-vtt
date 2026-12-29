@@ -13,7 +13,7 @@ const Builder = (() => {
   const engine = () => (typeof DiabolicEngine === "undefined" ? null : DiabolicEngine);
   const STORY_KEYS = Object.keys(SheetSync.STORY).filter(k => k !== "background" && k !== "profs"); // the story boxes somebody types; those two come from the build
   const json = async url => { const r = await fetch(url); if (!r.ok) throw new Error(url + " answered " + r.status); return r.json(); };
-  const listUrl = kind => `/api/rules-catalog?kind=${kind}${isDM() ? "&role=dm" : ""}`;
+  const listUrl = kind => `/api/rules-catalog?kind=${kind}&replaced=1${isDM() ? "&role=dm" : ""}`;
   function recontext() {
     const extras = engine().buildSheet.EXTRA_KINDS.flatMap(k => data.options[k].filter(o => o.source !== "srd"));
     data.ctx = { catalogs: engine().buildSheet.catalogsFor(data.srd, extras), lists: data.options, options: data.options };

@@ -779,7 +779,7 @@ test("the record extends character-build.js and nothing is mutated",()=>{
 });
 test("loads in a browser-like context as a plain script",()=>{
  const dir=path.join(__dirname,"..","engine");
- const names={races:"races-2014",classes:"classes-2014",subclasses:"subclasses-2014",backgrounds:"backgrounds-2014",multiclass:"multiclass-2014",build:"character-build",options:"class-options-2014",spellcasting:"spellcasting-2014",effects:"effects"};
+ const names={races:"races-2014",classes:"classes-2014",subclasses:"subclasses-2014",backgrounds:"backgrounds-2014",multiclass:"multiclass-2014",build:"character-build",options:"class-options-2014",spellcasting:"spellcasting-2014",effects:"effects",itemEffects:"item-effects"};
  // No require, module or process in this context: only what a page has.
  const context=vm.createContext({structuredClone});
  const cache={};

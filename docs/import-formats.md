@@ -207,6 +207,7 @@ the earlier one stays for the games that name it, and lists have only the new on
 | Bonus to damage |  | a whole number | `"damageBonus": 1` |
 | Price | asked for | an amount and a coin: cp, sp, ep, gp or pp | `"cost": {"amount":5,"unit":"gp"}` |
 | Weight in pounds | asked for | a number of pounds | `"weight": 3` |
+| Effects |  | a line for each thing it does | `"effects": [{"kind":"add","stat":"ability.str","value":1}]` |
 | Description |  | text, as long as it needs | `"text": "What it is and what it does."` |
 | Only for the DM |  | yes or no | `"dmOnly": true` |
 
@@ -225,6 +226,7 @@ the earlier one stays for the games that name it, and lists have only the new on
 | Bonus to armor class |  | a whole number | `"acBonus": 1` |
 | Price | asked for | an amount and a coin: cp, sp, ep, gp or pp | `"cost": {"amount":5,"unit":"gp"}` |
 | Weight in pounds | asked for | a number of pounds | `"weight": 3` |
+| Effects |  | a line for each thing it does | `"effects": [{"kind":"add","stat":"ability.str","value":1}]` |
 | Description |  | text, as long as it needs | `"text": "What it is and what it does."` |
 | Only for the DM |  | yes or no | `"dmOnly": true` |
 

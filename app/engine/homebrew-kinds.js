@@ -10,6 +10,7 @@ const Effects = require("./effects.js");
 const Live = require("./effects-live.js");
 const Statblock = require("./monster-statblock.js");
 
+const ItemEffects = require("./item-effects.js");
 const F = RulesCatalog.FIELDS, TEXT = RulesCatalog.LIMITS.packText, NAME = RulesCatalog.LIMITS.name;
 const Fields = require("./homebrew-fields.js"), { SCHOOLS, DAMAGE, CLASSES, SKILLS, PROPERTIES, DOES, slug } = Fields;
 const Npc = require("./npc.js");
@@ -73,7 +74,7 @@ const EXPECTED = {
 const expected = (kind, k) => [kind + "." + k, k].map(x => Object.hasOwn(EXPECTED, x) && EXPECTED[x]).find(Boolean) || "a value the game knows for it";
 const called = kind => (/^[aeiou]/.test(kind) && kind !== "armor" ? "an " : kind === "armor" ? "" : "a ") + kind.replace("-", " ");
 // Fields that are kept and shown, and that no screen works out: whoever runs the table does.
-const MANUAL = { background: ["tools"], "magic-item": ["charges", "effects"], item: ["charges", "effects"], feat: ["effects"], ability: ["effects"], ...Object.fromEntries(NOTES.map(k => [k, Object.keys(KINDS[k].fields)])) };
+const MANUAL = { background: ["tools"], "magic-item": ["charges", "effects"], item: ["charges", "effects"], feat: ["effects"], weapon: ["effects"], armor: ["effects"], ability: ["effects"], ...Object.fromEntries(NOTES.map(k => [k, Object.keys(KINDS[k].fields)])) };
 const pointer = parts => parts.map(p => "/" + p.replace(/~/g, "~0").replace(/\//g, "~1")).join("");
 
 // What the game calls a condition already: its own names, and the two it sets by itself.
@@ -167,6 +168,9 @@ function optionOf({ kind, id, name, dmOnly, data }) {
   if (dmOnly) out.dmOnly = true;
   for (const [k, read] of Object.entries(KINDS[kind].fields)) { if (data[k] == null) continue; const v = read(data[k], false, k); if (v !== undefined) out[k] = v; }
   const words = (v, k) => k === "effects" ? Fields.show("ability", k, v).replace(/\n/g, "; ") : k === "charges" ? [typeof v === "number" ? v : v.max ?? v.roll, v.recharge && "back at " + v.recharge].filter(x => x !== undefined && x !== "").join(", ") : typeof v === "string" ? v : typeof v === "number" || typeof v === "boolean" ? String(v) : Array.isArray(v) && v.every(x => ["string", "number"].includes(typeof x)) ? v.join(", ") : JSON.stringify(v);
+  // what holds by itself the sheet carries out (item-effects.js); only the rest is named
+  const byHand = Array.isArray(out.effects) && kind !== "ability" && !NOTES.includes(kind) ? ItemEffects.read({ ...out, id }, { level: 20, weapon: kind === "weapon", feat: kind === "feat" }).left : out.effects;
+  if (out.effects && byHand) data = { ...data, effects: byHand.length ? byHand : null };
   const manual = Object.entries(data).filter(([k, v]) => v !== null && !["text", "partOf", "replaces", "from"].includes(k) && (!Object.hasOwn(KINDS[kind].fields, k) || (Object.hasOwn(MANUAL, kind) && MANUAL[kind].includes(k)))).slice(0, 20).map(([k, v]) => (k + ": " + words(v, k)).slice(0, 200));
   if (kind === "class") {
     const made = HomebrewClass.read(data); if (!made) return null;

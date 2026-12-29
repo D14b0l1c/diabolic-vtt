@@ -69,7 +69,9 @@ const bonus = int(-10, 10), ability = oneOf(...ABILITIES), classKey = k => Class
 const abilityMap = (lo, hi) => shape(Object.fromEntries(ABILITIES.map(k => [k, int(lo, hi)])));
 const uses = v => cleanUses(v) || undefined;
 // the numbers an item, a feat or a feature may add (docs/derive-sheet.md, "Inline and campaign entries")
-const BAG = { acBonus: bonus, acBonusUnarmoredOnly: bool, attackBonus: bonus, damageBonus: bonus, damageBonusWeapons: list(20, id), saveBonus: bonus, abilityCheckBonus: bonus,
+// (and what its effects list says: item-effects.js)
+const effects = list(60, v => (isObj(v) && !ContentEffects.check({ effects: [v] }).length ? plain(v) : undefined));
+const BAG = { effects, acBonus: bonus, acBonusUnarmoredOnly: bool, attackBonus: bonus, damageBonus: bonus, damageBonusWeapons: list(20, id), saveBonus: bonus, abilityCheckBonus: bonus,
   initiativeBonus: bonus, speedBonus: int(-60, 60), hpMaxBonus: int(0, 100), hpPerLevel: int(0, 5), spellAttackBonus: bonus, spellDcBonus: bonus,
   abilityBonus: abilityMap(-4, 4), abilitySet: abilityMap(1, 30), resistances: names(20, 20), immunities: names(20, 20), vulnerabilities: names(20, 20), expertise: names(20, 30),
   spells: list(20, id), proficiencies: shape({ armor: names(20, 60), weapons: names(20, 60), tools: names(20, 60), skills: names(20, 30), saves: list(6, ability), languages: names(20, 40) }),
@@ -89,6 +91,7 @@ const SPELL = { id, name: str(80), classId: v => (Classes.isClass(v) ? v : undef
 const entry = parts => v => { const out = shape(parts)(v); return out && (out.id !== undefined || out.name !== undefined) ? out : undefined; };
 const ref = parts => any(id, entry(parts)); // named by id, or given inline
 const condition = any(oneOf("exhaustion", ...CONDITIONS), v => (isObj(v) && v.id === "exhaustion" ? { id: "exhaustion", ...(int(1, 6)(v.level) ? { level: v.level } : {}) } : isObj(v) && CONDITIONS.includes(v.id) ? { id: v.id } : undefined));
+const ContentEffects = require("./content-effects");
 const effect = v => { try { return normalizeDefinition(v); } catch { return undefined; } };
 // one improvement: whole points on known abilities, two in all (one while the second is still to be chosen)
 function cleanAsi(v) {
