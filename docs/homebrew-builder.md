@@ -1,7 +1,7 @@
 # The Homebrew Builder
 
 Make and change your own spells, magic items, items, weapons, armor, feats, backgrounds, races, classes, paths of classes, rules and features,
-effects, conditions and NPCs. You need no game and no campaign. Open **Homebrew Builder** on the first page, or `/homebrew.html`.
+poisons, diseases, traps, madness, campaign rules, story texts, effects, conditions and NPCs. You need no game and no campaign. Open **Homebrew Builder** on the first page, or `/homebrew.html`.
 
 The builders are off unless the server is started with `BUILDERS=1`. What you make is then kept in the server's database, also when games are in
 files. It is for the DM: a server with a passphrase asks for it.
@@ -37,6 +37,7 @@ Monsters that came with a file are in the list too; they have a [builder of thei
 | | A game | A campaign of your own |
 |---|---|---|
 | Spells, items, weapons, armor, magic items, feats, backgrounds, races, paths, rules | yes | yes |
+| Poisons, diseases, traps, madness, campaign rules, story texts | yes | yes, as a rule; what it does is in its text |
 | Classes, effects, conditions and NPCs | yes | no |
 | A pack that holds other things of your homebrew | yes, with them | no |
 

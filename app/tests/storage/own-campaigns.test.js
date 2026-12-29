@@ -58,6 +58,15 @@ test("a campaign is sorted into the tables while it is made, its games use what 
   assert.doesNotMatch(h.s.output, /could not be sorted|was not put in/); await h.stop(); await sound(h, ["main"]);
 });
 
+test("what the builders add to a campaign is sorted into the tables at once", TIME, async t => {
+  const h = await host(t, { env: { ...AUTO, BUILDERS: "1" } }), camp = await h.good("/api/library/campaigns", { title: "Harbor of Bells" });
+  for (const [i, name] of ["Bell of Tides", "Lamp of Fog"].entries()) { // the second one by itself: the first may come in with the new campaign
+    const made = await h.good("/api/builder/magic-item", { name, data: { text: "It hums.", rarity: ["rare"] } });
+    await h.good("/api/builder/magic-item/" + made.id + "/add", { operationId: "operation-" + i, campaign: camp.ref });
+    await until(name + " is in the tables", () => entries(h.data, "campaign-harbor-of-bells").includes("magic-item " + name));
+  }
+});
+
 test("campaigns that are there already come in with the games, a copy of a campaign of the application is whole and its own, and the way back leaves them out", TIME, async t => {
   const h = await host(t, { packs: PACKS, content: STARTER, env: {} }), list = await h.good("/api/library/campaigns"), halloween = list.find(c => c.id === "halloween-haunted-mansion"), games = {};
   const start = async (ref, name) => { const g = await h.good("/api/games", { campaign: ref, name }); h.key = g.dmKey; await h.join(); games[name] = g; return g.game.id; };

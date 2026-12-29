@@ -39,7 +39,7 @@ async function host(t, { data, content, packs = "", env = ALL, protect = false }
   h.join = async () => { h.dm = await screen(h, "role=dm&name=DM" + gameKey()); return h.dm; };
   h.player = async (name, code = "") => screen(h, "role=player&name=" + name + (code ? "&code=" + code : ""));
   h.ask = async (at, body, { method, as = h.dm, headers = {}, raw = false } = {}) => {
-    const r = await fetchTimed(h.s.base + at, { method: method || (body === undefined ? "GET" : "POST"), timeoutMs: START_GAME_MS, headers: { ...(as ? { "x-connection": as.id } : {}), ...(h.key ? { "x-game-key": h.key } : {}), ...(h.cookie ? { cookie: h.cookie } : {}), ...(Buffer.isBuffer(body) ? {} : { "content-type": "application/json" }), ...headers }, body: body === undefined ? undefined : Buffer.isBuffer(body) ? body : JSON.stringify(body) });
+    const r = await fetchTimed(h.s.base + at, { method: method || (body === undefined ? "GET" : "POST"), timeoutMs: START_GAME_MS, headers: { ...(as ? { "x-connection": as.id } : {}), ...(h.key && !(as && as !== h.dm) ? { "x-game-key": h.key } : {}), ...(h.cookie ? { cookie: h.cookie } : {}), ...(Buffer.isBuffer(body) ? {} : { "content-type": "application/json" }), ...headers }, body: body === undefined ? undefined : Buffer.isBuffer(body) ? body : JSON.stringify(body) });
     const bytes = Buffer.from(await r.arrayBuffer()); if (raw) return { status: r.status, bytes };
     let out = null; try { out = JSON.parse(bytes.toString("utf8")); } catch { out = bytes.toString("utf8"); } return { status: r.status, body: out, etag: r.headers.get("etag"), code: out?.error?.code ?? out?.code };
   };

@@ -7,7 +7,7 @@
 (function (root, factory) {
   if (typeof module === "object" && module.exports) module.exports = factory(require("../engine/homebrew-fields.js")); else { root.HomebrewPage = factory(root.HomebrewFields); root.HomebrewPage.start(root.document); }
 })(typeof globalThis === "object" ? globalThis : this, function (Fields) {
-  const KINDS = [["spell", "Spells"], ["magic-item", "Magic items"], ["item", "Items"], ["weapon", "Weapons"], ["armor", "Armor"], ["feat", "Feats"], ["background", "Backgrounds"], ["race", "Races"], ["class", "Classes"], ["subclass", "Paths of classes"], ["ability", "Rules and features"], ["effect", "Effects"], ["condition", "Conditions"], ["npc", "NPCs"], ["monster", "Monsters"]];
+  const KINDS = [["spell", "Spells"], ["magic-item", "Magic items"], ["item", "Items"], ["weapon", "Weapons"], ["armor", "Armor"], ["feat", "Feats"], ["background", "Backgrounds"], ["race", "Races"], ["class", "Classes"], ["subclass", "Paths of classes"], ["ability", "Rules and features"], ["poison", "Poisons"], ["disease", "Diseases"], ["trap", "Traps"], ["madness", "Madness"], ["mechanic", "Campaign rules"], ["lore", "Story texts"], ["effect", "Effects"], ["condition", "Conditions"], ["npc", "NPCs"], ["monster", "Monsters"]];
   const MADE = KINDS.filter(([k]) => k !== "monster"), GAME_ONLY = ["class", "effect", "condition", "npc"]; // (a campaign's folder has no place for these)
   const needs = raw => new Set(["/name", ...Fields.of(raw.kind).filter(d => d.ask === "must").map(d => "/data/" + d.key)]);
 
