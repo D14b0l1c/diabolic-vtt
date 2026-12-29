@@ -69,7 +69,7 @@ Not covered yet (Phase 12): the two local assistants' permission scopes (Phases 
 
 ## Findings
 
-Each finding is fixed on a branch of its own; this plan's branch holds only tests and documentation. Unfixed critical and high findings block Phase 12 acceptance and every release (`node tools/ci/assurance-gate.js --release`, which reads this table: a finding is open until its "Proposed fix" cell starts with "Fixed"). On main today P1, S4, S1, S2, S3 and S5 are fixed; C1 is fixed on `dev/vtt-phase-1-closeout` and G1 on `dev/vtt-game-switch-rollback`. No finding is open.
+Each finding is fixed on a branch of its own; this plan's branch holds only tests and documentation. Unfixed critical and high findings block Phase 12 acceptance and every release (`node tools/ci/assurance-gate.js --release`, which reads this table: a finding is open until its "Proposed fix" cell starts with "Fixed"). On main today P1, S4, S1, S2, S3 and S5 are fixed; C1 is fixed on `dev/vtt-phase-1-closeout` and G1 on `dev/vtt-game-switch-rollback`. B1, of medium priority, is open; no critical or high finding is.
 
 | Id | Priority | Finding | Risk | Proposed fix |
 | --- | --- | --- | --- | --- |
