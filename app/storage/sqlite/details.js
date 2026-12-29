@@ -9,7 +9,7 @@
 const { StorageError } = require("../contract.js");
 const { transaction } = require("./connection.js");
 const Contract = require("../../engine/content-contract.js");
-const { DOES } = require("../../engine/homebrew-fields.js");
+const { DOES, RARITIES } = require("../../engine/homebrew-fields.js");
 const ContentEffects = require("../../engine/content-effects.js");
 
 // Raise it when the same data would give other rows. Every database then makes its rows again when it opens.
@@ -27,7 +27,6 @@ const oneWord = (...known) => v => oneOf(...known)(word(v));
 const amount = v => typeof v === "number" && Number.isFinite(v) && v >= 0 ? v : null;
 const bonus = whole(-100, 100), count = whole(0, 1000000), feet = whole(0, 100000);
 const ABILITIES = ["str", "dex", "con", "int", "wis", "cha"], SIZES = ["tiny", "small", "medium", "large", "huge", "gargantuan"];
-const RARITIES = ["common", "uncommon", "rare", "very rare", "legendary", "artifact", "varies"];
 const COPPER = { cp: 1, sp: 10, ep: 50, gp: 100, pp: 1000 };
 // a price in copper pieces; a part of one is none
 function price(v) {

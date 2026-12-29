@@ -34,7 +34,6 @@
     ["traits", "Traits", ENTRIES, "Drawn to Light. The crab moves toward the brightest light."], ["actions", "Actions", ENTRIES, "Claw. Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 6 (1d8 + 2) bludgeoning damage."], ["reactions", "Reactions", ENTRIES, "Shell. The crab adds 2 to its armor class against one attack."], ["legendaryIntro", "Legendary actions, the first lines", "text", "The crab can take 1 legendary action."], ["legendaryActions", "Legendary actions", ENTRIES, "Scuttle. The crab moves up to its speed."]];
   const entriesOf = text => { const i = text.indexOf(". "); return [{ name: text.slice(0, i), text: text.slice(i + 2) }]; };
   const choices = list => list.length > 3 && /^Level \d$/.test(list.at(-1)) ? list[0] + ", or " + list[1] + " to " + list.at(-1) : list.join(", ");
-  const small = s => /^[A-Z][a-z]/.test(s) && !/^(Dexterity|Two)/.test(s) ? s[0].toLowerCase() + s.slice(1) : s;
   function of(kind) {
     if (kind === "monster") return [NAME, ...MONSTER.map(([key, label, looks, typed, needed, options]) => ({ key, label, needed: !!needed, asked: !!needed || key === "actions", hint: options ? choices(options) : LISTS.includes(key) ? looks : "for example: " + typed, looks: options ? choices(options) : looks,
       example: LISTS.includes(key) ? entriesOf(typed) : NUMBERS.includes(key) || key.includes("/") ? Number(typed) : typed })), SECRET];

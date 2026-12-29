@@ -11,7 +11,6 @@ const { accepts } = require("./built-in-packs.js");
 // Whoever is the DM of this server looks after what is installed. Players are never asked for here.
 const KEEPER = "dm";
 // The id of a server's first game, as in game-library.js: its files are the data folder itself.
-const ROOT_GAME = "main";
 const NO_AUTHOR = "Unknown author";
 
 // The monsters of the free rules by their keys, whose numbers an NPC may use. Read when the first one is asked for.

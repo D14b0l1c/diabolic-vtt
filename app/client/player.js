@@ -31,7 +31,6 @@ const KITS = {
   Wizard: { die: 6, order: ["int", "con", "dex", "wis", "cha", "str"], saves: ["int", "wis"], ac: [10, 9, 0], skills: ["Arcana", "Investigation"], cast: "int", about: "A scholar of magic with the most spells to choose from, but very fragile.",
     attacks: [["Fire Bolt (spell)", "cast", "1d10", "fire"], ["Quarterstaff", "str", "1d6", "bludgeoning"]], gear: "Quarterstaff, spellbook, arcane focus." },
 };
-const HIT_DIE = Object.fromEntries(Object.entries(KITS).map(([k, v]) => [k, v.die]));
 // a level 1 hero of that class with every number already worked out
 function kitSheet(name, cls) {
   const k = KITS[cls], abil = { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 };
