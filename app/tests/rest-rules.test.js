@@ -6,9 +6,10 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
+const os = require("node:os");
 const path = require("node:path");
 const Rest = require("../engine/rest-rules.js");
-const { HALL, OTHER, fixture, until } = require("./darkness-kit");
+const { HALL, OTHER, fixture, serve, sheet, until } = require("./darkness-kit");
 const { actionHeaders, fetchTimed, forgetDM } = require("./server-test-kit");
 
 const A = "hero-00a", B = "hero-00b", ROAD = "This road is no place to rest. Go back to the Start.";
@@ -59,6 +60,8 @@ async function table(t, { rules, change = () => {}, both = true, more = {} } = {
   return f;
 }
 const hurt = s => { for (const h of s.sheets) Object.assign(h, { hp: 5, hpMax: 40, hitDice: "3d10" }); };
+// a DM's press, with the words that come back
+const told = async (f, dm, party) => { const r = await fetchTimed(f.base + "/api/action", { method: "POST", headers: await actionHeaders(f.base, "dm", "Test DM"), body: JSON.stringify({ who: "Test DM", role: "dm", connection: dm.id, type: "sheetRest", id: "party", party }) }); return (await r.json()).message; };
 const RULES = { places: [{ maps: ["00 Start"], short: true, long: true }], elsewhere: { short: false, long: false, say: ROAD } };
 const foe = (map, extra) => ({ id: "foe-1", url: "/minion.svg", name: "Goblin", kind: "monster", owner: "", map, x: 0.9, y: 0.1, size: 1, hidden: false, conds: [], hp: 50, hpMax: 50, ...extra });
 
@@ -139,13 +142,21 @@ test("before a hard fight the leader is asked: rest first, not yet, go on; and a
   assert.equal(saved.init[OTHER], undefined);
 });
 
-test("with a DM at the table the same places hold for players, the DM's own rest always works, and a cleared road stays clear", async t => {
+test("with a DM at the table the same places hold for players and for the DM's rest for everyone, and one hero's own sheet is the DM's call", async t => {
   const f = await table(t, { rules: { ...RULES, cleared: "stay" }, change: s => { hurt(s); s.rolledRooms = [OTHER]; for (const h of s.sheets) h.room = OTHER; for (const k of s.tokens) if (k.sheetId) k.map = OTHER; } });
   const dm = await f.screen("dm", "Test DM"); await f.sync(dm);
   assert.equal(dm.state().meets, undefined);
   assert.equal((await f.rest(f.one, A)).message, ROAD);
-  await f.dm({ type: "sheetRest", id: "party", party: "rest" });
-  await until("the DM's word", () => f.hero(A).hp === 40);
+  assert.equal(await told(f, dm, "rest"), "Nobody can take a long rest where they are. " + ROAD);
+  assert.equal(await told(f, dm, "offer"), "Nobody can take a long rest where they are. " + ROAD);
+  assert.equal(f.ask(f.one), undefined, "nothing is offered where nobody can rest");
+  // one of them is back where resting is allowed: that hero rests, and the DM reads who did not
+  await f.dm({ type: "room", id: A, url: HALL }); await f.sync(dm);
+  assert.equal(await told(f, dm, "rest"), "Fully rested: Hero A. Not Hero B: " + ROAD);
+  await until("Hero A has slept", () => f.hero(A).hp === 40);
+  assert.equal(dm.state().sheets.find(h => h.id === B).hp, 5);
+  await f.dm({ type: "sheetRest", id: B });
+  await until("the DM's own word for one hero", () => dm.state().sheets.find(h => h.id === B).hp === 40);
 });
 
 const pack = path.join(__dirname, "..", "..", "campaigns", "winter-wonderland"), file = path.join(pack, "content", "rest-rules.json");
@@ -158,4 +169,36 @@ test("Winter Wonderland: every line of its file is used, and the notes' resting 
   const things = JSON.parse(fs.readFileSync(path.join(pack, "content", "map-things.json"), "utf8"));
   for (const key of r.major.keys()) { const [what, id] = [key.slice(0, key.indexOf(":")), key.slice(key.indexOf(":") + 1)];
     if (what === "guardian") assert.ok(things.guardians.some(g => g.map === id), key); if (what === "ending") assert.ok(things.ending.steps.some(s => s.id === id && s.press), key); }
+});
+
+// the palace, on the shipped campaign: nobody rests there with a DM or without one, cleared or not; the Sanctum is the place
+test("Winter Wonderland: in the palace nobody rests, with a DM and without one; in the Sanctum they do", { skip: !fs.existsSync(file) && "the pack is not here" }, async t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "vtt-palace-rest-")), data = path.join(root, "data"); fs.mkdirSync(data);
+  const f = await serve(t, { root, data, content: pack, env: FAST }), dm = await f.screen("dm", "Test DM");
+  const PALACE = ["15 Underground Passage", "16 Crown of Eternal Frost - Entrance", "17 Crown of Eternal Frost - Interior", "18 Throne of the First Winter"], WHY = "This palace is no place to rest. Go back to the Sanctum of the First Star.";
+  const url = name => dm.hello.catalog.maps.find(m => m.name === name).url;
+  await f.dm({ type: "sheet", owner: "Player One", sheet: { ...sheet(A, "Hero A"), hp: 5, hpMax: 40, hitDice: "3d10" } });
+  const saved = () => JSON.parse(fs.readFileSync(path.join(data, "state.json"), "utf8")), hp = () => one.state().sheets.find(h => h.id === A).hp;
+  let one;
+  const ask = async kind => { const r = await fetchTimed(f.base + "/api/action", { method: "POST", headers: await actionHeaders(f.base, "player", "Player One"), body: JSON.stringify({ who: "Player One", role: "player", connection: one.id, type: "sheetRest", id: A, kind }) }); return r.status === 200 ? r.json() : {}; };
+  // cleared of everything hostile, so that only the campaign's rule is left to say no
+  const place = async name => { await f.dm({ type: "room", id: A, url: url(name) }); await f.sync(dm); for (const k of dm.state().tokens.filter(k => ["monster", "villain"].includes(k.kind))) await f.dm({ type: "remove", id: k.id }); await f.dm({ type: "initEnd", map: url(name) }); await f.sync(dm); };
+  one = await f.screen("player", "Player One", A);
+  for (const name of PALACE) {
+    await place(name);
+    for (const kind of ["long", "short"]) assert.equal((await ask(kind)).message, WHY, name + " with a DM, " + kind);
+    for (const party of ["rest", "offer"]) assert.equal(await told(f, dm, party), "Nobody can take a long rest where they are. " + WHY, name + ", " + party);
+  }
+  // the same rooms with no DM: the DM's scene for each is kept, and the game is started again with a player only
+  await until("saved", () => { try { return saved().sheets[0].room === url(PALACE[3]); } catch { return false; } });
+  await f.stop();
+  for (const name of [...PALACE, "00 Sanctum of the First Star"]) {
+    const s = saved(); s.sheets[0].room = url(name); s.init = {}; s.rolledRooms = dm.hello.catalog.maps.map(m => m.url);
+    s.tokens = s.tokens.filter(k => k.sheetId); s.tokens[0].map = url(name);
+    fs.writeFileSync(path.join(data, "state.json"), JSON.stringify(s));
+    forgetDM(f.base); await f.start(); one = await f.screen("player", "Player One", A);
+    if (PALACE.includes(name)) { for (const kind of ["long", "short"]) assert.equal((await ask(kind)).message, WHY, name + " with no DM, " + kind); assert.equal(hp(), 5); }
+    else { assert.equal(one.state().restOff, undefined); await ask("long"); await until("a night in the Sanctum", () => hp() === 40); }
+    await f.stop();
+  }
 });
