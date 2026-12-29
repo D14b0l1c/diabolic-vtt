@@ -329,9 +329,11 @@
   // it, who carries or absorbed it). Never its powers: the server adds a hero's own buff for the player of that hero.
   function found(c) { return essences(c).map(e => ({ id: e.id, type: e.type, status: e.status, holder: e.holder, at: e.at || 0 })); }
   // The latest candy rolls, as everyone heard them in chat: for the card shown on every screen when one is rolled.
+  // gone: its hero no longer holds it (used, or given to another hero), so its card offers nothing to press.
   function recentCandy(c, n = 40) {
     return rolls(c).slice(-n).map(r => ({ id: r.id, heroId: r.heroId, source: r.source, kind: r.kind, name: r.name, stat: r.stat, delta: r.delta,
-      ...(r.d4 != null ? { d4: r.d4 } : {}), d20: r.d20, ...(r.d6 != null ? { d6: r.d6 } : {}), at: r.at || 0 }));
+      ...(r.d4 != null ? { d4: r.d4 } : {}), d20: r.d20, ...(r.d6 != null ? { d6: r.d6 } : {}),
+      ...(r.restore ? { restore: true } : {}), ...(r.state !== "held" || r.holder !== r.heroId ? { gone: true } : {}), at: r.at || 0 }));
   }
 
   // What a player's screen is told: the ending's stage, and for each hero the player plays its candy, absorbed powers and

@@ -148,7 +148,7 @@ const Given = (() => {
   let showing = null; // the card the reader shows by itself
   // under a candy: what it does in plain words, then Eat (a Trick: Use) or Store (it stays with the hero, in the Campaign box)
   const candyDoes = card => (card.restore ? "Feed it to a hero at 0 hit points to bring them back to full hit points." : card.trick ? (card.effect || "A curse") + " on every monster in every lair after you use it." : (card.effect || "A boost") + " for your hero, once you eat it.");
-  const candyRow = card => (card.kind === "summary" ? "<p class=\"hint\">They are stored in your Campaign box. Eat one there when you want its power.</p>" : card.kind !== "candy" ? "" :
+  const candyRow = card => (card.kind === "summary" ? "<p class=\"hint\">They are stored in your Campaign box. Eat one there when you want its power.</p>" : card.kind !== "candy" || card.held === false ? "" :
     "<p class=\"gv-does\"><b>What it does:</b> " + h(candyDoes(card)) + "</p><p class=\"gv-give\">" + (card.restore ? "" : "<button type=\"button\" class=\"go\" data-gv=\"candy-use\" data-id=\"" + h(card.ids[0]) + "\" data-hero=\"" + h(card.hero || "") + "\">" + (card.trick ? "Use" : "Eat") + "</button> ") +
     "<button type=\"button\" data-gv=\"candy-keep\">Store</button></p><p class=\"hint\">Stored candy is in your Campaign box.</p>");
   // under a bottled Essence its hero may use: what using it gives, that the bottle is consumed, then Use or Store
@@ -161,11 +161,15 @@ const Given = (() => {
     "<p class=\"gv-give\">" + (card.use.no ? "" : "<button type=\"button\" class=\"go\" data-gv=\"essence-use\" data-id=\"" + h(card.id) + "\" data-hero=\"" + h(card.use.hero) + "\"" + (card.use.last ? " data-last=\"1\"" : "") + ">Use</button> ") +
     "<button type=\"button\" data-gv=\"candy-keep\">Store</button></p><p class=\"hint\">A stored Essence stays bottled. It is listed in your Campaign box.</p>");
   const face = card => (typeof CardReveal === "object" ? CardReveal.html(card) : "<p>" + h(card.name || "Hidden Treats") + "</p>") + candyRow(card) + essenceRow(card);
+  // a candy used or given away since its card was made: the card then offers nothing to press
+  const isGone = card => card.kind === "candy" && card.held !== false && ((state.campaign || {}).recentCandy || []).some(r => r.id === card.ids[0] && r.gone);
   function popReveal() {
+    if (showing && isGone(showing.reveal)) { showing.reveal.held = false; $("#readerBody").innerHTML = face(showing.reveal); }
     const d = $("#reader"); if (!d || showing || d.open || waitingOn().length) return;
     if (typeof document.querySelector === "function" && document.querySelector("dialog[open]")) return;
     const i = things.findIndex(t => t.reveal); if (i < 0) return;
     showing = things.splice(i, 1)[0]; open = "";
+    if (isGone(showing.reveal)) showing.reveal.held = false;
     $("#readerTitle").textContent = showing.title;
     $("#readerBody").innerHTML = face(showing.reveal);
     d.showModal();
