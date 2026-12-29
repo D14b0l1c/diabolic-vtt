@@ -8,6 +8,7 @@ Campaign packs have their own versions and notes in their folders under `campaig
 
 ### Added
 
+- **What the image is built on:** a tool lists Node.js, npm and every Alpine package of an image, with version and license, as an SPDX file; another gathers the source code that the GPL, LGPL and MPL packages ask for. The image carries their license texts ([how](docs/image-contents.md)).
 - **Backups for the ready-made image:** a guide to back up, bring back, update and go back without the source code, with the backup program inside the image ([how](docs/ready-made-backup.md)). It is in the setup and full downloads too.
 - **Change a room while you play:** **Change this room** in the Map tab of a game being played shows the building tools, so walls, doors, lights and the grid can be corrected at the table ([how](docs/map-builder-guide.md#in-a-game-being-played)). **Back to playing** puts them away.
 - **Update a drawn room in the game:** **Update the map in the game** on the drawing page gives the map that is there the new drawing. Heroes, doors, pins and what was explored stay, and players see the new picture at once. The Map Builder's own page does the same for the open game ([how](docs/map-publishing.md#bringing-a-change-into-the-game)).

@@ -221,6 +221,8 @@ jobs:
         run: echo "Container smoke test for commit $GITHUB_SHA" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Build the image (local only, never pushed)
         run: docker build --pull --build-arg GIT_COMMIT=${GITHUB_SHA::12} --build-context licenses=. -t "$IMAGE" app
+      - name: List what the image is built on, every license with its text
+        run: node tools/distribution/image-manifest.js --out "$RUNNER_TEMP/image.spdx.json" --image "$IMAGE"
       - name: Start a throwaway container
         run: >-
           docker run -d --name "$CONTAINER"

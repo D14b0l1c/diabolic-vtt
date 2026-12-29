@@ -35,6 +35,8 @@ A catalog says `"draft": true` when the version is a development one, the image 
 
 A campaign's `revision` is the fingerprint of its content. It changes when the campaign does and stays the same when a release leaves the campaign alone.
 
+The list of what the image is built on, and the source code that has to go with it, are made from the image: [what is in the image](image-contents.md).
+
 ## Before the first public release
 
 These are not decided or done yet:
