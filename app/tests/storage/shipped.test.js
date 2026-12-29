@@ -38,7 +38,10 @@ test(`${title}, ${from}: set up with no command, linked, the same rules as from 
     await h.act({ type: "add", name: "Somebody of my own", kind: "monster", map, x: 0.5, y: 0.5, hpMax: 9, url: "" });
     for (const name of ["Longsword", "Bag of Holding", "My aunt's bag", ...(id.startsWith("hall") ? [CANDY] : [])]) await h.act({ type: "partyLoot", op: "add", name, qty: 1 });
   };
-  if (!fresh) { await dressed(); const before = await lists(); await h.stop(); await h.start({ env: { GAME_STORAGE: "auto" } }); assert.equal(await lists(), before, "the same options, order and values"); } else await dressed();
+  if (!fresh) { await dressed(); const before = await lists();
+    // from files a change is written a moment later, and on Windows a server that is stopped is ended at once
+    await until("the game is in its file", () => { try { const text = fs.readFileSync(path.join(h.data, "games", game, "state.json"), "utf8"); JSON.parse(text); return text.includes("My aunt's bag") && (!id.startsWith("hall") || text.includes(CANDY)); } catch { return false; } });
+    await h.stop(); await h.start({ env: { GAME_STORAGE: "auto" } }); assert.equal(await lists(), before, "the same options, order and values"); } else await dressed();
   const rows = await linked(h, "what is on the table is linked", [["Goblin", GOBLIN], [monster + " 2", id + ":monster:" + monster.toLowerCase().replace(/ /g, "-")], ["Longsword", SRD + ":weapon:longsword"], ["Bag of Holding", SRD + ":magic-item:bag-of-holding"],
     ...(id.startsWith("hall") ? [[CANDY, id + ":magic-item:candy-of-strength"]] : [])]); // a candy is a magic item of 5e: the entry that was a plain item in an earlier version is not the one
   for (const own of ["Somebody of my own", "My aunt's bag"]) assert.equal(rows.find(r => r.name === own).key, null, own + " is nobody's");
