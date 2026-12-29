@@ -117,3 +117,17 @@ test("classes, conditions, NPCs, effects and packs added to a game go into the c
   // a game that has none of them names them, and takes nothing out
   copyPack(to, path.join(root, "new")); game.entries = []; assert.ok(look().only.includes("Lamplighter")); const next = Send.look({ from: path.join(root, "new"), to, game }); assert.deepEqual([next.items, next.only], [[], []], "a new game of the campaign has nothing of its own");
 });
+
+test("monster scaling and map encounters go into the campaign: the saved game's over its copy's, a monster of the builder's list by its name", t => {
+  const root = tmp(t), [from, to] = ["game", "library"].map(n => path.join(root, n)); for (const d of [from, to]) copyPack(STARTER, d);
+  const wait = monster => ({ entries: [{ monster, spawn: { schemaVersion: 1, spawn: { mode: "fixed", count: 2 } } }], start: "arrive" });
+  Creator.putScaling(from, { settings: { schemaVersion: 1, mode: "custom", difficulty: "story", encounters: { Hall: wait("srd-5-1:monster:ogre"), Road: wait("srd-5-1:monster:goblin") } } });
+  const profile = { ...JSON.parse(fs.readFileSync(path.join(from, "content", "monster-profiles", fs.readdirSync(path.join(from, "content", "monster-profiles"))[0]), "utf8")), name: "Mire Hound" };
+  const game = { creatures: [{ id: "a".repeat(32), name: "Mire Hound", note: "Big dog.", profile }], entries: [], maps: [], scaling: { schemaVersion: 1, difficulty: "hard", encounters: { Hall: wait("a".repeat(32)) } } };
+  const seen = Send.look({ from, to, game }), item = seen.items.find(i => i.key === "scaling"); assert.equal(item.change, "new");
+  Send.send({ from, to, game, keys: ["scaling"], seen: seen.seen, sessions: [] });
+  const out = JSON.parse(fs.readFileSync(path.join(to, "content", "scaling.json"), "utf8"));
+  assert.equal(out.difficulty, "hard"); assert.equal(out.mode, "custom"); assert.equal(out.encounters.Hall.entries[0].monster, "campaign:monster:mire-hound"); assert.equal(out.encounters.Road.entries[0].monster, "srd-5-1:monster:goblin");
+  assert.ok(!Send.look({ from, to, game }).items.some(i => i.key === "scaling"), "not offered again");
+  assert.deepEqual(Creator.putScaling(to, { settings: null }), { settings: null }); assert.ok(!fs.existsSync(path.join(to, "content", "scaling.json")));
+});

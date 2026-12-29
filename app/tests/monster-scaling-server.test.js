@@ -135,3 +135,51 @@ test("Christmas: monsters of the campaign's levels take a difficulty and a DM's 
   await s.dm({ type: "scalingSet", scope: "game", settings: custom({ difficulty: "hard" }) }); assert.equal((await place())[0].hpMax, Math.round(own[0].hpMax * 1.15));
   await s.dm({ type: "scalingSet", scope: "game", settings: custom({ monsters: { [id]: { scaling: table({ 1: { maxHp: 77 } }) } } }) }); assert.ok((await place()).every(k => k.hpMax === 77));
 });
+
+// ---------- the encounter of a map ----------
+const wait = extra => ({ schemaVersion: 1, encounters: { "01 Other": { entries: [{ monster: GOBLIN, spawn: spawn({ mode: "dice", dice: { count: 2, sides: 2 }, rollPer: "hero", divisor: 1, rounding: "floor", minimum: 2, maximum: { type: "perHero", count: 2 } }) }, { monster: OGRE, spawn: spawn({ mode: "fixed", count: 1 }), fixed: true }], difficulty: "hard", start: "arrive", ...extra } } });
+async function waiting(t, extra) {
+  const f = await game(t); await f.dm({ type: "autoFight", on: true });
+  for (const [i, n] of [["a", "One"], ["b", "Two"]]) await f.dm({ type: "sheet", owner: "Player " + n, sheet: sheet("hero-00" + i, "Hero " + n, { room: HALL }) });
+  await f.set("game", wait(extra)); f.go = (id, url) => f.dm({ type: "room", id, url }); return f;
+}
+test("an encounter saved for a map comes by itself with its own dice and difficulty, grows with a later hero, and comes once, also after a restart", async t => {
+  const f = await waiting(t); assert.equal((await f.foes()).length, 0, "nothing before the heroes get there");
+  const goblins = l => l.filter(k => /Goblin/.test(k.name)), ogres = l => l.filter(k => /Ogre/.test(k.name));
+  await f.go("hero-00a", OTHER); let foes = await f.foes();
+  assert.deepEqual([goblins(foes).length, ogres(foes).length], [2, 1], "two for one hero, the most its rule lets come, and the exact number");
+  assert.ok(foes.every(k => k.map === OTHER && k.stat)); assert.equal(goblins(foes)[0].hpMax, 8, "7 at Hard"); assert.equal(ogres(foes)[0].hpMax, 59, "fixed numbers");
+  await f.go("hero-00b", OTHER); foes = await f.foes();
+  assert.equal(goblins(foes).length, 4, "two more for the second hero"); assert.equal(ogres(foes).length, 1, "an exact number does not grow");
+  for (const k of foes) await f.dm({ type: "remove", id: k.id });
+  await f.restart(); for (const url of [HALL, OTHER]) for (const id of ["hero-00a", "hero-00b"]) await f.go(id, url);
+  assert.equal((await f.foes()).length, 0, "it comes once");
+});
+test("an encounter for the DM to build does not come by itself, one that was built does not come again, and bad ones are refused", async t => {
+  const f = await waiting(t, { start: "dm" });
+  await f.go("hero-00a", OTHER); assert.equal((await f.foes()).length, 0);
+  await f.go("hero-00a", HALL); const g = await waiting(t); await g.dm({ type: "encounterBuild", map: OTHER, entries: [{ monster: OGRE, spawn: spawn({ mode: "fixed", count: 1 }) }] });
+  await g.go("hero-00a", OTHER); assert.equal((await g.foes()).length, 1);
+  for (const bad of [{ start: "sometime" }, { difficulty: "silly" }, { entries: [] }, { entries: [{ monster: "x y" }] }, { entries: Array.from({ length: 13 }, () => ({ monster: GOBLIN })) }]) assert.equal((await g.action({ type: "scalingSet", scope: "game", settings: wait(bad) }))[0], 400, JSON.stringify(bad).slice(0, 60));
+  assert.equal((await g.view()).game.encounters["01 Other"].start, "arrive", "refused ones change nothing");
+});
+test("without a DM a map's encounter comes too", async t => {
+  const f = await fixture(t, { configuration: null, env: { AUTO_STEP_MS: "60000", AUTO_GONE_MS: "60000", AUTO_DM_IDLE_MS: "1" } });
+  await f.dm({ type: "sheet", owner: "Player One", sheet: sheet("hero-00a", "Hero One", { room: HALL }) });
+  await f.dm({ type: "scalingSet", scope: "game", settings: wait() }); await f.dm({ type: "exitsShown", on: true }).catch(() => {});
+  await f.dm({ type: "room", id: "hero-00a", url: OTHER }); await f.sync(f.watcher); assert.equal(f.watcher.state().tokens.filter(k => /Ogre/.test(k.name)).length, 1);
+});
+test("in a Create session the settings are the campaign's: a new game of it starts with them, and its DM can change them for that game", async t => {
+  const { apiFixture } = require("./api-test-kit.js"), f = await apiFixture(t), H = { "content-type": "application/json" }, json = r => r.json();
+  const ref = (await json(await f.get("/api/library/campaigns")))[0].ref, first = await f.screen("dm", "First"); let last = { "x-connection": first.id };
+  const open = async (campaign, mode) => { const r = await f.post("/api/games", { campaign, mode }, { ...H, ...last }), { game, dmKey } = await json(r); assert.equal(r.status, 201); const dm = await f.screen("dm", "Dana", "&gamekey=" + encodeURIComponent(dmKey)); last = { "x-game-key": dmKey }; return { game, key: { ...H, "x-connection": dm.id, "x-game-key": dmKey }, view: async () => json(await f.get("/api/scaling", { "x-connection": dm.id })) }; };
+  const copy = await json(await f.post("/api/library/campaigns/duplicate", { ref, title: "Our tale" }, { ...H, "x-connection": first.id }));
+  const made = await open(copy.ref || copy.campaign.ref, "authoring"), v = await made.view(); assert.equal(v.authoring, true); assert.equal(v.campaign, null);
+  const map = v.rooms[0].name, settings = { schemaVersion: 1, mode: "custom", difficulty: "story", encounters: { [map]: { entries: [{ monster: OGRE }], start: "arrive" } } };
+  const put = body => f.post("/api/creator/scaling", body, made.key);
+  assert.equal((await put({ settings: { ...settings, difficulty: "silly" } })).status, 400); assert.equal((await put({})).status, 400); assert.equal((await made.view()).campaign, null);
+  const r = await put({ settings }); assert.equal(r.status, 200, await r.clone().text()); assert.equal((await made.view()).campaign.difficulty, "story");
+  assert.equal((await f.post("/api/games/" + made.game.id + "/save-to-library", {}, made.key)).status, 200);
+  const played = await open(made.game.campaign.ref), seen = await played.view(); assert.equal(seen.authoring, false); assert.equal(seen.game, null); assert.deepEqual(seen.campaign.encounters, settings.encounters);
+  assert.equal((await f.post("/api/creator/scaling", { settings: null }, played.key)).status, 200); assert.equal((await played.view()).campaign, null, "this game's own copy only");
+});

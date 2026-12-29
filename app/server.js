@@ -10238,9 +10238,9 @@ function encounterData() {
   encounterFile = { key, data };
   return data;
 }
-const encounterTable = map => { const data = encounterData(); return data ? Encounters.tableFor(data, map) : null; };
+const encounterTable = map => { const own = mapEncounterTables(map); if (own) return own[0]; const data = encounterData(); return data ? Encounters.tableFor(data, map) : null; };
 // every table that names the map: several creatures may share it (the first roams it; one with an area keeps to that)
-const encounterTables = map => { const data = encounterData(); return data ? Encounters.tablesFor(data, map) : []; };
+const encounterTables = map => { const own = mapEncounterTables(map); if (own) return own; const data = encounterData(); return data ? Encounters.tablesFor(data, map) : []; };
 const encounterOwn = (t, map, tables) => t.map === map && tables.some(x => x.name === t.encounter);
 // What the travel screen says of a road's roll: with a table of its own there is nothing for the DM to roll or to read.
 const roadRoll = (map, roll) => encounterTable(map) ? { due: false, words: "The table rolls for this road and places whatever is there when the group arrives." } : roll;
@@ -10257,8 +10257,8 @@ function encounterComes(map, tables = encounterTables(map)) {
 // The maps where that is so, for the DM's screen: it asks before a button sends heroes there. Which creatures and how many
 // stays unknown until the dice are rolled.
 function encounterMaps() {
-  const data = state.autoFight === false ? null : encounterData(); if (!data) return [];
-  return [...new Set(data.tables.flatMap(t => Object.keys(t.maps)))].filter(map => encounterComes(map));
+  if (state.autoFight === false) return []; const data = encounterData() || { tables: [] }, own = typeof mapEncounterMaps === "function" ? mapEncounterMaps() : [];
+  return [...new Set([...own, ...data.tables.flatMap(t => Object.keys(t.maps))])].filter(map => encounterComes(map));
 }
 // The journey's roll for a group of hero sheets going to a map: null when the map has no table, or the table has rolled for it
 // before: what still stands there waits where it is, and a map that was cleared stays clear.
@@ -10275,6 +10275,7 @@ function encounterAhead(map, heroes, at, walking) {
   // the first road a party walks always has a fight; after it, and for heroes the DM sends, the dice decide
   const sure = !room.once && !!walking && state.autoFight !== false && !state.roadMet;
   if (walking && !room.once) state.roadMet = true;
+  if (table.own) return { table, map, level, parts: mapEncounterParts(tables, map, { level, heroes: heroes.length, at }) };
   return { table, map, level, parts: Encounters.generateAll(tables, map, { level, heroes: heroes.length, party: all.length, from: at ? { x: at.x[0], y: at.y[0] } : null, sure, spawn: table => scaleSpawn(map, table.creature, level), ...openGround(map, at) }, n => crypto.randomInt(1, n + 1)) };
 }
 // A hero who was not counted when a map's creatures were put down brings their own (a d4, halved) on getting there, while any
@@ -10291,8 +10292,9 @@ function encounterJoin(sh, map) {
   if (!table || !up.length || table.maps[map].one) return;
   const level = (up.find(t => t.stat) || {}).stat?.L || state.campaign.lockL || averageLevel(state.sheets.filter(s => !s.role));
   const token = state.tokens.find(t => t.sheetId === sh.id && t.map === map), from = token && { x: token.x, y: token.y };
+  if (table.own) return void encounterArrives({ table, map, level, more: sh.name, parts: mapEncounterParts(tables, map, { level, heroes: 1, party: counted.length, at: from && { x: [from.x], y: [from.y] }, standing: up }) });
   const rule = scaleSpawn(map, table.creature, level); if (rule && rule.rule && (rule.rule.spawn.mode === "fixed" || rule.rule.spawn.rollPer === "group")) return; // so many for the whole group, however many heroes
-  const parts = Encounters.generateAll(tables, map, { level, heroes: 1, from, sure: true, spawn: table => scaleSpawn(map, table.creature, level), ...openGround(map, from && { x: [from.x], y: [from.y] }) }, n => crypto.randomInt(1, n + 1), "roaming");
+  const parts = Encounters.generateAll(tables, map, { level, heroes: 1, from, sure: true, spawn: table => { const set = scaleSpawn(map, table.creature, level); return set && set.rule ? { ...set, room: Math.max(0, EncounterSpawn.limit(set.rule, { heroes: counted.length, level, most: set.most }) - up.filter(t => t.encounter === table.name).length) } : set; }, ...openGround(map, from && { x: [from.x], y: [from.y] }) }, n => crypto.randomInt(1, n + 1), "roaming");
   if (up.every(t => t.hidden && t.ambush)) for (const p of parts) p.rolled.group = "ambush"; // they lie in wait with the others
   encounterArrives({ table, map, level, parts, more: sh.name });
 }
@@ -10343,7 +10345,7 @@ function encounterArrives(ahead) {
   for (const p of parts) encounterPlaced({ table: p.table, map: ahead.map, level: ahead.level, rolled: p.rolled });
   const kept = parts.filter(p => p.rolled.count > 0).map(({ table, rolled }) => ({ creature: table.creature, count: rolled.count, ...(rolled.number ? { number: rolled.number, dice: rolled.numberDice.n + "d" + rolled.numberDice.die } : {}), ...(rolled.area ? { chamber: true } : {}), ...(rolled.group === "ambush" ? { hidden: true } : {}) }));
   if (!kept.length) return;
-  const lead = parts.find(p => !p.rolled.area), text = Encounters.words(kept, lead && { rolls: lead.rolled.countRolls, ...(lead.rolled.rule ? { rule: lead.rolled.rule } : {}), die: lead.table.dice.count, one: !!lead.table.maps[ahead.map].one, capped: !!lead.rolled.capped }, ahead.more);
+  const lead = parts.find(p => !p.rolled.area && !(p.table.own && parts.length > 1)), text = Encounters.words(kept, lead && { rolls: lead.rolled.countRolls, ...(lead.rolled.rule ? { rule: lead.rolled.rule } : {}), die: lead.table.dice.count, one: !!lead.table.maps[ahead.map].one, capped: !!lead.rolled.capped }, ahead.more);
   const was = ahead.more ? (state.appeared || {})[ahead.map] : null;
   state.appeared = { ...(state.appeared || {}), [ahead.map]: { list: [...(was ? was.list : []), ...kept], text: [was && was.text, text].filter(Boolean).join(" ") } };
   if (text) { (appearedTell.due = appearedTell.due || []).push({ map: ahead.map, text }); setImmediate(appearedTell); }
@@ -10382,6 +10384,7 @@ function encounterPlaced(ahead) {
     roomFor("tokens", state.tokens.length);
     const t = { id: crypto.randomUUID(), url: require("./engine/picture-url.js").pictureUrl(table.token), name: table.creature, kind: "monster", owner: "", sheetId: "", map,
       ...encounterSquare(map, spot, rolled.chamber && rolled.chamber[i]), size: 1, hidden: rolled.group === "ambush", ...(rolled.group === "ambush" ? { ambush: true } : {}), conds: [], encounter: table.name, ...(rolled.passive && rolled.box ? { waits: rolled.box } : {}) };
+    if (table.own && table.own.brew) { const { size: _s, ...was } = t; placeHomebrew(t, table.own.brew); t.name = was.name; }
     state.tokens.push(t);
     // a creature with forms takes the form of the ground it stands on, quietly: nothing changed that anyone had seen
     const forms = typeof CREATURE_FORMS !== "undefined" ? CREATURE_FORMS : [], who = forms.length ? CreatureForms.identify(t, forms) : null;
@@ -10392,7 +10395,8 @@ function encounterPlaced(ahead) {
       if (form?.entryRoll && rolled.element) t.form = { creature: who.creature.creature, tag: form.tag, auto: true, rolled: { n: rolled.element, ...(form.entryRoll.results?.[rolled.element - 1] ? { result: form.entryRoll.results[rolled.element - 1] } : {}) } };
     }
     const plain = packProfileFor(t);
-    if (plain) { const n = Math.max(1, state.sheets.filter(s => heroCounts(s) && (s.room || state.map) === map).length), p = scaleLock(t, { L: level, heroes: n, count: rolled.count }) || plain; CreatureProfiles.lock(t, p, { L: level, heroes: n }); if (alone() && state.autoFight !== false && n < 3 && !scaledBudget(t)) packEase(t, n / 3, 0); } // few heroes: a smaller fight
+    if (plain) { const n = Math.max(1, state.sheets.filter(s => heroCounts(s) && (s.room || state.map) === map).length), p = scaleLock(t, { L: level, heroes: n, count: rolled.count, ...(table.own ? { own: table.own } : {}) }) || plain; CreatureProfiles.lock(t, p, { L: level, heroes: n }); if (alone() && state.autoFight !== false && n < 3 && !scaledBudget(t)) packEase(t, n / 3, 0); }
+    else if (table.own && profileOf(t.name)) { const s = Scaling.build(profileOf(t.name).data, level), n = Math.max(1, state.sheets.filter(s => heroCounts(s) && (s.room || state.map) === map).length); t.hpMax = t.hp = s.hp; const p = scaleLock(t, { L: level, heroes: n, count: rolled.count, own: table.own }); if (p) CreatureProfiles.lock(t, p, { L: level, heroes: n }); } // few heroes: a smaller fight
   }
   say(`${label}: ${rolled.count} ${table.creature}${rolled.count > 1 ? " tokens" : ""}, ${rolled.area ? "waiting in its chamber" : rolled.group === "ambush" ? "hidden in ambush" : rolled.behaviour.toLowerCase()}, level ${level}. Dice: d${table.dice.encounter} ${rolled.encounter}, ${rolled.rule ? "how many (" + rolled.rule + ")" : "d" + table.dice.count} ${rolled.countRolls.join(" + ") || "without dice"}${rolled.rule ? "" : " (each halved"}${rolled.rule ? "" : (rolled.capped ? ", at most " + table.perHero + " for each hero" : "") + ")"}, d${table.dice.behaviour} ${rolled.behaviourRoll}${rolled.number ? `, its share ${rolled.numberDice.n}d${rolled.numberDice.die} ${rolled.number}${rolled.total ? " of " + rolled.total + " in all" : ""}` : ""}.`);
 }
@@ -11436,12 +11440,18 @@ function scaleResolve(src, choice, { L, heroes, count, override }) {
   const r = MonsterScaling.resolve(src.base, { level: L, heroes, count, scaling: choice.scaling, difficulty: D, override }), out = { ...r, checked: CreatureProfiles.check(r.profile), budget, difficulty: D.name };
   if (of.size > 200) of.clear(); of.set(key, out); return out;
 }
+// the same choice with an encounter's own difficulty in place of the settings'
+function scaleHarder(choice, name, settings) {
+  if (!name) return choice; const difficulty = MonsterScaling.difficulty(name, settings.presets);
+  return { ...choice, difficulty, changed: !!choice.scaling || Object.entries(MonsterScaling.difficulty()).some(([k, v]) => !["name", "count", "most"].includes(k) && difficulty[k] !== v) };
+}
 // how many of the same monster stand on its map, itself among them
 const scaleMates = (t, id, L) => Math.max(1, state.tokens.filter(o => o === t || (o.map === t.map && isFoeToken(o) && standing(o) && (scaleSource(o, L) || {}).id === id)).length);
-function scaleFor(t, { L, heroes, count, force = false }) {
-  const settings = scaleSettings(t.map); if (settings.mode === "off" && !force) return null;
-  const src = scaleSource(t, L); if (!src || (settings.mode === "authored" && !src.base.scaling && !force)) return null;
-  const choice = MonsterScaling.choose(settings, src.id, src.base.scaling); if (t.group && !choice.scaling && !force) return null; // a lair's group keeps its own ruling, with the difficulty on top (groupNumbers)
+// own: what the encounter of its map says of it, { fixed, difficulty }
+function scaleFor(t, { L, heroes, count, force = false, own = {} }) {
+  if (own.fixed) return null; const settings = scaleSettings(t.map); if (settings.mode === "off" && !force && !own.difficulty) return null;
+  const src = scaleSource(t, L); if (!src || (settings.mode === "authored" && !src.base.scaling && !force && !own.difficulty)) return null;
+  const choice = scaleHarder(MonsterScaling.choose(settings, src.id, src.base.scaling), own.difficulty, settings); if (t.group && !choice.scaling && !force) return null; // a lair's group keeps its own ruling, with the difficulty on top (groupNumbers)
   if (!choice.changed && !(force && src.formula)) return null;
   try { return { ...scaleResolve(src, choice, { L, heroes, count: count || (choice.scaling && choice.scaling.method === "budget" ? scaleMates(t, src.id, L) : 0) }), id: src.id }; } catch (e) { console.error(`${t.name} was not scaled: ${e.message}`); return null; }
 }
@@ -11510,6 +11520,41 @@ function scaleSpawn(map, name, level) {
   if (typeof CONTENT === "undefined") return null;
   const c = MonsterScaling.choose(scaleSettings(map), scaleId(name), null), { count: times, most } = c.difficulty; return c.spawn || times !== 1 || most ? { rule: c.spawn, times, most, level } : null;
 }
+// ----- the encounter of a map (settings.encounters, by the map's name) -----
+function mapEncounter(map) {
+  if (typeof CONTENT === "undefined") return null; const all = scaleSettings(map).encounters; if (!Object.keys(all).length) return null;
+  const m = catalog().maps.find(m => m.url === map); return m && Object.hasOwn(all, m.name) ? all[m.name] : null;
+}
+const mapEncounterMaps = () => { if (typeof CONTENT === "undefined") return []; const all = scaleSettings(state.map).encounters; return Object.keys(all).length ? catalog().maps.filter(m => Object.hasOwn(all, m.name) && all[m.name].start === "arrive").map(m => m.url) : []; };
+// One that comes by itself, as tables like those of content/encounters.json, so that it is met, placed, told and fought like theirs. It takes the
+// place of the campaign's own table for that map. own: { rule, fixed, difficulty, brew }. A monster that is gone is left out, and said in the log.
+var mapTables = new WeakMap();
+function mapEncounterTables(map) {
+  const e = mapEncounter(map); if (!e || e.start !== "arrive") return null;
+  const had = mapTables.get(e), names = gameCreatures().map(c => c.id).join(); if (had && had.map === map && had.names === names) return had.tables;
+  const tables = e.entries.flatMap((x, i) => {
+    let src; try { src = scaleById(x.monster, 1); if (src.villain) throw Error("the end of the campaign has rules of its own"); } catch (err) { console.error(`The encounter of ${map} leaves out ${x.monster}: ${err.message}`); return []; }
+    const m = src.brew ? null : catalog().monsters.find(m => Scaling.key(m.name) === Scaling.key(src.base.name)), name = m && m.tokenName || src.base.name;
+    return [{ name: "Map encounter " + (i + 1), creature: name, token: m && m.token ? m.token : PictureUrl.letterUrl(name), dice: { encounter: 20, count: 4, behaviour: 6 }, outcomes: [{ from: 1, to: 20, kind: "patrol" }], behaviours: [{ text: "Waiting", group: "guarding" }], maps: { [map]: { once: true, grid: [20, 20] } },
+      own: { id: src.id, spawn: x.spawn || null, fixed: !!x.fixed, difficulty: e.difficulty, brew: src.brew } }];
+  });
+  mapTables.set(e, { map, names, tables: tables.length ? tables : null }); return tables.length ? tables : null;
+}
+const ONE_COMES = { schemaVersion: 1, spawn: { mode: "fixed", count: 1, minimum: 0, maximum: { type: "none" } } };
+// What comes: every kind by its own rule. standing: for a hero who gets there later, the creatures still up; the group's dice are not rolled again,
+// and no more come than the rule lets for all the heroes (party).
+function mapEncounterParts(tables, map, { level, heroes, party = heroes, at, standing: up }) {
+  const settings = scaleSettings(map), ground = openGround(map, at);
+  return tables.flatMap(table => {
+    const { own } = table, set = scaleHarder(MonsterScaling.choose(settings, own.id, null), own.difficulty, settings), { count: times, most } = set.difficulty; let rule = own.spawn || set.spawn || ONE_COMES, room;
+    if (up) {
+      if (rule.spawn.mode === "fixed" || rule.spawn.rollPer === "group") return [];
+      room = Math.max(0, EncounterSpawn.limit(rule, { heroes: party, level, most }) - up.filter(t => t.encounter === table.name).length); rule = { ...rule, spawn: { ...rule.spawn, minimum: 0 } };
+    }
+    const rolled = Encounters.generate(table, map, { heroes, from: at ? { x: at.x[0], y: at.y[0] } : null, sure: true, spawn: () => ({ rule, times, most, level, room }), ...ground }, n => crypto.randomInt(1, n + 1));
+    return rolled.count ? [{ table, rolled }] : [];
+  });
+}
 // ----- the DM's panel -----
 function scaleMonsters() {
   const all = catalog().monsters, seen = new Set(), out = [], add = (id, name, from) => { if (!seen.has(id)) { seen.add(id); out.push({ id, name, from }); } };
@@ -11530,7 +11575,7 @@ function scaleById(id, L) {
 }
 function scalingView() {
   const all = plainRecord(state.scaling) ? state.scaling : {}, f = fightLevel(state.map);
-  return { schemaVersion: MonsterScaling.SCHEMA, campaign: scaleCampaign(), game: scaleOwn(all.game), maps: Object.fromEntries(Object.entries(plainRecord(all.maps) ? all.maps : {}).map(([k, v]) => [k, scaleOwn(v)]).filter(([, v]) => v)),
+  return { schemaVersion: MonsterScaling.SCHEMA, authoring: !!GAME_RECORD && GAME_RECORD.mode === "authoring", campaign: scaleCampaign(), game: scaleOwn(all.game), maps: Object.fromEntries(Object.entries(plainRecord(all.maps) ? all.maps : {}).map(([k, v]) => [k, scaleOwn(v)]).filter(([, v]) => v)),
     monsters: scaleMonsters(), rooms: catalog().maps.map(m => { const { L, heroes } = fightLevel(m.url); return { url: m.url, name: m.name, level: L, heroes }; }), level: f.L, heroes: f.heroes };
 }
 // A checked profile as it is written in a file, for a screen to check with the same code.
@@ -11588,7 +11633,7 @@ function scaledEncounter(a, who) {
   for (const e of a.entries) {
     if (!plainRecord(e)) throw Error("A kind of monster is { monster, spawn }.");
     const src = scaleById(e.monster, L); if (src.villain) throw Error(`${src.base.name} is placed from the monster list: the end of the campaign has rules of its own.`);
-    const choice = MonsterScaling.choose(settings, src.id, src.base.scaling); if (D) choice.difficulty = D;
+    const choice = scaleHarder(MonsterScaling.choose(settings, src.id, src.base.scaling), a.difficulty, settings);
     if (e.scaling === "fixed") { choice.scaling = null; choice.difficulty = { ...MonsterScaling.difficulty(), count: choice.difficulty.count, most: choice.difficulty.most }; }
     else if (e.scaling !== undefined) { const r = MonsterScaling.validate(e.scaling, src.base); if (!r.scaling) throw Error(src.base.name + ": " + r.findings.find(x => x.severity === "error").message); choice.scaling = r.scaling.enabled && r.scaling.method !== "fixed" ? r.scaling : null; }
     let rule = choice.spawn || { schemaVersion: 1, spawn: { mode: "fixed", count: 1, minimum: 0, maximum: { type: "none" } } };
@@ -11620,6 +11665,7 @@ function scaledEncounter(a, who) {
     }
   } catch (e) { state.homebrewCreatures = before; if (before === undefined) delete state.homebrewCreatures; state.scaledCreatures = scaledBefore; if (scaledBefore === undefined) delete state.scaledCreatures; throw e; }
   state.tokens.push(...placed);
+  if (mapEncounterTables(a.map) && !(state.rolledRooms || []).includes(a.map)) state.rolledRooms = [...(state.rolledRooms || []), a.map]; // the DM built it: it does not come a second time
   const text = `Encounter for ${heroes} ${heroes === 1 ? "hero" : "heroes"}, level ${L}${D ? ", " + MonsterScaling.DIFFICULTY[D.name] : ""}: ${said.join("; ")}.${hidden ? " All placed hidden: right-click to reveal." : ""}`;
   chat({ sys: true, secret: true, text: "🔒 " + text }); return { message: text };
 }
@@ -14865,6 +14911,7 @@ function creatorRoute(req, res, url, p) {
   }
   if (p === "/api/creator/validate") return req.method === "GET" ? guard(() => json(200, Creator.validatePack(CONTENT, { available: library.collections(), unwritten }))) : refuse(405, "METHOD_NOT_ALLOWED", "Use GET.");
   if (p === "/api/creator/settings") return post(input => { Creator.putSettings(CONTENT, input, unwritten); return { campaign: Creator.getSettings(CONTENT, unwritten) }; });
+  if (p === "/api/creator/scaling") return post(input => Creator.putScaling(CONTENT, input)); // monster scaling and the maps' encounters
   if (p === "/api/creator/creature") return post(input => ({ creature: Creator.putCreature(CONTENT, input) }));
   if (p === "/api/creator/monsters") return post(input => ({ creatures: Creator.putMonsters(CONTENT, input) }), null, CREATOR_MONSTERS_BYTES); // whole stat blocks (engine/monster-statblock.js)
   if (p === "/api/creator/creature/remove") return post(input => Creator.removeCreature(CONTENT, input));

@@ -136,7 +136,7 @@ function generate(table, map, { heroes, from, sure: told, grid, open, area, spaw
   // "perHero": the campaign's own limit, at most so many of it for each hero going
   if (table.perHero && out.count > table.perHero * Math.max(1, heroes || 1)) { out.count = table.perHero * Math.max(1, heroes || 1); out.capped = true; }
   const set = spawn && !at.one ? spawn(table) : null, party = Math.max(1, heroes || 1);
-  if (set && set.rule) { const r = Spawn.roll(set.rule, { heroes: party, level: set.level, times: set.times, most: set.most }, roll); out.count = r.count; out.countRolls = r.rolls; out.rule = Spawn.words(set.rule); delete out.capped; }
+  if (set && set.rule) { const r = Spawn.roll(set.rule, { heroes: party, level: set.level, times: set.times, most: set.most }, roll); out.count = r.count; out.countRolls = r.rolls; out.rule = Spawn.words(set.rule); delete out.capped; if (set.room !== undefined) out.count = Math.min(out.count, set.room); }
   else if (set) out.count = Math.max(1, Math.min(MAX_GROUP, table.perHero ? table.perHero * party : set.most ? Spawn.forAll(set.most, party) : MAX_GROUP, Math.round(out.count * set.times)));
   if (at.one) out.count = 1;
   out.behaviourRoll = roll(table.dice.behaviour);
