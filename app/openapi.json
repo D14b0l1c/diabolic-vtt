@@ -13998,7 +13998,7 @@
                       "items": {
                         "type": "string"
                       },
-                      "description": "names of what can only be in a game"
+                      "description": "names of what was added to the game and cannot be used, so it cannot go"
                     },
                     "seen": {
                       "type": "string",

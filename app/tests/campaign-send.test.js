@@ -11,6 +11,7 @@ const Package = require("../engine/campaign-package.js");
 const Creator = require("../engine/campaign-creator.js");
 const { copyPack } = require("../engine/game-library.js");
 const Send = require("../engine/campaign-send.js");
+const Brew = require("../engine/homebrew-builder.js");
 const { apiFixture } = require("./api-test-kit.js");
 
 const STARTER = path.join(__dirname, "..", "..", "VTT Engine", "Starter Campaign"), H = { "content-type": "application/json" }, json = r => r.json();
@@ -82,10 +83,10 @@ test("a campaign that came with the server is not changed: the changes go into a
 test("what was changed on both sides is marked, a Create session keeps its own work, and a refused thing changes nothing", t => {
   const root = tmp(t), [from, to, session] = ["game", "library", "session"].map(n => path.join(root, n)); for (const d of [from, to, session]) copyPack(STARTER, d);
   Creator.putCreature(to, wraith); Creator.putCreature(from, { ...wraith, hp: 30 }); Creator.putCreature(session, { ...wraith, hp: 44 }); Creator.putHandout(to, { name: "Only there", text: "x" });
-  const game = { creatures: [{ id: "a", name: "Mire Hound", note: "Big dog.", profile: { ...JSON.parse(fs.readFileSync(path.join(from, "content", "monster-profiles", "Bog Wraith.json"), "utf8")), name: "Mire Hound" } }], entries: [{ kind: "condition", id: "c", name: "Soaked", data: { text: "Wet." } }], maps: [] };
+  const game = { creatures: [{ id: "a", name: "Mire Hound", note: "Big dog.", profile: { ...JSON.parse(fs.readFileSync(path.join(from, "content", "monster-profiles", "Bog Wraith.json"), "utf8")), name: "Mire Hound" } }], entries: [{ kind: "spell", id: "c", name: "Broken", data: { level: 77 } }], maps: [] };
   const seen = Send.look({ from, to, game, since: 0 });
   assert.deepEqual(seen.items.map(i => [i.name, i.change, i.newer]), [["Bog Wraith", "changed", true], ["Mire Hound", "new", false]]);
-  assert.deepEqual([seen.only, seen.kept], [["Only there"], ["Soaked"]]);
+  assert.deepEqual([seen.only, seen.kept], [["Only there"], ["Broken"]]);
   assert.equal(Send.look({ from, to, game, since: Date.now() + 1e6 }).items[0].newer, false);
   const out = Send.send({ from, to, game, keys: seen.items.map(i => i.key), seen: seen.seen, sessions: [session] });
   assert.deepEqual([out.sent, out.left], [["Bog Wraith", "Mire Hound"], 1]);
@@ -97,4 +98,22 @@ test("what was changed on both sides is marked, a Create session keeps its own w
   const before = [read(to), read(session)], again = Send.look({ from, to, game, since: 0 });
   assert.throws(() => Send.send({ from, to, game, keys: again.items.map(i => i.key), seen: again.seen, sessions: [session] }), e => e.code === "NAME_TAKEN"); assert.deepEqual([read(to), read(session)], before);
   assert.deepEqual(fs.readdirSync(root).sort(), ["game", "library", "session"]);
+});
+
+test("classes, conditions, NPCs, effects and packs added to a game go into the campaign, with what they need", t => {
+  const root = tmp(t), [from, to, session] = ["game", "library", "session"].map(n => path.join(root, n)); for (const d of [from, to, session]) copyPack(STARTER, d);
+  const all = Brew.readCampaign(fs.readFileSync(path.join(__dirname, "..", "..", "docs", "homebrew-samples", "lamp-keepers.json"), "utf8")).entries, named = n => all.find(e => e.name === n), have = d => Creator.readHomebrew(d).entries;
+  const satchel = named("Keeper's Satchel"), lens = named("Signal Lens"), entries = JSON.parse(JSON.stringify(all)), game = { creatures: [], entries, maps: [] }, look = () => Send.look({ from, to, game });
+  const send = names => { const s = look(); return Send.send({ from, to, game, keys: s.items.filter(i => names.includes(i.name)).map(i => i.key), seen: s.seen, sessions: [session] }); };
+  const first = look(); assert.deepEqual(first.kept, []); assert.deepEqual(first.items.map(i => i.name).sort(), all.map(e => e.name).sort());
+  send(["Keeper's Satchel"]); for (const d of [to, session]) assert.deepEqual(have(d).map(e => e.name).sort(), ["Keeper's Satchel", "Signal Lens"], "with what the pack holds");
+  assert.ok(!look().items.some(i => ["Keeper's Satchel", "Signal Lens"].includes(i.name)), "what came along is not offered again");
+  send(all.map(e => e.name)); assert.deepEqual(look().items, []); assert.equal(Creator.validatePack(to).ok, true); for (const n of ["Lamplighter", "Mira Tallow", "Tar-soaked", "Steady Light"]) assert.ok(have(to).some(e => e.name === n), n);
+  // what a thing needs is there otherwise: it is changed only when it is ticked too
+  entries.find(e => e.id === satchel.id && e.kind === "item").data.text = "Heavier."; entries.find(e => e.id === lens.id && e.kind === "item").data.text = "Cracked.";
+  assert.deepEqual(look().items.map(i => [i.name, i.change]).sort(), [["Keeper's Satchel", "changed"], ["Signal Lens", "changed"]]);
+  send(["Keeper's Satchel"]); assert.deepEqual(look().items.map(i => i.name), ["Signal Lens"]); assert.equal(have(to).find(e => e.id === lens.id).data.text, lens.data.text);
+  send(["Signal Lens"]); assert.equal(have(to).find(e => e.id === lens.id).data.text, "Cracked.");
+  // a game that has none of them names them, and takes nothing out
+  copyPack(to, path.join(root, "new")); game.entries = []; assert.ok(look().only.includes("Lamplighter")); const next = Send.look({ from: path.join(root, "new"), to, game }); assert.deepEqual([next.items, next.only], [[], []], "a new game of the campaign has nothing of its own");
 });

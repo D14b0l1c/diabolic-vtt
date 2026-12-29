@@ -861,4 +861,4 @@ function validatePack(dir, { available = CampaignCollections.builtIn(), unwritte
 
 module.exports = { LIMITS, PROFILES, FEATURE_LABELS, SKILL_NAMES, CLASS_IDS, CreatorError, fileName, getSettings, putSettings, putPicture, removePicture, listPictures, putHandout, removeHandout, listHandouts,
   putCreature, putMonsters, listCreatures, removeCreature, listEvents, putEvent, removeEvent, RULE_FORM, listGoals, putGoal, listRules, putRule, addRule, removeRule, hasHomebrew, addHomebrew, validatePack, folderBytes,
-  readEvents, writeEvents, readRules, writeRules, writeAtomic, writeJson }; // for campaign-send.js, which writes the same files
+  readEvents, writeEvents, readRules, writeRules, readHomebrew, writeAtomic, writeJson }; // for campaign-send.js, which writes the same files

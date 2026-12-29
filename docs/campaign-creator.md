@@ -26,9 +26,9 @@ What the DM made or changed while playing can go into the campaign too, so that 
 - **Put the ticked ones into** the campaign. New games of it have them; games already started stay as they are.
 - **Make a new campaign with the ticked ones:** a copy of the campaign, with a title of its own. The campaign itself stays as it is. For a campaign that came with the server this is the only way, since it cannot be changed.
 
-What can go: the title, look and features; maps with their walls, doors, lights and drawings; monsters and people with their pictures; events and goals; handouts and house rules; items, spells and other options; what belongs to each map; and what was added to the game from the Monster Builder and the Homebrew Builder.
+What can go: the title, look and features; maps with their walls, doors, lights and drawings; monsters and people with their pictures; events and goals; handouts and house rules; items, spells and other options; what belongs to each map; and what was added to the game from the Monster Builder and the Homebrew Builder, classes, conditions, NPCs and effects included. What such a thing needs goes along when the campaign has none of it.
 
-What never goes: heroes, tokens and where they stand, hit points, notes pinned on the map, chat, explored ground, and character sheets of monsters and people made in play. Classes, conditions, NPCs and effects of the Homebrew Builder can only be in a game; the list names them.
+What never goes: heroes, tokens and where they stand, hit points, notes pinned on the map, chat, explored ground, and character sheets of monsters and people made in play.
 
 - Nothing is taken out of the campaign. What only the library has is named and stays: it may have been removed in this game, or added to the library after the game began.
 - What was changed in the library after the game began is marked and not ticked. If it is ticked, the game's version takes its place.

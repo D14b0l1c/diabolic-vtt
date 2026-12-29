@@ -83,7 +83,7 @@
     const groups = [...new Set(out.items.map(i => i.group))], title = out.campaign.title, own = out.campaign.own;
     const about = i => [i.note, i.change === "new" ? "new" : "changed", i.newer ? "the library's own was changed later" : ""].filter(Boolean).join(", ");
     const names = (list, say) => list.length ? `<details><summary>${esc(say)}</summary><p class="hint">${list.slice(0, 60).map(esc).join(", ")}${list.length > 60 ? " and " + (list.length - 60) + " more" : ""}</p></details>` : "";
-    const rest = names(out.only, some(out.only.length, "thing") + " only the library has. " + (out.only.length === 1 ? "It stays" : "They stay") + " there.") + names(out.kept, some(out.kept.length, "thing") + " that can only be in a game");
+    const rest = names(out.only, some(out.only.length, "thing") + " only the library has. " + (out.only.length === 1 ? "It stays" : "They stay") + " there.") + names(out.kept, some(out.kept.length, "thing") + " of this game that cannot be used, so not put into a campaign either");
     if (!out.items.length) return `<p>${esc(title)} in the library has everything this game has.</p>${rest}`;
     return `${out.items.some(i => i.newer) ? `<p class="hint">What was changed in the library after this game began is not ticked. If you tick it, this game's version takes its place.</p>` : ""}
       <div id="creatorSend">${groups.map(g => `<fieldset class="creator-send"><legend>${esc(g)}</legend>${out.items.map((i, n) => i.group === g ? `<label><input type="checkbox" value="${n}"${i.newer ? "" : " checked"}> ${esc(i.name)} <small>${esc(about(i))}</small></label>` : "").join("")}</fieldset>`).join("")}</div>${rest}

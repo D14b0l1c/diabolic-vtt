@@ -200,6 +200,13 @@ function campaignFile(entries, { credit = "", things = [] } = {}) {
 }
 // Who of these cannot do without the thing with this key
 const needing = (entries, key) => entries.filter(e => ownRefs(e).includes(key));
+// What this one cannot do without, of these: straight away or through another
+function needs(t, entries) {
+  const out = [], seen = new Set([keyOf(t)]);
+  add(t);
+  function add(e) { for (const r of ownRefs(e)) { const o = !seen.has(r) && entries.find(x => keyOf(x) === r); if (o) { seen.add(r); out.push(o); add(o); } } }
+  return out;
+}
 
 // How a campaign keeps anything else, among its rules options (content/rules-catalog.json).
 function forCampaign(t) {
@@ -209,4 +216,4 @@ function forCampaign(t) {
   return told.length ? { ...option, text: [option.text, told.join("\n")].filter(Boolean).join("\n\n") } : option;
 }
 
-module.exports = { SOURCE, NAMESPACE, KINDS, LIMITS, BuilderError, check, open, table, arrive, originals, whole, licenseOf, file, inGame, placed, keptWhole, readCampaign, campaignFile, needing, forCampaign, entryOf, keyOf };
+module.exports = { SOURCE, NAMESPACE, KINDS, LIMITS, BuilderError, check, open, table, arrive, originals, whole, licenseOf, file, inGame, placed, keptWhole, readCampaign, campaignFile, needing, needs, forCampaign, entryOf, keyOf };

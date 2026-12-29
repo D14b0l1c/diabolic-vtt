@@ -144,15 +144,30 @@ function rules(from) {
       Creator.writeRules(dir, file);
     } }));
 }
-// Things of the Homebrew Builder that were added to the game. kept: those a campaign has no place for (classes, conditions...)
-function things(list, kept) {
-  return (Array.isArray(list) ? list : []).filter(record).flatMap(t => {
-    let option = null; try { option = HomebrewBuilder.forCampaign(t); } catch {}
-    if (!option) { kept.push(String(t.name || "A thing").slice(0, 80)); return []; }
-    const find = dir => Creator.readRules(dir).entries.find(o => o.kind === option.kind && o.name.toLowerCase() === option.name.toLowerCase());
-    return [{ key: "thing:" + t.kind + ":" + t.id, group: "Items, spells and other options", name: option.name, note: kindName(t.kind), is: same(option), file: RULES, there: dir => { const o = find(dir); return o ? bareRule(o) : null; }, write: dir => { Creator.addRule(dir, option, { replace: true }); } }];
+// Things of the Homebrew Builder: those added to the game (list), and those its campaign brings (content/homebrew.json), which goes after them as
+// it does in play (builderEntriesRaw in server.js). A campaign has a thing whole, in that file, or as a rules option (builder-kinds.js toCampaign).
+// kept: those that cannot be used as they are
+const HOMEBREW = "content/homebrew.json", bareThing = e => same([e.kind, e.name, !!e.dmOnly, e.data]);
+function things(from, list, kept) {
+  const own = (Array.isArray(list) ? list : []).filter(record), has = new Set(own.map(HomebrewBuilder.keyOf)), all = [...own, ...Creator.readHomebrew(from).entries.filter(e => !has.has(HomebrewBuilder.keyOf(e)))];
+  return all.flatMap(t => {
+    // a monster is among them for the NPC that uses its numbers
+    let option = null; const whole = t.kind === "monster" || HomebrewBuilder.keptWhole(t); try { HomebrewBuilder.campaignFile([...HomebrewBuilder.needs(t, all), t]); if (!whole) option = HomebrewBuilder.forCampaign(t); } catch { kept.push(String(t.name || "A thing").slice(0, 80)); return []; }
+    const held = dir => { const l = Creator.readHomebrew(dir).entries; return l.find(e => e.kind === t.kind && e.id === t.id) || l.find(e => e.kind === t.kind && e.name.toLowerCase() === t.name.toLowerCase()); };
+    const listed = dir => option && Creator.readRules(dir).entries.find(o => o.kind === option.kind && o.name.toLowerCase() === option.name.toLowerCase()), is = bareThing(t);
+    return [{ key: "thing:" + t.kind + ":" + t.id, group: "Items, spells and other options", name: t.name, note: kindName(t.kind), is,
+      there: dir => { const e = held(dir); if (e) return bareThing(e); const o = listed(dir); return o ? bareRule(o) === same(option) ? is : bareRule(o) : null; },
+      fileIn: dir => held(dir) ? HOMEBREW : RULES,
+      // what it needs comes along when the campaign has none of it; one that is there otherwise is a thing of the list of its own
+      write(dir) {
+        if (!whole && !held(dir)) return void Creator.addRule(dir, option, { replace: true });
+        const there = new Set(Creator.readHomebrew(dir).entries.map(HomebrewBuilder.keyOf));
+        try { Creator.addHomebrew(dir, [t, ...HomebrewBuilder.needs(t, all).filter(e => !there.has(HomebrewBuilder.keyOf(e)))], { replace: true }); }
+        catch (e) { if (e instanceof HomebrewBuilder.BuilderError) refuse(e.message, e.code, e.status); throw e; }
+      } }];
   });
 }
+const homebrewOnly = (to, from, list) => { const has = new Set([...(Array.isArray(list) ? list : []).filter(record), ...Creator.readHomebrew(from).entries].flatMap(e => [HomebrewBuilder.keyOf(e), e.kind + "/" + String(e.name).toLowerCase()])); return Creator.readHomebrew(to).entries.filter(e => !has.has(HomebrewBuilder.keyOf(e)) && !has.has(e.kind + "/" + e.name.toLowerCase())).map(e => e.name); };
 
 function materials(from) {
   const read = dir => { const raw = jsonOf(at(dir, RoomMaterials.FILE)); return raw && record(raw.rooms) ? raw : { version: 1, rooms: {} }; };
@@ -196,11 +211,11 @@ function setUp(dir, url, text) { const env = JSON.parse(text); env.map = url; Cr
 // ---------- both together ----------
 // game: { creatures, entries, maps } beside the folder: the things the saved game holds (state.builderCreatures, state.builderEntries), the maps
 function everything(from, game, { kept = [], sent = () => {} } = {}) {
-  return [...settings(from), ...maps(game.maps || [], sent), ...materials(from), ...creatures(from), ...added(game.creatures), ...events(from), ...handouts(from), ...rules(from), ...things(game.entries, kept)];
+  return [...settings(from), ...maps(game.maps || [], sent), ...materials(from), ...creatures(from), ...added(game.creatures), ...events(from), ...handouts(from), ...rules(from), ...things(from, game.entries, kept)];
 }
 // What differs. from: the game's copy of its campaign; to: the campaign in the library; since: when the game began (ms).
 // { items: [{ key, group, name, note?, change: "new" | "changed", newer }], only: names of what the campaign has and the game has not,
-//   kept: names of what a campaign has no place for, seen }. newer: the library's own was written after the game began, so the game's may
+//   kept: names of what was added to the game and cannot be used, seen }. newer: the library's own was written after the game began, so the game's may
 // be the older one. seen: a mark for send(), another one as soon as anything here is not as it was.
 function look({ from, to, game, since = 0 }) {
   const kept = [], items = [], mark = [], done = new Set();
@@ -210,7 +225,7 @@ function look({ from, to, game, since = 0 }) {
     const file = t.fileIn ? t.fileIn(to) : t.file, note = t.detail ? t.detail(to) : t.note;
     items.push({ key: t.key, group: t.group, name: t.name, ...(note ? { note } : {}), change: there === null ? "new" : "changed", newer: there !== null && !!file && timeOf(at(to, file)) > since });
   }
-  const only = [...materials(to), ...creatures(to), ...events(to), ...handouts(to), ...rules(to)].filter(t => t.there(from) === null).map(t => t.name);
+  const only = [...materials(to), ...creatures(to), ...events(to), ...handouts(to), ...rules(to)].filter(t => t.there(from) === null).map(t => t.name).concat(homebrewOnly(to, from, game.entries));
   return { items, only, kept, seen: sha(JSON.stringify(mark)).slice(0, 32) };
 }
 // The things with these keys into the campaign at `to`. sessions: the folders of its Create sessions, which are written into the library when
