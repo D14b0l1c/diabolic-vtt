@@ -197,3 +197,15 @@ test("the DM reads how strong a ruling is beside the hero's own attack; a player
   assert.ok(yard.foe.ac > 5); assert.ok(Number.isFinite(yard.foe.skills.Athletics)); assert.ok(!JSON.stringify(f.one.messages).includes('"yard"'));
   const v = await f.view(); assert.deepEqual(v.yard.heroes.map(x => x.name).sort(), ["Hero A", "Hero B"]); assert.equal(v.yard.foe.name, "Grumble");
 });
+
+test("a player cannot pick what hurts another hero; when the DM rules it, that hero's sheet takes the damage", async t => {
+  const f = await table(t, { die: 15 }), other = f.token("Hero B"), hp = () => f.watcher.state().sheets.find(s => s.name === "Hero B").hp, full = hp();
+  await f.dm({ type: "move", id: other.id, x: 0.275, y: 0.525 }); await f.dm({ type: "move", id: f.token("Hero A").id, x: 0.225, y: 0.525 }); await f.sync(f.watcher, f.one);
+  const m = await f.monster(0.225, 0.575); await f.fight(); const foes = (await f.look(m.id)).choices, thrown = foes.find(c => c.name === "Throw what is at hand"); assert.ok(thrown, "at a monster it is offered");
+  const names = (await f.look(other.id)).choices.map(c => c.name); assert.ok(!names.includes("Throw what is at hand")); assert.ok(names.includes("Push it back"), names.join());
+  assert.match((await f.post({ type: "improvDo", key: thrown.key, targetId: other.id })).message, /cannot do that now/); assert.equal(hp(), full);
+  await f.post({ type: "improvAsk", said: "I throw a mug at my friend's head", targetId: other.id }); const ask = f.watcher.state().improv.asks[0];
+  await f.dm({ type: "improvRule", id: ask.id, answer: "yes", ruling: { name: "Throw a mug", kind: "attack", ability: "str", trained: true, cost: "action", target: "creature", range: 20, success: [{ do: "damage", dice: "1d4", type: "bludgeoning", to: "target" }] } }); await f.sync(f.watcher, f.one);
+  const done = await f.post({ type: "improvDo", askId: ask.id }), hurt = Number((/for (\d+) damage/.exec(done.message) || [])[1]);
+  assert.ok(hurt > 0, done.message); assert.equal(hp(), full - hurt, done.message); assert.equal(f.at(other.id).hpMax, other.hpMax, "nothing of a monster is written on the hero's token");
+});

@@ -17,11 +17,12 @@ const { apply } = require("../engine/scene-commands.js");
 const { compile } = require("../engine/scene-compile.js");
 const { apiFixture, until } = require("./api-test-kit.js");
 
+const { kindOfName } = require("../engine/improvised-actions.js");
 const T = 1024, kits = Kits.load(path.join(__dirname, "..", "client", "map-kits"), { size: b => ({ width: b.readUInt32BE(16), height: b.readUInt32BE(20) }) });
 const board = (columns, rows, more = {}) => Scene.validateScene({ schemaVersion: 1, boardId: "b", role: "tactical", grid: { columns, rows, feetPerSquare: 5, pixelsPerSquare: 20 }, frame: { datumId: "ground", originElevationFt: 0, axisSign: 1 }, packRefs: [],
   layers: [{ id: "ground", order: 0 }, { id: "furniture", order: 10 }, { id: "structure", order: 20 }], entities: [], ...more });
 
-test("every surroundings can be drawn, on the smallest board and on a large one, and changes nothing in play but the light", () => {
+test("every surroundings can be drawn, on the smallest board and on a large one, and changes nothing in play but the light and what heroes can use", () => {
   assert.equal(new Set(Environment.PRESETS.map(p => p.id)).size, Environment.PRESETS.length);
   for (const g of Environment.GROUPS) assert.ok(Environment.PRESETS.some(p => p.group === g), g);
   const art = new Set(kits.flatMap(k => k.assets.map(a => k.id + "/" + a.id)));
@@ -30,7 +31,9 @@ test("every surroundings can be drawn, on the smallest board and on a large one,
     const empty = board(columns, rows, { environmentId: p.id, ambient: p.light, frame: Environment.frameOf(p) }), { scene } = apply(empty, Core.starter(empty, p, kits));
     assert.deepEqual(Kits.missing(kits, scene, null), [], p.id); assert.equal(scene.entities.length, 1 + p.shapes.length + p.things.length);
     for (const e of scene.entities.filter(e => e.kind === "prop")) for (const q of Core.outline(scene, e, n => kits.flatMap(k => k.assets.map(a => [k.id + "/" + a.id, a.squares])).find(x => x[0] === n)[1])) assert.ok(q[0] >= 0 && q[1] >= 0 && q[0] <= columns * T && q[1] <= rows * T, p.id + ": " + e.asset + " reaches off the board");
-    const setup = s => compile(s, { map: "/map-uploads/a.png" }).configuration; assert.deepEqual(setup(scene), setup(board(columns, rows, { ambient: p.light })), p.id);
+    const setup = s => compile(s, { map: "/map-uploads/a.png" }).configuration, { usable = [], ...drawn } = setup(scene); assert.deepEqual(drawn, setup(board(columns, rows, { ambient: p.light })), p.id);
+    // a barrel that stands on the board is a barrel heroes can use (docs/improvised-actions.md); it blocks nothing and lights nothing
+    assert.deepEqual(usable.map(u => u.id), scene.entities.filter(e => e.kind === "prop" && kindOfName(e.asset.split("/")[1].replace(/-/g, " "))).map(e => "drawn-" + e.id), p.id);
     assert.ok(Environment.PRESETS.length < 60 && Environment.tell({ environment: p.id, frame: scene.frame }).startsWith(p.words));
   }
   assert.deepEqual(Core.starter(board(5, 5), Environment.of("reef"), []), null, "a server without the art draws nothing");

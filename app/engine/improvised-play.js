@@ -179,7 +179,10 @@ function create(api) {
   // ----- what a player's screen is told -----
   const openAsk = heroId => (looked().asks || []).filter(x => x.heroId === heroId);
   const thingOf = (url, a) => (a.thingId ? thingsOn(url).find(t => t.id === a.thingId) || null : null);
-  const offered = k => { const s = settings(), here = nearest(k, thingsOn(k.token.map).filter(t => !t.hidden && api.sees(k.token, t))); return { s, here, list: [...rulings().filter(a => !a.thing || here.some(t => t.kind === a.thing)), ...(s.suggestions ? here.flatMap(t => Rules.actionsOfThing(t, s)) : [])].filter(a => usable(a, s)) }; };
+  // what would hurt a hero or an ally on purpose is not a player's to pick: only a DM's own ruling does that. (A push is, and so
+  // is a fire that catches whoever stands near it: the guide says both.)
+  const harmsFriend = (k, a) => k.target !== k.token && !api.isFoe(k.target) && a.target === "creature" && (a.kind === "attack" || [...a.success, ...a.failure, ...((a.partial || {}).effects || [])].some(e => (e.do === "damage" || e.do === "fall") && e.to !== "self" && e.to !== "area"));
+  const offered = k => { const s = settings(), here = nearest(k, thingsOn(k.token.map).filter(t => !t.hidden && api.sees(k.token, t))); return { s, here, list: [...rulings().filter(a => !a.thing || here.some(t => t.kind === a.thing)), ...(s.suggestions ? here.flatMap(t => Rules.actionsOfThing(t, s)) : [])].filter(a => usable(a, s) && !harmsFriend(k, a)) }; };
   function row(k, a, s, thing) {
     const d = Rules.describe({ ...a, ...(a.jump ? { dc: leap(k, a, s).dc } : {}) }, s, { level: k.level, heroDc: heroDc(k, a) }), jump = leap(k, a, s), hit = caught(k, a, thing).filter(t => !t.hidden).map(t => t.name);
     if (jump && jump.sure) d.roll = `No roll: you can leap ${jump.can} feet`;
