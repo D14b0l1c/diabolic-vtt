@@ -4,19 +4,49 @@ The Campaign Creator makes a campaign inside the running Diabolic VTT: no files 
 
 ## The way through
 
-1. **Join as DM**, then **Create**. The wizard has four steps: title and description; rules (Fifth edition 2014) and look (colours); features (the seven switches a campaign can turn on or off); a review. **Create session** starts a working game on a new draft campaign.
-2. In the session the DM's menu shows **Creator** and **Save to library**. The Creator panel has nine tabs:
-   - **Campaign:** title, description, rules, colours, features, vision at the start.
-   - **Maps:** upload a map picture (20 MB at most), open it in the Map Builder to set the grid, walls, doors, lights and vision, or remove it.
-   - **Monsters and NPCs:** a form for armor class, hit points, attack bonus, save DC, abilities, up to three attacks and a power; a token picture. A creature with an attack gets a creature profile, so its attack buttons roll in the tabletop with its numbers at levels 1 to 20. **Build a full monster** and **Import monsters** make one from a whole stat block instead: see the [monster builder](monster-builder.md).
-   - **Encounter:** put a group of one creature, hidden, on a map. A new game of the campaign starts with it there.
-   - **Handouts:** text handouts and picture handouts, shown to players by the DM.
-   - **Events:** the area events the DM's Events panel offers in play: when it happens, read aloud, what to do, **Won when** (for a fight that need not end with every monster down; the DM sees it while the fight runs and after it, players never), a check, a reward.
-   - **Goals:** what the heroes are to do, chapter by chapter: the goal, whether the story needs it or it is a side goal, when it opens, what the players are told, how it is reached, the reward, and optionally when it opens or is done by itself.
-   - **Rules:** house rules in words, and the campaign's own races, subclasses, backgrounds, items, magic items, weapons, armor, spells, feats and abilities.
-   - **Check and export:** checks the whole campaign and lists what is wrong or worth a look.
-3. **Save to library** writes the campaign to the library (`templateVersion` goes up). It then appears under **Start** with the shipped campaigns. A game started from it keeps its own copy and its own saves; saving the campaign later never changes a started game.
-4. **Export** (on the dashboard, beside each campaign) downloads a ZIP; **Import** loads one, checked first, under a new id when needed.
+1. **Join as DM**, then **Create or import**, and choose one:
+   - **Create a campaign** asks for four things: its name, and whether to begin with an empty campaign or a copy of one in the library; rules (Fifth edition 2014) and look (colours); features (the seven switches a campaign can turn on or off); a review. A copy brings its own look and features, so those steps are left out. **Create campaign** opens a Create session on it, with the Creator at **Maps**.
+   - **Import a campaign** takes a ZIP: **Choose** the file, **Check** what is in it (its title, which can be changed; how many maps, monsters and so on; what is left out and what is worth a look), **Add this campaign**, then **Start a game** or **Look through it and change it**. Nothing is added before that button. See [Bringing in a ZIP](#bringing-in-a-zip).
+2. In the session the **Creator** goes step by step: **Name**, **Maps**, **Monsters and people**, **Place them**, **Story**, **Rules and items**, **Check and play**. A tick marks a step that has something in it, **Next** or **Skip for now** goes on, and any step can be opened at any time. What was typed and not kept is asked about once before a step is left. The Creator opens where it was left, so it goes on after the Map Builder.
+3. **Save and start a game**, in the last step, saves the campaign to the library, checks it, closes the session and starts a new game of it, with its join code. It needs one map. **Save to library** alone keeps the campaign for later.
+4. To stop in the middle, leave: the work stays in the session. **Go on** (a campaign not saved yet) or **Edit**, beside the campaign, opens that same session again, a campaign not saved yet at the first step that is still empty. A new session is made only when there is none that can still be saved to the campaign, or when this browser does not have its DM key.
+
+### Adding and changing later
+
+A campaign that was imported is as open as one made here, at every point:
+
+- **While it is brought in:** its title in the Check step, and **Look through it and change it** as soon as it is added.
+- **In the library:** **Edit**, beside the campaign, at any time. Games started before keep the campaign they have; new ones have the change. A campaign that came with the server is changed in a copy (**Duplicate**, or **Create a campaign** beginning with a copy).
+- **While a game of it is played:** **Add or change** in the DM's menu opens the same steps for this game. What is added is there at once, for this game alone: each game has its own copy of its campaign, and the one in the library stays as it is. **Open in the Map Builder** there shows the building tools in this game until the page is loaded again. The server's first game, which plays the mounted campaign itself, does not have the button.
+
+The words and choices of the way are in `app/client/campaign-flow.js`. It adds no way of its own to store a campaign: it uses the routes below.
+
+The steps hold these parts:
+
+- **Campaign:** title, description, rules, colours, features, vision at the start.
+- **Maps:** upload a map picture (20 MB at most), open it in the Map Builder to set the grid, walls, doors, lights and vision, or remove it.
+- **Monsters and NPCs:** a form for armor class, hit points, attack bonus, save DC, abilities, up to three attacks and a power; a token picture. A creature with an attack gets a creature profile, so its attack buttons roll in the tabletop with its numbers at levels 1 to 20. **Build a full monster** and **Import monsters** make one from a whole stat block instead: see the [monster builder](monster-builder.md).
+- **Encounter:** put a group of one creature, hidden, on a map. A new game of the campaign starts with it there.
+- **Handouts:** text handouts and picture handouts, shown to players by the DM.
+- **Events:** the area events the DM's Events panel offers in play: when it happens, read aloud, what to do, **Won when** (for a fight that need not end with every monster down; the DM sees it while the fight runs and after it, players never), a check, a reward.
+- **Goals:** what the heroes are to do, chapter by chapter: the goal, whether the story needs it or it is a side goal, when it opens, what the players are told, how it is reached, the reward, and optionally when it opens or is done by itself.
+- **Rules:** house rules in words, and the campaign's own races, subclasses, backgrounds, items, magic items, weapons, armor, spells, feats and abilities.
+- **Check and export:** checks the whole campaign and lists what is wrong or worth a look.
+
+**Save to library** writes the campaign to the library (`templateVersion` goes up). It then appears under **Start** with the shipped campaigns. A game started from it keeps its own copy and its own saves; saving the campaign later never changes a started game.
+
+**Export** (on the dashboard, beside each campaign) downloads a ZIP that **Import a campaign** takes on any Diabolic VTT.
+
+On a server with [the builders](builder-library.md) (`BUILDERS=1`), **Add from your library** in **Monsters and people** and in **Rules and items** adds a copy of what was made on their pages. A map is added from the Map Builder's page.
+
+### Bringing in a ZIP
+
+- A ZIP made by **Export**, or a ZIP of a campaign's folder, the folder itself or what is in it.
+- What a computer or a notes program puts there by itself (`.DS_Store`, `__MACOSX`, `Thumbs.db`, `desktop.ini`, `.obsidian`) is passed over.
+- Other files a campaign does not use, such as a PDF, are named and left out. They are never written on the server.
+- A folder with no `campaign.json` is asked for a title. It then plays with every feature on, as a shipped campaign without one does.
+- A campaign that is there already is added beside it under an id of its own; the first one is not changed.
+- A ZIP that is damaged, too large, holds unsafe names or does not pass the [checks](#checks) is refused, with the reasons.
 
 ## Map materials
 
