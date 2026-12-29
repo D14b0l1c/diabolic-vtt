@@ -378,8 +378,6 @@
     {"file": "app/storage/own-campaigns.js", "function": "(top level)", "operations": ["database"], "data": ["database"], "calls": {"unseen: worker_threads": 1}},
     {"file": "app/storage/shipped-work.js", "function": "(top level)", "operations": ["database"], "data": ["database"], "calls": {"unseen: worker_threads": 1}},
     {"file": "app/storage/shipped.js", "function": "(top level)", "operations": ["database"], "data": ["database"], "calls": {"unseen: worker_threads": 1}},
-    {"file": "app/storage/own-campaigns.js", "function": "(top level)", "operations": ["database"], "data": ["database"], "calls": {"unseen: worker_threads": 1}},
-    {"file": "app/storage/own-campaigns-work.js", "function": "(top level)", "operations": ["database"], "data": ["database"], "calls": {"unseen: worker_threads": 1}},
     {"file": "app/storage/switch/last-try.js", "function": "forget", "operations": ["database-switch"], "data": ["before-database"], "calls": {"fs.rmSync": 1}},
     {"file": "app/storage/switch/to-database.js", "function": "remove", "operations": ["database-switch"], "data": ["before-database", "database"], "calls": {"fs.rmSync": 1}},
     {"file": "app/storage/switch/to-database.js", "function": "toDatabase", "operations": ["database-switch"], "data": ["before-database", "database"], "calls": {"fs.mkdirSync": 2, "fs.rmSync": 3}},
