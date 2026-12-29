@@ -205,7 +205,7 @@ searches, sorts or limits by. This is every table there is for content of a kind
 | `class_features` | one feature of a class or path, in order | level, name |
 | `background_details` | a background | tool and language choices, its feature |
 | `feat_details` | a feat | prerequisite |
-| `ability_details` | a rule or feature that has only a name and a text | |
+| `ability_details` | a rule or feature; what it does is in `definition_effects` | |
 | `condition_details` | a condition | number of levels, if it has any |
 | `condition_effects` | one thing a homebrew condition does, in order (step 6) | `does`, a word of the fixed list in `app/engine/homebrew-fields.js` |
 | `spell_details` | a spell | level, school, casting time, range, `verbal`, `somatic`, `material`, duration, concentration, ritual, damage type, attack, save |
@@ -221,6 +221,11 @@ searches, sorts or limits by. This is every table there is for content of a kind
 | `monster_details` | a monster | size, type, tags, class and level if it has one, armor class, hit points, speeds, abilities, challenge, XP, senses |
 | `monster_features` | one trait, action, reaction or legendary action, in order | section, name, and the level it comes at |
 | `npc_details` | somebody with a name of their own | race, class, level, role, armor class, hit points, where their numbers are |
+| `hazard_details` | a poison, a disease, a trap or a madness (step 9) | type, price, how it starts, how long it lasts, how it is found and taken away, save, difficulty: `dc`, or `dc_rule` in words when it grows |
+| `campaign_details` | a rule that a campaign made up, or a text that is only story (step 9) | group |
+| `definition_effects` | one thing that an entry of any kind does, in order (step 9) | operation, amount or dice, limits, action, uses, charges, save, how long, `used_up`, `stacks`, `source_file` |
+| `definition_effect_subjects` | one thing the effect is about (step 9) | `ability.str`, `fire`, `frightened`, `check.stealth` |
+| `definition_effect_levels` | what is different from a level on (step 9) | amount, dice, uses, range, targets |
 | `release_details` | that a release has all its rows here | which version of the code made them |
 
 - **One set of tables for all.** Every row begins with `release_id` and `public_id`, so it belongs to one version of one collection. The SRD and each campaign
@@ -228,13 +233,22 @@ searches, sorts or limits by. This is every table there is for content of a kind
 - **A game takes what it wants.** The DM of a game with the Halloween collection can also use the SRD or homebrew: a game names several releases.
 - **Made, not written.** `sqlite/details.js` makes the rows from the JSON, in the transaction that publishes the release. Triggers then refuse every change. An upgraded database
   gets the rows of the releases it already has when it opens, one release in one transaction; a stop in between goes on at the next start.
+- **What a thing does** is asked in one place for every kind. Which things of a release give Strength:
+
+  ```sql
+  SELECT d.kind, d.name, e.amount FROM definition_effects e JOIN definition_effect_subjects s USING (release_id, public_id, position)
+  JOIN definitions d USING (release_id, public_id) WHERE e.release_id = ? AND e.operation = 'add' AND s.subject = 'ability.str';
+  ```
+
+  The feats of a campaign have rows from the benefits in their stages. `effect_operations` and `condition_effects` stay beside it for what the tabletop itself carries out.
+- **Which kind has which table** follows [where the rules have a thing](../import-formats.md#where-a-thing-belongs). `campaign_details` alone is for what they do not have, and is shared by all campaigns too.
 - **An empty column** means that the entry does not say it, or says it in a way the column does not take. Nothing is refused for that. A challenge is a fraction, `1/4`
   as 1 and 4. The numbers of a campaign's monster grow with the party: armor class, hit points and challenge stay in its profile, and the columns are empty.
   The SRD's spells tell their damage, attack and save only in their text, so those three are empty there.
 - **A new standard field** in `app/engine/import-formats.js` needs a decision: a column, or `null` in `details.js`. A test fails until there is one. When the rows of
   the same data would change, raise `FORMAT` there: every database then makes its rows again.
 - **Lists.** `findDefinitions({ gameId, role, kind, text, filters })` answers the entries of one kind in the releases that a game uses, by name. Without `role: "dm"` it leaves out
-  what is `dmOnly`. The filters: a spell by `level`, `school`, `class`, `ritual`, `concentration`; a monster by `type`, `size`, `class`, `challenge`, `challengeFrom`, `challengeTo`; a magic item by
+  what is `dmOnly`, and always an entry that another one of its release `replaces`. The filters: a spell by `level`, `school`, `class`, `ritual`, `concentration`; a monster by `type`, `size`, `class`, `challenge`, `challengeFrom`, `challengeTo`; a magic item by
   `rarity`, `attunement`; an NPC by `race`, `class`; a subclass by `class`; a subrace by `race`; a weapon and an armor by `category`. Another name or value is refused.
 - **Check.** `checkDetails()` compares every row with what the JSON says and names what is missing or different. *(Not built: a page that shows these lists.)*
 
@@ -250,11 +264,12 @@ node tools/import_built_in_content.js --data <folder> --create   # makes a datab
 | Collection | Read from | What it has | License |
 |---|---|---|---|
 | `srd-5-1` | every file of `app/catalogs/srd-5.1/`; the races, classes, subclasses and the background of the engine | the row of the file without `id` and `name`, which the entry has; the rules in the fields of the [standard sheets](../import-formats.md) | CC BY 4.0 |
-| `winter-wonderland` | `campaigns/winter-wonderland/content/` | monsters (`{ "form": "levels", "profile": ... }`), people, magic items, items, and the feat of each manuscript | CC BY-NC 4.0 |
-| `halloween-haunted-mansion` | `app/monster-profiles/`; `campaigns/halloween-haunted-mansion/content/` | monsters (`{ "form": "formula", "profile": ... }`), people and items | CC BY-NC 4.0 |
+| `winter-wonderland` | `campaigns/winter-wonderland/content/` | monsters (`{ "form": "levels", "profile": ... }`), people, items, the relics and manuscripts as magic items, the feat of each manuscript, powers, two traps, and the campaign's own rules | CC BY-NC 4.0 |
+| `halloween-haunted-mansion` | `app/monster-profiles/`; `campaigns/halloween-haunted-mansion/content/` | monsters (`{ "form": "formula", "profile": ... }`), people, items, candy and Essences as magic items, the villain's powers, traps, and the campaign's own rules | CC BY-NC 4.0 |
 
 From a campaign's `content` folder come `rules-catalog.json`, the NPC sheets of `game-start.json`, what lies on the maps (`map-things.json`) with its cards (`room-materials.json`), the feats of `lore-boosts.json`,
 and `collection.json`: entries written by hand from what the notes clearly say. What they do not say, such as the race of an NPC or the rarity of a relic, is left out.
+The tabletop reads its own files (`candy.json`, `lore-boosts.json`, `villain-powers.json`, `room-checks.json`, the profiles and the `Power:` lines), not these entries. `app/tests/campaign-categories.test.js` compares the numbers of both.
 
 - **Keys** are those the [rules catalog](../rules-catalog.md) gives today. SRD monsters, which it does not offer, are `srd-5-1:monster:<id>`.
   A campaign monster's id comes from its file's name. The campaigns' monsters and people are `dmOnly`, and so are a
@@ -262,11 +277,11 @@ and `collection.json`: entries written by hand from what the notes clearly say. 
 - **SRD rows** keep every field as the file writes it, also empty ones. Two things are said in the rules catalog's words: a weapon's `kind` is
   `weaponKind`, and `tool`, `pack` or `mountOrVehicle` marks an item of those tables. Races, classes and backgrounds are engine code; the
   pack has a copy of them, made from that code. Only what the SRD 5.1 has is in it.
-- **Versions** are written by hand in `app/engine/built-in-packs.js`: `5.1-2` is the second extraction of the SRD 5.1, and a campaign is at `1.1.0`. After changing a file,
+- **Versions** are written by hand in `app/engine/built-in-packs.js`: `5.1-2` is the second extraction of the SRD 5.1, and a campaign is at `1.2.0`. After changing a file,
   raise the version of its collection before it is published again. Until then a database that has the old contents refuses the new ones
   (`VERSION_REUSED`), keeps what it has, and the report names the entries that differ. The application's own version would not do: it
   stays the same while files change, and changes while they do not.
-- **Earlier versions** stay as they are, in the games that use them. `5.1-2` has every entry of `5.1-1` unchanged, and each `1.1.0` every entry of `1.0.0`. `HOLDS` in the
+- **Earlier versions** stay as they are, in the games that use them. `5.1-2` has every entry of `5.1-1` unchanged, and a campaign's `1.2.0` every entry of its `1.0.0` and `1.1.0`: the candy that was an `item` is still there under that key, beside the magic item that `replaces` it. `HOLDS` in the
   same file says so, and a homebrew file that asks for the earlier version gets the later one.
 - **In the Workshop** the server does this itself when its database opens, for each collection whose version is not there with these contents. One
   that is refused is named in the server's log and holds nothing up. A game gets those its homebrew needs, and no list of the Workshop

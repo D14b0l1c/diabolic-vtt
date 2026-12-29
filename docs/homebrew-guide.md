@@ -38,6 +38,8 @@ you send the file from a page of its own and read there what they want different
 | a condition of your own, beside blinded, prone and the others | `condition` | the DM puts it on a token and takes it off. [What it does](workshop.md#conditions-of-your-own) you choose from a list; without that it is a label |
 | a kind of creature | `monster` | the DM places as many as they like. [The monster builder](monster-builder.md) writes this file for you |
 | one person with a name | `npc` | the DM places them once, with [a sheet of their own](workshop.md#npcs) and notes that only the DM sees |
+| a poison, a disease, a trap or a kind of madness | `poison`, `disease`, `trap`, `madness` | it is listed with the rules and features, with its saving throw and [what it does](import-formats.md#what-a-thing-does); the DM applies it |
+| a rule that only your campaign has, or a text that is only story | `mechanic`, `lore` | the same: something to look up |
 | a rule everybody should be able to look up | `ability` | a name and a text |
 
 Mark an entry `"dmOnly": true` beside its name when players must not see it. That hides it from their lists. It does not hide it from somebody you give the file to.

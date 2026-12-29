@@ -1,12 +1,13 @@
 "use strict";
 // The collections that come with the application, as content packs (docs/engineering/content-contract.md): the System Reference
-// Document 5.1, and what each of the two campaigns has of its own: monsters, people, items and feats. The parsed files go in, a pack
+// Document 5.1, and what each of the two campaigns has of its own: monsters, people, items, magic items, feats, powers, traps and rules. The parsed files go in, a pack
 // comes out, with every entry under the key it has today. Pure: app/storage/built-in.js reads the files. The server uses it when the
 // Workshop's database opens.
 const Contract = require("./content-contract.js");
 const CreatureProfiles = require("./creature-profiles.js");
 const Rulesets = require("./rulesets.js");
 const Npc = require("./npc.js");
+const ContentEffects = require("./content-effects.js");
 
 // The credit of LICENSE-SRD.md, word for word: it goes wherever the material goes.
 const SRD_CREDIT = 'This work includes material taken from the System Reference Document 5.1 ("SRD 5.1") by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. '
@@ -14,7 +15,7 @@ const SRD_CREDIT = 'This work includes material taken from the System Reference 
 // The terms of LICENSE-CONTENT, for what a campaign has of its own
 const original = (what, from) => ({ id: "CC-BY-NC-4.0", url: "https://creativecommons.org/licenses/by-nc/4.0/legalcode", redistribution: "with-attribution",
   attribution: `${what}, copyright (c) the Diabolic VTT author, under the Creative Commons Attribution-NonCommercial 4.0 International License: not for commercial use.\n\n${from}: ${SRD_CREDIT}` });
-const campaign = (name, version, form) => ({ version, name, author: "Diabolic VTT", entries: monsterEntries(form), license: original(name + " monsters, people, items and feats", "Names of spells, conditions and damage types, and the numbers of familiars"),
+const campaign = (name, version, form) => ({ version, name, author: "Diabolic VTT", entries: monsterEntries(form), license: original(name + " monsters, people, items, magic items, feats, powers, traps and rules", "Names of spells, conditions and damage types, and the numbers of familiars"),
   // the first version had the monsters alone. It is what a campaign folder with none of the other files still gives.
   first: { version: "1.0.0", license: original(name + " monsters", "Names of spells, conditions and damage types") } });
 
@@ -26,11 +27,11 @@ const COLLECTIONS = Object.freeze({
   "srd-5-1": { version: "5.1-2", name: "System Reference Document 5.1", author: "Wizards of the Coast LLC", entries: srdEntries,
     license: { id: "CC-BY-4.0", url: "https://creativecommons.org/licenses/by/4.0/legalcode", redistribution: "with-attribution",
       attribution: SRD_CREDIT + "\n\nChanges: extracted from the document and reformatted as data. These changes are not endorsed by Wizards of the Coast LLC." } },
-  "winter-wonderland": campaign("Winter Wonderland", "1.1.0", "levels"),
-  "halloween-haunted-mansion": campaign("Halloween Haunted Mansion", "1.1.0", "formula")
+  "winter-wonderland": campaign("Winter Wonderland", "1.2.0", "levels"),
+  "halloween-haunted-mansion": campaign("Halloween Haunted Mansion", "1.2.0", "formula")
 });
 // What a homebrew file asked of an earlier version it finds in these: { collection: { version: [the earlier versions it holds whole] } }.
-const HOLDS = Object.freeze({ "srd-5-1": { "5.1-2": ["5.1-1"] }, "winter-wonderland": { "1.1.0": ["1.0.0"] }, "halloween-haunted-mansion": { "1.1.0": ["1.0.0"] } });
+const HOLDS = Object.freeze({ "srd-5-1": { "5.1-2": ["5.1-1"] }, "winter-wonderland": { "1.1.0": ["1.0.0"], "1.2.0": ["1.0.0", "1.1.0"] }, "halloween-haunted-mansion": { "1.1.0": ["1.0.0"], "1.2.0": ["1.0.0", "1.1.0"] } });
 // Whether a release of a collection is one that a dependency accepts. A collection that is not the application's own holds nothing but itself.
 const accepts = (source, versions, version) => versions.includes(version) || (Object.hasOwn(HOLDS, source) && HOLDS[source][version] || []).some(v => versions.includes(v));
 
@@ -80,16 +81,19 @@ function monsterEntries(form) {
 //   lore-boosts     the feat that mastering a book gives
 // An entry is for the DM only when players would learn from it what they have not found yet: a person's sheet, a feat still in its book, and a
 // thing that is not lying in the open and that no quest names.
+// An entry whose kind was wrong in an earlier version stays as it was, for the games and the files that name it. The entry of the right
+// kind has its id and names it in "replaces": the lists have only that one.
 const CAMPAIGN_FILES = Object.freeze(["collection", "rules-catalog", "game-start", "map-things", "room-materials", "lore-boosts"]);
 const hidden = v => v ? { dmOnly: true } : {};
 function campaignEntries(own) {
-  const written = own.collection?.entries || [], names = new Set(written.map(e => e.name));
+  const written = own.collection?.entries || [], named = (...kinds) => new Set(written.filter(e => kinds.includes(e.kind) && !e.data.replaces).map(e => e.name));
+  const npcs = named("npc"), objects = named("item", "magic-item", "weapon", "armor"), learned = named("feat");
   const rules = (own["rules-catalog"]?.entries || []).map(({ kind, id, name, dmOnly, ...data }) => ({ kind, id, name, ...hidden(dmOnly), data }));
-  const people = (own["game-start"]?.sheets || []).filter(s => s.role === "npc" && !names.has(s.name)).map(s => ({ kind: "npc", id: idOf(s.name), name: s.name, dmOnly: true, data: Npc.fromSheet(s) }));
+  const people = (own["game-start"]?.sheets || []).filter(s => s.role === "npc" && !npcs.has(s.name)).map(s => ({ kind: "npc", id: idOf(s.name), name: s.name, dmOnly: true, data: Npc.fromSheet(s) }));
   const things = own["map-things"], cards = own["room-materials"]?.itemCards || {}, placed = Object.values(things?.maps || {}).flat().filter(t => t.item), quests = new Set((things?.quests || []).flatMap(q => q.counts || []));
-  const items = [...new Set([...Object.keys(cards), ...placed.map(t => t.item)])].filter(n => !names.has(n) && !rules.some(r => r.name === n))
+  const items = [...new Set([...Object.keys(cards), ...placed.map(t => t.item)])].filter(n => !objects.has(n) && !rules.some(r => r.name === n))
     .map(n => ({ kind: "item", id: idOf(n), name: n, ...hidden(!quests.has(n) && !placed.some(t => t.item === n && !t.hidden)), data: cards[n]?.text ? { text: cards[n].text } : {} }));
-  const feats = (own["lore-boosts"]?.books || []).filter(b => b.stages.some(s => s.stage === "mastered") && !names.has(b.boost))
+  const feats = (own["lore-boosts"]?.books || []).filter(b => b.stages.some(s => s.stage === "mastered") && !learned.has(b.boost))
     .map(b => ({ kind: "feat", id: idOf(b.boost), name: b.boost, dmOnly: true, data: { text: b.stages.map(s => `${s.name}. ${s.words}`).join("\n\n"), book: b.book, ...(b.study && { study: b.study }), stages: b.stages } }));
   return [...written, ...rules, ...people, ...items, ...feats];
 }
@@ -101,23 +105,28 @@ function build(id, files, own = null) {
   return { format: Contract.FORMAT, schemaVersion: Contract.SCHEMA_VERSION, source: { id, name, author, sharing: "shared" }, packVersion: version, ruleset: Rulesets.DEFAULT, license, entries: [...entries(files), ...(own ? campaignEntries(own) : [])] };
 }
 
-// A campaign's profile must be one the tabletop would play.
-const validators = Object.freeze({
+// What any entry does must be in order, whatever its kind is, and a campaign's profile must be one the tabletop would play.
+// (A condition has its effects in words, under the same name.)
+const effects = ({ kind, data }) => ContentEffects.check(kind === "condition" ? { ...data, effects: null } : data).map(f => ({ severity: "error", code: "BAD_VALUE", ...f }));
+const OWN = {
   npc: Npc.validate,
   monster({ data }) {
     let why = "It is not a creature profile.";
     return data.form !== "levels" || CreatureProfiles.check(data.profile, m => { why = String(m).replace(/^.* was left out: /, "The tabletop would not play this profile: "); }) ? [] : [{ severity: "error", code: "BAD_VALUE", path: "/data/profile", message: why }];
   }
-});
-// What an SRD entry names: the contents of an equipment pack, and the weapon or armor a magic item is made from. A published
-// release does not change, so they are read when it is published.
+};
+const ofEach = make => Object.freeze(Object.fromEntries(Contract.KINDS.map(kind => [kind, make(kind)])));
+const validators = ofEach(kind => entry => [...effects(entry), ...(OWN[kind]?.(entry) ?? [])]);
+// What an entry names: the contents of an equipment pack, the weapon or armor a magic item is made from, and for any kind the entries it
+// belongs to or stands for. A published release does not change, so they are read when it is published.
 const key = (kind, id) => Contract.formatKey({ namespace: Rulesets.get(Rulesets.DEFAULT).coreNamespace, kind, id });
-const references = Object.freeze({
+const NAMES = {
   npc: Npc.references,
   subrace: ({ data }) => [{ ref: key("race", data.subraceOf), relation: "race", path: "/data/subraceOf" }],
   subclass: ({ data }) => [{ ref: key("class", data.subclassOf), relation: "class", path: "/data/subclassOf" }],
   item: ({ data }) => (data.contents || []).map((c, i) => ({ ref: key("item", c.id), relation: "contains", path: `/data/contents/${i}/id` })),
   "magic-item": ({ data }) => (data.baseItem?.ids || []).map((id, i) => ({ ref: key(data.baseItem.kind === "weapon" ? "weapon" : "armor", id), relation: "base-item", path: `/data/baseItem/ids/${i}` }))
-});
+};
+const references = ofEach(kind => entry => [...(NAMES[kind]?.(entry) ?? []), ...ContentEffects.links(entry.data)]);
 
 module.exports = { COLLECTIONS, CAMPAIGN_FILES, SRD_CREDIT, HOLDS, accepts, build, validators, references };

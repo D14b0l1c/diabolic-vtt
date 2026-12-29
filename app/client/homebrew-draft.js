@@ -9,8 +9,8 @@
   if (typeof module === "object" && module.exports) module.exports = factory(require("../engine/homebrew-fields.js"), require("../engine/homebrew-text.js"), require("./import-gaps.js"), require("../engine/rulesets.js"));
   else root.HomebrewDraft = factory(root.HomebrewFields, root.HomebrewText, root.ImportGaps, root.Rulesets);
 })(typeof globalThis === "object" ? globalThis : this, function (Fields, Reader, Gaps, Rulesets) {
-  const KINDS = ["spell", "magic-item", "item", "weapon", "armor", "monster", "npc", "feat", "background", "race", "subclass", "class", "condition", "ability"];
-  const MANY = { spell: "Spells", "magic-item": "Magic items", item: "Items", weapon: "Weapons", armor: "Armor", monster: "Monsters", feat: "Feats", background: "Backgrounds", race: "Races", subclass: "Paths of classes", class: "Classes", ability: "Rules and features", effect: "Effects", npc: "NPCs", condition: "Conditions" };
+  const KINDS = ["spell", "magic-item", "item", "weapon", "armor", "monster", "npc", "feat", "background", "race", "subclass", "class", "condition", "ability", "poison", "disease", "trap", "madness", "mechanic", "lore"];
+  const MANY = { spell: "Spells", "magic-item": "Magic items", item: "Items", weapon: "Weapons", armor: "Armor", monster: "Monsters", feat: "Feats", background: "Backgrounds", race: "Races", subclass: "Paths of classes", class: "Classes", ability: "Rules and features", effect: "Effects", npc: "NPCs", condition: "Conditions", poison: "Poisons", disease: "Diseases", trap: "Traps", madness: "Madness", mechanic: "Campaign rules", lore: "Story texts" };
   const isObject = v => !!v && typeof v === "object" && !Array.isArray(v), errors = e => e.findings.filter(f => f.severity === "error"), count = (n, one, many = one + "s") => n + " " + (n === 1 ? one : many);
 
   const entry = e => ({ raw: { kind: e.kind, id: e.id, name: e.name || "", ...(e.dmOnly ? { dmOnly: true } : {}), data: isObject(e.data) ? e.data : {}, ...(e.left ? { left: e.left } : {}) }, page: e.page, source: e.source || "", findings: e.findings || [], typed: {}, skipped: [], off: !!e.off });

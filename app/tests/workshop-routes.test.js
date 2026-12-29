@@ -12,7 +12,7 @@ const { game } = require("./auth-kit.js");
 const AT = "/api/v1/workshop/capabilities";
 const on = (t, mode) => game(t, { mode, env: { WORKSHOP: "1" } });
 const code = body => body && body.error && body.error.code;
-const answer = (role, id = "main") => ({ version: 1, role, game: id, operations: role === "dm" ? ["capabilities", "imports"] : ["capabilities"], kinds: ["item", "spell", "weapon", "armor", "magic-item", "feat", "background", "race", "ability", "subclass", "class", "effect", "condition", "npc", "monster"], formats: ["homebrew-json", "csv", "rooms-zip", "bundle-zip"] });
+const answer = (role, id = "main") => ({ version: 1, role, game: id, operations: role === "dm" ? ["capabilities", "imports"] : ["capabilities"], kinds: ["item", "spell", "weapon", "armor", "magic-item", "feat", "background", "race", "ability", "subclass", "class", "effect", "condition", "npc", "monster", "poison", "disease", "trap", "madness", "mechanic", "lore"], formats: ["homebrew-json", "csv", "rooms-zip", "bundle-zip"] });
 
 test("the prefix is the Workshop's exactly", () => {
   for (const p of ["/api/v1/workshop", "/api/v1/workshop/", "/api/v1/workshop/capabilities"]) assert.equal(Workshop.owns(p), true, p);

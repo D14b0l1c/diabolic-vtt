@@ -41,9 +41,11 @@ A pack is one JSON file that holds one collection.
 | `assets` | Optional: a record of each picture or other file. Digest, type and size in bytes always; width and height for `image/...`. The record is a claim: whoever stores the file checks it, and decides which types are allowed *(not built)*. |
 | `entries` | Required, may be empty: `kind`, `id` (at most 60 characters), `name` (at most 120), `data` (an object), and optionally `dmOnly`. Leaving `dmOnly` out means the author does not ask to hide the entry; a kind may still be shown to the DM only. |
 
-**Kinds:** `item`, `weapon`, `armor`, `spell`, `ability`, `feat`, `class`, `subclass`, `race`, `background`, `condition`, `monster`, `companion`, `map`, `encounter`, `handout`, `magic-item`, `subrace`, `effect`, `npc`. The engine's own word for a monster, `creature`, is read as `monster`. A kind in this list is one a pack may hold; whether the tabletop can play it is up to its builder.
+**Kinds:** `item`, `weapon`, `armor`, `spell`, `ability`, `feat`, `class`, `subclass`, `race`, `background`, `condition`, `monster`, `companion`, `map`, `encounter`, `handout`, `magic-item`, `subrace`, `effect`, `npc`, `poison`, `disease`, `trap`, `madness`, `mechanic`, `lore`. The engine's own word for a monster, `creature`, is read as `monster`. A kind in this list is one a pack may hold; whether the tabletop can play it is up to its builder.
 
 **Limits:** 2000 entries, 20 levels of nesting in the whole file, 2000 rows in a list, 500 fields in an object, 16000 characters in a text, 120 in a field name, 20000 values in an entry, 400000 values and 10 million characters in a pack. The nesting, list, field and text limits are those of the [content catalog](../content-catalog.md). The character lists show names of up to 80 characters.
+
+**Which kind.** A thing goes where the SRD 5.1 has it, whatever campaign it is from; `mechanic` and `lore` are for what has no place there. The list is in [Where a thing belongs](../import-formats.md#where-a-thing-belongs).
 
 A field the contract does not know is kept and reported as a warning. `null` in an optional field is the same as leaving it out.
 
@@ -85,6 +87,20 @@ A hero or an NPC has a **name** of their own and a **race**, and may have a clas
 - What the notes do not say is left out, never guessed. Only the name is needed here; a homebrew file needs the race too, and may not have a `sheet`.
 - An NPC whom the players do not know, or whose text gives something away, has `dmOnly`: true for the whole entry. The one secret field inside an entry that players may see is `dmNotes`.
 - A pack without the kind is read exactly as before, with the same digest. How the Workshop takes one, and what the table does with it: [NPCs](../workshop.md#npcs).
+
+## Effects and links
+
+An entry of any kind may say in `data` what it does, and which entries it goes with. `app/engine/content-effects.js` checks these fields; [their words](../import-formats.md#what-a-thing-does) are the same for every kind.
+
+| Field | What it is |
+|---|---|
+| `effects` | What it gives or takes: each a `kind`, what it is about, how much, for how long, whether it is used up and whether it stacks. In a `condition` the name is taken: there it is words, and `does` is the data |
+| `partOf` | The key of the entry it belongs to, or a list: a power of a relic, a trick of a person |
+| `replaces` | The key of an entry of the same collection whose kind was wrong in an earlier version. That one stays as it was, so games and files that name it go on; lists leave it out |
+| `from` | The file of the campaign that says it |
+
+- A feat that has `stages` with `gives`, and an `effect` with its `operations`, need no `effects`: both are read as such.
+- A key never changes its kind. To put a thing in another kind, add an entry with the same id under the right one, and name the earlier one in `replaces`.
 
 ## Checking a pack
 
