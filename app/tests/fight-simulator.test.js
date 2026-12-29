@@ -114,3 +114,8 @@ test("a party rests only where the way there has a place for it", () => {
 test("a long rest gives all Hit Dice back in the app and half of them by the rules", () => {
   for (const [play, left] of [["app", 8], ["rules", 4]]) { const p = S.party(1, 8, {}); p[0].hd = 0; S.longRest(p, play); assert.equal(p[0].hd, left); }
 });
+test("a creature that reaches nobody dashes", () => {
+  const stats = S.newStats(), foes = [S.creature(srd("zombie"), 1).make()];
+  S.fight(S.party(1, 1, { mix: "casters" }), foes, { R: S.rng(3), stats, room: [40, 12], surprise: "heroes" });
+  assert.ok(stats.dashes > 0);
+});

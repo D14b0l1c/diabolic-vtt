@@ -51,7 +51,8 @@ The order of combat of the System Reference Document 5.1:
 | Disengage | the rogue, as a bonus action | no |
 | Help | stabilizing an ally who is about to die | no |
 | Use an Object | a healing potion for a dying ally | no |
-| Dash, Dodge, Hide, Ready, Search | no | no |
+| Dash | no | when a creature reaches nobody |
+| Dodge, Hide, Ready, Search | no | no: no simulated hero hides, so nothing has to search |
 
 **`--play app`** (the default) lets creatures do what the app makes them do by itself: a power with a saving throw as soon as it reaches somebody, only one creature of a kind using it in a round, else all attacks with the first weapon on one hero, the nearest. What is left when that hero falls is lost. No legendary actions.
 

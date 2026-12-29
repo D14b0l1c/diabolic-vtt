@@ -335,7 +335,7 @@ function fight(party, foes, opts) {
     const heroes = up().sort((a, b) => apart(m, a) - apart(m, b) || b.hp - a.hp); if (!heroes.length) return;
     const found = pickPower(m, heroes);
     if (found) { usePower(m, found.w, found.targets); if (!(m.also || (!book && noDM && m.legendary && party.length >= 3)) || !up().length) return; }
-    let steps = up().some(h => h.sg && apart(m, h) <= 3) ? m.speed >> 1 : m.speed;
+    let steps = up().some(h => h.sg && apart(m, h) <= 3) ? m.speed >> 1 : m.speed; const walk = steps;
     if (book) { const s = m.struck.find(w => !m.used.has(w.name) && mean(w.terms) >= 0.8 * m.count * mean(m.attacks[0] ? m.attacks[0].terms : [])), h = s && heroes.find(x => !x.down && !x.dead && apart(m, x) - s.reach <= steps); if (h) { m.used.add(s.name); steps = approach(m, h, s.reach, steps); if (m.hp > 0) monsterStrike(m, h, s); return; } }
     const melee = m.attacks.find(a => !a.ranged), shot = m.attacks.find(a => a.ranged), reach = melee ? melee.reach : 0;
     let left = m.count, target = null, use = null;
@@ -353,7 +353,7 @@ function fight(party, foes, opts) {
         if (!use && melee && apart(m, target) - reach <= steps) { steps = approach(m, target, reach, steps); if (m.hp <= 0) return; if (apart(m, target) <= reach) use = melee; }
         if (!use && shot && apart(m, target) <= shot.reach) use = shot;
         if (!use && steps > 0) { approach(m, target, Math.max(1, reach), steps); steps = 0; if (m.hp <= 0) return; use = melee && apart(m, target) <= reach ? melee : shot && apart(m, target) <= shot.reach ? shot : null; }
-        if (!use) return;
+        if (!use) { if (!found && left === m.count) { approach(m, target, Math.max(1, reach), walk); if (m.hp > 0) st.dashes++; } return; } // it reaches nobody: its action is a Dash
         if (m.pack) m.pack.struck.add(target);
       }
       const planned = book && m.plan ? m.plan[(m.count - left) % m.plan.length] : null;
@@ -523,7 +523,7 @@ function levelUp(party, L) {
   });
 }
 // ---------- many fights ----------
-function newStats() { return { drops: 0, deaths: [], heals: 0, shields: 0, lrUsed: 0, rescues: 0, potions: 0, opportunity: 0, powers: 0 }; }
+function newStats() { return { drops: 0, deaths: [], heals: 0, shields: 0, lrUsed: 0, rescues: 0, potions: 0, opportunity: 0, powers: 0, dashes: 0 }; }
 const quant = (arr, q) => { if (!arr.length) return 0; const s = [...arr].sort((a, b) => a - b); return s[Math.min(s.length - 1, Math.floor(q * (s.length - 1) + 0.5))]; };
 const sum = (list, f) => list.reduce((t, x) => t + f(x), 0);
 // One fight's numbers, for measure and series.
