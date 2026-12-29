@@ -43,7 +43,8 @@ function normalize(raw, mapUrl, warn = () => {}) {
     const element = record(t.element) && whole(t.element.die, 2, 100) && whole(t.element.results, 1, t.element.die) ? { die: t.element.die, results: t.element.results } : null;
     if (t.number !== undefined && !dice(t.number)) warn(`${t.name}: its number is not dice such as "1d4", so 1d4 is used.`);
     const perHero = t.perHero === undefined ? null : whole(t.perHero, 1, MAX_GROUP) ? t.perHero : (warn(`${t.name}: its perHero is not a whole number from 1 to ${MAX_GROUP}, so it is not used.`), null);
-    tables.push({ ...(perHero ? { perHero } : {}), name: t.name.trim(), creature: t.creature.trim(), token: t.token, dice: { ...t.dice }, number: dice(t.number), outcomes: t.outcomes, behaviours: t.behaviours, element, maps });
+    const most = t.most === undefined ? null : record(t.most) && whole(t.most.toLevel, 1, 20) && whole(t.most.count, 1, MAX_GROUP) ? { toLevel: t.most.toLevel, count: t.most.count } : (warn(`${t.name}: its most is not { "toLevel": 1 to 20, "count": 1 to ${MAX_GROUP} }, so it is not used.`), null);
+    tables.push({ ...(perHero ? { perHero } : {}), ...(most ? { most } : {}), name: t.name.trim(), creature: t.creature.trim(), token: t.token, dice: { ...t.dice }, number: dice(t.number), outcomes: t.outcomes, behaviours: t.behaviours, element, maps });
   }
   return tables.length ? { level: raw.level === "campaign" ? "campaign" : "map", tables } : null;
 }
@@ -123,7 +124,7 @@ function generateAll(tables, map, opts, roll, only) {
 // One encounter for a group of `heroes` heroes. Something always comes: the first die says only how it comes.
 // from: where the group comes in, { x, y } as fractions of the picture, when it is known.
 // sure: it comes in plain sight, never from hiding (a party's first road)
-function generate(table, map, { heroes, from, sure: told, grid, open, area }, roll) {
+function generate(table, map, { heroes, level, there, from, sure: told, grid, open, area }, roll) {
   const at = table.maps[map], sure = told || !!at.once, d = roll(table.dice.encounter), outcome = table.outcomes.find(o => d >= o.from && d <= o.to);
   const out = { kind: outcome ? outcome.kind : "none", encounter: d, count: 0, behaviour: "", group: "", squares: [], sure: !!sure };
   if (!["patrol", "ambush", "enhanced"].includes(out.kind) || (sure && out.kind === "ambush")) out.kind = "patrol";
@@ -132,6 +133,8 @@ function generate(table, map, { heroes, from, sure: told, grid, open, area }, ro
   out.count = Math.min(MAX_GROUP, out.countRolls.reduce((sum, n) => sum + Math.max(1, Math.round(n / 2)), 0));
   // "perHero": the campaign's own limit, at most so many of it for each hero going
   if (table.perHero && out.count > table.perHero * Math.max(1, heroes || 1)) { out.count = table.perHero * Math.max(1, heroes || 1); out.capped = true; }
+  // "most": while the heroes are of a low level, never more than so many together (there: those that stand already)
+  if (table.most && level <= table.most.toLevel && out.count > table.most.count - (there || 0)) { out.count = Math.max(0, table.most.count - (there || 0)); out.capped = "level"; }
   if (at.one) out.count = 1;
   out.behaviourRoll = roll(table.dice.behaviour);
   const act = table.behaviours[(out.behaviourRoll - 1) % table.behaviours.length];
@@ -171,7 +174,7 @@ function squares([cols, rows], from, count, roll, open, area) {
 
 // What the players are told of what came, in plain words with the dice. kept: [{ creature, count, number, dice, chamber,
 // hidden }]; lead: the roll of the group that roams the map { rolls, die, one, whole: a die for each group, counted in full,
-// capped: the table's "perHero" held it down };
+// capped: the table's "perHero" held it down, "level": its "most" };
 // more: the name of a hero who came later.
 // Creatures lying in ambush are not named. "" when there is nothing to tell.
 const many = name => {
@@ -185,7 +188,7 @@ function words(kept, lead, more) {
   if (seen.length) {
     const total = seen.reduce((sum, k) => sum + k.count, 0);
     out.push(`${more ? more + " arrives: " : ""}${listed(seen.map(n))} ${total === 1 ? "appears" : "appear"}!`);
-    if (lead && !lead.one && lead.rolls) out.push(lead.whole ? `Dice: a d${lead.die} for each group (${lead.rolls.join(", ")}) = ${total} in all.` : `Dice: a d${lead.die} for each hero, halved (${lead.rolls.join(", ")}) = ${total} in all${lead.capped ? ", the most for this many heroes" : ""}.`);
+    if (lead && !lead.one && lead.rolls) out.push(lead.whole ? `Dice: a d${lead.die} for each group (${lead.rolls.join(", ")}) = ${total} in all.` : `Dice: a d${lead.die} for each hero, halved (${lead.rolls.join(", ")}) = ${total} in all${lead.capped === "level" ? ", the most at this level" : lead.capped ? ", the most for this many heroes" : ""}.`);
     const shares = seen.filter(k => k.number);
     if (shares.length) out.push(shares.map(k => `${k.creature} ${k.dice} rolled ${k.number}`).join(", ") + ".");
   }
