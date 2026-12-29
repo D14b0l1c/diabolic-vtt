@@ -44,8 +44,10 @@ function indexOf(db, releaseId) {
 // Answers entry(table, get): [release, key, kind], "custom" for one of the table's own, or null. get(column) gives a value of the row.
 function matcher(db, gameId) {
   const releases = statement(db, "SELECT g.release_id AS id, s.namespace, s.source_type = 'built-in' AND s.source_id <> '" + OWN + "' AS campaign FROM game_releases g JOIN content_sources s USING (source_key) WHERE g.game_id = ?").all(gameId), campaigns = releases.filter(r => r.campaign === 1), known = new Map();
-  const bound = (key, kinds) => { const h = statement(db, "SELECT release_id AS r, kind FROM game_bindings WHERE game_id = ? AND public_id = ?").get(gameId, key); return h && kinds.includes(h.kind) ? [h.r, key, h.kind] : null; };
-  const one = (keys, kinds) => { const hits = [...new Set(keys)].map(k => bound(k, kinds)).filter(Boolean); return hits.length === 1 ? hits[0] : null; };
+  // An entry whose kind was wrong in an earlier version, such as a candy that was a plain item, has one of the right kind that stands for it.
+  const instead = (r, key, kinds) => { const n = statement(db, "SELECT public_id AS key FROM definition_edges WHERE to_release_id = ? AND to_public_id = ? AND release_id = to_release_id AND relation = 'replaces'").get(r, key), h = n && statement(db, "SELECT kind FROM game_bindings WHERE game_id = ? AND public_id = ? AND release_id = ?").get(gameId, n.key, r); return h && kinds.includes(h.kind) ? [n.key, h.kind] : null; };
+  const bound = (key, kinds) => { const h = statement(db, "SELECT release_id AS r, kind FROM game_bindings WHERE game_id = ? AND public_id = ?").get(gameId, key); return h && kinds.includes(h.kind) ? [h.r, ...instead(h.r, key, kinds) ?? [key, h.kind]] : null; };
+  const one = (keys, kinds) => { const hits = [...new Map([...new Set(keys)].map(k => bound(k, kinds)).filter(Boolean).map(h => [h[1], h])).values()]; return hits.length === 1 ? hits[0] : null; };
   const among = (from, kinds, look) => one(from.flatMap(r => look(indexOf(db, r.id)) ?? []), kinds);
   function byId(id, kinds) {
     if (id.startsWith("custom:")) return statement(db, "SELECT 1 FROM custom_entries WHERE game_id = ? AND public_id = ?").get(gameId, id) ? "custom" : null;

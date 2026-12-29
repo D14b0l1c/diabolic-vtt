@@ -19,7 +19,7 @@ const Games = require("../../storage/repositories/games.js");
 const Packs = require("../../engine/built-in-packs.js");
 const Shipped = require("../../storage/shipped.js");
 
-const PACKS = path.join(__dirname, "../../../campaigns"), CATALOGS = path.join(__dirname, "../../catalogs/srd-5.1"), SRD = "srd-5-1", GOBLIN = SRD + ":monster:goblin";
+const PACKS = path.join(__dirname, "../../../campaigns"), CATALOGS = path.join(__dirname, "../../catalogs/srd-5.1"), SRD = "srd-5-1", GOBLIN = SRD + ":monster:goblin", CANDY = "Candy of Strength";
 const CAMPAIGNS = [["halloween-haunted-mansion", "Halloween Haunted Mansion", "Ghost"], ["winter-wonderland", "Winter Wonderland", "Ember Imp"]], there = id => fs.existsSync(path.join(PACKS, id));
 const read = (data, sql) => raw(Generations.databaseFile(data, Generations.inspect(data).generation), db => db.prepare(sql).all().map(r => ({ ...r })));
 const uses = (data, game) => read(data, `SELECT s.source_id AS id, r.version_label AS version FROM game_releases g JOIN releases r USING (release_id) JOIN content_sources s ON s.source_key = g.source_key WHERE g.game_id = '${game}' ORDER BY 1`).map(r => [r.id, r.version]);
@@ -36,10 +36,11 @@ test(`${title}, ${from}: set up with no command, linked, the same rules as from 
   const dressed = async () => {
     await h.act({ type: "add", brew: GOBLIN, map, x: 0.3, y: 0.3 }); await h.act({ type: "add", name: monster + " 2", kind: "monster", map, x: 0.4, y: 0.4, hpMax: 9, url: "", hidden: true });
     await h.act({ type: "add", name: "Somebody of my own", kind: "monster", map, x: 0.5, y: 0.5, hpMax: 9, url: "" });
-    for (const name of ["Longsword", "Bag of Holding", "My aunt's bag"]) await h.act({ type: "partyLoot", op: "add", name, qty: 1 });
+    for (const name of ["Longsword", "Bag of Holding", "My aunt's bag", ...(id.startsWith("hall") ? [CANDY] : [])]) await h.act({ type: "partyLoot", op: "add", name, qty: 1 });
   };
   if (!fresh) { await dressed(); const before = await lists(); await h.stop(); await h.start({ env: { GAME_STORAGE: "auto" } }); assert.equal(await lists(), before, "the same options, order and values"); } else await dressed();
-  const rows = await linked(h, "what is on the table is linked", [["Goblin", GOBLIN], [monster + " 2", id + ":monster:" + monster.toLowerCase().replace(/ /g, "-")], ["Longsword", SRD + ":weapon:longsword"], ["Bag of Holding", SRD + ":magic-item:bag-of-holding"]]);
+  const rows = await linked(h, "what is on the table is linked", [["Goblin", GOBLIN], [monster + " 2", id + ":monster:" + monster.toLowerCase().replace(/ /g, "-")], ["Longsword", SRD + ":weapon:longsword"], ["Bag of Holding", SRD + ":magic-item:bag-of-holding"],
+    ...(id.startsWith("hall") ? [[CANDY, id + ":magic-item:candy-of-strength"]] : [])]); // a candy is a magic item of 5e: the entry that was a plain item in an earlier version is not the one
   for (const own of ["Somebody of my own", "My aunt's bag"]) assert.equal(rows.find(r => r.name === own).key, null, own + " is nobody's");
   assert.ok(rows.filter(r => r.key?.startsWith(id + ":npc:")).length === 2, "the campaign's own people");
   await until("the log", () => /own collections were put in it: the free rules/.test(h.s.output)); assert.doesNotMatch(h.s.output, /not put in the database|could not be put/);
@@ -50,7 +51,8 @@ test(`${title}, ${from}: set up with no command, linked, the same rules as from 
   for (const word of [...secret.filter(n => id === "winter-wonderland" || !/^(Demon|Skeleton)/.test(n)), "rel_"]) assert.ok(!heard.includes(JSON.stringify(word).slice(1, -1)), "a player is told of " + word);
   // the next start puts nothing in, reads the rules from the database, and everything is as it was
   const options = await lists(), was = read(h.data, "SELECT actor_id, resolution, release_id, definition_key FROM actors ORDER BY 1");
-  await h.stop(); const magic = await sound(h, game); assert.deepEqual(magic.map(m => [m.name, m.place, m.definition, m.rarities, m.data.description.length > 0]), [["Bag of Holding", "party", SRD + ":magic-item:bag-of-holding", ["uncommon"], true]]);
+  await h.stop(); const magic = await sound(h, game); assert.deepEqual(magic.filter(m => m.name !== CANDY).map(m => [m.name, m.place, m.definition, m.rarities, m.data.description.length > 0]), [["Bag of Holding", "party", SRD + ":magic-item:bag-of-holding", ["uncommon"], true]]);
+  assert.equal(magic.filter(m => m.name === CANDY).length, id.startsWith("hall") ? 1 : 0);
   await h.start(); assert.equal(await lists(), options); assert.doesNotMatch(h.s.output, /own collections were put|free rules are read from/); assert.deepEqual(read(h.data, "SELECT actor_id, resolution, release_id, definition_key FROM actors ORDER BY 1"), was);
 });
 
