@@ -117,3 +117,17 @@ test("the player's Campaign box: dawn, My Treats, Shared Tricks and Essences dis
   const img = all.find(el => el.tag === "img" && el.src && el.src.includes("Essence%20of%20Fear"));
   assert.ok(img && "data-pic" in img.attrs, "a missing picture leaves the name");
 });
+
+test("a candy its hero no longer holds is not called held: used or given away, for a player and for the DM", () => {
+  const Ledger = require("../engine/campaign-ledger.js");
+  const roll = (id, more) => ({ id, heroId: "a", holder: "a", state: "held", source: "roll", kind: "trick", name: "Trick of Weakness", stat: "str", delta: -1, d4: 1, d20: 2, at: NOW, ...more });
+  const c = { candyLog: [roll("held"), roll("used", { state: "used", holder: null }), roll("given", { holder: "b" }),
+    roll("feed", { kind: "treat", name: "Candy of Restoration", stat: null, delta: 0, restore: true })] };
+  const theirs = R.events({ recentCandy: Ledger.recentCandy(c), names: { a: "Test Hero A" } }, {}, {}), dms = R.events(c, {}, { dm: true });
+  for (const list of [theirs, dms]) {
+    assert.deepEqual(list.map(x => [x.id, x.held]), [["held", true], ["used", false], ["given", false], ["feed", true]]);
+    assert.match(R.html(list[0]), /Held: use it/);
+    for (const card of [list[1], list[2]]) { assert.doesNotMatch(R.html(card), /Held:/); assert.match(R.html(card), /Already used or given away\./); }
+    assert.match(R.html(list[3]), /Held: feed it to a hero at 0 hit points\./);
+  }
+});
