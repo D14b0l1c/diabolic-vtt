@@ -183,3 +183,12 @@ test("in a Create session the settings are the campaign's: a new game of it star
   const played = await open(made.game.campaign.ref), seen = await played.view(); assert.equal(seen.authoring, false); assert.equal(seen.game, null); assert.deepEqual(seen.campaign.encounters, settings.encounters);
   assert.equal((await f.post("/api/creator/scaling", { settings: null }, played.key)).status, 200); assert.equal((await played.view()).campaign, null, "this game's own copy only");
 });
+test("regeneration comes once a round, also when the DM steps back and forward again", async t => {
+  const f = await game(t); await f.set("game", custom({ monsters: { [GOBLIN]: { scaling: table({ 1: { maxHp: 60, regeneration: 5 } }) } } }));
+  await f.dm({ type: "encounterBuild", map: HALL, entries: [{ monster: GOBLIN, spawn: spawn({ mode: "fixed", count: 2 }) }] }); await f.dm({ type: "initRoll", map: HALL });
+  const init = async () => { await f.sync(f.watcher); return f.watcher.state().init[HALL]; }, id = (await init()).order[1].tokenId, hp = async () => (await f.foes()).find(k => k.id === id).hp, step = type => f.dm({ type, map: HALL });
+  await f.dm({ type: "update", id, hp: 20 }); await step("initNext"); assert.equal((await init()).order[(await init()).turn].tokenId, id); assert.equal(await hp(), 25);
+  await step("initPrev"); await step("initNext"); assert.equal(await hp(), 25, "the same turn again");
+  while ((await init()).round === 1) await step("initNext"); while ((await init()).order[(await init()).turn].tokenId !== id) await step("initNext");
+  assert.equal(await hp(), 30, "the next round's");
+});
