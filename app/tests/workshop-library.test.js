@@ -171,7 +171,7 @@ for (const mode of ["trusted", "protected"]) test(mode + ": the DM installs a fi
   await fetch(s.base + W + "/imports/" + made.id + "/file", { method: "PUT", body: file, headers: { ...dm.headers, ...(cookie ? { cookie } : {}) } });
   const [job, tag] = await until("checked", async () => { const [, j, r] = await s.req(W + "/imports/" + made.id, dm); return j.state === "ready" && [j, r.headers.get("etag")]; });
   const at = "/imports/" + made.id + "/install", approve = { digest: job.preview.digest }, k = { "if-match": tag, "idempotency-key": key() };
-  assert.deepEqual((await s.req(W + "/capabilities", dm))[1].operations, ["capabilities", "imports", "install", "sources"]);
+  assert.deepEqual((await s.req(W + "/capabilities", dm))[1].operations, ["capabilities", "imports", "install", "sources", ...(locked ? ["share"] : [])]);
   assert.deepEqual([code((await send("POST", at, approve, k, player))[1]), code((await send("GET", "/sources", undefined, {}, player))[1])], ["DM_REQUIRED", "DM_REQUIRED"]);
   assert.deepEqual([(await send("POST", at, { digest: "sha256:0" }, k))[0], (await send("POST", at, "[]", k))[0], (await send("GET", at))[0]], [409, 400, 405]);
   const [status, done] = await send("POST", at, approve, k); assert.deepEqual([status, done.status], [201, "published"]);

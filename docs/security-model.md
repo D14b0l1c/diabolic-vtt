@@ -167,7 +167,9 @@ per-tab key over a browser cookie, since the DM and the players share one browse
 
 ## Chosen mechanism
 
-- **Identities.** One DM, signed in with `DM_PASSPHRASE` under `DM_NAME`. Players are made by the DM, one join code each,
+- **Identities.** One DM who runs the server, signed in with `DM_PASSPHRASE` under `DM_NAME`. That DM can make sign-in codes for
+  other DMs, who are DM of every game too; only the homebrew each keeps is [their own](shared-homebrew.md), and only the first adds or removes
+  DMs or ends a DM's session. Their codes are made, kept and limited like join codes, and the wrong tries of all DMs are one count. Players are made by the DM, one join code each,
   in the game itself. No email, no passwords to remember, no outside service: a family or club DM hands each player a code
   at the table or in a message.
 - **Join codes.** 12 characters from an alphabet without look-alikes (no 0/O, 1/I/L), shown as `ABCD-EFGH-JKMN`; case, spaces

@@ -130,7 +130,7 @@ The builders are tools of their own. Make something, keep it on your server, sav
 | [Homebrew Builder](docs/homebrew-builder.md) | Spells, items, races, classes, feats, NPCs, conditions, traps, poisons and more |
 | [Map Builder](docs/map-library.md) | Maps with walls, doors and lights, and region maps |
 
-`DVTT_BUILDERS=1` in `.env` switches on the last three, and keeps what you make in the server's SQLite database.
+`DVTT_BUILDERS=1` in `.env` switches on the last three, and keeps what you make in the server's SQLite database. When [several DMs](docs/shared-homebrew.md) sign in on one server, what each makes is private until they share it.
 
 `DVTT_GAME_STORAGE=auto` keeps the games in SQLite too ([how](docs/engineering/switching-to-the-database.md)). The free rules (SRD 5.1), Halloween Haunted Mansion, Winter Wonderland and
 the campaigns made on your server are then in the database as well, sorted by the categories of the 5e rules. It is off by default and still being tried out.

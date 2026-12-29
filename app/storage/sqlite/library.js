@@ -10,16 +10,16 @@ const some = (key, v) => (v === null ? {} : { [key]: JSON.parse(v) });
 const older = what => { throw new StorageError("REVISION_CONFLICT", what + " was changed by somebody else since."); };
 
 // ---------- things ----------
-const HEAD = "kind, entry_id AS id, name, owner, dm_only AS dmOnly, rev, created_at AS createdAt, updated_at AS updatedAt";
-function entry({ dmOnly, owner, data, own, origin, ...r }) {
-  return { ...r, ...(owner === null ? {} : { owner }), ...(dmOnly ? { dmOnly: true } : {}), ...(data === undefined ? {} : { data: JSON.parse(data), ...some("own", own) }), ...some("origin", origin) };
+const HEAD = "kind, entry_id AS id, name, owner, shared, dm_only AS dmOnly, rev, created_at AS createdAt, updated_at AS updatedAt";
+function entry({ dmOnly, owner, shared, data, own, origin, ...r }) {
+  return { ...r, ...(owner === null ? {} : { owner }), ...(shared ? { shared: true } : {}), ...(dmOnly ? { dmOnly: true } : {}), ...(data === undefined ? {} : { data: JSON.parse(data), ...some("own", own) }), ...some("origin", origin) };
 }
 const readEntry = (db, { kind, id }) => { const r = db.prepare("SELECT " + HEAD + ", data, own, origin FROM library_entries WHERE kind = ? AND entry_id = ?").get(kind, id); return r ? entry(r) : null; };
-function putEntry(db, { kind, id, name, owner, dmOnly = false, data, own, origin, rev }) {
-  const at = now(), values = [name, owner ?? null, Number(dmOnly), json(data), json(own), json(origin)];
+function putEntry(db, { kind, id, name, owner, shared = false, dmOnly = false, data, own, origin, rev }) {
+  const at = now(), values = [name, owner ?? null, Number(shared), Number(dmOnly), json(data), json(own), json(origin)];
   const done = rev === 0
-    ? db.prepare("INSERT INTO library_entries (name, owner, dm_only, data, own, origin, rev, created_at, updated_at, kind, entry_id) VALUES (?, ?, ?, ?, ?, ?, 1, ?, ?, ?, ?) ON CONFLICT DO NOTHING").run(...values, at, at, kind, id)
-    : db.prepare("UPDATE library_entries SET name = ?, owner = ?, dm_only = ?, data = ?, own = ?, origin = ?, rev = rev + 1, updated_at = ? WHERE kind = ? AND entry_id = ? AND rev = ?").run(...values, at, kind, id, rev);
+    ? db.prepare("INSERT INTO library_entries (name, owner, shared, dm_only, data, own, origin, rev, created_at, updated_at, kind, entry_id) VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?, ?) ON CONFLICT DO NOTHING").run(...values, at, at, kind, id)
+    : db.prepare("UPDATE library_entries SET name = ?, owner = ?, shared = ?, dm_only = ?, data = ?, own = ?, origin = ?, rev = rev + 1, updated_at = ? WHERE kind = ? AND entry_id = ? AND rev = ?").run(...values, at, kind, id, rev);
   if (!Number(done.changes)) older(JSON.stringify(kind + "/" + id));
   return readEntry(db, { kind, id });
 }

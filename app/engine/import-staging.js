@@ -36,7 +36,7 @@ function inWorker(bytes, { checkMs, checkMb }, options) {
 }
 
 // current(): { game, generation } of the running game now; generation changes with every change of game. known(): the keys of the content
-// that comes with the application. compare(preview): what is installed of that collection and of those it needs (workshop-library.js), or null when
+// that comes with the application. compare(preview, whose): what is installed of that collection and of those it needs (workshop-library.js), or null when
 // nothing can be installed here. rooms(ids, bytes): what this server says of the rooms of a ZIP before they are installed (server.js):
 // { there: [the ids the game has already], findings: [{ id, ... }], about: { id: more to say of it } }. check: replaced by tests.
 function create({ dir, current, known = () => [], compare = async () => null, rooms = () => ({ there: [], findings: [] }), now = Date.now, limits = {}, check = inWorker, warn = () => {} }) {
@@ -72,11 +72,13 @@ function create({ dir, current, known = () => [], compare = async () => null, ro
   }
   function sweep() { for (const j of [...jobs.values()]) if (now() >= expiresAt(j)) drop(j); }
 
-  // The same answer for a job that is not there, has expired or belongs to another game.
+  // A file belongs to a game and to the DM who sent it: another DM (docs/shared-homebrew.md) does not see it. by is not kept for the server's own.
+  const by = actor => actor.keeper && actor.keeper !== "dm" ? actor.keeper : undefined, ofActor = (j, actor) => !!j && j.game === actor.gameId && j.by === by(actor);
+  // The same answer for a job that is not there, has expired or belongs to another game or another DM.
   function find(actor, id) {
     sweep();
     const j = ID.test(id) ? jobs.get(id) : null;
-    return j && j.game === actor.gameId ? j : refuse(404, "NOT_FOUND", "There is no such import in this game.");
+    return ofActor(j, actor) ? j : refuse(404, "NOT_FOUND", "There is no such import in this game.");
   }
   function view(j) {
     const { id, state, game, fileName, declaredBytes, bytes, digest, family, error, table, parts, mapping, select, preview, installed, from } = j, all = j.findings || [], finished = !waiting(j) && !error;
@@ -104,7 +106,7 @@ function create({ dir, current, known = () => [], compare = async () => null, ro
     const large = [...jobs.values()].filter(j => j.rooms);
     if (rooms && (large.length >= L.rooms || large.filter(j => j.game === actor.gameId).length >= L.roomsPerGame)) refuse(507, "SPACE_REQUIRED", "Too many ZIP files of rooms are waiting in the Workshop. Delete one first.");
     const at = now();
-    return view(keep({ id: "imp_" + crypto.randomBytes(16).toString("hex"), state: "created", game: actor.gameId, key: mark, request, fileName, declaredBytes: input.declaredBytes, ...(rooms ? { rooms } : {}), ...(from ? { from } : {}), createdAt: at, touchedAt: at }));
+    return view(keep({ id: "imp_" + crypto.randomBytes(16).toString("hex"), state: "created", game: actor.gameId, key: mark, request, fileName, declaredBytes: input.declaredBytes, ...(rooms ? { rooms } : {}), ...(from ? { from } : {}), ...(by(actor) ? { by: by(actor) } : {}), createdAt: at, touchedAt: at }));
   }
 
   function room(j) {
@@ -112,7 +114,7 @@ function create({ dir, current, known = () => [], compare = async () => null, ro
     if (all.length >= L.waiting || all.filter(x => x.game === j.game).length >= L.waitingPerGame) refuse(429, "QUEUE_FULL", "Other files are still being checked. Try again in a moment.", 5);
   }
   // how large the file of an import may be, asked before it is read
-  const limitOf = (actor, id) => { const j = jobs.get(id); return j && j.game === actor.gameId && j.rooms ? L.roomBytes : L.bytes; };
+  const limitOf = (actor, id) => { const j = jobs.get(id); return ofActor(j, actor) && j.rooms ? L.roomBytes : L.bytes; };
   // The file's bytes. Sent again after a failed check, the same bytes are checked again; other bytes need an import of their own.
   function receive(actor, id, bytes) {
     const j = find(actor, id), digest = "sha256:" + sha(bytes);
@@ -197,7 +199,7 @@ function create({ dir, current, known = () => [], compare = async () => null, ro
     if (j.preview.rooms) { const bytes = fs.readFileSync(file(id, ".bin")); return "sha256:" + sha(bytes) === j.digest ? { rooms: pack, bytes, digest } : refuse(409, "PLAN_STALE", "The stored file is not what was checked. Send it again."); }
     return { pack, digest, against: j.preview.against };
   }
-  function installed(actor, id, { releaseId, sourceKey, rooms }) { const j = jobs.get(id); if (j && j.game === actor.gameId) keep({ ...j, installed: { ...(rooms ? { rooms } : { releaseId, sourceKey }), digest: j.preview && j.preview.digest } }); }
+  function installed(actor, id, { releaseId, sourceKey, rooms }) { const j = jobs.get(id); if (ofActor(j, actor)) keep({ ...j, installed: { ...(rooms ? { rooms } : { releaseId, sourceKey }), digest: j.preview && j.preview.digest } }); }
 
   function next() {
     if (running || !queue.length) return;
@@ -217,7 +219,7 @@ function create({ dir, current, known = () => [], compare = async () => null, ro
       // which collection it is, is known only now: when it is there already, or needs others, it is looked at once more beside them
       if (done.preview && done.preview.source) {
         let beside = null;
-        try { beside = await compare(done.preview); } catch (e) { done.findings = [...done.findings, { severity: "warning", code: "NOT_COMPARED", path: "", message: "What is installed could not be read, so nothing was compared." }]; done.findingCount = (done.findingCount || 0) + 1; }
+        try { beside = await compare(done.preview, j.by); } catch (e) { done.findings = [...done.findings, { severity: "warning", code: "NOT_COMPARED", path: "", message: "What is installed could not be read, so nothing was compared." }]; done.findingCount = (done.findingCount || 0) + 1; }
         if (!jobs.has(job.id)) return;
         if (beside) { against = beside.against; if (beside.installed.length || beside.known.length || (done.preview.dependencies || []).length) done = await look({ installed: beside.installed, matched: beside.matched, known: [...options.known, ...beside.known] }); }
       }

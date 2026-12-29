@@ -33,7 +33,7 @@ A pack is one JSON file that holds one collection.
 | `format`, `schemaVersion` | Exactly as above. Another version is refused, not guessed at. |
 | `source.id` | Required. Lower-case letters, digits and hyphens, at most 77 characters, not a reserved name. |
 | `source.name`, `author`, `url`, `uid` | Optional. `uid` is a UUID that stays with the collection when its other details change. |
-| `source.sharing` | `private` (what it means when missing) or `shared`. It says what the author intends; it grants nothing. |
+| `source.sharing` | `private` (what it means when missing) or `shared`. It is the author's wish and grants nothing: on a server the collection is private until the DM who keeps it [shares it](../shared-homebrew.md). |
 | `packVersion` | Required. Your label for this version, such as `1.0.0`: letters, digits, `.`, `-`, `+`, `_`, at most 40. |
 | `ruleset` | Required. Files are written with `5e-2014`; `dnd-5e-2014` is read as the same. Any other is refused. |
 | `license` | Optional, see [Licenses](#licenses). |

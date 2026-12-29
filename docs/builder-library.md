@@ -10,11 +10,12 @@ It is off unless the server is started with `BUILDERS=1` (`DVTT_BUILDERS=1` in `
 
 ## A record
 
-`{ kind, id, name, dmOnly?, data, own?, origin?, rev, createdAt, updatedAt }`
+`{ kind, id, name, owner?, shared?, dmOnly?, data, own?, origin?, rev, createdAt, updatedAt }`
 
 - `data` is the `data` of one entry of a homebrew file, and `id` can be that entry's id. The id is made of the first name and does not change with a rename.
 - `own` is what its maker keeps with it (`notes`, `role`). It goes into a campaign or a game with a copy, and never into a file.
 - `origin` (`source`, `author`, `license`, `attribution`) stays with it and with its copies.
+- `owner` is the DM whose it is; without it, the DM who runs the server. It is private until its owner has [shared it](shared-homebrew.md), and only the owner changes, shares or deletes it. The routes tell the owner's name as `keeper` to anybody else.
 - `rev` counts up with every save. A save or delete names the `rev` it was opened with; an older one is refused, so that two screens never overwrite each other.
 
 ## Adding a copy

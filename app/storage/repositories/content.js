@@ -49,10 +49,13 @@ function create(storage) {
 
   // One release with its license, dependencies, files and the list of its definitions, or null. dmOnly is told, not hidden: what
   // is sent to a player is the caller's to filter.
-  const readRelease = (releaseId, { principal, gameId } = {}) => ask("release.read", { releaseId, principal, gameId });
+  const readRelease = (releaseId, { principal, gameId, shared } = {}) => ask("release.read", { releaseId, principal, gameId, shared });
 
-  // The collections for a ruleset that the reader may see, by name, each with its releases, the newest first.
-  const listCollections = ({ ruleset, principal, gameId, limit, offset }) => ask("collection.list", { ruleset, principal, gameId, limit, offset });
+  // The collections for a ruleset that the reader may see, by name, each with its releases, the newest first. shared: the reader is a DM of
+  // this server, who also sees what other keepers share. keeper is the principal who keeps it: not for a screen.
+  const listCollections = ({ ruleset, principal, gameId, shared, limit, offset }) => ask("collection.list", { ruleset, principal, gameId, shared, limit, offset });
+  // Lets the other DMs of this server read and use a collection, or no longer. Answers false when this principal does not keep it.
+  const shareCollection = ({ principal, sourceKey, shared }) => ask("source.share", { principal, sourceKey, shared });
 
   // One definition of one release, or null. The key alone does not say which.
   const readDefinition = ({ key, releaseId }, { principal, gameId } = {}) => ask("definition.read", { key, releaseId, principal, gameId });
@@ -68,9 +71,9 @@ function create(storage) {
   const checkDetails = () => ask("content.check", {});
 
   // A release as the pack it was: { pack, text, digest, shareable }, or null. Only for its keeper; being in a game that uses it is
-  // not enough. shareable is false when its license or that of one of its files does not let it be passed on.
-  async function exportRelease(releaseId, { principal }) {
-    const r = await ask("release.export", { releaseId, principal });
+  // not enough, unless the server names that game as playedIn: then the server reads it for that game's play, and gives it to nobody. shareable is false when its license or that of one of its files does not let it be passed on.
+  async function exportRelease(releaseId, { principal, playedIn }) {
+    const r = await ask("release.export", { releaseId, principal, playedIn });
     if (!r) return null;
     const pack = JSON.parse(r.text);
     if (Contract.packDigest(pack, { builtIn: r.type === "built-in" }) !== r.digest) throw new StorageError("DATABASE_DAMAGED", "The release " + releaseId + " is not what was published.");
@@ -78,9 +81,10 @@ function create(storage) {
   }
 
   // Makes these releases the ones a game uses, in place of what it used. All or none: a missing dependency, two releases of one
-  // collection or a key that means two things is refused. choose: { "<key>": releaseId } for such a key. Answers { status, findings }.
-  async function setGameReleases({ gameId, epoch = 1, principal, releases, choose = {}, request }) {
-    const { status, findings } = await ask("game.use", { gameId, epoch, principal, releases, choose: pairs(choose, "key", "releaseId"), request });
+  // collection or a key that means two things is refused. choose: { "<key>": releaseId } for such a key. shared: as for listCollections.
+  // from: a game this one is a copy of, which may use what that one uses. Answers { status, findings }.
+  async function setGameReleases({ gameId, epoch = 1, principal, releases, choose = {}, request, shared, from }) {
+    const { status, findings } = await ask("game.use", { gameId, epoch, principal, shared, from, releases, choose: pairs(choose, "key", "releaseId"), request });
     return { status, findings };
   }
 
@@ -106,7 +110,7 @@ function create(storage) {
   }
   const readCampaign = (campaignKey, { principal }) => ask("campaign.read", { campaignKey, principal });
 
-  return Object.freeze({ addCreator, listCreators, recordAsset, publish, readRelease, listCollections, readDefinition, findDefinitions, checkDetails, exportRelease, setGameReleases, readGameContent, setCampaign, setCampaignFromManifest, readCampaign });
+  return Object.freeze({ addCreator, listCreators, recordAsset, publish, readRelease, listCollections, shareCollection, readDefinition, findDefinitions, checkDetails, exportRelease, setGameReleases, readGameContent, setCampaign, setCampaignFromManifest, readCampaign });
 }
 
 // The references one reader finds in an entry, in their normal form, or null when it fails or answers something else.

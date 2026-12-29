@@ -184,6 +184,12 @@
     c.redraw = () => host.render();
     c.pick = (sourceKey, releaseId) => { c.picked[sourceKey] = releaseId; c.clash = null; host.render(); };
     c.changed = () => !!c.sources && c.sources.some(s => (s.inGame || "") !== (c.picked[s.sourceKey] || ""));
+    // Whether the other DMs of this server may find and use a collection this DM keeps
+    c.share = (sourceKey, shared) => run(shared ? "Sharing..." : "Taking it back...", async () => {
+      await send("PUT", "/sources/" + encodeURIComponent(sourceKey) + "/sharing", { sharing: shared ? "shared" : "private" });
+      const s = c.sources.find(s => s.sourceKey === sourceKey); s.sharing = shared ? "shared" : "private";
+      c.message = shared ? "The other DMs of this server can use " + s.sourceId + " now. Only you can change it." : s.sourceId + " is private again. A game that uses it already keeps it.";
+    });
     // favour: the version whose entries count where two collections have the same ones
     c.use = favour => run("Changing the game...", async () => {
       const releases = Object.values(c.picked).filter(Boolean), path = "/games/" + encodeURIComponent(c.able.game) + "/sources";
@@ -271,11 +277,18 @@
       <p class="ws-row">${c.entries.length < c.total ? "" : `<button type="button" class="mini" data-w="choose">Take only the ticked ones</button>`}${s.blocked ? `<button type="button" class="mini" data-w="valid">Take only those without errors</button>` : ""}${s.notChosen ? `<button type="button" class="mini" data-w="all">Take all</button>` : ""}</p>
       ${p.rooms || c.able.operations.includes("install") ? `<button type="button" data-w="install"${p.usable ? "" : " disabled"}>${p.rooms ? "Add" : "Install"} ${p.rooms ? count(s.new + s.unchanged, "room") + " to this game" : count(s.new + s.changed + s.unchanged, "entry", "entries")}</button>${p.usable ? "" : `<p class="hint">It can be installed once nothing chosen has an error.</p>`}` : `<p class="hint">This server can check files and not install them (WORKSHOP_STORE is off).</p>`}`;
   }
+  // whose a collection is, and for one's own whether other DMs may use it: only where DMs sign in and can be told apart
+  function sharing(c, s) {
+    if (s.mine === false) return ` <small>kept by ${esc(s.keeper)}. You can use it and not change it.</small>`;
+    if (!c.able.operations.includes("share")) return "";
+    const on = s.sharing === "shared";
+    return ` <small>${on ? "shared with the other DMs" : "private"}</small> <button type="button" class="mini" data-w="${on ? "unshare" : "share"}" data-source="${esc(s.sourceKey)}" aria-label="${on ? "Stop sharing" : "Share"} ${esc(s.sourceId)}">${on ? "Stop sharing" : "Share"}</button>`;
+  }
   function installed(c) {
     if (!c.sources) return "";
     const using = c.sources.filter(s => c.picked[s.sourceKey]), named = id => { const s = c.sources.find(s => s.releases.some(r => r.releaseId === id)); return s.sourceId + (s.creator ? ", by " + s.creator : ""); };
     return `<h4>Installed collections</h4>${!c.sources.length ? `<p class="hint">None yet.</p>` : `<ul class="ws-sources">${c.sources.map(s => `<li><label><b>${esc(s.sourceId)}</b>${s.creator ? " <small>by " + esc(s.creator) + "</small>" : ""}
-        <select data-w="pick" data-source="${esc(s.sourceKey)}">${option("", "not in this game", c.picked[s.sourceKey] || "")}${s.releases.map(r => option(r.releaseId, "version " + r.version, c.picked[s.sourceKey])).join("")}</select></label></li>`).join("")}</ul>
+        <select data-w="pick" data-source="${esc(s.sourceKey)}">${option("", "not in this game", c.picked[s.sourceKey] || "")}${s.releases.map(r => option(r.releaseId, "version " + r.version, c.picked[s.sourceKey])).join("")}</select></label>${sharing(c, s)}</li>`).join("")}</ul>
       ${c.clash ? `<label class="bad">${count(c.clash.keys.length, "entry is", "entries are")} in two collections. Take them from <select data-w="favour">${using.map(s => option(c.picked[s.sourceKey], named(c.picked[s.sourceKey]), "")).join("")}</select></label>` : ""}
       <button type="button" data-w="use"${c.changed() ? "" : " disabled"}>Use these in this game</button>`}`;
   }
@@ -374,6 +387,7 @@
       if (k === "returned" || k === "declined") c.answer(e.target.dataset.id, k, body.querySelector('[data-w="said"]').value);
       if (k === "part") c.part(Number(e.target.dataset.n));
       if (k === "save") c.save(Object.fromEntries(["collections", "maps", "drawings"].map(as => [as, [...body.querySelectorAll(`[data-w="own"][data-as="${as}"]:checked`)].map(i => i.value)])));
+      if (k === "share" || k === "unshare") c.share(e.target.dataset.source, k === "share");
       if (k === "use") { const f = body.querySelector('[data-w="favour"]'); c.use(f && f.value); }
     });
     // ----- the Check step -----

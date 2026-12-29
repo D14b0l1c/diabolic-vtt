@@ -2,6 +2,8 @@
 //
 // Who can sign in:
 //   the DM      - with DM_PASSPHRASE.
+//   another DM  - with the name and the sign-in code this server's own DM made for them. They are a DM like the first one, and what
+//                 they keep in the homebrew library is theirs (docs/shared-homebrew.md). Only the server's own DM adds or removes them.
 //   a player    - with the name and the join code the DM made for them. The DM makes, resets and removes codes; a code is shown
 //                 once, when it is made, and only its scrypt hash is kept.
 // A sign-in opens a session: a random token the browser keeps in an HttpOnly cookie (a program may send it as a Bearer token
@@ -67,13 +69,14 @@ function create(options = {}) {
   const dmName = cleanName(o.dmName) || "DM";
   const onChange = typeof o.onChange === "function" ? o.onChange : () => {};
   const players = new Map();   // name key -> { name, salt, hash, createdAt }
-  const sessions = new Map();  // token hash (hex) -> { id, role, name, createdAt, lastSeen, reported }
+  const dms = new Map();       // the other DMs. name key -> { id, name, salt, hash, createdAt }; hash null: removed, and what they keep is still under their id
+  const sessions = new Map();  // token hash (hex) -> { id, role, name, account?, createdAt, lastSeen, reported }; account: the id of another DM
   const accounts = createLimiter({ max: o.accountFailures, windowMs: o.windowMs, now });
   const addresses = createLimiter({ max: o.addressFailures, windowMs: o.windowMs, now });
   const dummy = { salt: crypto.randomBytes(16), hash: null };
   dummy.hash = scrypt("not a code", dummy.salt);
 
-  const view = s => ({ id: s.id, role: s.role, name: s.name, createdAt: s.createdAt, lastSeen: s.lastSeen, expiresAt: Math.min(s.lastSeen + o.idleMs, s.createdAt + o.maxAgeMs) });
+  const view = s => ({ id: s.id, role: s.role, name: s.name, ...(s.account ? { account: s.account } : {}), createdAt: s.createdAt, lastSeen: s.lastSeen, expiresAt: Math.min(s.lastSeen + o.idleMs, s.createdAt + o.maxAgeMs) });
   const expired = (s, t = now()) => t - s.lastSeen >= o.idleMs || t - s.createdAt >= o.maxAgeMs;
   function prune() {
     let changed = false;
@@ -85,9 +88,9 @@ function create(options = {}) {
     }
     return changed;
   }
-  function open(role, name) {
+  function open(role, name, account) {
     const token = crypto.randomBytes(32).toString("base64url"), t = now();
-    const s = { id: crypto.randomUUID(), role, name, createdAt: t, lastSeen: t, reported: t };
+    const s = { id: crypto.randomUUID(), role, name, ...(account ? { account } : {}), createdAt: t, lastSeen: t, reported: t };
     sessions.set(hex(sha256(token)), s);
     prune(); onChange("session");
     return { token, session: view(s) };
@@ -104,13 +107,20 @@ function create(options = {}) {
   function login({ role, name, secret, address } = {}) {
     if (role !== "dm" && role !== "player") return { ok: false, code: "BAD_REQUEST", message: "Sign in as the DM or as a player." };
     const who = role === "dm" ? dmName : cleanName(name); // the DM is always DM_NAME, so no player can share the DM's name
+    let other = null; // the name of another DM counts only with that DM's own code
     if (!who) return { ok: false, code: "BAD_REQUEST", message: "Type your name." };
     if (typeof secret !== "string" || !secret || secret.length > 200) return { ok: false, code: "BAD_REQUEST", message: role === "dm" ? "Type the DM passphrase." : "Type your join code." };
     const accountKey = role + ":" + (role === "dm" ? "" : nameKey(who)), addressKey = String(address || "unknown");
     const wait = Math.max(accounts.wait(accountKey), addresses.wait(addressKey));
     if (wait) return { ok: false, code: "RATE_LIMITED", message: "Too many tries. Wait a few minutes and try again.", retryAfterS: Math.ceil(wait / 1000) };
     let good = false;
-    if (role === "dm") good = !!dmPassphrase && sameBytes(sha256(secret), sha256(dmPassphrase));
+    if (role === "dm") {
+      good = !!dmPassphrase && sameBytes(sha256(secret), sha256(dmPassphrase));
+      if (!good) { // the same work whether or not there is such a DM; all DMs' wrong tries are one count, so a name never buys more of them
+        const d = dms.get(nameKey(name)), there = d && d.hash, hash = scrypt(normalCode(secret), there ? d.salt : dummy.salt);
+        if (there && sameBytes(hash, d.hash)) { good = true; other = d; }
+      }
+    }
     else {
       const p = players.get(nameKey(who)), code = normalCode(secret);
       const hash = scrypt(code, p ? p.salt : dummy.salt); // the same work whether or not the name exists
@@ -118,11 +128,11 @@ function create(options = {}) {
     }
     if (!good) {
       accounts.fail(accountKey); addresses.fail(addressKey);
-      return { ok: false, code: "BAD_CREDENTIALS", message: role === "dm" ? "That passphrase is not right." : "That name and join code do not match." };
+      return { ok: false, code: "BAD_CREDENTIALS", message: role === "dm" ? (cleanName(name) && [...dms.values()].some(d => d.hash) ? "That passphrase or sign-in code is not right." : "That passphrase is not right.") : "That name and join code do not match." };
     }
     accounts.clear(accountKey);
     const p = role === "player" ? players.get(nameKey(who)) : null;
-    return { ok: true, ...open(role, p ? p.name : who) };
+    return { ok: true, ...(other ? open("dm", other.name, other.id) : open(role, p ? p.name : who)) };
   }
 
   // The session a token belongs to, or null. Using it keeps it alive (the idle limit starts again).
@@ -161,6 +171,7 @@ function create(options = {}) {
     if (!n) throw refusal("BAD_NAME", "Type the player's name.");
     if (nameKey(n) === nameKey(dmName)) throw refusal("BAD_NAME", "That name is the DM's.");
     if (players.has(nameKey(n))) throw refusal("NAME_TAKEN", "There is already a player with that name. Reset their code instead.");
+    if ((dms.get(nameKey(n)) || {}).hash) throw refusal("NAME_TAKEN", "There is a DM with that name.");
     return setCode(n);
   }
   function resetCode(name) {
@@ -187,11 +198,42 @@ function create(options = {}) {
       .sort((a, b) => a.name.localeCompare(b.name));
   }
 
+  // ---------- the other DMs and their sign-in codes (the server's own DM's) ----------
+  // Somebody who was removed and is added again by the same name has what they kept again: it is under their id, not their name.
+  function addDm(name) {
+    const n = cleanName(name), had = dms.get(nameKey(n));
+    if (!n) throw refusal("BAD_NAME", "Type the DM's name.");
+    if (nameKey(n) === nameKey(dmName)) throw refusal("BAD_NAME", "That name is your own.");
+    if (had && had.hash) throw refusal("NAME_TAKEN", "There is already a DM with that name. Reset their code instead.");
+    if (players.has(nameKey(n))) throw refusal("NAME_TAKEN", "There is a player with that name.");
+    return setDmCode({ id: had ? had.id : crypto.randomBytes(8).toString("hex"), name: n, createdAt: had ? had.createdAt : now() });
+  }
+  const dmCalled = name => { const d = dms.get(nameKey(name)); if (!d || !d.hash) throw refusal("NO_DM", "There is no other DM with that name."); return d; };
+  const endDm = d => endWhere(s => s.account === d.id);
+  function resetDm(name) { const d = dmCalled(name); return { ...setDmCode(d), endedSessions: endDm(d) }; }
+  function setDmCode({ id, name, createdAt }) {
+    const code = makeCode(), salt = crypto.randomBytes(16);
+    dms.set(nameKey(name), { id, name, salt, hash: scrypt(normalCode(code), salt), createdAt });
+    onChange("dms");
+    return { name, code };
+  }
+  function removeDm(name) {
+    const d = dmCalled(name);
+    dms.set(nameKey(d.name), { ...d, salt: null, hash: null }); onChange("dms");
+    return { name: d.name, endedSessions: endDm(d) };
+  }
+  function listDms() {
+    prune();
+    return [...dms.values()].filter(d => d.hash).map(d => ({ name: d.name, createdAt: d.createdAt, sessions: [...sessions.values()].filter(s => s.account === d.id).length })).sort((a, b) => a.name.localeCompare(b.name));
+  }
+  // whose id this is, also of a DM who was removed; null: nobody's
+  const dmNamed = id => ([...dms.values()].find(d => d.id === id) || {}).name || null;
+
   // ---------- sessions (the DM's view) ----------
   function listSessions() { if (prune()) onChange("session"); return [...sessions.values()].map(view).sort((a, b) => b.lastSeen - a.lastSeen); }
   function revokeSession(id) { return endWhere(s => s.id === id); }
   function revokeName(name, role) { return endWhere(s => nameKey(s.name) === nameKey(name) && (!role || s.role === role)); }
-  function revokeAll({ keep } = {}) { return endWhere(s => s.id !== keep); }
+  function revokeAll({ keep, only = () => true } = {}) { return endWhere(s => s.id !== keep && only(s)); }
 
   // ---------- saving ----------
   function toJSON() {
@@ -199,12 +241,13 @@ function create(options = {}) {
     return {
       version: 1,
       players: [...players.values()].map(p => ({ name: p.name, salt: hex(p.salt), hash: hex(p.hash), createdAt: p.createdAt })),
-      sessions: [...sessions].map(([k, s]) => ({ tokenHash: k, id: s.id, role: s.role, name: s.name, createdAt: s.createdAt, lastSeen: s.lastSeen })),
+      ...(dms.size ? { dms: [...dms.values()].map(d => ({ id: d.id, name: d.name, salt: d.hash && hex(d.salt), hash: d.hash && hex(d.hash), createdAt: d.createdAt })) } : {}),
+      sessions: [...sessions].map(([k, s]) => ({ tokenHash: k, id: s.id, role: s.role, name: s.name, ...(s.account ? { account: s.account } : {}), createdAt: s.createdAt, lastSeen: s.lastSeen })),
     };
   }
   // Records written by toJSON. Anything malformed is skipped, never trusted.
   function load(json) {
-    players.clear(); sessions.clear();
+    players.clear(); dms.clear(); sessions.clear();
     if (!json || typeof json !== "object" || json.version !== 1) return;
     const isHex = (v, n) => typeof v === "string" && v.length === n * 2 && /^[0-9a-f]+$/.test(v);
     for (const p of Array.isArray(json.players) ? json.players : []) {
@@ -212,17 +255,23 @@ function create(options = {}) {
       if (!n || !isHex(p.salt, 16) || !isHex(p.hash, SCRYPT.keylen) || players.has(nameKey(n))) continue;
       players.set(nameKey(n), { name: n, salt: Buffer.from(p.salt, "hex"), hash: Buffer.from(p.hash, "hex"), createdAt: Number(p.createdAt) || 0 });
     }
+    for (const d of Array.isArray(json.dms) ? json.dms : []) {
+      const n = cleanName(d && d.name), off = !!d && d.hash === null;
+      if (!n || !isHex(d.id, 8) || (!off && (!isHex(d.salt, 16) || !isHex(d.hash, SCRYPT.keylen))) || dms.has(nameKey(n)) || dmNamed(d.id)) continue;
+      dms.set(nameKey(n), { id: d.id, name: n, salt: off ? null : Buffer.from(d.salt, "hex"), hash: off ? null : Buffer.from(d.hash, "hex"), createdAt: Number(d.createdAt) || 0 });
+    }
     for (const s of Array.isArray(json.sessions) ? json.sessions : []) {
       if (!s || !isHex(s.tokenHash, 32) || (s.role !== "dm" && s.role !== "player") || !cleanName(s.name) || typeof s.id !== "string") continue;
       if (s.role === "player" && !players.has(nameKey(s.name))) continue; // a removed player's session does not come back
+      if (s.account !== undefined && !(s.role === "dm" && [...dms.values()].some(d => d.id === s.account && d.hash))) continue; // nor a removed DM's
       const createdAt = Number(s.createdAt), lastSeen = Number(s.lastSeen);
       if (!Number.isFinite(createdAt) || !Number.isFinite(lastSeen)) continue;
-      sessions.set(s.tokenHash, { id: s.id.slice(0, 60), role: s.role, name: cleanName(s.name), createdAt, lastSeen, reported: lastSeen });
+      sessions.set(s.tokenHash, { id: s.id.slice(0, 60), role: s.role, name: cleanName(s.name), ...(s.account ? { account: s.account } : {}), createdAt, lastSeen, reported: lastSeen });
     }
     prune();
   }
 
-  return { login, verify, sessionAlive, logout, addPlayer, resetCode, removePlayer, listPlayers, listSessions, revokeSession, revokeName, revokeAll,
+  return { login, verify, sessionAlive, logout, addPlayer, resetCode, removePlayer, listPlayers, addDm, resetDm, removeDm, listDms, dmNamed, listSessions, revokeSession, revokeName, revokeAll,
     toJSON, load, dmName, dmConfigured: !!dmPassphrase, options: Object.freeze({ idleMs: o.idleMs, maxAgeMs: o.maxAgeMs }) };
 }
 
