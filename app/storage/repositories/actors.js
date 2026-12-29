@@ -20,10 +20,16 @@ function create(storage) {
       // { items, purses }, of one actor or of everybody, the party and the ground. resolution says whether an item is an exact entry
       listHoldings: (gameId, actorId) => ask("holding.list", gameId, { actorId }),
       // [{ map, round, waiting, now, order }]: now is the id in order of whose turn it is
-      listFights: (gameId, map) => ask("fight.read", gameId, { map })
+      listFights: (gameId, map) => ask("fight.read", gameId, { map }),
+      // [{ itemId, place, actorId, holder, name, quantity, equipped, attuned, definition, collection, entry, details, rarities, data }]: the magic items that
+      // somebody or the party holds, as far as they are entries of what the game uses, and what each does
+      listMagicItems: gameId => ask("holding.magic", gameId)
     });
   };
   return Object.freeze({
+    // For the DM only: [{ map, id, actorId, name, definition, collection, entry, data }], whoever in a fight has a stat block that the game knows,
+    // in the order of the fight; data is the block
+    listStatBlocks: (gameId, map) => storage.call("fight.blocks", given({ gameId, map })),
     dm: () => side({ reader: "dm" }), player: name => side({ reader: "player", player: name }),
     // { state, problem, wrong, notes }: whether the rows of a game are its live game, and what a person may want to put right (game-rows.js)
     check: gameId => storage.call("rows.check", { gameId }),

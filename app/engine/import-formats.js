@@ -13,14 +13,14 @@
   else root.ImportFormats = factory(root.HomebrewFields, root.MonsterStatblock);
 })(typeof globalThis === "object" ? globalThis : this, function (Fields, Statblock) {
   "use strict";
-  const KINDS = Object.freeze(["spell", "item", "magic-item", "weapon", "armor", "monster", "npc", "feat", "background", "race", "subclass", "class", "effect", "condition", "ability"]);
+  const KINDS = Object.freeze(["spell", "item", "magic-item", "weapon", "armor", "monster", "npc", "feat", "background", "race", "subclass", "class", "effect", "condition", "ability", "poison", "disease", "trap", "madness", "mechanic", "lore"]);
   const LIMITS = { sheets: 500, value: 15000 };
 
   // ---------- the fields ----------
   // what an answer looks like, for each way of reading one
   const LOOKS = { line: "a line of text", text: "text, as long as it needs", word: "one of the list", bool: "yes or no", whole: "a whole number", number: "a number", list: "words with commas between them", names: "names with commas between them", skills: "skills with commas between them",
     levels: "a line for each: the level, a colon, the name, a full stop, what it does", reach: "two numbers with a slash", dex: "one of the list", abilities: "abilities, each with a number", level: "one of the list", dice: "dice", ability: "one of the list", cost: "an amount and a coin: cp, sp, ep, gp or pp",
-    weight: "a number of pounds", components: "V, S, M, the material in brackets", charges: "a number, and when they come back", saves: "two abilities", armors: "light, medium, heavy, shields", slugs: "names with commas between them", casting: "one of the list", changes: "a line for each change", does: "a line for each, from the list below this table", scores: "abilities, each with a score from 1 to 30", entries: "a paragraph for each: its name, a full stop, what it does", monster: "a monster of the free rules by its name, or any by its key",
+    weight: "a number of pounds", components: "V, S, M, the material in brackets", charges: "a number, and when they come back", saves: "two abilities", armors: "light, medium, heavy, shields", slugs: "names with commas between them", casting: "one of the list", changes: "a line for each change", effects: "a line for each thing it does", difficulty: "a number, or words for one that grows", does: "a line for each, from the list below this table", scores: "abilities, each with a score from 1 to 30", entries: "a paragraph for each: its name, a full stop, what it does", monster: "a monster of the free rules by its name, or any by its key",
     lasts: "rounds, minutes, or until something happens" };
   const NAME = { key: "name", label: "Name", needed: true, asked: true, hint: "", looks: "a line of text", example: "Lantern Call" };
   const SECRET = { key: "dmOnly", label: "Only for the DM", needed: false, asked: false, hint: "yes or no", looks: "yes or no", example: true };
@@ -41,7 +41,7 @@
     if (!KINDS.includes(kind)) return [];
     return [NAME, ...Fields.of(kind).map(f => {
       const typed = f.options ? f.options[Math.min(1, f.options.length - 1)][1] : f.how === "text" ? "What it is and what it does." : f.example, list = f.how === "casting" ? "like a wizard, a paladin or a warlock, with Intelligence, Wisdom or Charisma. For example: " + typed : f.options && f.how !== "bool" ? choices(f.options.map(o => o[1])) : "";
-      return { key: f.key, label: f.label, needed: f.ask === "must", asked: f.ask !== "more", hint: list || (f.how === "does" ? "a line for each, any of these: " + Object.values(Fields.DOES).join("; ") : f.how === "bool" ? "yes or no" : f.how === "text" ? "" : ["levels", "changes", "entries"].includes(f.how) ? LOOKS[f.how] + ". For example: " + f.example : "for example: " + f.example), looks: list || LOOKS[f.how], example: f.how === "bool" ? true : f.how === "text" ? typed : Fields.read(kind, f.key, typed) };
+      return { key: f.key, label: f.label, needed: f.ask === "must", asked: f.ask !== "more", hint: list || (f.how === "does" ? "a line for each, any of these: " + Object.values(Fields.DOES).join("; ") : f.how === "bool" ? "yes or no" : f.how === "text" ? "" : ["levels", "changes", "effects", "entries"].includes(f.how) ? LOOKS[f.how] + ". For example: " + f.example : "for example: " + f.example), looks: list || LOOKS[f.how], example: f.how === "bool" ? true : f.how === "text" ? typed : Fields.read(kind, f.key, typed) };
     }), SECRET];
   }
 

@@ -13,6 +13,7 @@ Bonus to initiative [for example: 1]:
 Feet of speed more [for example: 10]: 
 Hit points more for each level [for example: 2]: 
 Hit points more [for example: 5]: 
+Effects [a line for each thing it does. For example: +1 Strength]: 
 Description: 
 Page in the book [for example: 12]: 
 Only for the DM [yes or no]: 

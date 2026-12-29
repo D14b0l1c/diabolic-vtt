@@ -39,6 +39,16 @@ async function opened(t, dir, { fault, ...options } = {}) {
 }
 // A look at, or a change to, a closed database from outside
 function raw(file, fn) { const db = new DatabaseSync(file); try { return fn(db); } finally { db.close(); } }
+// Waits until a server that plays from this folder has put the application's own collections in its database and given them to its games: from then on
+// it writes nothing by itself, and a fault that a test asks for at the next commit is that of the game.
+async function stocked(data) {
+  const at = Generations.inspect(data); if (at.state !== "ready") return;
+  for (const until = Date.now() + 60000; ;) {
+    if (raw(Generations.databaseFile(data, at.generation), db => db.prepare("SELECT count(*) AS n FROM games g WHERE NOT EXISTS (SELECT 1 FROM game_releases r JOIN content_sources s ON s.source_key = r.source_key WHERE r.game_id = g.game_id AND s.source_id = 'srd-5-1')").get().n) === 0) return;
+    if (Date.now() > until) throw new Error("The collections did not come into the database.");
+    await new Promise(done => setTimeout(done, 25));
+  }
+}
 // every file under a folder with its bytes, to show that nothing was touched
 function tree(dir) {
   return fs.readdirSync(dir, { recursive: true, withFileTypes: true }).filter(e => e.isFile())
@@ -63,4 +73,4 @@ function child(t, args, { env = {}, shell } = {}) {
 const wasKilled = ({ code, signal, errors }) => process.platform === "win32" ? code === 1 && !/Error/.test(errors) : signal === "SIGKILL";
 const refusal = (code, outcome = "not-applied") => e => { if (e.code !== code || e.outcome !== outcome) throw e; return true; };
 
-module.exports = { folder, installed, opened, raw, tree, child, wasKilled, refusal };
+module.exports = { folder, installed, opened, raw, stocked, tree, child, wasKilled, refusal };

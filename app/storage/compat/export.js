@@ -47,7 +47,7 @@ async function collectionsAside({ lock, sqlite, from, games, stored, own, instal
   if (!digest) return null;
   const made = Generations.begin(lock, installation, sqlite);
   try {
-    const using = games.filter(g => from.prepare("SELECT 1 FROM game_releases WHERE game_id = ? LIMIT 1").get(g.gameId)), there = Games.create(Direct.over(made.db));
+    const some = Collections.using(from, games.map(g => g.gameId)), using = games.filter(g => some.includes(g.gameId)), there = Games.create(Direct.over(made.db));
     Collections.copy(from, made.db, (d, bytes) => own.keep(stored.pathOf(d), { digest: d, bytes }));
     own.flush();
     for (const { gameId, ruleset, layout } of using) await there.addGame({ gameId, ruleset, layout });

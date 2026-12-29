@@ -12,11 +12,12 @@ const Heroes = require("./repositories/saved-heroes.js");
 const Imports = require("./repositories/imports.js");
 const Layout = require("./compat/layout.js");
 const { place } = require("./kept-in-place.js");
-const { note, noted, byServer } = require("./legacy/games-in-database.js");
+const { note, noted, byServer, takeOver } = require("./legacy/games-in-database.js");
 const { putAside } = require("./switch/aside.js");
 const Notices = require("./switch/notices.js");
 const { free } = require("./switch/to-database.js");
 const { OWN } = require("./sqlite/play.js");
+const Shipped = require("./shipped.js");
 const Outbox = require("./outbox.js");
 const Turns = require("./turns.js");
 const Unsettled = require("./unsettled.js");
@@ -62,12 +63,12 @@ async function readGame(storage, gameId, tables) {
   for (const { key } of await setups.listSetups(gameId)) list.push(await setups.readSetup(gameId, key));
   return { text: state ? state.text : null, setups: list, names: await setups.listNames(gameId) };
 }
-async function readAll(storage, tables) {
+async function readAll(storage, tables, shipped) {
   const games = Games.create(storage), heroes = Heroes.create(storage), rows = [], library = [];
   for (const g of await games.listGames()) rows.push({ gameId: g.gameId, epoch: g.epoch, rev: g.rev, record: g.record, ...await games.readAccess(g.gameId), savedAt: (await games.readSaved(g.gameId))?.savedAt ?? null });
   for (const { heroId } of await heroes.listHeroes()) library.push(await heroes.readHero(heroId));
   await rowsOf(storage);
-  const working = Working.create({ games: rows, active: await games.readActive(), heroes: library, tables });
+  const working = Working.create({ games: rows, active: await games.readActive(), heroes: library, tables, shipped });
   const running = working.activeId() ?? Layout.ROOT_ID;
   // Beside a Create session the first game is read too: a server without the Campaign Creator opens that one instead.
   const wanted = working.records.load(running)?.mode === "authoring" ? [running, Layout.ROOT_ID] : [running];
@@ -75,14 +76,22 @@ async function readAll(storage, tables) {
   return working;
 }
 
+// The free rules as the server reads them, from the database; null when it has not got them yet, or cannot answer: then they are those of the files.
+async function readRules(storage) {
+  try { return await Shipped.rules(storage); }
+  catch (e) { console.error("The free rules are read from the program's files and not from the database, where they are not the same: " + e.message + "."); return null; }
+}
+
 // options are those of sqlite/client.js, for tests, and tables: whether games are to be kept in tables.
-async function open(dataDir, { tables = tablesWanted(dataDir), ...options } = {}) {
+// lookedAfter: whether the server itself looks after the database.
+async function open(dataDir, { tables = tablesWanted(dataDir), lookedAfter = process.env.GAME_STORAGE === "auto", ...options } = {}) {
   if (noted(dataDir)) note(dataDir); // one that the server stopped over names the database in use, and an upgrade changes which that is
   const storage = await Client.open(dataDir, { upgrade: true, ...options });
   if (storage.upgradedFrom) console.log("The database was made ready for this version of the program. The one from before is kept in db/generations/" + storage.upgradedFrom + ".");
   try {
     await verified(storage);
     note(dataDir); // from here on no server that plays from files opens this folder
+    if (lookedAfter && !byServer(dataDir)) takeOver(dataDir); // moved by hand before: it gets the same guard against older versions as any other
     const placed = await place(storage, dataDir);
     let notice = null;
     if (byServer(dataDir)) { // the files of before are still there after the switch, or an older version has written new ones
@@ -91,14 +100,14 @@ async function open(dataDir, { tables = tablesWanted(dataDir), ...options } = {}
       if (found) console.warn("\n*** FILES FROM ELSEWHERE ***\n" + found + " saved files were written beside the database, by an older version of the program or by another server. They are kept in " + folder + ".\nThe games are those of the database: nothing of these files is in them.\n");
       notice = Notices.found(dataDir);
     }
-    const working = await readAll(storage, tables);
+    const uses = { of: () => [] }, working = await readAll(storage, tables, gameId => uses.of(gameId)), rules = await readRules(storage);
     const settled = Unsettled.settleAll(dataDir, id => working.records.load(id), id => working.at(id)); // what a stopped server had begun with a folder
     if (settled) console.log("What was not finished when the server stopped was put in order: " + settled + ".");
-    return play(storage, working, { placed, notice }, dataDir, tables);
+    return play(storage, working, { placed, notice }, dataDir, tables, uses, rules);
   } catch (e) { await storage.close(); throw e; }
 }
 
-function play(storage, working, about, dataDir, tables) {
+function play(storage, working, about, dataDir, tables, uses, rules) {
   const outbox = Outbox.create();
   let hooks = null, triedAt = 0, turns = null, reopening = null, closed = null;
   let kept = null; // the note of the files that this turn changes, or that could not be put back as they were
@@ -161,7 +170,7 @@ function play(storage, working, about, dataDir, tables) {
     },
     async reload() {
       await wellAgain();
-      const fresh = await readAll(storage, tables);
+      const fresh = await readAll(storage, tables, gameId => uses.of(gameId));
       working.drop(); // what the change that was not made had begun
       Object.assign(working, fresh); // the very functions that were handed out go on: see below
     },
@@ -169,12 +178,38 @@ function play(storage, working, about, dataDir, tables) {
     now: () => working.at(running()) ?? { epoch: 1, rev: 0 }
   };
   turns = Turns.create({ outbox, hooks: wire });
+  // The application's own collections (shipped.js): put in the database after the start, beside the game, and given to every game. A new game
+  // gets them with its first commit from then on.
+  const stocked = Promise.withResolvers();
+  let stopStock = () => {}, ending = false;
+  async function stock(campaigns) {
+    const began = performance.now(), { releases, published, problems } = await Shipped.stock(shared, { campaigns, stop: fn => { stopStock = fn; if (ending) fn(); } });
+    for (const p of problems) console.error("This was not put in the database, and games are played all the same: " + p);
+    uses.of = gameId => Shipped.wanted(releases, hooks.campaignOf(gameId));
+    const stays = new Map(); let given = 0;
+    for (const { gameId, releases: has } of await shared.call("game.shipped")) {
+      if (ending) return;
+      const list = uses.of(gameId); if (list.every(id => has.includes(id))) continue;
+      const done = await shared.call("game.ship", { gameId, releases: list }).catch(e => { if (e.code === "NOT_FOUND") return { stays: [] }; throw e; }); // it was deleted meanwhile
+      if (done.changed) given++;
+      for (const s of done.stays) stays.set(s.sourceId + " " + s.version, { ...s, games: [...(stays.get(s.sourceId + " " + s.version)?.games ?? []), gameId] });
+    }
+    if (published.length || given) console.log("DATABASE  " + (published.length ? "The application's own collections were put in it: " + published.join("; ") + ". " : "") + (given ? given + (given === 1 ? " game" : " games") + " now " + (given === 1 ? "points" : "point") + " at their entries. " : "") + "It took " + ((performance.now() - began) / 1000).toFixed(1) + " s, beside the game.");
+    for (const s of stays.values()) console.log("DATABASE  " + s.games.join(", ") + " stays with version " + s.version + " of " + s.sourceId + ": " + s.newer + " does not hold all of it as it was. That changes nothing in play.");
+    if (!rules) { rules = await readRules(shared); if (rules) hooks.rules(rules); }
+  }
   // the interfaces look their functions up each time, so that reload() can put a new working copy under them
   const through = name => new Proxy({}, { get: (_, fn) => (...args) => working[name][fn](...args) });
   const forGame = { ...about, states: through("states"), records: through("records"), setups: through("setups"),
     heroes: { load: () => working.heroes.load(), save: e => working.heroes.save(e), afterwards: fn => working.afterwards(fn) },
     // hooks: running() the running game's id; mark(); write() puts the running game into states and heroes; undo(mark, { tell })
-    start(h) { hooks = h; return turns.run({ work: () => turns.changed() }); },
+    // campaignOf(gameId): the id of the shipped campaign it is a game of, or null; campaigns: the folder these are in, when it is another; rules(r): the free rules, when they are in the database only now
+    start(h) {
+      hooks = h;
+      stock(h.campaigns).catch(e => { if (!ending) console.error("The application's own collections could not be put in the database, and games are played all the same: " + e.message); }).finally(stocked.resolve);
+      return turns.run({ work: () => turns.changed() });
+    },
+    stocked: () => stocked.promise, rules: () => rules,
     turn: turns.run, timer: work => () => { turns.runNow(work); }, changed: turns.changed, watch: outbox.watch,
     read: async gameId => { if (working.isOpen(gameId)) return; await proven(); working.put(gameId, await readGame(storage, gameId)); },
     copyGame: (from, to) => working.copyGame(from, to), flushTree: Unsettled.flushTree, beforeOf: Unsettled.beforeOf,
@@ -193,7 +228,7 @@ function play(storage, working, about, dataDir, tables) {
       const t = turns.health(), s = storage.health();
       return { experimental: true, ...t, database: s.state, schemaVersion: s.schemaVersion, restarts: s.restarts, walBytes: s.walBytes, ...wire.now() };
     },
-    close: () => closed ??= (async () => { await turns.close(); await proven(); await storage.close(); })()
+    close: () => closed ??= (async () => { ending = true; stopStock(); await turns.close(); await proven(); await storage.close(); })()
   };
   return forGame;
 }

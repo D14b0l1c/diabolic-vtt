@@ -10,7 +10,7 @@ const path = require("node:path");
 const { spawn, spawnSync } = require("node:child_process");
 const { build, until, normalise, ADA } = require("../storage-fixture-kit.js");
 const { fetchTimed } = require("../server-test-kit.js");
-const { TIME, APP, PLAIN, on, views, said, nothingHidden } = require("./play-server-kit.js");
+const { TIME, APP, PLAIN, on, views, taken, said, nothingHidden } = require("./play-server-kit.js");
 const { W, ALL, host, filled, same, has, lamps } = require("./play-workshop-kit.js");
 const { folder } = require("./storage-kit.js");
 const { small, installation, put, save } = require("./saved-games-kit.js");
@@ -74,6 +74,15 @@ test("with sign-in, the Workshop and the map builder: people stay signed in, cod
   await h.start({ env: { ...ALL, ...on, GAME_STORAGE: "files" } }); assert.match(h.s.output, /in files again/); await same(h, now); await whole(); assert.equal((await h.good(W + "/sources")).sources[0].releases.length, 3);
   await h.good("/api/games/" + h.copy.id + "/resume", {}); await h.join(); assert.equal((await h.using(h.copy.id))[0][1], "1.0.0", "the other game kept its own"); await h.good("/api/games/main/resume", {});
   await h.start({ env: { ...ALL, ...on, ...AUTO } }); assert.match(h.s.output, /DONE in/); await same(h, now); assert.equal((await h.good(W + "/sources")).sources[0].releases.length, 3);
+});
+
+test("a folder that was moved by hand gets, with the setting, the same guard against older versions, and can go back to files the same way", TIME, async t => {
+  const f = await taken(t), data = f.data, guard = path.join(data, Elsewhere.BARRIER), before = await views(f); // played with EXPERIMENTAL_DATABASE=1
+  assert.ok(!Elsewhere.byServer(data));
+  await on(t, f, data, AUTO); assert.ok(Elsewhere.byServer(data) && fs.statSync(guard).isFile()); assert.deepEqual(await views(f), before);
+  assert.doesNotMatch(f.server.output, /FILES FROM ELSEWHERE|DONE in/);
+  await on(t, f, data); assert.deepEqual(await views(f), before, "and the setting is not needed any more");
+  await on(t, f, data, { GAME_STORAGE: "files" }); assert.match(f.server.output, /The games are in files again/); assert.deepEqual(await views(f), before);
 });
 
 test("a new empty installation with the setting starts in the database at once", TIME, async t => {

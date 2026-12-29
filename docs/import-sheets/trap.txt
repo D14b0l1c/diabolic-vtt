@@ -1,0 +1,17 @@
+DIABOLIC VTT SHEET
+Write behind the colons. What stands in square brackets only explains. Leave a line empty when you do not know it: you are asked, and may skip it. Write - when there is none.
+For another thing copy everything from "Kind" on. Save as text or as a PDF, and choose the file in the Homebrew panel.
+
+Kind: Trap
+
+Name [needed]: 
+Kind of trap [Mechanical, Magic, Hazard]: 
+What sets it off [for example: stepping on the loose plank]: 
+How it is found [for example: DC 15 Wisdom (Perception)]: 
+How it is taken away [for example: DC 15 Dexterity with thieves' tools]: 
+Saving throw [Strength, Dexterity, Constitution, Intelligence, Wisdom, Charisma]: 
+Difficulty [for example: 15]: 
+Effects [a line for each thing it does. For example: +1 Strength]: 
+Description: 
+Page in the book [for example: 12]: 
+Only for the DM [yes or no]: 

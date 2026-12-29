@@ -12,6 +12,7 @@ What uses it:
 - With `BUILDERS=1` the maps of the map builder are kept in the builders' library, through `app/engine/map-draft-database.js`: in
   memory for the requests, written as one transaction before anybody is answered. `app/engine/map-draft-carry.js` brings those kept as files over once and notes
   it in the library as `map-files`, `atlas` ([where the maps are kept](../map-library.md#in-the-database)).
+- A server that plays from the database puts the shipped collections there at every start, with the Workshop on or off, and [gives them to its games](#in-the-games-of-a-server).
 - Two commands run by hand: [one](#the-applications-own-collections) for the shipped collections and [one](#copying-a-data-folder) that copies a data folder.
 - With `GAME_STORAGE=auto` a server [moves its games into the database by itself](#the-switch-that-the-server-makes-by-itself) and plays from it.
 - One experimental switch lets a server [play from a copied data folder](#playing-from-the-database). It is for test installations only. The Workshop then uses that
@@ -25,6 +26,7 @@ What uses it:
 | `sqlite/client.js` | `open()`, then `call()`, `health()`, `reopen()` and `close()`: takes the lock, starts the worker, keeps the queue |
 | `sqlite/worker.js` | The one thread that owns the writable connection |
 | `play.js` | [Playing from the database](#playing-from-the-database): opens it, or says why not, and gives the server what it plays with |
+| `shipped.js`, `shipped-work.js`, `sqlite/shipped.js` | [The shipped collections in a server that plays from the database](#in-the-games-of-a-server): what puts them there and reads the free rules back, the thread that reads their files, and the SQL that gives them to a game |
 | `turns.js`, `outbox.js` | One change after another, and nothing sent before its commit; neither knows of SQL or of the game |
 | `working.js` | The committed games in memory and what the running change does to them, with the functions of `legacy/` |
 | `sqlite/collections.js` | The installed collections of one database, and which of them each game uses, for another database |
@@ -206,7 +208,7 @@ searches, sorts or limits by. This is every table there is for content of a kind
 | `class_features` | one feature of a class or path, in order | level, name |
 | `background_details` | a background | tool and language choices, its feature |
 | `feat_details` | a feat | prerequisite |
-| `ability_details` | a rule or feature that has only a name and a text | |
+| `ability_details` | a rule or feature; what it does is in `definition_effects` | |
 | `condition_details` | a condition | number of levels, if it has any |
 | `condition_effects` | one thing a homebrew condition does, in order (step 6) | `does`, a word of the fixed list in `app/engine/homebrew-fields.js` |
 | `spell_details` | a spell | level, school, casting time, range, `verbal`, `somatic`, `material`, duration, concentration, ritual, damage type, attack, save |
@@ -222,6 +224,11 @@ searches, sorts or limits by. This is every table there is for content of a kind
 | `monster_details` | a monster | size, type, tags, class and level if it has one, armor class, hit points, speeds, abilities, challenge, XP, senses |
 | `monster_features` | one trait, action, reaction or legendary action, in order | section, name, and the level it comes at |
 | `npc_details` | somebody with a name of their own | race, class, level, role, armor class, hit points, where their numbers are |
+| `hazard_details` | a poison, a disease, a trap or a madness (step 9) | type, price, how it starts, how long it lasts, how it is found and taken away, save, difficulty: `dc`, or `dc_rule` in words when it grows |
+| `campaign_details` | a rule that a campaign made up, or a text that is only story (step 9) | group |
+| `definition_effects` | one thing that an entry of any kind does, in order (step 9) | operation, amount or dice, limits, action, uses, charges, save, how long, `used_up`, `stacks`, `source_file` |
+| `definition_effect_subjects` | one thing the effect is about (step 9) | `ability.str`, `fire`, `frightened`, `check.stealth` |
+| `definition_effect_levels` | what is different from a level on (step 9) | amount, dice, uses, range, targets |
 | `release_details` | that a release has all its rows here | which version of the code made them |
 
 - **One set of tables for all.** Every row begins with `release_id` and `public_id`, so it belongs to one version of one collection. The SRD and each campaign
@@ -229,13 +236,22 @@ searches, sorts or limits by. This is every table there is for content of a kind
 - **A game takes what it wants.** The DM of a game with the Halloween collection can also use the SRD or homebrew: a game names several releases.
 - **Made, not written.** `sqlite/details.js` makes the rows from the JSON, in the transaction that publishes the release. Triggers then refuse every change. An upgraded database
   gets the rows of the releases it already has when it opens, one release in one transaction; a stop in between goes on at the next start.
+- **What a thing does** is asked in one place for every kind. Which things of a release give Strength:
+
+  ```sql
+  SELECT d.kind, d.name, e.amount FROM definition_effects e JOIN definition_effect_subjects s USING (release_id, public_id, position)
+  JOIN definitions d USING (release_id, public_id) WHERE e.release_id = ? AND e.operation = 'add' AND s.subject = 'ability.str';
+  ```
+
+  The feats of a campaign have rows from the benefits in their stages. `effect_operations` and `condition_effects` stay beside it for what the tabletop itself carries out.
+- **Which kind has which table** follows [where the rules have a thing](../import-formats.md#where-a-thing-belongs). `campaign_details` alone is for what they do not have, and is shared by all campaigns too.
 - **An empty column** means that the entry does not say it, or says it in a way the column does not take. Nothing is refused for that. A challenge is a fraction, `1/4`
   as 1 and 4. The numbers of a campaign's monster grow with the party: armor class, hit points and challenge stay in its profile, and the columns are empty.
   The SRD's spells tell their damage, attack and save only in their text, so those three are empty there.
 - **A new standard field** in `app/engine/import-formats.js` needs a decision: a column, or `null` in `details.js`. A test fails until there is one. When the rows of
   the same data would change, raise `FORMAT` there: every database then makes its rows again.
 - **Lists.** `findDefinitions({ gameId, role, kind, text, filters })` answers the entries of one kind in the releases that a game uses, by name. Without `role: "dm"` it leaves out
-  what is `dmOnly`. The filters: a spell by `level`, `school`, `class`, `ritual`, `concentration`; a monster by `type`, `size`, `class`, `challenge`, `challengeFrom`, `challengeTo`; a magic item by
+  what is `dmOnly`, and always an entry that another one of its release `replaces`. The filters: a spell by `level`, `school`, `class`, `ritual`, `concentration`; a monster by `type`, `size`, `class`, `challenge`, `challengeFrom`, `challengeTo`; a magic item by
   `rarity`, `attunement`; an NPC by `race`, `class`; a subclass by `class`; a subrace by `race`; a weapon and an armor by `category`. Another name or value is refused.
 - **Check.** `checkDetails()` compares every row with what the JSON says and names what is missing or different. *(Not built: a page that shows these lists.)*
 
@@ -251,11 +267,12 @@ node tools/import_built_in_content.js --data <folder> --create   # makes a datab
 | Collection | Read from | What it has | License |
 |---|---|---|---|
 | `srd-5-1` | every file of `app/catalogs/srd-5.1/`; the races, classes, subclasses and the background of the engine | the row of the file without `id` and `name`, which the entry has; the rules in the fields of the [standard sheets](../import-formats.md) | CC BY 4.0 |
-| `winter-wonderland` | `campaigns/winter-wonderland/content/` | monsters (`{ "form": "levels", "profile": ... }`), people, magic items, items, and the feat of each manuscript | CC BY-NC 4.0 |
-| `halloween-haunted-mansion` | `app/monster-profiles/`; `campaigns/halloween-haunted-mansion/content/` | monsters (`{ "form": "formula", "profile": ... }`), people and items | CC BY-NC 4.0 |
+| `winter-wonderland` | `campaigns/winter-wonderland/content/` | monsters (`{ "form": "levels", "profile": ... }`), people, items, the relics and manuscripts as magic items, the feat of each manuscript, powers, two traps, and the campaign's own rules | CC BY-NC 4.0 |
+| `halloween-haunted-mansion` | `app/monster-profiles/`; `campaigns/halloween-haunted-mansion/content/` | monsters (`{ "form": "formula", "profile": ... }`), people, items, candy and Essences as magic items, the villain's powers, traps, and the campaign's own rules | CC BY-NC 4.0 |
 
 From a campaign's `content` folder come `rules-catalog.json`, the NPC sheets of `game-start.json`, what lies on the maps (`map-things.json`) with its cards (`room-materials.json`), the feats of `lore-boosts.json`,
 and `collection.json`: entries written by hand from what the notes clearly say. What they do not say, such as the race of an NPC or the rarity of a relic, is left out.
+The tabletop reads its own files (`candy.json`, `lore-boosts.json`, `villain-powers.json`, `room-checks.json`, the profiles and the `Power:` lines), not these entries. `app/tests/campaign-categories.test.js` compares the numbers of both.
 
 - **Keys** are those the [rules catalog](../rules-catalog.md) gives today. SRD monsters, which it does not offer, are `srd-5-1:monster:<id>`.
   A campaign monster's id comes from its file's name. The campaigns' monsters and people are `dmOnly`, and so are a
@@ -263,15 +280,15 @@ and `collection.json`: entries written by hand from what the notes clearly say. 
 - **SRD rows** keep every field as the file writes it, also empty ones. Two things are said in the rules catalog's words: a weapon's `kind` is
   `weaponKind`, and `tool`, `pack` or `mountOrVehicle` marks an item of those tables. Races, classes and backgrounds are engine code; the
   pack has a copy of them, made from that code. Only what the SRD 5.1 has is in it.
-- **Versions** are written by hand in `app/engine/built-in-packs.js`: `5.1-2` is the second extraction of the SRD 5.1, and a campaign is at `1.1.0`. After changing a file,
+- **Versions** are written by hand in `app/engine/built-in-packs.js`: `5.1-2` is the second extraction of the SRD 5.1, and a campaign is at `1.2.0`. After changing a file,
   raise the version of its collection before it is published again. Until then a database that has the old contents refuses the new ones
   (`VERSION_REUSED`), keeps what it has, and the report names the entries that differ. The application's own version would not do: it
   stays the same while files change, and changes while they do not.
-- **Earlier versions** stay as they are, in the games that use them. `5.1-2` has every entry of `5.1-1` unchanged, and each `1.1.0` every entry of `1.0.0`. `HOLDS` in the
+- **Earlier versions** stay as they are, in the games that use them. `5.1-2` has every entry of `5.1-1` unchanged, and a campaign's `1.2.0` every entry of its `1.0.0` and `1.1.0`: the candy that was an `item` is still there under that key, beside the magic item that `replaces` it. `HOLDS` in the
   same file says so, and a homebrew file that asks for the earlier version gets the later one.
 - **In the Workshop** the server does this itself when its database opens, for each collection whose version is not there with these contents. One
-  that is refused is named in the server's log and holds nothing up. A game gets those its homebrew needs. The game goes on playing them from
-  the files, and no list of the Workshop shows them.
+  that is refused is named in the server's log and holds nothing up. A game gets those its homebrew needs, and no list of the Workshop
+  shows them. When games are played from the database, [the server has done it already](#in-the-games-of-a-server), and every game has them.
 - **Whole or not at all**, for each collection. A file that cannot be read, a table that is missing or not known, or a campaign profile the
   tabletop would not play refuses its collection and no other. A campaign that is not installed is left out.
 - **Again** is safe: what is there is `unchanged`. After a crash or `COMMIT_UNCERTAIN`, run the same command again.
@@ -280,6 +297,39 @@ and `collection.json`: entries written by hand from what the notes clearly say. 
   holds anything besides `db`.
 - They belong to the creators "Wizards of the Coast LLC" and "Diabolic VTT", which `system:built-in` looks after. The server must never
   give a person that name.
+
+#### In the games of a server
+
+A server that plays from the database needs no command: after each start, once it is open, it does this beside the game (`shipped.js`).
+
+1. A thread reads the files and makes the packs. Those whose version and contents are not in the database are published, each in one transaction, and read back. A campaign whose
+   folder is not there is left out (Halloween Haunted Mansion then has its monsters alone, version `1.0.0`), and comes at the first start that finds it.
+2. Every game gets the SRD, and a game of one of the two campaigns that campaign's collection (`game.ship`). They stand in `game_releases` and `game_bindings` beside the homebrew. From
+   then on a new game gets them in the commit that makes it. Which campaign it is, its record says. A game on a campaign that somebody made in the Campaign Creator, also out of one of the two, gets the SRD alone.
+3. The rows of these games are [looked up again](#the-game-in-rows).
+
+What goes wrong is said in the log and keeps no game from being played; the next start tries again.
+
+**Versions.** A game keeps the version it was given. When the program brings a later one:
+
+| The later version | What happens |
+|---|---|
+| holds the earlier one: `HOLDS` says so, the database finds every entry of the earlier one unchanged in it, and the game's homebrew accepts it | The game is moved on at the next start. Nothing it points at changes |
+| does not | The game stays with its version, whose release is never removed, and the log names it. A new game gets the later one |
+
+Never to an earlier version. This is about what the rows point at: the options, monsters and profiles that are played are always those of the program and of the campaign's own copy in the game.
+
+**The Workshop** neither lists nor counts them, and no export or backup of a game names them. Giving a game homebrew, taking it away, copying a game and restoring a backup leave them. Homebrew that asks for a later version
+than the game has moves the game on. On the way back to files a game that uses homebrew takes them along and the others do not: these get the current ones when the games go into the database again.
+
+**The free rules are read from the release** when the server opens the database: the weapons, armor, gear, magic items, spells, feats, conditions and monsters. Each row is held against the files, value for value; a release is kept sorted,
+so the order of the rows is that of the files. One difference, or no answer, and the files are used and the log says where they part. At the very first start they are not there yet, so the files are used until the collections are.
+What is still read from files, and why:
+
+- a campaign's `rules-catalog.json`, creature profiles and people. Every game has its own copy of its campaign, which may be another version, and the creator changes it while it is played. The collection has more than the table offers, and some
+  of it is for the DM alone, so it cannot take the file's place;
+- the races, classes, subclasses and backgrounds, which are code of the engine;
+- the SRD tables that the Campaign Creator checks its own entries with, before there is a game.
 
 ## Saved games
 
@@ -469,20 +519,30 @@ Every table but those of the saved heroes has the game's id first in its key, so
 token is called stands in `label`. The race of a creature without a sheet is read from its form, or from its token's name without the number at the end; `race_from` says which. An older game may lack a name or a
 race. Then the column is empty, nothing is made up, and the check names it: `NAME_MISSING`, `RACE_MISSING`, `KIND_MISSING`, `ROLE_MISSING`. None of these stops a game or an import.
 
-**Which entry is meant.** An id is tied to the exact entry of a published collection only when the game uses a collection with that key. `resolution` says how it went:
+**Which entry is meant.** A row points at an entry (`release_id`, `definition_key`, `definition_kind`) only when it is an entry of a collection that the game uses, and only when it can be no other. What two entries could be is none.
+
+- **By id:** the whole key; an id without a collection, which is the SRD's; `campaign:<kind>:<id>` of a campaign's rules options, also when the collection has that id under another kind; and the digest that a monster of the free rules or of homebrew has on its token.
+- **By its exact name,** only where the game itself goes by the name. A token without an id that is a monster means the profile its campaign has under that name, one of its other names, or with a form after it ("Corrupted Elf - Fire Form"). An NPC's token
+  means the person of the campaign with that name. A thing in the party's list, on the ground or carried on a sheet filled in by hand means the entry with exactly that name, unless the table has one of its own called so. In the builder's equipment a mere name can
+  only be a campaign's thing, since the builder writes the id of all others. The people a campaign's game starts with are known by their sheet.
+- **Never:** a hero, a monster whose sheet somebody filled in, and any free text.
+
+`resolution` says how it went:
 
 | `resolution` | Meaning |
 |---|---|
-| `pinned` | It is this entry of this release |
+| `pinned` | It is this entry of this release. With a `written_id` it was found by that id; with none, by its name or its sheet |
 | `custom` | A rules entry added at this table |
 | `inline` | It is described in full on the sheet |
-| `unmatched` | It has an id, and no collection of this game has that. Games use no collection for the shipped rules yet, so today this is the usual case |
-| `free-text` | Somebody typed it. The text is kept as it is and never matched by its name |
+| `unmatched` | It has an id, and no collection of this game has that. So it is until the shipped collections are in the database |
+| `free-text` | Somebody typed it, and it is not exactly the name of one entry. The text is kept as it is |
 
 An NPC that was placed from a homebrew collection (`actors`) and a homebrew condition (`actor_conditions`) are tied in the same way. When the game leaves the collection they are `unmatched`, and play goes on with what
-the game itself keeps. A player's read leaves out a homebrew condition unless its entry is there and is not `dmOnly`.
+the game itself keeps. A player's read leaves out a homebrew condition unless its entry is there and is not `dmOnly`. Of an item whose entry is `dmOnly` a player reads what is written in it, and not that there is an entry.
 
-The ids are looked up again when the game's collections or its own entries change.
+The rows are looked up again when the game's collections or its own entries change. Since format 3 names count too, so the rows of older games are made again once, when each is opened.
+
+**What it is good for:** `listMagicItems()` of `repositories/actors.js` answers which magic items are held, by whom, and what each does; a player gets those it may see held that are no secret. `listStatBlocks()`, for the DM alone, answers who of a fight has which stat block.
 
 Step 6 makes `actors` and `actor_conditions` anew, since a check of a table cannot be changed. It takes away the rows of all games, and each game's are written again when it is opened.
 
@@ -568,6 +628,9 @@ the drawings and collections of before, and nobody was told that it is done: res
 
 ### What does not work yet
 
+- A game whose shipped collection has a later version that does not hold the earlier one stays with the earlier one. There is no button to move it on.
+- An installation that mounts one campaign without a `campaign.json`, in a folder with another name and under another title, is not known as a game of that campaign: its root game gets the SRD alone.
+
 - The files that an import kept in `db/assets` stay there when their game is deleted, as do the lists of that import. There is no clean-up yet.
 - Something in memory that is not part of a saved game, such as who was asked for a roll by a screen, is not put back after a failure.
 - When another program wrote to the game during an uncertain commit, the game stays paused until the server is started again.
@@ -608,6 +671,9 @@ A game [kept in tables](#a-game-kept-in-tables), measured in the same way with o
 
 Small games gain nothing. The large ones here are large through a part that did not change; when the part that changes is itself the large one, it is written whole each time. What is left is the server's own work, and writing the
 game as text to see whether anything changed. A start took the same time either way.
+
+The [shipped collections](#in-the-games-of-a-server) on a 4-core machine: at the first start they took 0.7 to 0.9 seconds beside the game, with the longest transaction 0.15 seconds, for which a turn may have to wait once; the database grew by about 5 MB, and by 0.4 MB for each game. At later
+starts the thread needs 0.13 seconds and nothing waits for it. The server was open after 0.43 instead of 0.34 seconds: 0.06 is the check of a database that now holds something, 0.02 reading the free rules and holding them against the files. A new game took 0.02 seconds longer, and a turn the same as before within what can be measured.
 
 ## The builders' library
 
@@ -747,7 +813,7 @@ and every example pack out again with its digest. For the application's own coll
 catalogs and files, and the command. For saved games: both layouts and saves of several versions, in and out again with every file compared;
 the unchanged server on the original and on the copy, with the same games, heroes, rooms and pictures; damaged files, odd names, a large
 save, and an import killed at each step. For playing: every command of the [way there and back](switching-to-the-database.md) run as the page has it, with play in between. For the [rows](#the-game-in-rows): what stands in each table, 250 games
-with random damage, a worker that dies while the rows are written or made again, what a player may be told, and an evening in each campaign with a check after every step. For a [game in tables](#a-game-kept-in-tables): 300 random games one after another, the switch turned at each start, every kind of damage, both ways out, and a kill before and after the commit that
+with random damage, a worker that dies while the rows are written or made again, what a player may be told, and an evening in each campaign with a check after every step. For the [shipped collections](#in-the-games-of-a-server): a new installation and a switched one in each campaign with a restart, the same options as from files, a broken campaign file, homebrew that needs them, and what a player is told. For a [game in tables](#a-game-kept-in-tables): 300 random games one after another, the switch turned at each start, every kind of damage, both ways out, and a kill before and after the commit that
 takes a game into tables and that saves it. For the Workshop and the map builder: all they write there and back, every combination of their switches, and a full disk or a kill
 at the commit of a published room, a room from a file, a region map, a copy and a restore. For the backup: files and a database written meanwhile, a kill halfway, spoiled sets, a full disk and odd names. Continuous integration runs it on Node 22, 24 and 26 on Linux.
 
