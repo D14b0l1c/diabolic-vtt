@@ -173,21 +173,22 @@ test("each importer takes its own kind of file; the ZIP and room-setup importers
   }
 });
 
-// Desired: a file that is not a saved game is refused, as a ZIP or a CSV is.
-test("today: any JSON object is stored as a saved game, and restoring a homebrew file empties the table (a copy of the game is kept first)", { timeout: START_GAME_MS }, async t => {
-  const x = await table(t, "trusted"), state = async () => (await x.ask("dm", "/api/v1/game/state"))[1];
+test("a file that is not a saved game is refused by its kind, on import and on restore, and the table stays as it was", { timeout: START_GAME_MS }, async t => {
+  const x = await table(t, "trusted"), names = async () => (await x.ask("dm", "/api/v1/game/state"))[1].sheets.map(h => h.name);
   await x.act("player", { type: "sheet", sheet: { id: "hero-000001", name: "Marin", cls: "Fighter", level: 1, hp: 9, hpMax: 9 } });
-  for (const file of [packOf(1), HOMEBREW]) {
-    const [status, made] = await send(x, "/api/v1/game/backups/import", file);
-    assert.deepEqual([status, made.warnings], [201, []], "not desired: taken without a word");
-    x.made = made.id;
+  for (const [file, why] of [[packOf(1), /rules content/], [HOMEBREW, /a homebrew file/], ["{}", /neither the tokens nor the heroes/], [JSON.stringify({ format: "diabolic-vtt-heroes", sheets: [] }), /a file of heroes/]]) {
+    const [status, said] = await send(x, "/api/v1/game/backups/import", file);
+    assert.deepEqual([status, code(said)], [400, "BAD_BACKUP"], file.slice(0, 60));
+    assert.match(said.error.message, why);
   }
-  assert.deepEqual((await state()).sheets.map(h => h.name), ["Marin"], "importing alone changes nothing at the table");
-  assert.equal((await x.ask("dm", "/api/v1/game/backups/" + x.made + "/restore", { method: "POST" }))[0], 200);
-  assert.deepEqual((await state()).sheets, [], "not desired: the heroes are gone from the table");
-  const [, list] = await x.ask("dm", "/api/v1/game/backups"), kept = (list.backups || list).find(b => b.kind === "before-restore");
-  assert.equal((await x.ask("dm", "/api/v1/game/backups/" + kept.id + "/restore", { method: "POST" }))[0], 200);
-  assert.deepEqual((await state()).sheets.map(h => h.name), ["Marin"], "the copy made before the restore brings them back");
+  // one that an earlier version stored as a backup cannot empty the table either
+  const [, made] = await x.ask("dm", "/api/v1/game/backups", { method: "POST" });
+  const root = path.dirname(x.s.content), kept = fs.readdirSync(root, { recursive: true }).map(f => path.join(root, f)).filter(f => path.basename(f) === made.id + ".json");
+  assert.equal(kept.length, 1);
+  fs.writeFileSync(kept[0], HOMEBREW);
+  const [status, said] = await x.ask("dm", "/api/v1/game/backups/" + made.id + "/restore", { method: "POST" });
+  assert.deepEqual([status, code(said)], [409, "BAD_BACKUP"]);
+  assert.deepEqual(await names(), ["Marin"]);
 });
 
 test("the limits a homebrew file must fit before it can reach today's screens", () => {

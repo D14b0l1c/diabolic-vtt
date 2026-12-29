@@ -2495,12 +2495,19 @@ function heroPreview(url, heroId) {
 // answer in any form: no count, no id, no empty list.
 let pinsLogged = false;
 const shownPins = list => MapPins.forDM(list).filter(p => p.shown).map(({ id, x, y, title, note }) => ({ id, x, y, title, note }));
+// The die of a night that plays by itself is where the heroes gather, so its pin is drawn as a die with its name (mark: "die",
+// told to the screens only, never saved).
+function markDie(url, list) {
+  const N = nightData();
+  if (!N || !N.die || !list.some(p => p.title === N.die.title) || (mapUrlOf(N.hall) || summoningRoom()) !== url) return list;
+  return list.map(p => p.title === N.die.title ? { ...p, mark: "die" } : p);
+}
 function pinsFor(c, sight) {
   if (!state.pins) return {};
   try {
     if (c.dm) {
       const out = {};
-      for (const url of Object.keys(state.pins)) { const list = MapPins.forDM(pinsOf(url)).filter(p => !(typeof finaleHides === "function" && finaleHides("pins", p.title, p.shown !== true))); if (list.length) out[url] = list; }
+      for (const url of Object.keys(state.pins)) { const list = markDie(url, MapPins.forDM(pinsOf(url)).filter(p => !(typeof finaleHides === "function" && finaleHides("pins", p.title, p.shown !== true)))); if (list.length) out[url] = list; }
       return Object.keys(out).length ? { pins: out } : {};
     }
     const hero = c.heroId ? state.sheets.find(s => s.id === c.heroId && !s.role) : null, room = (hero && hero.room) || state.map; // as in sightFor
@@ -2509,7 +2516,7 @@ function pinsFor(c, sight) {
     const known = knownSquares(room, sight);
     if (known === false) return {};
     const list = known ? MapPins.forPlayer({ pins: all, ...known }) : shownPins(all);
-    return list.length ? { pins: { [room]: list } } : {};
+    return list.length ? { pins: { [room]: markDie(room, list) } } : {};
   } catch (e) {
     if (!pinsLogged) { pinsLogged = true; console.error("Map pins could not be sorted for a screen: it is sent none. " + (e && e.message)); }
     return {};
@@ -13597,12 +13604,22 @@ function writeBackup(prefix, text, parts = {}) {
   }
   throw Error("No free backup name.");
 }
+// The app's other files, by the format they name, for the sentence that refuses one as a saved game.
+const OTHER_FILES = {
+  "diabolic-vtt-homebrew": "a homebrew file", "diabolic-vtt-bundle": "a homebrew bundle", "diabolic-vtt-hero": "a hero file", "diabolic-vtt-heroes": "a file of heroes",
+  "diabolic-vtt-map": "a map file", "diabolic-vtt-map-setup": "a file of room setups", "diabolic-vtt-map-draft": "a map drawing", "diabolic-vtt-map-release": "a published map",
+  "diabolic-vtt-map-atlas": "a map archive", "diabolic-vtt-atlas-release": "a published region map", "diabolic-vtt-backup-part": "the drawings of a backup",
+};
 // Text that is to become the game (a backup to restore, a file to import), read and checked the way state.json is at start.
 // Throws when it cannot be read as a game.
 function parseGame(text) {
   let stored;
   try { stored = JSON.parse(text); } catch (e) { throw Error("The file is not a saved game (" + e.message + ")."); }
   if (!stored || typeof stored !== "object" || Array.isArray(stored)) throw Error("The file does not hold a game.");
+  // Every saved game has a list of tokens or of heroes; a file without either would only empty the table.
+  const kind = typeof stored.format === "string" && Object.hasOwn(OTHER_FILES, stored.format) ? OTHER_FILES[stored.format] : null;
+  if (kind) throw Error("It is " + kind + ", not a saved game.");
+  if (!Array.isArray(stored.tokens) && !Array.isArray(stored.sheets)) throw Error(Array.isArray(stored.entries) ? "It is a list of rules content, not a saved game." : "It has neither the tokens nor the heroes of a game.");
   return stored;
 }
 // A saved game becomes the game, through the same steps as state.json at start (adoptStored and the ones after it). Nothing is
