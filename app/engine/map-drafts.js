@@ -96,10 +96,11 @@ function create({ store, kits = [], now = Date.now, alive = () => true, warn = (
       return { id: b.id, name: b.name, scene: draft.scene, ...(map ? { published: { releaseId: r.id, version: r.version, name: r.name, map, current: r.revision === draft.revision } } : {}) };
     }) }));
   // what the game plays of a drawing, and whether a picture is of the size that takes
-  function played(scene, image) {
+  const namesOf = project => new Map(kitsOf(project).flatMap(k => k.assets.map(a => [k.id + "/" + a.id, a.name])));
+  function played(scene, image, names) {
     const grid = Geometry.playGrid(scene.grid), space = Geometry.createSpace(grid);
     if (image.width !== space.widthPx || image.height !== space.heightPx) refuse(422, "WRONG_PICTURE", "The picture of this board must be " + space.widthPx + " x " + space.heightPx + " pixels.");
-    const configurationFor = map => drawn(() => SceneCompile.compile({ ...scene, grid }, { map })).configuration, { map, ...configuration } = configurationFor("/map-uploads/check.png");
+    const configurationFor = map => drawn(() => SceneCompile.compile({ ...scene, grid }, { map, names })).configuration, { map, ...configuration } = configurationFor("/map-uploads/check.png");
     return { configurationFor, configuration };
   }
   // the content alone names the release: no date, name or address in it
@@ -347,10 +348,10 @@ function create({ store, kits = [], now = Date.now, alive = () => true, warn = (
     // A project for a campaign's folder (engine/campaign-map.js): as it leaves the server, called source there, and for each room its picture
     // and what the game plays of it. pictures: a Map of board id -> a checked picture.
     forCampaign(gameId, projectId, source, pictures) {
-      const [project] = packed([projectOf(gameId, projectId)], () => null);
+      const [project] = packed([projectOf(gameId, projectId)], () => null), names = namesOf(projectOf(gameId, projectId));
       return { project: { ...project, id: source }, rooms: project.boards.map(b => {
         const picture = pictures.get(b.id) || refuse(400, "NO_PICTURE", "The picture of “" + b.name + "” is missing."), image = { digest: sum(picture.bytes), mime: picture.mime, width: picture.width, height: picture.height };
-        const { configurationFor, configuration } = played(b.scene, image);
+        const { configurationFor, configuration } = played(b.scene, image, names);
         return { boardId: b.id, name: b.name, picture, configurationFor, releaseId: releaseFor(source, b.id, b.scene, configuration, image).id };
       }) };
     },
@@ -522,7 +523,7 @@ function create({ store, kits = [], now = Date.now, alive = () => true, warn = (
       if (before) return before.request === request ? { ...told(before), repeated: true } : refuse(409, "OPERATION_REUSED", "That operationId was used for another change.");
       const { draft } = opened(project.id, board.id), { scene } = draft;
       if (input.expectedRevision !== draft.revision) refuse(409, "STALE_REVISION", "The board has been changed since that picture of it was drawn.", { revision: draft.revision });
-      const { configurationFor, configuration } = played(scene, image);
+      const { configurationFor, configuration } = played(scene, image, namesOf(project));
       if (all.length >= LIMITS.releases) refuse(507, "TOO_MANY_RELEASES", "A map project keeps at most " + LIMITS.releases + " published rooms.");
       const { content, digest, id } = releaseFor(sourceOf(project), board.id, scene, configuration, image), same = releasesOf(project, board.id).find(r => r.id === id);
       const old = input.replace === undefined ? null : releasesOf(project, board.id).findLast(r => r.url === input.replace) || refuse(409, "MAP_GONE", "This room was never put in the game as that map."), version = same ? same.version : Math.max(0, ...releasesOf(project, board.id).map(r => r.version)) + 1, name = old ? old.name : version > 1 ? board.name + " v" + version : board.name;

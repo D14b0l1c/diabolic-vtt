@@ -35734,7 +35734,7 @@
       },
       "Action_improvSet": {
         "title": "improvSet",
-        "description": "How improvised actions are played in this game: `settings` (null: as the campaign says), a ruling of one's own (`action`, `removeAction`), and with `map` a thing heroes can use there (`thing`, `removeThing`) or one made as it was (`reset`: its id or \"all\").\n\nWho: DM.\n\nReply: 200 `{thing?}` or `{action?, message?}`; 400 with what is wrong; 403 for a player.",
+        "description": "How improvised actions are played in this game: `settings` (null: as the campaign says), a ruling of one's own (`action`, `removeAction`), and with `map` a thing heroes can use there (`thing`, `removeThing`, `restoreThing`) or one made as it was (`reset`: its id or \"all\").\n\nWho: DM.\n\nReply: 200 `{thing?}` or `{action?, message?}`; 400 with what is wrong; 403 for a player.",
         "allOf": [
           {
             "$ref": "#/components/schemas/ActionCommon"
@@ -35770,6 +35770,9 @@
             "type": "string"
           },
           "reset": {
+            "type": "string"
+          },
+          "restoreThing": {
             "type": "string"
           }
         },

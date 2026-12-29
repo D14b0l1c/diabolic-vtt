@@ -13,7 +13,7 @@
 //   improvRule { id, answer, ruling?, note?, keep? }  the DM: yes (with the ruling as it stands on the form) or no
 //   improvSet { settings? | map, thing? | map, removeThing? | action? | removeAction? | reset? }  the DM: how it is played here
 const Rules = require("./improvised-actions.js");
-const ASKS = 24, LOG = 200, REACH = 5;
+const ASKS = 24, LOG = 200, REACH = 5, DRAWN_FEET = 60; // (what is only drawn is offered from no farther than this)
 
 function create(api) {
   const S = () => api.state(), clone = v => JSON.parse(JSON.stringify(v)), id = () => api.id();
@@ -36,17 +36,21 @@ function create(api) {
   }
   const looked = () => (isObject(S().improv) ? S().improv : {}); // to read only: a game where nobody improvised keeps no trace of it
   const settings = () => Rules.settingsOf(campaign().settings, looked().settings);
-  // the things of one map: the campaign's, changed or taken away by the game's
+  // the things of one map: what is drawn in it, changed or taken away by the campaign's, and both by the game's
   function thingsOn(url) {
-    const mine = ((looked().things || {})[url] || []).filter(isObject), theirs = own(campaign().things, api.mapName(url)) || [], over = new Map(mine.map(t => [t.id, t]));
-    return [...theirs.filter(t => !over.has(t.id)), ...mine.filter(t => !t.gone)];
+    const mine = ((looked().things || {})[url] || []).filter(isObject), theirs = own(campaign().things, api.mapName(url)) || [], all = new Map();
+    for (const t of [...drawnOn(url), ...theirs, ...mine]) if (t.gone) all.delete(t.id); else all.set(t.id, t);
+    return [...all.values()];
   }
+  const drawnOn = url => (settings().drawn ? api.drawn(url).map(Rules.drawnThing).filter(Boolean) : []);
+  // of ten barrels a hero is offered the nearest one
+  const nearest = (k, list) => { const best = new Map(); for (const t of list) { const key = t.drawn ? "drawn " + t.name.toLowerCase() : t.id, far = api.feet(k.token, t, k.grid), had = best.get(key); if (t.drawn && (far > DRAWN_FEET || nowOf(k.token.map, t))) continue; if (!had || far < had.far) best.set(key, { t, far }); } return [...best.values()].map(b => b.t); };
   const nowOf = (url, thing) => own((looked().now || {})[url], thing.id) || "";
   function rulings() {
-    const s = settings(), own = new Map([...campaign().actions, ...(looked().actions || [])].map(a => [a.id, { ...a, key: "own:" + a.id }]));
+    const s = settings(), own = new Map([...api.homebrew().filter(a => !s.without.includes(a.id)), ...campaign().actions, ...(looked().actions || [])].map(a => [a.id, { ...a, key: "own:" + a.id }]));
     return [...Rules.BUILT.filter(a => !own.has(a.id) && !s.without.includes(a.id)), ...own.values()];
   }
-  const usable = (a, s) => !(a.kind === "none" && !s.autoSuccess) && !(a.guarded && s.classProtection);
+  const usable = (a, s) => !a.dmOnly && !(a.kind === "none" && !s.autoSuccess) && !(a.guarded && s.classProtection);
 
   // ----- one ruling, for this hero, here and now -----
   // k: the hero's own moves (server.js fightChoices hands them over): how things are paid for, rolled and reached
@@ -175,7 +179,7 @@ function create(api) {
   // ----- what a player's screen is told -----
   const openAsk = heroId => (looked().asks || []).filter(x => x.heroId === heroId);
   const thingOf = (url, a) => (a.thingId ? thingsOn(url).find(t => t.id === a.thingId) || null : null);
-  const offered = k => { const s = settings(), here = thingsOn(k.token.map).filter(t => !t.hidden && api.sees(k.token, t)); return { s, here, list: [...rulings().filter(a => !a.thing || here.some(t => t.kind === a.thing)), ...(s.suggestions ? here.flatMap(t => Rules.actionsOfThing(t, s)) : [])].filter(a => usable(a, s)) }; };
+  const offered = k => { const s = settings(), here = nearest(k, thingsOn(k.token.map).filter(t => !t.hidden && api.sees(k.token, t))); return { s, here, list: [...rulings().filter(a => !a.thing || here.some(t => t.kind === a.thing)), ...(s.suggestions ? here.flatMap(t => Rules.actionsOfThing(t, s)) : [])].filter(a => usable(a, s)) }; };
   function row(k, a, s, thing) {
     const d = Rules.describe({ ...a, ...(a.jump ? { dc: leap(k, a, s).dc } : {}) }, s, { level: k.level, heroDc: heroDc(k, a) }), jump = leap(k, a, s), hit = caught(k, a, thing).filter(t => !t.hidden).map(t => t.name);
     if (jump && jump.sure) d.roll = `No roll: you can leap ${jump.can} feet`;
@@ -269,7 +273,11 @@ function create(api) {
         if (mine().length >= 60) throw new Error("There are 60 things on this map already.");
         g.things[url] = [...mine().filter(t => t.id !== tid), { ...r.thing, id: tid }]; return { thing: { ...r.thing, id: tid } };
       }
-      if (input.removeThing !== undefined) { const tid = String(input.removeThing), theirs = (own(campaign().things, api.mapName(url)) || []).some(t => t.id === tid); g.things[url] = [...mine().filter(t => t.id !== tid), ...(theirs ? [{ id: tid, gone: true }] : [])]; if (g.now[url]) delete g.now[url][tid]; return {}; }
+      if (input.removeThing !== undefined) { const tid = String(input.removeThing), theirs = [...drawnOn(url), ...(own(campaign().things, api.mapName(url)) || [])].some(t => t.id === tid); g.things[url] = [...mine().filter(t => t.id !== tid), ...(theirs ? [{ id: tid, gone: true }] : [])]; if (g.now[url]) delete g.now[url][tid]; return {}; }
+      if (input.restoreThing !== undefined) { // what was taken away is there again, as the drawing or the campaign has it
+        const tid = String(input.restoreThing), rest = mine().filter(t => !(t.id === tid && t.gone)); g.things[url] = rest;
+        if (!thingsOn(url).some(t => t.id === tid)) { const u = drawnOn(url).find(t => t.id === tid); if (u) { const { drawn, ...t } = u; g.things[url] = [...rest, t]; } } return {};
+      }
       if (input.reset !== undefined) { // as it was: the brazier stands again
         if (input.reset === "all") { delete g.now[url]; for (const t of thingsOn(url)) for (const a of Rules.actionsOfThing(t)) delete g.used[a.key]; }
         else { if (g.now[url]) delete g.now[url][input.reset]; for (const key of Object.keys(g.used)) if (key.startsWith(`thing:${input.reset}:`)) delete g.used[key]; }
@@ -280,9 +288,9 @@ function create(api) {
   function drop(heroId, askId) { const g = game(); g.asks = g.asks.filter(x => !(x.id === askId && (heroId === null || x.heroId === heroId))); }
   // everything the DM's panel shows; layers apart, so that it can say what comes from the campaign
   function dmView(url) {
-    const c = campaign(), g = looked(), theirs = own(c.things, api.mapName(url)) || [], mine = ((g.things || {})[url] || []);
-    return { settings: settings(), own: { game: Rules.readSettings(g.settings), campaign: c.settings }, map: url, mapName: api.mapName(url), things: thingsOn(url).map(t => ({ ...t, from: mine.some(q => q.id === t.id) ? "game" : "campaign", ...(nowOf(url, t) ? { now: nowOf(url, t) } : {}) })), taken: mine.filter(t => t.gone && theirs.some(q => q.id === t.id)).map(t => t.id),
-      actions: rulings().map(a => ({ ...a, from: a.key.startsWith("built:") ? "rules" : (g.actions || []).some(q => q.id === a.id) ? "game" : "campaign" })), asks: (g.asks || []).map(dmAsk), log: (g.log || []).slice(-50).reverse() };
+    const c = campaign(), g = looked(), theirs = [...drawnOn(url), ...(own(c.things, api.mapName(url)) || [])], mine = ((g.things || {})[url] || []);
+    return { settings: settings(), own: { game: Rules.readSettings(g.settings), campaign: c.settings }, map: url, mapName: api.mapName(url), things: thingsOn(url).map(t => ({ ...t, from: mine.some(q => q.id === t.id) ? "game" : t.drawn ? "room" : "campaign", ...(nowOf(url, t) ? { now: nowOf(url, t) } : {}) })), taken: [...mine, ...(own(c.things, api.mapName(url)) || [])].filter(t => t.gone).map(t => theirs.find(q => q.id === t.id && !q.gone)).filter(Boolean).map(t => ({ id: t.id, name: t.name })),
+      actions: rulings().map(a => ({ ...a, from: a.key.startsWith("built:") ? "rules" : (g.actions || []).some(q => q.id === a.id) ? "game" : c.actions.some(q => q.id === a.id) ? "campaign" : "homebrew" })), asks: (g.asks || []).map(dmAsk), log: (g.log || []).slice(-50).reverse() };
   }
   // what goes with every update: a player only whether it is on and what became of their question, the DM who is asking
   function shown(c, heroId) {
@@ -293,7 +301,8 @@ function create(api) {
   // a campaign's file made of the campaign's own and what this game added (the Campaign Creator and "Send to the campaign")
   function together(nameOf) {
     const c = clone(campaign()), g = looked(), out = { version: Rules.VERSION, settings: { ...c.settings, ...Rules.readSettings(g.settings) }, actions: [...c.actions.filter(a => !(g.actions || []).some(q => q.id === a.id)), ...clone(g.actions || [])], things: c.things };
-    for (const url of Object.keys(g.things || {})) { const name = nameOf(url); if (!name) continue; const list = thingsOn(url).map(clone); if (list.length) out.things[name] = list; else delete out.things[name]; }
+    for (const url of Object.keys(g.things || {})) { const name = nameOf(url); if (!name) continue; const drawn = new Set(drawnOn(url).map(t => t.id)), before = own(c.things, name) || [], mine = (g.things[url] || []).filter(isObject), over = new Set(mine.map(t => t.id)), list = clone([...before.filter(t => !over.has(t.id)), ...mine].filter(t => !t.gone || drawn.has(t.id))); if (list.length) // (what is drawn is in the room already: only what was changed of it goes along)
+      out.things[name] = list; else delete out.things[name]; }
     return out;
   }
   // what "together" put into the campaign is not kept twice; a map without a name of its own could not go there, and stays

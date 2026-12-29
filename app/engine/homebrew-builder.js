@@ -9,6 +9,7 @@ const Csv = require("./homebrew-csv.js");
 const Fields = require("./homebrew-fields.js");
 const Kinds = require("./homebrew-kinds.js");
 const Preview = require("./homebrew-preview.js");
+const ImprovisedActions = require("./improvised-actions.js");
 const Rulesets = require("./rulesets.js");
 
 // In a game everything from the library is in one collection by this name. A thing keeps its key there, whatever game it goes to, so a hero
@@ -139,7 +140,9 @@ function inGame(t) {
   if (t.kind === "condition") return { condition: { key, ...Kinds.conditionOf(t), collection } };
   if (t.kind === "npc") return { person: { entry: entryOf(t), key, collection } };
   if (t.kind === "monster") return { block: { key, data: { ...t.data, name: t.name } } };
-  return { option: { ...Kinds.optionOf(t), collection } };
+  // a campaign rule may hold a ruling for an improvised action (improvised-play.js offers it)
+  const ruling = t.kind === "mechanic" && t.data.ruling ? ImprovisedActions.readAction({ ...t.data.ruling, id: "hb-" + t.id.slice(0, 50), name: t.name, ...(t.data.ruling.say || !t.data.text ? {} : { say: t.data.text }) }, { ...ImprovisedActions.DEFAULTS, autoSuccess: true }).action : null;
+  return { option: { ...Kinds.optionOf(t), collection }, ...(ruling ? { ruling: { ...ruling, ...(t.dmOnly ? { dmOnly: true } : {}) } } : {}) };
 }
 // Things put into a list of them, all or none: the new list. The one that was asked for comes first, then what it cannot do without. where: "game" or
 // "campaign", for the words. One that is there in another state, or whose name is taken, is refused unless replace says that it goes in its place
@@ -166,7 +169,7 @@ function placed(list, things, { where = "game", replace = false, another = false
 // What a campaign's rules options (content/rules-catalog.json) have no place for: whole classes, effects, conditions, NPCs, and things that hold
 // others of the library. It is an ordinary homebrew file, and a game of the campaign uses it as what was added to the game itself.
 const RULE_LIKE = ["class", "effect", "condition", "npc"], ownRefs = e => Kinds.refsOf(e.kind, e.data).map(r => r.ref).filter(r => r.startsWith(NAMESPACE + ":"));
-const keptWhole = t => RULE_LIKE.includes(t.kind) || ownRefs(t).length > 0;
+const keptWhole = t => RULE_LIKE.includes(t.kind) || !!(t.data && t.data.ruling) || ownRefs(t).length > 0;
 // The file read: { entries, credit, problems }. What cannot be used is left out and named in problems; so is what needs something left out.
 function readCampaign(text) {
   const none = why => ({ entries: [], credit: "", problems: why ? [why] : [] }); if (!text || !text.trim()) return none();

@@ -11,9 +11,9 @@
 //   stuck(raw, findings)           what is wrong with an entry and no box can put right, in words
 // raw is an entry of a homebrew file: { kind, id, name, dmOnly, data }. Pure: no page, no files; the browser and the server use the same.
 (function (root, factory) {
-  if (typeof module === "object" && module.exports) module.exports = factory(require("./monster-statblock.js"));
-  else root.HomebrewFields = factory(root.MonsterStatblock);
-})(typeof globalThis === "object" ? globalThis : this, function (Statblock) {
+  if (typeof module === "object" && module.exports) module.exports = factory(require("./monster-statblock.js"), () => require("./improvised-actions.js"));
+  else root.HomebrewFields = factory(root.MonsterStatblock, () => root.ImprovisedActions);
+})(typeof globalThis === "object" ? globalThis : this, function (Statblock, improvised) {
   "use strict";
   class FieldError extends Error {}
   const ABILITIES = { strength: "str", dexterity: "dex", constitution: "con", intelligence: "int", wisdom: "wis", charisma: "cha" };
@@ -106,6 +106,7 @@
     does: v => [...new Set(v.split(/[,;\n]/).map(x => x.trim().replace(/^- |\.$/g, "")).filter(Boolean).map(doing))],
     scores: v => { // "Str 8, Dex 14": a stat block's scores; one nobody says is 10
       const out = {}; for (const x of parts(v)) { const m = /^([a-z]+)\s*:?\s*(\d{1,2})(?:\s*\([+-]?\d+\))?$/i.exec(x) || bad(`"${x.slice(0, 40)}" is not an ability and its score, such as Dex 14.`); out[READ.ability(m[1])] = Number(m[2]); } return out; },
+    ruling: v => { const r = improvised().actionFrom(v); return r.action ? plainRuling(r.action) : bad(r.errors[0]); }, // of an improvised action (docs/improvised-actions.md)
     entries: v => Statblock.entriesOf(v),
     monster: v => { if (v.includes(":")) return v.replace(/\s/g, ""); const id = slug(v); return id ? "srd-5-1:monster:" + id : bad(`"${v.slice(0, 40)}" is not the name of a monster.`); },
     slugs: v => parts(v).map(slug).filter(Boolean),
@@ -114,7 +115,9 @@
   };
   // the same values as the text somebody would type
   const inLine = t => t.replace(/\s+/g, " ").trim(), signed = n => (n < 0 ? "" : "+") + n, joined = v => Array.isArray(v) ? v.join(", ") : v;
+  const plainRuling = ({ id, name, guarded, say, ...a }) => a;
   const SHOW = {
+    ruling: v => { if (!isObject(v)) return v; const a = improvised().readAction({ ...v, name: "Ruling" }, { ...improvised().DEFAULTS, autoSuccess: true }).action; return a ? improvised().actionText(a) : JSON.stringify(v); },
     changes: v => Array.isArray(v) ? v.map(changeText).join("\n") : v, effects: v => Array.isArray(v) ? v.map(outcomeText).join("\n") : v,
     lasts: v => !v || typeof v !== "object" ? v : v.kind === "rounds" ? v.rounds + (v.rounds === 1 ? " round" : " rounds") : v.kind === "event" && ENDS[v.event] ? "until " + ENDS[v.event] : v.kind === "permanent" ? "until the DM takes it off" : v,
     does: v => Array.isArray(v) ? v.map(x => DOES[x] || x).join("\n") : v, scores: v => isObject(v) ? Object.entries(v).map(([k, n]) => k[0].toUpperCase() + k.slice(1) + " " + n).join(", ") : v,
@@ -193,7 +196,7 @@
       SAVE, DC, { ...EFFECTS, ask: "usual" }, TEXT, PAGE],
     madness: [f("type", "Kind of madness", "word", "usual", "", { options: [["short-term", "Short-term"], ["long-term", "Long-term"], ["indefinite", "Indefinite"]] }), f("lasts", "How long it lasts, and what ends it", "line", "usual", "1d10 minutes"), SAVE, DC, { ...EFFECTS, ask: "usual" }, TEXT, PAGE],
     // what has no place among the rules of the game
-    mechanic: [f("group", "Group", "line", "more", "Harbor tides"), EFFECTS, TEXT, PAGE],
+    mechanic: [f("group", "Group", "line", "more", "Harbor tides"), f("ruling", "Ruling for Try Something Cool", "ruling", "more", "Roll: Athletics, DC 15 | Costs: 1 action | On: creature within 5 feet | Works: prone | Fails: hero prone | Often: once per encounter", { long: true, help: "Heroes can choose it under Try Something Cool. Its parts are Roll, Costs, On, Works, Fails and Often, each on a line of its own or with a | between them." }), EFFECTS, TEXT, PAGE],
     lore: [f("group", "Group", "line", "more", "Harbor songs"), TEXT, PAGE],
   };
   for (const list of Object.values(FIELDS)) Object.freeze(list); Object.freeze(FIELDS);

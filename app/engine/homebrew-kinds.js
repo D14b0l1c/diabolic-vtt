@@ -9,6 +9,8 @@ const HomebrewClass = require("./homebrew-class.js");
 const Effects = require("./effects.js");
 const Live = require("./effects-live.js");
 const Statblock = require("./monster-statblock.js");
+const ImprovisedActions = require("./improvised-actions.js");
+const record = v => !!v && typeof v === "object" && !Array.isArray(v);
 
 const ItemEffects = require("./item-effects.js");
 const F = RulesCatalog.FIELDS, TEXT = RulesCatalog.LIMITS.packText, NAME = RulesCatalog.LIMITS.name;
@@ -58,10 +60,12 @@ const KINDS = Object.freeze({
   npc: Object.freeze({ fields: Object.freeze({}), required: [] }), // somebody with a name of their own: read whole by npc.js
   monster: Object.freeze({ fields: Object.freeze({}), required: [] }), // read whole by monster-statblock.js (docs/monster-builder.md)
   poison: only("type", "cost", "save", "dc"), disease: only("starts", "lasts", "save", "dc"), trap: only("type", "starts", "detect", "disarm", "save", "dc"), madness: only("type", "lasts", "save", "dc"),
-  mechanic: Object.freeze({ fields: Object.freeze({ group: F.item.group, page: F.item.page, ...EFFECTS }), required: [] }), lore: Object.freeze({ fields: Object.freeze({ group: F.item.group, page: F.item.page }), required: [] }),
+  // ruling: one for an improvised action, offered to every hero (improvised-actions.js)
+  mechanic: Object.freeze({ fields: Object.freeze({ group: F.item.group, ruling: (v, strict, key) => { const r = record(v) ? ImprovisedActions.readAction({ ...v, name: "Ruling" }, { ...ImprovisedActions.DEFAULTS, autoSuccess: true }).action : null; if (r) return v; if (strict) throw new TypeError("Invalid " + key); return undefined; }, page: F.item.page, ...EFFECTS }), required: [] }), lore: Object.freeze({ fields: Object.freeze({ group: F.item.group, page: F.item.page }), required: [] }),
 });
 const HINTS = { weightLb: 'Write "weight", in pounds.', description: 'Write "text".', damageDice: 'Write "damage".', dc: 'Write "save", with the ability.' };
 const EXPECTED = {
+  ruling: 'a ruling with its roll and what a success does, such as {"kind":"check","skill":"Athletics","dc":15,"success":[{"do":"push","feet":5}]}',
   level: "a whole number from 0 (a cantrip) to 9", weight: "a number of pounds from 0 to 100000", cost: 'an amount and a coin, such as {"amount":5,"unit":"gp"} (cp, sp, ep, gp or pp)',
   damage: "dice such as 2d6 or 1d8+2", save: "str, dex, con, int, wis or cha", attack: "ranged or melee", components: 'a list such as ["V","S","M"]', charges: 'a whole number, or {"max":3,"recharge":"dawn"}',
   does: "a list of what the game can do, such as " + JSON.stringify(["attack-disadvantage", "speed-zero"]) + ". Any other effect belongs in the text",

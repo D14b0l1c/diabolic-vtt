@@ -77,3 +77,25 @@ test("the Campaign Creator writes the file, checks it and takes it away", t => {
   assert.throws(() => Creator.putImprovised(dir, { version: 1, actions: [{ name: "Bad" }] }), /Bad:/); assert.equal(JSON.parse(fs.readFileSync(file, "utf8")).actions.length, 1);
   Creator.putImprovised(dir, null); assert.equal(fs.existsSync(file), false); Creator.putImprovised(dir, null);
 });
+
+test("a ruling written in lines reads the same back, and what the lines cannot say is kept whole", () => {
+  const rulings = [...I.BUILT, good, { name: "All of it", kind: "save", save: "dex", dc: 13, mode: "dis", cost: "bonus", feet: 10, target: "creature", range: 30, success: [{ do: "damage", dice: "2d6", type: "fire", to: "area", half: true }, { do: "condition", cond: "prone", rounds: 3 }, { do: "push", feet: 10 }], failure: [{ do: "fall", feet: 10, to: "self" }, { do: "tell", text: "It laughs." }], repeat: "encounter", words: ["tip", "flip"] },
+    { name: "Half", kind: "check", ability: "str", success: [{ do: "opening" }], partial: { within: 3, effects: [{ do: "shaky" }] } }, { name: "Walk", kind: "check", skill: "Acrobatics", cost: "movement", feet: 15, target: "terrain", success: [{ do: "move" }] }];
+  for (const raw of rulings) { const a = I.readAction(raw).action, { action, errors } = I.actionFrom(I.actionText(a), a.name), same = ({ id, say, guarded, ...r }) => r; assert.deepEqual(errors, [], a.name); assert.deepEqual(same(action), same(a), a.name); }
+  assert.ok(I.actionText(I.readAction(rulings.at(-1)).action).startsWith("Roll: Acrobatics, DC medium\nCosts: 15 feet of movement")); assert.ok(I.actionText(I.readAction(rulings.at(-2)).action).startsWith("{"));
+  const typed = I.actionFrom("Roll: athletics, DC 15\nWorks: Prone; 1d6 fire damage; Everybody cheers.\nFails: hero prone").action; assert.deepEqual(typed.success.map(e => e.do), ["condition", "damage", "tell"]); assert.equal(typed.failure[0].to, "self");
+  for (const [t, words] of [["Roll: Juggling, DC 5\nWorks: prone", /not a skill/], ["Jump up", /not a line of a ruling/], ["Roll: Athletics", /what a success does/], ["{", /cannot be read/], ["Roll: Athletics\nWorks: prone\nOften: sometimes", /not once/]]) { const r = I.actionFrom(t); assert.equal(r.action, null, t); assert.match(r.errors.join(" "), words); }
+});
+
+test("what is drawn in a room goes along with it, by its name alone, and nothing else does", () => {
+  const { compile } = require("../engine/scene-compile.js"), Config = require("../engine/map-configuration.js"), T = require("../engine/scene-geometry.js").TICKS;
+  const scene = things => ({ schemaVersion: 1, boardId: "b", role: "tactical", grid: { columns: 10, rows: 10, squareFt: 5, pixelsPerSquare: 50 }, frame: { datumId: "d", originElevationFt: 0, axisSign: 1 }, packRefs: [{ id: "harbor-kit", version: "1.0.0" }, { id: "my-pictures", version: "1.0.0" }], layers: [{ id: "l", order: 0 }], entities: things.map(([asset, x], i) => ({ id: "p" + i, kind: "prop", layerId: "l", asset, at: [x * T, 2 * T] })) });
+  const base = require("./fixtures/scenes/" + fs.readdirSync(path.join(__dirname, "fixtures/scenes")).find(n => n.endsWith(".json"))), s = { ...scene([["harbor-kit/barrel", 1], ["harbor-kit/chair", 2], ["my-pictures/p1", 3], ["harbor-kit/torch", 4]]), schemaVersion: base.schemaVersion, grid: { ...base.grid, ...(base.grid.columns >= 5 ? {} : { columns: 10, rows: 10 }) }, frame: base.frame };
+  const map = "/map-uploads/x.png", c = compile(s, { map, names: new Map([["my-pictures/p1", "Grand <Chandelier>"], ["harbor-kit/torch", "Wall torch"]]) }).configuration;
+  assert.deepEqual(c.usable.map(u => [u.id, u.kind, u.name]), [["drawn-p0", "slippery", "barrel"], ["drawn-p2", "swing", "Grand Chandelier"], ["drawn-p3", "fire", "Wall torch"]]);
+  assert.deepEqual(Config.validateEnvelope(JSON.parse(JSON.stringify(c)), map), c); assert.equal(I.drawnThing(c.usable[2]).dice, "1d4", "a torch is a small fire");
+  assert.ok(!("usable" in compile(scene2(s), { map }).configuration), "a room without any is made as before");
+  for (const bad of [{}, [{ ...c.usable[0], kind: "custom" }], [{ ...c.usable[0], x: 2 }], [c.usable[0], c.usable[0]], [{ ...c.usable[0], name: "<b>" }], [{ ...c.usable[0], more: 1 }], Array(61).fill(0)]) assert.throws(() => Config.validateEnvelope({ ...c, usable: bad }, map));
+  for (const n of ["Table", "Barreled", "Bellows", "Notorious", ""]) assert.equal(I.kindOfName(n), null, n);
+  function scene2(x) { return { ...x, entities: x.entities.filter(e => e.asset.endsWith("chair")) }; }
+});

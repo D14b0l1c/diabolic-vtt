@@ -10,6 +10,7 @@
   else root.ImprovisedActions = factory();
 })(typeof self !== "undefined" ? self : this, function () {
   "use strict";
+  const USABLE = 60; // things of a drawn room that can be used, at most
   const VERSION = 1;
   // SRD 5.1 p. 77, "Typical Difficulty Classes"
   const GRADES = Object.freeze({ "very-easy": 5, easy: 10, medium: 15, hard: 20, "very-hard": 25, "nearly-impossible": 30 });
@@ -33,6 +34,7 @@
     autoSuccess: false,     // a ruling without a roll
     reuse: "object",        // "object": each thing by its own limit, "free": things can be used again and again
     classProtection: true,  // class features and spells are not given away
+    drawn: true,            // what is drawn in a room of the Map Builder can be used without the DM placing it again
     nearMiss: false,        // a check missed by little half works, where the ruling says how
     without: Object.freeze([]), // built-in rulings that are not offered, by id
     grades: GRADES
@@ -50,7 +52,7 @@
   function readSettings(raw) {
     const out = {};
     if (!isObject(raw)) return out;
-    for (const k of ["on", "suggestions", "freeText", "autoSuccess", "classProtection", "nearMiss"]) if (typeof raw[k] === "boolean") out[k] = raw[k];
+    for (const k of ["on", "suggestions", "freeText", "autoSuccess", "classProtection", "nearMiss", "drawn"]) if (typeof raw[k] === "boolean") out[k] = raw[k];
     for (const [k, list] of Object.entries(CHOICES)) if (list.includes(raw[k])) out[k] = raw[k];
     if (Array.isArray(raw.without)) out.without = [...new Set(raw.without.map(idOf).filter(Boolean))].slice(0, 40); // built-in rulings the DM took away
     if (isObject(raw.grades)) { const g = {}; for (const k of Object.keys(GRADES)) { const n = whole(raw.grades[k], 1, 40); if (n !== null) g[k] = n; } if (Object.keys(g).length) out.grades = g; }
@@ -317,6 +319,78 @@
 
   // ----- a campaign's file: content/improvised-actions.json -----
   // { version: 1, settings?, actions?: [ruling], things?: { "<map name>": [thing] } }. What is broken is left out and said.
+  // ----- a ruling as text, one line for each part, as somebody types it in a homebrew form or file -----
+  //   Roll: Acrobatics, DC 15 | Athletics against Insight | Dexterity save, DC 13 | Strength attack      (with advantage, with disadvantage)
+  //   Costs: 1 action | a bonus action | a reaction | one attack | 10 feet of movement      On: creature within 5 feet | object | terrain | hero
+  //   Works, Fails: 2d6 fire damage; push 10 feet; prone; hero falls 10 feet; shaky; opening; any other words are told      Often: once | once per encounter | repeatable
+  const COST_WORDS = { action: "1 action", bonus: "a bonus action", reaction: "a reaction", attack: "one attack" }, OFTEN = { once: "once", encounter: "once per encounter", repeat: "repeatable" };
+  const abilityOf = w => Object.keys(ABILITIES).find(k => k === w.toLowerCase() || ABILITIES[k].toLowerCase() === w.toLowerCase()), skillOf = w => Object.keys(SKILLS).find(s => s.toLowerCase() === w.trim().toLowerCase());
+  function effectText(e) {
+    const hero = e.to === "self" ? "hero " : "";
+    if (e.do === "damage") return `${hero}${e.dice} ${e.type} damage${e.to === "area" ? " to everyone near" + (e.half ? ", half on a save" : "") : ""}`;
+    if (e.do === "push") return `push ${e.feet} feet`; if (e.do === "condition") return `${hero}${e.cond}${e.rounds ? ` for ${e.rounds} rounds` : ""}${e.to === "area" ? " to everyone near" : ""}`;
+    return e.do === "fall" ? `${hero}falls ${e.feet} feet` : e.do === "tell" ? e.text : e.do;
+  }
+  function effectFrom(x) {
+    const hero = /^hero\s+/i.test(x), near = /\s+to everyone near(, half on a save)?$/i.exec(x), to = hero ? "self" : near ? "area" : "target"; let t = x.replace(/^hero\s+/i, ""); if (near) t = t.slice(0, near.index - (x.length - t.length)); let m;
+    if ((m = /^(\S+) ([a-z]+) damage$/i.exec(t)) && DAMAGE.includes(m[2].toLowerCase())) return { do: "damage", dice: m[1], type: m[2].toLowerCase(), to, ...(near && near[1] ? { half: true } : {}) };
+    if ((m = /^push(?:ed)? (\d{1,2}) (?:feet|ft)$/i.exec(t))) return { do: "push", feet: Number(m[1]) }; if ((m = /^falls? (\d{1,4}) (?:feet|ft)$/i.exec(t))) return { do: "fall", feet: Number(m[1]), to };
+    if ((m = /^([a-z]+)(?: for (\d{1,3}) rounds?)?$/i.exec(t)) && CONDITIONS.includes(m[1].toLowerCase())) return { do: "condition", cond: m[1].toLowerCase(), to, ...(m[2] ? { rounds: Number(m[2]) } : {}) };
+    return /^(shaky|opening|move)$/i.test(t) ? { do: t.toLowerCase() } : { do: "tell", text: x };
+  }
+  function actionText(a) {
+    const roll = a.kind === "check" ? `${a.skill || ABILITIES[a.ability]}, DC ${a.dc}` : a.kind === "contest" ? `${a.skill || ABILITIES[a.ability]} against ${a.vs.join(" or ")}` : a.kind === "save" ? `${ABILITIES[a.save]} save, DC ${a.dc}` : a.kind === "attack" ? `${ABILITIES[a.ability]} attack` : "none";
+    const text = [`Roll: ${roll}${a.mode === "adv" ? ", with advantage" : a.mode === "dis" ? ", with disadvantage" : ""}`, `Costs: ${a.cost === "movement" ? `${a.feet} feet of movement` : COST_WORDS[a.cost] + (a.feet ? `, ${a.feet} feet of movement` : "")}`, `On: ${a.target === "self" ? "hero" : `${a.target} within ${a.range} feet`}`,
+      `Works: ${a.success.map(effectText).join("; ")}`, ...(a.failure.length ? [`Fails: ${a.failure.map(effectText).join("; ")}`] : []), `Often: ${OFTEN[a.repeat]}`, ...(a.words ? [`Words: ${a.words.join(", ")}`] : [])].join("\n");
+    // what these lines cannot say is written as a file has it, so that nothing is lost
+    const plain = ({ id, name, say, guarded, source, key, ...r }) => JSON.stringify(Object.keys(r).sort().map(k => [k, r[k]])); let back = null; try { back = actionFrom(text, a.name).action; } catch { /* then as JSON */ }
+    const { id, guarded, key, ...rest } = a; return back && plain(back) === plain(a) ? text : JSON.stringify(rest);
+  }
+  // { action, errors }, as readAction
+  function actionFrom(value, name = "Ruling") {
+    const s = String(value ?? "").trim(); if (s.startsWith("{")) { let v; try { v = JSON.parse(s); } catch { return { action: null, errors: ["This ruling cannot be read."] }; } return readAction({ ...v, name }, { ...DEFAULTS, autoSuccess: true }); }
+    const raw = { name, kind: "check" }, errors = [];
+    for (const l of s.split(/\n| \| /).map(x => x.trim()).filter(Boolean)) {
+      const m = /^(roll|costs?|on|works|fails|often|words)\s*:\s*(.+)$/i.exec(l); if (!m) { errors.push(`"${l.slice(0, 60)}" is not a line of a ruling. Begin it with Roll, Costs, On, Works, Fails, Often or Words.`); continue; }
+      const key = m[1].toLowerCase(), v = m[2].trim();
+      if (key === "roll") {
+        const t = v.replace(/,?\s*with (dis)?advantage$/i, (_, d) => { raw.mode = d ? "dis" : "adv"; return ""; }), dc = /,?\s*DC\s*([a-z-]+|\d{1,2})$/i.exec(t), what = (dc ? t.slice(0, dc.index) : t).trim(); let k;
+        if (dc) raw.dc = /^\d/.test(dc[1]) ? Number(dc[1]) : dc[1].toLowerCase();
+        if (/^none$/i.test(what)) raw.kind = "none"; else if ((k = /^(\w+) save$/i.exec(what)) && abilityOf(k[1])) Object.assign(raw, { kind: "save", save: abilityOf(k[1]) }); else if ((k = /^(\w+) attack$/i.exec(what)) && abilityOf(k[1])) Object.assign(raw, { kind: "attack", ability: abilityOf(k[1]) });
+        else { const [mine, theirs] = what.split(/\s+against\s+/i), skill = skillOf(mine), ability = skill ? null : abilityOf(mine.trim()); if (skill) raw.skill = skill; else if (ability) raw.ability = ability; else errors.push(`"${mine.slice(0, 40)}" is not a skill or an ability.`);
+          if (theirs) { raw.kind = "contest"; raw.vs = theirs.split(/\s+or\s+|,/i).map(x => skillOf(x) || (errors.push(`"${x.trim().slice(0, 40)}" is not a skill.`), "")); } }
+      } else if (key.startsWith("cost")) {
+        const f = /(\d{1,3}) (?:feet|ft)/i.exec(v); if (f) raw.feet = Number(f[1]);
+        raw.cost = /bonus/i.test(v) ? "bonus" : /reaction/i.test(v) ? "reaction" : /attack/i.test(v) ? "attack" : /action/i.test(v) ? "action" : f ? "movement" : (errors.push(`"${v.slice(0, 40)}" is not a cost, such as 1 action.`), "action");
+      } else if (key === "on") {
+        const w = v.toLowerCase(), r = /(\d{1,3}) (?:feet|ft)/.exec(w); raw.target = /^hero|^self/.test(w) ? "self" : ["object", "terrain", "creature"].find(x => w.includes(x)) || (errors.push(`"${v.slice(0, 40)}" is not a creature, an object, terrain or the hero.`), "creature"); if (r) raw.range = Number(r[1]);
+      } else if (key === "often") raw.repeat = /encounter|fight/i.test(v) ? "encounter" : /^once/i.test(v) ? "once" : /repeat|always|any/i.test(v) ? "repeat" : (errors.push(`"${v.slice(0, 40)}" is not once, once per encounter or repeatable.`), "repeat");
+      else if (key === "words") raw.words = v; else raw[key === "works" ? "success" : "failure"] = v.split(";").map(x => x.trim()).filter(Boolean).map(effectFrom);
+    }
+    const r = readAction(raw, { ...DEFAULTS, autoSuccess: true }); return { action: errors.length ? null : r.action, errors: [...errors, ...r.errors] };
+  }
+
+  // ----- things that are drawn -----
+  // What a picture on a drawn room can be used for, by its name alone, and only where that is plain; everything else is scenery.
+  const DRAWN = Object.entries({ swing: "chandelier mast vine vines", fire: "brazier torch lantern lamp candle candles candelabra candlestick campfire bonfire", overhead: "bookshelf bookcase shelf shelves cupboard wardrobe statue icicle icicles stalactite stalactites",
+    slippery: "rug carpet barrel keg marbles", net: "net curtain curtains tapestry tablecloth", noise: "bell gong organ piano drum" }).flatMap(([kind, words]) => words.split(" ").map(w => [w, kind]));
+  const LITTLE_FIRE = /\b(torch|lantern|lamp|candles?|candelabra|candlestick)\b/i;
+  function kindOfName(name) { const words = String(name || "").toLowerCase().split(/[^a-z]+/); const hit = DRAWN.find(([w]) => words.includes(w)); return hit ? hit[1] : null; }
+  // the list a room's setup carries (engine/map-configuration.js "usable"): [{ id, kind, name, x, y }]
+  function readUsable(raw) {
+    if (!Array.isArray(raw) || raw.length > USABLE) throw new TypeError("usable must be a list of at most " + USABLE + " things");
+    const ids = new Set();
+    return raw.map(u => {
+      if (!isObject(u) || Object.keys(u).some(k => !["id", "kind", "name", "x", "y"].includes(k))) throw new TypeError("usable: a thing has an id, a kind, a name and a place");
+      if (typeof u.id !== "string" || !/^[a-z0-9][a-z0-9-]{0,59}$/.test(u.id) || ids.has(u.id)) throw new TypeError("usable: invalid or duplicate id"); ids.add(u.id);
+      if (!Object.hasOwn(THINGS, u.kind) || u.kind === "custom") throw new TypeError("usable: unknown kind");
+      if (typeof u.name !== "string" || u.name !== text(u.name, 60) || !u.name || /[<>]/.test(u.name)) throw new TypeError("usable: a name is 1 to 60 characters on one line");
+      if (![u.x, u.y].every(n => typeof n === "number" && n >= 0 && n <= 1)) throw new RangeError("usable: the place is outside the map");
+      return { id: u.id, kind: u.kind, name: u.name, x: u.x, y: u.y };
+    });
+  }
+  const drawnThing = u => { const r = readThing({ ...u, ...(u.kind === "fire" && LITTLE_FIRE.test(u.name) ? { dice: "1d4" } : {}) }); return r.thing ? { ...r.thing, drawn: true } : null; };
+
   function readFile(raw) {
     const errors = [], out = { version: VERSION, settings: {}, actions: [], things: {} };
     if (raw === null || raw === undefined) return { data: out, errors };
@@ -330,6 +404,7 @@
     for (const [map, list] of Object.entries(isObject(raw.things) ? raw.things : {}).slice(0, 500)) {
       const kept = [], ids = new Set();
       for (const t of (Array.isArray(list) ? list : []).slice(0, 60)) {
+        if (isObject(t) && t.gone === true) { const id = idOf(t.id); if (id && !ids.has(id)) { ids.add(id); kept.push({ id, gone: true }); } continue; } // drawn in the room, and not to be used
         const r = readThing(t, s); if (!r.thing) { errors.push(`${map}, ${text(t && t.name, 60) || "a thing"}: ${r.errors.join(" ")}`); continue; }
         let id = r.thing.id || idOf(r.thing.name) || "thing"; for (let n = 2; ids.has(id); n++) id = `${(r.thing.id || idOf(r.thing.name)).slice(0, 55)}-${n}`;
         ids.add(id); kept.push({ ...r.thing, id });
@@ -340,5 +415,5 @@
   }
 
   return Object.freeze({ VERSION, GRADES, GRADE_NAMES, ABILITIES, SKILLS, KINDS, COSTS, TARGETS, REPEATS, MODES, EFFECTS, DAMAGE, CONDITIONS, PLAIN_CONDITIONS, DEFAULTS, THINGS, THING_NAMES, BUILT, DANGER,
-    readSettings, settingsOf, readAction, readThing, readFile, actionsOfThing, match, propose, wordsOfPower, classPower, dcOf, dangerDice, fallDice, jumpFeet, chance, contestChance, attackChance, average, describe, effectWords, rollWords, costWords, idOf });
+    readSettings, settingsOf, readAction, readThing, readFile, kindOfName, readUsable, drawnThing, USABLE, actionText, actionFrom, actionsOfThing, match, propose, wordsOfPower, classPower, dcOf, dangerDice, fallDice, jumpFeet, chance, contestChance, attackChance, average, describe, effectWords, rollWords, costWords, idOf });
 });

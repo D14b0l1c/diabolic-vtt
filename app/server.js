@@ -6805,7 +6805,7 @@ function improvBeyond(from, over, feet) { // straight on over a thing, as many f
 }
 var ImprovPlay = require("./engine/improvised-play.js").create({
   state: () => state, id: () => crypto.randomUUID(), root: () => (typeof CONTENT === "undefined" ? "" : CONTENT), read: rel => read(rel), warn: m => console.error(m), noDM, roll, chat, say: fightSay, note: fightNote, told: tableRoll, spoken, capital: EncounterPlay.capital, standing,
-  mapName: url => roomNameOf(url), validMap: url => validMap(url), feet: EncounterPlay.feet, isFoe: t => isFoeToken(t), ready: monsterReady, startFight, stuck: t => { const s = tokenSpeed(t); return !!s && s.speed === 0; }, wall: (t, to) => playerMoveBlocked(t, to), sees: (t, at) => overLine(t, at),
+  mapName: url => roomNameOf(url) || "", homebrew: () => builderEntries().map(e => e.ruling).filter(Boolean), drawn: url => { try { return (resolvedMapConfig(url).configuration || {}).usable || []; } catch { return []; } }, validMap: url => validMap(url), feet: EncounterPlay.feet, isFoe: t => isFoeToken(t), ready: monsterReady, startFight, stuck: t => { const s = tokenSpeed(t); return !!s && s.speed === 0; }, wall: (t, to) => playerMoveBlocked(t, to), sees: (t, at) => overLine(t, at),
   size: t => { const sh = heroSheetOf(t), d = sh && fightDerived(sh); return sh ? (/small/i.test((d && d.size) || "") ? 0 : 1) : Number(t.size) > 1 ? Math.round(Number(t.size)) : Number(t.size) < 1 ? -1 : 1; },
   near: (map, at, feet) => { const g = fightGrid(map); return state.tokens.filter(t => t.map === map && !t.hidden && t.kind !== "object" && (heroSheetOf(t) ? heroSheetOf(t).hp > 0 : isFoeToken(t) && standing(t)) && EncounterPlay.feet(t, at, g) <= feet && overLine({ map, x: at.x, y: at.y, level: t.level, levelId: t.levelId }, t)); },
   beside: (t, foe) => { // the free square next to a creature that lies nearest the hero
@@ -12270,6 +12270,11 @@ function mapConfigAction(a) {
       const wallArt=resolvedMapConfig(a.url).configuration?.wallArt;
       if(wallArt!==undefined)configuration={...configuration,wallArt};
     }
+    // nor what is drawn in it and can be used (usable)
+    if(configuration && typeof configuration==="object" && !Object.hasOwn(configuration,"usable")){
+      const usable=resolvedMapConfig(a.url).configuration?.usable;
+      if(usable?.length)configuration={...configuration,usable};
+    }
     const checked=checkedMapSave(a.url,configuration);
     if(editOff && !ServerTools.doorsOnly(resolvedMapConfig(a.url).configuration,checked)) throw refusal(editOff.status,editOff.code,editOff.message);
     writeMapConfiguration(a.url,checked);
@@ -12295,8 +12300,8 @@ function mapConfigAction(a) {
       const defaults=MapConfiguration.resolveConfiguration(a.url,()=>null,()=>readShippedMapConfig(name)).configuration;
       const next={...current};
       if(defaults?.grid) next.grid=defaults.grid; else delete next.grid;
-      const sameVision=defaults && JSON.stringify([next.vision,next.doorIds,next.lightIds,next.terrain,next.regions,next.wallArt])===JSON.stringify([defaults.vision,defaults.doorIds,defaults.lightIds,defaults.terrain,defaults.regions,defaults.wallArt]);
-      if(sameVision || (!defaults && !hasVisionSetup(next) && !next.grid && !next.terrain?.length && !next.regions?.length)) {
+      const sameVision=defaults && JSON.stringify([next.vision,next.doorIds,next.lightIds,next.terrain,next.regions,next.wallArt,next.usable])===JSON.stringify([defaults.vision,defaults.doorIds,defaults.lightIds,defaults.terrain,defaults.regions,defaults.wallArt,defaults.usable]);
+      if(sameVision || (!defaults && !hasVisionSetup(next) && !next.grid && !next.terrain?.length && !next.regions?.length && !next.usable?.length)) {
         roomSetups.remove(GAME_ID,a.url);
         if(!resolvedMapConfig(a.url).configuration) { delete state.visionEnabled[a.url]; save(true); }
       } else writeMapConfiguration(a.url,next);
@@ -13146,7 +13151,7 @@ function route(req, res, url, p) {
   // The region maps, as far as the asking screen may know them (docs/region-maps.md).
   if (p === "/api/improvised" && req.method === "GET") { // improvised actions: the settings, the rulings, the things on one map and what was ruled (docs/improvised-actions.md)
     if (!mapDM(req)) return fail(res, 403, "DM_REQUIRED", "DM connection required");
-    const map = url.searchParams.get("map") || state.map; return validMap(map) ? v1Json(res, 200, ImprovPlay.dmView(map)) : fail(res, 404, "NOT_FOUND", "There is no such map.");
+    const asked = url.searchParams.get("map"), map = asked || state.map || ""; return !asked || validMap(map) ? v1Json(res, 200, ImprovPlay.dmView(map)) : fail(res, 404, "NOT_FOUND", "There is no such map.");
   }
   if (p === "/api/play/atlas" && req.method === "GET") {
     const c = senderConnection(req);
