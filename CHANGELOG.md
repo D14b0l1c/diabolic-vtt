@@ -55,6 +55,7 @@ Campaign packs have their own versions and notes in their folders under `campaig
 
 ### Fixed
 
+- The server starts again when the DM guide of a campaign names a note, map, event or picture that is not there any more, or when a campaign's `content/room-materials.json` cannot be read. It stopped with an error; now it says what is missing and plays on.
 - A file that is not a saved game (a homebrew file, a hero, a map or any other JSON file) is refused with what it is, when it is imported as a backup and when it is restored. It used to empty the table.
 - A screen with no hero, such as a shared television, can close "Who is your hero?" with **Just watch on this screen**.
 - In a campaign that plays by itself, the die the heroes gather around is drawn as a die with its name, not as a small round pin.

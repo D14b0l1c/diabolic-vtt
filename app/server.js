@@ -639,8 +639,8 @@ function guideNotes(listMd, enc) {
 let catCache = null, catTime = 0;
 // content/room-materials.json as the DM's screen reads it: checked against this catalog (engine/room-materials.js). The
 // catalog is made again every few seconds, so each thing wrong with the file is said once.
-const roomMaterialsSaid = new Set();
-function sayRoomMaterials(m) { if (!roomMaterialsSaid.has(m)) { roomMaterialsSaid.add(m); console.error("content/room-materials.json: " + m); } }
+var roomMaterialsSaid; // var: the first campaign is read before this line is reached
+function sayRoomMaterials(m) { roomMaterialsSaid = roomMaterialsSaid || new Set(); if (!roomMaterialsSaid.has(m)) { roomMaterialsSaid.add(m); console.error("content/room-materials.json: " + m); } }
 function roomMaterialsCatalog(cat) {
   return RoomMaterials.resolve(ROOM_MATERIALS, {
     maps: cat.maps.map(m => m.name), creatures: [...cat.monsters.map(m => m.name), ...cat.tokens.filter(t => t.kind !== "player").map(t => t.name)],
@@ -9998,7 +9998,7 @@ function guideData(cat) {
   return DmGuide.normalize(raw, {
     map: name => cat.maps.find(m => m.name === name)?.url || "",
     note: rel => (file(rel) ? enc(rel) : ""), picture: rel => (file(rel) ? enc(rel) : ""),
-    read: rel => (file(rel) ? fs.readFileSync(path.join(CONTENT, rel), "utf8") : ""),
+    read: rel => { try { return file(rel) ? fs.readFileSync(path.join(CONTENT, rel), "utf8") : ""; } catch { return ""; } }, // (a folder is no note)
     room: name => (Object.hasOwn(scenes, name) && typeof scenes[name]?.player === "string" ? scenes[name].player : ""),
     event: id => (AREA_EVENTS && AreaEvents.find(AREA_EVENTS, id)?.event) || null,
     creature: name => {
@@ -10011,8 +10011,8 @@ function guideData(cat) {
     }
   }, sayGuide);
 }
-const guideSaid = new Set();
-function sayGuide(m) { if (!guideSaid.has(m)) { guideSaid.add(m); console.error("content/dm-guide.json: " + m); } }
+var guideSaid; // var: the catalog is first built, and its guide read, before this line is reached
+function sayGuide(m) { guideSaid = guideSaid || new Set(); if (!guideSaid.has(m)) { guideSaid.add(m); console.error("content/dm-guide.json: " + m); } }
 // ----- travel between places (engine/village-travel.js; content/village-paths.json) -----
 // Read again when the file or the maps change. state.travel: { heroes: { sheet id: place }, roads: { map address: mark } }.
 let travelFile = { key: "", data: null };
