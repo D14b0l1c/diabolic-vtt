@@ -15567,9 +15567,9 @@ const REST_CHOICES = [{ key: "rest", label: "Rest now", sub: "Sleep and wake at 
 const restWords = (sh, ask) => (ask.offered ? "A long rest is offered." : ask.before ? "A hard fight comes next." : "The fight is over.") + (sh.hpMax > 0 && sh.hp * 2 <= sh.hpMax ? ` You are hurt: ${sh.hp} of ${sh.hpMax} HP.` : "")
   + (state.tokens.some(t => t.follows && t.map === mapOfHero(sh) && isFoeToken(t) && !t.hidden && standing(t)) ? " A monster still follows you." : "") + " Rest now?";
 // The question and its answers on this hero's screen. Where the campaign says who may rest where (content/rest-rules.json) the
-// answers are the rests that can be had here, and the words say why not; what the DM offers can always be taken.
+// answers are the rests that can be had here, and the words say why not.
 function restAsk(sh, ask) {
-  const off = kind => (ask.offered ? "" : campaignRestOff(sh, kind)), long = off("long"), short = off("short");
+  const off = kind => campaignRestOff(sh, kind), long = off("long"), short = off("short");
   const party = !!ask.party, text = party ? restWords(sh, ask) : ask.hurt ? `The fight is over. You are hurt: ${sh.hp} of ${sh.hpMax} HP. Rest to feel better?` : WOKE;
   const options = party ? REST_CHOICES : [{ key: "rest", label: "Rest", sub: "Feel better", pick: true }, { key: "later", label: "Not now", sub: "" }];
   if (!restRules()) return { id: ask.id, text, options };
@@ -15662,7 +15662,7 @@ function wakeAnswer(sh, key) {
   if (key === "rest" && state.init[mapOfHero(sh)]) return { message: "Not in the middle of a fight. You can rest when it is over." };
   if (key === "rest" && typeof atlasNoRest === "function" && atlasNoRest(sh)) return { message: atlasNoRest(sh) };
   const ask = state.wakeAsks[sh.id] || {};
-  const off = (key === "rest" || key === "short") && !ask.offered ? campaignRestOff(sh, key === "rest" ? "long" : "short") : "";
+  const off = key === "rest" || key === "short" ? campaignRestOff(sh, key === "rest" ? "long" : "short") : "";
   if (off) return { message: off }; // (something came in since: the question stays and says so)
   delete state.wakeAsks[sh.id];
   if (key === "short" && restRules()) return state.init[mapOfHero(sh)] ? { message: "Not in the middle of a fight. You can rest when it is over." } : shortRestTold(sh);
@@ -15673,22 +15673,26 @@ function wakeAnswer(sh, key) {
 }
 // The DM's two rests for the whole party (sheetRest with party: "rest" or "offer"): every hero on a map rests at once, or
 // each one whose player is at a screen is asked "Rest now?" and chooses. Never for a hero in the middle of a fight, nor for
-// one whose player has left.
+// one whose player has left, nor where the campaign allows no long rest: the DM is told who and why (one hero can still be
+// rested on its own sheet, which is the DM's own call).
 function partyRest(how) {
   const heroes = state.sheets.filter(s => !s.role && sheetToken(s) && !(typeof isAway === "function" && isAway(s)));
   if (!heroes.length) return { message: "No hero is on a map yet." };
-  const free = heroes.filter(s => !state.init[mapOfHero(s)] && !(typeof atlasNoRest === "function" && atlasNoRest(s))), names = list => list.map(s => s.name).join(", ");
-  if (!free.length) return { message: "Not in the middle of a fight. They can rest when it is over." };
+  const calm = heroes.filter(s => !state.init[mapOfHero(s)] && !(typeof atlasNoRest === "function" && atlasNoRest(s))), names = list => list.map(s => s.name).join(", ");
+  if (!calm.length) return { message: "Not in the middle of a fight. They can rest when it is over." };
+  const why = s => (typeof campaignRestOff === "function" ? campaignRestOff(s, "long") : ""), barred = calm.filter(why), free = calm.filter(s => !why(s));
+  if (!free.length) return { message: `Nobody can take a long rest where they are. ${why(barred[0])}` };
+  const left = barred.length ? ` Not ${names(barred)}: ${why(barred[0])}` : "";
   if (how === "rest") {
     for (const sh of free) { nightRest(sh); if (state.wakeAsks) delete state.wakeAsks[sh.id]; }
     chat({ sys: true, text: `Everyone rests. Fully rested: ${names(free)}.` });
-    return { message: `Fully rested: ${names(free)}.` };
+    return { message: `Fully rested: ${names(free)}.${left}` };
   }
   const asked = free.filter(s => s.hp > 0 && playerHere(s)), asks = state.wakeAsks = state.wakeAsks || {};
   if (!asked.length) return { message: "No player is at a screen to be asked. Use Everyone rests." };
   for (const sh of asked) asks[sh.id] = { id: crypto.randomUUID(), at: Date.now(), party: true, offered: true };
   fightSay("A long rest is offered. Each player chooses: Rest now, or Keep going.");
-  return { message: `Asked: ${names(asked)}.` };
+  return { message: `Asked: ${names(asked)}.${left}` };
 }
 // ----- playing without a DM: nothing waits for a press that nobody is there to make -----
 // While no DM screen is connected (and at least one player's is), monsters take their turns, a question a player does not

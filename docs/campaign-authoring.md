@@ -414,7 +414,7 @@ House rules: a falling hero may try an Acrobatics check (15 or more) to halve th
 ```
 
 - **Places.** `short` and `long` are `true`, `false`, or `{ "cleared": [maps] }` for a place that is safe only once those maps are cleared too. A place can be used once nothing hostile is left on its map; a guardian that still sleeps does not count. `elsewhere` is for every map that is in no place. `say` tells the players why not, and is best used to name where they can go.
-- **Players choose.** Nothing heals a hero by itself. **Long rest** and **Short rest** are on My hero, and the question after a fight offers the rests that can be had there. The DM's **Everyone rests** and **Offer a rest** always work.
+- **Players choose.** Nothing heals a hero by itself. **Long rest** and **Short rest** are on My hero, and the question after a fight offers the rests that can be had there. The DM's **Everyone rests** and **Offer a long rest** keep to the same places and tell the DM who was left out and why. A DM can still rest one hero on its own sheet.
 - **Hard fights.** The hero who leads the way is asked **Go on**, **Rest first** (where that can be done) or **Not yet**, with who is hurt: before a `map` whose fight is still to come, before the last job that wakes a map's sleeping `guardian` (`guardians` in `content/map-things.json`), and before a step of the `ending`. After **Go on** the same warning does not come again, unless the party is beaten.
 - **Cleared stays cleared.** With `"cleared": "stay"` a map whose monsters were beaten is not filled again by the table's dice when a DM is there. With no DM that is always so.
 
