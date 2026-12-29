@@ -522,5 +522,5 @@
     const r = await call("POST", "/api/games/" + encodeURIComponent(game.id) + "/save-to-library", undefined, [game.id]);
     return r.ok ? { ok: true, text: "Saved to the library as version " + r.out.templateVersion + ": " + r.out.maps + " uploaded map(s), " + r.out.sheets + " monster and NPC sheet(s), " + r.out.tokens + " placed token(s). It is now under Start." + await visionNote() } : { ok: false, text: r.message };
   }
-  return { ...pure, open, close, wire, loadRunning, keyOf, remember, forget, enterByCode, playCampaigns, playStart, playOpen, running: () => running, saveToLibrary, playSaved, headers };
+  return { ...pure, open, close, wire, loadRunning, keyOf, remember, forget, enterByCode, playCampaigns, playStart, playOpen, running: () => running, saveToLibrary, playSaved, headers, withPassphrase };
 });

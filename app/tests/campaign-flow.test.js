@@ -98,6 +98,13 @@ test("import, look, add, play; then a copy to change: the routes the dashboard u
   assert.equal(Flow.sessionFor(of, again, () => true).id, s.game.id, "after saving, Edit opens the same session again");
 });
 
+test("from a game into the library: what is newer there is not ticked, and names are only text", () => {
+  const item = (name, x = {}) => ({ key: "k:" + name, group: "Goals", name, change: "new", newer: false, ...x }), out = { campaign: { ref: "custom/bog", title: "<b>Bog", own: true }, items: [item("Drain it"), item("<img src=x>", { change: "changed", newer: true })], only: ["<i>Old"], kept: [], seen: "x" };
+  const html = Flow.sendHtml(out); assert.doesNotMatch(html, /<b>Bog|<img|<i>Old/); assert.match(html, /value="0" checked/); assert.match(html, /value="1">/); assert.match(html, /data-act="sendSame"/); assert.match(html, /data-act="sendNew"/); assert.match(html, /It stays there/);
+  const shipped = Flow.sendHtml({ ...out, campaign: { ...out.campaign, own: false } }); assert.doesNotMatch(shipped, /data-act="sendSame"/); assert.match(shipped, /data-act="sendNew"/);
+  assert.doesNotMatch(Flow.sendHtml({ ...out, items: [] }), /data-act/);
+});
+
 test("the page: one question first, each way in its own steps, and no way in without the Creator but the import", () => {
   const html = fs.readFileSync(path.join(client, "index.html"), "utf8"), panel = html.slice(html.indexOf('data-dash-panel="create"'), html.indexOf('id="dashKey"'));
   for (const id of ["flowPick", "flowMake", "flowBring", "flowCreate", "flowImport", "flowSteps", "flowFound", "wizFrom", "dashImportFile"]) assert.match(panel, new RegExp(`id="${id}"`), id);

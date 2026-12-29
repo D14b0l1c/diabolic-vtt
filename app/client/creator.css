@@ -29,6 +29,7 @@
 .creator-card textarea, .creator-card input:not([type="checkbox"]):not([type="color"]):not([type="file"]), .creator-card select { background: var(--control); color: var(--ink); border: 1px solid var(--control-edge); }
 /* the Map materials tab: one scrolling list per kind */
 .creator-materials { max-height: 14em; overflow: auto; } .creator-materials label { display: block; }
+.creator-send { max-height: 16em; overflow: auto; } .creator-card .creator-send label { display: block; }
 .monster-entry { border-top: 1px solid var(--line); padding: 8px 0; }
 .monster-form fieldset > .mini { margin-top: 6px; }
 .monster-form fieldset .monster-entry > label, .monster-form fieldset > label { display: block; margin-right: 0; }
