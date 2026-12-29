@@ -10283,8 +10283,8 @@ function encounterJoin(sh, map) {
   if (!table || !up.length || table.maps[map].one) return;
   const level = (up.find(t => t.stat) || {}).stat?.L || state.campaign.lockL || averageLevel(state.sheets.filter(s => !s.role));
   const token = state.tokens.find(t => t.sheetId === sh.id && t.map === map), from = token && { x: token.x, y: token.y };
-  const parts = Encounters.generateAll(tables, map, { level, heroes: 1, there: up.length, from, sure: true, ...openGround(map, from && { x: [from.x], y: [from.y] }) }, n => crypto.randomInt(1, n + 1), "roaming");
-  if (parts.every(p => !p.rolled.count)) return; // as many as may come at this level stand there already
+  const parts = Encounters.generateAll(tables, map, { level, heroes: 1, there: theirs.filter(t => !t.waits && tables.some(x => x.name === t.encounter)).length, from, sure: true, ...openGround(map, from && { x: [from.x], y: [from.y] }) }, n => crypto.randomInt(1, n + 1), "roaming");
+  if (parts.every(p => !p.rolled.count)) return; // as many as may come at this level came already, the defeated counted
   if (up.every(t => t.hidden && t.ambush)) for (const p of parts) p.rolled.group = "ambush"; // they lie in wait with the others
   encounterArrives({ table, map, level, parts, more: sh.name });
 }
