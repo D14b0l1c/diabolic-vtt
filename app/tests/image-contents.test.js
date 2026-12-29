@@ -48,7 +48,7 @@ test("the source code is what Alpine built from, checked, and only of the packag
   const sha = b => crypto.createHash("sha512").update(b).digest("hex"), archive = Buffer.from("the source"), patch = Buffer.from("a patch");
   const recipeOf = (sum, version = "1.0.0") => {
     const at = path.join(dir, "aports"), folder = path.join(at, "aports", "main", "busybox"); fs.rmSync(at, { recursive: true, force: true }); fs.mkdirSync(folder, { recursive: true });
-    fs.writeFileSync(path.join(folder, "fix.patch"), patch); fs.writeFileSync(path.join(folder, "APKBUILD"), `pkgname=busybox\npkgver=${version}\npkgrel=2\ntouch /tmp/never\nsha512sums="\n${sum}  busybox-1.0.0.tar.bz2\n${sha(patch)}  fix.patch\n"\n`);
+    fs.writeFileSync(path.join(folder, "__fix.patch"), patch); fs.writeFileSync(path.join(folder, "APKBUILD"), `pkgname=busybox\npkgver=${version}\npkgrel=2\ntouch /tmp/never\nsha512sums="\n${sum}  busybox-1.0.0.tar.bz2\n${sha(patch)}  __fix.patch\n"\n`);
     return execFileSync("tar", ["-cf", "-", "-C", at, "aports"]);
   };
   const run = async folder => { const asked = [], to = fs.mkdtempSync(path.join(dir, "to-")); return { made: await Sources.collect({ founds: [found("x64"), found("arm64")], dir: to, recipe: (commit, origin) => { asked.push(origin + " " + commit); return folder; }, get: async url => { asked.push(url); return archive; } }), asked, to }; };

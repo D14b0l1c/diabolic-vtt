@@ -16,7 +16,7 @@ const crypto = require("node:crypto");
 const { execFileSync } = require("node:child_process");
 const Manifest = require("./image-manifest.js");
 
-const NEEDS_SOURCE = /^(A|L)?GPL-|^MPL-/, SAFE = /^[A-Za-z0-9][A-Za-z0-9._+-]*$/;
+const NEEDS_SOURCE = /^(A|L)?GPL-|^MPL-/, SAFE = /^[A-Za-z0-9_][A-Za-z0-9._+-]*$/;
 const tar = args => execFileSync("tar", args, { maxBuffer: 1 << 28 });
 
 // [{ origin, version, commit, packages }] of every package that asks for its source, one for each source package.
