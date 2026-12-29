@@ -7,6 +7,7 @@ const { SceneError, validateScene } = require("./scene-model.js");
 const Environment = require("./environment.js");
 const MapConfiguration = require("./map-configuration.js");
 const { LIMITS } = require("./vision.js");
+const { kindOfName, USABLE } = require("./improvised-actions.js");
 
 const fail = (code, message, ...ids) => { throw new SceneError(code, message, ids); };
 
@@ -22,7 +23,8 @@ function overlapping(p, q) {
 
 // map: the address of the picture the setup is for. Answers { configuration, sources }; sources says which entity each wall,
 // window and terrain area of the setup came from, in the setup's order (doors and lights keep their own ids).
-function compile(drawing, { map }) {
+// names: a Map from a picture of a kit to its name; what a hero can use of the room is known by it (improvised-actions.js kindOfName).
+function compile(drawing, { map, names = new Map() }) {
   const scene = validateScene(drawing), space = Geometry.createSpace(scene.grid), at = p => space.toPicture(p);
   const vision = { ambient: scene.ambient, walls: [], doors: [], windows: [], lights: [] };
   const doorIds = [], lightIds = [], terrain = [], sources = { walls: [], windows: [], terrain: [] };
@@ -69,11 +71,14 @@ function compile(drawing, { map }) {
       sources.terrain.push(e.id);
     }
   }
+  // the things that can be used, such as a brazier: the first ones drawn, and only as far as they fit beside what the room itself needs
+  const usable = scene.entities.filter(e => e.kind === "prop").map(e => { const name = String(names.get(e.asset) || e.asset.split("/")[1].replace(/-/g, " ")).replace(/[<>\x00-\x1f\x7f]/g, " ").replace(/\s+/g, " ").trim().slice(0, 60).trim(), kind = kindOfName(name); return kind && { id: ("drawn-" + e.id).slice(0, 60).replace(/-+$/, ""), kind, name, ...at(e.at) }; }).filter((u, i, all) => u && /^[a-z0-9-]+$/.test(u.id) && all.findIndex(o => o && o.id === u.id) === i).slice(0, USABLE);
   let configuration;
   try {
     configuration = MapConfiguration.validateEnvelope({ version: 1, map, vision, doorIds, lightIds, grid: { ...space.calibration }, wallArt: .5, ...(terrain.length ? { terrain } : {}) }, map);
     MapConfiguration.validatePlay(configuration);
   } catch (e) { fail("NOT_PLAYABLE", "The game cannot play this room as drawn: " + e.message); }
+  if (usable.length) { const more = { ...configuration, usable }; if (Buffer.byteLength(JSON.stringify(more)) <= MapConfiguration.MAX_BYTES) configuration = MapConfiguration.validateEnvelope(more, map); }
   const bytes = Buffer.byteLength(JSON.stringify(configuration));
   if (bytes > MapConfiguration.MAX_BYTES) fail("TOO_LARGE", "The room setup would be " + Math.ceil(bytes / 1024) + " KB: at most " + MapConfiguration.MAX_BYTES / 1024 + " KB.");
   return { configuration, sources };

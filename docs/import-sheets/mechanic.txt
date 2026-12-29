@@ -6,6 +6,7 @@ Kind: Campaign rule
 
 Name [needed]: 
 Group [for example: Harbor tides]: 
+Ruling for Try Something Cool [for example: Roll: Athletics, DC 15 | Costs: 1 action | On: creature within 5 feet | Works: prone | Fails: hero prone | Often: once per encounter]: 
 Effects [a line for each thing it does. For example: +1 Strength]: 
 Description: 
 Page in the book [for example: 12]: 

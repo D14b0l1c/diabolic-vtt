@@ -65,7 +65,7 @@ test("a server started with a value that cannot be meant stops with that message
 // What play has, looked at one by one. A new route or action is in neither the table nor this list, and the tests below fail
 // until somebody has decided which tool it belongs to.
 const PLAY_ROUTES = [
-  "GET /api/play/atlas",
+  "GET /api/play/atlas", "GET /api/improvised",
   "GET /api/events", "GET /api/health", "GET /api/version", "GET /api/capabilities", "GET /api/openapi.json", "GET /api/docs",
   "GET /api/v1/game/state", "GET+POST /api/v1/game/backups", "POST /api/v1/game/backups/import", "GET /api/v1/game/backups/{id}",
   "POST /api/v1/game/backups/{id}/restore", "GET /api/guest-name", "GET /api/catalog", "GET /api/rules-catalog",
@@ -93,7 +93,7 @@ const PLAY_ROUTES = [
   "DELETE /api/v1/workshop/inbox/{id}", "PUT /api/v1/workshop/inbox/{id}/file",
 ].flatMap(r => { const [m, p] = r.split(" "); return m.split("+").map(x => x + " " + p); });
 const PLAY_ACTIONS = ("map room place add move tokenFly tokenLevel fallResolve playerDoorMarkers thingLook thingTake npcCard fightCard fightDo " +
-  "monsterGo fightReact fightLost fightDefend exitAnswer storyGo joinAnswer exploreDo farewell fightSeen doorTry pause " +
+  "monsterGo monsterAct fightReact fightLost fightDefend exitAnswer storyGo joinAnswer exploreDo farewell fightSeen doorTry pause " +
   "monsterHp autoFight npcDo pinRead itemShow storyAnswer penaltyApply penaltyUndo finale storyRead autoStory storyPlay " +
   "npcReply thingAdd thingUpdate playerLight playerDoor update creatureForm monsterLevel scalingSet scalingToken encounterBuild monsterPower monsterTrack remove " +
   "playing team teamRoom travel autoTravel guide carryLight pinAdd pinUpdate pinMove pinRemove drawingAdd drawingUpdate " +
@@ -106,7 +106,7 @@ const PLAY_ACTIONS = ("map room place add move tokenFly tokenLevel fallResolve p
   "revealAreaAdd revealAreaRemove revealAreasClear campaign essenceAdd essenceChange candy essenceUse essenceLearn " +
   "loreStudy loreChoose loreReady loreSet candyUse candyGive candyFeed heroFell heroRevive fifthToll dawnStep counterplay " +
   "counterplayReset campaignEnd progress effectApply effectRemove effectEvent effectSecret effectUse concentrationStart " +
-  "concentrationEnd concentrationSave concentrationShow atlasTravel atlasSet").split(" ");
+  "concentrationEnd concentrationSave concentrationShow atlasTravel atlasSet improvLook improvAsk improvDo improvDrop improvRule improvSet").split(" ");
 
 const rowOf = (method, p) => Tools.ROUTES.find(r => (!r.methods || r.methods.includes(method)) && (r.path ? r.path === p : p.startsWith(r.prefix)));
 // openapi.test.js keeps openapi.json and the routes of server.js in step, so its operations are the server's

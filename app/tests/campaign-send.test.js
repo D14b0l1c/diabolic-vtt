@@ -182,3 +182,22 @@ test("monster scaling and map encounters go into the campaign: the saved game's 
   assert.ok(!Send.look({ from, to, game }).items.some(i => i.key === "scaling"), "not offered again");
   assert.deepEqual(Creator.putScaling(to, { settings: null }), { settings: null }); assert.ok(!fs.existsSync(path.join(to, "content", "scaling.json")));
 });
+
+test("improvised actions of a game go into its campaign, and from there into the library", async t => {
+  const { f, lib, play } = await table(t), { game, dmKey } = await play(), dm = await f.screen("dm", "Dana", "&gamekey=" + encodeURIComponent(dmKey)), pat = await f.screen("player", "Pat", "&code=" + game.joinCode), as = c => ({ ...H, "x-connection": c.id });
+  const act = async a => { const r = await f.post("/api/action", a, as(dm)); assert.ok(r.ok, await r.clone().text()); };
+  const maps = (await json(await f.get("/api/catalog", as(dm)))).maps, map = maps[0], view = async () => json(await f.get("/api/improvised?map=" + encodeURIComponent(map.url), as(dm)));
+  await act({ type: "improvSet", settings: { nearMiss: true } }); await act({ type: "improvSet", map: map.url, thing: { kind: "fire", name: "Brazier", x: 0.5, y: 0.5 } });
+  await act({ type: "improvSet", action: { name: "Ring the dinner bell", kind: "check", skill: "Performance", success: [{ do: "tell", text: "They all look up." }] } });
+  const seen = await json(await f.get("/api/creator/library", as(dm))), item = seen.items.find(i => i.key === "improvised"); assert.match(item.name, /Improvised actions/);
+  assert.equal((await f.post("/api/creator/library", { to: "same", keys: ["improvised"], seen: seen.seen }, as(dm))).status, 200);
+  const kept = JSON.parse(fs.readFileSync(path.join(lib, "content", "improvised-actions.json"), "utf8")); assert.equal(kept.actions[0].name, "Ring the dinner bell"); assert.equal(Object.values(kept.things)[0][0].name, "Brazier"); assert.deepEqual(kept.settings, { nearMiss: true });
+  assert.equal((await f.post("/api/creator/improvised", {}, as(pat))).status, 403);
+  assert.equal((await f.post("/api/creator/improvised", { file: { version: 1, actions: [{ name: "Broken" }] } }, as(dm))).status, 400);
+  assert.equal((await f.post("/api/creator/improvised", { file: { version: 1, actions: [] } }, as(dm))).status, 200); assert.equal((await view()).things[0].name, "Brazier", "a file of one's own leaves what the game holds alone");
+  const saved = await f.post("/api/creator/improvised", {}, as(dm)); assert.equal(saved.status, 200, await saved.clone().text());
+  const v = await view(); assert.equal(v.things[0].from, "campaign"); assert.equal(v.actions.find(a => a.name === "Ring the dinner bell").from, "campaign"); assert.equal(v.settings.nearMiss, true); assert.deepEqual(v.own.game, {});
+  // a new game of the library's campaign starts with it
+  const next = await play(), dm2 = await f.screen("dm", "Dana", "&gamekey=" + encodeURIComponent(next.dmKey)); const two = await json(await f.get("/api/improvised?map=" + encodeURIComponent(map.url), as(dm2)));
+  assert.equal(two.settings.nearMiss, true); assert.ok(two.actions.some(a => a.name === "Ring the dinner bell"));
+});

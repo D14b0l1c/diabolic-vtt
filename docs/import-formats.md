@@ -546,6 +546,7 @@ What a condition can do. Each is something the conditions of the 2014 rules do a
 |---|---|---|---|
 | Name | **yes** | a line of text | `"name": "Lantern Call"` |
 | Group |  | a line of text | `"group": "Harbor tides"` |
+| Ruling for Try Something Cool |  | its parts, each on a line or with a \| between them: Roll, Costs, On, Works, Fails, Often | `"ruling": {"kind":"check","skill":"Athletics","ability":"str","dc":15,"mode":"normal","cost":"action","target":"creature","range":5,"success":[{"do":"condition","cond":"prone","to":"target"}],"failure":[{"do":"condition","cond":"prone","to":"self"}],"repeat":"encounter"}` |
 | Effects |  | a line for each thing it does | `"effects": [{"kind":"add","stat":"ability.str","value":1}]` |
 | Description | asked for | text, as long as it needs | `"text": "What it is and what it does."` |
 | Page in the book |  | a whole number | `"page": 12` |

@@ -668,6 +668,10 @@ Built after the release of 1.0.0. The suites cover every line here. A table has 
 | Character Builder without a game, and as one file that needs no server | [Character Builder](character-builder.md), [one file](character-builder-file.md) | on |
 | Hero files, and heroes from a character sheet PDF | [Hero files](hero-files.md), [sheet PDF](sheet-pdf.md) | on |
 | The builders as tools of their own: heroes, monsters, homebrew and maps made, kept and saved as files with no game, and added to a campaign or a game | [Library of the builders](builder-library.md), [Homebrew Builder](homebrew-builder.md), [map library](map-library.md) | heroes on; the others off: `BUILDERS` |
+| Every action in combat, surprise and shared initiative, for heroes and monsters | [Tabletop reference](tabletop-reference.md) | on, for campaigns of the fifth edition rules |
+| Things nobody wrote a rule for: "Try Something Cool" | [Improvised actions](improvised-actions.md) | on |
+| Monster scaling, and encounters of any mix of monsters | [Monster scaling](monster-scaling.md) | off: the DM turns it on |
+| A fight simulator for campaign makers | [Fight simulator](fight-simulator.md) | a tool beside the server |
 | Whole monsters, built, pasted, or read from a PDF or a filled in sheet | [Monster builder](monster-builder.md) | on |
 | Maps from a picture, a PDF or a Universal VTT file | [Bring in a map](map-import.md) | on |
 | Lighting and surface effects over the map; speed on real tablets and phones is not measured yet | [Lighting and surfaces](map-effects.md) | off: each screen chooses in Settings |
@@ -679,3 +683,16 @@ Built after the release of 1.0.0. The suites cover every line here. A table has 
 | A ready-made image, campaign ZIPs and an installer | [Selected campaigns](selected-campaigns.md), [release downloads](release-downloads.md) | built, not published |
 
 Not built: the local assistants (Phases 8 and 9), and more than one game at once.
+
+## Improvised actions
+
+"Try Something Cool" ([guide](improvised-actions.md)). Improvising an action is an official rule of the SRD 5.1; the button and the suggestions from things on a map are Diabolic VTT's own.
+
+- [x] The player's button, the DM's ruling (approve, change, refuse) and the log.
+- [x] Suggestions from things on a map, and play without a DM by rulings that exist.
+- [x] Settings, rulings and things in the saved game and in a campaign.
+- [x] Things found by themselves in a drawn room (a brazier drawn on the map is offered without the DM placing it).
+- [x] Rulings in the Homebrew Builder's library, to share between campaigns.
+- [x] How strong a ruling is, beside the hero's own attack, while the DM chooses its numbers.
+- [ ] The fight simulator chooses improvised actions in a whole fight.
+- [ ] Monsters that use things on the map.

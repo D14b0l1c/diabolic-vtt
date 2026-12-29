@@ -6,6 +6,7 @@
 <title>Diabolic VTT</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="improvised.css">
 <link rel="stylesheet" href="import-gaps.css">
 <link rel="stylesheet" href="creator.css">
 <link rel="stylesheet" href="monster-library.css">
@@ -197,6 +198,7 @@
 <label>Mode <select id="mcAdv"><option value="">Normal</option><option value="adv">Advantage</option><option value="dis">Disadvantage</option></select></label>
 <p class="hint">Confirm eligibility, range, action economy, <span data-feature="tricksOrTreats">candy modifiers </span>and critical rules. Baseline damage only; use the profile for special attacks.</p>
 <button id="mcRoll" class="mini">Roll baseline attack</button>
+<div id="mcActs" hidden></div>
 <details><summary>Level-gated abilities</summary><div id="mcAbilities"></div></details>
 <details open><summary>Attack results and confirmed damage</summary><div id="mcHistory"></div></details>
 <p id="mcStatus" role="status"></p>
@@ -897,6 +899,10 @@
       <!-- what each hero in this room's fight has left this turn, with the DM's corrections (turn-helper.js) -->
       <label class="dm-only"><input type="checkbox" id="autoFight" checked> Monsters and fights come by themselves</label>
       <label class="dm-only" title="Every screen shows the hit points of a monster the players can see"><input type="checkbox" id="monsterHp" checked> Players see monster HP</label>
+      <!-- what heroes may try beyond the listed actions (improvised.js, docs/improvised-actions.md) -->
+      <section class="dm-only"><h3>Improvised actions</h3>
+        <button class="mini" type="button" data-improv-dm="things" title="Chandeliers, braziers, drops, gaps: what heroes can use on this map">Things to use on this map</button>
+        <button class="mini" type="button" data-improv-dm="settings" title="When you are asked, what happens without a DM, difficulty">Try Something Cool: settings</button></section>
       <section id="combatTurns" hidden></section>
       <!-- the active effects in this room; each token's are put on, inspected and taken off on its token card (active-effects.js) -->
       <section id="combatEffects" hidden></section>
@@ -1027,6 +1033,9 @@
 <script src="interact.js"></script>
 <script src="level-up.js"></script>
 <script src="fight.js"></script>
+<script src="/engine/improvised-actions.js"></script>
+<script src="/engine/improvised-simulate.js"></script>
+<script src="improvised.js"></script>
 <script src="sneak.js"></script>
 <script src="player-guide.js"></script>
 <script src="lookup.js"></script>

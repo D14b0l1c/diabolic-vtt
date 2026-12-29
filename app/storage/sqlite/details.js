@@ -146,7 +146,7 @@ const KINDS = {
   disease: { tables: ["hazard_details"], rows: hazard, fields: hazardFields("starts", "lasts") },
   trap: { tables: ["hazard_details"], rows: hazard, fields: hazardFields("type", "starts", "detect", "disarm") },
   madness: { tables: ["hazard_details"], rows: hazard, fields: hazardFields("type", "lasts") },
-  mechanic: { tables: ["campaign_details"], rows: d => [["campaign_details", { item_group: line(d.group) }]], fields: { group: "campaign_details.item_group", effects: "definition_effects.operation", text: null, page: null } },
+  mechanic: { tables: ["campaign_details"], rows: d => [["campaign_details", { item_group: line(d.group) }]], fields: { group: "campaign_details.item_group", ruling: null, effects: "definition_effects.operation", text: null, page: null } },
   lore: { tables: ["campaign_details"], rows: d => [["campaign_details", { item_group: line(d.group) }]], fields: { group: "campaign_details.item_group", text: null, page: null } }
 };
 // an entry of any kind may say what it does (engine/content-effects.js)

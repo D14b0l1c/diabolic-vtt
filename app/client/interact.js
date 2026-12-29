@@ -141,7 +141,7 @@ const Interact = (() => {
     const list = state.npcAsks || [], asking = (state.story || {}).asking, costs = state.penalties || [];
     if (!box) {
       if (!(list.length || asking || costs.length) || !document.body.appendChild) return;
-      box = document.createElement("aside"); box.id = "npcAsks"; document.body.appendChild(box);
+      box = document.createElement("div"); box.id = "npcAsks"; /* (no <aside>: that is the menu, hidden while it is closed) */ document.body.appendChild(box);
       box.addEventListener("click", async e => {
         const u = e.target.closest("button[data-undo]");
         if (u) return void tell((await ask({ type: "penaltyUndo", id: u.dataset.undo })).message);

@@ -166,7 +166,9 @@ const DmGuide = (() => {
     box.replaceChildren(...body(g));
   }
   if (typeof document === "object" && byId("guideBack")) byId("guideBack").onclick = back;
-  return { render, back };
+  // a button that opens a place in the Scene panel (ui-navigation.js) shows the tools the guide keeps folded away
+  function unfold() { if (more) return; more = true; drawn = ""; render(); }
+  return { render, back, unfold };
 })();
 // drawn with everything else a state update redraws (app.js renderAll), after the DM's modes have set theirs
 if (typeof renderAll === "function") renderAll = (base => function () { base(); DmGuide.render(); })(renderAll);

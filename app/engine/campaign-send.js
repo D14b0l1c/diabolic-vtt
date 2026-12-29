@@ -23,6 +23,7 @@ const EncounterSpawn = require("./encounter-spawn.js");
 const MonsterScaling = require("./monster-scaling.js");
 const Pack = require("./map-atlas-pack.js");
 const RoomMaterials = require("./room-materials.js");
+const ImprovisedActions = require("./improvised-actions.js");
 const { printOf, printsOf, copyOf, moveFolder } = require("./game-library.js");
 
 const record = v => v !== null && typeof v === "object" && !Array.isArray(v);
@@ -251,10 +252,18 @@ function maps(list, sent) {
 }
 function setUp(dir, url, text) { const env = JSON.parse(text); env.map = url; Creator.writeJson(at(dir, configAt(url)), MapConfiguration.validateEnvelope(env, url)); }
 
+// Improvised actions (improvised-actions.js): what the DM set, the rulings they kept and the things they put on maps in this game.
+const IMPROVISED = Creator.IMPROVISED_FILE;
+function improvised(from, file) {
+  const own = file || jsonOf(at(from, IMPROVISED)); if (!own) return [];
+  const { data } = ImprovisedActions.readFile(own); if (!data.actions.length && !Object.keys(data.things).length && !Object.keys(data.settings).length) return [];
+  return [{ key: "improvised", group: "Campaign", name: "Improvised actions: rulings and things on maps", is: same(data), file: IMPROVISED, there: dir => { const v = jsonOf(at(dir, IMPROVISED)); return v ? same(ImprovisedActions.readFile(v).data) : null; }, write(dir) { Creator.writeJson(at(dir, IMPROVISED), data); } }];
+}
+
 // ---------- both together ----------
 // game: { creatures, entries, maps } beside the folder: the things the saved game holds (state.builderCreatures, state.builderEntries), the maps
 function everything(from, game, { kept = [], sent = () => {} } = {}) {
-  return [...settings(from), ...scaling(from, game.scaling, game.creatures), ...maps(game.maps || [], sent), ...materials(from), ...creatures(from), ...added(game.creatures), ...events(from), ...handouts(from), ...rules(from), ...things(from, game.entries, kept)];
+  return [...settings(from), ...scaling(from, game.scaling, game.creatures), ...improvised(from, game.improvised), ...maps(game.maps || [], sent), ...materials(from), ...creatures(from), ...added(game.creatures), ...events(from), ...handouts(from), ...rules(from), ...things(from, game.entries, kept)];
 }
 // What differs. from: the game's copy of its campaign; to: the campaign in the library; since: when the game began (ms).
 // { items: [{ key, group, name, note?, change: "new" | "changed", newer }], only: names of what the campaign has and the game has not,
