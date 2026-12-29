@@ -268,11 +268,23 @@ People can send you files without being in a game. This is off unless `DVTT_WORK
 - A `condition` is on the token card, below the game's own conditions. The DM presses it to put it on a hero, an NPC or a monster and again to take it off; players see it on the token and the sheet and cannot change it. What it does counts
   in the rolls, the speed and the fight as the game's own do, and the roll says its name. One marked `dmOnly` counts too, and players are told only "something the DM knows of". The game keeps what the condition was when it was put on,
   so without its collection it goes on. It has one meaning in a game at a time: when you put it on somebody after choosing another version, it changes to that for everybody who has it.
-- **Another version counts for every hero of that game** the next time the hero is saved or changed. When heroes have an entry the game would lose, the
+- **Another version counts for every hero of that game** the next time the hero is saved or changed. Nothing changes without a word: as soon as you choose it, you and the player of each hero whose numbers will be others are told which, such as "Armor Class 15 → 17". The same is told when an entry is gone, or when the campaign or an update of the program says something else. When heroes have an entry the game would lose, the
   change is refused with their names, unless you say `evenIfUsed`; the hero keeps the entry's id, and it counts again when the collection is back.
   A race, a background and a subclass are different: the hero has a copy of them from the day they were chosen, and keeps it.
 - A copy of a game uses the same versions. A hero taken to another game takes only the ids along.
 - An installed version cannot be deleted yet. No saved game, hero, map or campaign file is written by any of this.
+
+### Which one counts
+
+The order is always the same, and nothing depends on when a thing was installed:
+
+1. **What is written on the hero itself.** A race, a class, a path and a background are copies from the day they were chosen. A hero brought in from a file or from the saved heroes carries its things as well.
+2. **What the running game has of its own**: things from the Homebrew Builder, and what was made with **Add your own**.
+3. **What the game's campaign brings** (`content/homebrew.json`, `content/collection.json`, `content/rules-catalog.json`): the game's own copy, as it was begun from it.
+4. **The versions of installed collections this game chose.** Installing another version changes nothing here; choosing it does. For an entry that two collections have, the game's own choice counts.
+5. **The free rules.**
+
+Every collection has a name space of its own in the keys, so a thing never takes the place of another by its name alone. A saved hero keeps the numbers of a homebrew thing, and where it is from, also while its collection is switched off or gone.
 
 ### Adding to a game that is being played
 

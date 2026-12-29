@@ -16,7 +16,7 @@ function open(port, { title, words, now }) {
   const server = http.createServer((req, res) => {
     const p = String(req.url).split("?")[0], json = (status, v) => { res.writeHead(status, { "Content-Type": "application/json", "Cache-Control": "no-store", "API-Version": "1", Connection: "close", ...(status === 503 && { "Retry-After": "5" }) }); res.end(JSON.stringify(v)); };
     req.resume();
-    if (/^\/api\/(v1\/)?health$/.test(p)) return json(200, { ok: true, uptimeS: Math.round(process.uptime()), preparing: { ...now(), sinceS: Math.round((Date.now() - began) / 1000) } });
+    if (/^\/api\/(v1\/)?health$/.test(p)) return json(200, { ok: true, ready: false, uptimeS: Math.round(process.uptime()), preparing: { ...now(), sinceS: Math.round((Date.now() - began) / 1000) } });
     if (/^\/api\/(v1\/)?events$/.test(p)) return res.destroy(); // a screen from before comes back by itself only when it is cut off
     if (p.startsWith("/api/") || req.method !== "GET") return json(503, { error: { code: "PREPARING", message: words + " Try again in a moment." } });
     res.writeHead(503, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "Retry-After": "5", Connection: "close" });

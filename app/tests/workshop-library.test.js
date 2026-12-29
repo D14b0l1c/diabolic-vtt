@@ -247,7 +247,14 @@ test("what a game uses is in its rules lists, with its source, and counts on a h
   const two = await s.install(packOf("2.0.0", [cloak(3)])), none = await s.install(packOf("3.0.0", [CALL]));
   const [status, refused] = await s.uses([none]);
   assert.deepEqual([status, code(refused), refused.error.detail], [409, "IN_USE", [{ key: CLOAK, name: "cloak", heroes: ["cloak-0001"] }]]);
+  const lines = async () => (await s.screen(null, "role=dm&name=DM")).messages.find(m => m.type === "hello").state, about = async () => (await lines()).chat.map(c => c.text).filter(x => /At its next change/.test(x) && !x.startsWith("\u{1F512}"));
+  assert.deepEqual(await about(), [], "nothing is said while nothing is another");
   assert.equal((await s.uses([two]))[0], 200);
+  // the numbers of the sheet are as they were, and what the next change of it brings is told, once
+  assert.equal(Number((await lines()).sheets.find(x => x.id === "cloak-0001").ac), plain + 1);
+  await until("the player and the DM are told", async () => (await about()).length === 1 || (await lines()).chat.some(c => /At its next change/.test(c.text)));
+  const told = (await lines()).chat.map(c => c.text).filter(x => /At its next change/.test(x)); assert.ok(told.length >= 1 && told.every(x => x.includes("cloak-0001") && x.includes(`Armor Class ${plain + 1} \u2192 ${plain + 3}`) && !x.includes("plain-0001")), told.join("\n"));
+  await s.act(null, { type: "chat", text: "on we go" }, s.dm.headers["x-connection"]); assert.equal((await lines()).chat.filter(c => /At its next change/.test(c.text)).length, told.length, "not told again");
   assert.equal(Number((await ac("cloak-0001")).ac), plain + 3);
   // a restart keeps it, and it is there before the first screen is let in
   await s.stop(); await s.start(); await s.join();
@@ -255,6 +262,7 @@ test("what a game uses is in its rules lists, with its source, and counts on a h
   assert.equal(Number((await ac("cloak-0001")).ac), plain + 3);
   assert.equal((await s.uses([], { evenIfUsed: true }))[0], 200);
   assert.deepEqual([await s.brew("item"), await s.brew("spell")], [[], []]);
+  const gone = (await lines()).chat.map(c => c.text).filter(x => /Not in this game any more: cloak/.test(x)); assert.ok(gone.length && gone.every(x => x.includes(`Armor Class ${plain + 3} \u2192 ${plain}`)), "an entry that is gone is told of too");
 });
 
 test("two games use different versions of one collection, and of a key two collections have each game's own choice counts", async t => {

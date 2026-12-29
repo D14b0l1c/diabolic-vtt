@@ -108,7 +108,7 @@ test("when it is not possible the files are played, the log and the DM's screen 
 test("while it is at work health is well, a browser is told to wait and comes back by itself, and it can be stopped", TIME, async t => {
   const data = path.join(folder(), "data"); installation(data); const before = fs.readFileSync(path.join(data, "state.json"));
   let s = started(t, data, { ...AUTO, ...SLOW, SWITCH_SLOW: "700" }), base = await s.waiting();
-  const h = await json(base, "/api/health"); assert.deepEqual([h.status, h.body.ok, typeof h.body.preparing.text], [200, true, "string"]);
+  const h = await json(base, "/api/health"); assert.deepEqual([h.status, h.body.ok, h.body.ready, typeof h.body.preparing.text], [200, true, false, "string"]);
   const page = await fetchTimed(base + "/"), html = await page.text(); assert.deepEqual([page.status, page.headers.get("retry-after")], [503, "5"]); assert.match(html, /One moment, please/); assert.match(html, /location\.reload\(\)/); assert.doesNotMatch(html, new RegExp(data));
   const no = await json(base, "/api/action", { method: "POST", body: "{}" }); assert.deepEqual([no.status, no.body.error.code], [503, "PREPARING"]); await assert.rejects(fetchTimed(base + "/api/events?role=dm&name=DM"));
   const end = await s.kill("SIGTERM"), told = process.platform !== "win32"; // Windows only knows ending a program at once
