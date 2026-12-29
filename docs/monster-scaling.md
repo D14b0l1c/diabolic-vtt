@@ -24,7 +24,13 @@ A creature takes its numbers when its fight begins, or when you build the encoun
 
 **Combat tab → Build an encounter.** Add any mix of monsters. Each kind has its own rule for how many come, with the exact chances for your party. The server rolls when you press **Build this encounter here**, and tells you the dice in your secret chat.
 
-**For every new game of a campaign:** the last step of **Add or change** offers **Monster scaling**, to put this game's settings into the campaign.
+**An encounter that waits on a map.** Below it, **Save as this map's encounter** keeps the mix, its rules and its difficulty for the map on your screen. It comes by itself when the first heroes get there, or only when you build it. One that comes by itself:
+
+- comes once, takes the place of what the campaign's own table rolls on that map, and also comes when the game is played without a DM;
+- grows when a hero gets there later: that hero's dice are rolled too, up to the limit for all of them. An exact number and dice for the whole group stay as they are;
+- does not come while **Monsters and fights come by themselves** is off, like every other encounter.
+
+**For every new game of a campaign:** in a Create session, open **Map tab → Map encounter**, or **Creator → Encounter → Monster scaling**. What you set there is the campaign's, and every new game starts with it. From a game you play, the last step of **Add or change** offers **Monster scaling and encounters**, to put this game's into the campaign.
 
 ## For a monster's maker
 
@@ -47,7 +53,7 @@ The [Monster Builder](monster-builder.md) has a **Scaling** tab. What you fill i
 - `attackBonus`, `damageDice` and `damageModifier` beside `attacks` are for all of them. `saveDc` moves every save DC of the monster by the same amount, so that they keep their distance from each other; `specialAbilities.<id>.saveDc` sets one.
 - Numbers only. There are no formulas, and nothing in a file is run.
 
-Settings (`content/scaling.json` of a campaign; the saved game keeps the same): `{ schemaVersion: 1, mode: "authored" | "custom" | "off", difficulty, presets, monsters: { "<monster id>": { mode, scaling, spawn } } }`. Monster ids: `srd-5-1:monster:goblin`, `hb-<collection>:monster:<id>`, `campaign:monster:<name>`.
+Settings (`content/scaling.json` of a campaign; the saved game keeps the same): `{ schemaVersion: 1, mode: "authored" | "custom" | "off", difficulty, presets, monsters: { "<monster id>": { mode, scaling, spawn } }, encounters: { "<map name>": { entries: [{ monster, spawn, fixed }], difficulty, start: "arrive" | "dm" } } }`. An encounter has 12 kinds of monsters at most; the saved game's goes before the campaign's for the same map. Monster ids: `srd-5-1:monster:goblin`, `hb-<collection>:monster:<id>`, `campaign:monster:<name>`.
 
 ### How many come
 

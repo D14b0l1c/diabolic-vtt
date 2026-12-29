@@ -20,7 +20,7 @@
   const SIDES = [2, 3, 4, 6, 8, 10, 12, 20, 100], ABIL = ["str", "dex", "con", "int", "wis", "cha"], MOVES = ["walk", "burrow", "climb", "fly", "swim"];
   // the numbers a plain property may have
   const RANGE = Object.freeze({ maxHp: [1, 9999], armorClass: [0, 40], attackBonus: [-5, 30], damageModifier: [-20, 99], saveDc: [1, 40], multiattack: [1, 6], legendaryActions: [0, 10], legendaryResistances: [0, 10], regeneration: [0, 999] });
-  const LIMIT = { rows: 20, actions: 60, monsters: 200, maps: 200, chars: 200000 };
+  const LIMIT = { rows: 20, actions: 60, monsters: 200, maps: 200, kinds: 12, chars: 200000 };
   const record = v => v !== null && typeof v === "object" && !Array.isArray(v), own = (o, k) => record(o) && Object.hasOwn(o, k);
   const whole = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi, sign = n => (n >= 0 ? "+" : "") + n, mod = score => Math.floor((score - 10) / 2);
   const say = v => JSON.stringify(v === undefined ? null : v).slice(0, 40), at = (...parts) => parts.map(p => "/" + String(p).replace(/~/g, "~0").replace(/\//g, "~1")).join("");
@@ -331,6 +331,9 @@
   //   { schemaVersion: 1, mode: "authored" | "custom" | "off", difficulty, presets, monsters: { <monster id>: { mode: "scaled" | "fixed", scaling, spawn } } }
   // authored: every monster as its maker made it. custom: what is set here counts too. off: fixed stat blocks, a maker's scaling as well.
   // spawns: engine/encounter-spawn.js validate, given by the caller, so that this module needs no dice.
+  // encounters: { "<map name>": { entries: [{ monster, spawn?, fixed? }], difficulty?, start: "arrive" | "dm" } }: what waits on a map. arrive: it is
+  // rolled and placed when the first heroes get there; dm: only when the DM builds it. fixed: the monster's own numbers, whatever the settings say.
+  const START = Object.freeze({ dm: "when the DM builds it", arrive: "when the first heroes get there" });
   const MODES = Object.freeze({ authored: "As each monster was made", custom: "My settings", off: "Off" });
   function settings(raw, spawns) {
     const findings = [], err = (path, message, code = "BAD_VALUE") => { findings.push({ severity: "error", code, path, message }); }, done = value => ({ settings: findings.some(f => f.severity === "error") ? null : value, findings });
@@ -352,17 +355,32 @@
       }
       out.monsters = kept;
     }
+    if (raw.encounters !== undefined && !record(raw.encounters)) err("/encounters", "These are encounters by the name of a map.");
+    const maps = Object.entries(record(raw.encounters) ? raw.encounters : {}); if (maps.length > LIMIT.maps) err("/encounters", "There are more than " + LIMIT.maps + " maps with an encounter here.");
+    else if (maps.length) out.encounters = Object.fromEntries(maps.map(([name, e]) => {
+      const p = at("encounters", name), one = { entries: [] }; if (!name.trim() || name.length > 160 || name === "__proto__" || !record(e) || !Array.isArray(e.entries) || !e.entries.length || e.entries.length > LIMIT.kinds) { err(p, "An encounter is { entries: 1 to " + LIMIT.kinds + " kinds of monsters }, by the name of its map."); return [name.slice(0, 160), null]; }
+      e.entries.forEach((x, i) => {
+        const q = p + "/entries/" + i; if (!record(x) || !MONSTER_ID.test(String(x.monster))) return void err(q, "A kind of monster is { monster: its id, spawn }.");
+        const kind = { monster: x.monster }; if (x.fixed === true) kind.fixed = true;
+        if (x.spawn !== undefined && spawns) { const r = spawns(x.spawn); for (const f of r.findings) findings.push({ ...f, path: q + "/spawn" + f.path }); if (r.spawn) kind.spawn = r.spawn; }
+        one.entries.push(kind);
+      });
+      if (e.difficulty !== undefined) { if (Object.hasOwn(PRESETS, String(e.difficulty))) one.difficulty = e.difficulty; else err(p + "/difficulty", "The difficulty is one of " + Object.keys(PRESETS).join(", ") + "."); }
+      if (Object.hasOwn(START, String(e.start ?? "dm"))) one.start = e.start ?? "dm"; else err(p + "/start", "An encounter starts with arrive or dm.");
+      return [name, one];
+    }));
     return done(out);
   }
   // srd-5-1:monster:goblin, hb-my-monsters:monster:ogre-king, campaign:monster:corrupted-elf, or the number a monster added from the Monster Builder has
   const MONSTER_ID = /^(?:[a-z0-9][a-z0-9-]{0,99}:monster:[a-z0-9][a-z0-9-]{0,99}|[0-9a-f]{32})$/;
   // The scopes from the widest to the narrowest (campaign, saved game, map): a narrower one wins, field by field.
   function merge(...scopes) {
-    const out = { schemaVersion: SCHEMA, mode: "authored", presets: {}, monsters: {} };
+    const out = { schemaVersion: SCHEMA, mode: "authored", presets: {}, monsters: {}, encounters: {} };
     for (const s of scopes.filter(Boolean)) {
       for (const k of ["mode", "difficulty"]) if (s[k] !== undefined) out[k] = s[k];
       for (const [k, v] of Object.entries(s.presets || {})) out.presets[k] = { ...out.presets[k], ...v };
       for (const [k, v] of Object.entries(s.monsters || {})) out.monsters[k] = { ...out.monsters[k], ...v };
+      Object.assign(out.encounters, s.encounters);
     }
     return out;
   }
@@ -374,5 +392,5 @@
     const used = scaling && scaling.enabled !== false && scaling.method !== "fixed" ? scaling : null;
     return { scaling: used, difficulty: level, spawn: mine.spawn || null, changed: !!used || Object.keys(NEUTRAL).some(k => !["count", "most"].includes(k) && level[k] !== NEUTRAL[k]) };
   }
-  return Object.freeze({ SCHEMA, PROPERTIES, IDS, METHODS, MODES, SIDES, RANGE, LIMIT, PRESETS, DIFFICULTY, MONSTER_ID, slug, actionIds, readDamage, writeDamage, facts, timesDamage, values, validate, valuesAt, difficulty, presets, resolve, summary, challengeOf, recommend, settings, merge, choose });
+  return Object.freeze({ SCHEMA, PROPERTIES, IDS, METHODS, MODES, START, SIDES, RANGE, LIMIT, PRESETS, DIFFICULTY, MONSTER_ID, slug, actionIds, readDamage, writeDamage, facts, timesDamage, values, validate, valuesAt, difficulty, presets, resolve, summary, challengeOf, recommend, settings, merge, choose });
 });

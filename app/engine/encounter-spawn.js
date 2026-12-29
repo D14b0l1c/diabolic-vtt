@@ -51,6 +51,8 @@
     const row = Object.entries(m.levels || {}).map(([k, v]) => [span(k)[0], v]).filter(([from]) => from <= level).sort((a, b) => a[0] - b[0]).pop(), n = row ? row[1] : m.count;
     return m.type === "perHero" ? forAll(n, heroes) : Math.min(MOST, n);
   }
+  // the most this rule lets come, for a hero who gets there later (server.js encounterJoin)
+  const limit = ({ spawn: rule }, { heroes, level = 1, most: by }) => (rule.mode === "fixed" ? Math.min(rule.count, most(rule, heroes, level)) : most(rule, party(heroes), level, by));
   const party = v => Math.min(12, Math.max(1, Math.floor(Number(v)) || 1));
   // times: a difficulty's number for how many come. A rule for exactly so many is what its maker wants and is not multiplied; the most
   // that may come holds for every difficulty.
@@ -81,5 +83,5 @@
     if (r.bonus) out.push((r.bonus > 0 ? "plus " : "minus ") + Math.abs(r.bonus)); if (r.minimum) out.push("at least " + r.minimum); if (cap.type !== "none") out.push("at most " + cap.count + (cap.type === "perHero" ? " per hero" : "") + (cap.levels ? " (more by level)" : ""));
     return out.join(", ");
   }
-  return Object.freeze({ SCHEMA, MOST, SIDES, validate, roll, preview, words, forAll });
+  return Object.freeze({ SCHEMA, MOST, SIDES, validate, roll, preview, words, forAll, limit });
 });

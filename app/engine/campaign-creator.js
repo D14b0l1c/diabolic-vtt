@@ -20,6 +20,8 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const crypto = require("node:crypto");
+const EncounterSpawn = require("./encounter-spawn.js");
+const MonsterScaling = require("./monster-scaling.js");
 const CampaignManifest = require("./campaign-manifest.js");
 const CampaignCollections = require("./campaign-collections.js");
 const CampaignTheme = require("./campaign-theme.js");
@@ -781,6 +783,16 @@ function writeRules(dir, file) {
 const MAP_FILE = /^(.+) map\.(png|jpe?g|webp|gif)$/i;
 // available: the content collections there are, as engine/campaign-collections.js takes them (without it, all that come with the
 // application). A campaign that names collections gets them back with their state, as `collections`.
+// The campaign's monster scaling and the encounters of its maps (monster-scaling.js), as every game of it starts with. Null takes the file away.
+const SCALING_FILE = "content/scaling.json";
+function putScaling(dir, input) {
+  const out = inside(dir, ...SCALING_FILE.split("/"));
+  if (input.settings === null) { try { fs.unlinkSync(out); } catch (e) { if (e.code !== "ENOENT") throw e; } return { settings: null }; }
+  const { settings, findings } = MonsterScaling.settings(input.settings, EncounterSpawn.validate);
+  if (!settings) { const f = findings.find(x => x.severity === "error"); throw new CreatorError(f.message + (f.path ? " (" + f.path + ")" : ""), "BAD_REQUEST", 400); }
+  room(dir, 20000); writeJson(out, settings); return { settings };
+}
+
 function validatePack(dir, { available = CampaignCollections.builtIn(), unwritten } = {}) {
   const errors = [], warnings = [], err = m => errors.push(m), warn = m => warnings.push(m);
   const summary = { maps: 0, monsters: 0, npcs: 0, profiles: 0, handouts: 0, houseRules: 0, rules: 0, areas: 0, events: 0, goals: 0, tokensAtStart: 0, bytes: 0 };
@@ -860,5 +872,5 @@ function validatePack(dir, { available = CampaignCollections.builtIn(), unwritte
 }
 
 module.exports = { LIMITS, PROFILES, FEATURE_LABELS, SKILL_NAMES, CLASS_IDS, CreatorError, fileName, getSettings, putSettings, putPicture, removePicture, listPictures, putHandout, removeHandout, listHandouts,
-  putCreature, putMonsters, listCreatures, removeCreature, listEvents, putEvent, removeEvent, RULE_FORM, listGoals, putGoal, listRules, putRule, addRule, removeRule, hasHomebrew, addHomebrew, validatePack, folderBytes,
+  putCreature, putMonsters, listCreatures, removeCreature, listEvents, putEvent, removeEvent, RULE_FORM, listGoals, putGoal, listRules, putRule, addRule, removeRule, putScaling, SCALING_FILE, hasHomebrew, addHomebrew, validatePack, folderBytes,
   readEvents, writeEvents, readRules, writeRules, readHomebrew, writeAtomic, writeJson }; // for campaign-send.js, which writes the same files
