@@ -97,8 +97,15 @@ What it is about may be a list. All of it counts, or `choose` says how many of t
 | `name`, `stage`, `text`, `from` | What it is called, the stage it comes with, words for people, and the file that says it |
 
 Two links between entries: `partOf` is the key of what a power belongs to, or a list of them. `replaces` is the key of an entry of the same collection that this one stands for:
-the earlier one stays for the games that name it, and lists have only the new one. The table does not carry `effects` out by itself yet; what it plays of a homebrew thing is in
-[the Workshop](workshop.md#what-a-file-may-hold).
+the earlier one stays for the games that name it, and lists have only the new one. What the game plays of a homebrew thing besides its
+effects is in [the Workshop](workshop.md#what-a-file-may-hold).
+
+**What the game does with them.** For an item, a magic item, a weapon, armor or a feat that a hero made with the builder has (worn, and attuned if it asks for that), the sheet carries out
+by itself what always holds: changes of a number, a fixed ability score (the better one stays), resistance, immunity and vulnerability, skills and spells it grants, immunity to a condition,
+and advantage on checks, one skill, saving throws, death saves, attacks or initiative. A spell with `uses` that a long or short rest brings back is on the spell list with its own counter, and anything
+else with such `uses`, or `charges` of the thing, has a counter. Whatever has a `when`, `stage`, `choose`, `dice`, `save`, an action, a time that runs out, a limit such as `highest`, or somebody else as its `target` stays
+with the DM: the thing's text says it, and the builder's list names it. A number that the entry also has in a field of its own (`acBonus`, `saveBonus`, ...) counts once, from that field.
+A thing that is used up (`consumable`) gives nothing by being carried.
 
 ## Every kind and its fields
 

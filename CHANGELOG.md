@@ -8,6 +8,9 @@ Campaign packs have their own versions and notes in their folders under `campaig
 
 ### Added
 
+- What a thing says it does as data now changes the sheet: magic items, items, weapons, armor and feats, those of the campaign and those a DM makes, give their bonuses, resistances, skills, spells and advantage to the hero who wears them, and uses and charges that a rest brings back have a counter ([what is carried out](docs/import-formats.md#what-a-thing-does)). A number that a field of its own gives already never counts twice.
+- Candy that a hero eats is on its sheet by itself, with the hit points of a better Constitution, and goes when the hero dies; crushed Tricks are on the monsters of later fights ([how](docs/effects-engine.md#candy-and-tricks)). Candy eaten in a game before this version is left as it was written by hand.
+- The lists of the character builder show a campaign's things under their 5e category: Halloween's candy with the magic items, its Tricks with the rules.
 - A server that plays from its database (experimental) sorts the campaigns that a DM makes, duplicates or imports into the same 5e categories as the free rules, by itself while they are made ([how](docs/engineering/sqlite-foundation.md#campaigns-made-here)). Each game points at its own copy; the campaign's files stay as they are.
 - What the two campaigns have is in the database by the categories of the 5e rules: candy, Essences and manuscripts as magic items, powers of people, relics and books as features, traps as traps, and only what no rule knows (tricks, corruption stages, trust, blessings) as the campaign's own rules. What each thing gives or takes is data in tables, the same for every kind: which ability, how much, how long, used up or not, stacking or not. Collection versions 1.2.0 hold every earlier entry, so games and homebrew that name one go on. The tables play as before.
 - New kinds of homebrew: poisons, diseases, traps, kinds of madness, campaign rules and story texts, each with a blank sheet; and any entry may say what it does as data ([where a thing belongs](docs/import-formats.md#where-a-thing-belongs), [what a thing does](docs/import-formats.md#what-a-thing-does)).
@@ -36,6 +39,7 @@ Campaign packs have their own versions and notes in their folders under `campaig
 
 ### Fixed
 
+- Resistance and immunity to damage that a built hero has from its people, class or things now count when the table hurts it, and vulnerability too; only spells and Essences did before.
 - A server that plays from the database, and the database commands, say `STORAGE_FULL` on a full disk. They said that the Node.js was not supported.
 - The DM's monster list left out homebrew monsters in rooms of a campaign that does not say what belongs to each map.
 - A server that plays from the database works together with the Workshop, invited creators and the map builder, on one database. The way to the database and back takes along the installed homebrew, which versions each game uses, drawings, region maps, waiting files and creators. A room, region map, copied or restored game that cannot be saved leaves nothing half done; restoring a backup puts its drawings back when asked to; an invited creator's file is accepted.
