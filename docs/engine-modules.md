@@ -118,6 +118,7 @@ All off unless `WORKSHOP=1`. The guide to all of them is [the Workshop](workshop
 | `import-staging.js` | The waiting room: files sent, kept apart from every game until somebody reviews them |
 | `import-worker.js`, `import-check.js`, `import-inspect.js` | One file looked at in a worker with a limit on time and memory: what kind of file it is, told from its bytes, and everything wrong with it |
 | `csv.js`, `homebrew-csv.js` | A table as spreadsheets write it, and a homebrew pack made of it |
+| `content-effects.js` | What any entry says it gives or takes, as data, and which entries it goes with ([effects and links](engineering/content-contract.md#effects-and-links)) |
 | `homebrew-kinds.js`, `homebrew-preview.js` | The fields of each kind of entry, and what a pack would add |
 | `workshop-library.js` | The installed collections and which of them each game uses, in the database (`WORKSHOP_STORE=1`) |
 | `homebrew-rooms.js`, `homebrew-bundle.js` | Rooms in a ZIP, and one ZIP with collections and rooms |

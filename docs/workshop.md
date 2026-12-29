@@ -329,7 +329,7 @@ The routes are under `/api/v1/workshop/`, and that is their only name. `/api/wor
 `GET /api/v1/workshop/capabilities` answers a connected screen (`x-connection`) or, in protected mode, a signed-in session:
 
 ```json
-{ "version": 1, "role": "dm", "game": "g-1a2b3c4d5e", "operations": ["capabilities", "imports"], "kinds": ["item", "spell", "weapon", "armor", "magic-item", "feat", "background", "race", "ability", "subclass", "class", "effect", "condition", "npc", "monster"], "formats": ["homebrew-json", "csv", "rooms-zip", "bundle-zip"] }
+{ "version": 1, "role": "dm", "game": "g-1a2b3c4d5e", "operations": ["capabilities", "imports"], "kinds": ["item", "spell", "weapon", "armor", "magic-item", "feat", "background", "race", "ability", "subclass", "class", "effect", "condition", "npc", "monster", "poison", "disease", "trap", "madness", "mechanic", "lore"], "formats": ["homebrew-json", "csv", "rooms-zip", "bundle-zip"] }
 ```
 
 `kinds` and `formats` list what this server can really check. Read them instead of guessing from the app's version.
