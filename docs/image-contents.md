@@ -29,7 +29,7 @@ The licenses are the ones each package declares; nobody has judged them again (`
 node tools/distribution/image-sources.js --out <file.tar> --image <image>
 ```
 
-For every package under the GPL, LGPL or MPL it downloads the archives Alpine built it from, and Alpine's build instructions and patches at the exact commit. Each file is checked against the SHA-512 in those instructions. Nothing that was downloaded is run. The largest part is GCC, from which three small libraries come.
+For every package under the GPL, LGPL or MPL it downloads the archives Alpine built it from, and Alpine's build instructions and patches at the exact commit. Each file is checked against the SHA-512 in those instructions. Nothing that was downloaded is run. For today's image it is 106 MB, nearly all of it GCC, from which three small libraries come. CI does not do this: it would load Alpine's servers at every change.
 
 The file lies beside the release, so that whoever gets the image can get its source from the same page. Keep it there as long as the image can be downloaded.
 
