@@ -141,15 +141,79 @@ function inGame(t) {
   if (t.kind === "monster") return { block: { key, data: { ...t.data, name: t.name } } };
   return { option: { ...Kinds.optionOf(t), collection } };
 }
-// How a campaign keeps a thing (content/rules-catalog.json): the entry, or why it cannot. A campaign's folder has no place for whole classes, effects, conditions and these NPCs.
+// Things put into a list of them, all or none: the new list. The one that was asked for comes first, then what it cannot do without. where: "game" or
+// "campaign", for the words. One that is there in another state, or whose name is taken, is refused unless replace says that it goes in its place
+// or another that it comes in as a copy.
+const same = (a, b) => JSON.stringify([a.kind, a.id, a.name, !!a.dmOnly, a.data]) === JSON.stringify([b.kind, b.id, b.name, !!b.dmOnly, b.data]);
+function placed(list, things, { where = "game", replace = false, another = false } = {}) {
+  const next = [...list];
+  things.forEach((t, i) => {
+    const e = entryOf(t), at = next.findIndex(o => o && o.kind === e.kind && o.id === e.id), called = n => next.some((o, k) => k !== at && o && o.kind === e.kind && String(o.name).toLowerCase() === n.toLowerCase());
+    if (at >= 0 && same(next[at], e)) return;
+    if (at >= 0 && !replace && !another) refuse(409, "NAME_TAKEN", (next[at].name === e.name ? `The ${where} has another state of ${e.name}` : `The ${where} has ${e.name} as ${next[at].name}`) + (i ? ", which this needs" : "") + ". Put this one in its place?");
+    if (at < 0 && !i && called(e.name)) {
+      if (!replace && !another) refuse(409, "NAME_TAKEN", `${e.name} is in this ${where} already. Put this one in its place?`);
+      // heroes know the one that is there by its id, so the new one takes that over
+      if (replace) { const k = next.findIndex(o => o && o.kind === e.kind && String(o.name).toLowerCase() === e.name.toLowerCase()); next[k] = { ...e, id: next[k].id }; return; }
+      const base = e.name.slice(0, 70) + " copy"; e.name = base; for (let n = 2; called(e.name); n++) e.name = base + " " + n;
+    }
+    if (at >= 0) next[at] = e; else next.push(e);
+  });
+  return next;
+}
+
+// ---------- a campaign's own homebrew file (content/homebrew.json) ----------
+// What a campaign's rules options (content/rules-catalog.json) have no place for: whole classes, effects, conditions, NPCs, and things that hold
+// others of the library. It is an ordinary homebrew file, and a game of the campaign uses it as what was added to the game itself.
+const RULE_LIKE = ["class", "effect", "condition", "npc"], ownRefs = e => Kinds.refsOf(e.kind, e.data).map(r => r.ref).filter(r => r.startsWith(NAMESPACE + ":"));
+const keptWhole = t => RULE_LIKE.includes(t.kind) || ownRefs(t).length > 0;
+// The file read: { entries, credit, problems }. What cannot be used is left out and named in problems; so is what needs something left out.
+function readCampaign(text) {
+  const none = why => ({ entries: [], credit: "", problems: why ? [why] : [] }); if (!text || !text.trim()) return none();
+  let v; try { v = JSON.parse(text); } catch { return none("it is not JSON"); }
+  const from = isObject(v) && isObject(v.source) && Contract.namespaceOf(v.source.id); if (!from || !Array.isArray(v.entries)) return none("it is not a homebrew file");
+  if (from !== NAMESPACE) v = JSON.parse(JSON.stringify(v).split(`"${from}:`).join(`"${NAMESPACE}:`)); // one that somebody saved elsewhere and put there
+  v = { ...v, source: { ...SOURCE } };
+  const problems = [], credit = isObject(v.license) && typeof v.license.attribution === "string" ? v.license.attribution : ""; let list = v.entries;
+  for (;;) {
+    if (!list.length) return { entries: [], credit, problems };
+    const { pack, findings } = Contract.checkPack({ ...v, entries: list }, { validators: Kinds.validators });
+    if (pack) { list = pack.entries; break; }
+    const errors = findings.filter(f => f.severity === "error"), bad = new Map(errors.filter(f => Number.isInteger(f.index)).map(f => [f.index, f.message]));
+    if (!bad.size) return none(errors[0] ? errors[0].message : "it cannot be read");
+    for (const [i, why] of bad) problems.push(`"${String(isObject(list[i]) && list[i].name || "entry " + (i + 1)).slice(0, 80)}": ${why}`);
+    list = list.filter((_, i) => !bad.has(i));
+  }
+  for (;;) {
+    const there = new Set(list.map(keyOf)), lost = list.filter(e => ownRefs(e).some(r => !there.has(r))); if (!lost.length) return { entries: list.map(entryOf), credit, problems };
+    for (const e of lost) problems.push(`"${e.name}" needs something that is not in the file`);
+    list = list.filter(e => !lost.includes(e));
+  }
+}
+// The file to write. credit: who is to be thanked already; things: what comes in, with whose it was.
+function campaignFile(entries, { credit = "", things = [] } = {}) {
+  const thanks = [...new Set([credit, ...things.filter(t => t.origin).map(t => licenseOf([t]).attribution || (t.origin.author ? `${t.origin.source}, by ${t.origin.author}` : ""))].filter(Boolean))];
+  const all = thanks.filter((c, i) => !(i && credit.includes(c))).join("\n\n").slice(0, Contract.LIMITS.attribution);
+  const { pack, findings } = Contract.checkPack(packOf(entries, { license: { redistribution: "unknown", ...(all ? { attribution: all } : {}) } }), { validators: Kinds.validators });
+  if (!pack) { const f = findings.find(x => x.severity === "error"), e = entries[f.index]; refuse(422, "NOT_USABLE", (e ? `"${e.name}": ` : "") + f.message); }
+  return pack;
+}
+// Who of these cannot do without the thing with this key
+const needing = (entries, key) => entries.filter(e => ownRefs(e).includes(key));
+// What this one cannot do without, of these: straight away or through another
+function needs(t, entries) {
+  const out = [], seen = new Set([keyOf(t)]);
+  add(t);
+  function add(e) { for (const r of ownRefs(e)) { const o = !seen.has(r) && entries.find(x => keyOf(x) === r); if (o) { seen.add(r); out.push(o); add(o); } } }
+  return out;
+}
+
+// How a campaign keeps anything else, among its rules options (content/rules-catalog.json).
 function forCampaign(t) {
-  const what = { class: "a class", effect: "an effect", npc: "an NPC", condition: "a condition" }[t.kind];
-  if (what) refuse(422, "NOT_IN_CAMPAIGN", `"${t.name}" is ${what}. A campaign cannot carry these yet. Add it to a game.`);
-  const own = Kinds.refsOf(t.kind, t.data).some(r => r.ref.startsWith(NAMESPACE + ":")); if (own) refuse(422, "NOT_IN_CAMPAIGN", `"${t.name}" holds other things of your library. A campaign cannot carry that yet. Add it to a game.`);
   const { manual, collection, id, ...option } = Kinds.optionOf(entryOf(t));
   // A campaign keeps no field for what a thing does, nor for how a trap, a poison and the like work: that is said in its text.
   const told = Fields.of(t.kind).filter(f => f.key !== "text" && f.key !== "page" && t.data[f.key] != null && (f.key === "effects" || option.kind !== t.kind && t.kind !== "subclass")).map(f => `${f.label}: ${Fields.show(t.kind, f.key, t.data[f.key]).replace(/\n/g, "; ")}`);
   return told.length ? { ...option, text: [option.text, told.join("\n")].filter(Boolean).join("\n\n") } : option;
 }
 
-module.exports = { SOURCE, NAMESPACE, KINDS, LIMITS, BuilderError, check, open, table, arrive, originals, whole, licenseOf, file, inGame, forCampaign, entryOf, keyOf };
+module.exports = { SOURCE, NAMESPACE, KINDS, LIMITS, BuilderError, check, open, table, arrive, originals, whole, licenseOf, file, inGame, placed, keptWhole, readCampaign, campaignFile, needing, needs, forCampaign, entryOf, keyOf };

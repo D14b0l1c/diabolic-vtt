@@ -9,6 +9,8 @@ const Contract = require("../engine/content-contract.js");
 const Creator = require("../engine/campaign-creator.js");
 const CampaignManifest = require("../engine/campaign-manifest.js");
 const Packs = require("../engine/built-in-packs.js");
+const Homebrew = require("../engine/homebrew-builder.js");
+const Npc = require("../engine/npc.js");
 const Rulesets = require("../engine/rulesets.js");
 const Scaling = require("../client/scaling.js");
 
@@ -31,12 +33,19 @@ let shipped = null; // the creatures whose numbers the application has, by the n
 const profileOf = name => (shipped ??= new Map(names(PROFILES, ".json").map(f => [Scaling.key(f.slice(0, -5)), f]))).get(Scaling.key(name));
 const read = (dir, file, problems) => { try { return JSON.parse(fs.readFileSync(path.join(dir, file), "utf8")); } catch (e) { if (e.code !== "ENOENT") problems.push(file + " could not be read"); return null; } };
 
+const readText = (dir, file) => { try { return fs.readFileSync(path.join(dir, file), "utf8"); } catch { return ""; } };
+
 // The entries of the folder: [{ kind, id, name, dmOnly, data }], not checked yet. problems: gets words
 function entriesOf(dir, problems) {
   const content = path.join(dir, "content"), own = given(Object.fromEntries(Packs.CAMPAIGN_FILES.map(n => [n, read(content, n + ".json", problems)]))), out = [];
   try { out.push(...Packs.campaignEntries(own)); } catch (e) { problems.push("its rules options, people and things could not be read: " + e.message); }
   const has = new Set(out.map(e => e.kind + " " + e.name)), add = (kind, name, data) => { if (!has.has(kind + " " + name)) { has.add(kind + " " + name); out.push({ kind, id: "", name, dmOnly: true, data: given(data) }); } };
   const profile = name => { const p = read(path.join(content, "monster-profiles"), name + ".json", problems); if (p) return { form: "levels", profile: p }; const f = profileOf(name); return f ? { form: "formula", profile: read(PROFILES, f, problems) } : null; };
+  // what came whole from the Homebrew Builder has its ids already
+  const whole = Homebrew.readCampaign(readText(content, "homebrew.json")); problems.push(...whole.problems);
+  for (const e of whole.entries) { // (somebody's own numbers are kept as a whole stat block, as they are played)
+    has.add(e.kind + " " + e.name); out.push(e.kind === "npc" && e.data.statBlock ? { ...e, data: { ...e.data, statBlock: given({ ...Npc.blockOf(e), name: null }) } } : e);
+  }
   const seen = new Set();
   for (const c of Creator.listCreatures(dir)) {
     const note = { type: c.type, speed: c.speed, senses: c.senses, ac: c.ac, hp: c.hp, text: text(c.description) }, numbers = c.statBlock ? null : profile(c.name); seen.add(c.name);
@@ -50,7 +59,7 @@ function entriesOf(dir, problems) {
   return out;
 }
 
-const COPIED = new RegExp("^(?:campaign|" + Object.keys(Packs.COLLECTIONS).slice(1).join("|") + "):([a-z-]+:[a-z0-9-]+)$");
+const COPIED = new RegExp("^(?:campaign|" + Homebrew.NAMESPACE + "|" + Object.keys(Packs.COLLECTIONS).slice(1).join("|") + "):([a-z-]+:[a-z0-9-]+)$");
 // Names in a copy that name the campaign it was made from are its own now
 const ownNames = (v, namespace) => (typeof v === "string" ? v.replace(COPIED, namespace + ":$1") : Array.isArray(v) ? v.map(x => ownNames(x, namespace)) : record(v) ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, ownNames(x, namespace)])) : v);
 

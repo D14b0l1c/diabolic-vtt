@@ -69,6 +69,16 @@ test("what the builders add to a campaign is sorted into the tables at once", TI
   }
 });
 
+test("a change made in a game that is played goes into the tables of its campaign when the DM puts it into the library", TIME, async t => {
+  const h = await host(t, { env: AUTO }), camp = await h.good("/api/library/campaigns", { title: "Harbor of Bells" }), making = await h.good("/api/games", { campaign: camp.ref, mode: "authoring" }); h.key = making.dmKey; await h.join();
+  await h.good("/api/games/" + making.game.id + "/save-to-library", {}); const played = await h.good("/api/games", { campaign: camp.ref }); h.key = played.dmKey; await h.join();
+  const put = async () => { const seen = await h.good("/api/creator/library"); assert.deepEqual(seen.items.map(i => i.key), ["rule:spell:salt-veil"]); assert.deepEqual((await h.good("/api/creator/library", { to: "same", keys: ["rule:spell:salt-veil"], seen: seen.seen })).sent, ["Salt Veil"]); };
+  await h.good("/api/creator/rule", { kind: "spell", name: "Salt Veil", level: 2, school: "abjuration" }); await put(); await until("it is in the tables", () => entries(h.data, "campaign-harbor-of-bells").includes("spell Salt Veil"));
+  await h.good("/api/creator/rule", { key: "spell:salt-veil", name: "Salt Veil", text: "Thicker now." }); await until("the game has another version than the library", () => releases(h.data).length === 2);
+  await put(); await until("the library, the Create session and the game have the same", () => releases(h.data).length === 1);
+  const next = await h.good("/api/games", { campaign: camp.ref }); await h.stop(); await sound(h, [played.game.id, next.game.id]);
+});
+
 test("campaigns that are there already come in with the games, a copy of a campaign of the application is whole and its own, and the way back leaves them out", TIME, async t => {
   const h = await host(t, { packs: PACKS, content: STARTER, env: {} }), list = await h.good("/api/library/campaigns"), halloween = list.find(c => c.id === "halloween-haunted-mansion"), games = {};
   const start = async (ref, name) => { const g = await h.good("/api/games", { campaign: ref, name }); h.key = g.dmKey; await h.join(); games[name] = g; return g.game.id; };

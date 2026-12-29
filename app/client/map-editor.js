@@ -1451,7 +1451,7 @@
       const img=$("#map");
       const check=()=>{
         if(!dm()||viewMap()!==url){reject(Error("The room view changed."));return;}
-        if(img.getAttribute("src")===(typeof ContentKey==="object"?ContentKey.src(url):url)&&img.complete){
+        if(img.getAttribute("src")===(typeof mapPicture==="function"?mapPicture(url):typeof ContentKey==="object"?ContentKey.src(url):url)&&img.complete){
           if(img.naturalWidth>0&&img.naturalHeight>0)resolve();
           else reject(Error("The next room's picture could not be loaded."));
           return;

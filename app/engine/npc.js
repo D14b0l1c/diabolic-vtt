@@ -96,4 +96,4 @@ function personOf({ name, dmOnly, data }, key, monster = () => null) {
     skills, attacks: rows.slice(0, 12), features: told.join("\n").slice(0, 6000), notes: [data.alignment, data.text].filter(Boolean).join("\n\n").slice(0, 6000), token: out.picture } };
 }
 
-module.exports = { FIELDS, MOST, validate, references, fromSheet, check, personOf };
+module.exports = { blockOf, FIELDS, MOST, validate, references, fromSheet, check, personOf };

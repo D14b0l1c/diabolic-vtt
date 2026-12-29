@@ -41,11 +41,13 @@ test("every picture the page puts on screen from an address goes through the hel
   for (const f of fs.readdirSync(dir).filter(f => f.endsWith(".js") && f !== "api-docs.js"))
     fs.readFileSync(path.join(dir, f), "utf8").split("\n").forEach((line, i) => {
       if (!/<img\b|\.src\s*=(?!=)/.test(line) || /ContentKey\.src/.test(line)) return;
+      if (/mapPicture\(vm\)/.test(line) && f === "app.js") return; // the map's picture: the helper is in mapPicture (looked at below)
       if (/createObjectURL|img\.src = src;/.test(line) && f === "tokenmaker.js") return; // a picture chosen on this device
       if (/HeroShelf\.pictureSrc|createObjectURL|img\.src = url;/.test(line) && f === "characters.js") return; // the same, or one kept in this browser
       missed.push(f + ":" + (i + 1));
     });
   assert.deepEqual(missed, []);
+  assert.match(fs.readFileSync(path.join(dir, "app.js"), "utf8"), /function mapPicture\(vm\) \{\s*const at = typeof ContentKey === "object" \? ContentKey\.src\(vm\) : vm/);
   assert.ok(/<script src="content-key.js"><\/script>\s*<script src="notes.js">/.test(fs.readFileSync(path.join(dir, "index.html"), "utf8")), "loaded before the page's scripts");
   assert.ok(fs.readFileSync(path.join(dir, "app.js"), "utf8").includes("ContentKey.set(m.you && m.you.contentKey)"), "the hello sets or clears it");
 });

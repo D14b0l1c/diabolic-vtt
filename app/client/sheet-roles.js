@@ -10,6 +10,8 @@
   const isHero = s => role(s) === "hero";
   // the party: only these count for the scaling level, party size, levelling up and expedition groups
   const heroes = sheets => (sheets || []).filter(isHero);
+  // the heroes that are in the game now: not one that stepped out because its player left or was kicked (app.js awayHeroes)
+  const present = (sheets, away = typeof awayHeroes === "undefined" ? [] : awayHeroes) => heroes(sheets).filter(s => !away.includes(s.id));
   const partyLevel = sheets => { const h = heroes(sheets); return h.length ? Math.max(1, Math.round(h.reduce((n, s) => n + (Number(s.level) || 1), 0) / h.length)) : 1; }; // the average, halves up
   // the heroes offered to a player as "Who is your hero?": never an NPC or a monster, and not a hero the DM keeps
   const pickable = (sheets, dmNames) => heroes(sheets).filter(s => !(dmNames && dmNames.has(s.owner)));
@@ -41,6 +43,6 @@
   // the kind of map token a sheet gets, and whether it starts hidden from the players (monsters do, like campaign monsters)
   const tokenFor = s => ({ kind: isHero(s) ? "player" : role(s), hidden: role(s) === "monster" });
 
-  const api = { ROLES, LABELS, role, isHero, heroes, partyLevel, pickable, companionHero, companions, groups, players, assign, tokenFor };
+  const api = { ROLES, LABELS, role, isHero, heroes, present, partyLevel, pickable, companionHero, companions, groups, players, assign, tokenFor };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.SheetRoles = api;
 })(this);

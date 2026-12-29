@@ -42,7 +42,8 @@ function normalize(raw, mapUrl, warn = () => {}) {
     if (!Object.keys(maps).length) { bad("it covers no map of this campaign."); continue; }
     const element = record(t.element) && whole(t.element.die, 2, 100) && whole(t.element.results, 1, t.element.die) ? { die: t.element.die, results: t.element.results } : null;
     if (t.number !== undefined && !dice(t.number)) warn(`${t.name}: its number is not dice such as "1d4", so 1d4 is used.`);
-    tables.push({ name: t.name.trim(), creature: t.creature.trim(), token: t.token, dice: { ...t.dice }, number: dice(t.number), outcomes: t.outcomes, behaviours: t.behaviours, element, maps });
+    const perHero = t.perHero === undefined ? null : whole(t.perHero, 1, MAX_GROUP) ? t.perHero : (warn(`${t.name}: its perHero is not a whole number from 1 to ${MAX_GROUP}, so it is not used.`), null);
+    tables.push({ ...(perHero ? { perHero } : {}), name: t.name.trim(), creature: t.creature.trim(), token: t.token, dice: { ...t.dice }, number: dice(t.number), outcomes: t.outcomes, behaviours: t.behaviours, element, maps });
   }
   return tables.length ? { level: raw.level === "campaign" ? "campaign" : "map", tables } : null;
 }
@@ -129,6 +130,8 @@ function generate(table, map, { heroes, from, sure: told, grid, open, area }, ro
   // how many: each hero going rolls a die, halved and rounded to the nearest whole (1d4: 1, 1, 2, 2), and the rolls are added
   out.countRolls = Array.from({ length: Math.min(MAX_GROUP, Math.max(1, heroes || 1)) }, () => roll(table.dice.count));
   out.count = Math.min(MAX_GROUP, out.countRolls.reduce((sum, n) => sum + Math.max(1, Math.round(n / 2)), 0));
+  // "perHero": the campaign's own limit, at most so many of it for each hero going
+  if (table.perHero && out.count > table.perHero * Math.max(1, heroes || 1)) { out.count = table.perHero * Math.max(1, heroes || 1); out.capped = true; }
   if (at.one) out.count = 1;
   out.behaviourRoll = roll(table.dice.behaviour);
   const act = table.behaviours[(out.behaviourRoll - 1) % table.behaviours.length];
@@ -167,7 +170,8 @@ function squares([cols, rows], from, count, roll, open, area) {
 }
 
 // What the players are told of what came, in plain words with the dice. kept: [{ creature, count, number, dice, chamber,
-// hidden }]; lead: the roll of the group that roams the map { rolls, die, one, whole: a die for each group, counted in full };
+// hidden }]; lead: the roll of the group that roams the map { rolls, die, one, whole: a die for each group, counted in full,
+// capped: the table's "perHero" held it down };
 // more: the name of a hero who came later.
 // Creatures lying in ambush are not named. "" when there is nothing to tell.
 const many = name => {
@@ -181,7 +185,7 @@ function words(kept, lead, more) {
   if (seen.length) {
     const total = seen.reduce((sum, k) => sum + k.count, 0);
     out.push(`${more ? more + " arrives: " : ""}${listed(seen.map(n))} ${total === 1 ? "appears" : "appear"}!`);
-    if (lead && !lead.one && lead.rolls) out.push(lead.whole ? `Dice: a d${lead.die} for each group (${lead.rolls.join(", ")}) = ${total} in all.` : `Dice: a d${lead.die} for each hero, halved (${lead.rolls.join(", ")}) = ${total} in all.`);
+    if (lead && !lead.one && lead.rolls) out.push(lead.whole ? `Dice: a d${lead.die} for each group (${lead.rolls.join(", ")}) = ${total} in all.` : `Dice: a d${lead.die} for each hero, halved (${lead.rolls.join(", ")}) = ${total} in all${lead.capped ? ", the most for this many heroes" : ""}.`);
     const shares = seen.filter(k => k.number);
     if (shares.length) out.push(shares.map(k => `${k.creature} ${k.dice} rolled ${k.number}`).join(", ") + ".");
   }

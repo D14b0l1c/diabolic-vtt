@@ -339,6 +339,7 @@ anything for it, and there is no switch. Only a server that [plays from the data
 | In the campaign's folder | Kind of entry |
 | --- | --- |
 | Rules options (`content/rules-catalog.json`) | What each says it is: item, magic item, weapon, armor, spell, feat and so on |
+| Classes, effects, conditions, NPCs and packs from the Homebrew Builder (`content/homebrew.json`) | The same kinds, with the ids they have there |
 | A monster's stat block, creature profile or note | Monster |
 | An NPC's note, or the sheet of somebody a new game starts with | NPC |
 | Handouts, area events | Lore |

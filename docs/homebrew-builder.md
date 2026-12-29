@@ -38,11 +38,16 @@ Monsters that came with a file are in the list too; they have a [builder of thei
 |---|---|---|
 | Spells, items, weapons, armor, magic items, feats, backgrounds, races, paths, rules | yes | yes |
 | Poisons, diseases, traps, madness, campaign rules, story texts | yes | yes, as a rule; what it does is in its text |
-| Classes, effects, conditions and NPCs | yes | no |
-| A pack that holds other things of your homebrew | yes, with them | no |
+| Classes, effects, conditions and NPCs | yes | yes |
+| A pack that holds other things of your homebrew | yes, with them | yes, with them |
 
 In a game they are in the lists of the character builder and the sheets at once, like [installed homebrew](homebrew-guide.md#what-the-table-does-not-work-out),
 and the Workshop does not have to be on. Conditions and NPCs are in the DM's lists, and so are effects. They are part of the saved game, so they are in its backups.
+
+What is in a campaign is in every game started from it, and goes along when the campaign is exported, imported or duplicated. The
+[Campaign Creator](campaign-creator.md) lists it under **Rules**, where it can be removed. To change a class, an effect, a condition, an NPC or such a
+pack, change it here and add it again. A game that is running already has its own copy of the campaign, so add the thing to that game too. An NPC
+who stands on a map when the campaign is saved is there when a game starts, with the notes that only the DM sees.
 
 ## Not there yet
 

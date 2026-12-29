@@ -291,7 +291,7 @@ function connect() {
     }
     if (m.type === "chat") addLog(m.entry);
     if (m.type === "openGiven" && typeof Given === "object") setTimeout(() => Given.read(m.id), 600);
-    if (m.type === "presence") { const was = awayHeroes.join(); users = m.users; awayHeroes = m.away || []; renderChannels(); renderOnline(); if (was !== awayHeroes.join() && isDM() && typeof renderSheets === "function") renderSheets(); }
+    if (m.type === "presence") { const was = awayHeroes.join(); users = m.users; awayHeroes = m.away || []; renderChannels(); renderOnline(); if (was !== awayHeroes.join() && isDM() && typeof renderSheets === "function") { renderSheets(); renderAll(); } }
     if (m.type === "kicked") { es.close(); goHome(); }
     if (m.type === "signedOut") { es.close(); goHome(); } // protected mode: this session was ended (signed out, revoked or expired)
     if (m.type === "rulesCatalog" && typeof Builder !== "undefined") Builder.catalogChanged(m.kind); // someone added to the option lists
@@ -315,7 +315,7 @@ function renderAll() { if (typeof RegionMap === "object") RegionMap.offered(stat
 // DM only, and only when the party has split up: one button per room that has heroes in it
 function renderRoomJump() {
   const box = $("#roomJump"), rooms = new Map();
-  for (const s of SheetRoles.heroes(state.sheets)) { const r = s.room || state.map; if (!rooms.has(r)) rooms.set(r, []); rooms.get(r).push(s.name); }
+  for (const s of SheetRoles.present(state.sheets)) { const r = s.room || state.map; if (!rooms.has(r)) rooms.set(r, []); rooms.get(r).push(s.name); }
   const back = typeof dmBack !== "undefined" && !!dmBack;
   if (!isDM() || (rooms.size < 2 && !back)) { box.hidden = true; return; }
   box.hidden = false;
@@ -323,6 +323,14 @@ function renderRoomJump() {
     const m = catalog.maps.find(m => m.url === url), fight = (state.init || {})[url];
     return `<button type="button" class="${url === viewMap() ? "on" : ""}" aria-pressed="${url === viewMap()}" data-room="${esc(url)}" title="${esc(names.join(", "))}">${fight ? "⚔ " : ""}${esc(m ? m.title || m.name : "?")}<small>${esc(names.join(", "))}</small></button>`;
   }).join("");
+}
+// Before the DM sends heroes to a map where the table would now put monsters down (state.meets): asked once, since a fight may
+// begin there at once. ids: the heroes who go; without it, all of them. Heroes who are there already meet nobody new.
+function mayMeet(url, ids) {
+  if (!(state.meets || []).includes(url)) return true;
+  if (!SheetRoles.present(state.sheets).some(s => (!ids || ids.includes(s.id)) && (s.room || state.map) !== url)) return true;
+  const m = catalog.maps.find(m => m.url === url);
+  return confirm(`Monsters will appear in ${m ? m.title || m.name : "that room"} when the heroes arrive, and a fight may start at once. Send them now?`);
 }
 function jumpTo(url) {
   if (typeof MapEditorPanel === "object" && !MapEditorPanel.mayLeave(url)) { $("#maps").value = viewMap(); return; } // unsaved walls and lights: the DM chose to stay
@@ -409,11 +417,11 @@ const tabNow = () => (document.querySelector("#tabs button.on") || {}).dataset?.
 function renderMap(newMap) {
   const img = $("#map");
   const vm = viewMap();
-  if (newMap || img.getAttribute("src") !== (typeof ContentKey === "object" ? ContentKey.src(vm) : vm)) {
+  if (newMap || img.getAttribute("src") !== mapPicture(vm)) {
     sel = null;
     img.onload = () => { mapShown(true); fit(); renderTokens(); };
     img.onerror = () => { if (!vm) return; mapShown(false); fit(); renderTokens(); }; // the tokens are drawn all the same
-    img.src = vm ? (typeof ContentKey === "object" ? ContentKey.src(vm) : vm) : "";
+    img.src = vm ? mapPicture(vm) : "";
     $("#maps").value = vm;
   } else renderTokens();
   // the room's name follows the catalog: a renamed map shows its new name at once, not at the next room change
@@ -427,6 +435,11 @@ function renderMap(newMap) {
   if (typeof refreshMapConfiguration === "function") refreshMapConfiguration(vm);
   if (typeof refreshGridAlignment === "function") refreshGridAlignment(vm);
   if (typeof isDM === "function" && $("#mapManage")) $("#mapManage").hidden = !isDM() || !catalog.maps.some(m => m.url === vm && m.custom);
+}
+// where a map's picture is asked for: a picture that was changed at its address (a drawn room that was updated) has a number of its own
+function mapPicture(vm) {
+  const at = typeof ContentKey === "object" ? ContentKey.src(vm) : vm, m = vm && catalog && catalog.maps ? catalog.maps.find(m => m.url === vm) : null;
+  return m && m.pic ? at + (at.includes("?") ? "&" : "?") + "pic=" + m.pic : at;
 }
 // No map on the table: say what to do, instead of an empty board.
 function noMapYet(vm) {
@@ -798,7 +811,7 @@ function renderCatalog() {
   $("#maps").innerHTML = catalog.maps.map(m => `<option value="${esc(m.url)}">${esc(m.title || m.name)}${m.navigation ? " (navigation map)" : ""}</option>`).join("");
   $("#maps").value = viewMap();
   $("#maps").onchange = e => jumpTo(e.target.value);
-  $("#allHere").onclick = () => send({ type: "map", url: viewMap() });
+  $("#allHere").onclick = () => { if (mayMeet(viewMap())) sendTold({ type: "map", url: viewMap() }); };
   renderMonsterPick();
   if (isDM()) preloadProfiles();
   renderPalette();
@@ -922,7 +935,8 @@ function showGame(g) {
   $("#mapMaterials").hidden = save.hidden;
   if (typeof DmModes === "object" && DmModes && DmModes.building) {
     if (isDM() && typeof Capabilities === "object" && Capabilities.mapsInPlay()) DmModes.building(true); // (a server with no Create sessions: capabilities.js)
-    else DmModes.building(!save.hidden); // building tools belong to a Create session
+    else DmModes.building(!save.hidden); // building tools belong to a Create session, or are asked for in the Map tab (Change this room)
+    $("#mapChangeRow").hidden = !(isDM() && game && save.hidden && !(typeof Capabilities === "object" && (Capabilities.mapsInPlay() || !Capabilities.on("maps"))));
   }
   if (typeof Capabilities === "object") $("#mapVisionClear").hidden = !Capabilities.on("maps"); // it takes a saved room setup away
 }

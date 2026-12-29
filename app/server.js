@@ -73,10 +73,11 @@ const PartyLedger = require("./engine/party-ledger.js"); // the party's list and
 const LairCounterplay = require("./engine/lair-counterplay.js");
 const GameLibrary = require("./engine/game-library.js");
 const CampaignExport = require("./engine/campaign-export.js");
+const CampaignSend = require("./engine/campaign-send.js");
 const BuilderLibrary = require("./engine/builder-library.js"), BuilderKinds = require("./engine/builder-kinds.js"), HomebrewBuilder = require("./engine/homebrew-builder.js"); // what is made with the builders (docs/builder-library.md)
 const Creator = require("./engine/campaign-creator.js"), CampaignPackage = require("./engine/campaign-package.js"); // the Campaign Creator (docs/campaign-creator.md)
 const CampaignTheme = require("./engine/campaign-theme.js");
-const MapDrafts = require("./engine/map-drafts.js"), MapDraftFiles = require("./engine/map-draft-files.js"), MapKits = require("./engine/map-kits.js"), MapAtlasPack = require("./engine/map-atlas-pack.js"), AirRules = require("./engine/environment-rules.js"), VerticalMovement = require("./engine/vertical-movement.js"), BackupParts = require("./engine/backup-parts.js"), MapFile = require("./engine/map-file.js"), CampaignMap = require("./engine/campaign-map.js"), Atlas = require("./engine/atlas.js"), AtlasTravel = require("./engine/atlas-travel.js"), Environment = require("./engine/environment.js"); // rooms being drawn (docs/map-drafts.md)
+const MapUpdate = require("./engine/map-update.js"), MapDrafts = require("./engine/map-drafts.js"), MapDraftFiles = require("./engine/map-draft-files.js"), MapKits = require("./engine/map-kits.js"), MapAtlasPack = require("./engine/map-atlas-pack.js"), AirRules = require("./engine/environment-rules.js"), VerticalMovement = require("./engine/vertical-movement.js"), BackupParts = require("./engine/backup-parts.js"), MapFile = require("./engine/map-file.js"), CampaignMap = require("./engine/campaign-map.js"), Atlas = require("./engine/atlas.js"), AtlasTravel = require("./engine/atlas-travel.js"), Environment = require("./engine/environment.js"); // rooms being drawn (docs/map-drafts.md)
 
 // Where the games are kept (storage/legacy/chosen.js): in files; or, off unless GAME_STORAGE or EXPERIMENTAL_DATABASE asks for it, in the
 // database (docs/engineering/sqlite-foundation.md). The games are moved there first when they have to be, the database is opened, and this
@@ -718,6 +719,7 @@ function catalog() {
     const match = f.match(/^[a-f0-9]{24}-(.+)\.(png|jpg|webp)$/);
     if (match) maps.push(uploadedMapEntry(f, nonShadowingMapName(mapNames[f] || match[1], maps), mapDimensions(path.join(MAP_UPLOADS, f))));
   }
+  if (typeof mapReleases !== "undefined") for (const m of maps) { const r = mapReleases[m.custom ? decodeURIComponent(m.url.slice(13)) : m.url]; if (r && r.pic) m.pic = r.pic; } // a picture that was changed at its address
   let books = [];
   if (fs.existsSync(path.join(SRD, "SRD_CC_v5.1.pdf"))) books.push({ name: "Free rules: System Reference Document 5.1", url: "/srd/SRD_CC_v5.1.pdf" });
   try { books = books.concat(fs.readdirSync(BOOKS).filter(f => /\.pdf$/i.test(f)).sort().map(f => ({ name: f.replace(/\.pdf$/i, ""), url: "/books/" + encodeURIComponent(f) }))); } catch {}
@@ -1656,6 +1658,18 @@ function tellHomebrewEffects(c, changed = false) {
 // Heroes may wear what is installed, so requests wait until that is read (handleRequest); a database that does not answer keeps nobody waiting for long.
 let installedRead = homebrewLibrary && Promise.race([homebrewLibrary.opened, new Promise(r => setTimeout(r, 10000).unref())]).then(() => { installedRead = null; });
 
+// What the campaign has from the Homebrew Builder (content/homebrew.json, homebrew-builder.js readCampaign): the same list until the file changes.
+const builderRead = new WeakMap(); // builderEntries, each checked once
+let campaignBrew = { at: 0, from: "", text: "", list: [] };
+function campaignHomebrew() {
+  if (campaignBrew.from !== CONTENT || Date.now() - campaignBrew.at > 5000) {
+    const text = read("content/homebrew.json"), kept = campaignBrew.from === CONTENT && text === campaignBrew.text;
+    if (!kept) { const { entries, problems } = HomebrewBuilder.readCampaign(text); for (const p of problems.slice(0, 5)) console.warn("content/homebrew.json: " + p + ". It was left out."); campaignBrew = { from: CONTENT, text, list: entries }; }
+    campaignBrew.at = Date.now();
+  }
+  return campaignBrew.list;
+}
+
 // ---------- rules catalog: the option lists for building and equipping characters ----------
 // One merged catalog (engine/rules-catalog.js) of the SRD 5.1 files, the campaign's optional content/rules-catalog.json and the
 // custom entries people add at the table. Custom entries live in the game state under customContent, so they are saved with it
@@ -1673,6 +1687,7 @@ function rulesCatalog() { // rebuilt when a custom entry changes or the campaign
       collectionCache = { text: collection, by: new Map() }; rulesCache.cat = null;
       try { for (const e of JSON.parse(collection || "{}").entries || []) if (e && typeof e.id === "string" && !collectionCache.by.has(e.id)) collectionCache.by.set(e.id, e); } catch {}
     }
+    const brew = typeof campaignHomebrew === "function" ? campaignHomebrew() : null; if (brew !== rulesCache.brew) { rulesCache.brew = brew; rulesCache.cat = null; }
     rulesCache.at = Date.now();
   }
   if (!rulesCache.cat) {
@@ -2994,6 +3009,12 @@ function playStep(step, heroes) {
   chat({ sys: true, secret: true, text: `🔒 Story: ${grantFiles({ kind: what[0], ref: what[1] }).name}.` });
   return true;
 }
+// the parts the same NPC tells before this one that the heroes have not heard, first to last
+function toldBefore(step) {
+  const steps = storySteps(), out = [];
+  for (let s = steps.find(x => x.id === step.after); s && s.talk && s.npc === step.npc && !happened(s.event) && !out.includes(s); s = steps.find(x => x.id === s.after)) out.unshift(s);
+  return out;
+}
 function storyRun() {
   if (state.autoStory === false) return false;
   const steps = storySteps(); if (!steps.length) return false;
@@ -3090,8 +3111,11 @@ function storyDoorWaits(a, who) {
   return storyLocked(ctx.url, [m.x, m.y]);
 }
 // What an NPC says once the questions are done. A step's "held" line takes its place when a hero already holds the item the
-// usual words send them to take: nobody is told to fetch what is in a friend's bag. "" when the step has no such words.
+// usual words send them to take: nobody is told to fetch what is in a friend's bag. While the door of this step still waits
+// for another part of the story, the words are what that door asks for, never "go out". "" when the step has no such words.
 function doneWords(step) {
+  const need = state.autoStory !== false && step.lock && step.lock.needs.find(n => n.event !== step.event && !happened(n.event));
+  if (need) return need.say;
   const held = step.held, name = held && held.item.toLowerCase();
   if (held) {
     const thing = thingList().find(t => t.holder && String(t.ref).toLowerCase() === name);
@@ -3341,14 +3365,19 @@ function npcDo(a, who) {
   if (step && step.event) {
     const here = state.sheets.filter(sh => !sh.role && (sh.room || state.map) === npc.map);
     const ref = npc.name + "|" + step.event, part = !happened(step.event) && storySteps().find(s => s.event === step.event);
+    // asked for a later part first: what this NPC tells before it comes first, a card of its own, so nothing the story (or a
+    // door it keeps shut) waits for is passed over
+    const skipped = part ? toldBefore(part) : [];
+    for (const s of skipped) if (!playStep(s, here)) return { message: "That could not be told now." };
+    const opens = skipped.length ? npc.name + "|" + skipped[0].event : ref;
     if (part ? !playStep(part, here) : !tellGrant("story", ref, here)) return { message: "That could not be told now." };
     markHappened(step.event);
     state.npcHeard = [...new Set([...(state.npcHeard || []), step.event])].slice(-200);
     // it opens on every screen in the room, also when it was told before; the DM's log names who has a screen to see it on
-    const seen = openTold("story", ref, here, clientsForDoor(a.connection, who));
+    const seen = openTold("story", opens, here, clientsForDoor(a.connection, who));
     chat({ sys: true, secret: true, text: `🔒 ${hero.name} chose "${step.label}" with ${npc.name}. The story is ${shownTo(here, seen.includes(hero) ? seen : [hero, ...seen])}${said}` });
     save(); broadcastState();
-    return { open: granted(hero, "story", ref) };
+    return { open: granted(hero, "story", opens) };
   }
   if (step && step.gives) {
     const book = typeof LIBRARY !== "undefined" && LIBRARY && LIBRARY.books.find(b => b.title === step.gives || b.id === step.gives.toLowerCase());
@@ -3513,6 +3542,7 @@ function viewFor(c, sight = sightFor(c)) {
   if (typeof partyView === "function") Object.assign(base, partyView(c));
   if (typeof sneakView === "function") Object.assign(base, sneakView(c)); // badges on heroes out of sight: the DM's, and a player's own
   if (typeof grantedFor === "function" && !c.dm) Object.assign(base, grantedFor(c), itemCardsFor(c));
+  if (c.dm && typeof encounterMaps === "function") { const list = encounterMaps(); if (list.length) base.meets = list; }
   if (c.dm && typeof heldShows === "function") { const list = heldShows(); if (list.length) base.heldShows = list; }
   if (!c.dm && typeof storyNow === "function" && typeof CONTENT !== "undefined" && storyNow()) base.storyNow = (typeof nightNowFor === "function" && !(state.ending && state.ending.next) && nightNowFor(c)) || storyNow();
   // the ending's words follow the party: on a map with a step of its own (a ward to set, a guardian, a thing to take) that step is the line
@@ -5470,7 +5500,7 @@ function skipSurprised(map) {
 // ("heroes" on its start token) is not in this game, nor one that "fades" with a creature that has fallen. One or two heroes
 // meet them one at a time.
 const placedLurker = t => isFoeToken(t) && t.kind !== "villain" && !t.story && t.hidden && standing(t) && !t.encounter && (!t.ambush || t.placed) && !reserved(t) && !asleep(t); // not one a DM laid in ambush: that keeps its own way
-const fewHeroes = () => state.sheets.filter(s => !s.role).length < 3;
+const fewHeroes = () => state.sheets.filter(heroCounts).length < 3;
 function placedNames(list) {
   const n = new Map(); for (const m of list) n.set(m.name, (n.get(m.name) || 0) + 1);
   const many = name => (name.includes(" of ") ? name.replace(" of ", "s of ") : name + "s");
@@ -5478,7 +5508,7 @@ function placedNames(list) {
 }
 function placedWatch(heroesOn) {
   if (!alone() || (typeof nightOn === "function" && nightOn()) || !state.tokens.some(placedLurker)) return; // a night of doors has its own way with what it hides
-  const party = Math.min(5, Math.max(1, state.sheets.filter(s => !s.role).length)), few = fewHeroes();
+  const party = Math.min(5, Math.max(1, state.sheets.filter(heroCounts).length)), few = fewHeroes();
   // one that is there only while another creature stands ("fades" on its start token) goes when that one has fallen
   // (with a DM screen at the table nothing is taken away: such a token only stays hidden)
   const faded = t => !!t.fades && !state.tokens.some(k => isFoeToken(k) && k.name === t.fades && standing(k));
@@ -8445,7 +8475,7 @@ function act(a) {
     // hero. A campaign without the Devil's Die sends its groups this way (two groups on two roads, then together again).
     case "teamRoom": {
       if (!dm || !validMap(a.url)) return;
-      const g = num(a.group, 1, 6, 1), who2 = state.sheets.filter(s => !s.role && teamOf(s.id) === g);
+      const g = num(a.group, 1, 6, 1), who2 = state.sheets.filter(s => !s.role && !(typeof isAway === "function" && isAway(s)) && teamOf(s.id) === g);
       if (!who2.length) return { message: `Group ${g} has no heroes.` };
       if (typeof sealedDepartures === "function" && sealedDepartures(who2, a.url)) { reply = { message: LairExitSeal.MESSAGE }; break; }
       const meet = typeof encounterSent === "function" ? encounterSent(a.url, who2) : () => {};
@@ -9008,7 +9038,7 @@ function act(a) {
       const ROUNDS = require("./client/expedition.js").ROUNDS;
       if (state.campaign.round >= ROUNDS) throw Error(`All ${ROUNDS} expedition rounds are played: the Devil's Die is not rolled again.`);
       // teams: which heroes travel together, e.g. [["id1","id2"],["id3"]]; without it, just a number of groups
-      const ids = new Set(state.sheets.filter(s => !s.role).map(s => s.id)), seen = new Set();
+      const ids = new Set(state.sheets.filter(s => !s.role && !(typeof isAway === "function" && isAway(s))).map(s => s.id)), seen = new Set();
       if (!ids.size) throw Error("There are no heroes yet, so there is nobody to roll the Devil's Die for. Make a hero first.");
       let teams = (Array.isArray(a.teams) ? a.teams : []).slice(0, 6).map(t => (Array.isArray(t) ? t : []).filter(id => ids.has(id) && !seen.has(id) && seen.add(id))).filter(t => t.length);
       // the usual way: neither teams nor a number of groups is sent, and the stored group numbers decide. Each group keeps its number.
@@ -10096,7 +10126,7 @@ function travelData() {
 }
 // a group is the heroes with one group number; it stands where they all stand, or nowhere the screen can offer paths from
 function travelGroup(data, group) {
-  const heroes = state.sheets.filter(s => !s.role && teamOf(s.id) === group), kept = state.travel?.heroes || {};
+  const heroes = state.sheets.filter(s => !s.role && !(typeof isAway === "function" && isAway(s)) && teamOf(s.id) === group), kept = state.travel?.heroes || {}; // (not one whose player has left)
   const places = heroes.map(s => VillageTravel.positionOf(data, Object.hasOwn(kept, s.id) ? kept[s.id] : null, s.room || state.map));
   const same = places.length > 0 && places.every(p => p && p.stop === places[0].stop && p.toward === places[0].toward && p.map === places[0].map);
   return { heroes, places, place: same ? places[0] : null };
@@ -10110,7 +10140,7 @@ function travelView() {
   if (!data) return {};
   const roads = state.travel?.roads || {}, name = id => VillageTravel.stopOf(data, id)?.name || "";
   const number = map => Number(/^\d+/.exec(data.paths.find(p => p.map === map)?.mapName || "")?.[0] ?? NaN);
-  const groups = [...new Set(state.sheets.filter(s => !s.role).map(s => teamOf(s.id)))].sort((a, b) => a - b).map(group => {
+  const groups = [...new Set(state.sheets.filter(s => !s.role && !(typeof isAway === "function" && isAway(s))).map(s => teamOf(s.id)))].sort((a, b) => a - b).map(group => {
     const { heroes, places, place } = travelGroup(data, group);
     const out = { group, heroes: heroes.map(s => s.name), heroId: heroes[0].id, options: [] };
     if (!place) {
@@ -10178,7 +10208,7 @@ function travel(a) {
   const first = state.autoFight !== false && !(state.rolledRooms || []).includes(map); // a first arrival always meets something
   const ahead = (due || first) && moving.length ? encounterAhead(map, heroes, at, true) : null;
   for (const s of moving) moveHero(s, map, at);
-  for (const s of heroes) kept[s.id] = next;
+  for (const s of state.sheets) if (!s.role && teamOf(s.id) === group) kept[s.id] = next; // one whose player has left too: it is with its group when it is back
   if (moving.length) chat({ sys: true, text: `Group ${group} (${moving.map(s => s.name).join(", ")}) ${moving.length > 1 ? "go" : "goes"} to ${publicRoomLabel(map, "another room")}.` });
   encounterArrives(ahead);
   return "";
@@ -10206,20 +10236,34 @@ const encounterTables = map => { const data = encounterData(); return data ? Enc
 const encounterOwn = (t, map, tables) => t.map === map && tables.some(x => x.name === t.encounter);
 // What the travel screen says of a road's roll: with a table of its own there is nothing for the DM to roll or to read.
 const roadRoll = (map, roll) => encounterTable(map) ? { due: false, words: "The table rolls for this road and places whatever is there when the group arrives." } : roll;
+// Whether a hero counts for how many monsters come and how strong they are: not one whose player has left, nor one whose
+// token the DM has hidden.
+function heroCounts(sh) { return !sh.role && !(typeof isAway === "function" && isAway(sh)) && !((typeof sheetToken === "function" && sheetToken(sh)) || {}).hidden; }
+// Whether heroes who go to this map now would have creatures put down there: it has a table, nothing of it still stands, and it
+// is not a map that is done. A room of its own is rolled once only; with no DM, so is every map, so a cleared one stays clear.
+function encounterComes(map, tables = encounterTables(map)) {
+  const table = tables.find(t => !t.maps[map].area) || tables[0];
+  if (!table || state.tokens.some(t => encounterOwn(t, map, tables) && !(t.hp <= 0))) return false;
+  return !((state.rolledRooms || []).includes(map) && (table.maps[map].once || noDM()));
+}
+// The maps where that is so, for the DM's screen: it asks before a button sends heroes there. Which creatures and how many
+// stays unknown until the dice are rolled.
+function encounterMaps() {
+  const data = state.autoFight === false ? null : encounterData(); if (!data) return [];
+  return [...new Set(data.tables.flatMap(t => Object.keys(t.maps)))].filter(map => encounterComes(map));
+}
 // The journey's roll for a group of hero sheets going to a map: null when the map has no table, or the table has rolled for it
 // before: what still stands there waits where it is, and a map that was cleared stays clear.
 function encounterAhead(map, heroes, at, walking) {
-  heroes = heroes.filter(s => !(typeof isAway === "function" && isAway(s))); // a hero whose player has left is not counted
+  heroes = heroes.filter(heroCounts); // a hero whose player has left, or whom the DM has hidden, is not counted
   const tables = encounterTables(map), table = tables.find(t => !t.maps[map].area) || tables[0];
   if (!heroes.length) return null;
-  if (!table || state.tokens.some(t => encounterOwn(t, map, tables) && !(t.hp <= 0))) return null;
-  // a room of its own is rolled that once only; with no DM, so is every map, so a cleared one stays clear
+  if (!encounterComes(map, tables)) return null;
   const room = table.maps[map], been = (state.rolledRooms || []).includes(map);
-  if (been && (room.once || noDM())) return null;
   if (!been) state.rolledRooms = [...(state.rolledRooms || []), map];
   // who was counted: a hero who gets there later adds their own (encounterJoin)
   state.counted = { ...(state.counted || {}), [map]: heroes.map(s => s.id) };
-  const all = state.sheets.filter(s => !s.role && !(typeof isAway === "function" && isAway(s))), level = state.campaign.lockL || (alone() ? Math.min(averageLevel(all), middleLevel(all)) : averageLevel(all)); // (fightLevel)
+  const all = state.sheets.filter(heroCounts), level = state.campaign.lockL || (alone() ? Math.min(averageLevel(all), middleLevel(all)) : averageLevel(all)); // (fightLevel)
   // the first road a party walks always has a fight; after it, and for heroes the DM sends, the dice decide
   const sure = !room.once && !!walking && state.autoFight !== false && !state.roadMet;
   if (walking && !room.once) state.roadMet = true;
@@ -10290,7 +10334,7 @@ function encounterArrives(ahead) {
   for (const p of parts) encounterPlaced({ table: p.table, map: ahead.map, level: ahead.level, rolled: p.rolled });
   const kept = parts.filter(p => p.rolled.count > 0).map(({ table, rolled }) => ({ creature: table.creature, count: rolled.count, ...(rolled.number ? { number: rolled.number, dice: rolled.numberDice.n + "d" + rolled.numberDice.die } : {}), ...(rolled.area ? { chamber: true } : {}), ...(rolled.group === "ambush" ? { hidden: true } : {}) }));
   if (!kept.length) return;
-  const lead = parts.find(p => !p.rolled.area), text = Encounters.words(kept, lead && { rolls: lead.rolled.countRolls, die: lead.table.dice.count, one: !!lead.table.maps[ahead.map].one }, ahead.more);
+  const lead = parts.find(p => !p.rolled.area), text = Encounters.words(kept, lead && { rolls: lead.rolled.countRolls, die: lead.table.dice.count, one: !!lead.table.maps[ahead.map].one, capped: !!lead.rolled.capped }, ahead.more);
   const was = ahead.more ? (state.appeared || {})[ahead.map] : null;
   state.appeared = { ...(state.appeared || {}), [ahead.map]: { list: [...(was ? was.list : []), ...kept], text: [was && was.text, text].filter(Boolean).join(" ") } };
   if (text) { (appearedTell.due = appearedTell.due || []).push({ map: ahead.map, text }); setImmediate(appearedTell); }
@@ -10339,9 +10383,9 @@ function encounterPlaced(ahead) {
       if (form?.entryRoll && rolled.element) t.form = { creature: who.creature.creature, tag: form.tag, auto: true, rolled: { n: rolled.element, ...(form.entryRoll.results?.[rolled.element - 1] ? { result: form.entryRoll.results[rolled.element - 1] } : {}) } };
     }
     const p = packProfileFor(t);
-    if (p) { const n = Math.max(1, state.sheets.filter(s => !s.role && (s.room || state.map) === map).length); CreatureProfiles.lock(t, p, { L: level, heroes: n }); if (alone() && state.autoFight !== false && n < 3) packEase(t, n / 3, 0); } // few heroes: a smaller fight
+    if (p) { const n = Math.max(1, state.sheets.filter(s => heroCounts(s) && (s.room || state.map) === map).length); CreatureProfiles.lock(t, p, { L: level, heroes: n }); if (alone() && state.autoFight !== false && n < 3) packEase(t, n / 3, 0); } // few heroes: a smaller fight
   }
-  say(`${label}: ${rolled.count} ${table.creature}${rolled.count > 1 ? " tokens" : ""}, ${rolled.area ? "waiting in its chamber" : rolled.group === "ambush" ? "hidden in ambush" : rolled.behaviour.toLowerCase()}, level ${level}. Dice: d${table.dice.encounter} ${rolled.encounter}, d${table.dice.count} ${rolled.countRolls.join(" + ")} (each halved), d${table.dice.behaviour} ${rolled.behaviourRoll}${rolled.number ? `, its share ${rolled.numberDice.n}d${rolled.numberDice.die} ${rolled.number}${rolled.total ? " of " + rolled.total + " in all" : ""}` : ""}.`);
+  say(`${label}: ${rolled.count} ${table.creature}${rolled.count > 1 ? " tokens" : ""}, ${rolled.area ? "waiting in its chamber" : rolled.group === "ambush" ? "hidden in ambush" : rolled.behaviour.toLowerCase()}, level ${level}. Dice: d${table.dice.encounter} ${rolled.encounter}, d${table.dice.count} ${rolled.countRolls.join(" + ")} (each halved${rolled.capped ? ", at most " + table.perHero + " for each hero" : ""}), d${table.dice.behaviour} ${rolled.behaviourRoll}${rolled.number ? `, its share ${rolled.numberDice.n}d${rolled.numberDice.die} ${rolled.number}${rolled.total ? " of " + rolled.total + " in all" : ""}` : ""}.`);
 }
 // ----- walking to another map (engine/map-exits.js; content/map-exits.json) -----
 // Read again when the file or the maps change. state.autoTravel === false: the DM has switched it off.
@@ -11203,7 +11247,7 @@ function packForm(t) {
 }
 // The level a fight in this room is played at, and how many heroes are in it.
 function fightLevel(map) {
-  const heroes = state.sheets.filter(s => !s.role), here = heroes.filter(s => (s.room || state.map) === map);
+  const all = state.sheets.filter(s => !s.role), counted = typeof heroCounts === "function" ? all.filter(heroCounts) : all, heroes = counted.length ? counted : all, here = heroes.filter(s => (s.room || state.map) === map);
   const whole = typeof encounterData === "function" && encounterData()?.level === "campaign" && heroes.length;
   // with no DM one hero far ahead of the others does not lift the fight above what they can take: the lower of the average
   // level and the middle one (an even party: the same number)
@@ -12337,7 +12381,7 @@ function writeMapReleases(all) { keepFiles(path.join(GAME_DIR, "map-releases.jso
 // A drawn room becomes a map of the game (engine/map-drafts.js publish). Everything it needs is on the disk before its picture gets its
 // place among the maps, which is the one step that makes it a map: when anything before that fails, it is all taken back.
 function installDrawnMap({ key, name, ext, bytes, configurationFor, sight, release }) {
-  const files = fs.readdirSync(MAP_UPLOADS, { withFileTypes: true }).filter(f => f.isFile()), there = files.find(f => f.name.startsWith(key + "-"));
+  const files = fs.readdirSync(MAP_UPLOADS, { withFileTypes: true }).filter(f => f.isFile()), there = files.find(f => mapReleases[f.name]?.id === release.id) || files.find(f => f.name.startsWith(key + "-") && (!mapReleases[f.name] || mapReleases[f.name].homebrew)); // (one whose drawing was changed since is another room now)
   if (there) return "/map-uploads/" + encodeURIComponent(there.name);
   const full = m => { throw new MapDrafts.DraftError(507, "MAP_STORAGE_FULL", m + " Delete maps you do not need first."); };
   if (files.length >= MAP_COUNT_LIMIT) full("The game has " + MAP_COUNT_LIMIT + " maps of its own, which is the most it keeps.");
@@ -12348,7 +12392,7 @@ function installDrawnMap({ key, name, ext, bytes, configurationFor, sight, relea
   try {
     const configuration = configurationFor(url);
     writeMapConfiguration(url, configuration);
-    writeMapReleases({ ...mapReleases, [file]: release });
+    writeMapReleases({ ...mapReleases, [file]: { ...release, ...MapUpdate.marks(resolvedMapConfig(url).configuration) } });
     if (sight && hasVisionSetup(configuration)) { state.visionEnabled[url] = true; save(true); }
     keepFiles(path.join(MAP_UPLOADS, file)); writeUploadedMap(path.join(MAP_UPLOADS, file), bytes);
   } catch (e) {
@@ -12358,6 +12402,48 @@ function installDrawnMap({ key, name, ext, bytes, configurationFor, sight, relea
     throw e;
   }
   dropVision(url); refreshMapClients(state.visionEnabled[url] === true); // the DM's status line says whether vision is on
+  return url;
+}
+// The newer drawing of a room takes the place of the one in the game, at the same address: heroes, doors, pins, ways out and what was
+// explored stay. Only for a map of the game's own, or of its own copy of a campaign. Where its picture is, or null:
+function drawnMapFile(url) {
+  const at = typeof url === "string" ? url : ""; let file = null;
+  try { file = at.startsWith("/map-uploads/") ? safeJoin(MAP_UPLOADS, decodeURIComponent(at.slice(13))) : at.startsWith("/content/Lairs/images/") && GAME_RECORD && GAME_RECORD.layout !== "root" ? safeJoin(path.join(CONTENT, "Lairs", "images"), decodeURIComponent(at.slice(22))) : null; } catch {}
+  return file && validMap(at) && fs.existsSync(file) ? file : null;
+}
+// has the room the same shape and as many squares as the map there? What stands on it stays on its square then
+function sameRoom(file, squarePx, bytes, nextPx) {
+  const room = mapDimensions(file), size = imageDimensions(bytes);
+  return Math.abs(room.width / room.height - size.width / size.height) <= .01 && !(squarePx && Math.abs(room.width / squarePx - size.width / nextPx) > .1);
+}
+const releaseKey = url => url.startsWith("/map-uploads/") ? decodeURIComponent(url.slice(13)) : url; // in map-releases.json
+// what is remembered of the setup that was put in; of a campaign's room, the setup that the campaign has
+function drawnMapMarks(url) {
+  const had = mapReleases[releaseKey(url)]; if (had && had.setup) return had;
+  const shipped = url.startsWith("/content/") ? MapConfiguration.resolveConfiguration(url, () => null, () => readShippedMapConfig(MapConfiguration.campaignFilename(url))).configuration : null; return shipped ? MapUpdate.marks(shipped) : had;
+}
+const drawnMapChanged = url => MapUpdate.changed(resolvedMapConfig(url).configuration, drawnMapMarks(url));
+function updateDrawnMap({ url, ext, bytes, configurationFor, sight, release, overwrite }) {
+  const no = (code, m, more) => { throw new MapDrafts.DraftError(409, code, m, more); }, file = drawnMapFile(url), key = releaseKey(url); if (!file) no("MAP_GONE", "That map is not in the game any more. Put the room in as a new map.");
+  const kind = path.extname(file).toLowerCase(); if (kind !== "." + ext) no("PICTURE_KIND", "The picture has to be of the same kind as the one in the game.", { mime: TYPES[kind] });
+  const now = resolvedMapConfig(url).configuration, had = drawnMapMarks(url), next = MapConfiguration.validateEnvelope(MapUpdate.keepPlay(configurationFor(url), now, had), url);
+  if (!sameRoom(file, now && now.grid && now.grid.squareSizePx, bytes, next.grid.squareSizePx)) no("ROOM_SIZE", "The room has another size or other squares than the map in the game, so what stands there would move. Put it in as a new map.");
+  if (!overwrite && MapUpdate.changed(now, had)) no("CHANGED_IN_GAME", "The walls or lights of this map were changed in the game itself, or it is from an earlier version. An update takes the drawing's instead.");
+  const old = fs.readFileSync(file), own = roomSetups.load(GAME_ID, url), releases = mapReleases, seen = state.visionEnabled[url], grid = mapGridText(url), before = mapReleases[key];
+  const pic = ((before && before.pic) || 0) + 1; // so that no screen goes on with the picture it has
+  try {
+    writeMapConfiguration(url, next);
+    writeMapReleases({ ...mapReleases, [key]: { ...release, ...MapUpdate.marks(configurationFor(url)), pic } });
+    if (sight && seen === undefined && !hasVisionSetup(now) && hasVisionSetup(next)) state.visionEnabled[url] = true;
+    save(true);
+    keepFiles(file); SafeWrite.replaceFile(file, bytes, { retries: 20 });
+  } catch (e) {
+    const undo = f => { try { f(); } catch (x) { if (x.code !== "ENOENT") console.error("A map that was not updated is not wholly as it was", x); } };
+    undo(() => { if (!fs.readFileSync(file).equals(old)) SafeWrite.replaceFile(file, old, { retries: 20 }); }); undo(() => own === null ? roomSetups.remove(GAME_ID, url) : roomSetups.save(GAME_ID, url, own));
+    undo(() => { if (mapReleases !== releases) writeMapReleases(releases); }); if (seen === undefined) delete state.visionEnabled[url]; undo(() => save());
+    throw e;
+  }
+  mapDimensionCache.delete(file); mapConfigChanged(url, grid, false); refreshMapClients(true); broadcast({ type: "mapConfiguration" }, true);
   return url;
 }
 function refreshMapClients(includeState) {
@@ -13134,7 +13220,6 @@ function route(req, res, url, p) {
 // ----- the Workshop: /api/v1/workshop/... (docs/workshop.md) -----
 // Off unless WORKSHOP=1: every address of it is 404 then. Who asks is the open screen (x-connection) or, in
 // protected mode, the signed-in session; a screen named by its connection must be one of the running game.
-const builderRead = new WeakMap(); // builderEntries, each checked once
 homebrewOfGame = () => {
   const own = builderEntries().map(e => e.option).filter(Boolean); // what was added from the Homebrew Builder is in the saved game itself
   return homebrewLibrary || own.length ? { ...(homebrewLibrary ? homebrewLibrary.contentOf(GAME_ID) : {}), ...(own.length ? { [HomebrewBuilder.NAMESPACE]: own } : {}) } : null;
@@ -13496,7 +13581,7 @@ function mapProjectRoute(req, res, url, p) {
   if (templates) return req.method === "POST" ? post(201, (c, input) => mapDrafts.addTemplate(owner(), templates[1], input)) : wrongMethod("POST");
   if (template) return req.method === "GET" ? answer(200, () => mapDrafts.template(owner(), template[1], template[2])) : req.method === "POST" ? post(200, (c, input) => mapDrafts.dropTemplate(owner(), template[1], template[2], input)) : wrongMethod("GET, POST");
   if (boards) return req.method === "POST" ? post(201, (c, input) => mapDrafts.createBoard(owner(), boards[1], input)) : wrongMethod("POST");
-  if (draft) return req.method === "GET" ? answer(200, c => mapDrafts.draft(owner(), draft[1], draft[2], c.id)) : wrongMethod("GET");
+  if (draft) return req.method === "GET" ? answer(200, c => { const d = mapDrafts.draft(owner(), draft[1], draft[2], c.id); return d.published ? { ...d, published: { ...d.published, there: !!drawnMapFile(d.published.url) } } : d; }) : wrongMethod("GET");
   if (look) return req.method === "POST" ? post(200, (c, input) => mapDrafts.preview(owner(), look[1], input)) : wrongMethod("POST");
   // the body is the picture the DM's screen drew of the board, the address says of which revision
   if (own && (publish || release)) return fail(res, 404, "NOT_FOUND", "There is no such API address."); // no game has these maps: see add
@@ -13505,9 +13590,9 @@ function mapProjectRoute(req, res, url, p) {
     const c = asker();
     if (!c || !c.dm) return answer(200, null);
     return body(req, res, MapDrafts.LIMITS.assetBytes, b => answer(200, () => {
-      const q = url.searchParams, names = [...q.keys()], revision = q.get("expectedRevision");
-      if (new Set(names).size !== names.length || !/^\d{1,15}$/.test(revision || "") || ![null, "on", "off"].includes(q.get("sight"))) throw new MapDrafts.DraftError(400, "BAD_REQUEST", "Send operationId, boardId, expectedRevision and sight (on or off) once each.");
-      return withDrawings(() => mapDrafts.publish(owner(), publish[1], { ...Object.fromEntries(q), expectedRevision: Number(revision), ...(q.has("sight") ? { sight: q.get("sight") === "on" } : {}) }, drawnPicture(b), { install: installDrawnMap }));
+      const q = url.searchParams, names = [...q.keys()], revision = q.get("expectedRevision"), { overwrite, ...asked } = Object.fromEntries(q);
+      if (new Set(names).size !== names.length || !/^\d{1,15}$/.test(revision || "") || ![null, "on", "off"].includes(q.get("sight")) || ![null, "1"].includes(q.get("overwrite"))) throw new MapDrafts.DraftError(400, "BAD_REQUEST", "Send operationId, boardId, expectedRevision and sight (on or off) once each.");
+      return withDrawings(() => mapDrafts.publish(owner(), publish[1], { ...asked, expectedRevision: Number(revision), ...(q.has("sight") ? { sight: q.get("sight") === "on" } : {}) }, drawnPicture(b), { install: installDrawnMap, update: r => updateDrawnMap({ ...r, overwrite: overwrite === "1" }) }));
     }), r => fail(r, 413, "TOO_LARGE", "A picture may be at most 20 MB."));
   }
   if (atlas) {
@@ -13588,9 +13673,9 @@ function mapLibraryRoute(req, res, url, p, { answer, post, wrongMethod, asker })
   }
   return fail(res, 404, "NOT_FOUND", "There is no such API address.");
 }
-function addMapTo(req, url, { game, campaign }, id, { operationId, pictures = {}, sight = true }) {
+function addMapTo(req, url, { game, campaign }, id, { operationId, pictures = {}, sight = true, there = "copy", overwrite = false }) {
   const L = MapDrafts.LIBRARY, map = mapDrafts.projects(L).find(x => x.id === id) || noMap(404, "NO_PROJECT", "There is no such map any more.");
-  if (typeof operationId !== "string" || !/^[A-Za-z0-9_-]{1,56}$/.test(operationId) || !pictures || typeof pictures !== "object" || Array.isArray(pictures) || typeof sight !== "boolean") noMap(400, "BAD_REQUEST", "operationId is 1 to 56 letters, digits, hyphens or underscores; pictures has one for each room; sight is true or false.");
+  if (typeof operationId !== "string" || !/^[A-Za-z0-9_-]{1,56}$/.test(operationId) || !pictures || typeof pictures !== "object" || Array.isArray(pictures) || typeof sight !== "boolean" || !["copy", "ask", "update"].includes(there) || typeof overwrite !== "boolean") noMap(400, "BAD_REQUEST", "operationId is 1 to 56 letters, digits, hyphens or underscores; pictures has one for each room; sight is true or false.");
   if (!map.boards.length) noMap(422, "NO_ROOMS", "This map has no room yet. Open it and make one first.");
   const drawn = new Map();
   for (const b of map.boards) {
@@ -13598,6 +13683,26 @@ function addMapTo(req, url, { game, campaign }, id, { operationId, pictures = {}
     const text = Object.hasOwn(pictures, b.id) ? pictures[b.id] : null; if (typeof text !== "string" || !/^[A-Za-z0-9+/]+={0,2}$/.test(text)) noMap(400, "NO_PICTURE", "The picture of “" + b.name + "” is missing.");
     const bytes = Buffer.from(text, "base64"); if (bytes.length > MapDrafts.LIMITS.assetBytes) noMap(413, "TOO_LARGE", "The picture of “" + b.name + "” is larger than 20 MB."); drawn.set(b.id, drawnPicture(bytes));
   }
+  // This map was added there before: ask says so, update takes the rooms that are there up to the drawing, copy adds another.
+  const had = game && there !== "copy" ? mapDrafts.cameFrom(game.id, id, operationId) : null;
+  if (had && there === "ask") noMap(409, "ALREADY_THERE", "“" + had.name + "” is in this game already.", { open: game.id === GAME_ID });
+  if (had && game.id !== GAME_ID) noMap(409, "NOT_OPEN", "Open that game first: a map that is played can only be updated while its game is open.");
+  if (had) return withDrawings(() => {
+    adoptDrawings();
+    // the map that a room is in the game; none when the room was made anew in another size, or its picture is of another kind: it comes in beside that one then
+    const url = b => {
+      const at = mapDrafts.placed(game.id, had.id, b).findLast(r => drawnMapFile(r.url))?.url, pic = drawn.get(b), grid = at && resolvedMapConfig(at).configuration?.grid; if (!at) return undefined;
+      return path.extname(drawnMapFile(at)).toLowerCase() === "." + pic.ext && sameRoom(drawnMapFile(at), grid && grid.squareSizePx, pic.bytes, pic.width / mapDrafts.squares(L, id, b)[0]) ? at : undefined;
+    }, changed = map.boards.map(b => b.id).filter(b => url(b) && drawnMapChanged(url(b)));
+    if (!overwrite && changed.length) noMap(409, "CHANGED_IN_GAME", "The walls or lights of a room of this map were changed in the game itself. An update takes the drawing's instead.");
+    const made = mapDrafts.renew(L, id, game.id, had.id, { overwrite }), maps = [];
+    for (const b of map.boards) {
+      const replace = url(b.id), expectedRevision = made.revisions[b.id], key = operationId + "-" + b.id.slice(-6), done = mapDrafts.placed(game.id, had.id, b.id).find(r => r.operationId === key);
+      if (done) maps.push(done.name); // asked again after a lost answer
+      else maps.push(mapDrafts.publish(game.id, had.id, { operationId: key, boardId: b.id, expectedRevision, sight, ...(replace ? { replace } : {}) }, drawn.get(b.id), { install: installDrawnMap, update: r => updateDrawnMap({ ...r, overwrite: true }) }).name);
+    }
+    return { game: game.id, waits: false, updated: true, maps };
+  });
   if (game && game.id !== GAME_ID) { mapDrafts.copyToWait(L, id, { operationId, name: map.name }, game.id, drawn, sight); return { game: game.id, waits: true, maps: [] }; }
   if (game) return withDrawings(() => {
     adoptDrawings(); const made = mapDrafts.copyProject(L, id, { operationId, name: map.name }, game.id), maps = [];
@@ -13921,7 +14026,11 @@ function seedNewGame() {
   const known = new Set(catalog().maps.map(m => m.url));
   for (const raw of Array.isArray(start.sheets) ? start.sheets.slice(0, 200) : []) {
     if (!raw || (raw.role !== "npc" && raw.role !== "monster")) continue;
-    const sh = cleanSheet(raw); sh.id = /^[\w-]{6,40}$/.test(raw.id) ? raw.id : crypto.randomUUID(); sh.role = raw.role; sh.owner = "";
+    const id = /^[\w-]{6,40}$/.test(raw.id) ? raw.id : crypto.randomUUID();
+    // an NPC of the campaign's homebrew that stood on a map when it was saved: the same person, with what only the DM knows
+    const person = typeof raw.brew === "string" && raw.role === "npc" ? gamePeople().find(p => p.key === raw.brew) : null;
+    if (person) state.homebrewPeople = { ...(plainRecord(state.homebrewPeople) ? state.homebrewPeople : {}), [id]: { key: person.key, notes: person.dmNotes } };
+    const sh = cleanSheet({ ...raw, id }); sh.id = id; sh.role = raw.role; sh.owner = "";
     if (typeof raw.room === "string" && known.has(raw.room)) sh.room = raw.room; else sh.room = state.map;
     healSheet(sh); state.sheets.push(sh);
   }
@@ -14184,32 +14293,30 @@ function placeInGame(copy, { gameId, replace = false, another = false }) {
   broadcastCatalog();
 }
 // What a game has from the Homebrew Builder (state.builderEntries), as the rules lists and the DM's list of effects have it. Checked once each,
-// since a saved game may come from anywhere.
+// since a saved game may come from anywhere. Its campaign may bring some too (campaignHomebrew); one the game has by the same key goes before it.
+function builderEntriesRaw() {
+  const own = (Array.isArray(state.builderEntries) ? state.builderEntries : []).filter(e => e && typeof e === "object"), has = new Set(own.map(e => e.kind + ":" + e.id));
+  return [...campaignHomebrew().filter(e => !has.has(e.kind + ":" + e.id)), ...own];
+}
 function builderEntries() {
-  return (Array.isArray(state.builderEntries) ? state.builderEntries : []).filter(e => e && typeof e === "object").map(e => {
+  return builderEntriesRaw().map(e => {
     if (!builderRead.has(e)) { let out = null; try { const { data, name } = Object.hasOwn(BuilderKinds.KINDS, e.kind) && typeof e.id === "string" ? BuilderKinds.KINDS[e.kind].check(e) : {}; if (data) out = HomebrewBuilder.inGame({ ...HomebrewBuilder.entryOf(e), name, data }); } catch (x) { console.error("A thing added to the game cannot be used: " + x.message); } builderRead.set(e, out); }
     return builderRead.get(e);
   }).filter(Boolean);
 }
+// Open screens fetch the option lists again, and the DM's their effects.
+function tellHomebrew() {
+  rulesCache.cat = null; for (const kind of HomebrewKinds.KINDS) if (!["effect", "npc", "condition"].includes(kind)) broadcast({ type: "rulesCatalog", kind });
+  for (const c of clients) tellHomebrewEffects(c, true);
+}
 // Things of the Homebrew Builder in the running game, all or none: the one that was asked for comes first, then what it cannot do without.
 function placeEntries(things, { gameId, replace = false, another = false }) {
   if (GAME_ID !== gameId) throw builderRefusal(409, "GAME_CHANGED", "Another game was opened meanwhile. Nothing was added.");
-  const before = state.builderEntries, next = Array.isArray(before) ? [...before] : [], same = (a, b) => JSON.stringify([a.kind, a.id, a.name, !!a.dmOnly, a.data]) === JSON.stringify([b.kind, b.id, b.name, !!b.dmOnly, b.data]);
-  things.forEach((t, i) => {
-    const e = HomebrewBuilder.entryOf(t), at = next.findIndex(o => o && o.kind === e.kind && o.id === e.id), called = n => next.some((o, k) => k !== at && o && o.kind === e.kind && String(o.name).toLowerCase() === n.toLowerCase());
-    if (at >= 0 && same(next[at], e)) return;
-    if (at >= 0 && !replace && !another) throw builderRefusal(409, "NAME_TAKEN", (next[at].name === e.name ? "The game has another state of " + e.name : "The game has " + e.name + " as " + next[at].name) + (i ? ", which this needs" : "") + ". Put this one in its place?");
-    if (at < 0 && !i && called(e.name)) {
-      if (!replace && !another) throw builderRefusal(409, "NAME_TAKEN", e.name + " is in this game already. Put this one in its place?");
-      // heroes know the one that is there by its id, so the new one takes that over
-      if (replace) { const k = next.findIndex(o => o && o.kind === e.kind && String(o.name).toLowerCase() === e.name.toLowerCase()); next[k] = { ...e, id: next[k].id }; return; }
-      const base = e.name.slice(0, 70) + " copy"; e.name = base; for (let n = 2; called(e.name); n++) e.name = base + " " + n;
-    }
-    if (at >= 0) next[at] = e; else next.push(e);
-  });
+  const before = state.builderEntries, brought = new Set(campaignHomebrew()); // what the campaign brings stays there; the game keeps what is its own
+  let next; try { next = HomebrewBuilder.placed(builderEntriesRaw(), things, { replace, another }).filter(e => !brought.has(e)); } catch (e) { throw e.status ? builderRefusal(e.status, e.code, e.message) : e; }
   if (JSON.stringify(next) === JSON.stringify(before || [])) return;
   if (next.length > GAME_ENTRIES) throw builderRefusal(507, "TOO_MANY", "A game holds up to " + GAME_ENTRIES + " things of your own.");
-  const heard = () => { rulesCache.cat = null; for (const kind of HomebrewKinds.KINDS) if (!["effect", "npc", "condition"].includes(kind)) broadcast({ type: "rulesCatalog", kind }); for (const c of clients) tellHomebrewEffects(c, true); broadcastCatalog(); };
+  const heard = () => { tellHomebrew(); broadcastCatalog(); };
   const undo = () => { state.builderEntries = before; if (before === undefined) delete state.builderEntries; rulesCache.cat = null; };
   state.builderEntries = next; rulesCache.cat = null;
   // one thing that refers to nothing would keep all the others out of the lists
@@ -14238,7 +14345,7 @@ function builderTarget(req, url, kind, { game, campaign, replace }) {
   if ((typeof game === "string") === (typeof campaign === "string")) throw builderRefusal(400, "TARGET_NEEDED", "Choose one campaign or one game.");
   const does = BuilderKinds.KINDS[kind] || {}, again = replace === true, mine = g => dmOfGame(req, url, g) && (g.dmKeyHash || mayLeaveRunningGame(req, url));
   const intoFolders = dirs => async copy => {
-    let name; try { name = does.toCampaign(dirs(), copy, { replace: again }); } catch (e) { if (e.status) throw builderRefusal(e.status, e.code, e.message); throw e; }
+    let name; try { const things = copy.kind === "monster" ? [copy] : await wholeThing(copy); name = does.toCampaign(dirs(), copy, { replace: again, things }); } catch (e) { if (e.status) throw builderRefusal(e.status, e.code, e.message); throw e; }
     if (GAME_RECORD && GAME_RECORD.mode === "authoring" && dirs().includes(CONTENT)) await changeRunningGame(creatorChanged);
     return name;
   };
@@ -14446,8 +14553,9 @@ function manageRoute(req, res, url, p, post) {
 // that has not joined and an anonymous request are refused, in both modes.
 const CREATOR_JSON_BYTES = 2e5, CREATOR_MONSTERS_BYTES = 3e6; // a file of monsters is many stat blocks at once
 function creatorChanged() {
-  catCache = null; packProfiles.cache = null; rulesCache.at = 0;
+  const brew = campaignBrew.from === CONTENT ? campaignBrew.list : null; catCache = null; packProfiles.cache = null; rulesCache.at = 0; campaignBrew.at = 0;
   bindGame(GAME_RECORD); // campaign.json, the theme, the area events: read again
+  if (campaignHomebrew() !== brew) tellHomebrew();
   try { broadcastCatalog(); } catch (e) { console.error("Catalog broadcast failed", e); }
 }
 function creatorRoute(req, res, url, p) {
@@ -14501,7 +14609,51 @@ function creatorRoute(req, res, url, p) {
       guard(() => { const out = Creator.putPicture(CONTENT, { kind: url.searchParams.get("kind"), name: url.searchParams.get("name"), ext: checked.ext, bytes: b }); creatorChanged(); return json(200, out); });
     }, r => fail(r, 413, "TOO_LARGE", "A picture may be at most " + mb(Creator.LIMITS.tokenBytes) + " MB."));
   }
+  if (p === "/api/creator/library") return intoLibrary(req, res, url, { json, refuse, guard });
   return refuse(404, "NOT_FOUND", "Not found.");
+}
+// What the DM made or changed in the game being played, for the campaign in the library (engine/campaign-send.js): GET says what differs,
+// POST puts the chosen things there, or into a new campaign that is a copy of it. Only when the DM asks: a game never changes the library by itself.
+function intoLibrary(req, res, url, { json, refuse, guard }) {
+  const rec = GAME_RECORD;
+  if (rec.mode === "authoring") return refuse(409, "CREATE_SESSION", "This is a Create session. Save to library puts all of it into its campaign.");
+  if (!dashboardAllowed(req)) return refuse(...dashboardRefusal(req)); // the library is whoever may use the dashboard's, not every game's DM's
+  const c = library.campaign(rec.campaign.ref);
+  if (!c) return refuse(404, "NO_CAMPAIGN", "The campaign this game was started from is not in the library any more.");
+  const game = () => ({ creatures: state.builderCreatures, entries: state.builderEntries,
+    maps: catalog().maps.map(m => ({ url: m.url, name: m.name, file: m.custom ? safeJoin(MAP_UPLOADS, decodeURIComponent(m.url.slice(13))) : null, setup: roomSetups.load(GAME_ID, m.url) })) });
+  const own = c.kind === "custom";
+  if (req.method === "GET") return guard(() => { const { title, ref } = c; return json(200, { campaign: { ref, title, own }, ...CampaignSend.look({ from: CONTENT, to: c.dir, game: game(), since: (c.templateVersion ?? 0) === (rec.campaign.templateVersion ?? 0) && Date.parse(rec.createdAt) || 0 }) }); });
+  if (req.method !== "POST") return refuse(405, "METHOD_NOT_ALLOWED", "Use GET or POST.");
+  return body(req, res, CREATOR_JSON_BYTES, b => {
+    let input; try { input = JSON.parse(b.toString("utf8")); if (!input || typeof input !== "object" || Array.isArray(input)) throw 0; } catch { return refuse(400, "BAD_REQUEST", "The request could not be read."); }
+    if (!["same", "new"].includes(input.to)) return refuse(400, "BAD_REQUEST", "to is same or new.");
+    if (input.to === "same" && !own) return refuse(409, "READ_ONLY_CAMPAIGN", c.title + " came with this server and cannot be changed. Make a new campaign of it instead.");
+    if (GAME_RECORD !== rec && (!GAME_RECORD || GAME_RECORD.id !== rec.id)) return refuse(409, "GAME_CHANGED", "Another game was opened meanwhile. Nothing was changed.");
+    // the maps' drawings go with them, so that they can be drawn on in a Create session
+    const drawings = mapDrafts ? (dir, urls) => {
+      const { warning } = adoptDrawings(); if (warning) throw new Error(warning);
+      const went = new Set(urls.values()), there = u => u.startsWith("/content/") && fs.existsSync(safeJoin(dir, decodeURIComponent(u.slice(9))) || "") ? u : null;
+      CampaignSend.writeDrawings(dir, mapDrafts.pack(GAME_ID, u => urls.get(u) || there(u)).filter(d => d.boards.some(x => x.published && went.has(x.published.map))));
+    } : undefined;
+    guard(() => {
+      const things = game(), seen = CampaignSend.look({ from: CONTENT, to: c.dir, game: things }).seen; let target = c, made = null;
+      if (input.seen !== seen) return refuse(409, "CHANGED", "Something was changed meanwhile. Look at the list again.");
+      try {
+        if (input.to === "new") { target = made = library.duplicateCampaign(c.ref, input.title); }
+        const sessions = made ? [] : library.games().filter(g => g.mode === "authoring" && g.campaign.ref === c.ref && (g.campaign.templateVersion ?? 0) === (c.templateVersion ?? 0)).map(g => library.contentDir(g));
+        // a copy has a title of its own and may have a campaign.json its original has not: its mark is another one
+        const out = CampaignSend.send({ from: CONTENT, to: target.dir, game: things, keys: input.keys, seen: made ? CampaignSend.look({ from: CONTENT, to: made.dir, game: things }).seen : seen, sessions, drawings });
+        if (made && input.keys.includes("settings")) Creator.putSettings(made.dir, { title: made.title }); // the new campaign keeps the title it was given
+        console.log(out.sent.length + " thing(s) of game " + GAME_ID + " put into the campaign " + target.ref + ".");
+        return json(200, { campaign: GameLibrary.publicCampaign(library.campaign(target.ref)), ...out });
+      } catch (e) {
+        if (made) try { library.deleteCampaign(made.ref); } catch (x) { console.error("The new campaign " + made.ref + " could not be taken away again", x); }
+        if (e.refused) return refuse(e.status, e.code, e.message);
+        throw e;
+      }
+    });
+  });
 }
 // Check, export and import a campaign of the library (the DM dashboard's authority: the passphrase when there is one, in protected
 // mode a signed-in DM). Export and import move a whole campaign as one ZIP (engine/campaign-package.js).
@@ -14695,6 +14847,7 @@ function partyRest(how) {
 // While no DM screen is connected (and at least one player's is), monsters take their turns, a question a player does not
 // answer gets its ordinary answer, and a player who has left is passed over. A DM screen that connects takes all of it back.
 const AUTO = { step: Number(process.env.AUTO_STEP_MS) || 1500, gone: Number(process.env.AUTO_GONE_MS) || 10000,
+  goneTurn: Number(process.env.AUTO_GONE_TURN_MS) || Number(process.env.AUTO_GONE_MS) || 60000, // how long a hero's turn waits for a player whose screen has closed
   answer: Number(process.env.AUTO_ANSWER_MS) || 60000, turn: Number(process.env.AUTO_TURN_MS) || 300000,
 questions: Number(process.env.AUTO_QUESTIONS_MS) || 600000, wipe: Number(process.env.AUTO_WIPE_MS) || 8000, cards: Number(process.env.AUTO_CARDS_MS) || 20000 };
 const TABLE = Object.freeze({ dm: true, auto: true, who: "The table" });
@@ -14731,7 +14884,7 @@ function turnMore(map, it, o) { const key = turnWaitKey(map, it, o); waits.delet
 // hero the DM moves by hand, or one the DM brought back, stays.
 const AWAY_MS = Number(process.env.AUTO_AWAY_MS) || 120000;
 const hadPlayer = new Set();
-function isAway(sh) { return !!sh && !!(state.away || {})[sh.id]; }
+function isAway(sh) { return !!sh && Object.hasOwn(state.away || {}, sh.id); } // (an old hero's id may be a word like "constructor")
 function stepOut(sh, kicked) {
   if (!sh || sh.role || isAway(sh)) return false;
   const ids = new Set([sh.id, ...state.sheets.filter(c => companionHero(c) === sh).map(c => c.id)]);
@@ -14973,6 +15126,14 @@ function autoTick() {
     if (there && !screenless()) continue;
     if (!sh.role && screen && typeof turnIdle === "function" && turnIdle(screen, sh, token)) { after("lost:" + key, AUTO.answer, () => { fightSay(`${sh.name} cannot see a monster and waits this turn out.`, map); next(); }); continue; }
     // (the player is told when the last part of the wait begins: their screen counts down from there)
+    // A player whose screen has just closed (a tablet that slept, a tab shut by mistake) keeps the turn for a while, and the
+    // table is told so. A hero nobody has played since the server started is passed over sooner.
+    if (!there && owner && hadPlayer.has(owner.id)) {
+      const lost = "gone:" + key;
+      if (!waits.has(lost)) { fightSay(`${owner.name}'s screen is closed. ${sh.name}'s turn waits a little for them.`, map); changed = true; }
+      after(lost, AUTO.goneTurn, () => { fightSay(`${sh.name} waits this turn out.`, map); next(); });
+      continue;
+    }
     if (there && waits.has(key) && !warned.has(key) && AUTO.turn - (Date.now() - waits.get(key)) <= AUTO.warn) { warned.add(key); changed = true; }
     after(key, there ? AUTO.turn : AUTO.gone, () => { warned.delete(key); fightSay(`${sh.name} waits this turn out.`, map); next(); });
   }

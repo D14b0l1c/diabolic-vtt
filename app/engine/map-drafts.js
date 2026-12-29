@@ -3,6 +3,7 @@
 // what a repeated or an out-of-date request gets. Storage is behind `store` (engine/map-draft-files.js). server.js finds out who
 // asks. A draft is never seen by players and never touches the game.
 const crypto = require("node:crypto");
+const { isDeepStrictEqual } = require("node:util");
 const SceneModel = require("./scene-model.js");
 const SceneCommands = require("./scene-commands.js");
 const Geometry = require("./scene-geometry.js");
@@ -279,7 +280,7 @@ function create({ store, kits = [], now = Date.now, alive = () => true, warn = (
     },
     // A project as another one, in the same place or (to) in a game or the library: its rooms, pictures, templates and region map as they are
     // now, without what the game has of it. The two have nothing to do with each other afterwards. The same request again makes one.
-    copyProject(gameId, projectId, input, to = gameId) { fields(input, ["operationId", "name"]); const project = projectOf(gameId, projectId); return this.takeIn(to, () => packed([project], () => null)[0], input); },
+    copyProject(gameId, projectId, input, to = gameId) { fields(input, ["operationId", "name"]); const project = projectOf(gameId, projectId); return this.takeIn(to, () => packed([project], () => null)[0], input, gameId === LIBRARY && to !== LIBRARY ? { origin: { id: project.id, revisions: {} } } : {}); },
     // the same of a project that packed() or a file (engine/map-file.js) gives. get(): that project
     takeIn(gameId, get, input, more = {}) {
       fields(input, ["operationId", "name"]); const name = nameOf(input.name), before = projectsOf(gameId).find(p => p.operationId === input.operationId);
@@ -294,7 +295,32 @@ function create({ store, kits = [], now = Date.now, alive = () => true, warn = (
         const p = pictures.get(b.id) || refuse(400, "NO_PICTURE", "The picture of “" + b.name + "” is missing."), digest = sum(p.bytes);
         waits.pictures[b.id] = { digest, ext: p.ext, mime: p.mime, width: p.width, height: p.height }; saving(() => store.saveAsset(digest, p.bytes));
       }
-      return this.takeIn(to, () => packed([project], () => null)[0], input, { waits });
+      return this.takeIn(to, () => packed([project], () => null)[0], input, { waits, origin: { id: project.id, revisions: {} } });
+    },
+    // the newest copy that a game has of one of the maps of the library, or null; not one that this very request made
+    cameFrom(gameId, id, operationId) { const p = projectsOf(gameId).filter(p => p.origin && p.origin.id === id && p.operationId !== operationId).sort((a, b) => (a.createdAt < b.createdAt ? -1 : 1)).at(-1); return p ? { id: p.id, name: p.name } : null; },
+    squares: (gameId, projectId, boardId) => { const { columns, rows } = opened(projectOf(gameId, projectId).id, boardId).draft.scene.grid; return [columns, rows]; },
+    // where in the game a room was put: { url, name, operationId }, the newest last
+    placed: (gameId, projectId, boardId) => ((projectOf(gameId, projectId).releases) || []).filter(r => r.boardId === boardId).map(({ url, name, operationId }) => ({ url, name, operationId })),
+    // Such a copy takes the rooms as the library's map has them now: { revisions: board id -> its revision there }. Rooms that only the copy has
+    // stay, and so do its region map and templates. Its undo of a changed room begins anew.
+    renew(from, id, gameId, projectId, { overwrite = false }) {
+      const source = projectOf(from, id), copy = projectOf(gameId, projectId), at = { ...(copy.origin && copy.origin.revisions) }, rooms = new Map(copy.boards.map(b => [b.id, b])), drafts = [], pictures = assetsOf(copy), revisions = {};
+      for (const b of source.boards) {
+        const { scene } = opened(source.id, b.id).draft, had = rooms.get(b.id) && opened(copy.id, b.id).draft;
+        if (had && isDeepStrictEqual(had.scene, scene)) { revisions[b.id] = at[b.id] = had.revision; continue; }
+        if (had && !overwrite && had.revision !== (at[b.id] || 0)) refuse(409, "CHANGED_IN_GAME", "“" + b.name + "” was drawn on in the game itself. An update takes the drawing of your own map instead.");
+        revisions[b.id] = at[b.id] = had ? had.revision + 1 : 0; drafts.push([b.id, { ...newDraft(scene), revision: at[b.id] }]);
+      }
+      if (rooms.size + source.boards.filter(b => !rooms.has(b.id)).length > LIMITS.boards) refuse(507, "TOO_MANY_BOARDS", "A map project holds at most " + LIMITS.boards + " boards.");
+      if (!drafts.length) return { revisions };
+      const boards = [...copy.boards, ...source.boards.filter(b => !rooms.has(b.id)).map(b => ({ id: b.id, name: b.name, operationId: "adopted", request: "" }))], fresh = assetsOf(source).filter(a => !pictures.some(p => p.digest === a.digest));
+      saving(() => {
+        for (const [board, draft] of drafts) store.saveCopy(copy.id, board, copyOf(draft));
+        store.saveProject({ ...copy, revision: copy.revision + 1, boards, ...(fresh.length ? { assets: [...pictures, ...fresh] } : {}), origin: { id, revisions: at } });
+      });
+      for (const [board] of drafts) { open.delete(copy.id + "/" + board); leases.delete(copy.id + "/" + board); }
+      return { revisions };
     },
     // The game is open now: what waited for it goes in. A room that cannot go in is left as a drawing and named to warn; when the disk or
     // the game is full it goes on waiting. Answers the names of the maps.
@@ -490,7 +516,7 @@ function create({ store, kits = [], now = Date.now, alive = () => true, warn = (
     // configurationFor, sight, release }) gives the map's address, and does all of it or nothing; for a key it has already, only the address.
     publish(gameId, projectId, input, picture, table) {
       const project = projectOf(gameId, projectId);
-      fields(input, ["operationId", "expectedRevision", "boardId"], ["sight"]);
+      fields(input, ["operationId", "expectedRevision", "boardId"], ["sight", "replace"]);
       const board = boardOf(project, input.boardId), sight = input.sight !== false;
       const image = { digest: sum(picture.bytes), mime: picture.mime, width: picture.width, height: picture.height }, request = fingerprint({ ...input, image }), all = project.releases || [], before = all.find(r => r.operationId === input.operationId);
       if (before) return before.request === request ? { ...told(before), repeated: true } : refuse(409, "OPERATION_REUSED", "That operationId was used for another change.");
@@ -499,14 +525,15 @@ function create({ store, kits = [], now = Date.now, alive = () => true, warn = (
       const { configurationFor, configuration } = played(scene, image);
       if (all.length >= LIMITS.releases) refuse(507, "TOO_MANY_RELEASES", "A map project keeps at most " + LIMITS.releases + " published rooms.");
       const { content, digest, id } = releaseFor(sourceOf(project), board.id, scene, configuration, image), same = releasesOf(project, board.id).find(r => r.id === id);
-      const version = same ? same.version : Math.max(0, ...releasesOf(project, board.id).map(r => r.version)) + 1, name = version > 1 ? board.name + " v" + version : board.name;
+      const old = input.replace === undefined ? null : releasesOf(project, board.id).findLast(r => r.url === input.replace) || refuse(409, "MAP_GONE", "This room was never put in the game as that map."), version = same ? same.version : Math.max(0, ...releasesOf(project, board.id).map(r => r.version)) + 1, name = old ? old.name : version > 1 ? board.name + " v" + version : board.name;
       const url = saving(() => {
         store.saveAsset(image.digest, picture.bytes); store.saveRelease(project.id, id, content);
+        if (old) return table.update({ url: old.url, ext: picture.ext, bytes: picture.bytes, configurationFor, sight, release: { id, projectId: project.id, boardId: board.id, version } });
         return table.install({ key: id.slice(4, 28), name, ext: picture.ext, bytes: picture.bytes, configurationFor, sight, release: { id, projectId: project.id, boardId: board.id, version } });
       });
       const release = { id, boardId: board.id, revision: draft.revision, version, name, url, digest, picture: image, publishedAt: new Date(now()).toISOString(), operationId: input.operationId, request };
       // The map is there now. Should this fail, the same request finds it again by its key.
-      saving(() => store.saveProject({ ...project, revision: project.revision + 1, releases: [...all.filter(r => r !== same), release] }));
+      saving(() => store.saveProject({ ...project, revision: project.revision + 1, releases: [...all.filter(r => r !== same && !(old && r.url === old.url)), release] }));
       return told(release);
     },
 
