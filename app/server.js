@@ -929,8 +929,13 @@ function renumberMapConfigs(warn) {
 // A saved game (from state.json at start, or a backup being restored) becomes the game: laid over a new one, and every part
 // checked and repaired the same way. warn: told what was left out. The steps after this one (loadExplored, cleanStoredMarks,
 // repairPictures, healSheet and repairBuilt, reconcileRoomStates, restoreLedger) finish the job; adoptGame runs them all in order.
+const NO_KEY = ["__proto__", "constructor", "prototype"]; // nothing of a game is called this: only a file made by hand to do harm has them
+function withoutProto(v) {
+  const todo = [v];
+  while (todo.length) { const x = todo.pop(); if (!x || typeof x !== "object") continue; for (const k of NO_KEY) if (Object.hasOwn(x, k)) delete x[k]; for (const y of Object.values(x)) if (y && typeof y === "object") todo.push(y); }
+}
 function adoptStored(stored, warn) {
-  const fresh = freshGame();
+  const fresh = freshGame(); withoutProto(stored);
   state = freshGame();
   if (stored) {
     state = Object.assign(state, stored);
@@ -940,6 +945,8 @@ function adoptStored(stored, warn) {
       if (Array.isArray(v) ? !Array.isArray(state[k]) : !state[k] || typeof state[k] !== "object" || Array.isArray(state[k])) state[k] = Array.isArray(v) ? [] : k === "campaign" ? v : {};
     }
     state.tokens = state.tokens.filter(t => t && typeof t === "object"); state.sheets = state.sheets.filter(s => s && typeof s === "object");
+    // a fight whose order cannot be read is left out and said: one alone would keep every player from joining
+    for (const [url, it] of Object.entries(state.init)) if (!it || typeof it !== "object" || !Array.isArray(it.order) || it.order.some(o => !o || typeof o !== "object")) { delete state.init[url]; warn("The saved fight of " + url + " could not be used and was left out."); }
     renumberSavedRooms(warn); // before anything below checks a room against the catalog
   }
 if (!state.visionEnabled || typeof state.visionEnabled !== "object" || Array.isArray(state.visionEnabled)) state.visionEnabled = {};
