@@ -3604,6 +3604,7 @@ function viewFor(c, sight = sightFor(c)) {
   // a private group chat is its members' business: each screen is sent only the groups its own name is in
   const base = { map: c.dm || (typeof doorHero === "function" && doorHero(c)) || typeof tableRoom !== "function" ? state.map : tableRoom(), sheets: c.dm ? state.sheets : playerSheets(sight, c), grid: state.grid, gridStyle: state.gridStyle, groups: state.groups.filter(g => g && Array.isArray(g.members) && g.members.includes(c.name)), teams: teamsView(), ...carriedLightsFor(c), ...pinsFor(c, sight), ...drawingsFor(c, sight) };
   if (typeof foeHpShown === "function" && !foeHpShown()) base.monsterHp = false; // the DM's switch "Players see monster HP" is off
+  if (c.dm && state.autoFight === false) base.autoFight = false; // the DM's switch "Monsters and fights come by themselves" is off: its box shows it
   if (typeof paused === "function" && (paused() || (c.dm && state.paused === true))) base.paused = true; // (a DM's screen is told so already while it connects)
   if (typeof gameAtlases === "function" && gameAtlases().length) base.regionMap = true; // the page asks for it when it is opened (/api/play/atlas)
   if (typeof partyView === "function") Object.assign(base, partyView(c));

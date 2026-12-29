@@ -420,3 +420,16 @@ test("Show to everyone: the hero who carries a pictured item, or the DM, opens i
   await f.dm({ type: "itemShow", name: "Brass Lantern" }); await f.all();
   assert.ok(card(f.one) && card(f.two), "the DM shows it to everybody");
 });
+
+test("the box \"Monsters and fights come by themselves\" shows what is set, on every DM's screen, also after a restart", async t => {
+  const f = await table(t), one = f.one;
+  assert.equal(f.watcher.state().autoFight, undefined, "on, as it is when nothing was chosen");
+  await f.dm({ type: "autoFight", on: false }); await f.sync2();
+  assert.equal(f.watcher.state().autoFight, false);
+  assert.ok(!("autoFight" in one.state()), "a player's screen is not told");
+  await f.restart();
+  assert.equal(f.watcher.state().autoFight, false, "a DM who joins later sees it too");
+  await f.dm({ type: "autoFight", on: true }); await f.sync(f.watcher);
+  assert.equal(f.watcher.state().autoFight, undefined);
+  assert.match(client("fight.js"), /auto\.checked = state\.autoFight !== false/);
+});
