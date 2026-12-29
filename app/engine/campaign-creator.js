@@ -79,7 +79,9 @@ function folderBytes(dir) {
 }
 function room(dir, add) { if (folderBytes(dir) + add > LIMITS.packBytes) bad("The campaign folder would be over " + Math.round(LIMITS.packBytes / 1e6) + " MB. Remove something first.", "PACK_FULL", 507); }
 const listFiles = (dir, re) => { try { return fs.readdirSync(dir, { withFileTypes: true }).filter(d => d.isFile() && !d.name.startsWith(".") && (!re || re.test(d.name))).map(d => d.name).sort(); } catch { return []; } };
-const readManifestRaw = dir => { const raw = JSON.parse(fs.readFileSync(path.join(dir, "campaign.json"), "utf8")); if (!record(raw)) throw new TypeError("campaign.json is not an object"); return raw; };
+// unwritten: what a campaign without a campaign.json (Halloween Haunted Mansion) would have in it, so that a game of one can be changed
+// too (campaign-manifest.js). It is written with the first change that belongs in the file. Not given: such a folder is an error.
+const readManifestRaw = (dir, unwritten) => { let text; try { text = fs.readFileSync(path.join(dir, "campaign.json"), "utf8"); } catch (e) { if (e.code === "ENOENT" && unwritten) return structuredClone(unwritten); throw e; } const raw = JSON.parse(text); if (!record(raw)) throw new TypeError("campaign.json is not an object"); return raw; };
 
 // ---------- settings ----------
 // The switches the Creator offers: those that do something (engine/campaign-manifest.js). The others are kept as they are.
@@ -88,8 +90,8 @@ const FEATURE_LABELS = Object.freeze({
   splitParty: "Heroes in different rooms", campaignClock: "A campaign clock", devilsDie: "The Devil's Die lair table", tricksOrTreats: "Tricks and treats (candy)",
   essence: "Essences and clues", finalProgression: "A final progression (toll and dawn)",
 });
-function getSettings(dir) {
-  const raw = readManifestRaw(dir), m = CampaignManifest.normalizeManifest(raw);
+function getSettings(dir, unwritten) {
+  const raw = readManifestRaw(dir, unwritten), m = CampaignManifest.normalizeManifest(raw);
   let theme = null; try { theme = CampaignTheme.loadTheme(dir); } catch {}
   return { id: m.id, title: m.title, description: short(raw.description, 500), ruleset: m.ruleset, features: { ...m.features }, visionAtStart: m.visionAtStart,
     theme: theme ? { name: theme.name || "", colors: { ...theme.colors } } : null, status: raw.status === "draft" ? "draft" : "published", templateVersion: Number.isSafeInteger(raw.templateVersion) ? raw.templateVersion : null,
@@ -97,9 +99,9 @@ function getSettings(dir) {
 }
 // input: any of { title, description, ruleset, features: { name: boolean }, visionAtStart, theme: { name?, colors: {} } | null }.
 // Only what is given changes; everything else in campaign.json (library, extraNotes, creatureForms, ...) is kept as it is.
-function putSettings(dir, input) {
+function putSettings(dir, input, unwritten) {
   if (!record(input)) bad("The settings were not an object.");
-  const raw = readManifestRaw(dir), next = { ...raw };
+  const raw = readManifestRaw(dir, unwritten), next = { ...raw };
   if (input.title !== undefined) { const t = short(input.title, 120); if (!t) bad("A campaign needs a title."); next.title = t; }
   // an empty description is not written into a campaign.json that has none (a re-save of the form changes nothing)
   if (input.description !== undefined) { const d = short(input.description, 500); if (d || raw.description !== undefined) next.description = d; }
@@ -195,13 +197,13 @@ function listPictures(dir) {
 // A house rule is a handout in the group "House rules": the same file, the same showing to the players, listed apart.
 const HANDOUT_DIR = "Handout Notes", HANDOUT_GROUP = "Handouts", RULE_GROUP = "House rules";
 const handoutGroup = (raw, rel) => { const e = (record(raw) && Array.isArray(raw.extraNotes) ? raw.extraNotes : []).find(x => record(x) && x.path === rel); return e && typeof e.group === "string" ? e.group : HANDOUT_GROUP; };
-function putHandout(dir, { name, text, houseRule }) {
+function putHandout(dir, { name, text, houseRule }, unwritten) {
   const rule = houseRule === true, word = rule ? "house rule" : "handout";
   const base = fileName(name, ""); if (!base) bad("Give the " + word + " a name.");
   const body = String(text == null ? "" : text).replace(/\r\n?/g, "\n").replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, "");
   if (body.length > LIMITS.noteChars) bad("A " + word + " may be at most " + LIMITS.noteChars + " characters.", "TOO_LARGE", 413);
   const existing = listFiles(inside(dir, HANDOUT_DIR), /\.md$/i), same = existing.find(f => f.toLowerCase() === (base + ".md").toLowerCase());
-  const raw = readManifestRaw(dir), rel = HANDOUT_DIR + "/" + (same || base + ".md"); // the name as it is already spelled on the disk
+  const raw = readManifestRaw(dir, unwritten), rel = HANDOUT_DIR + "/" + (same || base + ".md"); // the name as it is already spelled on the disk
   if (same && (handoutGroup(raw, rel) === RULE_GROUP) !== rule) bad("There is already a " + (rule ? "handout" : "house rule") + " called " + base + ".", "NAME_TAKEN", 409);
   if (!same && existing.length >= LIMITS.handouts) bad("There are already " + LIMITS.handouts + " handouts.", "TOO_MANY", 507);
   room(dir, body.length * 2);
@@ -216,11 +218,11 @@ function putHandout(dir, { name, text, houseRule }) {
   if (JSON.stringify(raw.extraNotes) !== before) writeJson(path.join(dir, "campaign.json"), raw);
   return { name: base, path: rel };
 }
-function removeHandout(dir, name) {
+function removeHandout(dir, name, unwritten) {
   const base = fileName(name, ""), rel = HANDOUT_DIR + "/" + base + ".md", file = inside(dir, ...rel.split("/"));
   if (!base || !fs.existsSync(file)) bad("There is no such handout.", "NOT_FOUND", 404);
   fs.unlinkSync(file);
-  const raw = readManifestRaw(dir);
+  const raw = readManifestRaw(dir, unwritten);
   if (Array.isArray(raw.extraNotes)) { raw.extraNotes = raw.extraNotes.filter(e => !(record(e) && e.path === rel)); if (!raw.extraNotes.length) delete raw.extraNotes; writeJson(path.join(dir, "campaign.json"), raw); }
   return { removed: 1 };
 }
@@ -733,11 +735,11 @@ function writeRules(dir, file) {
 const MAP_FILE = /^(.+) map\.(png|jpe?g|webp|gif)$/i;
 // available: the content collections there are, as engine/campaign-collections.js takes them (without it, all that come with the
 // application). A campaign that names collections gets them back with their state, as `collections`.
-function validatePack(dir, { available = CampaignCollections.builtIn() } = {}) {
+function validatePack(dir, { available = CampaignCollections.builtIn(), unwritten } = {}) {
   const errors = [], warnings = [], err = m => errors.push(m), warn = m => warnings.push(m);
   const summary = { maps: 0, monsters: 0, npcs: 0, profiles: 0, handouts: 0, houseRules: 0, rules: 0, areas: 0, events: 0, goals: 0, tokensAtStart: 0, bytes: 0 };
   let raw = null, manifest = null;
-  try { raw = readManifestRaw(dir); manifest = CampaignManifest.normalizeManifest(raw, m => warn("campaign.json: " + m)); } catch (e) { err(e.code === "ENOENT" ? "There is no campaign.json." : "campaign.json cannot be used: " + e.message); }
+  try { raw = readManifestRaw(dir, unwritten); manifest = CampaignManifest.normalizeManifest(raw, m => warn("campaign.json: " + m)); } catch (e) { err(e.code === "ENOENT" ? "There is no campaign.json." : "campaign.json cannot be used: " + e.message); }
   if (raw) {
     const version = raw.schemaVersion === undefined ? 1 : raw.schemaVersion;
     if (!Number.isSafeInteger(version) || version < 1) err("campaign.json: schemaVersion is not a whole number from 1.");

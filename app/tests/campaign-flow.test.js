@@ -124,3 +124,19 @@ test("adding and changing while a game of an imported campaign is played: this g
   assert.equal((await f.post("/api/games/" + game.id + "/save-to-library", {}, { ...as(dm), "x-game-key": dmKey })).status, 409);
   assert.deepEqual(read(lib).map(x => [x.name, x.data.toString("base64")]), before, "the campaign in the library is as it was");
 });
+
+test("adding and changing in a game of a campaign that has no campaign.json, as Halloween Haunted Mansion", async t => {
+  const f = await apiFixture(t), json = r => r.json(), h = { "content-type": "application/json" };
+  const [{ ref, title }] = await json(await f.get("/api/library/campaigns")), { game, dmKey } = await json(await f.post("/api/games", { campaign: ref, name: "Friday" }, h));
+  const dm = await f.screen("dm", "Dana", "&gamekey=" + encodeURIComponent(dmKey)), as = { ...h, "x-connection": dm.id }, file = path.join(f.data, "games", game.id, "campaign", "campaign.json");
+  const ask = async (p, body) => { const r = await (body ? f.post(p, body, as) : f.get(p, as)), out = await json(r); assert.equal(r.status, 200, p + ": " + JSON.stringify(out)); return out; };
+  const { campaign } = await ask("/api/creator"); assert.equal(campaign.title, title); assert.ok(Object.values(campaign.features).every(on => on === true), "it plays with every feature on");
+  assert.deepEqual((await ask("/api/creator/validate")).errors, []); assert.ok(!fs.existsSync(file), "looking writes nothing");
+  const plays = async () => { const { title, maps, monsters } = await ask("/api/catalog"); return { title, maps, monsters }; }, before = await plays();
+  await ask("/api/creator/settings", { description: "Ours" }); assert.deepEqual(await plays(), before, "it plays as it did");
+  await ask("/api/creator/handout", { name: "Torn letter", text: "Come at dusk." }); await ask("/api/creator/handout", { name: "Slow healing", text: "Half.", houseRule: true });
+  assert.deepEqual((await ask("/api/creator")).handouts.map(x => [x.name, x.houseRule]), [["Slow healing", true], ["Torn letter", false]]);
+  const written = JSON.parse(fs.readFileSync(file, "utf8")); assert.equal(written.title, title); assert.equal(written.description, "Ours"); assert.equal(written.extraNotes.length, 2);
+  await ask("/api/creator/handout/remove", { name: "Torn letter" }); assert.equal((await ask("/api/creator")).handouts.length, 1);
+  assert.ok(!fs.existsSync(path.join(f.content, "campaign.json")), "the campaign itself is as it was");
+});
