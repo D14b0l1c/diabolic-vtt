@@ -23,7 +23,7 @@
     "action-chat": ["chat"],
     "action-roll": ["roll"],
     "action-playing": ["playing"],
-    "action-read": ["fightCard", "npcCard", "playerDoorMarkers", "thingLook"],
+    "action-read": ["fightAim", "fightCard", "npcCard", "playerDoorMarkers", "thingLook"],
     "action-player-door": ["playerDoor"],
     "action-player-light": ["playerLight"],
     "action-hero-load": ["heroLoad"],

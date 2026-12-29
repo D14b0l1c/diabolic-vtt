@@ -7,6 +7,9 @@
 //   save  the monster's saving throw (a save ends it again at the end of its turns unless keep is set)
 //   cond  the condition put on; rounds how many of its turns it can last
 //   buff  what the hero has for a while (server.js "boons"); until "fight" or "rest"
+//   max   for the party: this many of them, one more for each slot level above the spell's own; reach: how far (60 feet)
+//   pool  hit points of creatures it takes in, the weakest first (poolUp: dice more for each slot level above its own)
+//   shared  the health is one amount, divided among the heroes
 //   line  what the table is told; {who} the caster, {target} the one it is cast on
 const foe = (cond, save, line, more = {}) => ({ on: "foe", cond, save, line, ...more });
 const area = (cond, save, line, more = {}) => ({ on: "area", radius: 15, cond, save, line, ...more });
@@ -42,9 +45,9 @@ const OUTCOMES = {
   "alarm": rest({ alarm: true }, "An invisible alarm is set. Nothing can sneak up on the camp.", "self"),
   "animal-friendship": foe("charmed", "wis", "{target} likes {who} now and will not attack.", { beast: true }),
   "bane": area("", "cha", "The monsters feel unlucky.", { radius: 15, max: 3, shaken: true }),
-  "bless": buff("party", { hit: "d4", save: "d4" }, "{who} blesses the heroes: a bonus die on attacks and dangers."),
+  "bless": buff("party", { hit: "d4", save: "d4" }, "{who} blesses the heroes: a bonus die on attacks and dangers.", { max: 3, reach: 30 }),
   "branding-smite": buff("self", { dmg: "2d6", once: true }, "{who}'s weapon glows: the next hit burns brighter."),
-  "color-spray": area("blinded", "", "A burst of bright colours! The monsters cannot see.", { rounds: 1, radius: 10 }),
+  "color-spray": area("blinded", "", "A burst of bright colours!", { rounds: 1, radius: 10, pool: "6d10", poolUp: 2 }),
   "command": foe("prone", "wis", "{who} shouts \"Down!\" and {target} drops to the ground.", { rounds: 1 }),
   "comprehend-languages": rest({ tongues: true }, "{who} can understand any speech for a while.", "self"),
   "create-or-destroy-water": tell("A splash of fresh water appears, or a puddle vanishes."),
@@ -75,11 +78,11 @@ const OUTCOMES = {
   "sanctuary": buff("friend", { ward: "wis" }, "A gentle ward surrounds {target}: monsters may not be able to attack."),
   "shield-of-faith": buff("friend", { ac: 2 }, "A shimmering shield protects {target}: harder to hit."),
   "silent-image": area("", "wis", "A pretend picture appears. The monsters stare at it.", { radius: 10, distract: true }),
-  "sleep": { on: "area", radius: 20, sleep: true, line: "Sleepy magic drifts over the monsters." },
+  "sleep": { on: "area", radius: 20, sleep: true, pool: "5d8", poolUp: 2, line: "Sleepy magic drifts through the air." },
   "speak-with-animals": rest({ tongues: true }, "{who} can chat with animals for a while.", "self"),
   "unseen-servant": tell("An invisible helper fetches, tidies and opens things for {who}.", { open: "far" }),
   // ----- level 2 -----
-  "aid": buff("party", { maxHp: 5 }, "{who} gives the heroes extra health.", { until: "rest" }),
+  "aid": buff("party", { maxHp: 5 }, "{who} gives the heroes extra health.", { until: "rest", max: 3, reach: 30 }),
   "alter-self": buff("self", { dmg: "1d6", disguise: true }, "{who} changes shape a little: claws, gills or a new face."),
   "animal-messenger": tell("A small animal scurries off with {who}'s message."),
   "arcane-lock": tell("The door is locked with magic. Monsters will not get through.", { lock: true }),
@@ -281,7 +284,7 @@ const OUTCOMES = {
   "foresight": rest({ adv: true, saveAdv: ["all"], foeDis: true, checkAdv: true }, "{target} can see a moment into the future."),
   "gate": call("being from beyond", "6d10", "force", "A gate opens and a mighty helper steps out."),
   "imprisonment": foe("incapacitated", "wis", "{target} is locked away!", { away: true, keep: true, rounds: 100 }),
-  "mass-heal": { on: "party", heal: 700, clear: ["blinded", "deafened", "poisoned"], line: "A wave of healing washes over everyone." },
+  "mass-heal": { on: "party", heal: 700, shared: true, clear: ["blinded", "deafened", "poisoned"], line: "A wave of healing washes over everyone." },
   "meteor-swarm": hurt("area", "20d6+20d6", "fire", "dex", "Meteors rain from the sky!", { radius: 40 }),
   "power-word-kill": foe("", "", "One word... and {target} is gone.", { kill: 100 }),
   "prismatic-wall": buff("party", { ac: 5, saveAdv: ["all"] }, "A rainbow wall shields the heroes."),
