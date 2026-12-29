@@ -122,7 +122,7 @@ const MapBuilder = (() => {
         const c = still.canvas; if (c.width !== canvas.width || c.height !== canvas.height) { c.width = canvas.width; c.height = canvas.height; } const k = c.getContext("2d"); k.setTransform(1, 0, 0, 1, 0, 0); k.clearRect(0, 0, c.width, c.height); k.setTransform(dpr, 0, 0, dpr, -left * dpr, -top * dpr);
         SceneDraw.draw(k, shown, { square, art, background: picture, editing: true, hidden, window: [left, top, left + w, top + h] }); Object.assign(still, { scene: shown, look, art: fresh });
       }
-      ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(still.canvas, 0, 0); ctx.restore();
+      ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); if (still.canvas.width && still.canvas.height) ctx.drawImage(still.canvas, 0, 0); ctx.restore();
       const mark = (points, fill) => { ctx.beginPath(); points.forEach((p, i) => { const [x, y] = v.xy(p); if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); }); ctx.closePath(); if (fill) { ctx.fillStyle = "rgba(255,255,255,.35)"; ctx.fill(); } ctx.lineWidth = 4; ctx.strokeStyle = "rgba(0,0,0,.7)"; ctx.stroke(); ctx.lineWidth = 2; ctx.strokeStyle = getComputedStyle(el).getPropertyValue("--gold"); ctx.stroke(); };
       const line = (points, closed, round) => { SceneDraw.trace(ctx, points.map(v.xy), closed, round); ctx.lineWidth = 4; ctx.strokeStyle = "rgba(0,0,0,.7)"; ctx.stroke(); ctx.lineWidth = 2; ctx.strokeStyle = getComputedStyle(el).getPropertyValue("--gold"); ctx.stroke(); };
       const e = chosen && scene.entities.find(x => x.id === chosen);
@@ -310,27 +310,35 @@ const MapBuilder = (() => {
     if (mine === opened && was === revision) { seen = { ...r, at: from }; say(""); paint(); }
   }
   // The picture players get, drawn here at its full size: no secret door, light, area or grid is in it.
-  async function render() {
+  async function render(kind) { // kind: the type of picture that the game has of this room, when it is to be updated
     await Promise.all([...arts.values()].map(a => (a.loading || a.image.decode()).catch(() => {})));
     if (scene.background && !picture) throw new Error("Your picture is still loading. Try again in a moment.");
     const grid = SceneGeometry.playGrid(scene.grid), space = SceneGeometry.createSpace(grid), canvas = document.createElement("canvas"); canvas.width = space.widthPx; canvas.height = space.heightPx;
     SceneDraw.draw(canvas.getContext("2d"), scene, { square: space.calibration.squareSizePx, art, background: picture, play: true, roofs });
     const as = (type, quality) => new Promise(done => canvas.toBlob(done, type, quality));
-    let blob = await as("image/webp", .92); if (blob && blob.size > 20e6) blob = await as("image/jpeg", .85);
+    let blob = kind === "image/png" ? await as(kind) : kind === "image/jpeg" ? null : await as("image/webp", .92); if (kind === "image/jpeg" || (blob && blob.size > 20e6)) blob = await as("image/jpeg", .85);
     canvas.width = canvas.height = 0;
     if (!blob) throw new Error("This browser could not draw a picture that large."); return blob;
   }
-  async function put() {
+  // over: the map in the game that takes this drawing; without it the room comes in as a map of its own
+  async function put(over) {
     await idle(); if (queue.length || halted || !scene) return say("Your last change is not saved yet.", true);
     verdict = await ask("POST", "/" + at.project + "/validate", { boardId: at.board }); refresh();
     if (!verdict.playable) return say("The game cannot play this room yet. What is wrong is listed beside the board.", true);
     // kept until it is answered, so that pressing again after a lost answer makes one map
-    const key = [at.board, revision, sight, roofs].join("/"), mine = opened; say("Drawing the picture…");
-    if (!putting || putting.key !== key) putting = { key, id: crypto.getRandomValues(new Uint32Array(4)).join("-"), blob: await render() };
-    if (mine !== opened) return; say("Putting it in the game…");
+    const key = [at.board, revision, sight, roofs, over ? over.url : ""].join("/"), mine = opened; say("Drawing the picture…");
+    if (!putting || putting.key !== key) putting = { key, id: crypto.getRandomValues(new Uint32Array(4)).join("-"), blob: await render(over && { png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg" }[over.url.split(".").pop().toLowerCase()]) };
+    if (mine !== opened) return; say(over ? "Updating the map in the game…" : "Putting it in the game…");
     const q = new URLSearchParams({ operationId: putting.id, boardId: at.board, expectedRevision: revision, sight: sight ? "on" : "off" });
-    const r = await ask("POST", "/" + at.project + "/publish?" + q, putting.blob, true); putting = null;
-    if (mine === opened) { published = r; say("“" + r.name + "” is now one of the game's maps. Players know nothing of it until you put it on the table."); refresh(); }
+    if (over) q.set("replace", over.url);
+    const send = () => ask("POST", "/" + at.project + "/publish?" + q, putting.blob, true); let r;
+    try { r = await send(); } catch (e) {
+      if (e.code !== "CHANGED_IN_GAME") throw e;
+      if (!confirm(e.message + " Update it all the same?")) return say("The map in the game is as it was.");
+      q.set("overwrite", "1"); r = await send();
+    }
+    putting = null;
+    if (mine === opened) { published = { ...r, there: true }; say(over ? "“" + r.name + "” in the game has this drawing now. Heroes, doors and what was explored are as they were." : "“" + r.name + "” is now one of the game's maps. Players know nothing of it until you put it on the table."); refresh(); }
   }
 
   // ----- maps made by the computer (engine/map-generators.js), in a worker so that the page goes on answering -----
@@ -475,9 +483,9 @@ const MapBuilder = (() => {
       + `<h3>The whole room</h3><label>Surroundings <select data-set="environment">${surroundings(scene.environmentId)}</select></label>` + about() + pick("Without lamps it is", "ambient", { bright: "Bright", dim: "Dim", dark: "Dark" }, scene.ambient)
       + '<p><button type="button" data-do="check">Can it be played?</button></p>' + (verdict ? `<div role="status">${verdict.findings.map(f => `<p class="${f.severity === "error" ? "bad" : "hint"}">${esc(f.message)}${f.ids.length ? ` <button type="button" class="mini" data-show="${esc(f.ids[0])}">Show</button>` : ""}</p>`).join("")}${verdict.playable ? `<p>Yes: ${verdict.uses.walls} walls, ${verdict.uses.doors} doors, ${verdict.uses.windows} windows and ${verdict.uses.lights} lights.</p>` : ""}</div>` : "")
       + (own() ? `<h3>Your picture</h3><label>Who made it <input data-own="creator" maxlength="80" value="${esc(own().creator || "")}"></label><label>May it be shared with others? <select data-own="redistribution">${Object.entries({ unknown: "I don't know", allowed: "Yes", "with-attribution": "Yes, naming who made it", "not-allowed": "No" }).map(([v, t]) => `<option value="${v}" ${own().license.redistribution === v ? "selected" : ""}>${t}</option>`).join("")}</select></label><p class="hint">A campaign with a picture that may not be shared, or that nobody knows of, cannot be exported.</p>` : "")
-      + (HOST.own ? '<h3>Use it</h3><p><button type="button" data-do="add">Add to a campaign or game</button></p>' : `<h3>Into the game</h3><label><input type="checkbox" data-sight ${sight ? "checked" : ""}> Players see only what their heroes see</label>${scene.entities.some(e => e.kind === "roof") ? `<label class="mb-check"><input type="checkbox" data-opt="roofs" ${roofs ? "checked" : ""}> Draw the roofs too, as seen from above</label>` : ""}<p><button type="button" data-do="put">Put it in the game</button></p>`)
+      + (HOST.own ? '<h3>Use it</h3><p><button type="button" data-do="add">Add to a campaign or game</button></p>' : `<h3>Into the game</h3><label><input type="checkbox" data-sight ${sight ? "checked" : ""}> Players see only what their heroes see</label>${scene.entities.some(e => e.kind === "roof") ? `<label class="mb-check"><input type="checkbox" data-opt="roofs" ${roofs ? "checked" : ""}> Draw the roofs too, as seen from above</label>` : ""}<p>${published && published.there ? `<button type="button" data-do="update" ${published.revision === revision ? "disabled" : ""}>Update the map in the game</button> <button type="button" data-do="put">Put it in as a new map</button>` : '<button type="button" data-do="put">Put it in the game</button>'}</p>`)
       + '<p><button type="button" data-do="picture">Save as a picture</button></p>' + (HOST.own && scene.entities.some(e => e.kind === "roof") ? `<label class="mb-check"><input type="checkbox" data-opt="roofs" ${roofs ? "checked" : ""}> Draw the roofs too, as seen from above</label>` : "")
-      + (published ? `<p class="hint">${published.revision === revision ? "The game has the room as it is here" : "The game has an older drawing of it"}: “${esc(published.name)}”. Putting it in again makes a new map and leaves that one alone.</p>` : "")
+      + (published ? `<p class="hint">${published.revision === revision ? "The game has the room as it is here" : "The game has an older drawing of it"}: “${esc(published.name)}”.${published.there ? " An update changes that map where it is: heroes, doors and what was explored stay. A new map leaves it alone." : " It has been deleted there."}</p>` : "")
       + layersHere() + managing();
   }
   // names, copies and deleting: of the room on the board and, on the table, of its project (the Map Builder's own page does that in its list)
@@ -580,6 +588,7 @@ const MapBuilder = (() => {
       else if (d.twin) await twin(d.twin); else if (d.gone) await gone(d.gone);
       else if (d.do === "picture") { b.disabled = true; try { say("Drawing the picture…"); const blob = await render(); save(blob, named("room") + ({ "image/webp": ".webp", "image/jpeg": ".jpg" }[blob.type] || ".png")); say("The picture is in your downloads. No secret door, light or grid is in it."); } finally { if (b.isConnected) b.disabled = false; } }
       else if (d.do === "add") { await settled(); await HOST.add(at.project); }
+      else if (d.do === "update") { b.disabled = true; try { await put(published); } finally { if (b.isConnected) b.disabled = false; } }
       else if (d.do === "put") { b.disabled = true; try { await put(); } finally { if (b.isConnected) b.disabled = false; } }
       else if (d.do === "new" || d.do === "cancel") { forming = d.do === "new"; making = null; refresh(); if (forming) $("#mbNew input").focus(); }
       else if (d.do === "region") { await idle(); if (queue.length) return say("Your last change is not saved yet.", true); if (at) await RegionBuilder.open(at.project); else say("Make a room first.", true); }

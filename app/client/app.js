@@ -409,11 +409,11 @@ const tabNow = () => (document.querySelector("#tabs button.on") || {}).dataset?.
 function renderMap(newMap) {
   const img = $("#map");
   const vm = viewMap();
-  if (newMap || img.getAttribute("src") !== (typeof ContentKey === "object" ? ContentKey.src(vm) : vm)) {
+  if (newMap || img.getAttribute("src") !== mapPicture(vm)) {
     sel = null;
     img.onload = () => { mapShown(true); fit(); renderTokens(); };
     img.onerror = () => { if (!vm) return; mapShown(false); fit(); renderTokens(); }; // the tokens are drawn all the same
-    img.src = vm ? (typeof ContentKey === "object" ? ContentKey.src(vm) : vm) : "";
+    img.src = vm ? mapPicture(vm) : "";
     $("#maps").value = vm;
   } else renderTokens();
   // the room's name follows the catalog: a renamed map shows its new name at once, not at the next room change
@@ -427,6 +427,11 @@ function renderMap(newMap) {
   if (typeof refreshMapConfiguration === "function") refreshMapConfiguration(vm);
   if (typeof refreshGridAlignment === "function") refreshGridAlignment(vm);
   if (typeof isDM === "function" && $("#mapManage")) $("#mapManage").hidden = !isDM() || !catalog.maps.some(m => m.url === vm && m.custom);
+}
+// where a map's picture is asked for: a picture that was changed at its address (a drawn room that was updated) has a number of its own
+function mapPicture(vm) {
+  const at = typeof ContentKey === "object" ? ContentKey.src(vm) : vm, m = vm && catalog && catalog.maps ? catalog.maps.find(m => m.url === vm) : null;
+  return m && m.pic ? at + (at.includes("?") ? "&" : "?") + "pic=" + m.pic : at;
 }
 // No map on the table: say what to do, instead of an empty board.
 function noMapYet(vm) {
@@ -922,7 +927,8 @@ function showGame(g) {
   $("#mapMaterials").hidden = save.hidden;
   if (typeof DmModes === "object" && DmModes && DmModes.building) {
     if (isDM() && typeof Capabilities === "object" && Capabilities.mapsInPlay()) DmModes.building(true); // (a server with no Create sessions: capabilities.js)
-    else DmModes.building(!save.hidden); // building tools belong to a Create session
+    else DmModes.building(!save.hidden); // building tools belong to a Create session, or are asked for in the Map tab (Change this room)
+    $("#mapChangeRow").hidden = !(isDM() && game && save.hidden && !(typeof Capabilities === "object" && (Capabilities.mapsInPlay() || !Capabilities.on("maps"))));
   }
   if (typeof Capabilities === "object") $("#mapVisionClear").hidden = !Capabilities.on("maps"); // it takes a saved room setup away
 }

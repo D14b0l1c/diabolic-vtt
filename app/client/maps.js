@@ -60,10 +60,18 @@ const Maps = (() => {
     const m = (await ask("GET", "")).things.find(x => x.id === id); // asked now: rooms drawn since the list was shown are not in it
     if (!m) throw new Error("This map is not there any more."); if (!m.rooms.length) throw new Error("This map has no room yet. Open it and make one first.");
     let drawn = null; const ids = new Map(); // asked again after a lost answer, the same place gets the same request
-    const out = await AddTo.open({ name: m.name, kinds: ["game", "campaign"], note: "A copy goes there. What is changed there or here afterwards stays apart. Players see nothing of it until you play it.", async onPick(place) {
+    const out = await AddTo.open({ name: m.name, kinds: ["game", "campaign"], note: "A copy goes there. A change you make here afterwards comes into an open game when you add the map there again. Players see nothing of it until you play it.", async onPick(place) {
       const key = place.kind + place.id, pictures = {}; if (!ids.has(key)) ids.set(key, newId());
       drawn = drawn || await MapBuilder.pictures(id); for (const [room, blob] of drawn) pictures[room] = await base64(blob);
-      const r = await ask("POST", "/" + id + "/add", { operationId: ids.get(key), ...(place.kind === "campaign" ? { campaign: place.ref } : { game: place.id }), pictures });
+      const send = more => ask("POST", "/" + id + "/add", { operationId: ids.get(key), ...(place.kind === "campaign" ? { campaign: place.ref } : { game: place.id, ...more }), pictures });
+      let r;
+      try { r = await send({ there: "ask" }); } catch (e) {
+        if (e.code !== "ALREADY_THERE") throw e;
+        const open = place.running !== false, up = open && confirm(e.message + "\n\nOK updates it with your changes. Heroes, doors and what was explored stay.\nCancel asks about adding a second one.");
+        if (up) { try { r = await send({ there: "update" }); } catch (x) { if (x.code !== "CHANGED_IN_GAME") throw x; if (!confirm(x.message + " Update it all the same?")) throw new Error("Nothing was changed."); r = await send({ there: "update", overwrite: true }); } }
+        else if (confirm((open ? "" : e.message + " To update it, open that game first.\n\n") + "Add “" + m.name + "” as a second map, beside the one that is there?")) r = await send({ there: "copy" }); else throw new Error("Nothing was added.");
+      }
+      if (r.updated) return m.name + " in " + place.name + " is as you have it here now.";
       return r.waits ? m.name + " waits for " + place.name + ". Its rooms are on the Map tab when that game is opened." : m.name + " is in " + place.name + " now: " + r.maps.join(", ") + "." + (place.kind === "campaign" ? " New games of it have it." : " You find it on the Map tab.");
     } });
     if (out) { say(out.said); toast("Added to " + out.place.name + "."); }
