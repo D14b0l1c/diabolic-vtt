@@ -19,6 +19,9 @@ const { NOTE } = require("../../storage/legacy/games-in-database.js");
 
 const ROOT = path.join(__dirname, "../../.."), TOOL = path.join(ROOT, "tools/installation_backup.js"), WINDOWS = process.platform === "win32";
 const run = (args, env = {}) => { const r = spawnSync(process.execPath, [TOOL, ...args], { encoding: "utf8", env: { ...process.env, ...env } }); return { code: r.status, out: r.stdout, err: r.stderr }; };
+// The same with this process going on meanwhile. Else what it plays stands still, and after 5 s the server has closed the connection its next request takes.
+const runBeside = (args, env = {}) => new Promise((done, fail) => { const c = spawn(process.execPath, [TOOL, ...args], { env: { ...process.env, ...env }, stdio: ["ignore", "pipe", "pipe"] }), r = { out: "", err: "" };
+  c.stdout.setEncoding("utf8").on("data", x => r.out += x); c.stderr.setEncoding("utf8").on("data", x => r.err += x); c.on("error", fail).on("close", code => done({ code, ...r })); });
 const put = (dir, rel, data = rel) => { const f = path.join(dir, ...rel.split("/")); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, data); return f; };
 const refused = why => e => { assert.ok(e instanceof Tool.Refusal, e.stack); assert.match(e.message, why); return true; };
 // A small data folder with both layouts, a folder for the sets, and a backup whose lines are kept
@@ -299,8 +302,8 @@ test("an installation whose games live in the database: backed up while it is pl
   const f = await Play.taken(t), to = folder(t), env = { CONTENT_DIR: f.content }, c = await f.screens();
   let going = true, n = 0;
   const playing = (async () => { while (going) { await f.act(c.one, { type: "chat", text: "Line " + ++n }); await new Promise(r => setTimeout(r, 30)); } })();
-  const made = run(["backup", "--data", f.data, "--to", to], env);
-  assert.equal(made.code, 0, made.err); assert.match(made.out, /2 saved games, in the database/); assert.doesNotMatch(made.out, /does not know/);
+  const made = await runBeside(["backup", "--data", f.data, "--to", to], env), during = n;
+  assert.ok(during > 1, "it was played meanwhile"); assert.equal(made.code, 0, made.err); assert.match(made.out, /2 saved games, in the database/); assert.doesNotMatch(made.out, /does not know/);
   await new Promise(r => setTimeout(r, 100)); going = false; await playing;
   const [name] = fs.readdirSync(to), set = path.join(to, name), kept = tree(set);
   const verified = run(["verify", "--set", set]); assert.equal(verified.code, 0, verified.err); assert.match(verified.out, /2 saved games, in the database/);
