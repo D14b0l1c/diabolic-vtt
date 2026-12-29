@@ -5824,11 +5824,12 @@ function fightChoices(sh, token, target, sender, opt = {}) {
   // one attack roll against the monster, and its damage when it hits
   function strike(o) {
     const { name, expr, type, melee, finesse, shot } = o;
-    monsterReady(target);
+    const friend = heroSheetOf(target); // another hero, by a ruling of the DM alone: the sheet has the armor class and takes the damage
+    if (!friend) monsterReady(target);
     if (!standing(target)) return "";
     // a reckless swing gives advantage to every melee attack with Strength of that turn: the second swing and the quick one too
     const wild = o.reckless || (!!up && !!mine().reckless && !!melee && !o.spell && !(finesse && mod("dex") > mod("str")));
-    const n = monsterNumbers(target), side = edge(shot, wild);
+    const n = friend ? { ac: effectStat(target, "ac", Number(friend.ac) || 10).value + ((entryOf(it, target.id) || {}).shield ? 5 : 0), saves: {}, defenses: undefined } : monsterNumbers(target), side = edge(shot, wild);
     if (o.asked) { side.why.push("the ruling"); side.mode = side.mode && side.mode !== o.asked ? null : o.asked; } // (a ruling with advantage or disadvantage)
     if (Powers.first(sh, "adv")) { side.why.push("magic help"); side.mode = side.mode === "dis" ? null : "adv"; }
     const rules = conditionRoll("attack", null, token, target, side.mode);
@@ -5890,7 +5891,8 @@ function fightChoices(sh, token, target, sender, opt = {}) {
         if (b.strikeOnce) Powers.drop(sh, b.name);
         got.amount += more; if (more) extra += ` (${more} of it ${x.type})`;
       }
-      let down = hurtMonster(target, got.amount);
+      if (friend) { got.amount = Powers.lessen(friend, got.amount, type); friend.rev = (friend.rev || 0) + 1; }
+      let down = friend ? hurtHero(friend, got.amount, critical) : hurtMonster(target, got.amount);
       if (melee && typeof villainBack === "function") down += villainBack(target, token, sh);
       if (down && !standing(target) && feature("dark-ones-blessing")) { sh.temp = Math.max(sh.temp || 0, Math.max(1, mod("cha") + lv("warlock"))); sh.rev = (sh.rev || 0) + 1; down += ` ${sh.name} feels a rush of dark strength.`; }
       // a hit whose dice and modifier come to nothing (1d6-1 that rolls 1) does no damage by the rules: said as a glancing blow
@@ -5904,7 +5906,7 @@ function fightChoices(sh, token, target, sender, opt = {}) {
         if (save.total < 8 + prof + mod("wis")) { target.conds = [...new Set([...(target.conds || []), "stunned"])]; if (te) te.stunned = true; text += " It is stunned!"; }
       }
     }
-    fightNote(`${sh.name} ${name}: ${r.total} vs AC ${n.ac}${rules.why || side.why.length ? " (" + [rules.why, ...side.why].filter(Boolean).join("; ") + ")" : ""}; ${target.name} ${target.hp} of ${target.hpMax} HP.`);
+    fightNote(`${sh.name} ${name}: ${r.total} vs AC ${n.ac}${rules.why || side.why.length ? " (" + [rules.why, ...side.why].filter(Boolean).join("; ") + ")" : ""}; ${target.name} ${(friend || target).hp} of ${(friend || target).hpMax} HP.`);
     return said(text);
   }
   // great weapon fighting: a 1 or a 2 on a damage die is rolled once more; answers what that changes

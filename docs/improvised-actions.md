@@ -72,7 +72,7 @@ Damage written as `setback`, `dangerous` or `deadly` follows the hero's level (S
 
 ### Things drawn in a room
 
-A room made in the Map Builder brings its things along when it is published: a drawn chandelier or vine can be swung from, a brazier, torch, lantern or campfire knocked over, a bookcase or statue brought down, a barrel or rug made slippery, a net, curtain or tapestry thrown over a creature, a bell or gong sounded. The name of the piece decides, at most 60 for a room. A hero is offered those within 60 feet that they can see, and of several alike the nearest one that is not used up. Small fires do 1d4. Change one and your version counts; the drawing stays as it is. Rooms published before this need publishing once more.
+A room made in the Map Builder brings its things along when it is published: a drawn chandelier or vine can be swung from, a brazier, torch, lantern or campfire knocked over, a bookcase or statue brought down, a barrel or rug made slippery, a net, curtain or tapestry thrown over a creature, a bell or gong sounded. The name of the piece decides, at most 60 for a room. A hero is offered those within 60 feet that they can see, and of several alike the nearest one that is not used up. The pieces that come with chosen surroundings count too, such as the barrels of a town. Small fires do 1d4. Change one and your version counts; the drawing stays as it is. Rooms published before this need publishing once more.
 
 ### Rulings from the Homebrew Builder
 
@@ -99,6 +99,7 @@ Rulings that exist decide: the built-in ones, those of the things on the map, an
 - It does not give away class features or spells: stunning, charming, invisibility, an instant kill. A DM can allow it all the same and is told first.
 - A thing that was used up stays used up, also after a restart, until the DM sets it back.
 - Players are not told of a thing only the DM knows.
+- A player is not offered an attack or direct damage against another hero or an ally. A push is, and a fire catches friends who stand near it. A DM can rule that it hurts a friend; the damage then goes to that hero's sheet.
 
 ## In code
 
