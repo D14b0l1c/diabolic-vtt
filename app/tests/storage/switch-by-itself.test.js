@@ -146,6 +146,17 @@ test("a second server at work on the folder is left alone", TIME, async t => {
   await assert.rejects(toFiles(dir), e => e.code === "INSTALLATION_LOCKED"); await assert.rejects(Play.open(dir), { code: "INSTALLATION_LOCKED" }); assert.ok(Elsewhere.noted(dir));
 });
 
+test("a disk that is full on the way back: what was written of the files is taken away again, so that there is room to play on from the database", TIME, async t => {
+  const dir = folder(t); small(dir); await toDatabase(dir); await played(dir); const before = files(dir), made = generations(dir), real = fs.fsyncSync, move = fs.renameSync; t.after(() => { fs.fsyncSync = real; fs.renameSync = move; });
+  const full = () => { throw Object.assign(new Error("full"), { code: "ENOSPC" }); }, stage = at(dir, Elsewhere.STAGE); let n = 0;
+  fs.fsyncSync = fd => { if (fs.existsSync(stage) && ++n > 2) full(); return real(fd); };
+  await assert.rejects(toFiles(dir), failsWith("STORAGE_FULL", "write")); fs.fsyncSync = real; assert.ok(n > 2); assert.ok(!fs.existsSync(stage)); assert.deepEqual(generations(dir), made); assert.deepEqual(files(dir), before);
+  // and at the very last moment, when the other database is made already
+  fs.renameSync = (a, b) => (b === at(dir, Elsewhere.BACK) ? full() : move(a, b));
+  await assert.rejects(toFiles(dir), failsWith("STORAGE_FULL", "write")); fs.renameSync = move; assert.ok(!fs.existsSync(stage)); assert.deepEqual(generations(dir), made);
+  await played(dir); await toFiles(dir); assert.equal(start(dir, ""), "files");
+});
+
 // ---------- killed at every change of the disk ----------
 async function changes(t, what, dir) { return (await child(t, [what, dir]).next()).changes; }
 test("killed before any single change of the disk on the way there, the next start is whole on one side and ends it", { timeout: 900000 }, async t => {

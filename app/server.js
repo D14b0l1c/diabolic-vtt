@@ -1921,6 +1921,7 @@ function visionFailed(url, e) {
 // null: vision is not applied to this map. { failed: true }: it is on but cannot be worked out, so players get their own
 // tokens only (never everything). Otherwise the map's vision configuration, its grid and the prepared engine.
 function mapVision(url) {
+  if (!url) return null; // a campaign without a map
   try {
     const room = catalog().maps.find(m => m.url === url), cols = state.grid[url] || (room && room.cols) || 30;
     const campaign = (() => { try { const n = MapConfiguration.campaignFilename(url); return n ? path.join(CONTENT, "content", "map-configs", n) : ""; } catch { return ""; } })();

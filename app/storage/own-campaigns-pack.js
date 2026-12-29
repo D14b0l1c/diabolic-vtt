@@ -50,7 +50,7 @@ function entriesOf(dir, problems) {
   return out;
 }
 
-const COPIED = new RegExp("^(?:" + Object.keys(Packs.COLLECTIONS).slice(1).join("|") + "):([a-z-]+:[a-z0-9-]+)$");
+const COPIED = new RegExp("^(?:campaign|" + Object.keys(Packs.COLLECTIONS).slice(1).join("|") + "):([a-z-]+:[a-z0-9-]+)$");
 // Names in a copy that name the campaign it was made from are its own now
 const ownNames = (v, namespace) => (typeof v === "string" ? v.replace(COPIED, namespace + ":$1") : Array.isArray(v) ? v.map(x => ownNames(x, namespace)) : record(v) ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, ownNames(x, namespace)])) : v);
 

@@ -120,12 +120,13 @@ const validators = ofEach(kind => entry => [...effects(entry), ...(OWN[kind]?.(e
 // What an entry names: the contents of an equipment pack, the weapon or armor a magic item is made from, and for any kind the entries it
 // belongs to or stands for. A published release does not change, so they are read when it is published.
 const key = (kind, id) => Contract.formatKey({ namespace: Rulesets.get(Rulesets.DEFAULT).coreNamespace, kind, id });
+const whole = (kind, id) => (Contract.parseKey(id) ? id : key(kind, id)); // an entry made here names another by its whole key, a file of the free rules by its id
 const NAMES = {
   npc: Npc.references,
   subrace: ({ data }) => [{ ref: key("race", data.subraceOf), relation: "race", path: "/data/subraceOf" }],
   subclass: ({ data }) => [{ ref: key("class", data.subclassOf), relation: "class", path: "/data/subclassOf" }],
-  item: ({ data }) => (data.contents || []).map((c, i) => ({ ref: key("item", c.id), relation: "contains", path: `/data/contents/${i}/id` })),
-  "magic-item": ({ data }) => (data.baseItem?.ids || []).map((id, i) => ({ ref: key(data.baseItem.kind === "weapon" ? "weapon" : "armor", id), relation: "base-item", path: `/data/baseItem/ids/${i}` }))
+  item: ({ data }) => (data.contents || []).map((c, i) => ({ ref: whole("item", c.id), relation: "contains", path: `/data/contents/${i}/id` })),
+  "magic-item": ({ data }) => (data.baseItem?.ids || []).map((id, i) => ({ ref: whole(data.baseItem.kind === "weapon" ? "weapon" : "armor", id), relation: "base-item", path: `/data/baseItem/ids/${i}` }))
 };
 const references = ofEach(kind => entry => [...(NAMES[kind]?.(entry) ?? []), ...ContentEffects.links(entry.data)]);
 
