@@ -105,6 +105,7 @@ function create({ dataDir, contentDir, packsDir = "", title = "Diabolic VTT", wa
   // What a stopped server left of a game being made or deleted (never a game: a game's folder is only its id) is removed at start.
   const LEFTOVER = /^\.(new-g-[a-z0-9]{10}|deleted-g-[a-z0-9]{10}-[0-9a-f]{8})$/;
   function discard(dir) { try { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 }); } catch (e) { warn("The leftover folder " + path.basename(dir) + " could not be removed now (" + (e.code || "error") + "); it is tried again later."); } }
+  try { for (const n of fs.readdirSync(DATA)) if (/^\.campaign-copy-[0-9a-f]{12}$/.test(n)) discard(path.join(DATA, n)); } catch {} // campaign-send.js
   try { for (const n of fs.readdirSync(GAMES)) if (LEFTOVER.test(n)) discard(path.join(GAMES, n)); } catch {}
 
   // ---------- campaigns ----------
@@ -242,12 +243,13 @@ function create({ dataDir, contentDir, packsDir = "", title = "Diabolic VTT", wa
   }
   // A copy of any campaign of the library as a custom campaign with its own id. A pack without campaign.json has every feature
   // on and starts with vision on (as it plays), so the copy's campaign.json says so. A draft's copy is a draft.
-  function duplicateCampaign(ref, title) {
+  // copy: a folder that is a copy of it already, on the same disk, which becomes the new campaign. fill(dir): puts more into it before it is in the library
+  function duplicateCampaign(ref, title, { copy, fill } = {}) {
     const c = found(ref), name = text(title, 120) || copyName(c.title, campaigns().map(x => x.title), 120), id = freeCampaignId(name);
     const custom = path.join(CAMPAIGNS, "custom"), stage = path.join(custom, id + ".new-" + crypto.randomBytes(4).toString("hex"));
     fs.mkdirSync(custom, { recursive: true });
     try {
-      pinCopy(c.dir, stage);
+      if (copy) moveFolder(copy, stage); else pinCopy(c.dir, stage);
       let raw = null;
       try { raw = readJson(path.join(stage, "campaign.json")); CampaignManifest.normalizeManifest(raw); }
       catch (e) {
@@ -256,6 +258,7 @@ function create({ dataDir, contentDir, packsDir = "", title = "Diabolic VTT", wa
       }
       const { importedAt: _importedAt, ...rest } = raw, now = isoNow();
       writeJson(path.join(stage, "campaign.json"), { ...rest, id, status: c.status, templateVersion: c.status === "draft" ? 0 : 1, createdAt: now, updatedAt: now });
+      if (fill) fill(stage);
       Creator.putSettings(stage, { title: name });
       moveFolder(stage, path.join(custom, id));
     } catch (e) { discard(stage); throw e; }

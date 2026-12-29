@@ -3,11 +3,13 @@
 // (docs/campaign-creator.md, "Into the library"). A game plays its own copy of its campaign, so nothing goes there by itself.
 //   look()  the things that differ between the game and the campaign, each with a key
 //   send()  the chosen ones into the campaign's folder, and into the Create sessions that write that folder again when they are saved
+//   copyOf()  the campaign's folder copied for send(), a file at a time, while the game goes on: the one part that takes long
 // Only what belongs to a campaign is looked at: its settings, creatures, handouts, events, goals, rules options, what belongs to each
 // map, and maps with their setups. Never the live game: tokens, heroes, hit points, chat, explored ground, keys. Nothing is ever
 // taken out of the campaign: what the game does not have is only named, since it may have come to the library after the game began.
-// The new version is staged beside the folder, checked and put in its place by two renames, as Save to library does
-// (campaign-export.js); a stop between them is undone when the library is next read. Pure file work: the caller checks who asks.
+// The new version is made in the copy, checked and put in its place by two renames, as Save to library does
+// (campaign-export.js); a stop between them is undone when the library is next read. look() and send() run in one go, so nothing
+// changes under them; the players' requests wait for them, so they read no picture twice and no list once for each thing in it. Pure file work: the caller checks who asks.
 const fs = require("node:fs");
 const path = require("node:path");
 const crypto = require("node:crypto");
@@ -19,7 +21,7 @@ const HomebrewBuilder = require("./homebrew-builder.js");
 const MapConfiguration = require("./map-configuration.js");
 const Pack = require("./map-atlas-pack.js");
 const RoomMaterials = require("./room-materials.js");
-const { copyPack } = require("./game-library.js");
+const { walk, moveFolder } = require("./game-library.js");
 
 const record = v => v !== null && typeof v === "object" && !Array.isArray(v);
 const sha = v => crypto.createHash("sha256").update(v).digest("hex");
@@ -31,6 +33,32 @@ const textOf = file => { const b = bytesOf(file); return b && b.toString("utf8")
 const jsonOf = file => { try { const v = JSON.parse(textOf(file) || "null"); return record(v) ? v : null; } catch { return null; } };
 const timeOf = file => { try { return fs.statSync(file).mtimeMs; } catch { return 0; } };
 const refuse = (message, code = "NOT_USABLE", status = 409) => { throw new Creator.CreatorError(message, code, status); };
+// Whether a picture is the same is asked of every picture at every look: its hash is kept for as long as the file is the same one.
+const HASHES = 5000, hashes = new Map();
+const printOf = (file, s) => file + "\n" + [s.size, s.mtimeMs, s.ino].join(" ");
+const keepHash = (key, h) => { if (hashes.size >= HASHES) hashes.clear(); hashes.set(key, h); return h; };
+function hashOf(file) { // null: there is none
+  let s; try { s = fs.statSync(file); } catch (e) { if (e.code === "ENOENT") return null; throw e; }
+  const key = printOf(file, s); return hashes.get(key) || keepHash(key, sha(fs.readFileSync(file)));
+}
+// The same ahead of time, a piece at a time, with the game going on in between.
+async function warm({ from, to, game }) {
+  const files = [from, to].flatMap(dir => Creator.listPictures(dir).map(p => at(dir, p.path))), own = (game.maps || []).map(m => m.file).filter(Boolean);
+  if (own.length) { const sizes = new Set(own.map(f => fs.statSync(f).size)); files.push(...own, ...mapFiles(to).map(f => at(to, LAIRS + "/" + f)).filter(f => sizes.has(fs.statSync(f).size))); }
+  for (const file of files) {
+    let s; try { s = await fs.promises.stat(file); } catch { continue; } // look() says what is wrong with it
+    const key = printOf(file, s); if (hashes.has(key)) continue;
+    const h = crypto.createHash("sha256"); try { for await (const part of fs.createReadStream(file)) h.update(part); } catch { continue; }
+    keepHash(key, h.digest("hex"));
+  }
+}
+// The lists of a campaign that many things are in: read once for one look(), and anew for everything else.
+let lists = null;
+function listed(kind, dir, read) {
+  if (!lists) return read(dir);
+  const key = kind + "\n" + dir; if (!lists.has(key)) lists.set(key, read(dir));
+  return lists.get(key);
+}
 const PICTURE = /\.(png|jpe?g|webp|gif)$/i, MAP = /^(.+) map\.(png|jpe?g|webp|gif)$/i;
 
 // ---------- the kinds of things ----------
@@ -60,7 +88,7 @@ const tokenOf = (dir, role, name) => { let files = []; try { files = fs.readdirS
 function creatures(from) {
   return Creator.listCreatures(from).map(({ role, name }) => {
     const note = FOLDERS[role] + "/" + name + ".md", profile = Creator.PROFILES + "/" + name + ".json";
-    const what = dir => { const text = textOf(at(dir, note)); if (text === null) return null; const token = tokenOf(dir, role, name)[0]; return sha(same([text, jsonOf(at(dir, profile)), token ? sha(bytesOf(at(dir, FOLDERS[role] + "/images/" + token))) : ""])); };
+    const what = dir => { const text = textOf(at(dir, note)); if (text === null) return null; const token = tokenOf(dir, role, name)[0]; return sha(same([text, jsonOf(at(dir, profile)), token ? hashOf(at(dir, FOLDERS[role] + "/images/" + token)) : ""])); };
     return { key: "creature:" + role + "/" + name, group: "Monsters and people", name, is: what(from), there: what, file: note,
       write(dir) {
         otherRole(dir, role, name);
@@ -109,7 +137,7 @@ function handouts(from) {
   });
   const people = new Set(Creator.listCreatures(from).map(c => c.role + "/" + c.name.toLowerCase())); // whose token goes with them
   const pictures = Creator.listPictures(from).filter(p => !people.has(p.kind + "/" + p.name.toLowerCase())).map(p => {
-    const what = dir => { const b = bytesOf(at(dir, p.path)); return b && sha(b); };
+    const what = dir => hashOf(at(dir, p.path));
     return { key: "picture:" + p.path, group: "Pictures", name: p.name, is: what(from), there: what, file: p.path, write: dir => copy(from, dir, p.path) };
   });
   return [...notes, ...pictures];
@@ -117,7 +145,7 @@ function handouts(from) {
 
 const EVENTS = "content/area-events.json";
 function events(from) {
-  const all = dir => Creator.readEvents(dir).areas.flatMap(a => (a.events || []).map(e => ({ a, e }))), what = x => x ? same([x.a.id, x.e]) : null;
+  const all = dir => listed("events", dir, Creator.readEvents).areas.flatMap(a => (a.events || []).map(e => ({ a, e }))), what = x => x ? same([x.a.id, x.e]) : null;
   return all(from).map(({ a, e }) => ({ key: "event:" + e.id, group: e.type === "Goal" ? "Goals" : "Events", name: e.title, is: what({ a, e }), there: dir => what(all(dir).find(x => x.e.id === e.id)), file: EVENTS,
     write(dir) {
       const file = Creator.readEvents(dir), { events: _events, ...about } = a; let area = file.areas.find(x => x.id === a.id);
@@ -134,7 +162,7 @@ function events(from) {
 const RULES = "content/rules-catalog.json", kindName = kind => kind === "class" ? "subclass" : kind.replace(/-/g, " ");
 const bareRule = ({ id: _id, ...rest }) => same(rest);
 function rules(from) {
-  const find = (dir, e) => { const list = Creator.readRules(dir).entries; return list.find(o => o.kind === e.kind && o.id === e.id) || list.find(o => o.kind === e.kind && o.name.toLowerCase() === e.name.toLowerCase()); };
+  const find = (dir, e) => { const list = listed("rules", dir, Creator.readRules).entries; return list.find(o => o.kind === e.kind && o.id === e.id) || list.find(o => o.kind === e.kind && o.name.toLowerCase() === e.name.toLowerCase()); };
   return Creator.readRules(from).entries.map(e => ({ key: "rule:" + e.kind + ":" + e.id, group: "Items, spells and other options", name: e.name, note: kindName(e.kind), is: bareRule(e), file: RULES,
     there: dir => { const o = find(dir, e); return o ? bareRule(o) : null; },
     write(dir) {
@@ -147,16 +175,17 @@ function rules(from) {
 // Things of the Homebrew Builder: those added to the game (list), and those its campaign brings (content/homebrew.json), which goes after them as
 // it does in play (builderEntriesRaw in server.js). A campaign has a thing whole, in that file, or as a rules option (builder-kinds.js toCampaign).
 // kept: those that cannot be used as they are
+const homebrewIn = dir => listed("homebrew", dir, Creator.readHomebrew).entries;
 const HOMEBREW = "content/homebrew.json", bareThing = e => same([e.kind, e.name, !!e.dmOnly, e.data]);
 function things(from, list, kept) {
-  const own = (Array.isArray(list) ? list : []).filter(record), has = new Set(own.map(HomebrewBuilder.keyOf)), all = [...own, ...Creator.readHomebrew(from).entries.filter(e => !has.has(HomebrewBuilder.keyOf(e)))];
+  const own = (Array.isArray(list) ? list : []).filter(record), has = new Set(own.map(HomebrewBuilder.keyOf)), all = [...own, ...homebrewIn(from).filter(e => !has.has(HomebrewBuilder.keyOf(e)))];
   return all.flatMap(t => {
     // a monster is among them for the NPC that uses its numbers
     let option = null; const whole = t.kind === "monster" || HomebrewBuilder.keptWhole(t); try { HomebrewBuilder.campaignFile([...HomebrewBuilder.needs(t, all), t]); if (!whole) option = HomebrewBuilder.forCampaign(t); } catch { kept.push(String(t.name || "A thing").slice(0, 80)); return []; }
-    const held = dir => { const l = Creator.readHomebrew(dir).entries; return l.find(e => e.kind === t.kind && e.id === t.id) || l.find(e => e.kind === t.kind && e.name.toLowerCase() === t.name.toLowerCase()); };
-    const listed = dir => option && Creator.readRules(dir).entries.find(o => o.kind === option.kind && o.name.toLowerCase() === option.name.toLowerCase()), is = bareThing(t);
+    const held = dir => { const l = homebrewIn(dir); return l.find(e => e.kind === t.kind && e.id === t.id) || l.find(e => e.kind === t.kind && e.name.toLowerCase() === t.name.toLowerCase()); };
+    const among = dir => option && listed("rules", dir, Creator.readRules).entries.find(o => o.kind === option.kind && o.name.toLowerCase() === option.name.toLowerCase()), is = bareThing(t);
     return [{ key: "thing:" + t.kind + ":" + t.id, group: "Items, spells and other options", name: t.name, note: kindName(t.kind), is,
-      there: dir => { const e = held(dir); if (e) return bareThing(e); const o = listed(dir); return o ? bareRule(o) === same(option) ? is : bareRule(o) : null; },
+      there: dir => { const e = held(dir); if (e) return bareThing(e); const o = among(dir); return o ? bareRule(o) === same(option) ? is : bareRule(o) : null; },
       fileIn: dir => held(dir) ? HOMEBREW : RULES,
       // what it needs comes along when the campaign has none of it; one that is there otherwise is a thing of the list of its own
       write(dir) {
@@ -167,7 +196,7 @@ function things(from, list, kept) {
       } }];
   });
 }
-const homebrewOnly = (to, from, list) => { const has = new Set([...(Array.isArray(list) ? list : []).filter(record), ...Creator.readHomebrew(from).entries].flatMap(e => [HomebrewBuilder.keyOf(e), e.kind + "/" + String(e.name).toLowerCase()])); return Creator.readHomebrew(to).entries.filter(e => !has.has(HomebrewBuilder.keyOf(e)) && !has.has(e.kind + "/" + e.name.toLowerCase())).map(e => e.name); };
+const homebrewOnly = (to, from, list) => { const has = new Set([...(Array.isArray(list) ? list : []).filter(record), ...homebrewIn(from)].flatMap(e => [HomebrewBuilder.keyOf(e), e.kind + "/" + String(e.name).toLowerCase()])); return homebrewIn(to).filter(e => !has.has(HomebrewBuilder.keyOf(e)) && !has.has(e.kind + "/" + e.name.toLowerCase())).map(e => e.name); };
 
 function materials(from) {
   const read = dir => { const raw = jsonOf(at(dir, RoomMaterials.FILE)); return raw && record(raw.rooms) ? raw : { version: 1, rooms: {} }; };
@@ -192,8 +221,8 @@ function maps(list, sent) {
       const rel = configAt(m.url), here = dir => fs.existsSync(at(dir, decodeURIComponent(m.url.slice(9))));
       return [{ key: "setup:" + m.url, group: "Maps", name: m.name, note: "its walls, doors, lights and grid", is: setupOf(m.setup), file: rel, there: dir => here(dir) ? setupOf(textOf(at(dir, rel))) : undefined, write: dir => setUp(dir, m.url, m.setup) }];
     }
-    const size = fs.statSync(m.file).size, print = sha(fs.readFileSync(m.file));
-    const find = dir => mapFiles(dir).find(f => { const p = at(dir, LAIRS + "/" + f); return fs.statSync(p).size === size && sha(fs.readFileSync(p)) === print; });
+    const size = fs.statSync(m.file).size, print = hashOf(m.file);
+    const find = dir => mapFiles(dir).find(f => { const p = at(dir, LAIRS + "/" + f); return fs.statSync(p).size === size && hashOf(p) === print; });
     return [{ key: "map:" + path.basename(m.file), group: "Maps", name: m.name, is: setupOf(m.setup), there: dir => { const f = find(dir); return f ? !m.setup ? "" : setupOf(textOf(at(dir, configAt(addressOf(LAIRS + "/" + f))))) : null; }, fileIn: dir => { const f = find(dir); return f && configAt(addressOf(LAIRS + "/" + f)); },
       write(dir) {
         let f = find(dir);
@@ -217,7 +246,8 @@ function everything(from, game, { kept = [], sent = () => {} } = {}) {
 // { items: [{ key, group, name, note?, change: "new" | "changed", newer }], only: names of what the campaign has and the game has not,
 //   kept: names of what was added to the game and cannot be used, seen }. newer: the library's own was written after the game began, so the game's may
 // be the older one. seen: a mark for send(), another one as soon as anything here is not as it was.
-function look({ from, to, game, since = 0 }) {
+function look(about) { lists = new Map(); try { return compare(about); } finally { lists = null; } }
+function compare({ from, to, game, since = 0 }) {
   const kept = [], items = [], mark = [], done = new Set();
   for (const t of everything(from, game, { kept })) {
     const there = t.there(to); if (there === undefined || there === t.is || done.has(t.key)) continue;
@@ -228,33 +258,45 @@ function look({ from, to, game, since = 0 }) {
   const only = [...materials(to), ...creatures(to), ...events(to), ...handouts(to), ...rules(to)].filter(t => t.there(from) === null).map(t => t.name).concat(homebrewOnly(to, from, game.entries));
   return { items, only, kept, seen: sha(JSON.stringify(mark)).slice(0, 32) };
 }
-// The things with these keys into the campaign at `to`. sessions: the folders of its Create sessions, which are written into the library when
-// they are saved: each gets the same, but keeps a thing that was changed there. drawings(dir, addressOf, sent): writes the drawings of the
-// maps that went. Everything is tried on a copy and checked before anything is changed. Answers { sent: names, left } (left: how many things
-// a Create session kept as they were).
-function send({ from, to, game, keys, seen, sessions = [], drawings }) {
+// Every file of a folder with its size and time: another text as soon as one was changed.
+const printsOf = dir => walk(dir).map(rel => printOf(rel, fs.statSync(at(dir, rel)))).join("\n");
+// The campaign at `to` copied to the folder `dir`, which is on the same disk and not in the library: { dir, prints } for send(). Whoever asked for
+// it takes the folder away afterwards, also when this fails.
+async function copyOf(to, dir) {
+  const prints = printsOf(to);
+  try {
+    for (const rel of walk(to)) { const file = at(dir, rel); await fs.promises.mkdir(path.dirname(file), { recursive: true }); await fs.promises.copyFile(at(to, rel), file); }
+  } catch (e) { if (e.code === "ENOENT") refuse("The campaign was changed meanwhile. Look at the list again.", "CHANGED"); throw e; }
+  return { dir, prints };
+}
+// The things with these keys into the campaign at `to`. copy: what copyOf() gave; it becomes the campaign, and what was the campaign is left in
+// its place. sessions: the folders of its Create sessions, which are written into the library when they are saved: each gets the same, but
+// keeps a thing that was changed there. drawings(dir, addressOf): writes the drawings of the maps that went. make(fill): for a new campaign
+// instead, which it makes of the copy; fill(dir) puts the things into that one before it is in the library. Everything is checked before
+// anything is changed. Answers { sent: names, left } (left: how many things a Create session kept as they were).
+function send({ from, to, game, keys, seen, copy, sessions = [], drawings, make }) {
   if (!Array.isArray(keys) || !keys.length || !keys.every(k => typeof k === "string")) refuse("Tick at least one thing.", "BAD_REQUEST", 400);
-  const now = look({ from, to, game }); if (now.seen !== seen) refuse("Something was changed meanwhile. Look at the list again.", "CHANGED");
+  const now = look({ from, to, game }); if (now.seen !== seen || copy.prints !== printsOf(to)) refuse("Something was changed meanwhile. Look at the list again.", "CHANGED");
   const want = new Set(keys), offered = new Set(now.items.map(i => i.key)); if (keys.some(k => !offered.has(k))) refuse("That is not in the list any more. Look at it again.", "CHANGED");
   const urls = new Map(), all = everything(from, game, { sent: (dir, was, is) => { if (!urls.has(dir)) urls.set(dir, new Map()); urls.get(dir).set(was, is); } }).filter(t => want.has(t.key));
-  const into = (dir, list) => { for (const t of list) t.write(dir); if (drawings && urls.has(dir)) drawings(dir, urls.get(dir)); };
-  const stage = to + ".save-" + crypto.randomBytes(4).toString("hex");
-  try {
-    copyPack(to, stage);
-    const before = new Set(Creator.validatePack(stage).errors); into(stage, all);
-    const wrong = Creator.validatePack(stage).errors.filter(e => !before.has(e)); if (wrong.length) refuse("The campaign could not be used with this in it: " + wrong[0]);
-    const raw = JSON.parse(fs.readFileSync(at(stage, "campaign.json"), "utf8")); Creator.writeJson(at(stage, "campaign.json"), { ...raw, updatedAt: new Date().toISOString() });
-    // the Create sessions first: when it stops here they only have more than the library, and the DM can do it again
-    const was = new Map(all.map(t => [t.key, t.there(to)])); let left = 0;
-    for (const dir of sessions) {
-      const mine = all.filter(t => { const has = t.there(dir); if (has === t.is) return false; if (has === was.get(t.key)) return true; left++; return false; });
-      into(dir, mine);
-    }
-    const old = to + ".old-" + crypto.randomBytes(4).toString("hex"); fs.renameSync(to, old);
-    try { fs.renameSync(stage, to); } catch (e) { fs.renameSync(old, to); throw e; }
-    try { fs.rmSync(old, { recursive: true, force: true }); } catch {} // the library tidies it when it is next read
-    return { sent: all.map(t => t.name), left };
-  } catch (e) { fs.rmSync(stage, { recursive: true, force: true }); throw e; }
+  const into = (dir, list) => { const options = list.filter(t => /^(rule|thing):/.test(t.key)); for (const t of list) if (!options.includes(t)) t.write(dir); if (options.length) Creator.together(dir, () => { for (const t of options) t.write(dir); }); if (drawings && urls.has(dir)) drawings(dir, urls.get(dir)); };
+  const fill = dir => {
+    const before = new Set(Creator.validatePack(dir).errors); into(dir, all);
+    const wrong = Creator.validatePack(dir).errors.filter(e => !before.has(e)); if (wrong.length) refuse("The campaign could not be used with this in it: " + wrong[0]);
+  };
+  if (make) { make(fill); return { sent: all.map(t => t.name), left: 0 }; }
+  fill(copy.dir);
+  const raw = JSON.parse(fs.readFileSync(at(copy.dir, "campaign.json"), "utf8")); Creator.writeJson(at(copy.dir, "campaign.json"), { ...raw, updatedAt: new Date().toISOString() });
+  // the Create sessions first: when it stops here they only have more than the library, and the DM can do it again
+  const was = new Map(all.map(t => [t.key, t.there(to)])); let left = 0;
+  for (const dir of sessions) {
+    const mine = all.filter(t => { const has = t.there(dir); if (has === t.is) return false; if (has === was.get(t.key)) return true; left++; return false; });
+    into(dir, mine);
+  }
+  const old = to + ".old-" + crypto.randomBytes(4).toString("hex"); moveFolder(to, old);
+  try { moveFolder(copy.dir, to); } catch (e) { moveFolder(old, to); throw e; }
+  try { fs.renameSync(old, copy.dir); } catch {} // out of the library, or the library tidies it when it is next read
+  return { sent: all.map(t => t.name), left };
 }
 // The drawings of maps that went into a campaign folder, beside those it has. projects: as map-drafts.js pack() gives them
 function writeDrawings(dir, projects) {
@@ -262,4 +304,4 @@ function writeDrawings(dir, projects) {
   const ids = new Set(projects.map(p => p.id)), travel = Pack.travel(dir);
   Pack.write(dir, [...Pack.read(dir).filter(p => !ids.has(p.id)), ...projects], travel);
 }
-module.exports = { look, send, writeDrawings };
+module.exports = { look, warm, copyOf, send, writeDrawings };
