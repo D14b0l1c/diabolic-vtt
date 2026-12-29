@@ -46,17 +46,17 @@ test("every text is there, in the table and in the image", () => {
 test("the source code is what Alpine built from, checked, and only of the packages that ask for it", { skip: spawnSync("tar", ["--version"], { encoding: "utf8" }).stdout?.includes("GNU") ? false : "needs GNU tar" }, async t => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "dvtt-sources-")); t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   const sha = b => crypto.createHash("sha512").update(b).digest("hex"), archive = Buffer.from("the source"), patch = Buffer.from("a patch");
-  const recipe = (sum, version = "1.0.0") => {
-    const at = path.join(dir, "aports"), folder = path.join(at, "aports-x", "main", "busybox"); fs.rmSync(at, { recursive: true, force: true }); fs.mkdirSync(folder, { recursive: true });
+  const recipeOf = (sum, version = "1.0.0") => {
+    const at = path.join(dir, "aports"), folder = path.join(at, "aports", "main", "busybox"); fs.rmSync(at, { recursive: true, force: true }); fs.mkdirSync(folder, { recursive: true });
     fs.writeFileSync(path.join(folder, "fix.patch"), patch); fs.writeFileSync(path.join(folder, "APKBUILD"), `pkgname=busybox\npkgver=${version}\npkgrel=2\ntouch /tmp/never\nsha512sums="\n${sum}  busybox-1.0.0.tar.bz2\n${sha(patch)}  fix.patch\n"\n`);
-    return execFileSync("tar", ["-czf", "-", "-C", at, "aports-x"]);
+    return execFileSync("tar", ["-cf", "-", "-C", at, "aports"]);
   };
-  const run = async tgz => { const asked = [], to = fs.mkdtempSync(path.join(dir, "to-")); return { made: await Sources.collect({ founds: [found("x64"), found("arm64")], dir: to, get: async url => { asked.push(url); return url.includes("gitlab") ? tgz : archive; } }), asked, to }; };
-  const r = await run(recipe(sha(archive)));
+  const run = async folder => { const asked = [], to = fs.mkdtempSync(path.join(dir, "to-")); return { made: await Sources.collect({ founds: [found("x64"), found("arm64")], dir: to, recipe: (commit, origin) => { asked.push(origin + " " + commit); return folder; }, get: async url => { asked.push(url); return archive; } }), asked, to }; };
+  const r = await run(recipeOf(sha(archive)));
   assert.deepEqual(r.made, ["busybox-1.0.0-r2"], "once for both packages and both processors, and zlib does not ask for it");
-  assert.deepEqual(r.asked, ["https://gitlab.alpinelinux.org/alpine/aports/-/archive/" + RECIPE + "/aports-" + RECIPE + ".tar.gz?path=main/busybox", "https://distfiles.alpinelinux.org/distfiles/v3.25/busybox-1.0.0.tar.bz2"]);
-  assert.deepEqual(fs.readdirSync(path.join(r.to, "busybox-1.0.0-r2")).sort(), ["aports-busybox.tar.gz", "busybox-1.0.0.tar.bz2"]); assert.match(fs.readFileSync(path.join(r.to, "README.txt"), "utf8"), /ssl_client \(GPL-2\.0-only\)/);
-  await assert.rejects(run(recipe(sha("another"))), /not the file Alpine built from/);
-  await assert.rejects(run(recipe(sha(archive), "1.0.1")), /is of 1\.0\.1-r2/);
+  assert.deepEqual(r.asked, ["busybox " + RECIPE, "https://distfiles.alpinelinux.org/distfiles/v3.25/busybox-1.0.0.tar.bz2"]);
+  assert.deepEqual(fs.readdirSync(path.join(r.to, "busybox-1.0.0-r2")).sort(), ["aports-busybox.tar", "busybox-1.0.0.tar.bz2"]); assert.match(fs.readFileSync(path.join(r.to, "README.txt"), "utf8"), /ssl_client \(GPL-2\.0-only\)/);
+  await assert.rejects(run(recipeOf(sha("another"))), /not the file Alpine built from/);
+  await assert.rejects(run(recipeOf(sha(archive), "1.0.1")), /is of 1\.0\.1-r2/);
   assert.throws(() => Sources.checksums('sha512sums="\n' + "a".repeat(128) + '  ../../etc/passwd\n"'), /cannot be read/);
 });
