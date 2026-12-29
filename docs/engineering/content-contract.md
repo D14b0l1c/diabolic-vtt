@@ -2,7 +2,7 @@
 
 One file format, one way to name things and one way to name an exact version of them, for everything people make for the tabletop: weapons, spells, monsters, maps and whole collections. The code is `app/engine/content-contract.js`; its tests are `app/tests/content-contract.test.js`, with example packs in `app/tests/fixtures/content-contract/`.
 
-**Status.** The module exists and is tested. The server uses it to read [the collections a campaign names](#the-collections-a-campaign-names), and its pinned references and license check for [hero files](../hero-files.md#where-entries-come-from). The [Workshop](../workshop.md) reads, installs and exports homebrew with it. The [database](sqlite-foundation.md#content) can keep packs, and the application's own collections can be [made into packs](sqlite-foundation.md#the-applications-own-collections) for it, but it is switched off. Parts marked *(not built)* describe what is planned.
+**Status.** The module exists and is tested. The server uses it to read [the collections a campaign names](#the-collections-a-campaign-names), and its pinned references and license check for [hero files](../hero-files.md#where-entries-come-from). The [Workshop](../workshop.md) reads, installs and exports homebrew with it. The [database](sqlite-foundation.md#content) keeps packs, the application's own collections among them, on a server where it is switched on; it is off by default. Parts marked *(not built)* describe what is planned.
 
 ## A pack
 
@@ -37,7 +37,7 @@ A pack is one JSON file that holds one collection.
 | `packVersion` | Required. Your label for this version, such as `1.0.0`: letters, digits, `.`, `-`, `+`, `_`, at most 40. |
 | `ruleset` | Required. Files are written with `5e-2014`; `dnd-5e-2014` is read as the same. Any other is refused. |
 | `license` | Optional, see [Licenses](#licenses). |
-| `dependencies` | Optional: the collections this one needs. `versions` is one exact label or a list; ranges such as `^1.0` are not read. `required` is true unless you say false. Both sides must be for the same ruleset; that and whether they are there are checked at installation *(not built)*. |
+| `dependencies` | Optional: the collections this one needs. `versions` is one exact label or a list; ranges such as `^1.0` are not read. `required` is true unless you say false. Both sides must be for the same ruleset; that and whether they are there are checked at installation. |
 | `assets` | Optional: a record of each picture or other file. Digest, type and size in bytes always; width and height for `image/...`. The record is a claim: whoever stores the file checks it, and decides which types are allowed *(not built)*. |
 | `entries` | Required, may be empty: `kind`, `id` (at most 60 characters), `name` (at most 120), `data` (an object), and optionally `dmOnly`. Leaving `dmOnly` out means the author does not ask to hide the entry; a kind may still be shown to the DM only. |
 
@@ -65,7 +65,7 @@ The `data` of a `monster` entry has one of three forms. The contract carries all
 - A picture is an asset of the pack. A path inside `profile`, such as `token`, still means a file of the campaign and is a hint, as `file` is.
 - Lore, loot, encounters and the names of a creature's forms stay with the campaign, which [names the collection](#the-collections-a-campaign-names) as something it needs.
 
-*(Not built: checking the last two forms in the monster builder, and playing any monster from a pack.)*
+The Workshop and the builders play a monster of the first form. The other two are only for the application's own collections; the monster builder does not check them.
 
 Some monsters also have a class. A stat block may say it in `class` ("wizard") and `classLevel` (1 to 20, only beside `class`); a profile says it beside `profile`, in the same two fields. Nearly all have none.
 
@@ -103,10 +103,10 @@ A campaign owns no collection and needs none. In `campaign.json` it may name tho
 - A row is written as in `dependencies`, with the same rules and codes, except that `versions` may be left out: any version will do. `required` is true unless you say false; false means suggested. At most 200 rows, each collection once. The collection is for the campaign's own ruleset.
 - `checkCollections(list)` answers `{ collections, findings }`. An error leaves out its row and never refuses the campaign. `campaign-manifest.js` passes the findings on as plain warnings; a campaign without the field reads as it always did, and an older server ignores the field.
 - `resolve(collections, ruleset, available)` of `app/engine/campaign-collections.js` compares the rows with what there is and answers `{ collections, findings }`. Each row has a `state`: `met`, `missing`, `other-version` or `other-ruleset`. A later version of a shipped collection that holds the one you name whole is `met` too. A required one that is not met is a warning: `DEPENDENCY_MISSING`, `DEPENDENCY_VERSION` or `DEPENDENCY_RULESET`. A suggested one only has its state.
-- `available` is handed in. The server gives `builtIn()`, the collections that come with the application: `winter-wonderland` only where its campaign came with the server, because its files lie there. What `listCollections` of the database answers has the same shape *(not built: the server does not open the database, so a homebrew collection is always missing)*.
+- `available` is handed in. The server gives `builtIn()`, the collections that come with the application: `winter-wonderland` only where its campaign came with the server, because its files lie there. What `listCollections` of the database answers has the same shape *(not built: the server does not ask the database here, so a homebrew collection always counts as missing)*.
 - `setCampaignFromManifest(manifest, { principal, creatorId, choose })` of `app/storage/repositories/content.js` writes the list to the database: the newest accepted release for a collection named with versions, none for one named without. What is not met is left out with a finding, and so is an id that two people chose, unless `choose` says which is meant (`DEPENDENCY_AMBIGUOUS`). `campaign.json` stays the record of what the campaign asks for *(not used by the server yet)*.
 
-*(Not built: nothing in play uses a collection, so nothing is refused when one is missing.)*
+Nothing is refused when a collection is missing, because a campaign is played from its folder. On a server that plays from the database each game also points at [the collections it uses](sqlite-foundation.md#in-the-games-of-a-server).
 ## Effects and links
 
 An entry of any kind may say in `data` what it does, and which entries it goes with. `app/engine/content-effects.js` checks these fields; [their words](../import-formats.md#what-a-thing-does) are the same for every kind.
@@ -200,7 +200,7 @@ The tests hold the digests of the example packs. If one changes, every release m
 | `not-allowed` | yes | no |
 | `unknown`, or missing | yes | no |
 
-An asset does not take over the pack's license. `mayRedistribute(license)` answers the last column. Packs, exports and shared campaigns must ask it for the pack and each asset *(not built)*. The record is what the author says, not proof of a right. A pack may not hold text from a rulebook outside the System Reference Document unless its owner allows it.
+An asset does not take over the pack's license. `mayRedistribute(license)` answers the last column. Packs, exports and shared campaigns must ask it for the pack and each asset. Exports of homebrew and hero files do; exports of a campaign do not yet. The record is what the author says, not proof of a right. A pack may not hold text from a rulebook outside the System Reference Document unless its owner allows it.
 
 ## In the database
 

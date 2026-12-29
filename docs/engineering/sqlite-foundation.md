@@ -189,11 +189,10 @@ A refusal is an answer, not an error: `status: "refused"` and findings of the co
 | `RULESET_MISMATCH` | The parts are for different rulesets. |
 | `KEY_CONFLICT` | Two collections of a game have this key. Choose one. |
 
-**Not built yet:** anything in the server that uses this; storing or serving the files themselves
+**Not built yet:** storing or serving the files themselves
 (`recordAsset` only takes note of one that is stored); readers of the references inside `data`, which each builder brings; previews and
-drafts; switching a collection off for new games; removing collections, unused files or old receipts. A game has to be in `games` before
-it can use a release, but nothing chooses releases for the games that were copied in, and a hero that keeps an older release than its game
-does not yet keep it readable.
+drafts; switching a collection off for new games; removing collections that somebody installed, unused files or old receipts. A game has to be in `games` before
+it can use a release. A hero that keeps an older release than its game does not yet keep it readable.
 
 ### A table for each kind
 
