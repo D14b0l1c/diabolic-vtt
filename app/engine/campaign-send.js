@@ -3,7 +3,7 @@
 // (docs/campaign-creator.md, "Into the library"). A game plays its own copy of its campaign, so nothing goes there by itself.
 //   look()  the things that differ between the game and the campaign, each with a key
 //   send()  the chosen ones into the campaign's folder, and into the Create sessions that write that folder again when they are saved
-//   copyOf()  the campaign's folder copied for send(), a file at a time, while the game goes on: the one part that takes long
+// The campaign's folder is copied for send() beforehand, a file at a time, while the game goes on (game-library.js copyOf): the one part that takes long.
 // Only what belongs to a campaign is looked at: its settings, creatures, handouts, events, goals, rules options, what belongs to each
 // map, and maps with their setups. Never the live game: tokens, heroes, hit points, chat, explored ground, keys. Nothing is ever
 // taken out of the campaign: what the game does not have is only named, since it may have come to the library after the game began.
@@ -21,7 +21,7 @@ const HomebrewBuilder = require("./homebrew-builder.js");
 const MapConfiguration = require("./map-configuration.js");
 const Pack = require("./map-atlas-pack.js");
 const RoomMaterials = require("./room-materials.js");
-const { walk, moveFolder } = require("./game-library.js");
+const { printOf, printsOf, copyOf, moveFolder } = require("./game-library.js");
 
 const record = v => v !== null && typeof v === "object" && !Array.isArray(v);
 const sha = v => crypto.createHash("sha256").update(v).digest("hex");
@@ -35,7 +35,6 @@ const timeOf = file => { try { return fs.statSync(file).mtimeMs; } catch { retur
 const refuse = (message, code = "NOT_USABLE", status = 409) => { throw new Creator.CreatorError(message, code, status); };
 // Whether a picture is the same is asked of every picture at every look: its hash is kept for as long as the file is the same one.
 const HASHES = 5000, hashes = new Map();
-const printOf = (file, s) => file + "\n" + [s.size, s.mtimeMs, s.ino].join(" ");
 const keepHash = (key, h) => { if (hashes.size >= HASHES) hashes.clear(); hashes.set(key, h); return h; };
 function hashOf(file) { // null: there is none
   let s; try { s = fs.statSync(file); } catch (e) { if (e.code === "ENOENT") return null; throw e; }
@@ -258,17 +257,6 @@ function compare({ from, to, game, since = 0 }) {
   const only = [...materials(to), ...creatures(to), ...events(to), ...handouts(to), ...rules(to)].filter(t => t.there(from) === null).map(t => t.name).concat(homebrewOnly(to, from, game.entries));
   return { items, only, kept, seen: sha(JSON.stringify(mark)).slice(0, 32) };
 }
-// Every file of a folder with its size and time: another text as soon as one was changed.
-const printsOf = dir => walk(dir).map(rel => printOf(rel, fs.statSync(at(dir, rel)))).join("\n");
-// The campaign at `to` copied to the folder `dir`, which is on the same disk and not in the library: { dir, prints } for send(). Whoever asked for
-// it takes the folder away afterwards, also when this fails.
-async function copyOf(to, dir) {
-  const prints = printsOf(to);
-  try {
-    for (const rel of walk(to)) { const file = at(dir, rel); await fs.promises.mkdir(path.dirname(file), { recursive: true }); await fs.promises.copyFile(at(to, rel), file); }
-  } catch (e) { if (e.code === "ENOENT") refuse("The campaign was changed meanwhile. Look at the list again.", "CHANGED"); throw e; }
-  return { dir, prints };
-}
 // The things with these keys into the campaign at `to`. copy: what copyOf() gave; it becomes the campaign, and what was the campaign is left in
 // its place. sessions: the folders of its Create sessions, which are written into the library when they are saved: each gets the same, but
 // keeps a thing that was changed there. drawings(dir, addressOf): writes the drawings of the maps that went. make(fill): for a new campaign
@@ -304,4 +292,4 @@ function writeDrawings(dir, projects) {
   const ids = new Set(projects.map(p => p.id)), travel = Pack.travel(dir);
   Pack.write(dir, [...Pack.read(dir).filter(p => !ids.has(p.id)), ...projects], travel);
 }
-module.exports = { look, warm, copyOf, send, writeDrawings };
+module.exports = { look, warm, send, writeDrawings };

@@ -317,3 +317,9 @@ test("a token's place and size are always numbers inside the map: add, move and 
   const saved = await f.saved(s => s.tokens.length === (5));
   for (const one of saved.tokens) sane(one);
 });
+
+test("a connection stays open between two actions some seconds apart", { timeout: 30000 }, async t => {
+  const f = await fixture(t), { port } = new URL(f.base), agent = new http.Agent({ keepAlive: true, maxSockets: 1 }); t.after(() => agent.destroy());
+  const get = () => new Promise((done, fail) => http.get({ port, host: "127.0.0.1", path: "/api/health", agent }, r => { const { localPort } = r.socket; r.resume().on("end", () => done(localPort)); }).on("error", fail));
+  const first = await get(); await new Promise(r => setTimeout(r, 7000)); assert.equal(await get(), first, "the same connection");
+});

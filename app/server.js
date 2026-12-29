@@ -12667,7 +12667,8 @@ const handleRequest = (req, res) => {
   mapStore.answerAfter(res, e => fail(res, e.code === "STORAGE_FULL" ? 507 : 500, e.code === "STORAGE_FULL" ? "STORAGE_FULL" : "SAVE_FAILED", "The maps could not be saved, so they are as they were before. " + (e.code === "STORAGE_FULL" ? "The server's disk is full." : "Try again in a moment.")));
   mapStore.hold(maps.ids).then(letGo => { if (res.destroyed) return letGo(); res.once("close", letGo); go(); }, e => { if (!maps.must) return go(); if (!res.destroyed) fail(res, 503, "TRY_AGAIN", MAPS_AWAY); });
 };
-http.createServer(handleRequest).on("checkContinue", handleRequest).on("clientError", (e, socket) => { try { socket.destroy(); } catch {} }) // a request that is not HTTP at all
+// keepAliveTimeout: with Node's 5 s a screen that acts every few seconds can send its next action on a connection just being closed, and it is lost
+http.createServer({ keepAliveTimeout: 65000 }, handleRequest).on("checkContinue", handleRequest).on("clientError", (e, socket) => { try { socket.destroy(); } catch {} }) // a request that is not HTTP at all
   .listen(PORT, function () { console.log(`${TITLE} on :${this.address().port} (content ${CONTENT}) Diabolic VTT ${APP.version}${APP.build ? " build " + APP.build : ""}`); });
 // API versioning (docs/versioning.md): every /api answer says the API generation it speaks in API-Version. A request that leans
 // on something deprecated is still answered as before, with Deprecation: true and a Warning that says what to send instead.
@@ -14514,13 +14515,13 @@ function manageRoute(req, res, url, p, post) {
   if (from && !from.dm) return refuse(403, "DM_REQUIRED", "Only the DM can change saved games and campaigns.");
   const change = fn => post(input => {
     const seated = seatedDM(req, url); if (seated) return refuse(409, "DM_SEATED", seatTaken(seated));
-    try { return fn(input); }
-    catch (e) {
-      if (e.refused) return refuse(e.status, e.code, e.message);
-      console.error("The library could not be changed (" + p + ")", e);
-      return refuse(e.code === "ENOSPC" ? 507 : 500, "LIBRARY_FAILED", (e.code === "ENOSPC" ? "The server's disk is full." : "The server could not do that.") + " Nothing was changed. The server's log says why.");
-    }
+    try { return fn(input); } catch (e) { return failed(e); }
   });
+  const failed = e => {
+    if (e.refused) return refuse(e.status, e.code, e.message);
+    console.error("The library could not be changed (" + p + ")", e);
+    return refuse(e.code === "ENOSPC" ? 507 : 500, "LIBRARY_FAILED", (e.code === "ENOSPC" ? "The server's disk is full." : "The server could not do that.") + " Nothing was changed. The server's log says why.");
+  };
   const title = v => v === undefined || typeof v === "string"; // a name that is not words is refused, never guessed at
   const badName = () => refuse(400, "BAD_NAME", "The name must be text.");
 
@@ -14535,9 +14536,12 @@ function manageRoute(req, res, url, p, post) {
     });
     if (p === "/api/library/campaigns/duplicate") return change(input => {
       if (!title(input.title)) return badName();
-      const c = library.duplicateCampaign(input.ref, input.title);
-      console.log("Campaign " + c.ref + " made as a copy of " + input.ref + ".");
-      return json(201, { campaign: GameLibrary.publicCampaign(c) });
+      const was = library.campaign(input.ref); if (!was) return refuse(404, "NO_CAMPAIGN", "There is no such campaign in the library.");
+      return campaignTurn(() => withCopy(was.dir, copy => {
+        const c = library.duplicateCampaign(was.ref, input.title, { copy });
+        console.log("Campaign " + c.ref + " made as a copy of " + input.ref + ".");
+        return json(201, { campaign: GameLibrary.publicCampaign(c) });
+      })).catch(failed);
     });
     if (p === "/api/library/campaigns/delete") return change(input => {
       const c = library.deleteCampaign(input.ref);
@@ -14659,6 +14663,21 @@ function creatorRoute(req, res, url, p) {
 // POST puts the chosen things there, or into a new campaign that is a copy of it. Only when the DM asks: a game never changes the library by itself.
 // The pictures are read and the campaign is copied while the game goes on; everything is looked at again after that, in one go with the change.
 let keeping = false; // one at a time
+// A whole campaign is read and written while the game goes on: copies and exports one after another, so that they don't fill the disk together.
+let campaignTurns = Promise.resolve();
+const campaignTurn = work => { const done = campaignTurns.then(work); campaignTurns = done.catch(() => {}); return done; };
+// work(copy) with a copy of a campaign's folder that is not in the library (game-library.js copyOf). What work leaves of it is removed afterwards.
+async function withCopy(dir, work) {
+  const aside = path.join(DATA, ".campaign-copy-" + crypto.randomBytes(6).toString("hex"));
+  try { return await work(await GameLibrary.copyOf(dir, aside)); }
+  finally { fs.promises.rm(aside, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }).catch(e => console.error("The folder " + path.basename(aside) + " is removed at the next start (" + e.code + ").")); }
+}
+// The part of such work that looks at the running game or changes it, when the rest is done: from the database in a turn of its own.
+async function asTurn(work) {
+  let out, wrong = null; const act = () => { try { out = work(); } catch (e) { wrong = e; } };
+  if (PLAY) { const { ok, error } = await PLAY.turn({ work: act, must: true }); if (!ok) throw error; } else act();
+  if (wrong) throw wrong; return out;
+}
 function intoLibrary(req, res, url, { json, refuse, guard }) {
   const rec = GAME_RECORD, later = work => work().catch(e => guard(() => { throw e; }));
   if (rec.mode === "authoring") return refuse(409, "CREATE_SESSION", "This is a Create session. Save to library puts all of it into its campaign.");
@@ -14686,21 +14705,23 @@ function intoLibrary(req, res, url, { json, refuse, guard }) {
       const went = new Set(urls.values()), there = u => u.startsWith("/content/") && fs.existsSync(safeJoin(dir, decodeURIComponent(u.slice(9))) || "") ? u : null;
       CampaignSend.writeDrawings(dir, mapDrafts.pack(GAME_ID, u => urls.get(u) || there(u)).filter(d => d.boards.some(x => x.published && went.has(x.published.map))));
     } : undefined;
-    const aside = path.join(DATA, ".campaign-copy-" + crypto.randomBytes(6).toString("hex")); keeping = true;
+    keeping = true;
     return later(async () => {
       try {
         await CampaignSend.warm(about(c));
         if (GAME_RECORD && GAME_RECORD.id === rec.id && CampaignSend.look(about(c)).seen !== input.seen) return refuse(409, "CHANGED", "Something was changed meanwhile. Look at the list again."); // before the long part
-        const copy = await CampaignSend.copyOf(c.dir, aside);
-        if (!sameGame()) return; const now = inLibrary(); if (!now) return;
-        let target = now;
-        const how = input.to === "new" ? { make: fill => { target = library.duplicateCampaign(now.ref, input.title, { copy: copy.dir, fill }); } }
-          : { sessions: library.games().filter(g => g.mode === "authoring" && g.campaign.ref === now.ref && (g.campaign.templateVersion ?? 0) === (now.templateVersion ?? 0)).map(g => library.contentDir(g)) };
-        const out = CampaignSend.send({ ...about(now), keys: input.keys, seen: input.seen, copy, drawings, ...how });
-        console.log(out.sent.length + " thing(s) of game " + GAME_ID + " put into the campaign " + target.ref + ".");
-        return json(200, { campaign: GameLibrary.publicCampaign(library.campaign(target.ref)), ...out });
+        const done = await withCopy(c.dir, copy => asTurn(() => {
+          if (!sameGame()) return; const now = inLibrary(); if (!now) return;
+          let target = now;
+          const how = input.to === "new" ? { make: fill => { target = library.duplicateCampaign(now.ref, input.title, { copy, fill }); } }
+            : { sessions: library.games().filter(g => g.mode === "authoring" && g.campaign.ref === now.ref && (g.campaign.templateVersion ?? 0) === (now.templateVersion ?? 0)).map(g => library.contentDir(g)) };
+          const out = CampaignSend.send({ ...about(now), keys: input.keys, seen: input.seen, copy, drawings, ...how });
+          console.log(out.sent.length + " thing(s) of game " + GAME_ID + " put into the campaign " + target.ref + ".");
+          return { campaign: GameLibrary.publicCampaign(library.campaign(target.ref)), ...out };
+        }));
+        return done && json(200, done);
       } catch (e) { if (e.refused) return refuse(e.status, e.code, e.message); throw e; }
-      finally { keeping = false; fs.promises.rm(aside, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }).catch(e => console.error("The folder " + path.basename(aside) + " is removed at the next start (" + e.code + ").")); }
+      finally { keeping = false; }
     });
   });
 }
@@ -14749,13 +14770,16 @@ function libraryPackageRoute(req, res, url, p) {
   const tmp = path.join(DATA, ".export-" + crypto.randomBytes(6).toString("hex") + ".zip");
   // a pack without campaign.json (the Halloween campaign): its export says how it plays, as a copy of it does
   const manifest = CampaignManifest.unwritten({ ...c, schemaVersion: GameLibrary.SCHEMA_VERSION });
-  try { const out = CampaignPackage.exportZip(c.dir, tmp, { top: c.id, manifest }); if (out.left.length) console.log("Campaign " + c.ref + " exported without " + out.left.length + " file(s) a campaign does not have (" + out.left.slice(0, 3).join(", ") + ")."); }
-  catch (e) { try { fs.unlinkSync(tmp); } catch {} return e instanceof CampaignPackage.PackageError ? refuse(e.status, e.code, e.message) : (console.error("Campaign export failed", e), refuse(500, "SERVER", "The campaign could not be exported (" + e.message + ").")); }
-  res.writeHead(200, { "Content-Type": "application/zip", "Content-Length": fs.statSync(tmp).size, "Cache-Control": "no-store", "Content-Disposition": `attachment; filename="${c.id}.zip"`, "X-Content-Type-Options": "nosniff" });
-  const done = () => { try { fs.unlinkSync(tmp); } catch {} };
-  const file = fs.createReadStream(tmp).on("error", () => { res.destroy(); done(); }).on("close", done);
-  res.on("close", () => file.destroy()); // a download cancelled halfway must not leave the file behind
-  file.pipe(res);
+  return campaignTurn(async () => {
+    try { const out = await CampaignPackage.exportZipMeanwhile(c.dir, tmp, { top: c.id, manifest }); if (out.left.length) console.log("Campaign " + c.ref + " exported without " + out.left.length + " file(s) a campaign does not have (" + out.left.slice(0, 3).join(", ") + ")."); }
+    catch (e) { try { fs.unlinkSync(tmp); } catch {} return e instanceof CampaignPackage.PackageError ? refuse(e.status, e.code, e.message) : (console.error("Campaign export failed", e), refuse(500, "SERVER", "The campaign could not be exported (" + e.message + ").")); }
+    if (res.destroyed) return void fs.promises.rm(tmp, { force: true }).catch(() => {}); // whoever asked has left
+    res.writeHead(200, { "Content-Type": "application/zip", "Content-Length": fs.statSync(tmp).size, "Cache-Control": "no-store", "Content-Disposition": `attachment; filename="${c.id}.zip"`, "X-Content-Type-Options": "nosniff" });
+    const done = () => { try { fs.unlinkSync(tmp); } catch {} };
+    const file = fs.createReadStream(tmp).on("error", () => { res.destroy(); done(); }).on("close", done);
+    res.on("close", () => file.destroy()); // a download cancelled halfway must not leave the file behind
+    file.pipe(res);
+  }).catch(e => { console.error("Campaign export failed", e); res.destroy(); });
 }
 
 // A campaign pack can have changed while the server was stopped (or since a backup was taken). True when something changed.
