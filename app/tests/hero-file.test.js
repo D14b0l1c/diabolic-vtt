@@ -89,6 +89,17 @@ test("a file says which version of which collection an entry is from, and keeps 
   assert.doesNotMatch(HeroFile.credits(there, () => PIER)[0], /another version/);
 });
 
+test("a saved hero keeps what it carries of a collection that is switched off or gone when it is saved again", () => {
+  const b = rogue(BLADE.id); b.equipment.push({ id: LENS });
+  const sheet = { id: "hero-1", name: "R", build: BuildSheet.cleanBuild(b) }, there = BuildSheet.catalogsFor(srd, [BLADE, HOOK]), gone = BuildSheet.catalogsFor(srd, [BLADE]);
+  const origin = id => (id.startsWith("custom:") ? { game: "main" } : PIER), none = id => (id.startsWith("custom:") ? { game: "main" } : null);
+  const first = HeroFile.carry(sheet, there, origin), again = HeroFile.carry(sheet, gone, none, first);
+  assert.deepEqual(HeroFile.contentOf(again), HeroFile.contentOf(first)); assert.deepEqual(HeroFile.missing(again, gone), []);
+  assert.deepEqual(HeroFile.missing(HeroFile.carry(sheet, gone, none), gone).map(m => m.id), [LENS], "with nothing saved before there is nothing to keep");
+  const bare = { ...sheet, build: BuildSheet.cleanBuild(rogue(BLADE.id)) };
+  assert.ok(!JSON.stringify(HeroFile.carry(bare, gone, none, first)).includes(LENS), "what the hero gave away is not kept");
+});
+
 test("a race, background or subclass chosen from a collection is on record too", () => {
   const sub = "hb-pier-nights:class:way-of-the-tide";
   const b = build({ race: { id: "tidefolk", ref: "hb-pier-nights:race:tidefolk", custom: { name: "Tidefolk" } }, backgroundId: "dockhand", advancement: [{ classId: "fighter" }, { classId: "fighter" }, { classId: "fighter" }], subclasses: { fighter: "way-of-the-tide" },

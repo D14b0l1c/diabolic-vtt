@@ -74,7 +74,24 @@ function write(sheet, list, record, derive) {
   }
   return { changed, record: Object.keys(now).length ? now : null };
 }
+// A copy of the sheet as it would be with no candy. Only what the candy did is taken off its numbers: they are not worked out anew, because what
+// else they rest on may not be there at this moment (a homebrew collection that is switched off, or not read yet when the server starts).
+function without(sheet, record, derive) {
+  const copy = JSON.parse(JSON.stringify(sheet));
+  if (!sheet.build) { write(copy, [], record, derive); return copy; }
+  const eaten = JSON.parse(JSON.stringify(sheet)); derive(eaten); write(copy, [], record, derive);
+  const plain = v => !!v && typeof v === "object" && !Array.isArray(v);
+  const less = (now, a, b) => { // now: on the sheet; a: worked out with the candy; b: without it
+    if (same(a, b)) return now;
+    if (Number.isFinite(now) && Number.isFinite(a) && Number.isFinite(b)) return now + b - a;
+    if (Array.isArray(now) && Array.isArray(a) && Array.isArray(b) && now.length === a.length && a.length === b.length) return now.map((v, i) => less(v, a[i], b[i]));
+    if (plain(now) && plain(a) && plain(b)) return Object.fromEntries(Object.keys(now).map(k => [k, less(now[k], a[k], b[k])]));
+    return b;
+  };
+  for (const k of Object.keys(sheet)) if (!["build", "hp", "hpMax"].includes(k)) { const v = less(sheet[k], eaten[k], copy[k]); if (v === undefined) delete copy[k]; else copy[k] = v; }
+  return copy;
+}
 // what a hand-filled sheet has no number for, as the table's own rolls read it
 const attackOf = list => sumOf(list, "attack"), critOf = list => bound(20 + sumOf(list, "criticalThreshold"), 2, 20);
 const marked = sheet => !!(sheet && sheet.build && Array.isArray(sheet.build.effects) && sheet.build.effects.some(e => e && String(e.id).startsWith(MARK)));
-module.exports = Object.freeze({ treats, tricks, write, attackOf, critOf, marked });
+module.exports = Object.freeze({ treats, tricks, write, without, attackOf, critOf, marked });

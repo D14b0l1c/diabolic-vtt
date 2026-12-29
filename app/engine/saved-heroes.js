@@ -96,7 +96,7 @@ function create({ dir, warn = () => {}, keptIn = null, alsoIn = null }) {
     if (!old && [...all().values()].filter(e => !e.removed).length >= LIMIT) return;
     if (name && !fs.existsSync(path.join(PICTURES, name))) { fs.mkdirSync(PICTURES, { recursive: true }); SafeWrite.replaceFile(path.join(PICTURES, name), fs.readFileSync(picture.file), { retries: 20 }); }
     keep({ version: 1, id: sheet.id, player: String(player || ""), gameName: String(game.name || ""), updatedAt: now.toISOString(),
-      picture: name, token, sheet: pack(carried), seen: { ...(old && old.seen), [game.id]: hash }, ...(old && old.waiting ? { waiting: old.waiting } : {}) });
+      picture: name, token, sheet: pack(carried, old && old.sheet), seen: { ...(old && old.seen), [game.id]: hash }, ...(old && old.waiting ? { waiting: old.waiting } : {}) });
     if (old && old.picture !== name) sweep(old.picture);
   }
 

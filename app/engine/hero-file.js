@@ -63,7 +63,8 @@ function copied(build) {
 // origin(id): what this game knows of an entry, { release, digest } or { game } or { campaign }, with { source, version, license }, or
 // null. It is asked only for what the hero takes from this game now: an entry the build already holds keeps the origin it came with.
 // A build with no room (its size limit) goes without the origins, or stays as it was: the reader is then told what is missing.
-function carry(sheet, catalogs, origin = () => null) {
+// before: the hero as it was saved earlier. What it carries of an entry that is not there now (its collection is switched off or gone) stays with it.
+function carry(sheet, catalogs, origin = () => null, before = null) {
   if (!isObj(sheet) || !isObj(sheet.build)) return sheet;
   const custom = clone(isObj(sheet.build.custom) ? sheet.build.custom : {}), used = uses(sheet);
   let added = false, origins = arr(sheet.build.origins), known = false;
@@ -71,7 +72,9 @@ function carry(sheet, catalogs, origin = () => null) {
   for (const [kind, place] of Object.entries(PLACES)) for (const id of used[kind]) {
     if (!id.includes(":") || inCustom(sheet.build, place, id)) continue;
     const part = place.custom.find(k => has(catalogs[LIST_OF[k]], id));
-    if (part) { (custom[part] = arr(custom[part])).push(clone(arr(catalogs[LIST_OF[part]]).find(x => x.id === id))); added = true; from(id); }
+    if (part) { (custom[part] = arr(custom[part])).push(clone(arr(catalogs[LIST_OF[part]]).find(x => x.id === id))); added = true; from(id); continue; }
+    const kept = isObj(before) && isObj(before.build) && isObj(before.build.custom) ? before.build : null, had = kept && place.custom.find(k => has(kept.custom[k], id));
+    if (had) { (custom[had] = arr(custom[had])).push(clone(arr(kept.custom[had]).find(x => x.id === id))); added = true; const o = Origins.find(kept.origins, id); if (o) { const { pin, ...said } = o, { ref, ...where } = isObj(pin) ? pin : {}; origins = Origins.put(origins, id, { ...said, ...where }); known = true; } }
   }
   for (const { id } of copied(sheet.build)) if (!Origins.find(origins, id)) from(id);
   if (!added && !known) return sheet;

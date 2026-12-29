@@ -1213,8 +1213,7 @@ function candySheetSync() {
 function candyFree(sh) {
   const kept = (state.candySheets || {})[sh.id];
   if (!kept && !CandyEffects.marked(sh)) return sh;
-  const copy = JSON.parse(JSON.stringify(sh));
-  try { CandyEffects.write(copy, [], kept, candyDerive); return copy; } catch { return sh; }
+  try { return CandyEffects.without(sh, kept, candyDerive); } catch { return sh; }
 }
 // What candy does to a roll of this token that no number on a sheet holds: a hand-filled hero's attacks, and a monster's after Tricks.
 function candyOn(t) {
@@ -1402,7 +1401,7 @@ function heroPictureOf(sh) {
 function keepHeroes() {
   try {
     const game = GAME_RECORD || library.games().find(g => g.id === library.ROOT_ID);
-    savedHeroes.sync(state.sheets.filter(sh => !sh.role && typeof sh.id === "string").map(sh => ({ sheet: candyFree(sh), player: sh.owner, picture: heroPictureOf(sh), pack: x => HeroFile.carry(x, deriveCatalogs(), originOf) })),
+    savedHeroes.sync(state.sheets.filter(sh => !sh.role && typeof sh.id === "string").map(sh => ({ sheet: candyFree(sh), player: sh.owner, picture: heroPictureOf(sh), pack: (x, before) => HeroFile.carry(x, deriveCatalogs(), originOf, before) })),
       { id: GAME_ID, name: game ? game.name : TITLE });
   } catch (e) { console.error("The saved heroes were not updated (" + e.message + ")."); }
 }
@@ -1647,7 +1646,7 @@ const homebrewLibrary = WORKSHOP && process.env.WORKSHOP_STORE === "1" ? Worksho
   shipped: () => require("./storage/built-in.js").load(process.env.CONTENT_PACKS_DIR ? { campaigns: process.env.CONTENT_PACKS_DIR } : {}),
   // played from the database it is the same one, opened and locked once, and stocked by the server
   ...(PLAY ? { open: PLAY.store, ownGames: false, stocking: PLAY.stocked } : {}),
-  changed: id => { const tell = () => { if (id !== GAME_ID) return; rulesCache.cat = null; for (const kind of HomebrewKinds.KINDS) if (!["effect", "npc", "condition"].includes(kind)) broadcast({ type: "rulesCatalog", kind }); for (const c of clients) tellHomebrewEffects(c, true); if (typeof broadcastCatalog === "function") broadcastCatalog(); };
+  changed: id => { const tell = () => { if (id !== GAME_ID) return; rulesCache.cat = null; for (const kind of HomebrewKinds.KINDS) if (!["effect", "npc", "condition"].includes(kind)) broadcast({ type: "rulesCatalog", kind }); for (const c of clients) tellHomebrewEffects(c, true); if (typeof broadcastCatalog === "function") broadcastCatalog();  if (contentTold()) save(); };
     if (id === GAME_ID) rulesCache.cat = null;
     return PLAY ? id === GAME_ID && clients.size ? PLAY.turn({ work: tell, must: true }) : undefined : tell(); } }) : null; // between two changes, so that no screen hears of it in the middle of one
 // The effects of the collections this game uses, for the list on the DM's token card. Nobody else is sent them.
@@ -1730,6 +1729,32 @@ function deriveCatalogs() {
     deriveCache = { cat, out: BuildSheet.catalogsFor(srdFiles, extras) };
   }
   return deriveCache.out;
+}
+
+// A hero's numbers are worked out from its build when its sheet changes. When the rules, the campaign or a homebrew collection say something else
+// than on the day the numbers were written (another version, or it is gone), the next change of the sheet would bring other numbers without a word.
+// So the hero's player and the DM are told what will change, once for each such difference. Nothing on a sheet is changed here.
+let contentLooked = null;
+function contentTold() {
+  let catalogs; try { catalogs = deriveCatalogs(); } catch { return false; }
+  if (contentLooked && catalogs === contentLooked[0] && state === contentLooked[1]) return false; // looked at already, in this very game
+  contentLooked = [catalogs, state];
+  const told = state.contentTold || {}, was = JSON.stringify(told), notes = [];
+  for (const sh of state.sheets) {
+    if (sh.role || !sh.build || typeof sh.id !== "string") continue;
+    let changes = [];
+    try { const next = JSON.parse(JSON.stringify(sh)); BuildSheet.applyBuild(next, catalogs); changes = BuildSheet.numbersChanged(sh, next); } catch { continue; } // (a build that cannot be worked out is told of when it is saved)
+    if (!changes.length) { delete told[sh.id]; continue; }
+    const key = crypto.createHash("sha256").update(JSON.stringify(changes)).digest("hex").slice(0, 16);
+    if (told[sh.id] === key) continue;
+    told[sh.id] = key;
+    const gone = [...new Set((JSON.stringify(sh.build).match(/"hb-[a-z0-9-]+:[a-z-]+:[a-z0-9-]+"/g) || []).map(x => x.slice(1, -1)))].filter(id => !rulesCatalog().get(id, { role: "dm" }));
+    notes.push({ sheet: sh, text: `The rules or homebrew of this game are not the same as when the sheet of ${sh.name} was last worked out. At its next change: ${changes.slice(0, 12).join(", ")}${changes.length > 12 ? " and " + (changes.length - 12) + " more" : ""}.${gone.length ? " Not in this game any more: " + gone.slice(0, 6).map(id => id.split(":")[2].replace(/-/g, " ")).join(", ") + "." : ""}` });
+  }
+  for (const id of Object.keys(told)) if (!state.sheets.some(sh => sh.id === id)) delete told[id];
+  if (Object.keys(told).length) state.contentTold = told; else delete state.contentTold;
+  tellLevel(notes);
+  return JSON.stringify(told) !== was;
 }
 
 // ---------- the rules engine for the browser: GET /engine/bundle.js ----------
@@ -8214,6 +8239,7 @@ function act(a) {
   if (typeof MANIFEST !== "undefined" && MANIFEST) { const off = CampaignManifest.switchedOff(MANIFEST, a); if (off) throw refusal(409, "FEATURE_OFF", "This campaign has " + off.label + " switched off, so that action is not available."); }
   if (!dm && sender.principal && typeof heroOwnership === "function") heroOwnership(a, who); // protected mode: a player's own characters only
   if (typeof toolAction === "function") toolAction(a, who, dm, sender); // a tool the server has switched off
+  if (typeof contentTold === "function" && contentTold()) save(); // before anything works out a sheet anew
   if (!dm && a.type !== "playing" && a.type !== "playerDoorMarkers" && typeof turnTouched === "function") turnTouched(sender.connection || clientsForDoor(a.connection, who)); // the player is at work on this turn
   // the screen's chosen hero is its own for whatever it does, even if another screen chose it since
   if (!dm && a.type !== "playing" && a.type !== "playerDoorMarkers" && typeof claimHero === "function" && claimHero(sender.connection)) { save(); broadcastState(); }
@@ -12750,7 +12776,7 @@ function route(req, res, url, p) {
     try { fs.accessSync(DATA, fs.constants.W_OK); } catch { writable = false; }
     const ok = saveHealth.ok && writable;
     res.writeHead(ok ? 200 : 503, { "Content-Type": "application/json", "Cache-Control": "no-store" });
-    return res.end(JSON.stringify({ ok, uptimeS: Math.round(process.uptime()), clients: clients.size, dmConnected: [...clients].some(c => c.dm),
+    return res.end(JSON.stringify({ ok, ready: true, uptimeS: Math.round(process.uptime()), clients: clients.size, dmConnected: [...clients].some(c => c.dm),
       lastSaveOk: saveHealth.ok, lastSaveAt: saveHealth.at, ...(writable ? {} : { dataWritable: false }) }));
   }
   if (p === "/api/version") {

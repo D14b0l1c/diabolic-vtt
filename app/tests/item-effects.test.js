@@ -133,6 +133,15 @@ test("candy on a built hero: worked out from the build, with hit points, and off
   Candy.write(sheet, [], null, derive);
   assert.deepEqual(sheet, start);
 });
+test("the hero as it is without candy keeps the numbers of a homebrew thing whose collection is not there at this moment", () => {
+  const ring = { kind: "item", id: "hb-lab:item:ring", name: "Ring", source: "homebrew", attunement: false, acBonus: 1 }, there = things([ring]), gone = things([]);
+  const sheet = { id: "a", hp: 12, build: build({ equipment: [{ id: ring.id, equipped: true }] }) }; BuildSheet.applyBuild(sheet, there);
+  const start = JSON.parse(JSON.stringify(sheet)), c = { candyLog: [eaten("Candy of Constitution", "con", 3), eaten("Candy of Protection", "ac", 1)] };
+  Candy.write(sheet, Candy.treats(c, "a", entryOf), null, sh => BuildSheet.applyBuild(sh, there)); assert.equal(sheet.ac, start.ac + 1);
+  const eatenNow = JSON.parse(JSON.stringify(sheet));
+  for (const catalogs of [there, gone]) assert.deepEqual(Candy.without(sheet, null, sh => BuildSheet.applyBuild(sh, catalogs)), start);
+  assert.deepEqual(sheet, eatenNow, "the hero of the game is not touched");
+});
 test("candy on a hand-filled sheet is written on its numbers, within bounds, and taken off exactly", () => {
   const sheet = { id: "a", level: 4, abil: { str: 30, con: 13, dex: 10 }, ac: 15, speed: 30, hp: 30, hpMax: 32 }, start = JSON.parse(JSON.stringify(sheet));
   const c = { candyLog: [eaten("Candy of Constitution", "con", 1), eaten("Candy of Strength", "str", 1), eaten("Candy of Speed", "speed", 1), eaten("Candy of Power", "attack", 1)] }, list = Candy.treats(c, "a", entryOf);
