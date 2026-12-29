@@ -14376,6 +14376,8 @@ function creatorRoute(req, res, url, p) {
   // A game being played has its own copy of its campaign (library.contentDir), so the DM can add to it and change it there too: the
   // campaign in the library and its other games stay as they are. The server's first game reads the mounted campaign itself.
   if (!GAME_RECORD || GAME_RECORD.layout === "root") return refuse(409, "NOT_AUTHORING", "This game plays the server's own campaign, which cannot be changed. Start a game of it, or open a campaign of yours, from the DM dashboard.");
+  // a campaign without a campaign.json (Halloween Haunted Mansion) gets one in the game's copy with the first change that belongs in it
+  const unwritten = CampaignManifest.unwritten({ id: GAME_RECORD.campaign.ref.split("/").pop(), title: GAME_RECORD.campaign.title || TITLE, schemaVersion: GameLibrary.SCHEMA_VERSION });
   const guard = fn => { try { return fn(); } catch (e) { if (e instanceof Creator.CreatorError) return refuse(e.status, e.code, e.message); console.error("Creator request failed", e); return refuse(500, "SERVER", "The server could not do that. Its log says why."); } };
   const tellRules = () => { for (const r of Creator.RULE_FORM) broadcast({ type: "rulesCatalog", kind: r.kind }); }; // open screens fetch the option lists again
   const post = (fn, after, bytes = CREATOR_JSON_BYTES) => req.method !== "POST" ? refuse(405, "METHOD_NOT_ALLOWED", "Use POST.") : body(req, res, bytes, b => {
@@ -14383,7 +14385,7 @@ function creatorRoute(req, res, url, p) {
     guard(() => { const out = fn(input); creatorChanged(); if (after) after(); return json(200, out); });
   });
   const overview = () => ({
-    campaign: Creator.getSettings(CONTENT), creatures: Creator.listCreatures(CONTENT), pictures: Creator.listPictures(CONTENT), handouts: Creator.listHandouts(CONTENT), events: Creator.listEvents(CONTENT),
+    campaign: Creator.getSettings(CONTENT, unwritten), creatures: Creator.listCreatures(CONTENT), pictures: Creator.listPictures(CONTENT), handouts: Creator.listHandouts(CONTENT), events: Creator.listEvents(CONTENT),
     goals: Creator.listGoals(CONTENT), rules: Creator.listRules(CONTENT), ruleForm: Creator.RULE_FORM,
     maps: catalog().maps.map(m => { let setup = false; try { setup = !!resolvedMapConfig(m.url).configuration; } catch {} return { name: m.name, url: m.url, uploaded: !!m.custom, setup }; }),
     limits: { picture: Creator.LIMITS.tokenBytes, map: 20e6, pack: Creator.LIMITS.packBytes, creatures: Creator.LIMITS.creatures, handouts: Creator.LIMITS.handouts }, packBytes: Creator.folderBytes(CONTENT),
@@ -14397,13 +14399,13 @@ function creatorRoute(req, res, url, p) {
       return { saved: true };
     });
   }
-  if (p === "/api/creator/validate") return req.method === "GET" ? guard(() => json(200, Creator.validatePack(CONTENT, { available: library.collections() }))) : refuse(405, "METHOD_NOT_ALLOWED", "Use GET.");
-  if (p === "/api/creator/settings") return post(input => { Creator.putSettings(CONTENT, input); return { campaign: Creator.getSettings(CONTENT) }; });
+  if (p === "/api/creator/validate") return req.method === "GET" ? guard(() => json(200, Creator.validatePack(CONTENT, { available: library.collections(), unwritten }))) : refuse(405, "METHOD_NOT_ALLOWED", "Use GET.");
+  if (p === "/api/creator/settings") return post(input => { Creator.putSettings(CONTENT, input, unwritten); return { campaign: Creator.getSettings(CONTENT, unwritten) }; });
   if (p === "/api/creator/creature") return post(input => ({ creature: Creator.putCreature(CONTENT, input) }));
   if (p === "/api/creator/monsters") return post(input => ({ creatures: Creator.putMonsters(CONTENT, input) }), null, CREATOR_MONSTERS_BYTES); // whole stat blocks (engine/monster-statblock.js)
   if (p === "/api/creator/creature/remove") return post(input => Creator.removeCreature(CONTENT, input));
-  if (p === "/api/creator/handout") return post(input => Creator.putHandout(CONTENT, input));
-  if (p === "/api/creator/handout/remove") return post(input => Creator.removeHandout(CONTENT, input.name));
+  if (p === "/api/creator/handout") return post(input => Creator.putHandout(CONTENT, input, unwritten));
+  if (p === "/api/creator/handout/remove") return post(input => Creator.removeHandout(CONTENT, input.name, unwritten));
   if (p === "/api/creator/event") return post(input => ({ events: Creator.putEvent(CONTENT, input) }));
   if (p === "/api/creator/event/remove") return post(input => ({ events: Creator.removeEvent(CONTENT, input) }));
   if (p === "/api/creator/goal") return post(input => ({ goals: Creator.putGoal(CONTENT, input) })); // removed as any event: /api/creator/event/remove
