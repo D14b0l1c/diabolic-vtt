@@ -92,6 +92,7 @@ Campaign packs have their own versions and notes in their folders under `campaig
 
 ### Fixed
 
+- **Monsters and fights come by themselves** in the Combat tab shows what is set. It always looked ticked, also when it was off, and once off a single click could not switch it on again.
 - When a game uses another version of a homebrew collection, or no longer has an entry, the DM and the player are told which numbers of a hero will change with its next save. They changed without a word.
 - After a restart, a hero that had eaten candy could lose what its homebrew things give in the copy under the saved heroes; the hero in the game was right. A saved hero also keeps those things while their collection is switched off.
 - `/api/health` says `ready: false` while a server moves its games into or out of its database, and `ready: true` once it can be played.
