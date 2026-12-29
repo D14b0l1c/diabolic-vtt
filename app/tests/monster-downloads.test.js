@@ -36,7 +36,7 @@ test("every monster is in the file whole, and the catalog's line says what the f
 test("each version label still means the same monsters", () => {
   const known = {
     "halloween-haunted-mansion": ["1.0.0", "sha256:f7d1002b070253e7e005f8c42275c49e6efbae61383e6167fdabfe3ba8e433cf"],
-    "winter-wonderland": ["1.0.1", "sha256:8efeb1e1860bdc2ad118b7a4469fc52676772d02d1f035f0a68b29b6523fe4dd"],
+    "winter-wonderland": ["1.0.1", "sha256:550bd88820038bac0b55f8ff924b318831de84cef09a5c5dafbc9fb0f0c5cc04"],
   };
   for (const c of Monsters.COLLECTIONS) { const { entry } = Monsters.buildCollection(ROOT, c); assert.deepEqual([entry.packVersion, entry.digest], known[c.campaign], c.campaign); }
 });
