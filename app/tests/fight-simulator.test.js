@@ -100,4 +100,7 @@ test("the command line plays ordinary monsters and a campaign's places", () => {
   const run = (...args) => execFileSync(process.execPath, [path.join(ROOT, "tools/fight_simulator.js"), ...args, "--fights", "20"], { encoding: "utf8" });
   assert.match(run("--monster", "srd:ogre", "--count", "2", "--level", "4", "--heroes", "all"), /\| Ogre \| 6 \| 2\.0 \|/);
   assert.match(run("--campaign", "winter-wonderland", "--level", "9", "--per-hero", "1"), /13 Grand Workshop \| 4 \| 4\.0/);
+  const { groupAt } = require("../../tools/fight_simulator.js"), rule = { schemaVersion: 1, spawn: { ...S.SPAWN.now.spawn, maximum: { type: "perHero", count: 1.5, levels: { 17: 1 } } } };
+  const most = level => { const g = groupAt({ who: [{ creature: "Gift Mimic", die: 4 }] }, new Map([["Gift Mimic", winter("Gift Mimic")]]), level, 4, { rule }), R = dice("lv"); return Math.max(...Array.from({ length: 200 }, () => g(R).length)); };
+  assert.deepEqual([most(16), most(17)], [6, 4], "a limit by level follows the level of the fight");
 });

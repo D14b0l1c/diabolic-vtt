@@ -42,7 +42,7 @@ function groupAt(place, profiles, level, heroes, { rule, noDM = false } = {}) {
   const make = w => { const p = profiles.get(w.creature), one = form => S.creature(p, level, { heroes, form, noDM }); if (!p) throw new Error("No profile for " + w.creature); return p.forms && p.forms.length ? FORMS.map(one) : [one()]; };
   const kinds = place.who.map(w => [make(w), w.die]), first = place.who[0];
   return R => {
-    let n = first.one ? 1 : first.area ? (heroes >= 5 ? S.d(R, 2) : 1) : S.population(R, heroes, rule || S.SPAWN.now);
+    let n = first.one ? 1 : first.area ? (heroes >= 5 ? S.d(R, 2) : 1) : S.population(R, heroes, rule || S.SPAWN.now, { level });
     if (!first.one && first.perHero) n = Math.min(n, first.perHero * heroes);
     if (first.most && level <= first.most.toLevel) n = Math.min(n, first.most.count);
     return S.groupOf(R, n, kinds).map(list => (list.length > 1 ? list[S.d(R, list.length) - 1] : list[0]).make());
@@ -66,7 +66,7 @@ function main() {
   const o = options(process.argv.slice(2)), level = Number(o.level) || 1, sizes = o.heroes === "all" ? [1, 2, 3, 4, 5, 6] : [Number(o.heroes) || 4], fights = Number(o.fights) || 1000, noDM = !!o["no-dm"], out = [], notes = new Set();
   const rule = ruleOf(o);
   for (const heroes of sizes) {
-    const list = [], count = o.count ? () => Number(o.count) : R => S.population(R, heroes, rule || S.SPAWN.now);
+    const list = [], count = o.count ? () => Number(o.count) : R => S.population(R, heroes, rule || S.SPAWN.now, { level });
     if (o.campaign) {
       const profiles = profilesOf(o.profiles || path.join(ROOT, "campaigns", o.campaign, "content/monster-profiles"));
       for (const p of placesOf(o.campaign)) list.push([p.name, groupAt(p, profiles, level, heroes, { rule, noDM })]);
