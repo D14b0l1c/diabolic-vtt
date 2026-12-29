@@ -52,7 +52,7 @@
     for (const c of forms) for (const f of c.forms) if (n === (c.creature + " - " + f.name).toLowerCase()) return f.tag;
     return undefined;
   }
-  function tokenStats(t) { const p = profileOf(monsterOf(t)); return p ? E().tokenStats(t, p, roomLevel().L, formOf(t)) : null; }
+  function tokenStats(t) { const p = (t && t.scaled && typeof ScalingPanel === "object" && ScalingPanel.profile(t)) || profileOf(monsterOf(t)); return p ? E().tokenStats(t, p, roomLevel().L, formOf(t)) : null; }
   const attackText = a => `${a.name}: ${a.kind} ${a.kind === "ranged" ? "range " + a.range : "reach " + a.reach} ft., ${sign(a.bonus)} to hit, ${a.damageText || "no dice at this level"}${a.damageType ? " " + a.damageType : ""}${a.extraType ? " (the added part is " + a.extraType + ")" : ""}`;
   const powerLine = w => [w.kind + (w.level > 1 ? ", level " + w.level : ""), w.recharge ? `recharge ${w.recharge === 6 ? "6" : w.recharge + "-6"}` : w.uses ? `${w.uses} per ${w.per}` : "", w.cost ? Object.entries(w.cost).map(([n, c]) => `costs ${c} of ${n}`).join(", ") : "",
     w.range || "", w.attack ? "attack " + sign(w.bonus) : "", w.save ? `${w.save.toUpperCase()} save DC ${w.dc}${w.onSave === "half" ? " (half on a success)" : ""}` : "",
@@ -108,7 +108,7 @@
         ${s.spells.list.map(x => `<div class="tc-prof-power"><b>${html(x.name)}</b> <small>${x.spellLevel === undefined ? "level not given" : x.spellLevel ? "level " + x.spellLevel + ", " + s.spells.costs[x.spellLevel] + " points" : "cantrip"}${x.note ? " · " + html(x.note) : ""}</small>
           <button class="mini" type="button" data-prof="cast" data-name="${html(x.name)}"${x.spellLevel === undefined ? ' data-ask="1"' : ""}>Cast</button></div>`).join("")}</details>`;
     }
-    el.innerHTML = out; card.appendChild(el);
+    el.innerHTML = out; card.appendChild(el); if (typeof ScalingPanel === "object") ScalingPanel.card(el, t);
     for (const f of el.querySelectorAll("details[data-fold]")) { const k = t.id + ":" + f.dataset.fold; f.open = !!folds[k]; f.addEventListener("toggle", () => { folds[k] = f.open; }); }
     el.addEventListener("change", e => {
       const d = e.target.dataset.prof;

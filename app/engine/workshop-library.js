@@ -140,7 +140,7 @@ function create({ dataDir, games = () => [], layoutOf = () => "folder", changed 
         if (e.kind === "condition") labels.push({ key, ...Kinds.conditionOf(e), collection });
         if (e.kind === "npc") somebody.push([e, key, collection]);
         if (e.kind === "monster") blocks.set(key, { ...e.data, name: e.name });
-        if (e.kind === "monster") { const made = Kinds.creatureOf(e); if (made) monsters.push({ ...made, collection }); }
+        if (e.kind === "monster") { const made = Kinds.creatureOf(e); if (made) monsters.push({ ...made, key, collection }); }
         const option = Kinds.optionOf(e);
         // two versions of a collection may have a class in one and a path in the other by the same id: the first one stays
         if (option && !(out[namespace] || []).some(o => o.kind === option.kind && o.id === option.id)) (out[namespace] = out[namespace] || []).push({ ...option, collection });

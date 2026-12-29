@@ -29,7 +29,7 @@
   function draw() {
     const work = !!(build || bring);
     $("#mlList").hidden = work; $("#mlWork").hidden = !work;
-    if (work) { $("#mlWork").innerHTML = build ? B.builderHtml(build, srd) : B.importHtml(bring, list); return; }
+    if (work) { $("#mlWork").innerHTML = build ? B.builderHtml(build, srd) : B.importHtml(bring, list); if (build) B.scalingTab($("#mlWork"), { get: () => build, set: b => { build = b; dirty = true; }, values, keep: keepForm, draw }); return; }
     $("#mlWork").innerHTML = ""; $("#mlRows").innerHTML = list.map(row).join(""); $("#mlNone").hidden = list.length > 0; $("#mlAll").hidden = list.length < 2;
   }
   async function refresh() { list = (await call("GET", AT)).things; draw(); }

@@ -87,7 +87,7 @@ const PLAY_ROUTES = [
   "GET /api/v1/workshop/capabilities", "POST /api/v1/workshop/imports", "GET+DELETE /api/v1/workshop/imports/{id}",
   "PUT /api/v1/workshop/imports/{id}/file", "PUT /api/v1/workshop/imports/{id}/mapping", "GET /api/v1/workshop/imports/{id}/entries",
   "POST /api/v1/workshop/imports/{id}/install", "GET /api/v1/workshop/sources", "GET+PUT /api/v1/workshop/games/{game}/sources",
-  "POST /api/v1/workshop/imports/{id}/parts", "GET /api/v1/workshop/creatures/{id}", "GET+POST /api/v1/workshop/export", "GET /api/v1/workshop/rooms",
+  "POST /api/v1/workshop/imports/{id}/parts", "GET /api/v1/workshop/creatures/{id}", "GET /api/scaling", "POST /api/scaling/preview", "GET /api/scaling/kept/{key}", "GET+POST /api/v1/workshop/export", "GET /api/v1/workshop/rooms",
   "POST /api/v1/workshop/rooms/export", "GET+POST /api/v1/workshop/creators", "DELETE /api/v1/workshop/creators/{id}",
   "POST /api/v1/workshop/submissions/{id}/import", "POST /api/v1/workshop/submissions/{id}/answer", "GET+POST /api/v1/workshop/inbox",
   "DELETE /api/v1/workshop/inbox/{id}", "PUT /api/v1/workshop/inbox/{id}/file",
@@ -95,7 +95,7 @@ const PLAY_ROUTES = [
 const PLAY_ACTIONS = ("map room place add move tokenFly tokenLevel fallResolve playerDoorMarkers thingLook thingTake npcCard fightCard fightDo " +
   "monsterGo fightReact fightLost fightDefend exitAnswer storyGo joinAnswer exploreDo farewell fightSeen doorTry pause " +
   "monsterHp autoFight npcDo pinRead itemShow storyAnswer penaltyApply penaltyUndo finale storyRead autoStory storyPlay " +
-  "npcReply thingAdd thingUpdate playerLight playerDoor update creatureForm monsterLevel monsterPower monsterTrack remove " +
+  "npcReply thingAdd thingUpdate playerLight playerDoor update creatureForm monsterLevel scalingSet scalingToken encounterBuild monsterPower monsterTrack remove " +
   "playing team teamRoom travel autoTravel guide carryLight pinAdd pinUpdate pinMove pinRemove drawingAdd drawingUpdate " +
   "drawingMove drawingRemove drawingsClear teamsImport chat group roll monsterCombatRoll monsterCombatResolve " +
   "encounterRequest encounterRespond encounterCancel encounterHP sheetPatch sheetHp sheetRest sheetHeal castSpell heroLoad " +

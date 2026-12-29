@@ -2,9 +2,9 @@
 // (creator.js) shows these two views on its Monsters and NPCs tab and sends what they hold; every reading, check and preview is
 // engine/monster-statblock.js, the code the server checks with again when it saves. No inline style or handler.
 (function (root, factory) {
-  if (typeof module === "object" && module.exports) module.exports = factory(require("../engine/monster-statblock.js"), require("./import-gaps.js"));
-  else root.MonsterBuilder = factory(root.MonsterStatblock, root.ImportGaps);
-})(typeof globalThis === "object" ? globalThis : this, function (S, Gaps) {
+  if (typeof module === "object" && module.exports) module.exports = factory(require("../engine/monster-statblock.js"), require("./import-gaps.js"), () => require("./scaling-form.js"), () => require("../engine/creature-profiles.js"), () => require("../engine/monster-scaling.js"));
+  else root.MonsterBuilder = factory(root.MonsterStatblock, root.ImportGaps, () => root.ScalingForm, () => root.CreatureProfiles, () => root.MonsterScaling);
+})(typeof globalThis === "object" ? globalThis : this, function (S, Gaps, Form, Profiles, Scaling) {
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   const SRD = Object.freeze({ name: "System Reference Document 5.1", license: "CC-BY-4.0",
     attribution: 'This work includes material taken from the System Reference Document 5.1 ("SRD 5.1") by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.' });
@@ -17,7 +17,7 @@
   // An entry as a row of the form: { name, text } or { name, attack }. An attack is shown as fields only when the fields say all of its text.
   function entryRow(e) {
     if (e.attack) return e;
-    const row = S.attackRow(e.text); return row && row.damage && S.attackText(row) === S.clean(e.text) ? { name: e.name, attack: row } : { name: e.name, text: e.text };
+    const row = S.attackRow(e.text), id = e.id ? { id: e.id } : {}; return row && row.damage && S.attackText(row) === S.clean(e.text) ? { ...id, name: e.name, attack: row } : { ...id, name: e.name, text: e.text };
   }
   const rowsOf = data => Object.fromEntries(SECTIONS.map(([k]) => [k, (data[k] || []).map(entryRow)]));
 
@@ -31,10 +31,10 @@
     for (const [s] of SECTIONS) {
       const at = [...new Set(Object.keys(v).map(k => k.split(":")).filter(p => p[0] === s && p.length === 3).map(p => Number(p[1])))].sort((a, b) => a - b);
       rows[s] = at.map(i => {
-        const f = k => get(s + ":" + i + ":" + k), name = f("name");
-        if (f("as") !== "attack") return { name, text: f("text") };
+        const f = k => get(s + ":" + i + ":" + k), name = f("name"), id = f("id") ? { id: f("id") } : {};
+        if (f("as") !== "attack") return { ...id, name, text: f("text") };
         const mode = ["ranged", "both"].includes(f("mode")) ? f("mode") : "melee";
-        return { name, attack: { mode, spell: f("spell") === "on", toHit: num(f("toHit")) ?? 0, ...(mode !== "ranged" ? { reach: num(f("reach")) ?? 5 } : {}), ...(mode !== "melee" ? { range: num(f("range")) ?? 60, ...(num(f("long")) ? { long: num(f("long")) } : {}) } : {}),
+        return { ...id, name, attack: { mode, spell: f("spell") === "on", toHit: num(f("toHit")) ?? 0, ...(mode !== "ranged" ? { reach: num(f("reach")) ?? 5 } : {}), ...(mode !== "melee" ? { range: num(f("range")) ?? 60, ...(num(f("long")) ? { long: num(f("long")) } : {}) } : {}),
           target: f("target") || "one target", damage: f("damage"), damageType: f("damageType"), ...(f("extraDamage") ? { extraDamage: f("extraDamage"), extraType: f("extraType") } : {}), after: f("after") } };
       });
     }
@@ -47,16 +47,17 @@
     for (const [s] of SECTIONS) {
       const list = [];
       rows[s].forEach((r, i) => {
-        if (!r.attack) { if (r.name || r.text) list.push({ name: r.name, text: r.text }); return; }
+        if (!r.attack) { if (r.name || r.text) list.push({ ...(r.id ? { id: r.id } : {}), name: r.name, text: r.text }); return; }
         const path = s + "[" + i + "]", bad = (k, m) => extra.push({ severity: "error", code: "BAD_VALUE", path: S.pointer(path + "." + k), message: (r.name || "An attack") + ": " + m });
         for (const k of ["damage", "extraDamage"]) if ((k === "damage" || r.attack[k]) && !DICE.test(String(r.attack[k]).replace(/\s/g, ""))) bad(k, "the damage is dice and a number, like 1d8+3.");
-        list.push({ name: r.name, text: S.attackText(r.attack) });
+        list.push({ ...(r.id ? { id: r.id } : {}), name: r.name, text: S.attackText(r.attack) });
       });
       if (list.length) out[s] = list;
     }
     if (source) out.source = source;
     if (base && base.xp !== undefined && base.cr === out.cr) out.xp = base.xp; // the form has no box for it: it follows the challenge unless the monster came with its own
     for (const k of ["class", "classLevel"]) if (base && base[k] !== undefined) out[k] = base[k]; // nor for these: a monster that has a class keeps it
+    if (base && base.scaling) out.scaling = base.scaling; // the Scaling tab's (scalingTab)
     const checked = S.check(out), findings = [...extra, ...checked.findings];
     return { data: extra.length ? null : checked.data, findings };
   }
@@ -73,7 +74,7 @@
   const select = (name, label, list, v, act = "") => `<label>${esc(label)} <select name="${name}"${act ? ` data-act="${act}"` : ""}>${list.map(x => { const [val, text] = Array.isArray(x) ? x : [x, x]; return `<option value="${esc(val)}"${val === v ? " selected" : ""}>${esc(text)}</option>`; }).join("")}</select></label>`;
   function entryHtml(s, e, i) {
     const p = s + ":" + i + ":", a = e.attack, types = v => [...new Set([...DAMAGE, ...(v ? [v] : [])])], n = 'inputmode="numeric" size="4"';
-    return `<div class="monster-entry"><div class="creator-row">${input(p + "name", "Name", e.name, 'maxlength="80"')}${s === "actions" ? select(p + "as", "Kind", [["attack", "attack"], ["text", "anything else"]], a ? "attack" : "text", "mbKind") : ""}
+    return `<div class="monster-entry">${e.id ? `<input type="hidden" name="${p}id" value="${esc(e.id)}">` : ""}<div class="creator-row">${input(p + "name", "Name", e.name, 'maxlength="80"')}${s === "actions" ? select(p + "as", "Kind", [["attack", "attack"], ["text", "anything else"]], a ? "attack" : "text", "mbKind") : ""}
       <button type="button" class="mini danger" data-act="mbRemove" data-section="${s}" data-index="${i}" aria-label="Remove ${esc(e.name || "this entry")}">Remove</button></div>${a ? `
       <div class="creator-row">${select(p + "mode", "Made", [["melee", "in melee"], ["ranged", "at range"], ["both", "in melee or thrown"]], a.mode, "mbKind")}${input(p + "toHit", "To hit", a.toHit, n)}
       ${a.mode !== "ranged" ? input(p + "reach", "Reach (ft.)", a.reach ?? 5, n) : ""}${a.mode !== "melee" ? input(p + "range", "Range (ft.)", a.range ?? 60, n) + input(p + "long", "Long range (ft.)", a.long, n) : ""}
@@ -93,7 +94,8 @@
   // mb: { data, rows, role, description, editing: "Name" or "", source }; srd: the SRD's monsters once they are read
   function builderHtml(mb, srd) {
     const d = mb.data, ab = d.abilities || {}, n = 'inputmode="numeric" size="4"';
-    return `<form data-form="statblock" class="monster-form">
+    const tab = mb.tab === "scaling", tabs = Form() ? `<div class="monster-tabs" role="tablist" aria-label="Parts of the monster"><button type="button" role="tab" id="mbTabBlock" data-mb-tab="block" aria-controls="mbBlock" aria-selected="${!tab}">Stat block</button><button type="button" role="tab" id="mbTabScaling" data-mb-tab="scaling" aria-controls="mbScaling" aria-selected="${tab}">Scaling</button></div>` : "";
+    return `<form data-form="statblock" class="monster-form">${tabs}${Form() ? `<div id="mbScaling" role="tabpanel" aria-labelledby="mbTabScaling"${tab ? "" : " hidden"}></div>` : ""}<div id="mbBlock"${Form() ? ` role="tabpanel" aria-labelledby="mbTabBlock"` : ""}${tab ? " hidden" : ""}>
       <p class="hint">A whole stat block. The tabletop rolls its attacks and tells the DM its saving throws; what it cannot apply by itself is marked for the DM below.</p>
       ${mb.editing ? "" : `<div class="creator-row"><label>Start from a free rules (SRD 5.1) monster <input id="mbSrd" list="mbSrdList" placeholder="Goblin" autocomplete="off"></label><datalist id="mbSrdList">${(srd || []).map(x => `<option value="${esc(x.name)}">`).join("")}</datalist><button type="button" data-act="mbSrd">Fill in</button></div>`}
       <div class="creator-row">${select("role", "Kind", [["monster", "Monster"], ["npc", "NPC"]], mb.role)}${input("name", "Name", d.name, 'maxlength="60" required')}${select("size", "Size", S.SIZES, d.size || "Medium")}${input("type", "Type", d.type, 'maxlength="60" placeholder="undead" required')}${input("tags", "Tags", d.tags, 'maxlength="80" placeholder="goblinoid"')}${input("alignment", "Alignment", d.alignment, 'maxlength="80"')}</div>
@@ -104,14 +106,37 @@
       ${SECTIONS.map(([k, title, add]) => `<fieldset><legend>${title}</legend>${k === "legendaryActions" && (mb.rows[k] || []).length ? `<label>How they are used <textarea name="legendaryIntro" rows="2" maxlength="1000">${esc(d.legendaryIntro)}</textarea></label>` : ""}${(mb.rows[k] || []).map((e, i) => entryHtml(k, e, i)).join("")}<button type="button" class="mini" data-act="mbAdd" data-section="${k}">${add}</button></fieldset>`).join("")}
       <label>Notes for the DM <textarea name="description" maxlength="20000" rows="3">${esc(mb.description)}</textarea></label>
       ${mb.source ? `<p class="hint">Source: ${esc(mb.source.name || "named in the file")}${mb.source.license ? " (" + esc(mb.source.license) + ")" : ""}. Its credit is kept in the monster's note.</p>` : ""}
-      <h4>At the table</h4><div id="monsterPreview" aria-live="polite">${previewHtml(dataFromForm(valuesOf(mb), mb.source, mb.base))}</div>
+      <h4>At the table</h4><div id="monsterPreview" aria-live="polite">${previewHtml(dataFromForm(valuesOf(mb), mb.source, mb.base))}</div></div>
       <button>${mb.editing ? "Save changes" : "Add monster"}</button> <button type="button" class="ghost" data-act="mbClose">Back to the list</button></form>`;
   }
   // The form's values for a state of the builder, so that a preview can be drawn before the form is on the page.
   function valuesOf(mb) {
     const v = { ...mb.data, ...(mb.data.abilities || {}) }; for (const [s] of SECTIONS) delete v[s]; delete v.abilities; delete v.source;
-    for (const [s] of SECTIONS) (mb.rows[s] || []).forEach((e, i) => { const p = s + ":" + i + ":"; v[p + "name"] = e.name; if (e.attack) { v[p + "as"] = "attack"; for (const [k, x] of Object.entries(e.attack)) if (x !== false && x !== undefined) v[p + k] = x === true ? "on" : x; } else v[p + "text"] = e.text; });
+    for (const [s] of SECTIONS) (mb.rows[s] || []).forEach((e, i) => { const p = s + ":" + i + ":"; v[p + "name"] = e.name; if (e.id) v[p + "id"] = e.id; if (e.attack) { v[p + "as"] = "attack"; for (const [k, x] of Object.entries(e.attack)) if (x !== false && x !== undefined) v[p + k] = x === true ? "on" : x; } else v[p + "text"] = e.text; });
     return v;
+  }
+  // ---------- the Scaling tab ----------
+  // Every attack and other entry gets the id its scaling goes by, so that a new name for it changes nothing. Pure.
+  function withIds(rows) {
+    const out = {}, used = new Set(Object.values(rows).flat().map(e => e.id).filter(Boolean));
+    for (const [s] of SECTIONS) out[s] = (rows[s] || []).map(e => { if (e.id || !String(e.name || "").trim()) return e; const base = Scaling().slug(e.name); let id = base, n = 1; while (used.has(id)) id = base + "-" + ++n; used.add(id); return { ...e, id }; });
+    return out;
+  }
+  // The monster as its form says it, for the preview: its checked profile, or null while the form is not finished.
+  function profileNow(v, mb) { const { scaling, ...base } = mb.base || {}, r = dataFromForm(v, mb.source, base); return r.data ? Profiles().check(S.compile(r.data).profile) || null : null; }
+  // After the form is drawn: makes its two tabs work. root: where the form is; host: { get(): the state, set(state), values(form), keep(form), draw() }.
+  function scalingTab(root, host) {
+    const form = root.querySelector('form[data-form="statblock"]'), at = form && form.querySelector("#mbScaling"); if (!at) return;
+    const show = () => Form().mount(at, { base: () => profileNow(host.values(form), host.get()), scaling: (host.get().base || {}).scaling || null, onChange: scaling => {
+      const mb = host.get(), { scaling: _old, ...rest } = mb.base || {}; host.set({ ...mb, base: { ...rest, ...(scaling ? { scaling } : {}) } });
+      const p = form.querySelector("#monsterPreview"); if (p) p.innerHTML = previewHtml(dataFromForm(host.values(form), mb.source, host.get().base));
+    } });
+    if (host.get().tab === "scaling") show();
+    const turn = tab => { host.keep(form); const mb = host.get(); host.set({ ...mb, tab, ...(tab === "scaling" ? { rows: withIds(mb.rows) } : {}) }); host.draw(); const b = root.querySelector(`[data-mb-tab="${tab}"]`); if (b) b.focus(); };
+    form.querySelector(".monster-tabs").addEventListener("click", e => { const b = e.target.closest("[data-mb-tab]"); if (b && b.getAttribute("aria-selected") !== "true") turn(b.dataset.mbTab); });
+    form.querySelector(".monster-tabs").addEventListener("keydown", e => { if (["ArrowLeft", "ArrowRight"].includes(e.key)) { e.preventDefault(); turn(host.get().tab === "scaling" ? "block" : "scaling"); } });
+    // a box of the other tab that is still empty: show it, or the browser refuses to save and nobody sees why
+    form.addEventListener("invalid", e => { if (e.target.closest("#mbBlock[hidden]")) { form.querySelector("#mbBlock").hidden = false; at.hidden = true; host.set({ ...host.get(), tab: "block" }); for (const b of form.querySelectorAll("[data-mb-tab]")) b.setAttribute("aria-selected", String(b.dataset.mbTab === "block")); } }, true);
   }
   const openWith = (data, { role = "monster", description = "", editing = "" } = {}) => ({ data, rows: rowsOf(data), role, description, editing, source: data.source || null, base: data });
 
@@ -161,5 +186,5 @@
       ${r.monsters.length ? `<form data-form="monsterImport"><h4>2. Check what was found (${r.monsters.length})</h4><p class="hint">Nothing is saved yet. Untick what you do not want.</p><ul class="creator-list">${r.monsters.map((m, i) => foundHtml(m, i, names, im.library)).join("")}</ul>
       <h4>3. Add them</h4>${im.library ? "" : `<label><input type="checkbox" name="replace"${im.replace ? " checked" : ""}> Replace creatures of the same name</label>`}<button>Add the ticked monsters</button></form>` : ""}`}`;
   }
-  return { SRD, SECTIONS, blank, readForm, rowsOf, dataFromForm, creditFor, builderHtml, previewHtml, importHtml, openGaps, answered, skippedNote, openWith, valuesOf };
+  return { withIds, scalingTab, SRD, SECTIONS, blank, readForm, rowsOf, dataFromForm, creditFor, builderHtml, previewHtml, importHtml, openGaps, answered, skippedNote, openWith, valuesOf };
 });

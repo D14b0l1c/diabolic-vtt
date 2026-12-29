@@ -120,11 +120,12 @@
       <button class="mini danger" data-act="creatureDelete" data-role="${c.role}" data-name="${esc(c.name)}">Remove</button></li>`).join("") || `<li class="hint">None yet.</li>`}</ul>`;
   }
   function encounterTab() {
-    if (!data.creatures.length || !data.maps.length) return `<p class="hint">An encounter puts creatures you made on a map. Add a map and at least one creature first.</p>`;
+    const scaling = `<h4>Monster scaling</h4><p class="hint">How strong monsters are and how many come, ${playing() ? "in this game" : "as every new game of this campaign starts with it"}. An encounter can also be rolled when the heroes get to a map: open the map, then Map encounter.</p><p><button type="button" data-scaling="settings">Monster scaling</button> <button type="button" data-scaling="encounter">Map encounter</button></p>`;
+    if (!data.creatures.length || !data.maps.length) return `<p class="hint">An encounter puts creatures you made on a map. Add a map and at least one creature first.</p>${scaling}`;
     return `<form data-form="encounter"><p class="hint">Put a group of one creature on a map. It starts hidden${playing() ? "" : ", and a new game of the campaign starts with it there"}. Move the tokens on the map afterwards if you like.</p>
       <label>Creature <select name="creature">${data.creatures.map(c => `<option value="${esc(c.role + "/" + c.name)}">${esc(c.name)}</option>`).join("")}</select></label>
       <label>Map <select name="map">${data.maps.map(m => `<option value="${esc(m.url)}">${esc(m.name)}</option>`).join("")}</select></label>
-      <label>How many <input name="count" value="1" inputmode="numeric" size="3"></label><label><input type="checkbox" name="hidden" checked> Hidden until the DM shows them</label><button>Put on the map</button></form>`;
+      <label>How many <input name="count" value="1" inputmode="numeric" size="3"></label><label><input type="checkbox" name="hidden" checked> Hidden until the DM shows them</label><button>Put on the map</button></form>${scaling}`;
   }
   function handoutsTab() {
     return `<form data-form="handout"><p class="hint">A text handout stays with you until you show it to the players, from Reference.</p>${input("name", "Name", "", 'maxlength="60" required')}<label>Text <textarea name="text" rows="6" maxlength="20000"></textarea></label><button>Save handout</button></form>
@@ -254,6 +255,7 @@
       ${playing() ? `<p class="hint">What you add or change here is in this game at once. The campaign in your library and its other games stay as they are, until you put a change there yourself in the last step.</p>` : ""}
       ${CampaignFlow.stepsHtml(tab, have, Object.fromEntries(TABS), playing())}
       <p id="creatorNote" class="${bad ? "bad" : ""}" role="status">${esc(note)}</p><section>${data ? RENDER[tab]() : bad ? `<button data-act="retry">Try again</button>` : "Loading..."}</section>${data && !build && !bring ? CampaignFlow.nextHtml(tab, have) : ""}</div>`;
+    if (build && typeof MonsterBuilder.scalingTab === "function") MonsterBuilder.scalingTab(p, { get: () => build, set: b => { build = b; }, values: formValues, keep: keepForm, draw: render });
   }
   const refresh = async () => { await load(); render(); };
   const formValues = form => Object.fromEntries([...new FormData(form).entries()].map(([k, v]) => [k, typeof v === "string" ? v : ""]));

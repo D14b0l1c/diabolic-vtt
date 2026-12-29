@@ -932,7 +932,7 @@ function showGame(g) {
   // the Campaign Creator (creator.js): in a Create session, and in a game with a copy of its campaign of its own (all but the server's first)
   const made = $("#openCreator"); made.hidden = !(isDM() && game && (game.mode === "authoring" || (game.id !== "main" && (typeof Capabilities !== "object" || Capabilities.on("creator")))));
   made.textContent = game && game.mode !== "authoring" ? "Add or change" : "Creator";
-  $("#mapMaterials").hidden = save.hidden;
+  $("#mapMaterials").hidden = $("#mapEncounter").hidden = save.hidden;
   if (typeof DmModes === "object" && DmModes && DmModes.building) {
     if (isDM() && typeof Capabilities === "object" && Capabilities.mapsInPlay()) DmModes.building(true); // (a server with no Create sessions: capabilities.js)
     else DmModes.building(!save.hidden); // building tools belong to a Create session, or are asked for in the Map tab (Change this room)

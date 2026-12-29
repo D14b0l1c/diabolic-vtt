@@ -553,7 +553,7 @@ test("an export download cancelled halfway leaves no temporary file behind", asy
 
 test("creator routes belong to a Create session's DM only: nobody, a screen that is not the DM, and a played game are all refused", async t => {
   const f = await builder(t);
-  const routes = [["GET", "/api/creator"], ["POST", "/api/creator/settings", {}], ["POST", "/api/creator/creature", {}], ["POST", "/api/creator/monsters", {}], ["POST", "/api/creator/picture?kind=monster&name=X", png], ["POST", "/api/creator/handout", {}], ["POST", "/api/creator/event", {}], ["POST", "/api/creator/goal", {}], ["POST", "/api/creator/rule", {}], ["POST", "/api/creator/rule/remove", {}], ["GET", "/api/creator/validate"]];
+  const routes = [["GET", "/api/creator"], ["POST", "/api/creator/settings", {}], ["POST", "/api/creator/creature", {}], ["POST", "/api/creator/scaling", {}], ["POST", "/api/creator/monsters", {}], ["POST", "/api/creator/picture?kind=monster&name=X", png], ["POST", "/api/creator/handout", {}], ["POST", "/api/creator/event", {}], ["POST", "/api/creator/goal", {}], ["POST", "/api/creator/rule", {}], ["POST", "/api/creator/rule/remove", {}], ["GET", "/api/creator/validate"]];
   const call = (m, p, body, headers = {}) => m === "GET" ? f.get(p, headers) : Buffer.isBuffer(body) ? f.post(p, body, { "content-type": "image/png", ...headers }) : jpost(f, p, body, headers);
   // a played game (the root game): the DM's own screen is told the session is not a Create session; nobody and a player are refused first
   const player = await f.screen("player", "Pat"), dmRoot = await f.screen("dm", "Root DM");
