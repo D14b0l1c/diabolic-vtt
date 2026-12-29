@@ -83,7 +83,7 @@ test("the game goes on while the campaign is copied; a change of the library mea
   const root = tmp(t), [from, to] = ["game", "library"].map(n => path.join(root, n)), game = { maps: [] }; for (const d of [from, to]) copyPack(STARTER, d);
   Creator.putCreature(from, wraith);
   let turns = 0, on = true; (function turn() { turns++; if (on) setImmediate(turn); })();
-  await Send.warm({ from, to, game }); const seen = Send.look({ from, to, game }), was = turns, copy = await Send.copyOf(to, path.join(root, "copy")); on = false;
+  await Send.warm({ from, to, game }); const seen = Send.look({ from, to, game }), was = turns, copy = await GameLibrary.copyOf(to, path.join(root, "copy")); on = false;
   assert.ok(turns - was >= read(to).length, "between any two files others have their turn"); assert.deepEqual(read(copy.dir), read(to));
   // something the list does not name: only the copy is out of date
   fs.writeFileSync(path.join(to, "A new note.md"), "Written meanwhile."); const before = read(to);
@@ -102,8 +102,25 @@ test("only one change goes into the library at a time, and nothing is left of it
   const data = tmp(t); fs.mkdirSync(path.join(data, ".campaign-copy-0123456789ab", "x"), { recursive: true }); GameLibrary.create({ dataDir: data, contentDir: STARTER }); assert.deepEqual(left(data), []);
 });
 
+test("the dashboard's copy and export let the game go on, are what they were, and take no half-changed campaign", async t => {
+  const root = tmp(t), pack = path.join(root, "pack"); copyPack(STARTER, pack); fs.writeFileSync(path.join(pack, "Empty.md"), "");
+  let turns = 0, on = true; (function turn() { turns++; if (on) setImmediate(turn); })();
+  const about = { top: "tale" }, one = path.join(root, "one.zip"), two = path.join(root, "two.zip"), plain = Package.exportZip(pack, one, about), was = turns, out = await Package.exportZipMeanwhile(pack, two, about); on = false;
+  assert.deepEqual(out, plain); assert.ok(fs.readFileSync(one).equals(fs.readFileSync(two)), "byte for byte the same ZIP"); assert.ok(turns - was >= plain.files);
+  // changed while it is packed: once is packed again, always is refused, and nothing is left of it
+  const open = fs.promises.open; let times = 0, most = 1; t.after(() => { fs.promises.open = open; });
+  fs.promises.open = (...a) => { if (times++ < most) fs.writeFileSync(path.join(pack, "Meanwhile.md"), "x".repeat(times)); return open(...a); };
+  await Package.exportZipMeanwhile(pack, two, about); assert.ok(Package.readZip(fs.readFileSync(two)).some(e => e.name === "tale/Meanwhile.md")); assert.equal(times, 2);
+  most = 99; await assert.rejects(Package.exportZipMeanwhile(pack, path.join(root, "three.zip"), about), e => e.code === "CHANGED"); fs.promises.open = open;
+  await assert.rejects(Package.exportZipMeanwhile(path.join(root, "gone"), two, { ...about, manifest: { version: 1 } }), e => e.code === "CHANGED"); assert.deepEqual(fs.readdirSync(root).filter(n => n.endsWith(".tmp")), []);
+  // a copy of a campaign that was changed after it was made is not taken
+  const data = tmp(t), lib = GameLibrary.create({ dataDir: data, contentDir: pack }), ref = lib.campaigns()[0].ref, copy = await GameLibrary.copyOf(pack, path.join(data, ".campaign-copy-0123456789ab"));
+  fs.writeFileSync(path.join(pack, "Later.md"), "x"); assert.throws(() => lib.duplicateCampaign(ref, "Mine", { copy }), e => e.code === "CHANGED" && e.status === 409); assert.equal(lib.campaigns().length, 1);
+  const good = await GameLibrary.copyOf(pack, path.join(data, ".campaign-copy-0123456789ac")), mine = lib.duplicateCampaign(ref, "Mine", { copy: good }); assert.equal(mine.title, "Mine"); assert.ok(fs.existsSync(path.join(mine.dir, "Later.md")));
+});
+
 test("what was changed on both sides is marked, a Create session keeps its own work, and a refused thing changes nothing", async t => {
-  const aside = path.join(tmp(t), "copy"), copy = async to => { fs.rmSync(aside, { recursive: true, force: true }); return Send.copyOf(to, aside); };
+  const aside = path.join(tmp(t), "copy"), copy = async to => { fs.rmSync(aside, { recursive: true, force: true }); return GameLibrary.copyOf(to, aside); };
   const root = tmp(t), [from, to, session] = ["game", "library", "session"].map(n => path.join(root, n)); for (const d of [from, to, session]) copyPack(STARTER, d);
   Creator.putCreature(to, wraith); Creator.putCreature(from, { ...wraith, hp: 30 }); Creator.putCreature(session, { ...wraith, hp: 44 }); Creator.putHandout(to, { name: "Only there", text: "x" });
   const game = { creatures: [{ id: "a", name: "Mire Hound", note: "Big dog.", profile: { ...JSON.parse(fs.readFileSync(path.join(from, "content", "monster-profiles", "Bog Wraith.json"), "utf8")), name: "Mire Hound" } }], entries: [{ kind: "condition", id: "c", name: "Soaked", data: { text: "Wet." } }], maps: [] };
