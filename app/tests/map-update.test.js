@@ -35,7 +35,7 @@ test("what of a setup is play, and what was changed by hand", () => {
 
 // a DM's screen with a drawn room in the game: { publish, draw, config, save, files, url }
 async function table(t, env = {}) {
-  const f = await apiFixture(t, { env: { MAP_BUILDER: "1", ...env } }), dm = await f.screen("dm", "Test DM"), as = { "x-connection": dm.id }; let revision = 0, n = 0;
+  const f = await apiFixture(t, { env: Object.assign(env, { MAP_BUILDER: "1" }) }), dm = await f.screen("dm", "Test DM"), as = { "x-connection": dm.id }; let revision = 0, n = 0;
   const say = async r => { const text = await r.text(); let body = text; try { body = JSON.parse(text); } catch {} return { status: r.status, code: body && body.error && body.error.code, body }; }, post = async (p, b) => say(await f.post(p, b, as));
   const { body: { id: project } } = await post("/api/map-projects", { operationId: "p", name: "Harbor" }), P = "/api/map-projects/" + project, { body: { id: board } } = await post(P + "/boards", { operationId: "b", name: "Vault", ambient: "dark", grid: GRID });
   const draw = async (...commands) => { const r = await post(P + "/commands", { operationId: "c" + ++n, expectedRevision: revision, boardId: board, commands }); assert.equal(r.status, 200, JSON.stringify(r.body)); revision++; };
@@ -83,6 +83,32 @@ test("walls changed in the game are asked about, and what does not fit is refuse
   // the picture is of another kind (the page draws it as the game has it), or the map was deleted
   const manage = await g.f.post("/api/map-manage", { type: "delete", url }, g.as); assert.ok(manage.ok, await manage.text());
   assert.equal((await g.draft()).published.there, false); assert.equal((await g.publish({ replace: url })).code, "MAP_GONE");
+});
+
+test("a server killed in the middle of an update has the old room or the new one, and the same request then does it", { timeout: 180000 }, async t => {
+  // the server ends itself, as a power cut would, just before (or after) it writes the file named in KILL
+  const hook = path.join(fs.mkdtempSync(path.join(require("node:os").tmpdir(), "kill-")), "hook.js"); t.after(() => fs.rmSync(path.dirname(hook), { recursive: true, force: true }));
+  fs.writeFileSync(hook, `const S = require(${JSON.stringify(path.join(__dirname, "..", "engine", "safe-write.js"))}), fs = require("node:fs"), [when, what] = (process.env.KILL || " ").split(" ");
+    for (const name of ["replaceFile", "move"]) { const real = S[name]; S[name] = (...a) => { const hit = what && new RegExp(what).test(name === "move" ? a[1] : a[0]) && fs.existsSync(process.env.KILL_ON); if (hit && when === "before") process.kill(process.pid, "SIGKILL"); const r = real(...a); if (hit) process.kill(process.pid, "SIGKILL"); return r; }; }`);
+  const env = { NODE_OPTIONS: ((process.env.NODE_OPTIONS || "") + " --require " + JSON.stringify(hook)).trim(), KILL: "", KILL_ON: hook + ".on" }, g = await table(t, env), { f, url } = g;
+  await g.save(c => { c.vision.doors[0].state = "open"; }); let n = 0, as = g.as, before = await g.picture();
+  for (const [kill, fresh] of [["before map-configs", false], ["after map-configs", false], ["after map-releases", false], ["before Vault.png$", false], ["after Vault.png$", true]]) {
+    await f.s.stop(); env.KILL = kill; await f.s.start(); as = { "x-connection": (await f.screen("dm", "Test DM")).id }; Object.assign(g.as, as);
+    await g.draw(...(n % 2 ? [{ type: "removeEntity", id: "w2" }] : [wall("w2", [0, 7], [5, 7])])); const walls = (await g.config()).configuration.vision.walls.length; n++;
+    const picture = png(200, 200, 100 + n), q = { replace: url, operationId: "kill" + n }; fs.writeFileSync(env.KILL_ON, ""); await assert.rejects(g.publish(q, picture), kill); fs.rmSync(env.KILL_ON);
+    env.KILL = ""; await f.s.stop(); await f.s.start(); Object.assign(g.as, { "x-connection": (await f.screen("dm", "Test DM")).id });
+    assert.equal(fs.existsSync(path.join(f.data, MapUpdate.MARK)), false, kill); assert.deepEqual(await g.picture(), fresh ? picture : before, kill);
+    assert.equal((await g.config()).configuration.vision.walls.length !== walls, fresh, kill + ": the walls are of the same time as the picture");
+    const again = await g.publish(q, picture); assert.equal(again.status, 200, kill + ": " + JSON.stringify(again.body)); assert.deepEqual(await g.picture(), picture); const c = (await g.config()).configuration; assert.notEqual(c.vision.walls.length, walls); assert.equal(c.vision.doors[0].state, "open"); before = picture;
+  }
+});
+
+test("a note that is late or damaged changes nothing", t => {
+  const dir = fs.mkdtempSync(path.join(require("node:os").tmpdir(), "note-")); t.after(() => fs.rmSync(dir, { recursive: true, force: true })); fs.mkdirSync(path.join(dir, "map-configs")); fs.mkdirSync(path.join(dir, "map-uploads"));
+  const crypto = require("node:crypto"), url = "/map-uploads/a.png", picture = path.join(dir, "map-uploads", "a.png"), setup = path.join(dir, "map-configs", crypto.createHash("sha256").update(url).digest("hex") + ".json"), note = () => MapUpdate.begin(dir, { url, picture, old: Buffer.from("old"), was: null, next: "new", key: "a.png", record: null });
+  fs.writeFileSync(picture, "old"); fs.writeFileSync(setup, "changed since"); note(); assert.equal(MapUpdate.settle(dir), false); assert.equal(fs.readFileSync(setup, "utf8"), "changed since");
+  fs.writeFileSync(setup, "new"); note(); assert.equal(MapUpdate.settle(dir), true); assert.equal(fs.existsSync(setup), false, "there was none before"); assert.equal(MapUpdate.settle(dir), false);
+  fs.writeFileSync(path.join(dir, MapUpdate.MARK), "{"); assert.equal(MapUpdate.settle(dir), false); assert.equal(fs.existsSync(path.join(dir, MapUpdate.MARK)), false);
 });
 
 for (const env of [{}, { BUILDERS: "1" }]) test("the Map Builder's own page updates the copy in the open game" + (env.BUILDERS ? ", with the maps in the database" : ""), { timeout: 120000 }, async t => {
