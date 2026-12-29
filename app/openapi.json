@@ -11106,6 +11106,14 @@
                     "running": {
                       "type": "string"
                     },
+                    "screens": {
+                      "type": "integer",
+                      "description": "How many screens are in the running game now."
+                    },
+                    "players": {
+                      "type": "integer",
+                      "description": "How many of them are players' screens."
+                    },
                     "games": {
                       "type": "array",
                       "items": {

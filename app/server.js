@@ -14905,7 +14905,7 @@ function dashboardRoute(req, res, url, p) {
       // a deployment that mounts only a folder of packs (CONTENT_PACKS_DIR) has no campaign of its own: its root game has nothing to play and is not listed,
       // unless it holds heroes: then it was played on a campaign that is no longer mounted
       const bare = g => g.id === library.ROOT_ID && !fs.existsSync(CONTENT_DIR) && !library.contents(g.id).heroes.length;
-      return json(200, { running: GAME_ID, games: library.games().filter(g => !bare(g)).map(g => GameLibrary.publicGame(g, { withCode: true })) });
+      return json(200, { running: GAME_ID, screens: clients.size, players: [...clients].filter(c => !c.dm).length, games: library.games().filter(g => !bare(g)).map(g => GameLibrary.publicGame(g, { withCode: true })) });
     }
     if (req.method !== "POST") return refuse(405, "METHOD_NOT_ALLOWED", "Use GET or POST.");
     // Start: a new game of a campaign in the library (mode "authoring": the campaign builder's working game, see Create)

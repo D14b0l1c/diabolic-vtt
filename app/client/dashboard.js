@@ -42,6 +42,16 @@
   function startQuestion(campaign, name, open) {
     return { title: "Start a new game?", intro: "A new game of " + campaign + (name && name !== campaign ? ", called " + name : "") + ".", stays: open ? open.name + " is open now. It is saved and closed first. You find it again under Join." : "", ok: "Start new game", cancel: "Not yet" };
   }
+  // The question before the open game is closed for something else. open: that game, as the list has it; here: { screens, players } in it now;
+  // goes: what comes instead. null: nothing to ask, since nobody is in it and it was never played, or it is a Create session.
+  function leaveQuestion(open, here, goes) {
+    const { screens = 0, players = 0 } = here || {};
+    if (!open || (!screens && (open.mode === "authoring" || !open.lastPlayedAt))) return null;
+    const session = open.mode === "authoring", name = session ? "the Create session of " + ((open.campaign && open.campaign.title) || open.name) : open.name;
+    return { title: "Close " + name + "?", intro: "Only one game can be open. " + goes + " opens in place of " + name + ".",
+      goes: [(session ? "It" : name) + " is saved as it is now, then closed.", ...(players ? [(players === 1 ? "1 player is in it now and goes" : players + " players are in it now and go") + " back to the join screen."] : screens ? ["It is open on a DM's screen now, which goes back to the join screen."] : [])],
+      stays: "You find it again under Join and can go on where you left off.", ok: "Save and close it", cancel: "Not now" };
+  }
   // the keys a request needs first (the game opened and the game left), then the others this browser holds; 10 at most
   function keysFor(all, ids) {
     const first = ids.map(id => all[id]).filter(Boolean), rest = Object.entries(all).filter(([id]) => !ids.includes(id)).map(([, k]) => k);
@@ -90,7 +100,7 @@
     if (summary) goes.push(some(summary.maps, "map") + ", " + some(summary.monsters, "monster") + ", " + some(summary.npcs, "NPC"));
     return { title: "Delete " + c.title + "?", intro: "This goes for good:", goes, stays: "No saved game uses it. To keep a copy on your computer, close this and choose Export first.", warn: "This cannot be undone.", ok: "Delete campaign", cancel: "Keep it", danger: true };
   }
-  const pure = { lookup, normalCode, startGroups, gameLine, openLine, startQuestion, keysFor, wizardRequest, deleteGameQuestion, deleteCampaignQuestion, gameCodes, usedBy, THEMES, FEATURES, CODE, GAME_ID };
+  const pure = { lookup, normalCode, startGroups, gameLine, openLine, startQuestion, leaveQuestion, keysFor, wizardRequest, deleteGameQuestion, deleteCampaignQuestion, gameCodes, usedBy, THEMES, FEATURES, CODE, GAME_ID };
   if (typeof document === "undefined") return pure;
 
   // ---------- the page ----------
@@ -260,7 +270,17 @@
     if (!r.ok) return say(r.message, true);
     entered(r.out.game, r.out.dmKey);
   }
+  // Before the open game is closed for another one (to: its id, or none for a new one): true when it may be. Who is in it is asked anew.
+  async function mayClose(to, goes) {
+    const r = await withPassphrase(() => call("GET", "/api/games")); if (!r.ok) { say(r.message, true); return false; }
+    saved = r.out.games; const open = saved.find(g => g.id === r.out.running);
+    if (open && open.id !== (running && running.id)) await loadRunning(); // another one was opened meanwhile
+    const q = open && open.id !== to && leaveQuestion(open, r.out, goes);
+    return !q || !!await ask(q);
+  }
   async function resume(id, part) {
+    const g = saved.find(x => x.id === id);
+    if (!await mayClose(id, !g ? "The other game" : g.mode === "authoring" ? "The Create session of " + titleOf(g) : g.name)) return false;
     const r = await withGameKey(id, () => call("POST", "/api/games/" + encodeURIComponent(id) + "/resume", undefined, [id, running && running.id]));
     if (!r.ok) return say(r.message, true);
     entered(r.out.game, null, part);
@@ -381,7 +401,7 @@
     const made = copy ? c.out.campaign : c.out;
     camps = [...camps, made]; $("#dashTitle").value = $("#dashDesc").value = $("#wizFrom").value = ""; // it is made: pressed again, the button must not make a second one
     way(""); await refresh();
-    return edit(made.ref, copy ? "campaign" : "maps");
+    if (await edit(made.ref, copy ? "campaign" : "maps") === false) say(made.title + " is made and in the list below. Press " + (copy ? "Edit" : "Go on") + " beside it when you want to fill it.");
   }
   async function download(ref) {
     const r = await withPassphrase(async () => { const x = await fetch("/api/library/export?ref=" + encodeURIComponent(ref), { headers: headers() }); return { ok: x.ok, code: null, res: x, message: "That could not be exported." }; });
@@ -440,6 +460,7 @@
   async function edit(ref, part) {
     const of = camps.find(c => c.ref === ref), left = of && CampaignFlow.sessionFor(of, saved, g => !g.protected || !!keyOf(g.id) || oneCode() || !!(running && running.session));
     if (left) return resume(left.id, of.status === "draft" ? "next" : "campaign");
+    if (!await mayClose(null, "The Create session of " + (of ? of.title : "this campaign"))) return false;
     const r = await withGameKey(null, () => call("POST", "/api/games", { campaign: ref, mode: "authoring", name: "Create session" }, [running && running.id]));
     if (!r.ok) return say(r.message, true);
     entered(r.out.game, r.out.dmKey, part);
