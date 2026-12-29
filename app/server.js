@@ -10283,7 +10283,8 @@ function encounterJoin(sh, map) {
   if (!table || !up.length || table.maps[map].one) return;
   const level = (up.find(t => t.stat) || {}).stat?.L || state.campaign.lockL || averageLevel(state.sheets.filter(s => !s.role));
   const token = state.tokens.find(t => t.sheetId === sh.id && t.map === map), from = token && { x: token.x, y: token.y };
-  const parts = Encounters.generateAll(tables, map, { level, heroes: 1, from, sure: true, ...openGround(map, from && { x: [from.x], y: [from.y] }) }, n => crypto.randomInt(1, n + 1), "roaming");
+  const parts = Encounters.generateAll(tables, map, { level, heroes: 1, there: up.length, from, sure: true, ...openGround(map, from && { x: [from.x], y: [from.y] }) }, n => crypto.randomInt(1, n + 1), "roaming");
+  if (parts.every(p => !p.rolled.count)) return; // as many as may come at this level stand there already
   if (up.every(t => t.hidden && t.ambush)) for (const p of parts) p.rolled.group = "ambush"; // they lie in wait with the others
   encounterArrives({ table, map, level, parts, more: sh.name });
 }
@@ -10334,7 +10335,7 @@ function encounterArrives(ahead) {
   for (const p of parts) encounterPlaced({ table: p.table, map: ahead.map, level: ahead.level, rolled: p.rolled });
   const kept = parts.filter(p => p.rolled.count > 0).map(({ table, rolled }) => ({ creature: table.creature, count: rolled.count, ...(rolled.number ? { number: rolled.number, dice: rolled.numberDice.n + "d" + rolled.numberDice.die } : {}), ...(rolled.area ? { chamber: true } : {}), ...(rolled.group === "ambush" ? { hidden: true } : {}) }));
   if (!kept.length) return;
-  const lead = parts.find(p => !p.rolled.area), text = Encounters.words(kept, lead && { rolls: lead.rolled.countRolls, die: lead.table.dice.count, one: !!lead.table.maps[ahead.map].one, capped: !!lead.rolled.capped }, ahead.more);
+  const lead = parts.find(p => !p.rolled.area), text = Encounters.words(kept, lead && { rolls: lead.rolled.countRolls, die: lead.table.dice.count, one: !!lead.table.maps[ahead.map].one, capped: lead.rolled.capped }, ahead.more);
   const was = ahead.more ? (state.appeared || {})[ahead.map] : null;
   state.appeared = { ...(state.appeared || {}), [ahead.map]: { list: [...(was ? was.list : []), ...kept], text: [was && was.text, text].filter(Boolean).join(" ") } };
   if (text) { (appearedTell.due = appearedTell.due || []).push({ map: ahead.map, text }); setImmediate(appearedTell); }
@@ -10385,7 +10386,7 @@ function encounterPlaced(ahead) {
     const p = packProfileFor(t);
     if (p) { const n = Math.max(1, state.sheets.filter(s => heroCounts(s) && (s.room || state.map) === map).length); CreatureProfiles.lock(t, p, { L: level, heroes: n }); if (alone() && state.autoFight !== false && n < 3) packEase(t, n / 3, 0); } // few heroes: a smaller fight
   }
-  say(`${label}: ${rolled.count} ${table.creature}${rolled.count > 1 ? " tokens" : ""}, ${rolled.area ? "waiting in its chamber" : rolled.group === "ambush" ? "hidden in ambush" : rolled.behaviour.toLowerCase()}, level ${level}. Dice: d${table.dice.encounter} ${rolled.encounter}, d${table.dice.count} ${rolled.countRolls.join(" + ")} (each halved${rolled.capped ? ", at most " + table.perHero + " for each hero" : ""}), d${table.dice.behaviour} ${rolled.behaviourRoll}${rolled.number ? `, its share ${rolled.numberDice.n}d${rolled.numberDice.die} ${rolled.number}${rolled.total ? " of " + rolled.total + " in all" : ""}` : ""}.`);
+  say(`${label}: ${rolled.count} ${table.creature}${rolled.count > 1 ? " tokens" : ""}, ${rolled.area ? "waiting in its chamber" : rolled.group === "ambush" ? "hidden in ambush" : rolled.behaviour.toLowerCase()}, level ${level}. Dice: d${table.dice.encounter} ${rolled.encounter}, d${table.dice.count} ${rolled.countRolls.join(" + ")} (each halved${rolled.capped === "level" ? ", at most " + table.most.count + " up to level " + table.most.toLevel : rolled.capped ? ", at most " + table.perHero + " for each hero" : ""}), d${table.dice.behaviour} ${rolled.behaviourRoll}${rolled.number ? `, its share ${rolled.numberDice.n}d${rolled.numberDice.die} ${rolled.number}${rolled.total ? " of " + rolled.total + " in all" : ""}` : ""}.`);
 }
 // ----- walking to another map (engine/map-exits.js; content/map-exits.json) -----
 // Read again when the file or the maps change. state.autoTravel === false: the DM has switched it off.

@@ -8,6 +8,7 @@
    "token": "/content/Monsters/images/Corrupted%20Elf%20-%20Spirit%20Form%20token.webp",
    "note": "Monsters/Corrupted Elf Encounters.md",
    "perHero": 1,
+   "most": { "toLevel": 2, "count": 2 },
    "dice": {
     "encounter": 20,
     "count": 4,

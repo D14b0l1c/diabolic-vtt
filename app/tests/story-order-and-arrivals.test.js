@@ -68,10 +68,32 @@ test("a table's perHero holds the dice down to that many for each hero", () => {
   assert.match(said[0], /perHero/);
 });
 
-test("Winter Wonderland: never more Corrupted Elves than heroes", { skip }, () => {
+test("a table's most holds a low level down to so many together, those that stand there counted", () => {
+  const table = { perHero: 1, most: { toLevel: 2, count: 2 }, dice: { encounter: 20, count: 4, behaviour: 2 }, outcomes: [{ from: 1, to: 20, kind: "patrol" }], behaviours: [{ text: "Wandering", group: "moving" }], maps: { road: { once: true, grid: [20, 20] } } };
+  const high = n => (n === 1 ? 1 : n === 20 ? 5 : n === 4 ? 4 : 1), count = opts => Encounters.generate(table, "road", opts, high).count;
+  assert.deepEqual([[1, 1], [2, 2], [3, 1], [3, 2], [3, 3], [5, 3]].map(([heroes, level]) => count({ heroes, level })), [1, 2, 2, 2, 3, 5]);
+  assert.deepEqual([0, 1, 2, 3].map(there => count({ heroes: 1, level: 1, there })), [1, 1, 0, 0]);
+  assert.equal(count({ heroes: 1, level: 3, there: 4 }), 1, "from the next level on only the heroes are counted");
+  assert.match(Encounters.words([{ creature: "Corrupted Elf", count: 2 }], { rolls: [4, 4, 3], die: 4, capped: "level" }), /= 2 in all, the most at this level\./);
+  const said = [], raw = { version: 1, tables: [{ ...table, name: "Imps", creature: "Imp", token: "/x.png", most: 2 }] };
+  assert.equal(Encounters.normalize(raw, n => n, m => said.push(m)).tables[0].most, undefined); assert.match(said[0], /its most is not/);
+});
+
+test("Winter Wonderland: never more Corrupted Elves than heroes, and two at most up to level 2", { skip }, () => {
   const data = Encounters.normalize(JSON.parse(fs.readFileSync(path.join(pack, "content", "encounters.json"), "utf8")), n => n, m => assert.fail(m));
   const road = Encounters.tableFor(data, "29 Central Convergence");
   for (const heroes of [1, 2, 3, 4, 6]) for (let i = 0; i < 40; i++) assert.ok(Encounters.generate(road, "29 Central Convergence", { heroes }, n => 1 + Math.floor(Math.random() * n)).count <= heroes);
+  for (const level of [1, 2]) for (let i = 0; i < 60; i++) assert.ok(Encounters.generate(road, "29 Central Convergence", { heroes: 5, level }, n => 1 + Math.floor(Math.random() * n)).count <= 2);
+});
+
+test("a hero who comes later brings one more creature, but none past the most that may stand together", async t => {
+  for (const [toLevel, after] of [[2, 2], [3, 1]]) { // (the heroes are of level 3)
+    const f = await fixture(t, { configuration: null }), dir = path.join(path.dirname(f.data), "content", "content"); fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(path.join(dir, "encounters.json"), JSON.stringify({ ...imps, tables: [{ ...imps.tables[0], most: { toLevel, count: 1 } }] }));
+    const dm = await f.screen("dm", "Test DM"), there = () => dm.state().tokens.filter(k => k.name === "Road Imp").length;
+    await f.dm({ type: "room", id: "hero-00a", url: OTHER }); await f.sync(dm); assert.equal(there(), 1);
+    await f.dm({ type: "room", id: "hero-00b", url: OTHER }); await f.sync(dm); assert.equal(there(), after, "up to level " + toLevel);
+  }
 });
 
 const imps = { version: 1, tables: [{ name: "Imps", creature: "Road Imp", token: "/content/Lairs/images/00%20Start%20map.png", dice: { encounter: 20, count: 4, behaviour: 2 }, outcomes: [{ from: 1, to: 20, kind: "patrol" }],
