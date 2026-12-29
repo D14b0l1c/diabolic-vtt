@@ -699,3 +699,18 @@ test("a walk ordered to a way out never ends by leaving through a wall", async t
     assert.equal(f.hero().map, HALL, "still in the room");
   }
 });
+
+test("a shared screen can close the hero chooser: only the map stays, and the menu brings the heroes back", () => {
+  const player = client("player.js"), vm = require("node:vm"), calls = [];
+  const el = { hidden: true, dataset: {}, innerHTML: "", addEventListener(type, fn) { this.click = fn; } };
+  const ctx = vm.createContext({ $: s => (s === "#heroAsk" ? el : null), document: { body: { classList: { toggle() {} } } }, isDM: () => false, playing: () => ctx.hero || null,
+    phone: () => false, drawer: o => calls.push("drawer " + o), menuOpen: o => calls.push("menu " + o), toast: text => calls.push(text) });
+  vm.runInContext(player.slice(player.indexOf("let heroAskShut"), player.indexOf("// A hero with no light in a dark room")), ctx);
+  ctx.renderHeroAsk("", false);
+  assert.equal(el.hidden, false); assert.match(el.innerHTML, /data-a="watch">Just watch on this screen</);
+  el.click({ target: { closest: () => ({ dataset: { a: "watch" } }) } });
+  assert.deepEqual([el.hidden, calls], [true, ["menu false", "Watching. Open the menu to pick a hero."]]);
+  ctx.renderHeroAsk("", true); assert.equal(el.hidden, true, "the next change at the table does not open it again");
+  ctx.hero = { id: "h" }; ctx.renderHeroAsk("", true); ctx.hero = null; ctx.renderHeroAsk("", true);
+  assert.equal(el.hidden, false, "asked again once a hero was played and left");
+});

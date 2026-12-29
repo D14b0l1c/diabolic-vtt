@@ -89,7 +89,7 @@ const dmNames = () => new Set(users.filter(u => u.dm).map(u => u.name));
 let heroAskShut = false;
 function heroAskHtml(cards, any) {
   return `<h2>Who is your hero?</h2><p class="hint">${any ? "Tap your hero, or make a new one." : "Make your hero to start playing!"}</p>
-    <div class="mh-pick">${cards}</div><button type="button" class="mh-big go" data-a="new">＋ Make a new hero</button><button type="button" class="mh-big" data-a="load">Load a saved hero</button>`;
+    <div class="mh-pick">${cards}</div><button type="button" class="mh-big go" data-a="new">＋ Make a new hero</button><button type="button" class="mh-big" data-a="load">Load a saved hero</button><button type="button" class="ghost" data-a="watch">Just watch on this screen</button>`;
 }
 function renderHeroAsk(cards, any) {
   const el = $("#heroAsk"); if (!el) return;
@@ -101,6 +101,11 @@ function renderHeroAsk(cards, any) {
 }
 if ($("#heroAsk") && $("#heroAsk").addEventListener) $("#heroAsk").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.a === "watch") { // a shared television: the map is all it shows, the menu brings the heroes back
+    heroAskShut = true; renderHeroAsk(null);
+    if (phone()) drawer(false); else menuOpen(false);
+    return toast("Watching. Open the menu to pick a hero.");
+  }
   const same = b.dataset.pick ? [...$("#myHero").querySelectorAll("button[data-pick]")].find(x => x.dataset.pick === b.dataset.pick) : $("#myHero").querySelector(`button[data-a="${b.dataset.a === "load" ? "load" : "new"}"]`);
   if (!b.dataset.pick) heroAskShut = true; // the builder or the saved heroes open next; My hero keeps the chooser
   renderHeroAsk(null);

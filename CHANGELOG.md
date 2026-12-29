@@ -55,6 +55,9 @@ Campaign packs have their own versions and notes in their folders under `campaig
 
 ### Fixed
 
+- A file that is not a saved game (a homebrew file, a hero, a map or any other JSON file) is refused with what it is, when it is imported as a backup and when it is restored. It used to empty the table.
+- A screen with no hero, such as a shared television, can close "Who is your hero?" with **Just watch on this screen**.
+- In a campaign that plays by itself, the die the heroes gather around is drawn as a die with its name, not as a small round pin.
 - **Add to a campaign or game** on the Map Builder's page works for a room drawn just now; it said that the map has no room yet.
 - A hero that arrives in a room no longer lands on a square with a creature in it, hidden ones included.
 - After a restart, or when the DM's screen comes back, every screen shows whether the game is paused, and **Resume** works at once.
