@@ -74,12 +74,15 @@ test("walls changed in the game are asked about, and what does not fit is refuse
   const g = await table(t), { url } = g; await g.save(c => { c.vision.ambient = "bright"; }); await g.draw(wall("w2", [0, 7], [5, 7]));
   const was = g.files(), refused = async (q, code, bytes) => { const r = await g.publish(q, bytes); assert.deepEqual([r.status, r.code], [409, code]); assert.deepEqual(g.files(), was); assert.equal((await g.config()).configuration.vision.ambient, "bright"); };
   await refused({ replace: url }, "CHANGED_IN_GAME"); await refused({ replace: "/map-uploads/other.png" }, "MAP_GONE");
-  assert.equal((await g.publish({ replace: url, overwrite: "yes" })).status, 400);
+  assert.equal((await g.publish({ replace: url, overwrite: "1" })).status, 400);
+  // the DM's yes is for what was asked about: a change after the question is asked about again
+  const seen = async () => (await g.publish({ replace: url })).body.error.seen, early = await seen(); await g.save(c => { c.vision.walls.push({ a: { x: .1, y: .1 }, b: { x: .3, y: .1 } }); }); const again = await g.publish({ replace: url, overwrite: early });
+  assert.deepEqual([again.status, again.code], [409, "CHANGED_IN_GAME"]); assert.notEqual(again.body.error.seen, early); assert.equal((await g.config()).configuration.vision.walls.length, 3); was.splice(0, 2, ...g.files()); const yes = await seen(); assert.equal(yes, again.body.error.seen);
   // the disk fails on the way: a folder stands where the list of drawn rooms is written
   const list = path.join(g.f.data, "map-releases.json"), text = fs.readFileSync(list); fs.rmSync(list); fs.mkdirSync(list);
-  const failed = await g.publish({ replace: url, overwrite: "1" }); assert.equal(failed.status, 500, JSON.stringify(failed.body)); fs.rmdirSync(list); fs.writeFileSync(list, text);
+  const failed = await g.publish({ replace: url, overwrite: yes }); assert.equal(failed.status, 500, JSON.stringify(failed.body)); fs.rmdirSync(list); fs.writeFileSync(list, text);
   assert.deepEqual(g.files(), was); assert.equal((await g.config()).configuration.vision.ambient, "bright"); assert.deepEqual(await g.picture(), png(200, 200, 91));
-  assert.equal((await g.publish({ replace: url, overwrite: "1" })).status, 200); assert.equal((await g.config()).configuration.vision.ambient, "dark");
+  assert.equal((await g.publish({ replace: url, overwrite: yes })).status, 200); assert.equal((await g.config()).configuration.vision.ambient, "dark");
   // the picture is of another kind (the page draws it as the game has it), or the map was deleted
   const manage = await g.f.post("/api/map-manage", { type: "delete", url }, g.as); assert.ok(manage.ok, await manage.text());
   assert.equal((await g.draft()).published.there, false); assert.equal((await g.publish({ replace: url })).code, "MAP_GONE");
@@ -111,6 +114,73 @@ test("a note that is late or damaged changes nothing", t => {
   fs.writeFileSync(path.join(dir, MapUpdate.MARK), "{"); assert.equal(MapUpdate.settle(dir), false); assert.equal(fs.existsSync(path.join(dir, MapUpdate.MARK)), false);
 });
 
+test("an update, a DM's wall edit, a door, a move and a fight at the same moment: nothing that was answered is lost", { timeout: 240000 }, async t => {
+  const g = await table(t), { f, url, as } = g; await f.action({ type: "map", url }); await g.draw(add({ id: "lamp", kind: "light", at: [3.5 * T, 4.5 * T], brightFt: 20, dimFt: 40 })); assert.equal((await g.publish({ replace: url })).status, 200); // a door in the dark is not offered
+  const post = async (p, body, h = as) => { const r = await f.post(p, body, h); return { status: r.status, text: await r.text() }; }, act = (a, h) => post("/api/action", { who: "Test DM", role: "dm", ...a }, h);
+  const state = async () => { const r = await (await f.get("/api/v1/game/state?view=dm", as)).json(); return r.state || r; };
+  assert.ok((await act({ type: "sheet", owner: "Brin", sheet: { id: "hero-brin", name: "Brin", level: 3, hp: 20, hpMax: 20, ac: 14, speed: 30, abil: {} } })).status < 300); await act({ type: "place", id: "hero-brin" }); const player = await f.screen("player", "Brin", "&hero=hero-brin");
+  const token = async () => (await state()).tokens.find(x => x.map === url && x.kind === "player"), id = (await until("the hero stands there", token)).id; await act({ type: "initRoll", map: url });
+  await act({ type: "move", id, x: .45, y: .45 }); // beside the door
+  let rounds = { updated: 0, refused: 0, edited: 0, stale: 0 }, last = null, pressed = 0, opened = 0;
+  for (let i = 0; i < 40; i++) {
+    await g.draw(...(i ? [{ type: "removeEntity", id: "x" + (i - 1) }] : []), wall("x" + i, [0, 1 + i % 8], [5, 1 + i % 8]));
+    // what the DM of another screen has open: the setup as it is now, with one more wall
+    const { configuration: c, revision } = await g.config(), y = (i + 1) / 100, want = c.vision.doors[0].state === "open" ? "closed" : "open", bytes = png(200, 200, 100 + i), was = await g.picture(), stand = i % 4 < 2 ? .45 : .35; c.vision.walls.push({ a: { x: .6, y }, b: { x: .9, y } });
+    await new Promise(r => setTimeout(r, 60)); const mark = player.messages.map(m => (m.type === "playerDoorMarkers" ? m : m.state || {}).markers || ((m.state || m).playerDoors || {}).markers).filter(Boolean).at(-1), byPlayer = i % 2 && mark && mark[0];
+    const door = async () => { // the player's press on the door; or the DM's, which saves the setup of that moment with the door the other way
+      if (byPlayer) { pressed++; return act({ type: "playerDoor", who: "Brin", role: "player", connection: player.id, map: url, handle: mark[0].handle, tokenId: mark[0].tokenId || id, state: want }, { "x-connection": player.id }); }
+      const now = await g.config(); now.configuration.vision.doors[0].state = want; return post("/api/map-configuration", { type: "save", url, revision: now.revision, configuration: now.configuration });
+    };
+    const all = [() => g.publish({ replace: url, operationId: "race" + i }, bytes), () => post("/api/map-configuration", { type: "save", url, revision, configuration: c }), door, () => act({ type: "move", id, x: .45, y: stand }), () => act({ type: "initNext", map: url }), () => act({ type: "chat", text: "round " + i })];
+    const order = all.map((_, n) => (n + i) % all.length), out = []; await Promise.all(order.map(async n => { if (i % 3) await new Promise(r => setTimeout(r, (n * 7 + i) % 5)); out[n] = await all[n](); }));
+    const [up, edit, press, move, , chat] = out, now = (await g.config()).configuration, has = now.vision.walls.some(w => w.a.y === y && w.a.x === .6), drawn = now.vision.walls.some(w => w.a.x === 0 && w.b.x === .5 && w.a.y === (1 + i % 8) / 10), at = JSON.stringify([i, up.status, up.code, edit, press]).slice(0, 400);
+    assert.ok([200, 409].includes(up.status), at); assert.ok([200, 409].includes(edit.status), at); assert.equal(up.status === 200 && edit.status === 200, false, "both were told that theirs is in the game: " + at);
+    assert.equal(has, edit.status === 200, "the wall edit is there when it was answered: " + at); assert.deepEqual(await g.picture(), up.status === 200 ? bytes : was, at); if (up.status === 200) assert.ok(drawn, "the walls are the picture's: " + at); else assert.equal(up.code, "CHANGED_IN_GAME", at);
+    if (byPlayer && press.status < 300 && now.vision.doors[0].state === want) opened++;
+    if (press.status === 200 && !byPlayer) assert.equal(now.vision.doors[0].state, want, "the door that was pressed: " + at);
+    if (move.status < 300) assert.ok(Math.abs((await token()).y - stand) < .051, "the move: " + at + JSON.stringify(await token())); assert.ok(chat.status < 300);
+    rounds.updated += up.status === 200; rounds.refused += up.status === 409; rounds.edited += edit.status === 200; rounds.stale += edit.status === 409;
+    if (up.status === 409) { const r = await g.publish({ replace: url, overwrite: up.body.error.seen, operationId: "yes" + i }, bytes); assert.equal(r.status, 200, JSON.stringify(r.body)); }
+    last = bytes;
+  }
+  t.diagnostic(JSON.stringify({ ...rounds, pressed, opened })); assert.ok(opened, "a player's press on the door was among them"); assert.ok(rounds.updated && rounds.refused, "both orders came up: " + JSON.stringify(rounds));
+  const s = await state(); assert.ok(s.init[url].order.length, "the fight goes on"); assert.equal(s.map, url); assert.deepEqual(await g.picture(), last); assert.ok(player.messages.length);
+});
+
+test("an earlier drawing comes back into the game by Undo on the drawing page and another update", async t => {
+  const g = await table(t), { url, f, as } = g, before = (await g.config()).configuration; await g.draw(wall("w2", [0, 7], [5, 7])); assert.equal((await g.publish({ replace: url })).status, 200);
+  const at = (await (await f.get("/api/map-projects", as)).json()).projects[0], undo = await f.post("/api/map-projects/" + at.id + "/commands", { operationId: "undo", expectedRevision: 2, boardId: at.boards[0].id, commands: [{ type: "undo" }] }, as); assert.equal(undo.status, 200, await undo.text());
+  assert.equal((await g.publish({ replace: url, expectedRevision: 3 }, png(200, 200, 91))).status, 200); assert.deepEqual((await g.config()).configuration, before); assert.deepEqual(await g.picture(), png(200, 200, 91));
+});
+
+test("after an update: a backup's drawings, and a room setups file with walls made in the game", async t => {
+  const g = await table(t), { url, f, as } = g, first = (await g.config()).configuration, json = async r => { const text = await r.text(); assert.ok(r.ok, text); return JSON.parse(text); };
+  await g.save(c => { c.vision.walls.push({ a: { x: .1, y: .1 }, b: { x: .3, y: .1 } }); }); const byHand = (await g.config()).configuration, file = await (await f.get("/api/map-setups/export", as)).text(), backup = await json(await f.post("/api/v1/game/backups", {}, as));
+  await g.draw(wall("w2", [0, 7], [5, 7])); const seen = (await g.publish({ replace: url })).body.error.seen; assert.equal((await g.publish({ replace: url, overwrite: seen })).status, 200); assert.notDeepEqual((await g.config()).configuration, byHand);
+  // the walls made by hand, from the file: over the picture that is there now
+  await json(await fetch(f.base + "/api/map-setups/import?step=apply", { method: "POST", headers: as, body: file })); assert.deepEqual((await g.config()).configuration.vision, byHand.vision);
+  // the backup leaves the map as it is; with its drawings, an update brings the earlier room
+  const pic = await g.picture(); await json(await f.post("/api/v1/game/backups/" + encodeURIComponent(backup.id) + "/restore?drawings=yes", {}, as)); assert.deepEqual(await g.picture(), pic);
+  const dm = await f.screen("dm", "Test DM"); as["x-connection"] = dm.id; const d = await g.draft(); assert.equal(d.scene.entities.length, 2, "the drawing of then"); assert.equal(d.published.there, true);
+  const q = { replace: url, expectedRevision: d.revision }, ask = await g.publish(q, png(200, 200, 91)); assert.equal(ask.code, "CHANGED_IN_GAME"); assert.equal((await g.publish({ ...q, overwrite: ask.body.error.seen }, png(200, 200, 91))).status, 200); assert.deepEqual((await g.config()).configuration, first);
+});
+
+test("the server is killed while all of it goes on: the room is whole, and a wall edit that was answered is there", { timeout: 240000 }, async t => {
+  const g = await table(t), { f, url, as } = g, count = { old: 0, new: 0 }; let was = await g.picture();
+  for (let i = 0; i < 16; i++) {
+    await g.draw(...(i ? [{ type: "removeEntity", id: "x" + (i - 1) }] : []), wall("x" + i, [0, 1 + i % 8], [5, 1 + i % 8]));
+    const { configuration: c, revision } = await g.config(), y = (i + 1) / 100, bytes = png(200, 200, 100 + i), kept = c.vision.walls.length; c.vision.walls.push({ a: { x: .6, y }, b: { x: .9, y } }); const nothing = () => null, busy = [];
+    const up = g.publish({ replace: url, operationId: "race" + i }, bytes).catch(nothing), edit = i % 3 ? new Promise(r => setTimeout(r, i % 5)).then(() => f.post("/api/map-configuration", { type: "save", url, revision, configuration: c }, as)).then(r => r.status, nothing) : null;
+    for (let n = 0; n < 12; n++) busy.push(f.post("/api/action", { who: "Test DM", role: "dm", type: "chat", text: "round " + i + "." + n }, as).catch(nothing));
+    await new Promise(r => setTimeout(r, i * 2)); const child = f.s.child, gone = new Promise(r => child.once("exit", r)); child.kill("SIGKILL"); await gone; const [told, saved] = await Promise.all([up, edit, ...busy]); await f.s.stop(); await f.s.start(); as["x-connection"] = (await f.screen("dm", "Test DM")).id;
+    const now = (await g.config()).configuration, picture = await g.picture(), fresh = picture.equals(bytes), has = now.vision.walls.some(w => w.a.y === y && w.a.x === .6), drawn = now.vision.walls.some(w => w.a.x === 0 && w.b.x === .5 && w.a.y === (1 + i % 8) / 10), at = JSON.stringify([i, told && told.status, saved, now.vision.walls.length, kept]);
+    assert.ok(fresh || picture.equals(was), "one picture or the other: " + at); assert.equal(fresh, drawn, "walls and picture are of one time: " + at); if (told && told.status === 200) assert.ok(fresh, at); if (saved === 200) assert.ok(has, at); assert.ok(!(fresh && has), at);
+    count[fresh ? "new" : "old"]++; if (!fresh) { let r = await g.publish({ replace: url, operationId: "race" + i }, bytes); assert.equal(r.code || 200, has ? "CHANGED_IN_GAME" : 200, at); if (has) r = await g.publish({ replace: url, operationId: "race" + i, overwrite: r.body.error.seen }, bytes); assert.equal(r.status, 200, JSON.stringify(r.body)); }
+    was = bytes;
+  }
+  t.diagnostic(JSON.stringify(count));
+});
+
 for (const env of [{}, { BUILDERS: "1" }]) test("the Map Builder's own page updates the copy in the open game" + (env.BUILDERS ? ", with the maps in the database" : ""), { timeout: 120000 }, async t => {
   const f = await apiFixture(t, { env: { MAP_BUILDER: "1", ...env } }); fs.rmSync(f.content, { recursive: true, force: true }); fs.cpSync(STARTER, f.content, { recursive: true });
   const ask = async (method, p, body, headers = {}) => { const r = await fetch(f.base + p, { method, headers: { "x-screen": "page-0001", "content-type": "application/json", ...headers }, body: body && JSON.stringify(body) }), text = await r.text(); let out = text; try { out = JSON.parse(text); } catch {} return { status: r.status, code: out && out.error && out.error.code, body: out }; };
@@ -135,7 +205,9 @@ for (const env of [{}, { BUILDERS: "1" }]) test("the Map Builder's own page upda
   // a room more comes in beside it; drawn on in the game: asked about; a game that is not open: refused
   const yard = await room("r2", "Yard"), all = { pictures: pictures(board, yard) }; const more = await put("three", { there: "update", ...all }); assert.deepEqual(more.body.maps, ["Pier", "Yard"], JSON.stringify(more.body)); assert.equal(uploads().length, count + 1);
   await ok("POST", "/api/map-projects/" + at.projectId + "/commands", { operationId: "g", expectedRevision: at.revision, boardId: board, commands: [wall("w9", [0, 2], [5, 2])] }, as); await draw(wall("w4", [0, 4], [5, 4]));
-  assert.equal((await put("four", { there: "update", ...all })).code, "CHANGED_IN_GAME"); assert.equal((await put("four", { there: "update", overwrite: true, ...all })).status, 200);
+  const asked = await put("four", { there: "update", ...all }); assert.equal(asked.code, "CHANGED_IN_GAME"); assert.equal((await put("four", { there: "update", overwrite: true, ...all })).status, 400);
+  await ok("POST", "/api/map-projects/" + at.projectId + "/commands", { operationId: "g2", expectedRevision: at.revision + 1, boardId: board, commands: [wall("w8", [0, 1], [5, 1])] }, as); const more2 = await put("four", { there: "update", overwrite: asked.body.error.seen, ...all }); assert.equal(more2.code, "CHANGED_IN_GAME", "drawn on once more since the question");
+  assert.equal((await put("four", { there: "update", overwrite: more2.body.error.seen, ...all })).status, 200);
   assert.ok((await ok("GET", "/api/map-projects/" + at.projectId + "/boards/" + board + "/draft", undefined, as)).scene.entities.some(e => e.id === "w4"));
   assert.equal((await put("later", all, first)).body.waits, true); assert.equal((await put("later2", { there: "ask", ...all }, first)).code, "ALREADY_THERE"); assert.equal((await put("later2", { there: "update", ...all }, first)).code, "NOT_OPEN");
   assert.equal((await put("bad", { there: "maybe", ...all })).status, 400);

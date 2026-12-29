@@ -5919,9 +5919,10 @@
             "name": "overwrite",
             "in": "query",
             "required": false,
-            "description": "With `replace`: also when the walls or lights of the map were changed in the game itself.",
+            "description": "With `replace`: go on although the walls or lights of the map were changed in the game itself. The value is `error.seen` of the CHANGED_IN_GAME answer, so that it covers no change made after that answer.",
             "schema": {
-              "const": "1"
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$"
             }
           }
         ],
@@ -6021,7 +6022,7 @@
             "$ref": "#/components/responses/MethodNotAllowed"
           },
           "409": {
-            "description": "Nothing was changed. STALE_REVISION: the board was changed in the meantime, and `revision` is the one it has now. DRAFT_IN_USE: another screen is editing it. OPERATION_REUSED, NOTHING_TO_UNDO, NOTHING_TO_REDO, STALE_CONNECTION. `TOOL_DISABLED`: the map tools are switched off on this server. With `replace`: MAP_GONE (the map is not in the game, or not made of this board), CHANGED_IN_GAME (send `overwrite=1` to go on), ROOM_SIZE (other squares than the map there) or PICTURE_KIND.",
+            "description": "Nothing was changed. STALE_REVISION: the board was changed in the meantime, and `revision` is the one it has now. DRAFT_IN_USE: another screen is editing it. OPERATION_REUSED, NOTHING_TO_UNDO, NOTHING_TO_REDO, STALE_CONNECTION. `TOOL_DISABLED`: the map tools are switched off on this server. With `replace`: MAP_GONE (the map is not in the game, or not made of this board), CHANGED_IN_GAME (send its `seen` as `overwrite` to go on), ROOM_SIZE (other squares than the map there) or PICTURE_KIND.",
             "content": {
               "application/json": {
                 "schema": {
@@ -26804,8 +26805,9 @@
                     "description": "What to do when the game has a copy of this map: add another (when left out), refuse with ALREADY_THERE, or update the newest copy, which needs the game to be running. Without a copy each adds one."
                   },
                   "overwrite": {
-                    "type": "boolean",
-                    "description": "With `there: \"update\"`: also when the copy was changed in the game itself."
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{32}$",
+                    "description": "With `there: \"update\"`: go on although the copy was changed in the game itself. `error.seen` of the CHANGED_IN_GAME answer, so that it covers no change made after that answer."
                   }
                 },
                 "required": [

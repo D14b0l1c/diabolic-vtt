@@ -56,4 +56,6 @@ function settleAll(data, say) {
   for (const dir of [data, ...games.filter(g => !g.startsWith(".")).map(g => path.join(data, "games", g))])
     try { if (settle(dir)) say("An update of a drawn room had been cut short: the room is as it was before it."); } catch (e) { if (e.code !== "ENOTDIR") say("An unfinished update of a drawn room could not be taken back: " + e.message); }
 }
-module.exports = { MARK, marks, changed, keepPlay, begin, end, settle, settleAll };
+// What a DM was asked about, in short: sent with the question and back with the yes, so that a yes never covers a change made after the question.
+const seen = what => print(JSON.stringify(what)).slice(0, 32), SEEN = /^[0-9a-f]{32}$/;
+module.exports = { MARK, SEEN, seen, marks, changed, keepPlay, begin, end, settle, settleAll };

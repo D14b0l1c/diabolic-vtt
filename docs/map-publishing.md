@@ -19,10 +19,21 @@ A map in the game never changes by itself because its drawing does. When you wan
 **Update the map in the game** gives the map that is there the new drawing. It stays the same map: heroes, pins, ways out and what was explored stay where they are, and the players on it see the new picture at once.
 
 - **Doors** stay as they are at the table, open, locked or found, unless you changed that door in the drawing itself.
-- **Changed in the game?** When the walls or lights of the map were changed with **Edit walls and lights** in the game, or the map comes from an earlier version, the page asks first: the drawing's walls and lights take their place.
+- **Changed in the game?** When the walls or lights of the map were changed with **Edit walls and lights** in the game, or the map comes from an earlier version, the page asks first: the drawing's walls and lights take their place. Your yes counts for what is there when it asks. When somebody changes the walls while the question stands, it asks again.
 - **Another size?** A room with other squares than the map there cannot take its place, as what stands on it would move. Put it in as a new map.
 
 **Put it in as a new map** makes another map, "v2", beside the first; whoever plays on the first goes on. Later updates go to the one put in last.
+
+### Going back
+
+An update replaces the picture and the walls. There is no button that puts the map back as it was, but there are ways:
+
+- **Your drawing:** press **Undo** on the drawing page until it is as before, then update the map again. The last 100 changes can be undone, also after a restart.
+- **A backup of the game** does not hold maps, so restoring one leaves the updated map in place. When it was made with your drawings, tick **Also put the drawings back as they were then**, then update the map from the earlier drawing.
+- **Walls you made in the game itself** are in no drawing. Before you say yes to losing them, use **Save all room setups to a file** ([how](map-builder-guide.md#carry-room-setups-to-another-game)); loading that file brings them back.
+- [The backup of the whole installation](backup-and-restore.md) holds everything, maps and walls too.
+
+When in doubt, use **Put it in as a new map**: the earlier one stays.
 
 A map from [the Map Builder's own page](map-library.md) is updated from there: add it to the open game again and choose to update it. A small change to one wall, door or light needs no drawing: **Change this room** in the Map tab ([how](map-builder-guide.md#in-a-game-being-played)).
 
