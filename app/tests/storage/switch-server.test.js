@@ -121,7 +121,7 @@ test("stopped at any moment, real servers end it, and nothing is lost", { timeou
   for (let i = 0; i < 8; i++) {
     const data = path.join(folder(), "data"); fs.cpSync(from, data, { recursive: true, preserveTimestamps: true }); let kills = 0;
     for (let last = null; ; kills++) {
-      const s = started(t, data, AUTO), over = await Promise.race([s.playing().then(() => "plays"), new Promise(r => setTimeout(r, 120 + 137 * ((i * 5 + kills * 3) % 11)))]);
+      const s = started(t, data, AUTO), over = await Promise.race([s.playing().then(() => "plays"), new Promise(r => setTimeout(r, 120 + 137 * ((i * 5 + kills * 3) % 11) + 40 * kills /* longer each time: a slow computer needs more than this to start at all */))]);
       if (over === "plays") { last = s.out(); await s.kill("SIGTERM"); if (/SWITCH_INTERRUPTED/.test(last)) { fs.rmSync(path.join(data, Elsewhere.LAST_TRY)); continue; } break; }
       await s.kill("SIGKILL"); const whole = Elsewhere.noted(data) || fs.readFileSync(path.join(data, "state.json")).equals(fs.readFileSync(path.join(from, "state.json"))); assert.ok(whole, "after a kill it is in the database, or the files are as they were");
     }

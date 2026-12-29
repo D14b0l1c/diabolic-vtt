@@ -79,7 +79,7 @@
       if (!ticked) { Draft.told(d, c.entries); await drop(); }
     }
     async function begin(d) {
-      const { Draft } = await host.tools(); c.drawDraft = Draft.html; c.draft = Draft.create({ install: can("install"), ...(host.library ? { to: "your homebrew" } : {}), ...d }); await ask(); c.draft.open = Draft.next(c.draft, -1);
+      const { Draft } = await host.tools(); c.drawDraft = Draft.html; c.draft = Draft.create({ install: can("install"), ...(host.library ? { goal: "your homebrew" } : {}), ...d }); await ask(); c.draft.open = Draft.next(c.draft, -1);
       const mine = (c.sources || []).filter(s => s.sourceId === Draft.pack(c.draft).source.id); if (mine.length && !c.draft.head) c.draft.title = freeTitle(c.draft.title);
     }
     // a collection of its own for everything that is read, so that nothing installed is replaced by it
