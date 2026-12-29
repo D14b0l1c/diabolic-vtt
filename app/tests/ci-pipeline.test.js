@@ -137,6 +137,7 @@ test("workflows call only scripts that exist, and CI runs the documented local c
   assert.match(ci, /node-version: "26"\n {6}- name: Name the commit\n.*\n {6}- name: Build the image/, "the container job uses the image's Node line");
   assert.match(ci, /tools\/ci\/smoke-health\.js --url .* --expect-build "\$\{GITHUB_SHA::12\}"$/m, "the container reports the commit it was built from");
   assert.match(ci, /run: node tools\/ci\/docker-switch\.js$/m, "the guide's way to the database and back is done in real containers");
+  assert.match(ci, /run: node tools\/ci\/docker-backup\.js --image "\$IMAGE"$/m, "so is the backup of the ready-made image");
   // the assurance jobs: the security and performance suites one file at a time, the gate, campaign integrity, endurance
   assert.match(ci, /run: node --test --test-concurrency=1 app\/tests\/security\/\*\.test\.js$/m);
   assert.match(ci, /run: node --test --test-concurrency=1 app\/tests\/performance\/\*\.test\.js$/m);

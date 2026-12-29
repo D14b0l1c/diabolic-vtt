@@ -20,7 +20,7 @@ function repo(t, version = "2.0.0") {
   t.after(() => fs.rmSync(base, { recursive: true, force: true }));
   put(root, "docker-compose.yml", "      - ./campaigns/one:/packs/one:ro\n      - ./Two:/packs/two:ro\n");
   put(root, "app/package.json", { version });
-  for (const f of [...Inventory.NOTICES, "distribution/compose.yaml", "distribution/.env.example", "distribution/packs/README.txt", "distribution/dvtt", "distribution/dvtt.ps1", "docs/selected-campaigns.md", "docs/installer.md"]) put(root, f, fs.readFileSync(path.join(ROOT, ...f.split("/")), "utf8"));
+  for (const f of [...Inventory.NOTICES, "distribution/compose.yaml", "distribution/.env.example", "distribution/packs/README.txt", "distribution/dvtt", "distribution/dvtt.ps1", "docs/selected-campaigns.md", "docs/installer.md", "docs/ready-made-backup.md"]) put(root, f, fs.readFileSync(path.join(ROOT, ...f.split("/")), "utf8"));
   put(root, "campaigns/one/campaign.json", { version: 1, ruleset: "5e-2014", id: "one", title: "The First", features: {} });
   put(root, "campaigns/one/Lairs/Hall.md", "# Hall\n"); put(root, "Two/Lairs/Cellar.md", "# Cellar\n");
   const git = (...a) => execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@example.com", "-c", "core.autocrlf=false", "-c", "commit.gpgsign=false", ...a], { cwd: root, stdio: "pipe" });
@@ -39,7 +39,7 @@ test("a release: the catalog, the bundles and the checksums agree, and it passes
   for (const l of fs.readFileSync(path.join(out, "SHA256SUMS"), "utf8").trim().split("\n")) assert.equal(sha(fs.readFileSync(path.join(out, l.slice(66)))), l.slice(0, 64), l);
   const setup = zipNames(path.join(out, n.setup)), full = zipNames(path.join(out, n.full)), all = zipNames(path.join(out, n.campaigns));
   assert.ok(setup.includes("diabolic-vtt/compose.yaml") && setup.includes("diabolic-vtt/.env.example") && !setup.some(f => /packs\/[^/]+\//.test(f)), "the setup has no campaign");
-  for (const f of ["dvtt", "dvtt.ps1", "catalog.json", "The installer.md"]) assert.ok(setup.includes("diabolic-vtt/" + f) && full.includes("diabolic-vtt/" + f), f + " is in both");
+  for (const f of ["dvtt", "dvtt.ps1", "catalog.json", "The installer.md", "Back up, update and go back.md"]) assert.ok(setup.includes("diabolic-vtt/" + f) && full.includes("diabolic-vtt/" + f), f + " is in both");
   assert.deepEqual(full.filter(f => !setup.includes(f)), catalog.packs.flatMap(p => Package.readZip(fs.readFileSync(path.join(out, p.asset))).map(e => "diabolic-vtt/packs/" + e.name)));
   assert.ok(all.includes("diabolic-vtt/one.zip") && all.includes("diabolic-vtt/two.zip") && !all.some(f => /compose/.test(f)));
   assert.deepEqual(Release.verifyRelease({ root, dir: out }), []);

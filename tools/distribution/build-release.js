@@ -46,7 +46,7 @@ function bundles(root, from, to, catalog) {
   const page = name => text("docs/" + name).replace(/\]\((?!https?:|#)([^)#]+)(#[^)]*)?\)/g, (_, f, a = "") => "](https://github.com/D14b0l1c/diabolic-vtt/blob/" + catalog.commit + "/docs/" + f + a + ")"); // its links lead to the repository
   const legal = Object.entries(Build.notices(root)).map(([name, data]) => entry(name, data));
   const setup = [entry("compose.yaml", text("distribution/compose.yaml")), entry(".env.example", settings.replace(line, () => "\nDVTT_IMAGE=" + catalog.image + "\n")), entry("catalog.json", json(catalog)),
-    entry("dvtt", text("distribution/dvtt")), entry("dvtt.ps1", text("distribution/dvtt.ps1")), entry("How to set up.md", page("selected-campaigns.md")), entry("The installer.md", page("installer.md")), entry("packs/README.txt", text("distribution/packs/README.txt")), ...legal];
+    entry("dvtt", text("distribution/dvtt")), entry("dvtt.ps1", text("distribution/dvtt.ps1")), entry("How to set up.md", page("selected-campaigns.md")), entry("The installer.md", page("installer.md")), entry("Back up, update and go back.md", page("ready-made-backup.md")), entry("packs/README.txt", text("distribution/packs/README.txt")), ...legal];
   CampaignPackage.writeZip(path.join(to, n.setup), setup);
   // one campaign's files are in memory at a time: each is read again when its first entry is written
   let open = { id: "", files: new Map() };

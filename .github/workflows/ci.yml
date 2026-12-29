@@ -292,6 +292,8 @@ jobs:
           rm -r "$RUNNER_TEMP/packs"/*/ && cp -r "$table/packs/." "$RUNNER_TEMP/packs/"
           docker restart "$CONTAINER-packs"
           docker exec "$CONTAINER-packs" node installer/cli.js probe --expect starter-campaign,winter-wonderland --absent halloween-haunted-mansion
+      - name: Back up and bring back with the ready-made image, by the guide's own commands (removes what it makes)
+        run: node tools/ci/docker-backup.js --image "$IMAGE"
       - name: To the database and back with Docker, by the guide's own commands (about two minutes; removes what it makes)
         run: node tools/ci/docker-switch.js
       - name: The switch that the server makes by itself, killed at work, on a full disk and back (about two minutes; removes what it makes)
