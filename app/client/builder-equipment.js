@@ -30,7 +30,7 @@
   function pickers(context) {
     const lists = obj(obj(context).options);
     return PICKERS.map(([id, label, kind]) => ({ id, label, custom: id === "pack" ? null : kind,
-      options: arr(lists[kind]).filter(o => (id === "pack" ? o.pack === true : id === "gear" ? !o.pack : true)).map(o => ({ id: o.id, name: o.name, source: o.source, hint: withManual(hint(id, o, context), o), entry: o })) }));
+      options: arr(lists[kind]).filter(o => !o.replaced && (id === "pack" ? o.pack === true : id === "gear" ? !o.pack : true)).map(o => ({ id: o.id, name: o.name, source: o.source, hint: withManual(hint(id, o, context), o), entry: o })) }));
   }
   // the weapons or armor a "+1 weapon" style magic item can be made from
   function baseOptions(baseItem, context) {

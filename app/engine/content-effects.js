@@ -7,7 +7,7 @@
 //   rows(kind, data)       the same as the rows of definition_effects and the tables under it (storage/sqlite/details.js)
 //   links(data)            the entries it belongs to and stands for: [{ ref, relation, path }]
 const Effects = require("./effects.js");
-const { DAMAGE } = require("./homebrew-fields.js");
+const DAMAGE = ["acid", "bludgeoning", "cold", "fire", "force", "lightning", "necrotic", "piercing", "poison", "psychic", "radiant", "slashing", "thunder"]; // (as in homebrew-fields.js, which the browser's engine leaves out)
 
 const SAVES = ["str", "dex", "con", "int", "wis", "cha"], STAT = "stat", ROLL = "roll";
 // The operations, and the field that says what each is about. The first eight are those of effects.js.

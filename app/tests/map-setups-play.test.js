@@ -67,7 +67,8 @@ test("only the connected DM may save the file, check one or load one; anybody el
   const f = await fixture(t);
   const { one } = await f.players();
   const text = Bundle.pack([entry(room("open")), entry(other())]);
-  const files = setups(f), state = await game(f), sight = one.state().sight, count = news(f);
+  const files = setups(f), state = await game(f); await f.sync(f.watcher); // reading the saved game tells the screens as well
+  const sight = one.state().sight, count = news(f);
   for (const [who, headers] of NOBODY) {
     const answers = [await exported(f, headers), await sent(f, "check", text, headers), await sent(f, "apply", text, headers)];
     assert.deepEqual(answers.map(r => r.status), [403, 403, 403], who);
@@ -187,7 +188,8 @@ test("when one setup cannot be written, those written before it are put back as 
   const block = f.configFile(own) + ".tmp";
   fs.mkdirSync(block);
   await f.sync(f.watcher, one);
-  const hall = fs.readFileSync(f.configFile(HALL)), state = await game(f), sight = one.state().sight, count = news(f);
+  const hall = fs.readFileSync(f.configFile(HALL)), state = await game(f); await f.sync(f.watcher); // reading the saved game tells the screens as well
+  const sight = one.state().sight, count = news(f);
   const r = await sent(f, "apply", text);
   assert.equal(r.status, 500);
   assert.equal((await r.json()).error.message, "Nothing was loaded: a room setup could not be written. The setups written before it were put back as they were.");

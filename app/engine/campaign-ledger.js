@@ -180,7 +180,7 @@
     const r = heldBy(c, id, heroId, heroes);
     if (c.fallen && c.fallen[heroId]) fail("That hero is dead.");
     if (isRestore(r)) fail("Candy of Restoration works only on a hero at 0 hit points: feed it to a downed hero within 5 feet.");
-    r.state = "used"; r.usedAt = at; r.holder = null;
+    r.state = "used"; r.usedAt = at; r.holder = null; r.onSheet = true; // the game counts it (candy-effects.js); not so for candy used before it did
     if (r.kind === "trick") { r.crushedBy = heroId; r.crushedIn = Number(c.encounters) || 0; }
     else r.eater = heroId;
     return r;

@@ -80,7 +80,7 @@ function create(api) {
   const ragingNow = sh => { const t = api.sheetToken(sh), it = t && (S().init || {})[t.map], o = it && it.order.find(x => x.tokenId === t.id); return !!(o && o.raging); };
   const checkMode = (sh, ability, skill) => (first(sh, "checkAdv") || Granted.checkAdv(boons(sh), ability, skill) || (ability === "str" && ragingNow(sh)) ? "adv" : null);
   // advantage on the roll for who goes first
-  const initAdv = token => { const sh = token && api.heroSheetOf(token); return !!sh && !!Save.has(api.derived(sh), "feral-instinct"); };
+  const initAdv = token => { const sh = token && api.heroSheetOf(token); return !!sh && (!!Save.has(api.derived(sh), "feral-instinct") || !!first(sh, "initAdv")); };
 
   // ----- saving throws -----
   function auraFor(sh, token) {
@@ -141,7 +141,7 @@ function create(api) {
     if (result.immune) return `${sh.name} is not bothered at all.`;
     const derived = api.derived(sh), ctx = contextOf(sh, token);
     let took = Save.left(derived, move, result.made, amount || 0);
-    if (took && Save.resists(derived, move.type, ctx)) took = Math.floor(took / 2);
+    took = Save.taken(derived, move.type, took, ctx);
     // nothing to dodge: a fear that does not take hold is said as that, any other such power as shaken off
     const calm = result.made && !amount && move.cond ? (move.cond === "frightened" ? `${sh.name} is not afraid` : `${sh.name} shakes it off`) : "";
     let text = calm || (result.made ? `${sh.name} gets out of the way` : `${sh.name} is caught`);
@@ -329,7 +329,7 @@ function create(api) {
   // damage from a swing, after what lowers it
   function lessen(sh, amount, type) {
     const derived = api.derived(sh), token = api.sheetToken(sh), ctx = contextOf(sh, token);
-    let n = Save.resists(derived, type, ctx) ? Math.floor(amount / 2) : amount;
+    let n = Save.taken(derived, type, amount, ctx);
     if (feats(sh).has("heavy-armor-master") && /bludgeoning|piercing|slashing/i.test(type)) n = Math.max(0, n - 3);
     return n;
   }

@@ -45,6 +45,8 @@ They use the catalog field names, so a campaign item behaves like an SRD one.
 - Any item, feat or feature: `acBonus`, `attackBonus`, `damageBonus` (with `damageBonusWeapons: [ids]` to limit it), `saveBonus`, `abilityCheckBonus`, `initiativeBonus`, `speedBonus`, `hpMaxBonus`, `hpPerLevel`, `spellAttackBonus`, `spellDcBonus`, `abilityBonus: {con: 2}`, `abilitySet: {str: 19}`, `resistances`, `immunities`, `vulnerabilities`, `proficiencies: {armor, weapons, tools, skills, saves, languages}`, `expertise`, `senses`, `speeds`, `unarmoredAc: {base, abilities, allowShield}`, `spells`, `uses: {max, recharge}`, `attunement`, `attunementBy`.
 - Spell: catalog fields, plus for a damage cantrip `damage`, `damageType`, `attack` (`ranged` or `melee`) or `save` (ability key), `beams`.
 
+- `effects`: what the entry gives, as data ([the list](import-formats.md#what-a-thing-does)). `item-effects.js` reads what holds by itself into the fields above; a field the entry has itself wins, so nothing counts twice. What helps on a die (advantage, immunity to a condition) comes back in `lasting`, one entry for each thing.
+
 On a weapon, `attackBonus` and `damageBonus` belong to that weapon. On any other item they apply to every weapon attack. An item that needs attunement applies its numbers only while `attuned`.
 
 ## Output
@@ -104,7 +106,7 @@ An attack row for a spell that calls for a saving throw has no attack roll: it a
 
 ## Browser
 
-The file is a plain script as well as a CommonJS module. In a page it reads its nine dependencies from `globalThis.DiabolicEngine` (`races`, `classes`, `subclasses`, `backgrounds`, `multiclass`, `build`, `options`, `spellcasting`, `effects`) and puts its API on `globalThis.DeriveSheet`. Those nine files are CommonJS and cannot be plain scripts as they stand, so the page has to wrap each one (with `rulesets.js` and `homebrew-class.js`, which some of them require, among the sources):
+The file is a plain script as well as a CommonJS module. In a page it reads its ten dependencies from `globalThis.DiabolicEngine` (`races`, `classes`, `subclasses`, `backgrounds`, `multiclass`, `build`, `options`, `spellcasting`, `effects`, `itemEffects`) and puts its API on `globalThis.DeriveSheet`. Those nine files are CommonJS and cannot be plain scripts as they stand, so the page has to wrap each one (with `rulesets.js` and `homebrew-class.js`, which some of them require, among the sources):
 
 ```js
 const cache = {};

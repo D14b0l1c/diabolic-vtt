@@ -4,14 +4,14 @@
 // numbers, ids and short names only, never rules text.
 //
 // Node: require("./derive-sheet"). Browser: load as a plain script after
-// putting the nine engine modules it needs on globalThis.DiabolicEngine (see
+// putting the ten engine modules it needs on globalThis.DiabolicEngine (see
 // docs/derive-sheet.md); the API then appears as globalThis.DeriveSheet.
 (function(root,factory){
  if(typeof module==="object"&&module&&module.exports){
-  module.exports=factory({races:require("./races-2014"),classes:require("./classes-2014"),subclasses:require("./subclasses-2014"),backgrounds:require("./backgrounds-2014"),multiclass:require("./multiclass-2014"),build:require("./character-build"),options:require("./class-options-2014"),spellcasting:require("./spellcasting-2014"),effects:require("./effects")});
+  module.exports=factory({races:require("./races-2014"),classes:require("./classes-2014"),subclasses:require("./subclasses-2014"),backgrounds:require("./backgrounds-2014"),multiclass:require("./multiclass-2014"),build:require("./character-build"),options:require("./class-options-2014"),spellcasting:require("./spellcasting-2014"),effects:require("./effects"),itemEffects:require("./item-effects")});
  }else{
   const deps=root.DiabolicEngine;
-  for(const k of ["races","classes","subclasses","backgrounds","multiclass","build","options","spellcasting","effects"])if(!deps||!deps[k])throw new Error("derive-sheet: missing engine module "+k);
+  for(const k of ["races","classes","subclasses","backgrounds","multiclass","build","options","spellcasting","effects","itemEffects"])if(!deps||!deps[k])throw new Error("derive-sheet: missing engine module "+k);
   root.DeriveSheet=factory(deps);
  }
 })(typeof globalThis!=="undefined"?globalThis:this,function(E){
@@ -144,7 +144,7 @@ function cleanUses(u){
 
 // ---- Equipment. An entry is an id or an object: {id, name, equipped,
 // attuned, quantity, bonus, baseItemId, offHand} plus any inline numbers.
-function resolveItem(raw,cat,warn){
+function resolveItem(raw,cat,warn,level){
  const e=typeof raw==="string"?{id:raw}:raw;
  if(!e||typeof e!=="object"||Array.isArray(e))return null;
  const id=typeof e.id==="string"?e.id:null;
@@ -171,7 +171,11 @@ function resolveItem(raw,cat,warn){
  const baseMissing=!isWeapon&&!isArmor&&["weapon","armor","shield"].includes(baseKind);
  if(baseMissing)warn("item-base-missing",name+": name the base item with baseItemId to use it as "+baseKind,{itemId:id});
  const requiresAttunement=stated("attunement")===true;
- const out={id:id||slug(name),name,kind:"item",quantity:whole(e.quantity,1,9999)?e.quantity:1,equipped:e.equipped!==false,attuned:e.attuned===true,requiresAttunement,attunementBy:stated("attunementBy")||null,offHand:e.offHand===true,weapon:null,armor:null,numbers,charges:stated("charges")||null,consumable:stated("consumable")===true,...(typeof e.note==="string"&&e.note.trim()?{note:e.note}:{})};
+ // What its effects list says (item-effects.js); a number the entry has in a field of its own is that field's.
+ const inBonus={acBonus:"ac",attackBonus:"attack",damageBonus:"damage",saveBonus:"saves",abilityCheckBonus:"abilityChecks",spellAttackBonus:"spellAttack",spellDcBonus:"spellDc"};
+ const gives=E.itemEffects.read({id,name,effects:stated("effects"),charges:stated("charges"),consumable:stated("consumable")},{level,weapon:isWeapon,has:k=>numbers[k]!==undefined||bonus[inBonus[k]]!=null});
+ for(const [k,v] of Object.entries(gives.bag))numbers[k]=v;
+ const out={id:id||slug(name),name,kind:"item",quantity:whole(e.quantity,1,9999)?e.quantity:1,equipped:e.equipped!==false,attuned:e.attuned===true,requiresAttunement,gives,attunementBy:stated("attunementBy")||null,offHand:e.offHand===true,weapon:null,armor:null,numbers,charges:stated("charges")||null,consumable:stated("consumable")===true,...(typeof e.note==="string"&&e.note.trim()?{note:e.note}:{})};
  out.active=out.equipped&&(!requiresAttunement||out.attuned);
  const own=key=>numbers[key]!==undefined?num(numbers[key]):null;
  out.saveBonus=own("saveBonus")??num(bonus.saves);
@@ -377,7 +381,7 @@ function derivedSheet(input,catalogs){
  // ---- Race, background, equipment, feats, inline features.
  const race=resolveRace(core,build,cat,warn,pending);
  const background=resolveBackground(core,build,cat,warn,pending);
- const items=arr(build.equipment).map(e=>resolveItem(e,cat,warn)).filter(Boolean);
+ const items=arr(build.equipment).map(e=>resolveItem(e,cat,warn,level)).filter(Boolean);
  const hands=fitHands(items,warn);
  const attunedItems=items.filter(i=>i.attuned);
  const attunementWarnings=[];
@@ -404,6 +408,26 @@ function derivedSheet(input,catalogs){
  // ---- Modifier bags from active items, feats and inline features.
  const M={ac:[],acUnarmored:[],attack:[],damage:[],saves:[],checks:[],initiative:[],speed:[],hpMax:[],hpPerLevel:[],spellAttack:[],spellDc:[],abilityBonus:[],abilitySet:[],unarmoredAc:[],resistances:[],immunities:[],vulnerabilities:[],senses:{},speeds:{},expertise:[],spells:[],profs:{armor:[],weapons:[],tools:[],skills:[],saves:[],languages:[]}};
  const push=(list,source,value)=>{if(value)list.push({source,value});};
+ // What an effects list gives beyond the bags: limits and fixed values, helps on a die, spells and counters of its own.
+ const lasting=[],given={features:[],spells:[]};
+ function addGives(g,source){
+  for(const o of g.operations){
+   if(o.kind==="add")fx.additions[o.stat]=num(fx.additions[o.stat])+o.value;
+   else if(o.kind==="maximum")fx.maximums[o.stat]=Math.min(fx.maximums[o.stat]??Infinity,o.value);
+   else if(o.kind==="minimum"||o.stat!=="criticalThreshold")fx.minimums[o.stat]=Math.max(fx.minimums[o.stat]??-Infinity,o.value); // two things that fix a number: the better one
+   else fx.maximums[o.stat]=Math.min(fx.maximums[o.stat]??Infinity,o.value);
+  }
+  if(Object.keys(g.boon).length)lasting.push({name:source,lasting:true,until:"always",...g.boon});
+  for(const f of g.features)if(!given.features.some(x=>x.id===f.id))given.features.push({...f,source:"item"});
+  for(const s of g.spells)if(!given.spells.some(x=>x.id===s.id))given.spells.push(s);
+ }
+ // A feat or a feature with its effects list read into its own numbers.
+ const withEffects=(def,feat)=>{
+  if(!Array.isArray(def.effects))return def;
+  const g=E.itemEffects.read({id:def.id,name:def.name,effects:def.effects},{level,feat,has:k=>def[k]!==undefined});
+  addGives(g,def.name||title(def.id||"feature"));
+  return {...def,...g.bag};
+ };
  function addBag(bag,source,skip){
   const b=obj(bag),has=k=>b[k]!==undefined&&!(skip&&skip.includes(k));
   if(has("acBonus"))push(b.acBonusUnarmoredOnly?M.acUnarmored:M.ac,source,num(b.acBonus));
@@ -421,6 +445,7 @@ function derivedSheet(input,catalogs){
   for(const k of Object.keys(M.profs))M.profs[k].push(...arr(obj(b.proficiencies)[k]).filter(x=>typeof x==="string"));
  }
  for(const i of items.filter(x=>x.active)){
+  addGives(i.gives,i.name);
   // The weapon's or armour's own bonus is applied where it is used.
   addBag(i.numbers,i.name,["attackBonus","damageBonus","acBonus","saveBonus","abilityCheckBonus","spellAttackBonus","spellDcBonus"]);
   const unarmoredOnly=i.numbers.acBonusUnarmoredOnly===true;
@@ -452,10 +477,11 @@ function derivedSheet(input,catalogs){
  // at 20 like an improvement; its other numbers go in the bags.
  const featBonus=Object.fromEntries(ABIL.map(k=>[k,0]));
  for(const f of feats){
+  f.def=withEffects(f.def,true);
   addBag(f.def,f.name,["abilityBonus"]);
   for(const k of ABIL)featBonus[k]+=clamp(Math.round(num(obj(f.def.abilityBonus)[k])),-4,4,0);
  }
- for(const f of customFeatures)addBag(f,f.name||f.id||"Feature");
+ for(const f of customFeatures)addBag(withEffects(f,false),f.name||f.id||"Feature");
  for(const k of ABIL){
   const cap=lv("barbarian")>=20&&(k==="str"||k==="con")?24:20;
   let score=core.baseAbilities[k]+num(race.bonuses[k]);
@@ -755,6 +781,8 @@ function derivedSheet(input,catalogs){
   for(const x of invocations)if(all.includes(x)&&!open.includes(x))warn("invocation-prerequisite","Invocation prerequisite not met: "+x,{id:x});
  }
  for(const id of M.spells){const def=cat.spells.get(id)||{id};spells.push(spellRecord(def,{classId:null,ability:null,source:"custom",prepared:true,alwaysPrepared:true}));}
+ const usual=castingClasses.length?casting[castingClasses[0]].ability:race.spellAbility||null;
+ for(const s of given.spells){const def=cat.spells.get(s.id)||{id:s.id};spells.push(spellRecord(def,{classId:null,ability:usual,source:"item",prepared:true,alwaysPrepared:true,uses:cleanUses(s.uses)}));}
  spells.sort((a,b)=>a.level-b.level||a.name.localeCompare(b.name));
  const isCaster=castingClasses.length>0||!!racialCasting;
  for(const i of attunedItems)if(i.attunementBy&&i.attunementBy.kind==="spellcaster"&&!isCaster)attunementWarnings.push({code:"attunement-prerequisite",message:i.name+" attunes only to a spellcaster",itemId:i.id});
@@ -913,6 +941,8 @@ function derivedSheet(input,catalogs){
  for(const f of feats)features.push({id:f.id,name:f.name,source:f.source,level:null,uses:cleanUses(f.def.uses),...handNote(f.def)});
  for(const f of customFeatures)features.push({id:f.id||slug(f.name||"feature"),name:f.name||title(f.id),source:f.source||"custom",level:Number.isInteger(f.level)?f.level:null,uses:cleanUses(f.uses),...(f.values?{values:f.values}:{}),...handNote(f)});
 
+ for(const f of given.features)features.push({id:f.id,name:f.name,source:f.source,level:null,uses:cleanUses(f.uses)});
+
  // ---- Defences and senses.
  const defenses={resistance:new Set([...race.resistances,...M.resistances]),immunity:new Set(M.immunities),vulnerability:new Set(M.vulnerabilities)};
  for(const [damage,modes] of Object.entries(fx.defenses))for(const m of modes)defenses[m].add(damage);
@@ -940,7 +970,7 @@ function derivedSheet(input,catalogs){
   attunement:{used:attunedItems.length,max:MAX_ATTUNED,items:attunedItems.map(i=>i.id),warnings:attunementWarnings},
   equipment:items.map(i=>({id:i.id,name:i.name,kind:i.kind,quantity:i.quantity,equipped:i.equipped,attuned:i.attuned,requiresAttunement:i.requiresAttunement,active:i.active,...(i.handsFull?{handsFull:true}:{}),...(i.charges?{charges:i.charges}:{}),...(i.consumable?{consumable:true}:{}),...(i.note?{note:i.note}:{})})),
   hands,
-  grants:fx.grants,limitedEffects:fx.limited,
+  grants:fx.grants,limitedEffects:fx.limited,...(lasting.length?{lasting}:{}),
   pending,warnings,overridden
  };
 

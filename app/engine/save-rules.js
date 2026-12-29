@@ -51,6 +51,14 @@ function resists(derived, type, ctx = {}) {
   const t = String(type || "").toLowerCase(), boon = ctx.resist || [];
   if (boon.includes("all") || boon.includes(t)) return true;
   if (ctx.raging && /bludgeoning|piercing|slashing/.test(t)) return true;
-  return ((derived && derived.defenses && derived.defenses.resistance) || []).some(x => String(x).toLowerCase() === t);
+  return said(derived && derived.resistances, t);
 }
-module.exports = Object.freeze({ has, chosen, level, immune, advantages, bonus, evasion, left, resists });
+const said = (list, t) => (Array.isArray(list) ? list : []).some(x => String(x).toLowerCase() === t);
+// What is left of damage of this type: none for the immune, half for the resistant, twice for the vulnerable (2014: resistance first).
+function taken(derived, type, amount, ctx = {}) {
+  const t = String(type || "").toLowerCase();
+  if (said(derived && derived.immunities, t)) return 0;
+  const n = resists(derived, type, ctx) ? Math.floor(amount / 2) : amount;
+  return said(derived && derived.vulnerabilities, t) ? n * 2 : n;
+}
+module.exports = Object.freeze({ has, chosen, level, immune, advantages, bonus, evasion, left, resists, taken });

@@ -98,3 +98,12 @@ test("what cannot be an entry is left out with a word, a broken file spoils noth
   const mark = Pack.markOf(dir); assert.equal(Pack.markOf(dir), mark); put("content/game-start.json", { version: 1, sheets: [] }); assert.notEqual(Pack.markOf(dir), mark);
   assert.equal(Pack.make({ dir: path.join(dir, "nowhere"), id: "none", title: "None" }).pack, null); assert.ok(Pack.make({ dir, id: "a".repeat(80), title: "" }).pack.source.id.length <= 77);
 });
+
+test("things of a campaign that name others by their whole key: a pack of gear, and a magic item made from a weapon", () => {
+  const dir = folder(), file = path.join(dir, "content", "rules-catalog.json"); fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, JSON.stringify({ version: 1, entries: [{ kind: "item", id: "lens", name: "Lens" }, { kind: "item", id: "satchel", name: "Satchel", pack: true, contents: [{ id: "campaign:item:lens", quantity: 1 }, { id: "srd-5-1:item:torch", quantity: 5 }] },
+    { kind: "magic-item", id: "blade", name: "Blade", baseItem: { kind: "weapon", ids: ["longsword"] } }] }));
+  const { pack, left } = Pack.make({ dir, id: "gear", title: "Gear" }); assert.deepEqual(left, []); assert.equal(pack.entries.length, 3);
+  const read = Pack.references(pack), of = id => { const e = pack.entries.find(x => x.id === id); return read[e.kind](e).map(r => [r.ref, r.relation]); };
+  assert.deepEqual(of("satchel"), [["hb-campaign-gear:item:lens", "contains"]]); assert.deepEqual(of("blade"), []);
+});
