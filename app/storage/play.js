@@ -183,9 +183,9 @@ function play(storage, working, about, dataDir, tables, uses, rules) {
     for (const p of problems) console.error("This was not put in the database, and games are played all the same: " + p);
     uses.of = gameId => Shipped.wanted(releases, hooks.campaignOf(gameId));
     const stays = new Map(); let given = 0;
-    for (const { gameId } of await Games.create(shared).listGames()) {
+    for (const { gameId, releases: has } of await shared.call("game.shipped")) {
       if (ending) return;
-      const list = uses.of(gameId); if (!list.length) continue;
+      const list = uses.of(gameId); if (list.every(id => has.includes(id))) continue;
       const done = await shared.call("game.ship", { gameId, releases: list }).catch(e => { if (e.code === "NOT_FOUND") return { stays: [] }; throw e; }); // it was deleted meanwhile
       if (done.changed) given++;
       for (const s of done.stays) stays.set(s.sourceId + " " + s.version, { ...s, games: [...(stays.get(s.sourceId + " " + s.version)?.games ?? []), gameId] });

@@ -40,6 +40,11 @@ function give(db, gameId, ids) {
 }
 
 const HANDLERS = {
+  // What each game has of them: [{ gameId, releases }], every game, also with none
+  "game.shipped": db => {
+    const of = db.prepare("SELECT release_id AS id FROM game_releases JOIN content_sources USING (source_key) WHERE game_id = ? AND source_type = 'built-in' ORDER BY 1");
+    return db.prepare("SELECT game_id AS gameId FROM games ORDER BY game_id").all().map(({ gameId }) => ({ gameId, releases: of.all(gameId).map(r => r.id) }));
+  },
   "game.ship": (db, { gameId, releases }) => { const done = give(db, gameId, releases); if (done.changed) matchAgain(db, gameId); return done; }
 };
 

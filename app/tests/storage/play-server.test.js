@@ -11,7 +11,7 @@ const { spawnSync } = require("node:child_process");
 const { until, ADA, BRAM, LANDING } = require("./../storage-fixture-kit.js");
 const { server, fetchTimed } = require("../server-test-kit.js");
 const { game: protectedGame, PASS } = require("../auth-kit.js");
-const { folder, tree } = require("./storage-kit.js");
+const { folder, stocked, tree } = require("./storage-kit.js");
 const { small } = require("./saved-games-kit.js");
 const { TIME, APP, PLAIN, tool, on, views, taken, said, lines, nothingHidden } = require("./play-server-kit.js");
 const Generations = require("../../storage/sqlite/generations.js");
@@ -193,7 +193,7 @@ test("protected mode: who was signed out while a request waited in line changes 
   const data = path.join(g.root, "from-database"), fault = path.join(g.root, "fault");
   tool("--source", g.data, "--target", data, "--activate");
   const s = server(t, { root: g.root, data, content: g.content, env: { ...PLAIN, AUTH_MODE: "protected", DM_PASSPHRASE: PASS, EXPERIMENTAL_DATABASE: "1", FAULT_FILE: fault, NODE_OPTIONS: "--require " + JSON.stringify(path.join(__dirname, "commit-faults.js")) } });
-  await s.start();
+  await s.start(); await stocked(data);
   const ask = async (p, who, body) => { const r = await fetchTimed(s.base + p, { method: body ? "POST" : "GET", headers: { Cookie: who, "Content-Type": "application/json" }, body: body && JSON.stringify(body) }); return [r.status, await r.text()]; };
   assert.equal((await ask("/api/auth/session", cookie))[1].includes("Player One"), true, "still signed in after the import");
   fs.writeFileSync(fault, "slow");

@@ -136,6 +136,7 @@ const OPERATIONS = {
   "game.use": { kind: "write", args: { ...REQUEST, gameId: SLUG, epoch: whole(1, Number.MAX_SAFE_INTEGER), releases: list(200, RELEASE), choose: list(20000, record({ key: KEY, releaseId: RELEASE })) } },
   "game.content": { kind: "read", args: { gameId: SLUG } },
   // what a game uses of the application's own collections, beside what a person gave it (sqlite/shipped.js)
+  "game.shipped": { kind: "read", args: {} },
   "game.ship": { kind: "write", args: { gameId: SLUG, releases: list(10, RELEASE) } },
   "campaign.set": { kind: "write", args: { ...REQUEST, creatorId: CREATOR, campaignId: SLUG, title: LINE(120), ruleset: RULESET, collections: list(200, record({ sourceKey: SOURCE, releaseId: optional(RELEASE), required: flag })) } },
   "campaign.read": { kind: "read", args: { principal: PRINCIPAL, campaignKey: CAMPAIGN } },

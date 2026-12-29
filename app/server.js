@@ -1443,7 +1443,7 @@ function rulesCatalog() { // rebuilt when a custom entry changes or the campaign
     rulesCache.at = Date.now();
   }
   if (!rulesCache.cat) {
-    if (!srdFiles && PLAY && PLAY.rules()) srdFiles = PLAY.rules().files; // the same, out of the database (storage/shipped.js)
+    if (!srdFiles && typeof PLAY !== "undefined" && PLAY && PLAY.rules()) srdFiles = PLAY.rules().files; // the same, out of the database (storage/shipped.js)
     if (!srdFiles) {
       srdFiles = {};
       for (const f of ["weapons", "armor", "gear", "tools", "packs", "mounts-vehicles", "magic-items", "spells", "feats", "conditions"])
@@ -10501,7 +10501,7 @@ function homebrewProfile(id) {
 const SRD_MONSTER = /^srd-5-1:monster:([a-z0-9][a-z0-9-]{0,59})$/;
 let srdMonsters = null;
 function srdCreature(id) {
-  if (!srdMonsters) srdMonsters = new Map((PLAY && PLAY.rules() ? PLAY.rules().monsters : JSON.parse(fs.readFileSync(path.join(SRD, "monsters.json"), "utf8"))).map(({ id, ...m }) => [id, m]));
+  if (!srdMonsters) srdMonsters = new Map((typeof PLAY !== "undefined" && PLAY && PLAY.rules() ? PLAY.rules().monsters : JSON.parse(fs.readFileSync(path.join(SRD, "monsters.json"), "utf8"))).map(({ id, ...m }) => [id, m]));
   const m = srdMonsters.get(id), c = m && HomebrewKinds.creatureOf({ name: m.name, data: m });
   if (!c) throw Error("The free rules have no such monster.");
   return c;

@@ -11,7 +11,7 @@ const Contract = require("../../engine/content-contract.js");
 const { until } = require("../storage-fixture-kit.js");
 const { server, fetchTimed, START_GAME_MS } = require("../server-test-kit.js");
 const { tool, PLAIN } = require("./play-server-kit.js");
-const { folder } = require("./storage-kit.js");
+const { folder, stocked } = require("./storage-kit.js");
 
 const W = "/api/v1/workshop", ALL = { WORKSHOP: "1", WORKSHOP_STORE: "1", MAP_BUILDER: "1" }, OFF = { WORKSHOP: "", WORKSHOP_STORE: "", MAP_BUILDER: "", WORKSHOP_CREATORS: "" };
 const PASS = "a long enough passphrase", T = 1024, SAMPLES = path.join(__dirname, "../../../docs/homebrew-samples"), sample = name => fs.readFileSync(path.join(SAMPLES, name)), key = () => crypto.randomUUID();
@@ -32,7 +32,7 @@ async function host(t, { data, content, packs = "", env = ALL, protect = false }
     h.s = server(t, { root: path.join(root, "own"), data: h.data, content: h.content, lifeMs: 380000, env: { ...PLAIN, ...OFF, EXPERIMENTAL_DATABASE: "", CONTENT_PACKS_DIR: packs, ...(protect ? { AUTH_MODE: "protected", DM_PASSPHRASE: PASS } : {}), ...h.env,
       ...(h.env.EXPERIMENTAL_DATABASE ? { NODE_OPTIONS: "--require " + JSON.stringify(path.join(__dirname, "commit-faults.js")), FAULT_FILE: fault } : {}) } });
     if (h.env.EXPERIMENTAL_DATABASE === "") delete h.env.EXPERIMENTAL_DATABASE;
-    await h.s.start(); if (protect) h.cookie = await login(h); await h.join(); return h;
+    await h.s.start(); if (h.env.EXPERIMENTAL_DATABASE) await stocked(h.data); if (protect) h.cookie = await login(h); await h.join(); return h;
   };
   h.next = what => fs.writeFileSync(fault, what); h.well = () => fs.rmSync(fault, { force: true });
   const gameKey = () => (h.key ? "&gamekey=" + encodeURIComponent(h.key) : "");
