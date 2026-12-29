@@ -61,9 +61,26 @@ Campaign packs have their own versions and notes in their folders under `campaig
 - The Map Builder on [a page of its own](docs/map-library.md), without a game: make, change, rename, copy and delete maps, save one as a file or a picture, bring in a map file, a picture or a Universal VTT file, and add a copy to a campaign or a game. It is linked from the first screen when the server runs with `MAP_BUILDER=1`. Drawings in a game can be renamed, copied and deleted too.
 - Maps in the database: with `DVTT_BUILDERS=1` every drawn map is kept in the server's SQLite database. Those kept as files are copied there once and checked, and the files stay ([how](docs/map-library.md#in-the-database)). Off until it is switched on.
 - The map builder on a touch screen: one finger draws, two move the board and zoom. Ctrl and the wheel zoom to where the pointer is, rooms of many thousand things draw faster, and the page warns before a room is full. [Switching the map builder on and off](docs/map-builder-release.md) says what happens to rooms already in play.
+- With no DM, a party that is all down no longer gets stuck: after a short pause the fight ends and the heroes wake at the campaign's start, rested, keeping what they have found, while the monsters that beat them wait where they were at full strength.
+- Encounters play with one press. A player taps a monster (or a button under My hero) and sees a few plain choices from their own sheet: weapons, spells, class powers and simple tricks; the server walks up, rolls, checks reach and Armor Class, applies damage and healing, counts uses and turns, and tells the room in one sentence. A choice that cannot be used says why.
+- On a monster's turn the DM has one button: the app picks the nearest hero, moves, attacks and goes on. Monsters' numbers stay on the DM's side.
+- A fight starts by itself when a player's hero sees a monster and ends when the monsters are down. The DM can switch off monsters and fights coming by themselves.
+- A party's first road always has monsters on it; heroes the DM sends to a road meet them like walking heroes do; the DM's screen follows the heroes and a new fight.
+- A door the story keeps shut opens by itself once its part is done. An NPC card shows a few large choices first, the rest under More.
+- A campaign may bring a step-by-step guide (`content/dm-guide.json`): the DM's left panel shows one short step at a time (where, what to read aloud, what to do, the fight). Buttons and feature names in the text go to that feature, with a way back; the other tools are under More. Players are sent none of it. See [docs/dm-guide.md](docs/dm-guide.md).
+- A campaign may bring exits (`content/map-exits.json`): a player who moves a hero through a door or off the end of a road goes to that map, companions too, and the screen follows. Closed and locked doors and the lair exit seal hold. The DM is told in the chat, can outline the exits (**Show exits**) and can switch it off (**Walk through doors**). See [docs/map-exits.md](docs/map-exits.md).
+- A campaign may bring travel paths (`content/village-paths.json`): the DM opens a travel map showing where each group is, is offered only the next stops with their compass direction, battle map and road roll, and moves a group there in one click, with a step back. Players are sent none of it. See [docs/village-travel.md](docs/village-travel.md).
+- The DM's Groups box lists every group on any map: look at its map with all the DM's tools (nobody is moved), go back in one click, or watch it in a second window. Send a group has a Send everyone row.
+- A player's screen plays the hero it chose, never one picked by the typed name, and follows the DM's sends under any name. A screen whose connection silently died (a slept phone or tablet) connects again by itself.
+- Saved heroes: every hero and its token picture is saved by the server itself, and a player (My hero, **Load a saved hero**) or the DM can load it into any game, rested and without the party's loot. Kept in the data folder only, never in a campaign, an export or the repository ([saved heroes](docs/saved-heroes.md)).
+- The DM's screen can show only the materials of the map on screen (tokens, monster stats, events, goals, Library books, Essences, candy, Reference notes), from a campaign's optional `content/room-materials.json`, with a **Show everything** switch ([campaign authoring](docs/campaign-authoring.md#room-materials)). The Campaign Creator chooses them per map (**Map materials**).
+- The DM can give or show a Library book, a handout, a picture (by clicking it) or an item to all players, a group or chosen heroes. Only they are sent it; it opens over the map, closes, and can be reopened. A held item opens with the campaign's text and picture for it.
+- What belongs to one room (candy, the Devil's Die, the summoning, the clock, a resurrection, trust, and their parts of the guides) is on that map only. A Library roll finds any book, says where it is shelved, and offers to recover it there or mark it as located.
+- A player is no longer sent what another player's hero carries (inventory, equipment list, and attacks named after it).
 
 ### Fixed
 
+- The card of a candy that was already used or given away no longer offers Use or Eat, and Candy of Restoration says to feed it to a downed hero.
 - A file that is not a saved game (a homebrew file, a hero, a map or any other JSON file) is refused with what it is, when it is imported as a backup and when it is restored. It used to empty the table.
 - A screen with no hero, such as a shared television, can close "Who is your hero?" with **Just watch on this screen**.
 - In a campaign that plays by itself, the die the heroes gather around is drawn as a die with its name, not as a small round pin.
@@ -117,6 +134,11 @@ Campaign packs have their own versions and notes in their folders under `campaig
 - Homebrew [goes from one server to another in one file](docs/workshop.md#one-file-with-everything): collections with all the homebrew they need, rooms and drawings. What nobody has cleared for passing on stays out, and the other DM looks at each part before it is installed.
 - In protected mode the DM can [invite people to send homebrew](docs/workshop.md#invited-creators) (`WORKSHOP_CREATORS=1`, off by default). Their key opens one page, where they send files and read the answers, and nothing of a game.
 - [A guide for making homebrew](docs/homebrew-guide.md) with a working sample file for each format, and what a server's owner should know about space, backups and going back ([the Workshop](docs/workshop.md#looking-after-it)). A value a homebrew file may not have is now answered with the ones it may have.
+- A hero with a hand-filled sheet can heal itself and friends from its card (in and out of a fight), with spell slots counted until a long rest; its spells reach only as far as the spell does.
+- A knocked out hero can no longer move or cast; a paralyzed or stunned one is offered nothing to do.
+- A monster whose damage type waited for a choice takes one by itself.
+- A player whose hero walks through a way out during a fight, or leaves other heroes behind, is asked first (Go or Stay); leaving a fight draws opportunity attacks.
+- Where vision is applied, the painted walls of a room are drawn with what a player sees: a hero who sees the foot of a wall sees the art behind it, out to the picture's edge, and remembers it like floor. The thin black wedges beside the steps of an outer wall are filled. Another room, what lies behind a closed door, and every token are as before. It is worked out from the walls of the map's vision setup, so games already under way have it too.
 
 ### Changed
 
@@ -135,33 +157,6 @@ Campaign packs have their own versions and notes in their folders under `campaig
 - A map, book or item a hero takes or is given opens on that player's screen and stays under Items on the hero; the DM can also just show one ("Show..."), to all or to chosen heroes, without giving it.
 - Players can use what is on the map: read and take books, papers and items their hero stands next to, and talk to an NPC with what their own sheet supports (the DM is told privately and decides). The DM puts things down, hides, gives and takes them back; a campaign can place its own with `content/map-things.json`.
 - The initiative strip has its own row above the map: the map moves down and is fitted again instead of being covered.
-
-### Added
-
-- With no DM, a party that is all down no longer gets stuck: after a short pause the fight ends and the heroes wake at the campaign's start, rested, keeping what they have found, while the monsters that beat them wait where they were at full strength.
-- Encounters play with one press. A player taps a monster (or a button under My hero) and sees a few plain choices from their own sheet: weapons, spells, class powers and simple tricks; the server walks up, rolls, checks reach and Armor Class, applies damage and healing, counts uses and turns, and tells the room in one sentence. A choice that cannot be used says why.
-- On a monster's turn the DM has one button: the app picks the nearest hero, moves, attacks and goes on. Monsters' numbers stay on the DM's side.
-- A fight starts by itself when a player's hero sees a monster and ends when the monsters are down. The DM can switch off monsters and fights coming by themselves.
-- A party's first road always has monsters on it; heroes the DM sends to a road meet them like walking heroes do; the DM's screen follows the heroes and a new fight.
-- A door the story keeps shut opens by itself once its part is done. An NPC card shows a few large choices first, the rest under More.
-- A campaign may bring a step-by-step guide (`content/dm-guide.json`): the DM's left panel shows one short step at a time (where, what to read aloud, what to do, the fight). Buttons and feature names in the text go to that feature, with a way back; the other tools are under More. Players are sent none of it. See [docs/dm-guide.md](docs/dm-guide.md).
-- A campaign may bring exits (`content/map-exits.json`): a player who moves a hero through a door or off the end of a road goes to that map, companions too, and the screen follows. Closed and locked doors and the lair exit seal hold. The DM is told in the chat, can outline the exits (**Show exits**) and can switch it off (**Walk through doors**). See [docs/map-exits.md](docs/map-exits.md).
-- A campaign may bring travel paths (`content/village-paths.json`): the DM opens a travel map showing where each group is, is offered only the next stops with their compass direction, battle map and road roll, and moves a group there in one click, with a step back. Players are sent none of it. See [docs/village-travel.md](docs/village-travel.md).
-- The DM's Groups box lists every group on any map: look at its map with all the DM's tools (nobody is moved), go back in one click, or watch it in a second window. Send a group has a Send everyone row.
-- A player's screen plays the hero it chose, never one picked by the typed name, and follows the DM's sends under any name. A screen whose connection silently died (a slept phone or tablet) connects again by itself.
-- Saved heroes: every hero and its token picture is saved by the server itself, and a player (My hero, **Load a saved hero**) or the DM can load it into any game, rested and without the party's loot. Kept in the data folder only, never in a campaign, an export or the repository ([saved heroes](docs/saved-heroes.md)).
-- The DM's screen can show only the materials of the map on screen (tokens, monster stats, events, goals, Library books, Essences, candy, Reference notes), from a campaign's optional `content/room-materials.json`, with a **Show everything** switch ([campaign authoring](docs/campaign-authoring.md#room-materials)). The Campaign Creator chooses them per map (**Map materials**).
-- The DM can give or show a Library book, a handout, a picture (by clicking it) or an item to all players, a group or chosen heroes. Only they are sent it; it opens over the map, closes, and can be reopened. A held item opens with the campaign's text and picture for it.
-- What belongs to one room (candy, the Devil's Die, the summoning, the clock, a resurrection, trust, and their parts of the guides) is on that map only. A Library roll finds any book, says where it is shelved, and offers to recover it there or mark it as located.
-- A player is no longer sent what another player's hero carries (inventory, equipment list, and attacks named after it).
-
-### Fixed
-
-- A hero with a hand-filled sheet can heal itself and friends from its card (in and out of a fight), with spell slots counted until a long rest; its spells reach only as far as the spell does.
-- A knocked out hero can no longer move or cast; a paralyzed or stunned one is offered nothing to do.
-- A monster whose damage type waited for a choice takes one by itself.
-- A player whose hero walks through a way out during a fight, or leaves other heroes behind, is asked first (Go or Stay); leaving a fight draws opportunity attacks.
-- Where vision is applied, the painted walls of a room are drawn with what a player sees: a hero who sees the foot of a wall sees the art behind it, out to the picture's edge, and remembers it like floor. The thin black wedges beside the steps of an outer wall are filled. Another room, what lies behind a closed door, and every token are as before. It is worked out from the walls of the map's vision setup, so games already under way have it too.
 
 ## [1.1.0] - unreleased draft
 
