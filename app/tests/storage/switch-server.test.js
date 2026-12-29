@@ -10,7 +10,7 @@ const path = require("node:path");
 const { spawn, spawnSync } = require("node:child_process");
 const { build, until, normalise, ADA } = require("../storage-fixture-kit.js");
 const { fetchTimed } = require("../server-test-kit.js");
-const { TIME, APP, PLAIN, on, views, said, nothingHidden } = require("./play-server-kit.js");
+const { TIME, APP, PLAIN, on, views, taken, said, nothingHidden } = require("./play-server-kit.js");
 const { W, ALL, host, filled, same, has, lamps } = require("./play-workshop-kit.js");
 const { folder } = require("./storage-kit.js");
 const { small, installation, put, save } = require("./saved-games-kit.js");
@@ -76,6 +76,15 @@ test("with sign-in, the Workshop and the map builder: people stay signed in, cod
   await h.start({ env: { ...ALL, ...on, ...AUTO } }); assert.match(h.s.output, /DONE in/); await same(h, now); assert.equal((await h.good(W + "/sources")).sources[0].releases.length, 3);
 });
 
+test("a folder that was moved by hand gets, with the setting, the same guard against older versions, and can go back to files the same way", TIME, async t => {
+  const f = await taken(t), data = f.data, guard = path.join(data, Elsewhere.BARRIER), before = await views(f); // played with EXPERIMENTAL_DATABASE=1
+  assert.ok(!Elsewhere.byServer(data));
+  await on(t, f, data, AUTO); assert.ok(Elsewhere.byServer(data) && fs.statSync(guard).isFile()); assert.deepEqual(await views(f), before);
+  assert.doesNotMatch(f.server.output, /FILES FROM ELSEWHERE|DONE in/);
+  await on(t, f, data); assert.deepEqual(await views(f), before, "and the setting is not needed any more");
+  await on(t, f, data, { GAME_STORAGE: "files" }); assert.match(f.server.output, /The games are in files again/); assert.deepEqual(await views(f), before);
+});
+
 test("a new empty installation with the setting starts in the database at once", TIME, async t => {
   const data = path.join(folder(), "data"), s = started(t, data, AUTO), base = await s.playing(); assert.match(s.out(), /There are no games yet/);
   const h = (await json(base, "/api/health")).body; assert.equal(h.database.state, "open"); await s.kill("SIGTERM");
@@ -121,7 +130,7 @@ test("stopped at any moment, real servers end it, and nothing is lost", { timeou
   for (let i = 0; i < 8; i++) {
     const data = path.join(folder(), "data"); fs.cpSync(from, data, { recursive: true, preserveTimestamps: true }); let kills = 0;
     for (let last = null; ; kills++) {
-      const s = started(t, data, AUTO), over = await Promise.race([s.playing().then(() => "plays"), new Promise(r => setTimeout(r, 120 + 137 * ((i * 5 + kills * 3) % 11)))]);
+      const s = started(t, data, AUTO), over = await Promise.race([s.playing().then(() => "plays"), new Promise(r => setTimeout(r, 120 + 137 * ((i * 5 + kills * 3) % 11) + 40 * kills /* longer each time: a slow computer needs more than this to start at all */))]);
       if (over === "plays") { last = s.out(); await s.kill("SIGTERM"); if (/SWITCH_INTERRUPTED/.test(last)) { fs.rmSync(path.join(data, Elsewhere.LAST_TRY)); continue; } break; }
       await s.kill("SIGKILL"); const whole = Elsewhere.noted(data) || fs.readFileSync(path.join(data, "state.json")).equals(fs.readFileSync(path.join(from, "state.json"))); assert.ok(whole, "after a kill it is in the database, or the files are as they were");
     }

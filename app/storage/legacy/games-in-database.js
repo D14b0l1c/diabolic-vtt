@@ -52,6 +52,8 @@ function note(dataDir) {
 }
 // Before the server puts this database in use by itself
 const notePending = (dataDir, generation) => wrote(dataDir, { by: BY, pending: generation });
+// A folder that somebody moved by hand, and that the server is asked to look after from now on (GAME_STORAGE=auto)
+const takeOver = dataDir => wrote(dataDir, { by: BY });
 // Only for a database that was not put in use after all, and on the way back to files
 const unnote = dataDir => fs.rmSync(fileOf(dataDir), { force: true });
 
@@ -66,4 +68,4 @@ function objection(dataDir) {
     "docs/engineering/switching-to-the-database.md has every step, also for Docker.\n";
 }
 
-module.exports = { NOTE, SWITCH, SETS, LAST_TRY, OLD, FOUND, BACK, STAGE, BARRIER, at, noted, byServer, note, notePending, unnote, objection };
+module.exports = { NOTE, SWITCH, SETS, LAST_TRY, OLD, FOUND, BACK, STAGE, BARRIER, at, noted, byServer, note, notePending, takeOver, unnote, objection };

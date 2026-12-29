@@ -12,7 +12,7 @@ const Heroes = require("./repositories/saved-heroes.js");
 const Imports = require("./repositories/imports.js");
 const Layout = require("./compat/layout.js");
 const { place } = require("./kept-in-place.js");
-const { note, noted, byServer } = require("./legacy/games-in-database.js");
+const { note, noted, byServer, takeOver } = require("./legacy/games-in-database.js");
 const { putAside } = require("./switch/aside.js");
 const Notices = require("./switch/notices.js");
 const { free } = require("./switch/to-database.js");
@@ -74,13 +74,15 @@ async function readAll(storage, tables) {
 }
 
 // options are those of sqlite/client.js, for tests, and tables: whether games are to be kept in tables.
-async function open(dataDir, { tables = tablesWanted(dataDir), ...options } = {}) {
+// lookedAfter: whether the server itself looks after the database.
+async function open(dataDir, { tables = tablesWanted(dataDir), lookedAfter = process.env.GAME_STORAGE === "auto", ...options } = {}) {
   if (noted(dataDir)) note(dataDir); // one that the server stopped over names the database in use, and an upgrade changes which that is
   const storage = await Client.open(dataDir, { upgrade: true, ...options });
   if (storage.upgradedFrom) console.log("The database was made ready for this version of the program. The one from before is kept in db/generations/" + storage.upgradedFrom + ".");
   try {
     await verified(storage);
     note(dataDir); // from here on no server that plays from files opens this folder
+    if (lookedAfter && !byServer(dataDir)) takeOver(dataDir); // moved by hand before: it gets the same guard against older versions as any other
     const placed = await place(storage, dataDir);
     let notice = null;
     if (byServer(dataDir)) { // the files of before are still there after the switch, or an older version has written new ones
