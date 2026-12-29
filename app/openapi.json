@@ -8212,6 +8212,259 @@
         "x-auth-need": "dm"
       }
     },
+    "/api/auth/dms": {
+      "get": {
+        "tags": [
+          "Sign-in (protected mode)"
+        ],
+        "summary": "The other DMs who may sign in (the DM who runs the server)",
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "`{dms: [{name, createdAt, sessions}]}`. Never a sign-in code.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/AuthRequired"
+          },
+          "403": {
+            "description": "DM_REQUIRED, OWN_DM_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ],
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "DM_REQUIRED",
+                            "OWN_DM_REQUIRED"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "AUTH_OFF",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ],
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "AUTH_OFF"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-auth-need": "dm"
+      },
+      "post": {
+        "tags": [
+          "Sign-in (protected mode)"
+        ],
+        "summary": "Make, reset or remove another DM's sign-in code (the DM who runs the server)",
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerSession": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "action",
+                  "name"
+                ],
+                "properties": {
+                  "action": {
+                    "enum": [
+                      "add",
+                      "reset",
+                      "remove"
+                    ]
+                  },
+                  "name": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "add and reset: `{name, code}`, the code shown this once. remove: `{name, removed: true}`. Reset and remove end that DM's sessions.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": [
+              "BAD_REQUEST",
+              "BAD_NAME",
+              "BAD_ACTION"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ],
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "BAD_REQUEST",
+                            "BAD_NAME",
+                            "BAD_ACTION"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/AuthRequired"
+          },
+          "403": {
+            "description": "DM_REQUIRED, OWN_DM_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ],
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "DM_REQUIRED",
+                            "OWN_DM_REQUIRED"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": [
+              "NO_DM",
+              "AUTH_OFF"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ],
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "NO_DM",
+                            "AUTH_OFF"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "NAME_TAKEN",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ],
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "NAME_TAKEN"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "413": {
+            "$ref": "#/components/responses/TooLarge"
+          }
+        },
+        "x-auth-need": "dm"
+      }
+    },
     "/api/auth/sessions": {
       "get": {
         "tags": [
@@ -9535,6 +9788,265 @@
         "x-auth-need": "dm"
       }
     },
+    "/api/builder/sharing": {
+      "post": {
+        "tags": [
+          "Builders"
+        ],
+        "summary": "Share things with the other DMs of this server, or no longer",
+        "description": "Only for whoever keeps them, all of them or none. Other DMs use and copy a shared thing and never change or delete it. Copies that were made stay when it is private again.",
+        "security": [],
+        "parameters": [
+          {
+            "name": "x-dm-key",
+            "in": "header",
+            "required": false,
+            "description": "The deployment's DM_PASSPHRASE, when it sets one.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-game-key",
+            "in": "header",
+            "required": false,
+            "description": "A game's DM key (comma-separated for several: leaving one game for another needs both).",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "What is shared now, or private again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "shared",
+                    "things"
+                  ],
+                  "properties": {
+                    "shared": {
+                      "type": "boolean"
+                    },
+                    "things": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "BAD_REQUEST",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ],
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "BAD_REQUEST"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "DM_REQUIRED, NOT_YOURS",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ],
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "DM_REQUIRED",
+                            "NOT_YOURS"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND, UNKNOWN_KIND, BUILDERS_OFF",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ],
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "NOT_FOUND",
+                            "UNKNOWN_KIND",
+                            "BUILDERS_OFF"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "409": {
+            "description": "NEEDS_SHARED, CHANGED_MEANWHILE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ],
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "NEEDS_SHARED",
+                            "CHANGED_MEANWHILE"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "TOO_LARGE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ],
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "TOO_LARGE"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "LIBRARY_FAILED, STORAGE_UNAVAILABLE, STORAGE_BUSY, OUTCOME_UNKNOWN",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ],
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "LIBRARY_FAILED",
+                            "STORAGE_UNAVAILABLE",
+                            "STORAGE_BUSY",
+                            "OUTCOME_UNKNOWN"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-auth-need": "dm",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "things",
+                  "shared"
+                ],
+                "properties": {
+                  "things": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "kind",
+                        "id"
+                      ],
+                      "properties": {
+                        "kind": {
+                          "type": "string"
+                        },
+                        "id": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  },
+                  "shared": {
+                    "type": "boolean"
+                  },
+                  "withNeeded": {
+                    "type": "boolean",
+                    "description": "true: share the private things they hold too, instead of being told of them."
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/builder/{kind}": {
       "get": {
         "tags": [
@@ -10206,7 +10718,7 @@
             }
           },
           "403": {
-            "description": "DM_REQUIRED",
+            "description": "DM_REQUIRED, NOT_YOURS",
             "content": {
               "application/json": {
                 "schema": {
@@ -10220,7 +10732,8 @@
                       "properties": {
                         "code": {
                           "enum": [
-                            "DM_REQUIRED"
+                            "DM_REQUIRED",
+                            "NOT_YOURS"
                           ]
                         }
                       }
@@ -10438,7 +10951,7 @@
             }
           },
           "403": {
-            "description": "DM_REQUIRED",
+            "description": "DM_REQUIRED, NOT_YOURS",
             "content": {
               "application/json": {
                 "schema": {
@@ -10452,7 +10965,8 @@
                       "properties": {
                         "code": {
                           "enum": [
-                            "DM_REQUIRED"
+                            "DM_REQUIRED",
+                            "NOT_YOURS"
                           ]
                         }
                       }
@@ -17911,6 +18425,20 @@
                                 }
                               }
                             }
+                          },
+                          "mine": {
+                            "type": "boolean",
+                            "description": "true: the asker keeps it, and nobody else changes it."
+                          },
+                          "keeper": {
+                            "type": "string",
+                            "description": "The name of the DM who keeps it, when that is not the asker."
+                          },
+                          "sharing": {
+                            "enum": [
+                              "private",
+                              "shared"
+                            ]
                           }
                         }
                       }
@@ -17938,6 +18466,183 @@
           },
           "409": {
             "description": "`STALE_CONNECTION`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "`STORAGE_BUSY` or `OUTCOME_UNKNOWN`, with `Retry-After`: send the same request again. `STORAGE_UNAVAILABLE`: the database cannot be used.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-auth-need": "dm"
+      }
+    },
+    "/api/v1/workshop/sources/{sourceKey}/sharing": {
+      "put": {
+        "tags": [
+          "Workshop"
+        ],
+        "summary": "Share a collection with the other DMs of this server, or no longer",
+        "security": [
+          {
+            "dmConnection": []
+          }
+        ],
+        "description": "Only on a server started with `WORKSHOP=1` and `WORKSHOP_STORE=1`; otherwise 404. Only for the DM who keeps the collection. Other DMs find and use a shared one and never change it. A game that uses it keeps the version it has when it is private again.",
+        "parameters": [
+          {
+            "name": "sourceKey",
+            "in": "path",
+            "required": true,
+            "description": "The collection's `sourceKey`, from the list of sources.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "sharing"
+                ],
+                "properties": {
+                  "sharing": {
+                    "enum": [
+                      "private",
+                      "shared"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "As it is now.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "sourceKey",
+                    "sharing"
+                  ],
+                  "properties": {
+                    "sourceKey": {
+                      "type": "string"
+                    },
+                    "sharing": {
+                      "enum": [
+                        "private",
+                        "shared"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "BAD_JSON, BAD_REQUEST",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ],
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "BAD_JSON",
+                            "BAD_REQUEST"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/WorkshopRefused"
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ],
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "NOT_FOUND"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "409": {
+            "description": "NEEDS_SHARED, GAME_CHANGED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ],
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "NEEDS_SHARED",
+                            "GAME_CHANGED"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "`TOO_LARGE`: over 256 KB.",
             "content": {
               "application/json": {
                 "schema": {
@@ -36570,6 +37275,14 @@
           "origin": {
             "type": "object",
             "description": "source, author, license, attribution: as its file said."
+          },
+          "shared": {
+            "type": "boolean",
+            "description": "true: the other DMs of this server may use it."
+          },
+          "keeper": {
+            "type": "string",
+            "description": "Whose it is, when that is another DM than the asker."
           }
         },
         "required": [
@@ -36625,6 +37338,14 @@
               "type": "object"
             },
             "description": "After a save: what the check had to say."
+          },
+          "shared": {
+            "type": "boolean",
+            "description": "true: the other DMs of this server may use it."
+          },
+          "keeper": {
+            "type": "string",
+            "description": "Whose it is, when that is another DM than the asker."
           }
         },
         "required": [

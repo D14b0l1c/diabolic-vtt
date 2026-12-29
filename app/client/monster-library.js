@@ -5,7 +5,7 @@
 (() => {
   const $ = s => document.querySelector(s), S = MonsterStatblock, B = MonsterBuilder, AT = "/api/builder/monster";
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-  let list = [], asks = null; // asks: { id, what: "rename" | "delete" }, the row with an open question
+  let list = [], sharing = false, asks = null; // asks: { id, what: "rename" | "delete" }, the row with an open question
   let build = null, bring = null, srd = null, dirty = false;
   const say = (text, bad) => { const m = $("#mlMsg"); m.textContent = text; m.classList.toggle("bad", !!bad); };
 
@@ -21,8 +21,8 @@
   function row(r) {
     const name = esc(r.name), b = (what, text, cls = "ghost") => `<button type="button" class="${cls}" data-do="${what}" aria-label="${text} ${name}">${text}</button>`;
     const open = asks && asks.id === r.id ? asks.what : "";
-    return `<li class="ch-row" data-id="${esc(r.id)}"><div class="ch-who"><b>${name}</b><small>Changed ${esc(new Date(r.updatedAt).toLocaleString([], { dateStyle: "medium", timeStyle: "short" }))}</small></div>
-      <div class="ch-do">${b("open", "Open", "go")}${b("rename", "Rename")}${b("copy", "Copy")}${b("file", "Save as file")}${b("add", "Add to a campaign or game")}${b("delete", "Delete")}</div>
+    return `<li class="ch-row" data-id="${esc(r.id)}"><div class="ch-who"><b>${name}</b><small>${r.keeper ? "From " + esc(r.keeper) + ", who shares it. " : r.shared ? "Shared with the other DMs. " : ""}Changed ${esc(new Date(r.updatedAt).toLocaleString([], { dateStyle: "medium", timeStyle: "short" }))}</small></div>
+      <div class="ch-do">${r.keeper ? "" : b("open", "Open", "go") + b("rename", "Rename")}${b("copy", r.keeper ? "Copy to mine" : "Copy")}${b("file", "Save as file")}${b("add", "Add to a campaign or game")}${r.keeper ? "" : (sharing ? r.shared ? b("unshare", "Stop sharing") : b("share", "Share with other DMs") : "") + b("delete", "Delete")}</div>
       ${open === "rename" ? `<form data-form="rename"><label>New name <input name="name" value="${name}" maxlength="60" required autocomplete="off"></label><button>Rename</button><button type="button" class="ghost" data-do="never">Cancel</button></form>` : ""}
       ${open === "delete" ? `<form data-form="delete"><p>Delete ${name}? Copies in campaigns, games and files stay.</p><button type="button" data-do="never">Keep it</button><button class="danger">Delete</button></form>` : ""}</li>`;
   }
@@ -30,9 +30,10 @@
     const work = !!(build || bring);
     $("#mlList").hidden = work; $("#mlWork").hidden = !work;
     if (work) { $("#mlWork").innerHTML = build ? B.builderHtml(build, srd) : B.importHtml(bring, list); if (build) B.scalingTab($("#mlWork"), { get: () => build, set: b => { build = b; dirty = true; }, values, keep: keepForm, draw }); return; }
-    $("#mlWork").innerHTML = ""; $("#mlRows").innerHTML = list.map(row).join(""); $("#mlNone").hidden = list.length > 0; $("#mlAll").hidden = list.length < 2;
+    $("#mlWork").innerHTML = ""; $("#mlRows").innerHTML = list.map(row).join(""); $("#mlNone").hidden = list.length > 0; $("#mlAll").hidden = list.filter(r => !r.keeper).length < 2;
   }
-  async function refresh() { list = (await call("GET", AT)).things; draw(); }
+  async function refresh() { const got = await call("GET", AT); list = got.things; sharing = got.sharing === true; draw(); }
+  const share = async (r, shared) => { await call("POST", "/api/builder/sharing", { things: [{ kind: "monster", id: r.id }], shared }); await refresh(); say(shared ? "The other DMs of this server can use " + r.name + " now. Only you can change it." : r.name + " is private again. Copies that were made of it stay."); };
   const saveFile = (name, monsters) => saveAs((S.slug(name) || "monster") + ".json", JSON.stringify(S.pack(monsters, { id: name }), null, 2) + "\n", "application/json");
   function saveAs(name, text, type) {
     const url = URL.createObjectURL(new Blob([text], { type })), a = document.createElement("a");
@@ -119,13 +120,14 @@
   const DO = {
     new: () => { start(B.blank()); return readSrd(); },
     bring: () => { bring = { text: "", result: null, library: true }; dirty = false; say(""); draw(); $("#monsterFile").focus(); },
-    all: async () => { const all = (await call("GET", AT + "?data=1")).things; saveFile("my-monsters", all.map(whole)); say(all.length + " monsters are saved as one file. Your notes are not in it."); },
+    all: async () => { const all = (await call("GET", AT + "?data=1")).things.filter(r => !r.keeper); saveFile("my-monsters", all.map(whole)); say(all.length + " monsters are saved as one file. Your notes are not in it."); },
     asCopy: () => saveForm(formNow(), true),
     never: () => { asks = null; draw(); },
     open: r => openOne(r.id),
     rename: r => { asks = { id: r.id, what: "rename" }; draw(); const i = $('#mlRows [name="name"]'); i.focus(); i.select(); },
     delete: r => { asks = { id: r.id, what: "delete" }; draw(); $("#mlRows form [data-do]").focus(); },
     copy: async r => { const c = await call("POST", AT + "/" + r.id + "/copy", {}); await refresh(); say(c.name + " is here."); },
+    share: r => share(r, true), unshare: r => share(r, false),
     file: async r => { const x = await one(r.id); saveFile(x.name, [whole(x)]); say(x.name + " is saved as a file." + ((x.own || {}).notes ? " Your notes are not in it." : "")); },
     add: async r => { const done = await addTo(r); if (done && done.said) say(done.said); }
   };
@@ -175,7 +177,7 @@
     try {
       await refresh(); $("#mlKey").hidden = true; say("");
       const id = location.hash.slice(1); // monsters.html#<id>: that monster, from a link on another page
-      if (id) { history.replaceState(null, "", location.pathname); if (list.some(r => r.id === id)) await openOne(id); else say("That monster is not in the library any more.", true); }
+      if (id) { history.replaceState(null, "", location.pathname); if (list.some(r => r.id === id && !r.keeper)) await openOne(id); else say("That monster is not in the library any more.", true); }
     }
     catch (e) {
       $("#mlList").hidden = true; const wrong = !$("#mlKey").hidden; $("#mlKey").hidden = e.status !== 403 && e.status !== 429;

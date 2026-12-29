@@ -26,6 +26,7 @@ const ROUTES = Object.freeze([
   { path: "/api/auth/login", need: "public" },
   { path: "/api/auth/logout", need: "public" },
   { prefix: "/api/auth/players", need: "dm" },
+  { prefix: "/api/auth/dms", need: "dm" }, // and of the DMs only the server's own: authRoute asks
   { prefix: "/api/auth/sessions", need: "dm" },
   // about the server, no game data
   { path: "/api/health", need: "public" },
@@ -88,6 +89,7 @@ const ROUTES = Object.freeze([
   { path: "/api/v1/workshop/rooms", need: "dm" },
   { path: "/api/v1/workshop/rooms/export", need: "dm" },
   { path: "/api/v1/workshop/sources", need: "dm" },
+  { prefix: "/api/v1/workshop/sources/", need: "dm" }, // and only of what that DM keeps: workshop-library.js asks
   { prefix: "/api/v1/workshop/games/", need: "dm" },
   { prefix: "/api/v1/workshop/creatures/", need: "dm" },
   { path: "/api/scaling", need: "dm" },          // monster scaling: the DM's settings, previews and kept numbers

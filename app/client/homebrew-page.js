@@ -29,7 +29,7 @@
   // ---------- the page ----------
   const $ = q => document.querySelector(q), esc = v => String(v ?? "").replace(/[&<>"']/g, x => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[x]);
   const one = kind => Fields.called(kind).toLowerCase(), option = (v, t, now) => `<option value="${esc(v)}"${v === now ? " selected" : ""}>${esc(t)}</option>`, keyOf = t => t.kind + "/" + t.id;
-  let things = [], ticked = new Set(), open = null, saving = null; // open: { raw, rev, origin, findings, typed, wrong, was }; saving: what goes in a file
+  let things = [], sharing = false, ticked = new Set(), open = null, saving = null; // open: { raw, rev, origin, findings, typed, wrong, was }; saving: what goes in a file
   const say = text => { $("#hbMsg").textContent = text || ""; if (text) $("#hbMsg").scrollIntoView({ block: "nearest" }); };
   let toastTimer = 0; const toast = text => { const t = $("#toast"); t.textContent = text; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, 5000); };
   async function call(method, path, body) {
@@ -40,15 +40,15 @@
   }
   const post = (path, body = {}) => call("POST", path, body), at = t => "/api/builder/" + t.kind + "/" + t.id;
   const download = (name, text) => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: "application/json" })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); };
-  const about = t => [Fields.called(t.kind), t.dmOnly && "only the DM sees it", t.origin && (t.origin.source === "srd-5-1" ? "from the free rules" : "from " + (t.origin.author ? t.origin.source + ", by " + t.origin.author : t.origin.source))].filter(Boolean).join(" · ");
+  const about = t => [Fields.called(t.kind), t.keeper ? "from " + t.keeper + ", who shares it" : t.shared && "shared with the other DMs", t.dmOnly && "only the DM sees it", t.origin && !(t.keeper && t.origin.author === t.keeper) && (t.origin.source === "srd-5-1" ? "from the free rules" : t.origin.source === "shared on this server" ? "a copy of " + t.origin.author + "'s" : "from " + (t.origin.author ? t.origin.source + ", by " + t.origin.author : t.origin.source))].filter(Boolean).join(" · ");
 
   function row(t) {
     const n = esc(t.name), b = (what, text, cls = "ghost") => `<button type="button" class="${cls}" data-do="${what}" aria-label="${text}: ${n}">${text}</button>`;
     return `<li class="ch-row" data-thing="${esc(keyOf(t))}"><input type="checkbox" data-tick aria-label="Tick ${n}"${ticked.has(keyOf(t)) ? " checked" : ""}><div class="ch-who"><b>${n}</b><small>${esc(about(t))}</small></div>
-      <div class="ch-do">${b("open", "Open", "go")}${b("rename", "Rename")}${b("copy", "Copy")}${b("file", "Save as file")}${b("add", "Add to a campaign or game")}${b("remove", "Delete", "danger")}</div></li>`;
+      <div class="ch-do">${t.keeper ? "" : b("open", "Open", "go") + b("rename", "Rename")}${b("copy", t.keeper ? "Copy to mine" : "Copy")}${b("file", "Save as file")}${b("add", "Add to a campaign or game")}${t.keeper ? "" : (sharing ? t.shared ? b("unshare", "Stop sharing") : b("share", "Share with other DMs") : "") + b("remove", "Delete", "danger")}</div></li>`;
   }
   const shown = () => { const q = $("#hbSearch").value.trim().toLowerCase(), k = $("#hbKind").value; return things.filter(t => (!k || t.kind === k) && (!q || t.name.toLowerCase().includes(q))); };
-  const chosen = () => things.filter(t => ticked.has(keyOf(t)));
+  const chosen = () => things.filter(t => ticked.has(keyOf(t))), mine = () => chosen().filter(t => !t.keeper);
   function draw() {
     const list = shown(), now = $("#hbKind").value, n = chosen().length;
     $("#hbKind").innerHTML = option("", `Everything (${things.length})`, now) + KINDS.map(([k, t]) => [k, t, things.filter(x => x.kind === k).length]).filter(([k, , c]) => c || k === now).map(([k, t, c]) => option(k, `${t} (${c})`, now)).join("");
@@ -57,18 +57,26 @@
     drawTicked(n, list);
   }
   function drawTicked(n = chosen().length, list = shown()) {
-    $("#hbTicked").innerHTML = !things.length ? "" : `<button type="button" class="ghost" data-all="${list.length && list.every(t => ticked.has(keyOf(t))) ? "none" : "all"}">${list.length && list.every(t => ticked.has(keyOf(t))) ? "Tick none" : "Tick all"}</button>${n ? `<button type="button" class="ghost" data-all="file">Save ${n} as one file</button><button type="button" class="ghost" data-all="add">Add ${n} to a campaign or game</button><button type="button" class="danger" data-all="remove">Delete ${n}</button>` : ""}`;
+    $("#hbTicked").innerHTML = !things.length ? "" : `<button type="button" class="ghost" data-all="${list.length && list.every(t => ticked.has(keyOf(t))) ? "none" : "all"}">${list.length && list.every(t => ticked.has(keyOf(t))) ? "Tick none" : "Tick all"}</button>${n ? `<button type="button" class="ghost" data-all="file">Save ${n} as one file</button><button type="button" class="ghost" data-all="add">Add ${n} to a campaign or game</button>${!mine().length ? "" : (!sharing ? "" : mine().some(t => !t.shared) ? `<button type="button" class="ghost" data-all="share">Share ${mine().length} with other DMs</button>` : `<button type="button" class="ghost" data-all="unshare">Stop sharing ${mine().length}</button>`) + `<button type="button" class="danger" data-all="remove">Delete ${mine().length}</button>`}` : ""}`;
   }
   async function refresh() {
-    const kinds = KINDS.map(([k]) => k).join(","); const got = await call("GET", "/api/builder?kinds=" + kinds); $("#hbKey").hidden = true; things = got.things.sort((a, b) => a.name.localeCompare(b.name));
+    const kinds = KINDS.map(([k]) => k).join(","); const got = await call("GET", "/api/builder?kinds=" + kinds); $("#hbKey").hidden = true; sharing = got.sharing === true; things = got.things.sort((a, b) => a.name.localeCompare(b.name));
     const there = new Set(things.map(keyOf)); ticked = new Set([...ticked].filter(k => there.has(k))); $("#hbAll").hidden = !!open; draw();
+  }
+
+  // Lets the other DMs of this server use things, or no longer. What they cannot do without goes along only after a yes.
+  async function share(list, shared) {
+    const send = withNeeded => post("/api/builder/sharing", { things: list.map(({ kind, id }) => ({ kind, id })), shared, withNeeded }); let done;
+    try { done = await send(false); } catch (e) { if (e.code !== "NEEDS_SHARED") throw e; if (!window.confirm(e.message + " Share that too?")) return; done = await send(true); }
+    await refresh(); const what = done.things.length === 1 ? done.things[0].name : done.things.length + " things";
+    toast(shared ? "The other DMs of this server can use " + what + " now. Only you can change " + (done.things.length === 1 ? "it." : "them.") : what + (done.things.length === 1 ? " is" : " are") + " private again. Copies that were made stay.");
   }
 
   // ---------- the form ----------
   function showForm() {
     const o = open, box = $("#hbForm"); $("#hbAll").hidden = !!o; box.hidden = !o; if (!o) { box.innerHTML = ""; return; }
     const stuck = Fields.stuck(o.raw, o.findings || []);
-    box.innerHTML = `<h2>${esc(o.rev ? o.raw.name : "A new " + one(o.raw.kind))}</h2><p class="hint">${esc(Fields.called(o.raw.kind))}${o.origin ? ". " + esc(o.origin.source === "srd-5-1" ? "A copy from the free rules. The original stays as it is." : "From " + o.origin.source + ".") : ""}</p>
+    box.innerHTML = `<h2>${esc(o.rev ? o.raw.name : "A new " + one(o.raw.kind))}</h2><p class="hint">${esc(Fields.called(o.raw.kind))}${o.origin ? ". " + esc(o.origin.source === "srd-5-1" ? "A copy from the free rules. The original stays as it is." : o.origin.source === "shared on this server" ? "A copy of " + o.origin.author + "'s." : "From " + o.origin.source + ".") : ""}</p>
       <form>${stuck.length ? `<ul class="bad">${stuck.map(m => `<li>${esc(m)}</li>`).join("")}</ul>` : ""}${ImportGaps.html(boxes(o.raw, o.findings, o.typed, o.wrong), o.typed, esc, "More fields")}
       <label><input type="checkbox" name="secret"${o.secret ? " checked" : ""}> Only the DM may see it</label>
       <p class="ch-top hb-save"><button type="submit" class="go">Save</button><button type="button" class="ghost" data-form="close">Close</button></p></form>`;
@@ -128,7 +136,7 @@
   const DO = {
     open: async t => t.kind === "monster" ? void (location.href = "monsters.html#" + t.id) : edit(await call("GET", at(t))), copy: async t => { const c = await post(at(t) + "/copy"); await refresh(); toast(c.name + " is here."); },
     rename: async t => { const name = window.prompt("The new name", t.name); if (name === null || name.trim() === t.name) return; if (!name.trim()) throw Error("It needs a name."); await call("PUT", at(t), { name: name.trim().slice(0, 80), rev: t.rev }); await refresh(); },
-    file: t => fileForm([t]), add: t => addTo([t]), remove: t => remove([t])
+    file: t => fileForm([t]), add: t => addTo([t]), remove: t => remove([t]), share: t => share([t], true), unshare: t => share([t], false)
   };
 
   async function originals() {
@@ -143,7 +151,7 @@
     let busy = false; const once = act => guard(async (...a) => { if (busy) return; busy = true; try { await act(...a); } finally { busy = false; } });
     const making = once(async () => { const kind = make.elements.kind.value, from = make.elements.from.value; edit(from ? { ...await call("GET", "/api/homebrew-builder/originals/" + kind + "/" + from), id: "" } : { kind, name: "", data: {} }); });
     make.onsubmit = e => { e.preventDefault(); making(); };
-    const saveNow = once(save), fileNow = once(saveFile), rowNow = once((what, t) => { say(""); return DO[what](t); }), allNow = once(what => ({ file: fileForm, add: addTo, remove })[what](chosen()));
+    const saveNow = once(save), fileNow = once(saveFile), rowNow = once((what, t) => { say(""); return DO[what](t); }), allNow = once(what => ({ file: () => fileForm(chosen()), add: () => addTo(chosen()), remove: () => remove(mine()), share: () => share(mine(), true), unshare: () => share(mine(), false) })[what]());
     $("#hbForm").addEventListener("submit", e => { e.preventDefault(); saveNow(); });
     $("#hbForm").addEventListener("click", e => { if (e.target.dataset.form === "close") close(); });
     $("#hbFile").addEventListener("submit", e => { e.preventDefault(); fileNow(e.target); });

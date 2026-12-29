@@ -3,7 +3,8 @@
 // Asked for through repositories/content.js. A "write" looks at everything first and changes something only when there is no
 // error; a refusal is an answer with findings of the content contract's shape.
 // Who may see a release: whoever looks after its creator, whoever is in a game that uses it, and everyone when it came with
-// the program. Anything else answers exactly like something that is not there, and nothing is ever looked up by a digest.
+// the program. A DM of this server, whom the server names as one (shared), sees what other keepers share too, and changes none of it.
+// Anything else answers exactly like something that is not there, and nothing is ever looked up by a digest.
 const crypto = require("node:crypto");
 const { StorageError } = require("../contract.js");
 const Contract = require("../../engine/content-contract.js");
@@ -46,8 +47,8 @@ function keepRuleset(db, ruleset) {
 // ---------- who may see what ----------
 const FROM = " FROM releases r JOIN content_sources s USING (source_key) JOIN creators c USING (creator_id) WHERE r.published_at IS NOT NULL AND ";
 const OWN = "(s.source_type = 'built-in' OR c.principal = :principal)";
-const SEEN = "(" + OWN + " OR EXISTS (SELECT 1 FROM game_releases g WHERE g.game_id = :gameId AND g.release_id = r.release_id))";
-const reader = ({ principal = null, gameId = null }) => ({ principal, gameId });
+const SEEN = "(" + OWN + " OR (:shared = 1 AND s.source_type = 'homebrew' AND s.sharing = 'shared') OR EXISTS (SELECT 1 FROM game_releases g WHERE g.game_id = :gameId AND g.release_id = r.release_id))";
+const reader = ({ principal = null, gameId = null, shared = false }) => ({ principal, gameId, shared: Number(shared) });
 const RELEASE = "SELECT r.release_id AS releaseId, r.source_key AS sourceKey, r.ruleset_id AS ruleset, r.revision, r.version_label AS version, r.digest, r.published_at AS publishedAt";
 const visible = (db, releaseId, who) => db.prepare(RELEASE + ", s.source_id AS sourceId" + FROM + SEEN + " AND r.release_id = :releaseId").get({ ...reader(who), releaseId });
 
@@ -168,8 +169,9 @@ function publish(db, args) {
     if (refused(findings)) return refusal(findings);
 
     keepRuleset(db, rules);
-    const key = source?.key ?? newId("src"), at = now(), { name = id, url = null, sharing } = pack.source;
-    if (source) db.prepare("UPDATE content_sources SET name = ?, url = ?, sharing = ?, uid = ifnull(?, uid) WHERE source_key = ?").run(name, url, sharing, uid, key);
+    // whether other DMs may use it is for its keeper to say (source.share), not for the file: private at first, and a new version changes nothing
+    const key = source?.key ?? newId("src"), at = now(), { name = id, url = null } = pack.source, sharing = type === "built-in" ? "shared" : "private";
+    if (source) db.prepare("UPDATE content_sources SET name = ?, url = ?, uid = ifnull(?, uid) WHERE source_key = ?").run(name, url, uid, key);
     else db.prepare("INSERT INTO content_sources (source_key, creator_id, ruleset_id, source_id, namespace, source_type, uid, name, url, sharing, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
       .run(key, creatorId, ruleset, id, Contract.namespaceOf(id), type, uid, name, url, sharing, at);
     const release = Contract.releaseId(key, pack.ruleset, digest), revision = db.prepare("SELECT ifnull(max(revision), 0) + 1 AS n FROM releases WHERE source_key = ?").get(key).n;
@@ -198,7 +200,7 @@ function use(db, args) {
   return once(db, "game.use", args, { releases, choose }, () => {
     const findings = [], rows = new Map(), sources = new Map();
     releases.forEach((id, i) => {
-      const r = visible(db, id, args);
+      const r = visible(db, id, args) || (args.from && visible(db, id, { gameId: args.from })); // from: the game this one is a copy of
       if (!r) findings.push(error("RELEASE_UNKNOWN", `/releases/${i}`, "This release is not there."));
       else if (sources.has(r.sourceKey)) findings.push(error("COLLECTION_TWICE", `/releases/${i}`, "A game uses one release of a collection at a time."));
       else { rows.set(id, r); sources.set(r.sourceKey, r); }
@@ -298,12 +300,14 @@ const HANDLERS = {
       definitions: db.prepare("SELECT public_id AS key, kind, name, dm_only AS dmOnly FROM definitions WHERE release_id = ? ORDER BY public_id").all(id).map(d => ({ ...d, dmOnly: d.dmOnly === 1 })) };
   },
   "release.export": (db, args) => {
-    const r = db.prepare("SELECT r.pack AS text, r.digest, r.version_label AS version, s.source_type AS type" + FROM + OWN + " AND r.release_id = :releaseId").get({ principal: args.principal, releaseId: args.releaseId });
+    const r = db.prepare("SELECT r.pack AS text, r.digest, r.version_label AS version, s.source_type AS type" + FROM + SEEN + " AND r.release_id = :releaseId").get({ ...reader({ principal: args.principal, gameId: args.playedIn }), releaseId: args.releaseId });
     return r ? { ...r } : null;
   },
+  // Whether the other DMs of this server may read and use a collection. Only its keeper says so. What a game uses of it, it keeps.
+  "source.share": (db, { principal, sourceKey, shared }) => Number(db.prepare("UPDATE content_sources SET sharing = ? WHERE source_key = ? AND source_type = 'homebrew' AND creator_id IN (SELECT creator_id FROM creators WHERE principal = ?)").run(shared ? "shared" : "private", sourceKey, principal).changes) === 1,
   "collection.list": (db, args) => {
     const ruleset = rulesetOf(args.ruleset).databaseId, who = reader(args);
-    const found = db.prepare("SELECT s.source_key AS sourceKey, s.source_id AS sourceId, s.namespace, s.name, s.source_type AS type, s.sharing, s.url, c.name AS creator, s.ruleset_id AS ruleset FROM content_sources s JOIN creators c USING (creator_id)"
+    const found = db.prepare("SELECT s.source_key AS sourceKey, s.source_id AS sourceId, s.namespace, s.name, s.source_type AS type, s.sharing, s.url, c.name AS creator, c.principal AS keeper, s.ruleset_id AS ruleset FROM content_sources s JOIN creators c USING (creator_id)"
       + " WHERE s.ruleset_id = :ruleset AND EXISTS (SELECT 1 FROM releases r WHERE r.source_key = s.source_key AND r.published_at IS NOT NULL AND " + SEEN + ") ORDER BY s.name COLLATE NOCASE, s.source_key LIMIT :limit OFFSET :offset")
       .all({ ...who, ruleset, limit: args.limit ?? 100, offset: args.offset ?? 0 });
     const releases = db.prepare("SELECT r.release_id AS releaseId, r.version_label AS version, r.revision, r.digest, r.published_at AS publishedAt" + FROM + SEEN + " AND r.source_key = :sourceKey ORDER BY r.revision DESC");

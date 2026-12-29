@@ -189,3 +189,28 @@ test("join codes are random, unbiased letters without look-alikes", () => {
   for (const code of codes) assert.doesNotMatch(code, /[01ILO]/);
   assert.equal(Auth.normalCode("ab-cd ef"), "ABCDEF");
 });
+
+test("another DM signs in with a name and a code of their own, and never with somebody else's", () => {
+  const { a } = store(), { code } = a.addDm("Bob"), good = a.login({ role: "dm", name: "bob", secret: code.toLowerCase() });
+  assert.equal(good.session.name, "Bob"); assert.equal(good.session.role, "dm"); assert.match(good.session.account, /^[0-9a-f]{16}$/);
+  assert.equal(a.login({ role: "dm", name: "Bob", secret: "lantern and key" }).session.account, undefined, "the passphrase is the server's own DM's");
+  for (const who of [{ role: "dm", name: "Cleo", secret: code }, { role: "dm", secret: code }, { role: "player", name: "Bob", secret: code }, { role: "dm", name: "Bob", secret: "nothing" }]) assert.equal(a.login(who).code, "BAD_CREDENTIALS", JSON.stringify(who));
+  a.addPlayer("Mira"); for (const [act, name, why] of [["addDm", "Mira", "NAME_TAKEN"], ["addDm", "BOB", "NAME_TAKEN"], ["addPlayer", "Bob", "NAME_TAKEN"], ["addDm", "dm", "BAD_NAME"], ["addDm", " ", "BAD_NAME"], ["resetDm", "Mira", "NO_DM"], ["removeDm", "Cleo", "NO_DM"]]) assert.throws(() => a[act](name), e => e.code === why, act + " " + name);
+  assert.deepEqual(a.listDms().map(d => [d.name, d.sessions]), [["Bob", 1]]);
+});
+
+test("wrong tries of all DMs are one count, whatever name is typed", () => {
+  const { a } = store(); a.addDm("Bob");
+  for (let i = 0; i < 5; i++) assert.equal(a.login({ role: "dm", name: ["Bob", "Cleo", "", "X", "Y"][i], secret: "wrong", address: "10.0.0." + i }).code, "BAD_CREDENTIALS");
+  assert.equal(a.login({ role: "dm", name: "Z", secret: "lantern and key", address: "10.0.0.9" }).code, "RATE_LIMITED");
+});
+
+test("a new code and a removal end that DM's sessions; the name brings the same account back, also after a restart", () => {
+  const { a, c } = store(), first = a.login({ role: "dm", name: "Bob", secret: a.addDm("Bob").code }), account = first.session.account;
+  const second = a.resetDm("Bob"); assert.deepEqual(second.endedSessions, [first.session.id]); assert.equal(a.verify(first.token), null);
+  const open = a.login({ role: "dm", name: "Bob", secret: second.code }), saved = JSON.parse(JSON.stringify(a.toJSON())); assert.ok(!JSON.stringify(saved).includes(second.code));
+  const b = Auth.create({ dmPassphrase: "lantern and key", now: c.now }); b.load(saved); assert.equal(b.verify(open.token).account, account);
+  b.removeDm("Bob"); assert.equal(b.verify(open.token), null); assert.equal(b.login({ role: "dm", name: "Bob", secret: second.code }).ok, false); assert.deepEqual([b.listDms(), b.dmNamed(account)], [[], "Bob"]);
+  const gone = Auth.create({ dmPassphrase: "lantern and key", now: c.now }); gone.load({ ...JSON.parse(JSON.stringify(b.toJSON())), sessions: saved.sessions }); assert.equal(gone.verify(open.token), null, "an old session of a removed DM does not come back");
+  assert.equal(gone.login({ role: "dm", name: "Bob", secret: gone.addDm("Bob").code }).session.account, account);
+});

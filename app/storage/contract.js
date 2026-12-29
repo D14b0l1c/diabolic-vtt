@@ -77,7 +77,7 @@ const LINE = max => text(max, /^[^\u0000-\u001f\u007f]*$/), PRINCIPAL = LINE(200
 const made = prefix => text(40, new RegExp("^" + prefix + "_[0-9a-f]{32}$")), RELEASE = made("rel"), CREATOR = made("cre"), SOURCE = made("src"), CAMPAIGN = made("cam");
 const DIGEST = text(71, /^sha256:[0-9a-f]{64}$/), flag = oneOf(true, false), RULESET = text(80);
 // Who is reading: a person, and the game they are in if the server let them into it. Neither sees only what comes with the program.
-const READER = { principal: optional(PRINCIPAL), gameId: optional(SLUG) };
+const READER = { principal: optional(PRINCIPAL), gameId: optional(SLUG), shared: optional(flag) }; // shared: a DM of this server asks, who may see what others share
 // what a list of one kind is narrowed to; which names a kind has is in sqlite/details.js
 const FILTER = v => v !== null && typeof v === "object" && !Array.isArray(v) && Object.keys(v).length <= 10 && Object.values(v).every(x => typeof x === "boolean" || (typeof x === "string" && x.trim() !== "" && x.length <= 120) || (Number.isSafeInteger(x) && x >= 0));
 const REQUEST = { principal: PRINCIPAL, request: optional(JOB_ID) };
@@ -127,13 +127,14 @@ const OPERATIONS = {
   "release.publish": { kind: "write", args: { ...REQUEST, creatorId: CREATOR, builtIn: flag, pack: text(64000000), choose: list(2000, record({ source: SLUG, releaseId: RELEASE })),
     edges: list(20000, record({ from: KEY, relation: SLUG, to: KEY, path: optional(text(1000)) })) } },
   "release.read": { kind: "read", args: { ...READER, releaseId: RELEASE } },
-  "release.export": { kind: "read", args: { principal: PRINCIPAL, releaseId: RELEASE } },
+  "release.export": { kind: "read", args: { principal: PRINCIPAL, releaseId: RELEASE, playedIn: optional(SLUG) } },
+  "source.share": { kind: "write", args: { principal: PRINCIPAL, sourceKey: SOURCE, shared: flag } },
   "collection.list": { kind: "read", args: { ...READER, ruleset: RULESET, limit: optional(whole(1, 200)), offset: optional(whole(0, 1000000)) } },
   "definition.read": { kind: "read", args: { ...READER, releaseId: RELEASE, key: KEY } },
   // role: whom the answer is for. Without "dm" it is a player, who is not told of what only the DM may see.
   "definition.find": { kind: "read", args: { gameId: SLUG, role: optional(oneOf("dm", "player")), kind: SLUG, text: optional(LINE(120)), filters: optional(FILTER), limit: optional(whole(1, 1000)), offset: optional(whole(0, 1000000)) } },
   "content.check": { kind: "read", args: {} },
-  "game.use": { kind: "write", args: { ...REQUEST, gameId: SLUG, epoch: whole(1, Number.MAX_SAFE_INTEGER), releases: list(200, RELEASE), choose: list(20000, record({ key: KEY, releaseId: RELEASE })) } },
+  "game.use": { kind: "write", args: { ...REQUEST, shared: optional(flag), from: optional(SLUG), gameId: SLUG, epoch: whole(1, Number.MAX_SAFE_INTEGER), releases: list(200, RELEASE), choose: list(20000, record({ key: KEY, releaseId: RELEASE })) } },
   "game.content": { kind: "read", args: { gameId: SLUG } },
   // what a game uses of the application's own collections, beside what a person gave it (sqlite/shipped.js)
   "game.shipped": { kind: "read", args: {} },
@@ -200,7 +201,7 @@ const OPERATIONS = {
   // The builders' library: asked for through repositories/library.js
   "library.list": { kind: "read", args: { kinds: list(100, SLUG), withData: optional(flag) } },
   "library.get": { kind: "read", args: { kind: SLUG, id: ENTRY_ID } },
-  "library.put": { kind: "write", args: { records: list(1000, record({ kind: SLUG, id: ENTRY_ID, name: LINE(200), owner: optional(LINE(200)), dmOnly: optional(flag), data: object(524288), own: optional(object(100000)), origin: optional(ORIGIN), rev: REV })) } },
+  "library.put": { kind: "write", args: { records: list(1000, record({ kind: SLUG, id: ENTRY_ID, name: LINE(200), owner: optional(LINE(200)), shared: optional(flag), dmOnly: optional(flag), data: object(524288), own: optional(object(100000)), origin: optional(ORIGIN), rev: REV })) } },
   "library.remove": { kind: "write", args: { kind: SLUG, id: ENTRY_ID, rev: COUNT } },
   "library.added": { kind: "read", args: { operationId: OPERATION_ID } },
   "library.add": { kind: "write", args: { operationId: OPERATION_ID, kind: SLUG, id: ENTRY_ID, name: LINE(200), target: record({ type: oneOf("game", "campaign"), id: SLUG }), copy: object(1000000), waiting: flag } },

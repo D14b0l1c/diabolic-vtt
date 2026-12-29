@@ -172,7 +172,7 @@ test("a database with only the first step: refused until asked, upgraded whole, 
   await assert.rejects(opened(t, dir), refusal("SCHEMA_OUTDATED"));
   assert.deepEqual(tree(dir), before);
   let s = await opened(t, dir, { migrate: true });
-  assert.deepEqual([s.health().applied, s.health().schemaVersion], [[2, 3, 4, 5, 6, 7, 8, 9, 10], 10]);
+  assert.deepEqual([s.health().applied, s.health().schemaVersion], [[2, 3, 4, 5, 6, 7, 8, 9, 10, 11], 11]);
   assert.deepEqual((await s.call("job.list")).map(j => j.id), ["old"]);
   assert.equal((await s.call("database.check")).ok, true);
   await s.close();

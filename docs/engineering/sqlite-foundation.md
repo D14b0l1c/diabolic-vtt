@@ -161,7 +161,7 @@ tables; `repositories/content.js` writes and reads them. A collection is a row a
   The worker reads the pack again and makes the digest and all rows from the text it keeps. The same digest again is `unchanged`.
 - **A release does not change.** It is filled while `published_at` is empty; setting that is the last step. From then on triggers refuse
   every change to the release and to its definitions, edges, dependencies and file references, for any program that opens the database.
-- **Who may see it.** The person who looks after its creator; someone in a game that uses that release; everyone, for what comes with the
+- **Who may see it.** The person who looks after its creator; someone in a game that uses that release; another DM of the server once its keeper [shares it](../shared-homebrew.md) (`content_sources.sharing`, the keeper's word and not the file's); everyone, for what comes with the
   application. To anyone else it answers as if it were not there. Nothing is looked up by a digest, and a pack that names a file gets it
   only when the same person handed in that file. The caller says who asks and which game they were let into, and hides `dmOnly` from players.
 - **Exporting** (`exportRelease`) gives the pack with the digest it was published with, checked again. It is for its keeper; `shareable`
@@ -709,7 +709,7 @@ What people make in the builders is kept in tables of its own (`0007-library.sql
 
 | Table | What a row is |
 |---|---|
-| `library_entries` | one thing: its kind and id, name, whether only the DM may see it, `data` as [its kind writes it](../import-formats.md), `own` (notes that are never handed on), `origin` (source, author, license), and `rev`, which goes up with each save |
+| `library_entries` | one thing: its kind and id, name, `owner` (whose it is; empty for the DM who runs the server) and whether it is [shared](../shared-homebrew.md) with the other DMs (migration 0011), whether only the DM may see it, `data` as [its kind writes it](../import-formats.md), `own` (notes that are never handed on), `origin` (source, author, license), and `rev`, which goes up with each save |
 | `library_additions` | what was added to a game or a campaign, once for each `operation_id`, with a copy of the thing as it was then. It is `waiting` until a game that was not open is opened |
 | `map_projects` | drawn maps: a project of the library, or of a game |
 | `map_drafts`, `map_edits` | whole drawings of a room, of which the newest two are kept, and one row for each stroke since the older of them |

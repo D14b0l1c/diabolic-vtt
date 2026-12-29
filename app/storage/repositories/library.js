@@ -5,9 +5,9 @@ const { given } = require("./common.js");
 
 function create(storage) {
   const ask = (op, args = {}) => storage.call(op, given(args));
-  // A record: { kind, id, name, owner?, dmOnly?, data, own?, origin?, rev, createdAt, updatedAt }. A save names the rev that was read, 0 for a
+  // A record: { kind, id, name, owner?, shared?, dmOnly?, data, own?, origin?, rev, createdAt, updatedAt }. A save names the rev that was read, 0 for a
   // new one, and is refused with REVISION_CONFLICT when that is not the one that is there.
-  const write = ({ kind, id, name, owner, dmOnly, data, own, origin, rev }) => given({ kind, id, name, owner, dmOnly, data, own, origin, rev });
+  const write = ({ kind, id, name, owner, shared, dmOnly, data, own, origin, rev }) => given({ kind, id, name, owner, shared, dmOnly, data, own, origin, rev });
   return Object.freeze({
     list: ({ kinds, withData }) => ask("library.list", { kinds, withData }), // by name; data and own only when they are asked for
     get: ({ kind, id }) => ask("library.get", { kind, id }), // or null

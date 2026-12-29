@@ -62,7 +62,7 @@ const authKnown = fetch("/api/auth/session").then(r => (r.ok ? r.json() : null))
   authMode = "protected";
   $("#secret").hidden = false;
   $("#joinHint").hidden = false;
-  $("#joinHint").textContent = "Players: your name and the join code your DM gave you. DM: the DM passphrase.";
+  $("#joinHint").textContent = "Players: your name and the join code your DM gave you. DM: the DM passphrase, or your name and the sign-in code that was made for you.";
   // Phase 10: the DM's Games button comes back here signed in; the session is the DM of every game, so the dashboard opens
   if (s.signedIn && s.role === "dm" && sessionStorage.getItem("dvtt-games") && typeof Dashboard !== "undefined") { sessionStorage.removeItem("dvtt-games"); Dashboard.open(() => joinAs(s.name, s.role, false), "join"); }
   else if (s.signedIn) joinAs(s.name, s.role, false);

@@ -247,6 +247,7 @@ People can send you files without being in a game. This is off unless `DVTT_WORK
 - **You approve what you saw.** The preview has a `digest`, the name of exactly the chosen entries. Installing takes that digest and nothing else: after
   another choice, or when another version was installed meanwhile, it is refused and you look again. Whoever is the DM approves; there is no second person.
 - **A version never changes.** Another content needs another `packVersion`. Older versions stay installed beside it. Installing gives a version to no game.
+- **A collection is private to the DM who installs it.** Where several DMs sign in, its keeper can [share it](shared-homebrew.md) with the others, who use it and do not change it.
 - **A collection is its id and its author.** The same id from another author is another collection, never a new version of the first. The author is only
   what the file says: nobody checks who made it.
 - **Each game uses its own list of versions**, at most one of each collection, with the collections they need. To go back, choose the earlier version. To

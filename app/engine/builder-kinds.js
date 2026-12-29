@@ -4,6 +4,7 @@
 //   toCampaign(dirs, copy, { replace, things })   puts a copy in these folders of one campaign: in all of them, or in none when it is refused
 //   toGame(copy)                          what a game keeps of it: { id, name, profile, note } for a creature, the entry for anything else
 //                                         things: the copy, and what else of the library it cannot do without
+//   credited(data, name)                 the data, naming whoever made it when it names nobody. Only for a kind that keeps its credit there
 // copy: a record of the library, with the operationId it is added under. A kind without toCampaign or toGame is not added there.
 const crypto = require("node:crypto");
 const Statblock = require("./monster-statblock.js");
@@ -23,6 +24,7 @@ const monster = {
     const { name: called, ...rest } = data;
     return { name: called, data: rest, findings };
   },
+  credited: (data, name) => (data.source || data.form ? data : { ...data, source: { name, attribution: "Made by " + name + "." } }),
   toCampaign(dirs, { name, data, own = {} }, { replace = false } = {}) {
     const input = { monsters: [{ role: own.role === "npc" ? "npc" : "monster", data: { ...data, name }, ...(own.notes ? { description: own.notes } : {}) }], replace };
     for (const dir of dirs) Creator.putMonsters(dir, { ...input, check: true });

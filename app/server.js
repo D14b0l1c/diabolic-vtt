@@ -359,8 +359,12 @@ function principalOf(req) {
   if (!auth || !req) return null;
   if (req.principal !== undefined) return req.principal;
   const s = auth.verify(Authentication.tokenFrom(req.headers || {}));
-  return req.principal = s ? { role: s.role, name: s.name, sessionId: s.id } : null;
+  return req.principal = s ? { role: s.role, name: s.name, sessionId: s.id, ...(s.account ? { account: s.account } : {}) } : null;
 }
+// Whose homebrew somebody who asks as a DM keeps (docs/shared-homebrew.md): "dm" is the server's own DM, and everybody who is DM at a trusted
+// table, where nobody can be told apart; "dm:<id>" another DM who signs in with a code of their own. keeperName is how others are told.
+const keeperOf = req => { const who = principalOf(req); return who && who.role === "dm" && who.account ? "dm:" + who.account : "dm"; };
+const keeperName = keeper => keeper === "dm" ? (auth ? auth.dmName : "The DM") : (auth && auth.dmNamed(String(keeper).slice(3))) || "A DM who is gone";
 // A request that changes something must come from this game's own page: a browser that says the request came from another
 // site (Origin or Sec-Fetch-Site) is refused. The session cookie is SameSite=Strict as well; this is the second lock.
 function sameSite(req) {
@@ -1655,7 +1659,7 @@ function flushSave() {
 // ---------- the Workshop's switches ----------
 const WORKSHOP = process.env.WORKSHOP === "1"; // the Workshop for homebrew files (docs/workshop.md); its routes are further down
 // What is installed, in the server's database. Off unless WORKSHOP_STORE=1 as well: without it no database is loaded or made.
-const homebrewLibrary = WORKSHOP && process.env.WORKSHOP_STORE === "1" ? WorkshopLibrary.create({ dataDir: DATA, warn: m => console.warn(m), games: () => [...new Set([GAME_ID, ...library.games().map(g => g.id)])], layoutOf: id => id === GameLibrary.ROOT_ID ? "root" : "folder",
+const homebrewLibrary = WORKSHOP && process.env.WORKSHOP_STORE === "1" ? WorkshopLibrary.create({ dataDir: DATA, keeperName, warn: m => console.warn(m), games: () => [...new Set([GAME_ID, ...library.games().map(g => g.id)])], layoutOf: id => id === GameLibrary.ROOT_ID ? "root" : "folder",
   shipped: () => require("./storage/built-in.js").load(process.env.CONTENT_PACKS_DIR ? { campaigns: process.env.CONTENT_PACKS_DIR } : {}),
   // played from the database it is the same one, opened and locked once, and stocked by the server
   ...(PLAY ? { open: PLAY.store, ownGames: false, stocking: PLAY.stocked } : {}),
@@ -13259,14 +13263,14 @@ function authRoute(req, res, p) {
     let a; try { a = JSON.parse(b.toString("utf8") || "{}"); } catch { a = null; }
     if (!a || typeof a !== "object" || Array.isArray(a)) return fail(res, 400, "BAD_REQUEST", "The request could not be read.");
     try { handle(a); } catch (e) {
-      if (e && typeof e.code === "string" && /^[A-Z_]+$/.test(e.code)) return fail(res, e.code === "NO_PLAYER" ? 404 : e.code === "NAME_TAKEN" ? 409 : 400, e.code, e.message);
+      if (e && typeof e.code === "string" && /^[A-Z_]+$/.test(e.code)) return fail(res, ["NO_PLAYER", "NO_DM"].includes(e.code) ? 404 : e.code === "NAME_TAKEN" ? 409 : 400, e.code, e.message);
       console.error("Sign-in request failed", e); answerError(res, 500, "The server could not do that."); // never an uncaught error
     }
   });
   const who = principalOf(req);
   if (p === "/api/auth/session" && req.method === "GET") {
     const now = who && auth.listSessions().find(s => s.id === who.sessionId);
-    return json(200, { mode: AUTH_MODE, signedIn: !!who, ...(who ? { role: who.role, name: who.name, expiresAt: now ? now.expiresAt : null } : {}) });
+    return json(200, { mode: AUTH_MODE, signedIn: !!who, ...(who ? { role: who.role, name: who.name, expiresAt: now ? now.expiresAt : null, ...(who.role === "dm" ? { own: !who.account } : {}) } : {}) });
   }
   if (!PROTECTED) return fail(res, 404, "AUTH_OFF", "Sign-in is off: this game runs in trusted-table mode.");
   if (p === "/api/auth/login" && req.method === "POST") return input(a => {
@@ -13294,14 +13298,26 @@ function authRoute(req, res, p) {
       fail(res, 400, "BAD_ACTION", "action is add, reset or remove.");
     });
   }
-  // the DM's: who is signed in, and ending sessions
+  // the server's own DM's: the other DMs and their sign-in codes
+  if (p === "/api/auth/dms") {
+    if (who.account) return fail(res, 403, "OWN_DM_REQUIRED", "Only the DM who runs this server can do that.");
+    if (req.method === "GET") return json(200, { dms: auth.listDms() });
+    if (req.method === "POST") return input(a => {
+      if (a.action === "add") return json(200, auth.addDm(a.name));
+      if (a.action === "reset") { const r = auth.resetDm(a.name); endStreams(r.endedSessions); return json(200, { name: r.name, code: r.code }); }
+      if (a.action === "remove") { const r = auth.removeDm(a.name); endStreams(r.endedSessions); return json(200, { name: r.name, removed: true }); }
+      fail(res, 400, "BAD_ACTION", "action is add, reset or remove.");
+    });
+  }
+  // the DM's: who is signed in, and ending sessions. Another DM ends their own and the players', not those of a DM.
   if (p === "/api/auth/sessions") {
-    if (req.method === "GET") return json(200, { sessions: auth.listSessions().map(s => ({ ...s, current: s.id === who.sessionId })) });
+    const mayEnd = s => !who.account || s.role === "player" || s.account === who.account;
+    if (req.method === "GET") return json(200, { sessions: auth.listSessions().map(({ account, ...s }) => ({ ...s, current: s.id === who.sessionId })) });
     if (req.method === "POST") return input(a => {
       let ended;
-      if (a.action === "revoke" && typeof a.id === "string") ended = auth.revokeSession(a.id);
+      if (a.action === "revoke" && typeof a.id === "string") { if (auth.listSessions().some(s => s.id === a.id && !mayEnd(s))) return fail(res, 403, "OWN_DM_REQUIRED", "Only the DM who runs this server can sign another DM out."); ended = auth.revokeSession(a.id); }
       else if (a.action === "revokePlayer" && typeof a.name === "string") ended = auth.revokeName(a.name, "player");
-      else if (a.action === "revokeOthers") ended = auth.revokeAll({ keep: who.sessionId });
+      else if (a.action === "revokeOthers") ended = auth.revokeAll({ keep: who.sessionId, only: mayEnd });
       else return fail(res, 400, "BAD_ACTION", "action is revoke (with id), revokePlayer (with name) or revokeOthers.");
       endStreams(ended);
       json(200, { ended: ended.length });
@@ -14231,7 +14247,7 @@ let gameSwitches = 0; // moved on by useGame: a check begun before a change of g
 // (the keys of the rules that come with the app, for what a homebrew entry refers to; they never change while the server runs)
 let shippedKeys = null;
 const shippedRules = () => shippedKeys || (shippedKeys = RulesCatalog.KINDS.flatMap(kind => rulesCatalog().list(kind, { role: "dm" })).filter(o => o.id.startsWith(RulesCatalog.NAMESPACES.srd + ":")).map(o => o.id).concat([...WorkshopLibrary.freeMonsters().keys()]));
-const imports = ImportStaging.create({ dir: path.join(DATA, "workshop-imports"), known: shippedRules, compare: async preview => homebrewLibrary && homebrewLibrary.context(preview), current: () => ({ game: GAME_ID, generation: gameSwitches }), rooms: homebrewRoomsCheck, warn: m => console.warn(m) });
+const imports = ImportStaging.create({ dir: path.join(DATA, "workshop-imports"), known: shippedRules, compare: async (preview, whose) => homebrewLibrary && homebrewLibrary.context(preview, whose), current: () => ({ game: GAME_ID, generation: gameSwitches }), rooms: homebrewRoomsCheck, warn: m => console.warn(m) });
 setInterval(() => imports.sweep(), 3600e3).unref();
 // ----- invited creators (engine/workshop-creators.js) -----
 // Only where everybody signs in: at a trusted table a name says nothing about who somebody is.
@@ -14316,19 +14332,19 @@ function homebrewRoomsZip({ as, rooms: ids }) {
   return zip.length > most ? large() : zip;
 }
 // Installed collections with the homebrew they need, and rooms of the running game, in one ZIP (engine/homebrew-bundle.js).
-async function homebrewBundle({ collections = [], maps = [], drawings = [] }) {
+async function homebrewBundle({ collections = [], maps = [], drawings = [] }, whose) {
   const no = (status, code, message) => { throw new ImportStaging.ImportError(status, code, message); }, some = v => Array.isArray(v) && v.length <= 100 && v.every(x => typeof x === "string") && new Set(v).size === v.length;
   if (![collections, maps, drawings].every(some) || !(collections.length + maps.length + drawings.length)) no(400, "BAD_REQUEST", "Send { collections, maps, drawings }: lists of ids, at most 100 of each, and at least one id.");
   if (collections.length && !homebrewLibrary) no(404, "NOT_FOUND", "This server installs no collections (WORKSHOP_STORE is off).");
   // (the rooms first: they are the running game's, which may be another one once the database has answered)
   const rooms = (as, ids) => ids.length ? { names: homebrewRoomsHere().filter(r => r.as === as && ids.includes(r.id)).map(r => r.name), zip: homebrewRoomsZip({ as, rooms: ids }) } : null;
-  const parts = { maps: rooms("map", maps), drawings: rooms("drawing", drawings) }, zip = require("./engine/homebrew-bundle.js").pack({ ...parts, collections: collections.length ? await homebrewLibrary.packed(collections) : [] });
+  const parts = { maps: rooms("map", maps), drawings: rooms("drawing", drawings) }, zip = require("./engine/homebrew-bundle.js").pack({ ...parts, collections: collections.length ? await homebrewLibrary.packed(collections, whose) : [] });
   if (zip.length > ImportStaging.LIMITS.roomBytes) no(413, "LIMIT_EXCEEDED", "Together this is larger than the " + Math.floor(ImportStaging.LIMITS.roomBytes / 1048576) + " MB another game takes at once. Choose less.");
   return zip;
 }
 function workshopActor(req, res) {
   const c = senderConnection(req), signedIn = principalOf(req);
-  const who = signedIn ? (req.headers["x-connection"] && !c ? null : { dm: signedIn.role === "dm", name: signedIn.name }) : c;
+  const who = signedIn ? (req.headers["x-connection"] && !c ? null : { dm: signedIn.role === "dm", name: signedIn.name, keeper: keeperOf(req) }) : c;
   return Workshop.actorFor(who, GAME_ID, res.getHeader("X-Request-Id"));
 }
 const workshopJson = b => { try { const v = JSON.parse(b.toString("utf8")); if (v && typeof v === "object" && !Array.isArray(v)) return v; } catch {} throw new WorkshopLibrary.LibraryError(400, "BAD_JSON", "The request must be a JSON object."); };
@@ -14346,14 +14362,14 @@ function workshopRoute(req, res, p, query) {
   const actor = workshopActor(req, res);
   if (!actor) return fail(res, 403, "JOIN_REQUIRED", "Join the game first.");
   const only = (...methods) => { res.setHeader("Allow", methods.join(", ")); return fail(res, 405, "METHOD_NOT_ALLOWED", "Use " + methods.join(" or ") + "."); };
-  if (p === "/api/v1/workshop/capabilities") return req.method === "GET" ? v1Json(res, 200, Workshop.capabilities(actor, { store: !!homebrewLibrary, creators: !!creators })) : only("GET");
+  if (p === "/api/v1/workshop/capabilities") return req.method === "GET" ? v1Json(res, 200, Workshop.capabilities(actor, { store: !!homebrewLibrary, creators: !!creators, share: PROTECTED })) : only("GET");
   if (actor.role !== "dm") return fail(res, 403, "DM_REQUIRED", "Only the DM can do that.");
   // What act does at once is done and refused at once, so that it belongs to the request's own turn when the database is played from.
   const answer = act => {
     try {
       // the body took time to arrive: the game may have changed or the session ended since the request began
       const now = workshopActor(req, res);
-      if (!now || now.gameId !== actor.gameId || now.role !== actor.role) return fail(res, 409, "GAME_CHANGED", "The table changed game meanwhile. Nothing was kept.");
+      if (!now || now.gameId !== actor.gameId || now.role !== actor.role || now.keeper !== actor.keeper) return fail(res, 409, "GAME_CHANGED", "The table changed game meanwhile. Nothing was kept.");
       const later = act();
       return later && typeof later.then === "function" ? later.catch(e => workshopFailed(res, e)) : later;
     } catch (e) { return workshopFailed(res, e); }
@@ -14407,9 +14423,9 @@ function workshopRoute(req, res, p, query) {
     return body(req, res, 256 * 1024, b => answer(() => sendZip(homebrewRoomsZip(readJson(b)), "rooms.zip")));
   }
   if (p === "/api/v1/workshop/export") {
-    if (req.method === "GET") return answer(async () => v1Json(res, 200, { collections: homebrewLibrary ? await homebrewLibrary.outgoing({ ruleset: Rulesets.DEFAULT }) : [] }));
+    if (req.method === "GET") return answer(async () => v1Json(res, 200, { collections: homebrewLibrary ? await homebrewLibrary.outgoing({ ruleset: Rulesets.DEFAULT, who: actor.keeper }) : [] }));
     if (req.method !== "POST") return only("GET", "POST");
-    return body(req, res, 256 * 1024, b => answer(async () => sendZip(await homebrewBundle(readJson(b)), "homebrew.zip")));
+    return body(req, res, 256 * 1024, b => answer(async () => sendZip(await homebrewBundle(readJson(b), actor.keeper), "homebrew.zip")));
   }
   if (one && one[2] === "/parts") {
     if (req.method !== "POST") return only("POST");
@@ -14423,13 +14439,17 @@ function workshopRoute(req, res, p, query) {
       const from = creators ? imports.get(actor, one[1]).from : null, only = from && plan.pack && creators.sourceOf(from), took = () => { if (from) creators.installed(from, plan.digest, actor.name); };
       if (only && plan.pack.source.id !== only) return fail(res, 409, "WRONG_SOURCE", "Whoever sent this is invited to send " + only + ", and this is " + plan.pack.source.id + ". Send it back, or import the file yourself.");
       if (plan.rooms) { const added = installHomebrewRooms(plan), noted = () => { imports.installed(actor, one[1], added); took(); }; if (PLAY) PLAY.afterwards(noted); else noted(); return v1Json(res, added.status === "added" ? 201 : 200, added); }
-      return homebrewLibrary.install(plan, req.headers["idempotency-key"]).then(done => {
+      return homebrewLibrary.install(plan, req.headers["idempotency-key"], actor.keeper).then(done => {
         imports.installed(actor, one[1], done); took();
         return v1Json(res, done.status === "published" ? 201 : 200, done);
       });
     }));
   }
-  if (homebrewLibrary && p === "/api/v1/workshop/sources") return req.method === "GET" ? answer(async () => v1Json(res, 200, { sources: await homebrewLibrary.sources({ ruleset: Rulesets.DEFAULT, gameId: actor.gameId }) })) : only("GET");
+  if (homebrewLibrary && p === "/api/v1/workshop/sources") return req.method === "GET" ? answer(async () => v1Json(res, 200, { sources: await homebrewLibrary.sources({ ruleset: Rulesets.DEFAULT, gameId: actor.gameId, who: actor.keeper }) })) : only("GET");
+  const shared = homebrewLibrary && p.match(/^\/api\/v1\/workshop\/sources\/([^/]{1,60})\/sharing$/);
+  if (shared) return req.method !== "PUT" ? only("PUT") : body(req, res, 4096, b => answer(async () => {
+    const { sharing } = readJson(b); return v1Json(res, 200, await homebrewLibrary.share({ sourceKey: shared[1], shared: sharing === "shared" ? true : sharing === "private" ? false : null }, actor.keeper));
+  }));
   if (creature) {
     if (req.method !== "GET") return only("GET");
     const c = gameCreatures().find(c => c.id === creature[1]) || homebrewKept(creature[1]);
@@ -14443,7 +14463,7 @@ function workshopRoute(req, res, p, query) {
     if (req.method !== "PUT") return only("GET", "PUT");
     return body(req, res, 256 * 1024, b => answer(async () => { const { releases, choose, evenIfUsed } = readJson(b);
       const usedBy = key => GAME_ID !== actor.gameId ? [] : state.sheets.filter(s => JSON.stringify(s).includes(JSON.stringify(key))).map(s => s.name);
-      return show(await homebrewLibrary.use({ gameId: actor.gameId, releases, choose, evenIfUsed: evenIfUsed === true }, req.headers["if-match"], req.headers["idempotency-key"], usedBy)); }));
+      return show(await homebrewLibrary.use({ gameId: actor.gameId, releases, choose, evenIfUsed: evenIfUsed === true }, req.headers["if-match"], req.headers["idempotency-key"], usedBy, actor.keeper)); }));
   }
   if (one && one[2] === "/entries") {
     if (req.method !== "GET") return only("GET");
@@ -14871,10 +14891,10 @@ function restoreBackup(id, { drawings = false } = {}) {
   return [200, putBack, uses];
 }
 // The collections the game used then, once the rest is back: the database answers later than a file.
-async function restoreCollections(gameId, uses, out) {
+async function restoreCollections(gameId, uses, out, whose) {
   if (!uses) return out;
   if (!homebrewLibrary) return uses.releases && uses.releases.length ? { ...out, warnings: [...out.warnings, "The game used homebrew collections, and this server has them switched off (WORKSHOP_STORE)"] } : out;
-  try { const { warnings } = await homebrewLibrary.putBack(gameId, uses); return { ...out, warnings: [...out.warnings, ...warnings] }; }
+  try { const { warnings } = await homebrewLibrary.putBack(gameId, uses, whose); return { ...out, warnings: [...out.warnings, ...warnings] }; }
   catch (e) { console.warn("The collections of game " + gameId + " were not put back: " + e.message); return { ...out, warnings: [...out.warnings, "Which homebrew collections the game uses was not put back. Look at the Homebrew panel"] }; }
 }
 
@@ -14918,7 +14938,7 @@ function backupRoute(req, res, p) {
     if (status !== 200) return v1Error(res, status, out, more);
     return (PLAY ? PLAY.saved() : Promise.resolve(true)).then(async saved => { // a restore that is not saved is answered by its turn
       if (!saved) return;
-      const all = await restoreCollections(gameId, more, out());
+      const all = await restoreCollections(gameId, more, out(), keeperOf(req));
       if (!res.headersSent && !res.destroyed) v1Json(res, 200, all);
     });
   }
@@ -15272,7 +15292,7 @@ const BUILDER_BYTES = 1024 * 1024, BRING_BYTES = 20 * 1024 * 1024, GAME_CREATURE
 // Off unless BUILDERS=1: without it no database is loaded or made, and every address is 404. Games on files have the same database beside them.
 const BUILDERS = process.env.BUILDERS === "1";
 const builderStore = BUILDERS && require("./storage/builders.js").create({ warn: m => console.warn(m), open: () => PLAY ? PLAY.store() : require("./storage/beside-files.js").store(DATA) });
-const builderLibrary = BuilderLibrary.create({ store: builderStore, kinds: BuilderKinds.KINDS });
+const builderLibrary = BuilderLibrary.create({ store: builderStore, kinds: BuilderKinds.KINDS, nameOf: keeperName });
 const builderRefusal = (status, code, message) => new BuilderLibrary.BuilderError(status, code, message);
 // Changes the running game: work() either refuses (a BuilderError, before it changes anything) or is saved as a whole.
 async function changeRunningGame(work) {
@@ -15329,27 +15349,27 @@ function placeEntries(things, { gameId, replace = false, another = false }) {
   heard();
 }
 // with everything of the library it cannot do without
-const inBuilders = (kind, id) => builderLibrary.get(kind, id).catch(e => { if (e.status === 404) return null; throw e; });
-const wholeThing = copy => HomebrewBuilder.whole([copy], inBuilders).then(r => r.things);
-async function placeThing(copy, how) {
+const inBuilders = who => (kind, id) => builderLibrary.get(kind, id, who).catch(e => { if (e.status === 404) return null; throw e; });
+const wholeThing = (copy, who) => HomebrewBuilder.whole([copy], inBuilders(who)).then(r => r.things);
+async function placeThing(copy, how, who) {
   if (copy.kind === "monster") return changeRunningGame(() => placeInGame(copy, how));
-  const things = await wholeThing(copy).catch(e => { throw e.status ? builderRefusal(e.status, e.code, e.message) : e; }); return changeRunningGame(() => placeEntries(things, how));
+  const things = await wholeThing(copy, who).catch(e => { throw e.status ? builderRefusal(e.status, e.code, e.message) : e; }); return changeRunningGame(() => placeEntries(things, how));
 }
 // What was added to a game while it was closed goes in when it is opened. One of a name that is taken comes in as a copy.
 async function builderDeliveries() {
   if (!BUILDERS) return;
   const gameId = GAME_ID;
   try {
-    const names = await builderLibrary.deliver(gameId, copy => placeThing(copy, { gameId, another: true }), (w, e) => console.error("Something waiting for game " + gameId + " was not added: " + e.message));
+    const names = await builderLibrary.deliver(gameId, (copy, who) => placeThing(copy, { gameId, another: true }, who), (w, e) => console.error("Something waiting for game " + gameId + " was not added: " + e.message));
     if (names.length) console.log(names.length + " thing(s) from the builders added to game " + gameId + ".");
   } catch (e) { console.error("What waits for game " + gameId + " could not be read: " + e.message); }
 }
 // Where a copy goes, for builderLibrary.add. asked: { game } or { campaign }, and replace
 function builderTarget(req, url, kind, { game, campaign, replace }) {
   if ((typeof game === "string") === (typeof campaign === "string")) throw builderRefusal(400, "TARGET_NEEDED", "Choose one campaign or one game.");
-  const does = BuilderKinds.KINDS[kind] || {}, again = replace === true, mine = g => dmOfGame(req, url, g) && (g.dmKeyHash || mayLeaveRunningGame(req, url));
+  const who = keeperOf(req), does = BuilderKinds.KINDS[kind] || {}, again = replace === true, mine = g => dmOfGame(req, url, g) && (g.dmKeyHash || mayLeaveRunningGame(req, url));
   const intoFolders = dirs => async copy => {
-    let name; try { const things = copy.kind === "monster" ? [copy] : await wholeThing(copy); name = does.toCampaign(dirs(), copy, { replace: again, things }); } catch (e) { if (e.status) throw builderRefusal(e.status, e.code, e.message); throw e; }
+    let name; try { const things = copy.kind === "monster" ? [copy] : await wholeThing(copy, who); name = does.toCampaign(dirs(), copy, { replace: again, things }); } catch (e) { if (e.status) throw builderRefusal(e.status, e.code, e.message); throw e; }
     if (GAME_RECORD && GAME_RECORD.mode === "authoring" && dirs().includes(CONTENT)) await changeRunningGame(creatorChanged);
     return name;
   };
@@ -15360,7 +15380,7 @@ function builderTarget(req, url, kind, { game, campaign, replace }) {
     const at = { type: "game", id: g.id, name: g.name };
     if (g.mode === "authoring") { if (!does.toCampaign) throw builderRefusal(409, "NOT_THERE", "This cannot be added there."); return { ...at, place: intoFolders(() => [library.contentDir(g)]) }; }
     if (!does.toGame) throw builderRefusal(409, "NOT_THERE", "This cannot be added to a game.");
-    return { ...at, later: g.id !== GAME_ID, place: copy => placeThing(copy, { gameId: g.id, replace: again }) };
+    return { ...at, later: g.id !== GAME_ID, place: copy => placeThing(copy, { gameId: g.id, replace: again }, who) };
   }
   if (!mayLeaveRunningGame(req, url)) throw builderRefusal(403, "DM_KEY_REQUIRED", "Changing the campaign library needs the DM key of the game being played.");
   const c = library.campaign(campaign);
@@ -15374,7 +15394,7 @@ function builderTarget(req, url, kind, { game, campaign, replace }) {
 function builderRoute(req, res, url, p) {
   const json = (status, out) => v1Json(res, status, out), only = (...m) => { res.setHeader("Allow", m.join(", ")); return v1Error(res, 405, "METHOD_NOT_ALLOWED", "Use " + m.join(" or ") + "."); };
   if (!BUILDERS) return v1Error(res, 404, "BUILDERS_OFF", "The builders are switched off on this server. BUILDERS=1 turns them on.");
-  const from = senderConnection(req);
+  const from = senderConnection(req), who = keeperOf(req);
   if (!dashboardAllowed(req)) return v1Error(res, ...dashboardRefusal(req));
   if (from && !from.dm) return v1Error(res, 403, "DM_REQUIRED", "Only the DM can use the library of the builders.");
   const failed = e => {
@@ -15388,28 +15408,29 @@ function builderRoute(req, res, url, p) {
     let input; try { input = JSON.parse(b.toString("utf8") || "{}"); if (!input || typeof input !== "object" || Array.isArray(input)) throw 0; } catch { return v1Error(res, 400, "BAD_REQUEST", "The request could not be read."); }
     return answer(() => act(input));
   });
-  if (p === "/api/builder") return req.method === "GET" ? answer(async () => json(200, { things: await builderLibrary.list({ kinds: (url.searchParams.get("kinds") || "").split(",").filter(Boolean).slice(0, 40) }) })) : only("GET");
+  if (p === "/api/builder") return req.method === "GET" ? answer(async () => json(200, { things: await builderLibrary.list({ kinds: (url.searchParams.get("kinds") || "").split(",").filter(Boolean).slice(0, 40), who }), ...(PROTECTED ? { sharing: true } : {}) })) : only("GET");
+  if (p === "/api/builder/sharing") return req.method !== "POST" ? only("POST") : post(async ({ things, shared, withNeeded }) => json(200, await builderLibrary.share(things, shared, { who, withNeeded: withNeeded === true, needs: async all => (await HomebrewBuilder.whole(all.filter(t => t.kind !== "monster"), inBuilders(who))).things })));
   const m = p.match(/^\/api\/builder\/([a-z-]{1,40})(?:\/([a-z0-9-]{1,64})(\/copy|\/add)?)?$/);
   if (!m) return v1Error(res, 404, "NOT_FOUND", "Not found.");
   const [, kind, id, what] = m;
   if (!id) {
-    if (req.method === "GET") return answer(async () => json(200, { things: await builderLibrary.list({ kinds: [kind], withData: url.searchParams.get("data") === "1" }) }));
+    if (req.method === "GET") return answer(async () => json(200, { things: await builderLibrary.list({ kinds: [kind], withData: url.searchParams.get("data") === "1", who }), ...(PROTECTED ? { sharing: true } : {}) }));
     return req.method === "POST" ? post(async input => { // one, or several at once as { things: [...] }: all of them or none
-      const things = await builderLibrary.create(Array.isArray(input.things) ? input.things.map(t => ({ ...t, kind })) : [{ ...input, kind }]);
+      const things = await builderLibrary.create(Array.isArray(input.things) ? input.things.map(t => ({ ...t, kind })) : [{ ...input, kind }], { who });
       return json(201, Array.isArray(input.things) ? { things } : things[0]);
     }) : only("GET", "POST");
   }
   if (what && req.method !== "POST") return only("POST");
-  if (what === "/copy") return post(async () => json(201, await builderLibrary.copy(kind, id)));
+  if (what === "/copy") return post(async () => json(201, await builderLibrary.copy(kind, id, who)));
   if (what === "/add") return post(async input => {
-    const at = builderTarget(req, url, kind, input), done = await builderLibrary.add(kind, id, input.operationId, at);
+    const at = builderTarget(req, url, kind, input), done = await builderLibrary.add(kind, id, input.operationId, at, who);
     // a creature of the campaign itself is never replaced: whoever adds one of its name is told that there are two now
     const two = at.type === "game" && !at.later && at.id === GAME_ID && kind === "monster" && !(GAME_RECORD && GAME_RECORD.mode === "authoring") && catalog().monsters.some(m => m.name.toLowerCase() === done.name.toLowerCase());
     return json(200, { ...done, ...(two ? { sameName: true } : {}) });
   });
-  if (req.method === "GET") return answer(async () => json(200, await builderLibrary.get(kind, id)));
-  if (req.method === "PUT") return post(async input => json(200, await builderLibrary.put({ ...input, kind, id })));
-  if (req.method === "DELETE") return answer(async () => json(200, { deleted: await builderLibrary.remove(kind, id, Number(url.searchParams.get("rev"))) }));
+  if (req.method === "GET") return answer(async () => json(200, await builderLibrary.get(kind, id, who)));
+  if (req.method === "PUT") return post(async input => json(200, await builderLibrary.put({ ...input, kind, id }, who)));
+  if (req.method === "DELETE") return answer(async () => json(200, { deleted: await builderLibrary.remove(kind, id, Number(url.searchParams.get("rev")), who) }));
   return only("GET", "PUT", "DELETE");
 }
 
@@ -15418,7 +15439,7 @@ function builderRoute(req, res, url, p) {
 let builderOriginals = null;
 const originalsHere = () => { if (!builderOriginals) { rulesCatalog(); builderOriginals = HomebrewBuilder.originals(require("./storage/built-in.js").load()[0].pack, srdFiles); } return builderOriginals; };
 function homebrewBuilderRoute(req, res, url, p) {
-  const json = (status, out) => v1Json(res, status, out), only = m => { res.setHeader("Allow", m); return v1Error(res, 405, "METHOD_NOT_ALLOWED", "Use " + m + "."); }, from = senderConnection(req);
+  const json = (status, out) => v1Json(res, status, out), only = m => { res.setHeader("Allow", m); return v1Error(res, 405, "METHOD_NOT_ALLOWED", "Use " + m + "."); }, from = senderConnection(req), who = keeperOf(req);
   if (!BUILDERS) return v1Error(res, 404, "BUILDERS_OFF", "The builders are switched off on this server. BUILDERS=1 turns them on.");
   if (!dashboardAllowed(req)) return v1Error(res, ...dashboardRefusal(req));
   if (from && !from.dm) return v1Error(res, 403, "DM_REQUIRED", "Only the DM can use the library of the builders.");
@@ -15437,7 +15458,7 @@ function homebrewBuilderRoute(req, res, url, p) {
     return answer(() => { if (!one[2]) return json(200, { things: originalsHere().list(one[1]) }); const e = originalsHere().get(one[1], one[2]); return e ? json(200, e) : v1Error(res, 404, "NOT_FOUND", "The free rules have no such thing."); });
   }
   // what is in the library may be referred to as well
-  const known = async () => new Set([...shippedRules(), ...WorkshopLibrary.freeMonsters().keys(), ...(await builderLibrary.list()).map(HomebrewBuilder.keyOf)]);
+  const known = async () => new Set([...shippedRules(), ...WorkshopLibrary.freeMonsters().keys(), ...(await builderLibrary.list({ who })).map(HomebrewBuilder.keyOf)]);
   if (p === "/api/homebrew-builder/check") return post(async ({ entries, source }) => json(200, { things: HomebrewBuilder.check(entries, { known: await known(), ...(source && typeof source === "object" ? { source } : {}) }) }));
   if (p === "/api/homebrew-builder/open") return post(({ file }) => json(200, HomebrewBuilder.open(file)));
   if (p === "/api/homebrew-builder/table") return post(({ text, kind, weight }) => json(200, HomebrewBuilder.table(text, { kind, weight })));
@@ -15447,17 +15468,17 @@ function homebrewBuilderRoute(req, res, url, p) {
     const seen = HomebrewBuilder.check(entries, { known: await known(), ...(source ? { source } : {}) }), bad = seen.find(e => e.problems.length || e.status === "unchecked");
     if (bad) throw builderRefusal(422, "NOT_USABLE", `"${bad.name || bad.id}" cannot be kept yet: ${bad.problems.length ? bad.problems[0].message : "it was not checked."}`);
     // they are kept a part at a time, so whether there is room for all is asked first
-    const there = await builderLibrary.list(), count = (list, kind) => list.filter(e => e.kind === kind).length;
-    if (entries.some(e => count(there, e.kind) + count(entries, e.kind) > BuilderLibrary.LIMITS.each)) throw builderRefusal(507, "LIBRARY_FULL", "The library holds up to " + BuilderLibrary.LIMITS.each + " things of a kind. Delete some first.");
+    const there = await builderLibrary.count([...new Set(entries.map(e => e.kind))]), count = kind => entries.filter(e => e.kind === kind).length;
+    if (entries.some(e => there[e.kind] + count(e.kind) > BuilderLibrary.LIMITS.each)) throw builderRefusal(507, "LIBRARY_FULL", "The library holds up to " + BuilderLibrary.LIMITS.each + " things of a kind. Delete some first.");
     const things = HomebrewBuilder.arrive(entries, { source, license: h.license, author: typeof h.author === "string" ? h.author.trim().slice(0, 120) : "" }, BuilderLibrary.idFor), kept = [];
-    for (let i = 0; i < things.length; i += BuilderLibrary.LIMITS.atOnce) kept.push(...await builderLibrary.create(things.slice(i, i + BuilderLibrary.LIMITS.atOnce), { withIds: true }));
+    for (let i = 0; i < things.length; i += BuilderLibrary.LIMITS.atOnce) kept.push(...await builderLibrary.create(things.slice(i, i + BuilderLibrary.LIMITS.atOnce), { withIds: true, who }));
     return json(201, { things: kept.map(({ kind, id, name }) => ({ kind, id, name })) });
   });
   // one homebrew file of the things that are named, with what they cannot do without
   if (p === "/api/homebrew-builder/file") return post(async ({ things, title, author, share }) => {
     if (!Array.isArray(things) || !things.length || things.length > HomebrewBuilder.LIMITS.entries) throw builderRefusal(400, "BAD_REQUEST", "Tick what the file is to hold.");
-    const chosen = []; for (const t of things) chosen.push(await builderLibrary.get(String(t && t.kind), String(t && t.id)));
-    const { things: all, added } = await HomebrewBuilder.whole(chosen, inBuilders); return json(200, { ...HomebrewBuilder.file(all, { title, author, share: share === true }), added });
+    const chosen = []; for (const t of things) chosen.push(await builderLibrary.get(String(t && t.kind), String(t && t.id), who));
+    const { things: all, added } = await HomebrewBuilder.whole(chosen, inBuilders(who)); return json(200, { ...HomebrewBuilder.file(all, { title, author, share: share === true }), added });
   });
   return v1Error(res, 404, "NOT_FOUND", "Not found.");
 }
