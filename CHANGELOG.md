@@ -89,6 +89,8 @@ Campaign packs have their own versions and notes in their folders under `campaig
 - After a restart, a hero that had eaten candy could lose what its homebrew things give in the copy under the saved heroes; the hero in the game was right. A saved hero also keeps those things while their collection is switched off.
 - `/api/health` says `ready: false` while a server moves its games into or out of its database, and `ready: true` once it can be played.
 - Closing the window or the connection a server runs in, or a fault that ends it, no longer loses the last second of play when games are kept in files: chat, moves and the fight are saved first, as with Ctrl+C and `docker stop`.
+- A campaign ZIP with an empty file in it, packed by a program that compresses those as well, was refused as damaged. It is imported now.
+- A saved game with a fight that has no turn order (a damaged or hand-made file) let the DM in but no player. Such a fight is left out when the game is loaded or restored, and the DM is told.
 - The card of a candy that was already used or given away no longer offers Use or Eat, and Candy of Restoration says to feed it to a downed hero.
 - On a phone or tablet, **My moves** and the card of a character on the map open on the screen, whether the menu is open or not. They could open below or beside it, where nobody saw them. On a computer they show with the menu folded too.
 - The server starts again when the DM guide of a campaign names a note, map, event or picture that is not there any more, or when a campaign's `content/room-materials.json` cannot be read. It stopped with an error; now it says what is missing and plays on.

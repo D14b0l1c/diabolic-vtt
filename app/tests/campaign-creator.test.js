@@ -393,6 +393,9 @@ test("import refuses what is not a plain campaign: bad names, links, programs, b
   const broken = zip([...base, { name: "mini/content/monster-profiles/Bad.json", data: JSON.stringify({ version: 1, name: "Bad" }) }]);
   assert.throws(() => imp(broken), e => e.code === "INVALID_CAMPAIGN" && e.details.some(d => /Bad\.json/.test(d)));
   assert.deepEqual(fs.readdirSync(custom), ["mini"], "a refused campaign leaves nothing behind");
+  // an empty file is packed too by some programs (Python's zipfile does): it is an empty file, not a damaged one
+  const empty = Package.readZip(zip([...base, { name: "mini/Lairs/Empty.md", data: "", method: 8 }]));
+  assert.deepEqual(empty.map(e => [e.name, e.data.length]), [["mini/campaign.json", M.length], ["mini/Lairs/Empty.md", 0]]);
   // a deflate bomb is stopped at its declared size
   const bomb = zip([...base, { name: "mini/big.md", data: "A".repeat(2e6), method: 8, usize: 100 }]);
   packErr(() => imp(bomb), /lies about a size|damaged/);
