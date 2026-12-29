@@ -85,6 +85,8 @@ Campaign packs have their own versions and notes in their folders under `campaig
 
 ### Fixed
 
+- A campaign ZIP with an empty file in it, packed by a program that compresses those as well, was refused as damaged. It is imported now.
+- A saved game with a fight that has no turn order (a damaged or hand-made file) let the DM in but no player. Such a fight is left out when the game is loaded or restored, and the DM is told.
 - The card of a candy that was already used or given away no longer offers Use or Eat, and Candy of Restoration says to feed it to a downed hero.
 - On a phone or tablet, **My moves** and the card of a character on the map open on the screen, whether the menu is open or not. They could open below or beside it, where nobody saw them. On a computer they show with the menu folded too.
 - The server starts again when the DM guide of a campaign names a note, map, event or picture that is not there any more, or when a campaign's `content/room-materials.json` cannot be read. It stopped with an error; now it says what is missing and plays on.

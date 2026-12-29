@@ -141,7 +141,7 @@ function readZip(buf, { files: most = LIMITS.entries, bytes: unpacked = LIMITS.b
     const start = local + 30 + buf.readUInt16LE(local + 26) + buf.readUInt16LE(local + 28);
     if (start + csize > buf.length) throw new PackageError("The ZIP is damaged (" + rel.slice(0, 80) + ").");
     const raw = buf.subarray(start, start + csize);
-    let data; try { data = method === 0 ? Buffer.from(raw) : zlib.inflateRawSync(raw, { maxOutputLength: usize }); } catch { throw new PackageError("The ZIP is damaged or lies about a size (" + rel.slice(0, 80) + ")."); }
+    let data; try { data = method === 0 ? Buffer.from(raw) : zlib.inflateRawSync(raw, { maxOutputLength: Math.max(1, usize) }); } catch { throw new PackageError("The ZIP is damaged or lies about a size (" + rel.slice(0, 80) + ")."); }
     if (data.length !== usize || crc32(data) !== crc) throw new PackageError("The ZIP is damaged (" + rel.slice(0, 80) + ": its checksum is wrong).");
     out.push({ name: rel, data });
   }
