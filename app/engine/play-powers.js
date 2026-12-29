@@ -462,8 +462,6 @@ function create(api) {
     }
     // --- changing weapons ---
     if (self && sh.build) for (const w of api.spareWeapons(sh)) add({ key: "gear:" + w.id, group: "extra", label: "Take out " + w.name, sub: "Put the other weapon away", off: c.blockedBy("free"), run: () => { api.draw(sh, w.id); return said(`${sh.name} takes out the ${w.name}.`); } });
-    // --- readied ---
-    if (self && it && c.up) power("ready", "Wait and strike", "Hit the first monster that comes to you", "action", null, entry.readied ? "You are already waiting." : "", () => { entry.readied = true; return said(`${sh.name} waits for the right moment.`); }, "extra");
 
     // --- barbarian ---
     if (standing && feature("intimidating-presence")) power("intimidate", "Terrifying shout", "It may be too scared to fight well", "action", null, enemyAt(30), () => {

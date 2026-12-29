@@ -93,7 +93,7 @@ const PLAY_ROUTES = [
   "DELETE /api/v1/workshop/inbox/{id}", "PUT /api/v1/workshop/inbox/{id}/file",
 ].flatMap(r => { const [m, p] = r.split(" "); return m.split("+").map(x => x + " " + p); });
 const PLAY_ACTIONS = ("map room place add move tokenFly tokenLevel fallResolve playerDoorMarkers thingLook thingTake npcCard fightCard fightDo " +
-  "monsterGo fightReact fightLost fightDefend exitAnswer storyGo joinAnswer exploreDo farewell fightSeen doorTry pause " +
+  "monsterGo monsterAct fightReact fightLost fightDefend exitAnswer storyGo joinAnswer exploreDo farewell fightSeen doorTry pause " +
   "monsterHp autoFight npcDo pinRead itemShow storyAnswer penaltyApply penaltyUndo finale storyRead autoStory storyPlay " +
   "npcReply thingAdd thingUpdate playerLight playerDoor update creatureForm monsterLevel monsterPower monsterTrack remove " +
   "playing team teamRoom travel autoTravel guide carryLight pinAdd pinUpdate pinMove pinRemove drawingAdd drawingUpdate " +

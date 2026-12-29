@@ -9,7 +9,7 @@ const Fight = (() => {
   const BIG = 4;
   // the few buttons shown large, and the rest behind "More": ready attacks, magic and powers first
   function split(choices) {
-    choices = choices.filter(c => c.group !== "sneak"); // hiding and vanishing have a block of their own (sneakHtml)
+    choices = choices.filter(c => c.group !== "sneak" && c.group !== "combat"); // hiding, and the actions in combat, have a block of their own (sneakHtml, combatHtml)
     const main = choices.filter(c => c.group !== "trick" && c.group !== "extra"), sorted = [...main].sort((a, b) => !!a.off - !!b.off);
     const big = sorted.slice(0, BIG), rest = choices.filter(c => !big.includes(c)).sort((a, b) => (a.group === "extra") - (b.group === "extra"));
     return big.length ? { big, rest } : { big: rest.slice(0, BIG), rest: rest.slice(BIG) };
@@ -17,6 +17,8 @@ const Fight = (() => {
   const button = c => `<button type="button" class="fc-do fc-${h(c.group)}" data-fight="do" data-key="${h(c.key)}"${c.off ? " disabled" : ""}><b>${h(c.label)}</b><small>${h(c.off || c.sub || "")}</small></button>`;
   // "Sneak": how this hero goes out of sight, always in view on the hero's own card, each with one plain line
   const sneakHtml = choices => { const list = choices.filter(c => c.group === "sneak"); return list.length ? `<section class="fc-sneak"><h4>Sneak</h4><div class="fc-list">${list.map(button).join("")}</div></section>` : ""; };
+  // "Actions in combat": what every hero can do with an action, by the names the rules give it. Always in view, never behind "More"
+  const combatHtml = card => { const list = card.choices.filter(c => c.group === "combat"); return list.length ? `<section class="fc-combat"><h4>Actions in combat</h4>${card.kind === "self" ? `<p class="fc-note">To attack, cast a spell at a monster or help a friend: tap the monster or the friend.</p>` : ""}<div class="fc-list">${list.map(button).join("")}</div></section>` : ""; };
   // a monster out of reach: one button walks the hero up to it (the server finds the way; in a fight it costs movement)
   // (card.walk: an attack was left off the card because the monster is beyond its range)
   const tooFar = card => card.kind === "monster" && (!!card.walk || card.choices.some(c => /Move (\d+ ft )?(closer|next to it) first/.test(c.off || "")));
@@ -27,13 +29,13 @@ const Fight = (() => {
       `<div class="fc-list">${big.map(button).join("")}</div>` +
       (rest.length ? `<button type="button" class="mini fc-more" data-fight="more" aria-expanded="${!!more}">${more ? "Fewer" : "More"}</button>${more ? `<div class="fc-list">${rest.map(button).join("")}</div>` : ""}` : "") +
       (tooFar(card) ? `<button type="button" class="mh-big go" data-fight="walk">Walk next to it</button>` : "") +
-      sneakHtml(card.choices) + (card.canEnd ? `<button type="button" class="mh-big go" data-fight="end">End my turn</button>` : "");
+      combatHtml(card) + sneakHtml(card.choices) + (card.canEnd ? `<button type="button" class="mh-big go" data-fight="end">End my turn</button>` : "");
   }
   // the DM's one button for the turn on the tracker: null when a hero (or nobody) is up
   function monsterTurn(state, map) {
     const it = ((state && state.init) || {})[map], o = it && !it.waiting && it.order[it.turn];
     const t = o && (state.tokens || []).find(t => t.id === o.tokenId && t.map === map);
-    return isFoe(t) ? { tokenId: t.id, name: t.name } : null;
+    return isFoe(t) ? { tokenId: t.id, name: t.name, done: !!(o.did && o.did.action) && !o.dash } : null;
   }
   const heroRooms = state => Object.fromEntries(((state && state.sheets) || []).filter(s => !s.role && s.room && (state.tokens || []).some(t => t.sheetId === s.id && t.map === s.room)).map(s => [s.id, s.room]));
   // the map the DM's screen should turn to, or "": a fight that has just started by itself, else the one map the heroes who
@@ -159,7 +161,7 @@ const Fight = (() => {
     const el = $("#monsterGo"); if (!el) return;
     const up = isDM() && monsterTurn(state, viewMap());
     el.hidden = !up;
-    if (up) { el.textContent = `▶ ${up.name}'s turn: play it`; el.dataset.map = viewMap(); }
+    if (up) { el.textContent = up.done ? `▶ End ${up.name}'s turn` : `▶ ${up.name}'s turn: play it`; el.dataset.map = viewMap(); }
   }
   let timer = 0;
   function banner(text) {

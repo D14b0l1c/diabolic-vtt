@@ -148,10 +148,14 @@ async function playSteps(t, file, seed, run, step) {
   const it = dm.state().init[url];
   assert.equal(it.waiting, true);
   assert.equal(it.order.length, qty + 3);
+  const group = {}; // identical monsters ("Vampire 1", "Vampire 2") act together, on the first one's roll
   for (const k of mine()) {
     const o = it.order.find(o => o.tokenId === k.id);
     if (k.sheetId === A || k.sheetId === B) assert.deepEqual([o.pending, o.value], [true, null], k.name + " waits for its player");
-    else assert.equal(o.die, roll.int(1, 21), k.name + " is rolled with the seeded dice");
+    else {
+      const die = roll.int(1, 21), kind = k.name.replace(/ \d+$/, "") + "|" + o.mod;
+      assert.equal(o.die, foes().includes(k) ? group[kind] ??= die : die, k.name + " is rolled with the seeded dice");
+    }
   }
   assert.ok(lines(dm).some(x => /^Roll initiative! Waiting for: /.test(x) && x.includes("Test Hero A") && x.includes("Test Hero B")));
   for (const p of [one, two]) {
