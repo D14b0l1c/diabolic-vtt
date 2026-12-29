@@ -24,6 +24,8 @@ A large emerald-green present with ornate antique-gold ribbon and an elaborate b
 ## Stat block
 
 > **Balance ruling (2026-12-23, owner approved).** At levels 1–8 this creature has at most 24 Hit Points, and at levels 5–8 AC 13, +5 to hit, DC 12 and two strikes of 1d6 + 1. The level table below shows this; where the formulas, level bands, cards or CR rows elsewhere in the notes differ at levels 1–8, this ruling is the one in play.
+>
+> **Levels 8–12 smoothed (2026-12-28, owner approved for testing).** Hit Points, attack bonus, save DC and the basic attack's dice climb in even steps from the level 7 row to the level 13 row instead of jumping at level 9. The level table below shows this; it wins over the formulas, level bands, cards and CR rows elsewhere in the notes. Record: [[Monster Validation]].
 
 **Gift Mimic.** Medium monstrosity (5 × 5 ft.), neutral evil.
 
@@ -69,11 +71,11 @@ One action, one reaction, no bonus actions, legendary actions, lair actions or s
 | 5 | +3 | 24 | 13 | +5 | 12 | 1d6+1 | 2 | 1d6+2 |
 | 6 | +3 | 24 | 13 | +5 | 12 | 1d6+1 | 2 | 1d6+2 |
 | 7 | +3 | 24 | 13 | +5 | 12 | 1d6+1 | 2 | 1d6+2 |
-| 8 | +3 | 24 | 13 | +5 | 12 | 1d6+1 | 2 | 1d6+2 |
-| 9 | +4 | 46 | 13 | +7 | 15 | 1d8+2 | 2 | 1d6+2 |
-| 10 | +4 | 50 | 14 | +7 | 15 | 1d8+2 | 2 | 1d6+2 |
-| 11 | +4 | 54 | 14 | +7 | 15 | 2d6+3 | 2 | 2d4+3 |
-| 12 | +4 | 58 | 14 | +7 | 15 | 2d6+3 | 2 | 2d4+3 |
+| 8 | +3 | 29 | 13 | +5 | 12 | 1d6+2 | 2 | 1d6+2 |
+| 9 | +4 | 35 | 13 | +6 | 13 | 1d8+2 | 2 | 1d6+2 |
+| 10 | +4 | 41 | 14 | +6 | 14 | 1d8+2 | 2 | 1d6+2 |
+| 11 | +4 | 48 | 14 | +7 | 14 | 2d6+2 | 2 | 2d4+3 |
+| 12 | +4 | 55 | 14 | +7 | 15 | 2d6+3 | 2 | 2d4+3 |
 | 13 | +5 | 62 | 14 | +8 | 16 | 2d6+3 | 2 | 2d4+3 |
 | 14 | +5 | 66 | 14 | +8 | 16 | 2d6+3 | 2 | 2d4+3 |
 | 15 | +5 | 70 | 15 | +8 | 16 | 2d6+3 | 2 | 2d4+3 |

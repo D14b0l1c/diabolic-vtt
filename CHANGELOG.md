@@ -162,6 +162,7 @@ Campaign packs have their own versions and notes in their folders under `campaig
 
 ### Changed
 
+- Winter Wonderland: the Corrupted Elf and the fifteen regular creatures grow in even steps from level 7 to level 13. From level 8 to 9 their hit points used to double or more at once, with a better attack, save DC and damage. Levels 1 to 7 and 13 to 20 are unchanged, and a fight that has begun keeps its numbers. `node tools/winter_level_sweep.js` simulates the groups that wait on arrival, level by level, for two to six heroes.
 - The character sheet follows the standard sheet layout, in three pages: Sheet, Story and, for a hero that casts spells, Spells. A player's side panel shows it in one column, and Full page shows the three columns. The last step of the guided builder shows the same sheet.
 - A sheet has new boxes to type in: background, alignment, personality traits, ideals, bonds, flaws, other proficiencies and languages, age, height, weight, eyes, skin, hair, backstory, allies, more features and treasure. A hero saved earlier opens with them empty.
 - A less crowded DM screen, above all at half a laptop screen: the creature-form region outlines show only in Build; below 1280 px the Scene panel starts folded and the DM's choice is remembered; the Map tab's story scenes fold into one line, and its long lists no longer run over "Keys for these tabs".

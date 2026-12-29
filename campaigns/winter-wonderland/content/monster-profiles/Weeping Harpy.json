@@ -1,6 +1,6 @@
 {
  "version": 1,
- "statsFrozen": "2026-12-23",
+ "statsFrozen": "2026-12-28",
  "name": "Weeping Harpy",
  "note": "Monsters/Weeping Harpy.md",
  "powersNote": "Monsters/Signature Powers/Weeping Harpy - Powers.md",
@@ -95,6 +95,11 @@
   {"levels": "5-8", "hp": 24},
   {"levels": "5-8", "ac": 13},
   {"levels": "5-8", "attack": 5, "dc": 12},
-  {"levels": "5-8", "damage": {"Raking Talons": "1d6+1"}}
+  {"levels": "5-8", "damage": {"Raking Talons": "1d6+1"}},
+  {"levels": "8", "hp": 29, "attack": 5, "dc": 12, "damage": {"Raking Talons": "1d6+2"}},
+  {"levels": "9", "hp": 36, "attack": 6, "dc": 13, "damage": {"Raking Talons": "1d8+2"}},
+  {"levels": "10", "hp": 42, "attack": 6, "dc": 14, "damage": {"Raking Talons": "1d8+2"}},
+  {"levels": "11", "hp": 49, "attack": 7, "dc": 14, "damage": {"Raking Talons": "2d6+2"}},
+  {"levels": "12", "hp": 57, "attack": 7, "dc": 15, "damage": {"Raking Talons": "2d6+3"}}
  ]
 }

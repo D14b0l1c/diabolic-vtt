@@ -1,6 +1,6 @@
 {
  "version": 1,
- "statsFrozen": "2026-12-23",
+ "statsFrozen": "2026-12-28",
  "name": "Ember Imp",
  "note": "Monsters/Ember Imp.md",
  "powersNote": "Monsters/Signature Powers/Ember Imp - Powers.md",
@@ -128,6 +128,11 @@
   {"levels": "5-8", "hp": 24},
   {"levels": "5-8", "ac": 13},
   {"levels": "5-8", "attack": 5, "dc": 12},
-  {"levels": "5-8", "damage": {"Ember Claw": "1d6+1"}}
+  {"levels": "5-8", "damage": {"Ember Claw": "1d6+1"}},
+  {"levels": "8", "hp": 28, "attack": 5, "dc": 12, "damage": {"Ember Claw": "1d6+2"}},
+  {"levels": "9", "hp": 34, "attack": 6, "dc": 13, "damage": {"Ember Claw": "1d8+2"}},
+  {"levels": "10", "hp": 40, "attack": 6, "dc": 14, "damage": {"Ember Claw": "1d8+2"}},
+  {"levels": "11", "hp": 47, "attack": 7, "dc": 14, "damage": {"Ember Claw": "2d6+2"}},
+  {"levels": "12", "hp": 55, "attack": 7, "dc": 15, "damage": {"Ember Claw": "2d6+3"}}
  ]
 }

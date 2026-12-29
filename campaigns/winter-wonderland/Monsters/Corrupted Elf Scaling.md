@@ -49,6 +49,10 @@ A signature power replaces the Attack action unless its own rule names another a
 
 At levels 5 to 8 the elf has its own row instead of the formulas above: 24 HP, AC 13, two Corrupted Strikes at +5 for 1d6 + 1, signature DC 12 with 2d6 (half on a successful save), one corruption charge and cantrips only (each form keeps its own). Each form keeps one signature power, Shattered Hope (Spirit), Cry of Sorrow (Air), Wrathful Ember (Fire), Golden Shackles (Earth) and Frozen Hatred (Water); each strikes a single target and each elf uses it once. The tabletop's monster turns pay the same charges and uses and hold spell damage to the damage cap.
 
+## Levels 8 to 12 (balance, 2026-12-28)
+
+Level 8 leaves the row above, and levels 9 to 12 leave the formulas: hit points, attack modifier, save DC and basic damage climb in even steps from level 7 to level 13 instead of jumping at level 9. Approved by the owner for testing. The reference table below shows it. AC, attacks, signature dice, charges, spell points and spell levels are unchanged. Record: [[Monster Validation]].
+
 ## Level 1–20 reference
 
 Spell points and the highest spell level are the proposed spellcasting layer ([[Corrupted Elf - Corruption Rules]]); the spell level is further capped by each form. Corruption charges are the pool shared by the named active signature powers.
@@ -62,11 +66,11 @@ Spell points and the highest spell level are the proposed spellcasting layer ([[
 | 5 | +3 | 24 | 13 | +5 | 12 | 1d6 + 1 | 2 | 2d6 | 5 | cantrips | 1 |
 | 6 | +3 | 24 | 13 | +5 | 12 | 1d6 + 1 | 2 | 2d6 | 5 | cantrips | 1 |
 | 7 | +3 | 24 | 13 | +5 | 12 | 1d6 + 1 | 2 | 2d6 | 5 | cantrips | 1 |
-| 8 | +3 | 24 | 13 | +5 | 12 | 1d6 + 1 | 2 | 2d6 | 5 | cantrips | 1 |
-| 9 | +4 | 43 | 13 | +7 | 15 | 1d8 + 2 | 2 | 2d8 | 7 | 4th | 2 |
-| 10 | +4 | 47 | 14 | +7 | 15 | 1d8 + 2 | 2 | 2d8 | 7 | 4th | 2 |
-| 11 | +4 | 51 | 14 | +7 | 15 | 2d6 + 3 | 2 | 3d8 | 7 | 4th | 2 |
-| 12 | +4 | 55 | 14 | +7 | 15 | 2d6 + 3 | 2 | 3d8 | 7 | 4th | 2 |
+| 8 | +3 | 28 | 13 | +5 | 12 | 1d6 + 2 | 2 | 2d6 | 5 | cantrips | 1 |
+| 9 | +4 | 33 | 13 | +6 | 13 | 1d8 + 2 | 2 | 2d8 | 7 | 4th | 2 |
+| 10 | +4 | 39 | 14 | +6 | 14 | 1d8 + 2 | 2 | 2d8 | 7 | 4th | 2 |
+| 11 | +4 | 46 | 14 | +7 | 14 | 2d6 + 2 | 2 | 3d8 | 7 | 4th | 2 |
+| 12 | +4 | 53 | 14 | +7 | 15 | 2d6 + 3 | 2 | 3d8 | 7 | 4th | 2 |
 | 13 | +5 | 59 | 14 | +8 | 16 | 2d6 + 3 | 2 | 3d8 | 9 | 5th | 2 |
 | 14 | +5 | 63 | 14 | +8 | 16 | 2d6 + 3 | 2 | 3d8 | 9 | 5th | 2 |
 | 15 | +5 | 67 | 15 | +8 | 16 | 2d6 + 3 | 2 | 3d8 | 9 | 5th | 2 |

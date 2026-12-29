@@ -800,6 +800,11 @@
   { "levels": "1-4", "values": {"Destructive spell damage cap": 5} },
   { "levels": "5-12", "values": {"Destructive spell damage cap": 10} },
   { "levels": "13-16", "values": {"Destructive spell damage cap": 15} },
-  { "levels": "17-20", "values": {"Destructive spell damage cap": 20} }
+  { "levels": "17-20", "values": {"Destructive spell damage cap": 20} },
+  {"levels": "8", "hp": 28, "attack": 5, "dc": 12, "damage": {"Corrupted Strike": "1d6+2"}},
+  {"levels": "9", "hp": 33, "attack": 6, "dc": 13, "damage": {"Corrupted Strike": "1d8+2"}},
+  {"levels": "10", "hp": 39, "attack": 6, "dc": 14, "damage": {"Corrupted Strike": "1d8+2"}},
+  {"levels": "11", "hp": 46, "attack": 7, "dc": 14, "damage": {"Corrupted Strike": "2d6+2"}},
+  {"levels": "12", "hp": 53, "attack": 7, "dc": 15, "damage": {"Corrupted Strike": "2d6+3"}}
  ]
 }

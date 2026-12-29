@@ -24,6 +24,8 @@ A heavy humanoid of dark stone with reinforced shoulders and thick arms; antique
 ## Stat block
 
 > **Balance ruling (2026-12-23, owner approved).** At levels 1–8 this creature has at most 24 Hit Points, and at levels 5–8 AC 13, +5 to hit, DC 12 and two strikes of 1d6 + 1. Its saving-throw power catches two heroes at the most. The level table below shows this; where the formulas, level bands, cards or CR rows elsewhere in the notes differ at levels 1–8, this ruling is the one in play.
+>
+> **Levels 8–12 smoothed (2026-12-28, owner approved for testing).** Hit Points, attack bonus, save DC and the basic attack's dice climb in even steps from the level 7 row to the level 13 row instead of jumping at level 9. The level table below shows this; it wins over the formulas, level bands, cards and CR rows elsewhere in the notes. Record: [[Monster Validation]].
 
 **Avarice Golem.** Medium construct (5 × 5 ft.), lawful evil.
 
@@ -66,11 +68,11 @@ One action, one reaction, no bonus actions, legendary actions, lair actions or s
 | 5 | +3 | 24 | 13 | +5 | 12 | 1d6+1 | 2 |
 | 6 | +3 | 24 | 13 | +5 | 12 | 1d6+1 | 2 |
 | 7 | +3 | 24 | 13 | +5 | 12 | 1d6+1 | 2 |
-| 8 | +3 | 24 | 13 | +5 | 12 | 1d6+1 | 2 |
-| 9 | +4 | 61 | 15 | +7 | 15 | 1d8+2 | 2 |
-| 10 | +4 | 66 | 16 | +7 | 15 | 1d8+2 | 2 |
-| 11 | +4 | 71 | 16 | +7 | 15 | 2d6+3 | 2 |
-| 12 | +4 | 76 | 16 | +7 | 15 | 2d6+3 | 2 |
+| 8 | +3 | 33 | 13 | +5 | 12 | 1d6+2 | 2 |
+| 9 | +4 | 43 | 15 | +6 | 13 | 1d8+2 | 2 |
+| 10 | +4 | 53 | 16 | +6 | 14 | 1d8+2 | 2 |
+| 11 | +4 | 62 | 16 | +7 | 14 | 2d6+2 | 2 |
+| 12 | +4 | 72 | 16 | +7 | 15 | 2d6+3 | 2 |
 | 13 | +5 | 81 | 16 | +8 | 16 | 2d6+3 | 2 |
 | 14 | +5 | 86 | 16 | +8 | 16 | 2d6+3 | 2 |
 | 15 | +5 | 91 | 17 | +8 | 16 | 2d6+3 | 2 |

@@ -20,6 +20,8 @@ Virtue Generosity, corrupted to Greed. Primary damage affinity bludgeoning, seco
 
 ## Shared rules
 
+> **Levels 8–12 (2026-12-28).** The three creatures have smoothed rows at these levels: the level tables of [[Gift Mimic]], [[Corrupted Nutcracker]] and [[Avarice Golem]] win over the formulas and example rows here.
+
 Offense is the same as [[Spirit Creature Scaling]], [[Air Creature Scaling]] and [[Fire Creature Scaling]]: L locked at initiative, the same PB, attack PB + 2 + floor(L/8), signature DC 10 + PB + floor(L/8), basic damage 1d6+1 (L1–4, one attack), 1d8+2 (5–10, two), 2d6+3 (11–16, two), 2d8+4 (17–20, two), Multiattack at level 5, no party-size change to individual creatures.
 
 | Statistic | Gift Mimic | Corrupted Nutcracker | Avarice Golem |
