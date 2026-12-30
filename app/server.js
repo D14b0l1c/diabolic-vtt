@@ -5809,7 +5809,7 @@ function provoke(mover, from) {
       const hit = r.nat === 20 || (r.nat !== 1 && r.total >= ac);
       let text = `${EncounterPlay.capital(spoken(m))} ${waited ? `was waiting for ${hero.name}, swings` : `swings as ${hero.name} moves away`}, and misses.`;
       if (hit) {
-        const d = roll(r.nat === 20 || rules.critical ? critDice(use.expr) : use.expr), dealt = eased(m, d.total), amount = me.raging && /bludgeoning|piercing|slashing/i.test(use.type) ? Math.floor(dealt / 2) : dealt;
+        const d = roll(r.nat === 20 || rules.critical ? critDice(use.expr) : use.expr), dealt = eased(m, d.total), amount = Powers.lessen(hero, dealt, use.type); // what the hero resists counts here as for any other blow
         text = `${EncounterPlay.capital(spoken(m))} ${waited ? `was waiting, and hits ${hero.name}` : `hits ${hero.name} on the way out`} for ${amount} damage.` + hurtHero(hero, amount);
       }
       fightNote(`${m.name} ${waited ? "readied" : "opportunity"} attack: ${r.total} vs ${hero.name}'s AC ${ac}.`);
