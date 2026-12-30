@@ -9,7 +9,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const net = require("node:net");
 const path = require("node:path");
-const { assuranceServer, mapUrl, sheet, performance } = require("../performance/assurance-kit.js");
+const { assuranceServer, mapUrl, sheet, until, performance } = require("../performance/assurance-kit.js");
 
 const HALL = mapUrl("00 Start");
 // every action type in server.js (case "name": in act); a new one is covered without changing this test
@@ -232,8 +232,9 @@ test("malformed requests: addresses that try to leave their folder are refused",
   fs.writeFileSync(path.join(s.data, "uploads-neighbour.txt"), "not for screens");
   await s.screen("dm", "Test DM");
   await s.dm({ type: "chat", text: "marker-in-the-game" }); // so state.json holds it
-  await new Promise(r => setTimeout(r, 600));
-  assert.match(fs.readFileSync(path.join(s.data, "state.json"), "utf8"), /marker-in-the-game/);
+  // the save comes a moment later, and later still on a busy machine
+  const saved = path.join(s.data, "state.json");
+  await until("the game is saved with the marker", () => fs.existsSync(saved) && fs.readFileSync(saved, "utf8").includes("marker-in-the-game"));
   const tries = [
     "/../secret.txt", "/..%2fsecret.txt", "/%2e%2e/%2e%2e/secret.txt", "/%2e%2e%2f%2e%2e%2fsecret.txt", "/..%5c..%5csecret.txt", "/..\\..\\secret.txt",
     "/content/../../secret.txt", "/content/..%2f..%2fsecret.txt", "/content/%2e%2e%5c%2e%2e%5csecret.txt", "/content/....//....//secret.txt",
