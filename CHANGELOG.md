@@ -107,6 +107,7 @@ Campaign packs have their own versions and notes in their folders under `campaig
 - An NPC's or monster's sheet is the DM's at a trusted table too: a player's request to change, damage, rest or replace one is refused, as deleting one already was. A hero's companion stays its player's.
 - Protected mode: a player's roll is for their own hero. A roll that names another player's hero no longer uses up that hero's action on its turn.
 - When the creature whose turn it is leaves the turn order (it falls to a reaction, or the DM removes it), the next creature's turn starts as any turn does: a scaled monster regenerates and a hero's start-of-turn healing comes, once.
+- Try Something Cool: a ruling the DM gave for a thing in a room (a brazier, a chandelier) is no longer carried out after the thing was taken away or in another room the hero walked to. The player is told that it is not there any more, and the ruling is kept.
 - A monster's swing at a hero who walks out of its reach, and the blow of a monster that waited for a hero, are now halved by what the hero resists (a dragonborn's fire, a boon of the campaign), as its other blows always were.
 - Another DM's copy of a shared pack holds copies of the things in it, so it no longer changes with its owner's things or stops working when they are no longer shared. Stopping to share a thing that a shared pack of yours holds asks first.
 - A token a player puts down is a player token in plain sight: monster, villain, NPC and hidden tokens are the DM's to place, on the server as on the player's screen.

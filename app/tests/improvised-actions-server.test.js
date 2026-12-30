@@ -209,3 +209,24 @@ test("a player cannot pick what hurts another hero; when the DM rules it, that h
   const done = await f.post({ type: "improvDo", askId: ask.id }), hurt = Number((/for (\d+) damage/.exec(done.message) || [])[1]);
   assert.ok(hurt > 0, done.message); assert.equal(hp(), full - hurt, done.message); assert.equal(f.at(other.id).hpMax, other.hpMax, "nothing of a monster is written on the hero's token");
 });
+
+test("a ruling about a thing is not carried out where the thing is not", async t => {
+  const f = await table(t, { die: 18 }), { OTHER } = require("./darkness-kit");
+  await f.move("Hero A", 0.225, 0.525); await f.thing({ kind: "fire", name: "Brazier", x: 0.275, y: 0.525 });
+  const m = await f.monster(0.325, 0.525); await f.fight();
+  await f.dm({ type: "improvSet", settings: { approval: "always" } });
+  assert.equal((await f.do("Knock over the brazier")).message, "The DM has been asked.");
+  const ask = f.watcher.state().improv.asks[0]; assert.equal(ask.thing, "Brazier");
+  await f.dm({ type: "improvRule", id: ask.id, answer: "yes" });
+  // the hero walks off to another map with the DM's yes in hand
+  await f.dm({ type: "room", id: "hero-00a", url: OTHER }); await f.sync(f.watcher, f.one);
+  const away = await f.post({ type: "improvDo", askId: ask.id });
+  assert.equal(away.message, "It is not here any more."); assert.equal(away.improv.asks[0].off, "It is not here any more.");
+  assert.equal(f.watcher.state().improv.asks.length, 1, "the ruling is kept for when the hero is back");
+  assert.ok(!f.told().some(e => /Knock over the brazier\. It works/.test(e.text || "")), "nothing was knocked over in the other room");
+  // and the DM takes the brazier away: the ruling has nothing to be done with
+  await f.dm({ type: "room", id: "hero-00a", url: HALL }); await f.move("Hero A", 0.225, 0.525);
+  await f.dm({ type: "improvSet", map: HALL, removeThing: "brazier" }); await f.sync(f.watcher, f.one);
+  assert.equal((await f.post({ type: "improvDo", askId: ask.id })).message, "It is not here any more.");
+  assert.equal(f.at(m.id).hp, 100);
+});
