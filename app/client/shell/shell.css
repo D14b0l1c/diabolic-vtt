@@ -114,6 +114,10 @@ body.ui-new main.ui-moved:is(#characters, #mapsPage, #monsterPage, #homebrew) .c
 body.ui-new main.ui-moved:is(#characters, #mapsPage, #monsterPage, #homebrew) .ch-row.ui-out { display: none; }
 body.ui-new main.ui-moved:is(#characters, #mapsPage, #monsterPage, #homebrew) .ch-row > .ch-who { flex: 1 1 200px; min-width: 0; overflow-wrap: anywhere; }
 body.ui-new main.ui-moved:is(#characters, #mapsPage, #monsterPage, #homebrew) .ch-row > .ch-do { margin-left: auto; }
+/* the editors of the builders: the buttons that save or leave stay in reach at the foot of the screen while the form scrolls */
+body.ui-new main.ui-moved#monsterPage #mlWork .monster-form > button { position: sticky; bottom: 12px; z-index: 2; min-height: var(--target-player); box-shadow: 0 0 0 6px var(--panel), 0 -10px 16px 6px var(--panel); }
+body.ui-new main.ui-moved#monsterPage #mlWork .monster-form > button:not(.ghost) { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
+body.ui-new main.ui-moved#monsterPage #mlWork .monster-form > button.ghost { background: var(--panel); }
 body.ui-new .ui-main > .ui-moved > p:first-child, body.ui-new .ui-main > .ui-moved > h1 { display: none; }
 /* the dashboard: Start and Your games together in Play, the campaigns alone in Create; the section menu stands for its tabs */
 body.ui-new #join #dashboard > h2, body.ui-new #join #dashboard .dash-tabs { display: none; }
@@ -129,6 +133,7 @@ body.ui-new #join[data-ui-view=create] :is(.join-strip, #playChoice, #joinMsg, #
   body.ui-new #join #dashboard .dash-list :is(button, summary) { display: inline-flex; align-items: center; }
 }
 @media (max-width: 900px) {
+  body.ui-new main.ui-moved#monsterPage #mlWork .monster-form > button { bottom: calc(64px + env(safe-area-inset-bottom)); }
   body.ui-new .ui-page { flex-direction: column; }
   body.ui-new .ui-sections { position: fixed; inset: auto 0 0; z-index: 4; flex-direction: row; gap: 0; width: auto; height: auto; padding: 0 0 env(safe-area-inset-bottom); border-right: 0; border-top: 1px solid var(--line); }
   body.ui-new .ui-page .ui-sections a { flex: 1; justify-content: center; min-height: 52px; padding: 4px 2px; font-size: var(--fs-compact); border-left: 0; border-top: 3px solid transparent; border-radius: 0; }
