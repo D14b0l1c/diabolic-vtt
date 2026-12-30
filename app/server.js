@@ -955,6 +955,10 @@ function adoptStored(stored, warn) {
     state.tokens = state.tokens.filter(t => t && typeof t === "object"); state.sheets = state.sheets.filter(s => s && typeof s === "object");
     // a fight whose order cannot be read is left out and said: one alone would keep every player from joining
     for (const [url, it] of Object.entries(state.init)) if (!it || typeof it !== "object" || !Array.isArray(it.order) || it.order.some(o => !o || typeof o !== "object")) { delete state.init[url]; warn("The saved fight of " + url + " could not be used and was left out."); }
+    // the same for this round's Devil's Die roll, and for a line of chat, a group sent out or a roll asked for that is no record at all
+    const ex = state.expedition, rec = x => !!x && typeof x === "object" && !Array.isArray(x);
+    if (ex !== null && ex !== undefined && !(rec(ex) && Array.isArray(ex.dest) && ex.dest.every(x => rec(x) && Array.isArray(x.groups) && x.groups.every(rec)))) { state.expedition = null; warn("The saved Devil's Die roll of this round could not be used and was left out."); }
+    for (const k of ["chat", "sent", "encounterRolls"]) { const kept = state[k].filter(rec); if (kept.length !== state[k].length) { warn("Saved " + k + ": " + (state[k].length - kept.length) + " could not be used and was left out."); state[k] = kept; } }
     renumberSavedRooms(warn); // before anything below checks a room against the catalog
   }
 if (!state.visionEnabled || typeof state.visionEnabled !== "object" || Array.isArray(state.visionEnabled)) state.visionEnabled = {};
@@ -3666,8 +3670,8 @@ function broadcastState() { if(typeof combatMovement!=="undefined")combatMovemen
 // who may see a chat entry: public, DM-only (secret rolls), to the DM, private to people, or a group
 function canSee(e, c) {
   if (e.hero) { const sh = state.sheets.find(s => s.id === e.hero); return c.dm || (!!sh && ownHero(c, sh)); }
+  if (e.secret) return c.dm; // before the writer's name: a player's screen joined under the DM's name is still a player's
   if (e.who && e.who === c.name) return true;
-  if (e.secret) return c.dm;
   if (e.toDM) return c.dm;
   if (e.to) return e.to.includes(c.name);
   if (e.group) { const g = state.groups.find(g => g.id === e.group); return !!g && g.members.includes(c.name); }
@@ -4077,8 +4081,12 @@ function newTurn(o, it) {
 function initStep(it, dir) {
   // what ends with this creature's turn ends; what starts with the next one's starts
   const room = dir > 0 && typeof Powers !== "undefined" && !it.waiting ? Object.keys(state.init).find(m => state.init[m] === it) : null;
-  if (room) Powers.turnEnd(room, it.order[it.turn]);
-  if (dir > 0) { it.turn++; if (it.turn >= it.order.length) { it.turn = 0; it.round++; } if (it.order[it.turn]) newTurn(it.order[it.turn], it); if (room) { if (typeof scaledRegain === "function") scaledRegain(it.order[it.turn], it.round); Powers.turnStart(room, it.order[it.turn]); } } // whose turn starts has its action, bonus action and reaction again (engine/turn-guide.js)
+  // Once for each turn of each round: the DM may step back and forward again, and then no condition loses a second round, no
+  // creature saves against it a second time and nothing that comes at the start of a turn comes twice (o.ended and o.began are
+  // the last round in which this creature's turn ended and began; like o.regained, only the DM's screen is sent them).
+  const once = (o, key) => !!o && !(o[key] >= it.round) && ((o[key] = it.round), true);
+  if (room && once(it.order[it.turn], "ended")) Powers.turnEnd(room, it.order[it.turn]);
+  if (dir > 0) { it.turn++; if (it.turn >= it.order.length) { it.turn = 0; it.round++; } if (it.order[it.turn]) newTurn(it.order[it.turn], it); if (room) { if (typeof scaledRegain === "function") scaledRegain(it.order[it.turn], it.round); if (once(it.order[it.turn], "began")) Powers.turnStart(room, it.order[it.turn]); } } // whose turn starts has its action, bonus action and reaction again (engine/turn-guide.js)
   else if (it.turn <= 0 && it.round <= 1) return; // the first turn of round 1: there is nothing before it
   else { it.turn--; if (it.turn < 0) { it.turn = it.order.length - 1; it.round = Math.max(1, it.round - 1); } }
 }
@@ -8867,9 +8875,11 @@ function act(a) {
       putSheetToken(sh, sh.room || state.map); break; }
     case "add": {
       const Pictures = require("./engine/picture-url.js");
-      const t = { id: crypto.randomUUID(), url: Pictures.pictureUrl(a.url), name: clean(a.name), kind: clean(a.kind, 10), owner: who,
+      // a player puts down a player token, in plain sight, as the player's screen offers: monsters, villains, NPCs and hidden
+      // tokens are the DM's to place (a monster token starts a fight where fights come by themselves)
+      const t = { id: crypto.randomUUID(), url: Pictures.pictureUrl(a.url), name: clean(a.name), kind: dm ? clean(a.kind, 10) : "player", owner: who,
         sheetId: clean(a.sheetId), map: validMap(a.map) ? a.map : state.map, x: within(a.x, 0, 1, 0.5), y: within(a.y, 0, 1, 0.5),
-        size: within(a.size, 0.5, 6, 1), hidden: !!a.hidden, conds: [] };
+        size: within(a.size, 0.5, 6, 1), hidden: dm && !!a.hidden, conds: [] };
       roomFor("tokens", state.tokens.length);
       if (dm && a.person !== undefined) placePerson(t, a.person, who); // somebody of a homebrew collection
       else if (dm && a.brew !== undefined) placeHomebrew(t, a.brew); // a monster of a homebrew collection or of the free rules
@@ -9205,7 +9215,8 @@ function act(a) {
       break;
     }
     // a message or a plain roll changes nothing the screens draw from the state, but it is part of the saved game
-    case "chat": if (clean(a.text, 500)) { chat({ who, text: clean(a.text, 500), ...channel(a) }); save(); } return;
+    // (the DM's own line for the DM alone is the DM's secret: a line to the DM is otherwise shown to the name that wrote it)
+    case "chat": if (clean(a.text, 500)) { const ch = channel(a); chat({ who, text: clean(a.text, 500), ...ch, ...(dm && ch.toDM ? { secret: true } : {}) }); save(); } return;
     case "group": {
       const name = clean(a.name, 30), members = [...new Set([who, ...(Array.isArray(a.members) ? a.members : []).map(m => clean(m)).filter(Boolean)])].slice(0, 12);
       if (!name || members.length < 2) return;
@@ -9252,7 +9263,7 @@ function act(a) {
       if (use) { why = [why, `+1${use.die} effect ${effectName(use.e)}`].filter(Boolean).join("; "); reply = { message: `${effectName(use.e)}: +1${use.die} added (${effectUses(use.e).words}).` }; }
       if (r) {
         if (rules && rules.autoFail) r.autoFail = rules.autoFail;
-        const entry = { who, roll: r, label: told, ...(why ? { why } : {}), secret: hush, ...channel(a) };
+        const ch = channel(a), entry = { who, roll: r, label: told, ...(why ? { why } : {}), secret: hush || (dm && !!ch.toDM), ...ch };
         if (ctx && typeof effectRollMade === "function") effectRollMade(ctx, r, entry, use); // a bonus die may still be added after it (effectUse rollId)
         chat(entry); if (!hush) effectSecretNote(label || "A roll", rules);
         // on the hero's own turn an attack roll, or the damage of a cantrip the target saves against, is its action
@@ -15355,7 +15366,8 @@ const inBuilders = who => (kind, id) => builderLibrary.get(kind, id, who).catch(
 const wholeThing = (copy, who) => HomebrewBuilder.whole([copy], inBuilders(who)).then(r => r.things);
 async function placeThing(copy, how, who) {
   if (copy.kind === "monster") return changeRunningGame(() => placeInGame(copy, how));
-  const things = await wholeThing(copy, who).catch(e => { throw e.status ? builderRefusal(e.status, e.code, e.message) : e; }); return changeRunningGame(() => placeEntries(things, how));
+  // what waited for a closed game brings its parts as they were when it was added
+  const { parts, ...thing } = copy, things = Array.isArray(parts) ? [thing, ...parts] : await wholeThing(copy, who).catch(e => { throw e.status ? builderRefusal(e.status, e.code, e.message) : e; }); return changeRunningGame(() => placeEntries(things, how));
 }
 // What was added to a game while it was closed goes in when it is opened. One of a name that is taken comes in as a copy.
 async function builderDeliveries() {
@@ -15382,7 +15394,8 @@ function builderTarget(req, url, kind, { game, campaign, replace }) {
     const at = { type: "game", id: g.id, name: g.name };
     if (g.mode === "authoring") { if (!does.toCampaign) throw builderRefusal(409, "NOT_THERE", "This cannot be added there."); return { ...at, place: intoFolders(() => [library.contentDir(g)]) }; }
     if (!does.toGame) throw builderRefusal(409, "NOT_THERE", "This cannot be added to a game.");
-    return { ...at, later: g.id !== GAME_ID, place: copy => placeThing(copy, { gameId: g.id, replace: again }, who) };
+    const parts = copy => (copy.kind === "monster" ? [] : wholeThing(copy, who).then(all => all.slice(1), e => { throw e.status ? builderRefusal(e.status, e.code, e.message) : e; }));
+    return { ...at, later: g.id !== GAME_ID, parts, place: copy => placeThing(copy, { gameId: g.id, replace: again }, who) };
   }
   if (!mayLeaveRunningGame(req, url)) throw builderRefusal(403, "DM_KEY_REQUIRED", "Changing the campaign library needs the DM key of the game being played.");
   const c = library.campaign(campaign);
@@ -15401,7 +15414,7 @@ function builderRoute(req, res, url, p) {
   if (from && !from.dm) return v1Error(res, 403, "DM_REQUIRED", "Only the DM can use the library of the builders.");
   const failed = e => {
     if (res.headersSent || res.destroyed) return;
-    if (e instanceof BuilderLibrary.BuilderError) return json(e.status, { error: { code: e.code, message: e.message, ...(e.findings ? { findings: e.findings } : {}) } });
+    if (e instanceof BuilderLibrary.BuilderError || e instanceof HomebrewBuilder.BuilderError) return json(e.status, { error: { code: e.code, message: e.message, ...(e.findings ? { findings: e.findings } : {}) } });
     console.error("The library of the builders failed (" + p + ")", e);
     return v1Error(res, 503, "LIBRARY_FAILED", "The library could not do that. Nothing was changed. The server's log says why.");
   };

@@ -138,8 +138,8 @@ function create({ store, kinds, newId = idFor, nameOf = () => "Another DM" }) {
     return head(old, who);
   }
 
-  // Adds a copy to a campaign or a game. target: { type, id, name, place(copy), later }: place puts the copy there and is not called
-  // for a game that is not open (later), whose copy waits here. The same operationId is done once, however often it is sent.
+  // Adds a copy to a campaign or a game. target: { type, id, name, place(copy), later, parts(copy) }: place puts the copy there and is not called
+  // for a game that is not open (later), whose copy waits here with what parts(copy) answers, the things it cannot do without. The same operationId is done once, however often it is sent.
   const doing = new Map();
   function add(kind, id, operationId, target, who = OWNER) {
     if (typeof operationId !== "string" || !OPERATION.test(operationId)) no(400, "OPERATION_NEEDED", "Adding needs an operationId of 8 to 80 letters and digits.");
@@ -157,7 +157,9 @@ function create({ store, kinds, newId = idFor, nameOf = () => "Another DM" }) {
     }
     const r = await found(kind, id, who), told = whole(r, who), copyOf = { operationId, ...told };
     if (!target.later) await target.place(copyOf);
-    const noted = { operationId, kind, id, name: r.name, copy: { ...told, ...(who === OWNER ? {} : { asker: who }) }, target: { type: target.type, id: target.id }, waiting: !!target.later };
+    // what it cannot do without waits with it, so that it arrives whole whatever becomes of those in the library meanwhile
+    const parts = target.later && target.parts ? await target.parts(told) : [];
+    const noted = { operationId, kind, id, name: r.name, copy: { ...told, ...(parts.length ? { parts } : {}), ...(who === OWNER ? {} : { asker: who }) }, target: { type: target.type, id: target.id }, waiting: !!target.later };
     await store.add(noted);
     return say(noted, false);
   }

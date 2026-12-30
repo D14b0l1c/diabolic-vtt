@@ -225,3 +225,25 @@ test("trusted mode with DM_PASSPHRASE: after 20 wrong passphrases from one addre
   assert.equal((await s.hello("role=player&name=Player%20One")).you.dm, false);
   assert.ok(!("dmKeyWait" in (await s.hello("role=player&name=Player%20One")).you));
 });
+
+// The player's screen offers player tokens only; the server holds a player to the same. A monster token is more than a picture:
+// where fights come by themselves it starts one, and only the DM can take it away again.
+test("a token a player puts down is a player token in plain sight, whatever kind the request names; the DM's is as asked", async t => {
+  const f = await fixture(t);
+  const { one } = await f.players();
+  for (const a of [{ name: "Placed Ogre", kind: "monster", hidden: true, hpMax: 50 }, { name: "Placed Boss", kind: "villain" }, { name: "Placed Guard", kind: "npc", hidden: true }, { name: "Placed Pawn", kind: "player" }])
+    assert.equal((await post(f, { type: "add", map: HALL, x: 0.9, y: 0.9, role: "dm", who: "Test DM", ...a }, one.id))[0], 204, a.name);
+  assert.equal((await post(f, { type: "add", map: HALL, x: 0.1, y: 0.9, name: "The DM's Ogre", kind: "monster", hidden: true, hpMax: 50 }, f.watcher.id))[0], 204);
+  await until("the tokens are down", async () => (await f.saved()).tokens.some(k => k.name === "The DM's Ogre"));
+  const saved = await f.saved(), of = name => saved.tokens.find(k => k.name === name);
+  for (const name of ["Placed Ogre", "Placed Boss", "Placed Guard", "Placed Pawn"]) {
+    assert.equal(of(name).kind, "player", name);
+    assert.equal(of(name).hidden, false, name);
+    assert.equal(of(name).hpMax, undefined, name);
+    assert.equal(of(name).owner, "Player One", name);
+  }
+  assert.ok(!saved.init[HALL], "no fight began");
+  assert.deepEqual([of("The DM's Ogre").kind, of("The DM's Ogre").hidden, of("The DM's Ogre").hpMax], ["monster", true, 50]);
+  // what the player put down is the player's to take away again
+  assert.equal((await post(f, { type: "remove", id: of("Placed Ogre").id }, one.id))[0], 204);
+});

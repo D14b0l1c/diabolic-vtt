@@ -65,6 +65,25 @@ test("the open game gets a copy at once and can fight it; a closed game gets its
   assert.equal(saved().tokens.filter(x => x.brew === mine.brew).length, 2);
 });
 
+test("a pack added to a closed game arrives with what it holds, though that was deleted from the library meanwhile", async t => {
+  const f = await apiFixture(t, { env: { BUILDERS: "1" } }), ask = caller(f), [, wick] = await ask("POST", "/api/builder/item", { name: "Wick", data: { text: "Burns." } });
+  const [, kit] = await ask("POST", "/api/builder/item", { name: "Lamp kit", data: { pack: true, text: "A kit.", contents: [{ id: "hb-homebrew-builder:item:" + wick.id, quantity: 2 }] } });
+  const [, one] = await ask("POST", "/api/games", { campaign: "mounted/diabolic-vtt", name: "One" }), [, two] = await ask("POST", "/api/games", { campaign: "mounted/diabolic-vtt", name: "Two" }, [one.dmKey]), both = [one.dmKey, two.dmKey];
+  assert.equal((await ask("POST", "/api/builder/item/" + kit.id + "/add", { operationId: "operation-kit-1", game: one.game.id }, both))[1].status, "waiting");
+  assert.equal((await ask("DELETE", "/api/builder/item/" + wick.id + "?rev=1"))[0], 200);
+  assert.equal((await ask("POST", "/api/games/" + one.game.id + "/resume", {}, both))[0], 200);
+  const saved = () => JSON.parse(fs.readFileSync(path.join(f.data, "games", one.game.id, "state.json"), "utf8"));
+  await until("the waiting pack arrives", () => (saved().builderEntries || []).length === 2); assert.deepEqual(saved().builderEntries.map(e => e.name), ["Lamp kit", "Wick"]);
+});
+
+test("sharing a pack that misses one of its things is refused in words", async t => {
+  const f = await apiFixture(t, { env: { BUILDERS: "1" } }), ask = caller(f), [, wick] = await ask("POST", "/api/builder/item", { name: "Wick", data: { text: "Burns." } });
+  const [, kit] = await ask("POST", "/api/builder/item", { name: "Lamp kit", data: { pack: true, text: "A kit.", contents: [{ id: "hb-homebrew-builder:item:" + wick.id, quantity: 2 }] } });
+  assert.equal((await ask("DELETE", "/api/builder/item/" + wick.id + "?rev=1"))[0], 200);
+  assert.deepEqual(code(await ask("POST", "/api/builder/sharing", { things: [{ kind: "item", id: kit.id }], shared: true })), [409, "MISSING_PART"]);
+  assert.equal((await ask("GET", "/api/builder/item/" + kit.id))[1].shared, undefined);
+});
+
 test("the Monster Builder page is served with every file it names, and its import never offers to replace", async t => {
   const f = await apiFixture(t, { env: { BUILDERS: "1" } }), page = await (await f.get("/monsters.html")).text(), files = [...page.matchAll(/(?:src|href)="([\w./-]+\.(?:js|css))"/g)].map(m => m[1]);
   assert.ok(files.length > 10); for (const file of files) assert.equal((await f.get("/" + file.replace(/^\//, ""))).status, 200, file);

@@ -171,6 +171,8 @@ function readZip(buf, { files: most = LIMITS.entries, bytes: unpacked = LIMITS.b
     if (data.length !== usize || crc32(data) !== crc) throw new PackageError("The ZIP is damaged (" + rel.slice(0, 80) + ": its checksum is wrong).");
     out.push({ name: rel, data });
   }
+  // a name that is a file and also the folder of another file cannot be unpacked
+  for (const { name } of out) for (let at = name.indexOf("/"); at > 0; at = name.indexOf("/", at + 1)) if (seen.has(name.slice(0, at).toLowerCase())) throw new PackageError("The ZIP holds " + name.slice(0, at).slice(0, 80) + " both as a file and as a folder.");
   return out;
 }
 
