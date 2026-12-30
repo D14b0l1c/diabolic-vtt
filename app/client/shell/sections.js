@@ -40,7 +40,9 @@
   // the page of a builder inside the frame: the address of a section from there
   const fromBuilder = id => "./#" + id;
   const LISTS = ".ch-list, #chList, #mlRows", OWN_SEARCH = "#hbSearch";
-  const pure = { SECTIONS, CREATE, LISTS, fromBuilder, viewOf, dashView, continueLine, lately, tvLink };
+  // A row of the saved games, from the words the dashboard writes ("name · campaign · open now"): whether it is the open one.
+  const gameMark = line => ({ open: /· open now$/.test(String(line || "").trim()) });
+  const pure = { SECTIONS, CREATE, LISTS, gameMark, fromBuilder, viewOf, dashView, continueLine, lately, tvLink };
   if (typeof document === "undefined") return Object.freeze(pure);
 
   // A builder's page (characters, maps, monsters, homebrew): the same section menu round it, Create marked, and a way back to
@@ -96,7 +98,7 @@
       el("p", { class: "hint", text: "For a TV or a second screen at the table: it shows the map and the story, and has no hero. It opens in a new tab." }), el("p", {}, tv),
       el("h2", { text: "Players and backups" }), el("p", { class: "hint", id: "uiInGame", text: "Who is in a game, and a game's backups (back up now, restore, save as a file), belong to the game that is open. For now they are in the game itself: Menu, then Characters. They come here with the new table." }));
     // ----- Create -----
-    const campaigns = button("Campaigns: create, import, change", () => { if (dash.hidden) { wantCreate = true; dmButton.click(); } else tab("create").click(); }, { id: "uiCampaigns", class: "go" });
+    const campaigns = button("Open campaigns", () => { if (dash.hidden) { wantCreate = true; dmButton.click(); } else tab("create").click(); }, { id: "uiCampaigns", class: "go" });
     const off = () => el("p", { class: "hint ui-off", text: "Not switched on on this server." });
     const entry = (title, line, thing, more) => el("div", { class: "ui-entry" }, el("h2", { text: title }), el("p", { class: "hint", text: line }), thing, more);
     const create = el("section", { class: "ui-part", "data-ui-view": "create" }, el("div", { id: "uiCreateWays", class: "ui-entries" }, CREATE.map(([title, line, what]) =>
@@ -139,6 +141,18 @@
       if (want && want !== view && ["home", "play", "create"].includes(view)) return go(want);
       paint();
     }).observe(dash, { attributes: true, attributeFilter: ["hidden"], subtree: true });
+    // The saved games: two of the same campaign read alike, so the open one is marked and each shows its join code, which the
+    // dashboard keeps under More. The dashboard writes the list anew whenever something changes; the marks are put on again.
+    const gamesList = $("#dashGames");
+    function markGames() {
+      for (const li of gamesList.querySelectorAll(":scope > li")) {
+        const line = li.querySelector(":scope > span"), code = li.querySelector(".dash-more b.code");
+        if (!line || li.querySelector(":scope > .ui-added")) continue;
+        li.classList.toggle("ui-open", gameMark(line.textContent).open);
+        if (code) line.after(el("small", { class: "ui-added ui-code" }, "Code ", el("b", { class: "code", text: code.textContent })));
+      }
+    }
+    if (gamesList) { new win.MutationObserver(markGames).observe(gamesList, { childList: true }); markGames(); }
     for (const a of links) a.addEventListener("click", e => { e.preventDefault(); go(a.getAttribute("href").slice(1), true); frame.main.focus(); });
     for (const a of frame.main.querySelectorAll(".ui-part a[href^='#']")) a.addEventListener("click", e => { e.preventDefault(); go(a.getAttribute("href").slice(1), true); });
     win.addEventListener("hashchange", () => { if (viewOf(win.location.hash) !== view) go(viewOf(win.location.hash), true); });

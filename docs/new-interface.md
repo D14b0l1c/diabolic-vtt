@@ -47,6 +47,10 @@ the right, and one **Search by name** over the heroes, maps and monsters (Homebr
 are the present forms; in the monster and homebrew editors the buttons that save or leave stay at the foot of the screen
 while the form scrolls, as the hero builder's already do.
 
+In the saved games the open one is marked and every game shows its join code beside its name, so two games of one campaign
+can be told apart. While the DM's games are open the name box is not shown again above them. Links are gold, and every
+button of the first screen has one height, with the one main step of each part filled.
+
 Starting another game asks first, as before. Who is in a game and a game's backups need the DM's connection to that game, so
 they stay in the game's menu until the new table is built. The address names the section (`#play`), so a section can be linked.
 

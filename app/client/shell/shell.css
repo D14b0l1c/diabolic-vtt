@@ -1,6 +1,7 @@
 /* The new interface's own styles (docs/new-interface.md): the shared parts of client/shell/parts.js. Loaded only in a browser
    that chose the new screens; every rule begins with body.ui-new and uses the tokens of style.css. */
-body.ui-new :is(.ui-page, .ui-table, .ui-ask) a { color: var(--accent); }
+/* links are gold: the accent of the first screen is a dark red that is hard to read on the dark page */
+body.ui-new :is(.ui-page, .ui-table, .ui-ask) a { color: var(--gold); }
 body.ui-new :is(.ui-page, .ui-table, .ui-ask) textarea { padding: 6px 10px; font: inherit; color: var(--ink); background: var(--control); border: 1px solid var(--control-edge); border-radius: var(--radius); }
 body.ui-new .ui-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 body.ui-new .ui-row > button { flex: none; }
@@ -25,7 +26,7 @@ body.ui-new .ui-page .ui-sections a[aria-current] { border-left-color: var(--acc
 body.ui-new .ui-body { flex: 1; min-width: 0; max-width: 1200px; padding: 16px 24px 32px; }
 body.ui-new .ui-head { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; }
 body.ui-new .ui-head h1 { margin: 0; font: 600 var(--fs-display)/1.3 var(--font-book); overflow-wrap: anywhere; }
-body.ui-new .ui-back { flex: 1 0 100%; color: var(--accent); }
+body.ui-new .ui-back { flex: 1 0 100%; color: var(--gold); }
 body.ui-new .ui-main:focus { outline: none; box-shadow: none; }
 body.ui-new .ui-main:focus-visible { box-shadow: inset 0 2px 0 var(--focus, var(--accent)); }
 
@@ -103,7 +104,7 @@ body.ui-new #join .ui-part:has(> .ui-entries) { max-width: 960px; }
 body.ui-new #join .ui-entry { padding: 12px 16px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius-card); }
 body.ui-new #join .ui-entry h2 { margin: 0 0 4px; }
 body.ui-new #join .ui-entry > p { margin: 6px 0; font-size: var(--fs-field); text-align: left; }
-body.ui-new #join .ui-entry a { display: inline-flex; align-items: center; min-height: var(--target-player); color: var(--accent); }
+body.ui-new #join .ui-entry a { display: inline-flex; align-items: center; min-height: var(--target-player); color: var(--gold); }
 body.ui-new #join .ui-entry .ui-off { display: none; }
 body.ui-new #join .ui-entry:has(> p[hidden]) .ui-off { display: block; }
 body.ui-new .ui-main > .ui-moved { margin: 12px 0 0 !important; padding: 0 !important; }
@@ -127,6 +128,17 @@ body.ui-new #join #dashboard .ui-added { margin: 16px 0 6px; font-size: var(--fs
 body.ui-new #join[data-ui-view=play] #dashboard > :is([data-dash-panel=start], [data-dash-panel=join]) { display: block !important; }
 body.ui-new #join[data-ui-view=play] #dashboard > [data-dash-panel=create] { display: none; }
 body.ui-new #join[data-ui-view=create] :is(.join-strip, #playChoice, #joinMsg, #dashRunning) { display: none; }
+/* the name box is for joining: while the DM's games are open it is not shown a second time above them */
+body.ui-new #join[data-ui-view=play] .card:has(> #dashboard:not([hidden])) .join-strip { display: none; }
+/* the saved games: the open one stands out, and each shows its code */
+body.ui-new #join #dashGames > li.ui-open { border-left: 3px solid var(--gold); padding-left: 10px; }
+body.ui-new #join #dashGames > li > span:first-child { font-weight: 600; }
+body.ui-new #join #dashGames .ui-code { color: var(--dim); font-size: var(--fs-compact); white-space: nowrap; }
+/* buttons of one kind: every button of the first screen has one height and one shape; the one main step of a part is filled */
+body.ui-new #join :is(#dashboard, #playChoice, .ui-part) button { min-height: 40px; padding: 6px 14px; font-size: var(--fs-field); font-weight: 500; border-radius: var(--radius); }
+body.ui-new #join :is(#dashStart, #dashEnter, #dashCreate, #wizNext, #flowAdd, #playJoinGo, #playEnter, #uiContinue, #uiCampaigns) { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
+body.ui-new #join #dashGames > li.ui-open [data-resume] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
+body.ui-new #join #dashboard .dash-more > summary { min-height: 40px; padding: 6px 14px; font-size: var(--fs-field); border-radius: var(--radius); }
 
 /* by touch every control of the first screen is a full target, the small ones of the dashboard too */
 @media (pointer: coarse), (max-width: 900px) {

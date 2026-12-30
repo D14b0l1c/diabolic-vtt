@@ -89,3 +89,11 @@ test("the builders' lists that the one search reads are there, with rows of the 
   for (const script of ["characters.js", "maps.js", "monster-library.js", "homebrew-page.js"]) assert.match(file(script), /<li class="ch-row"[^>]*>(<input[^>]*>|\$\{[^}]*\})?<div class="ch-who"><b>/, script + ": a row has its name in .ch-who");
   assert.match(file("homebrew.html"), /id="hbSearch"/); // Homebrew keeps the search it has
 });
+
+test("the open game is told from the saved ones by the words the dashboard writes", () => {
+  const Dashboard = require("../client/dashboard.js"), g = { id: "g-1", name: "Friday", campaign: { title: "Halloween" }, lastPlayedAt: "2026-01-02T10:00:00Z" };
+  assert.equal(Sections.gameMark(Dashboard.gameLine(g, "g-1")).open, true);
+  assert.equal(Sections.gameMark(Dashboard.gameLine(g, "g-2")).open, false);
+  assert.equal(Sections.gameMark(Dashboard.gameLine({ ...g, name: "open now" }, "g-2")).open, false); // a game that is only called so
+  assert.equal(Sections.gameMark(null).open, false);
+});
