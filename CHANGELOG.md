@@ -111,6 +111,11 @@ Campaign packs have their own versions and notes in their folders under `campaig
 
 ### Fixed
 
+- Spells you made yourself work like those of the free rules when they are cast: **What does it do?** shows their text, and the damage, the saving throw and the spell attack filled in count, under **My hero** and in a fight. Before, they were only named and used up a spell slot.
+- **Find** also finds the homebrew and the things added at the table that this game has. Traps, poisons, diseases, campaign rules and story texts could be read nowhere before. Rules to look up are found by the DM only, for they may be a trap.
+- The character builder calls a homebrew class by its name and no longer by the id it was given, says so when a class has no starting equipment, and marks a homebrew path or background as homebrew once it is chosen too.
+- A file chosen to bring in homebrew is no longer ignored when the panel was drawn again meanwhile.
+- "+2 Dexterity, +1 Wisdom" is understood for the ability scores of a race, like "Dexterity +2, Wisdom +1".
 - A hero killed by damage is said to have fallen: when one blow leaves as much damage over as the hero's hit point maximum, or damage to a hero at 0 hit points is the third failed death save, the table reads "has fallen" and no longer "is knocked down" or nothing. A hero who only drops to 0 is still knocked down, and a game without a DM, where a fallen hero is helped up again, reads as before.
 - The summoned villain takes fire, acid and radiant damage by his own rules whoever deals it: an improvised action (**Try Something Cool**) and a helper a hero called (a guardian, an elemental) now keep his wounds open with fire or acid and do double radiant damage in the light, as attacks and area spells did.
 - With one code for everybody (`ONE_CODE=1`), the server's first game also has one DM at a time: only the screen that holds the DM's place is taken for the DM.

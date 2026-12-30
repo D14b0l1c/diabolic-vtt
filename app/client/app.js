@@ -294,6 +294,7 @@ function connect() {
     if (m.type === "presence") { const was = awayHeroes.join(); users = m.users; awayHeroes = m.away || []; renderChannels(); renderOnline(); if (was !== awayHeroes.join() && isDM() && typeof renderSheets === "function") { renderSheets(); renderAll(); } }
     if (m.type === "kicked") { es.close(); goHome(); }
     if (m.type === "signedOut") { es.close(); goHome(); } // protected mode: this session was ended (signed out, revoked or expired)
+    if (m.type === "rulesCatalog" && typeof ownChanged === "function") ownChanged(); // Find looks in them too (lookup.js)
     if (m.type === "rulesCatalog" && typeof Builder !== "undefined") Builder.catalogChanged(m.kind); // someone added to the option lists
     if (m.type === "hello" && typeof StorageNotice === "object") StorageNotice.show(isDM() && m.game ? m.game.storageNotice : null);
     if (m.type === "hello" && isDM() && typeof WorkshopPanel === "object") WorkshopPanel.joined();

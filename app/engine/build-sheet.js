@@ -155,6 +155,16 @@ function cleaned(raw) {
   return b;
 }
 
+// A spell from anywhere but the free rules, as those have theirs: the sheet, the fight and the "What does it do?" read a spell's `description`.
+// The numbers filled in beside the text are put in the words of the free rules, each only when the text does not say it.
+const SAVE_NAMES = { str: "Strength", dex: "Dexterity", con: "Constitution", int: "Intelligence", wis: "Wisdom", cha: "Charisma" };
+function spellOf(spell, text) {
+  const description = String(text || "").split(/\n\s*\n/).map(p => p.trim()).filter(Boolean), said = description.join(" ");
+  const numbers = [spell.attack && `${spell.attack} spell attack`, SAVE_NAMES[spell.save] && `${SAVE_NAMES[spell.save]} saving throw`, spell.damage && spell.damageType && `${String(spell.damage).replace(/\s*([+-])\s*/, " $1 ")} ${spell.damageType} damage`]
+    .filter(x => x && !said.includes(x));
+  if (numbers.length) description.push("In numbers: " + numbers.join(", ") + ".");
+  return description.length ? { ...spell, description } : spell;
+}
 // srd: the parsed files of app/catalogs/srd-5.1 by file name. extras: rules-catalog options (the shape GET /api/rules-catalog
 // lists) from a campaign pack or added at the table; SRD options in it are skipped, the files are the source for those.
 // A campaign or custom entry keeps its full id ("custom:weapon:moon-blade-k3x9q1"), so it can never shadow an SRD id.
@@ -170,7 +180,7 @@ function catalogsFor(srd, extras) {
     // a plain campaign item goes with the magic items: that is where the engine reads an item's numbers from
     else if (kind === "item") { out.magicItems.push(rest); if (rest.tool) out.tools.push(rest); }
     else if (kind === "magic-item") out.magicItems.push(rest);
-    else if (kind === "spell") out.spells.push(rest);
+    else if (kind === "spell") out.spells.push(spellOf(rest, text));
     else if (kind === "feat") out.feats.push(rest);
   }
   return out;
