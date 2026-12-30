@@ -65,7 +65,7 @@
       el("h2", { text: "People, access and the server" }), el("p", { class: "hint", text: "Being built. Until then: sign-ins and the settings of this screen are in a game, under Menu. The server's own settings are in its .env file." }));
     const parts = [home, play, create, library, settings];
 
-    frame.main.append(home, card, play, create, library, settings);
+    frame.main.append(card, home, play, create, library, settings);
     join.append(frame.root);
     // headings for the two halves of the dashboard that Play shows together
     for (const [k, words] of [["start", "Start a game"], ["join", "Your games"]]) dash.querySelector(`[data-dash-panel=${k}]`).prepend(el("h3", { class: "ui-added", text: words }));

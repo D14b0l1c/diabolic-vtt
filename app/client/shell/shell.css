@@ -100,7 +100,7 @@ body.ui-new #join .ui-part .ui-items li > .ui-name { font-weight: 600; }
 /* the dashboard: Start and Your games together in Play, the campaigns alone in Create; the section menu stands for its tabs */
 body.ui-new #join #dashboard > h2, body.ui-new #join #dashboard .dash-tabs { display: none; }
 body.ui-new #join #dashboard .ui-added { margin: 16px 0 6px; font-size: var(--fs-title); }
-body.ui-new #join[data-ui-view=play] #dashboard > :is([data-dash-panel=start], [data-dash-panel=join]) { display: block; }
+body.ui-new #join[data-ui-view=play] #dashboard > :is([data-dash-panel=start], [data-dash-panel=join]) { display: block !important; }
 body.ui-new #join[data-ui-view=play] #dashboard > [data-dash-panel=create] { display: none; }
 body.ui-new #join[data-ui-view=create] :is(.join-strip, #playChoice, #joinMsg, #dashRunning) { display: none; }
 

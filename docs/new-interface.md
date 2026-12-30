@@ -1,8 +1,8 @@
 # The new interface beside the present one
 
 The screens are being reorganized: five sections (Home, Play, Create, Library, Settings) and a table with more room for the
-map. It is built in steps, and until it is finished the present screens stay the ones everybody gets. **So far there are
-the switch, the plan of places and the shared parts; the new screens still look like the old ones.**
+map. It is built in steps, and until it is finished the present screens stay the ones everybody gets. **So far the first screen has
+the five sections, with Home and Play; in a game the screens are still the present ones.**
 
 ## Trying it
 
@@ -23,9 +23,25 @@ Nothing about a game depends on the choice. The server's addresses, the rights a
   the scripts that find a control by its id keep working.
 - **`shell/parts.js`** has the [shared parts](ui-design-system.md#parts-of-the-new-screens) every new screen is made of. With the switch on,
   `/shell/parts.html` shows them with made-up things: a list, an editor, the DM's and a player's table and a TV.
-- **`shell/shell.js`** is the frame that will move them. It only marks the page (`body.ui-new`) so far.
+- **`shell/sections.js`** puts the five sections round the first screen (see below).
+- **`shell/shell.js`** is the frame. It marks the page (`body.ui-new`) and starts the sections; the table comes later.
 - **`shell/shell.css`** holds the new frame's styles. Every rule begins with `body.ui-new` and uses the tokens of the
   [design system](ui-design-system.md).
+
+## The first screen in sections
+
+The join card, the DM dashboard and the links to the builders are the same elements as on the present screen, moved into the
+page frame with their ids. `app.js` and `dashboard.js` still do everything; `shell/sections.js` only decides what shows where.
+
+| Section | What it shows |
+|---|---|
+| **Home** | The banner, the name box and **Join as Player** and **Join as DM** as today, so joining takes no more presses. Under them the game that is open, with **Continue**, and the games played last. |
+| **Play** | The same join card. **Join as DM** opens the dashboard's **Start a game** and **Your games** together: start, resume, rename, duplicate and delete a game, its codes under More. A link opens a screen that only watches, for a TV. |
+| **Create** | **Campaigns** opens the dashboard's create and import part; under it the links to the builders. |
+| **Library**, **Settings** | Say where their things still are. Settings has **Back to the old screens**. |
+
+Starting another game asks first, as before. Who is in a game and a game's backups need the DM's connection to that game, so
+they stay in the game's menu until the new table is built. The address names the section (`#play`), so a section can be linked.
 
 ## When you add a panel or a control
 
