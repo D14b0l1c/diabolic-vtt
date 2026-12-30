@@ -62,3 +62,10 @@ test("both shipped campaigns export to a ZIP the import takes", { timeout: 30000
     fs.rmSync(out, { force: true });
   }
 });
+
+test("a ZIP that holds one name as a file and as a folder is refused in words, and nothing of it is kept", t => {
+  const dir = tmp(t), custom = path.join(dir, "custom"), manifest = require("../engine/campaign-manifest.js").unwritten({ id: "two-ways", title: "Two ways" });
+  const zip = Package.zip([["campaign.json", JSON.stringify(manifest)], ["Lairs/a.md", "# A"], ["Lairs/a.md/b.md", "# B"]].map(([name, text]) => ({ name, data: Buffer.from(text) })), { top: "two-ways" });
+  assert.throws(() => Package.importZip(zip, { customDir: custom }), e => e instanceof Package.PackageError && /Lairs\/a\.md both as a file and as a folder/.test(e.message) && !e.message.includes(dir));
+  assert.ok(!fs.existsSync(custom) || !fs.readdirSync(custom).length, "nothing is left behind");
+});
