@@ -186,7 +186,8 @@ const Characters = (() => {
       if (warn) say(warn);
     },
     add: async r => {
-      const done = await AddTo.open({ name: r.sheet.name, player: (r.row && r.row.player) || HeroServer.player(), note: "The whole sheet goes along, notes included.", onPick: async place => {
+      const done = await AddTo.open({ name: r.sheet.name, player: asked.out.player && !asked.out.dm ? undefined : (r.row && r.row.player) || HeroServer.player(), // a signed-in player adds a hero of their own
+        note: "The whole sheet goes along, notes included.", onPick: async place => {
         if (r.place === "browser") { const got = await toServer(await full(r)); r = { ...r, id: got.id, place: "server", was: r }; } // a game takes heroes the server has
         const got = await HeroServer.place(r.id, place); if (!got.ok) throw new Error(got.message);
         return got.out.message;

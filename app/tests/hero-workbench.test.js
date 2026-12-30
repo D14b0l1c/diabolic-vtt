@@ -12,6 +12,8 @@ const SavedHeroes = require("../engine/saved-heroes.js");
 const CampaignHeroes = require("../engine/campaign-heroes.js");
 const PartyLedger = require("../engine/party-ledger.js");
 const { apiFixture, until } = require("./api-test-kit.js");
+const { game } = require("./auth-kit.js");
+const AddTo = require("../client/add-to.js");
 const { fetchTimed } = require("./server-test-kit.js");
 
 const PAGE = { "x-builder": "characters" };
@@ -108,6 +110,21 @@ test("a passphrase keeps the page to players of the open game: its code, its own
   assert.equal((await anna.ask("POST", "/api/saved-heroes/hero-odo-01/add", { campaign: camps[0].ref })).code, "DM_REQUIRED");
   assert.equal((await anna.ask("POST", "/api/saved-heroes/hero-odo-01/add", { game: game.id })).out.state, "added");
   assert.equal((await anna.ask("DELETE", "/api/saved-heroes/hero-odo-01")).status, 204);
+});
+
+test("in protected mode a signed-in player finds the open game and puts a hero of their own in it", { timeout: 120000 }, async t => {
+  const s = await game(t), dm = await s.dmLogin(), anna = await s.player(dm, "Anna");
+  const ask = (cookie, method, p, body) => s.req(p, { cookie, method, body, headers: PAGE });
+  assert.equal((await ask(anna.cookie, "POST", "/api/saved-heroes/import?step=apply", fileOf({ id: "hero-odo-01", name: "Odo", build: build() })))[0], 200);
+  assert.equal((await ask(anna.cookie, "GET", "/api/games"))[0], 403, "the list of games stays the DM's");
+  const [status, running] = await ask(anna.cookie, "GET", "/api/games/running"); assert.equal(status, 200, JSON.stringify(running));
+  const [place] = AddTo.places({ games: null, running, campaigns: null });
+  assert.deepEqual([place.running, place.asksCode], [true, false]);
+  const [, added] = await ask(anna.cookie, "POST", "/api/saved-heroes/hero-odo-01/add", { game: place.id, player: "" });
+  assert.equal(added.state, "added", JSON.stringify(added));
+  const screen = await s.screen(anna.cookie), odo = screen.state().sheets.find(x => x.id === "hero-odo-01");
+  assert.equal(odo && odo.owner, "Anna");
+  assert.equal((await ask(undefined, "GET", "/api/games/running"))[0], 401);
 });
 
 test("a hero in a campaign of one's own: offered in its games, each time a new hero; built-in campaigns refuse", { timeout: 240000 }, async t => {

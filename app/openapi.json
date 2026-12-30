@@ -8693,7 +8693,7 @@
             "$ref": "#/components/responses/MethodNotAllowed"
           }
         },
-        "x-auth-need": "dm"
+        "x-auth-need": "player"
       }
     },
     "/api/join": {
