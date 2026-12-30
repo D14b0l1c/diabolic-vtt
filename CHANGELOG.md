@@ -104,6 +104,7 @@ Campaign packs have their own versions and notes in their folders under `campaig
 
 ### Fixed
 
+- A token a player puts down is a player token in plain sight: monster, villain, NPC and hidden tokens are the DM's to place, on the server as on the player's screen.
 - A secret roll and the DM's own DM-only lines are sent to the DM's screen alone, also when a player's screen has joined under the DM's name.
 - The DM's **Secret (DM only)** box in Chat works again: a roll made while it is ticked is shown to the DM alone. It had no effect, because the passphrase field of the join screen had the same id.
 - A DM who reloads the page quickly no longer gets a page error while the page is still loading: the first state is drawn once every part of the page is there.
