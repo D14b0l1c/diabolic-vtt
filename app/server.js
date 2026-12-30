@@ -3625,8 +3625,8 @@ function broadcastState() { if(typeof combatMovement!=="undefined")combatMovemen
 // who may see a chat entry: public, DM-only (secret rolls), to the DM, private to people, or a group
 function canSee(e, c) {
   if (e.hero) { const sh = state.sheets.find(s => s.id === e.hero); return c.dm || (!!sh && ownHero(c, sh)); }
+  if (e.secret) return c.dm; // before the writer's name: a player's screen joined under the DM's name is still a player's
   if (e.who && e.who === c.name) return true;
-  if (e.secret) return c.dm;
   if (e.toDM) return c.dm;
   if (e.to) return e.to.includes(c.name);
   if (e.group) { const g = state.groups.find(g => g.id === e.group); return !!g && g.members.includes(c.name); }
@@ -8596,7 +8596,8 @@ function act(a) {
       break;
     }
     // a message or a plain roll changes nothing the screens draw from the state, but it is part of the saved game
-    case "chat": if (clean(a.text, 500)) { chat({ who, text: clean(a.text, 500), ...channel(a) }); save(); } return;
+    // (the DM's own line for the DM alone is the DM's secret: a line to the DM is otherwise shown to the name that wrote it)
+    case "chat": if (clean(a.text, 500)) { const ch = channel(a); chat({ who, text: clean(a.text, 500), ...ch, ...(dm && ch.toDM ? { secret: true } : {}) }); save(); } return;
     case "group": {
       const name = clean(a.name, 30), members = [...new Set([who, ...(Array.isArray(a.members) ? a.members : []).map(m => clean(m)).filter(Boolean)])].slice(0, 12);
       if (!name || members.length < 2) return;
@@ -8643,7 +8644,7 @@ function act(a) {
       if (use) { why = [why, `+1${use.die} effect ${effectName(use.e)}`].filter(Boolean).join("; "); reply = { message: `${effectName(use.e)}: +1${use.die} added (${effectUses(use.e).words}).` }; }
       if (r) {
         if (rules && rules.autoFail) r.autoFail = rules.autoFail;
-        const entry = { who, roll: r, label: told, ...(why ? { why } : {}), secret: hush, ...channel(a) };
+        const ch = channel(a), entry = { who, roll: r, label: told, ...(why ? { why } : {}), secret: hush || (dm && !!ch.toDM), ...ch };
         if (ctx && typeof effectRollMade === "function") effectRollMade(ctx, r, entry, use); // a bonus die may still be added after it (effectUse rollId)
         chat(entry); if (!hush) effectSecretNote(label || "A roll", rules);
         // on the hero's own turn an attack roll, or the damage of a cantrip the target saves against, is its action

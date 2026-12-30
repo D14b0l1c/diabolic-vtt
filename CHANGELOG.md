@@ -92,6 +92,7 @@ Campaign packs have their own versions and notes in their folders under `campaig
 
 ### Fixed
 
+- A secret roll and the DM's own DM-only lines are sent to the DM's screen alone, also when a player's screen has joined under the DM's name.
 - The DM's **Secret (DM only)** box in Chat works again: a roll made while it is ticked is shown to the DM alone. It had no effect, because the passphrase field of the join screen had the same id.
 - When a game uses another version of a homebrew collection, or no longer has an entry, the DM and the player are told which numbers of a hero will change with its next save. They changed without a word.
 - After a restart, a hero that had eaten candy could lose what its homebrew things give in the copy under the saved heroes; the hero in the game was right. A saved hero also keeps those things while their collection is switched off.
