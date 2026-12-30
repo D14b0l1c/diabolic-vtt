@@ -44,6 +44,8 @@ test("the monster panel shows what its scaled creatures on this map fight with, 
   vm.runInContext(client("creature-profile-view.js"), ctx);
   const out = ctx.CreatureProfileView.scaledHere({ name: "Ice Imp" }, (expr, label, text) => `[${expr}|${label}|${text}]`);
   assert.equal(out.split("mp-scaled").length, 2); assert.match(out, /Ice Imp 1, Ice Imp 2</); assert.match(out, /52 HP · AC 13/); const a = own.attackList[0]; assert.ok(out.includes(`[1d20${E.sign(a.bonus)}|${a.name} to hit|`), out); assert.ok(out.includes(`[${a.expr}|${a.name} damage|`), out);
+  ctx.state.tokens[1].hpMax = 100; const two = ctx.CreatureProfileView.scaledHere({ name: "Ice Imp" }, () => "");
+  assert.match(two, /Ice Imp 1<\/b> <span class="kind">52 HP/); assert.match(two, /Ice Imp 2<\/b> <span class="kind">100 HP/, "one that the DM changed stands by itself"); ctx.state.tokens[1].hpMax = 52;
   ctx.catalog.monsters[0].pack = false; assert.match(ctx.CreatureProfileView.scaledHere({ name: "Ice Imp" }, () => ""), /Ice Imp 1, Ice Imp 2</, "a Halloween monster has no profile of the campaign's own");
   assert.equal(ctx.CreatureProfileView.scaledHere({ name: "Snow Bear" }, () => ""), "");
   assert.match(client("monsters.js"), /CreatureProfileView\.scaledHere\(m, r\)/);
