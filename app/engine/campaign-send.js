@@ -70,11 +70,11 @@ const PICTURE = /\.(png|jpe?g|webp|gif)$/i, MAP = /^(.+) map\.(png|jpe?g|webp|gi
 const SETTINGS = [["title", "title"], ["description", "description"], ["ruleset", "rules"], ["visionAtStart", "vision at the start"], ["features", "features"], ["theme", "colours"]];
 const hasManifest = dir => fs.existsSync(at(dir, "campaign.json"));
 const settingsOf = dir => { const { title, description, ruleset, features, visionAtStart, theme } = Creator.getSettings(dir); return { title, description, ruleset, features, visionAtStart, theme }; };
-// a campaign without a campaign.json (the Halloween campaign) plays with everything on, and says nothing of its title: the game's is not another one
+// a campaign without a campaign.json (the Halloween campaign) plays with everything on, and has no description; it says nothing of its title: the game's is not another one
 function settingsThere(dir, mine) {
   if (hasManifest(dir)) return settingsOf(dir);
   const { ruleset, features, visionAtStart } = CampaignManifest.unwritten({ id: "x", title: "x" }); let theme = null; try { theme = CampaignTheme.loadTheme(dir); } catch {}
-  return { ...mine, ruleset, features, visionAtStart, theme: theme ? { name: theme.name || "", colors: { ...theme.colors } } : null };
+  return { ...mine, description: "", ruleset, features, visionAtStart, theme: theme ? { name: theme.name || "", colors: { ...theme.colors } } : null };
 }
 function settings(from) {
   if (!hasManifest(from)) return [];

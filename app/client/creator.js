@@ -352,7 +352,7 @@
       if (!f) return say("Choose a map picture first.", true);
       return run(async () => { const r = await fetch("/api/map-upload", { method: "POST", headers: headers({ "Content-Type": f.type || "application/octet-stream", "X-Map-Name": name }), body: f }); if (!r.ok) throw new Error((await (typeof refusalText==="function"?refusalText:x=>x.text())(r)) || "The map could not be uploaded."); }, "Map uploaded. Open it in the Map Builder to set it up.");
     }
-    if (act === "mapBuilder") { close(); if (playing() && typeof DmModes === "object") { DmModes.change(true); } // asked for here, the building tools show in this game until the DM goes back to playing
+    if (act === "mapBuilder") { close(); if (typeof DmModes === "object") { if (playing()) DmModes.change(true); else DmModes.set("build", "click"); } // asked for here, the building tools show in a game being played until the DM goes back to playing
       if (typeof jumpTo === "function") jumpTo(d.url); const t = document.querySelector('button[data-tab="map"]'); if (t) t.click(); return; }
     if (act === "mapDelete") { if (!confirm("Remove the map " + d.name + "? Tokens on it go with it.")) return; return run(async () => { const r = await fetch("/api/map-manage", { method: "POST", headers: headers({ "Content-Type": "application/json" }), body: JSON.stringify({ type: "delete", url: d.url }) }); if (!r.ok) throw new Error((await (typeof refusalText==="function"?refusalText:x=>x.text())(r)) || "The map could not be removed."); }, "Map removed."); }
     if (act === "creatureEdit") {
