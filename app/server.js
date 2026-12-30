@@ -7125,7 +7125,7 @@ function pushAway(from, m, feet) {
 var Powers = require("./engine/play-powers.js").create({
   state: () => state, roll, d20Plus, say: fightSay, grid: fightGrid, feet: EncounterPlay.feet, clear: (a, b) => clearLine(a, b), isFoe: t => isFoeToken(t), standing, heroSheetOf, spoken,
   capital: EncounterPlay.capital, harm: EncounterPlay.harm, derived: fightDerived, featsOf: sh => HeroOptions.feats(sh, fightDerived(sh)), uses: powerUses, heal: healHero, hurt: hurtHero,
-  hurtMonster, numbers: monsterNumbers, ready: monsterReady, conditionRoll: (...a) => conditionRoll(...a), saveBonus: (sh, a) => require("./client/hero-cues.js").checkBonus(sh, "save", a),
+  hurtMonster, taken: (m, n, type) => villainTaken(m, n, type, {}), numbers: monsterNumbers, ready: monsterReady, conditionRoll: (...a) => conditionRoll(...a), saveBonus: (sh, a) => require("./client/hero-cues.js").checkBonus(sh, "save", a),
   checkBonus: (sh, a, s) => heroBonus(sh, a, s), holds: (by, name) => ((concentrationTable().by["sheet:" + by] || {}).name === name), screenOf: id => screenOf(id), sheetToken: sh => sheetToken(sh),
   canReact: o => canReact(o), prompt: ask => { settleBlast(); state.pendingHit = { id: crypto.randomUUID(), at: Date.now(), ...ask }; return { message: "Waiting for a hero to choose." }; },
   monsterDone: (...a) => monsterDone(...a), monsterGo: a => monsterGo(a), monsterL: () => monsterL(), ease: (t, n) => eased(t, n),
@@ -7200,7 +7200,7 @@ var ImprovPlay = require("./engine/improvised-play.js").create({
   },
   hurt: (t, n, type) => {
     const sh = heroSheetOf(t); if (sh) { const took = Powers.lessen(sh, n, type); sh.rev = (sh.rev || 0) + 1; return took ? `${sh.name} takes ${took} ${type} damage.${hurtHero(sh, took)}` : `${sh.name} is not hurt.`; }
-    monsterReady(t); const got = EncounterPlay.harm(n, type, monsterNumbers(t).defenses); return `${EncounterPlay.capital(spoken(t))} ${got.amount ? `takes ${got.amount} ${type} damage.` + hurtMonster(t, got.amount) : "is not hurt."}`;
+    monsterReady(t); const got = EncounterPlay.harm(villainTaken(t, n, type, {}), type, monsterNumbers(t).defenses); return `${EncounterPlay.capital(spoken(t))} ${got.amount ? `takes ${got.amount} ${type} damage.` + hurtMonster(t, got.amount) : "is not hurt."}`;
   },
   condition: (t, cond, rounds, by) => {
     const sh = heroSheetOf(t), name = sh ? sh.name : EncounterPlay.capital(spoken(t)), immune = sh ? require("./engine/save-rules.js").immune(fightDerived(sh), cond, { source: "" }) : ((monsterNumbers(t).defenses || {}).conditionImmunities || []).some(c => String(c).toLowerCase() === cond);
