@@ -4105,6 +4105,9 @@ function initDrop(it, gone) {
   if (next) it.turn = kept.indexOf(next);
   else { it.turn = 0; it.round = (Number(it.round) || 1) + 1; }
   newTurn(kept[it.turn], it); // its turn starts now, as in initStep
+  // and what comes at the start of a turn comes, once for that turn of that round (o.began, as in initStep)
+  const room = typeof Powers !== "undefined" ? Object.keys(state.init).find(m => state.init[m] === it) : null, o = kept[it.turn];
+  if (room) { if (typeof scaledRegain === "function") scaledRegain(o, it.round); if (!(o.began >= it.round)) { o.began = it.round; Powers.turnStart(room, o); } }
 }
 // Ends the fight of one room: what lasts until the end of a fight ends for every token there.
 function endFight(map) {
