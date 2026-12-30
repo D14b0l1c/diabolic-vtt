@@ -21,6 +21,9 @@ That includes the program code that plays a campaign's own rules, with the
 names, numbers and short messages written in it. SRD-derived material, including
 rules data inside the software, remains under CC BY 4.0 (see LICENSE-SRD.md).
 Third-party material keeps its own license terms (see THIRD-PARTY-NOTICES.md).
+The community homebrew in homebrew/ belongs to its creators, is included with their
+permission and is covered neither by this license nor by the MIT License: see the
+LICENSE.md in each creator's folder.
 The MIT license of the software does not make the campaign content available for
 commercial use.
 

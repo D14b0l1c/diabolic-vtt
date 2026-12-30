@@ -6,6 +6,10 @@ Campaign packs have their own versions and notes in their folders under `campaig
 
 ## [Unreleased]
 
+### Added
+
+- **Community homebrew** ([collections](homebrew/README.md)): magic items, spells, creatures and more by Icearrow Games, Dungeon Masters Lair and The Forgotten Guild, included with their permission, as files for the Homebrew panel. The work belongs to its creators.
+
 ### Fixed
 
 - **Add or change while you play:** the game no longer takes a DM who works in the Campaign Creator or a map editor for one who has gone. After a minute it went on by itself and could end the DM's fight.

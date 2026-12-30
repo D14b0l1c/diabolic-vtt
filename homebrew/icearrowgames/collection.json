@@ -1,0 +1,941 @@
+{
+  "format": "diabolic-vtt-homebrew",
+  "schemaVersion": 1,
+  "source": {
+    "id": "icearrowgames",
+    "name": "Icearrow Games Homebrew",
+    "author": "Icearrow Games",
+    "url": "https://www.instagram.com/icearrowgames/"
+  },
+  "packVersion": "1.0.0",
+  "ruleset": "5e-2014",
+  "license": {
+    "id": "LicenseRef-Creator-Permission",
+    "attribution": "Created by Icearrow Games. Used with permission. Original creator: https://www.instagram.com/icearrowgames/",
+    "redistribution": "not-allowed"
+  },
+  "entries": [
+    {
+      "kind": "magic-item",
+      "id": "ring-of-bones",
+      "name": "Ring of bones",
+      "data": {
+        "type": "Ring",
+        "category": "ring",
+        "rarity": [
+          "rare"
+        ],
+        "attunement": true,
+        "text": "While wearing this ring you receive the following benefits:\n\n+1 to the DC of your necromancy spells\n\nResistance to necrotic damage\n\nCreated by Icearrow Games. Original post: https://www.instagram.com/p/CNqi5Tahzjo/"
+      }
+    },
+    {
+      "kind": "magic-item",
+      "id": "shatter-rune",
+      "name": "Shatter Rune",
+      "data": {
+        "type": "Weapon (sword)",
+        "category": "weapon",
+        "rarity": [
+          "rare"
+        ],
+        "attunement": true,
+        "damageBonus": 1,
+        "attackBonus": 1,
+        "text": "You gain a +1 bonus to attack and damage rolls made with this magic weapon. The bonus increases to +3 when you use the sword to attack a construct.\n\nOnce per long rest, on a successful hit against a construct, the weapon can cause extra 2D10 force damage.\n\nCreated by Icearrow Games. Original post: https://www.instagram.com/p/CRGKHLnL70y/"
+      }
+    },
+    {
+      "kind": "magic-item",
+      "id": "the-defender",
+      "name": "The defender",
+      "data": {
+        "type": "Weapon (L sword)",
+        "category": "weapon",
+        "rarity": [
+          "rare"
+        ],
+        "attunement": true,
+        "damageBonus": 1,
+        "attackBonus": 1,
+        "text": "You gain a +1 bonus to attack and damage rolls made with this magic weapon. You have +2 AC against atacks made from fifteen feet or more of you\n\nCreated by Icearrow Games. Original post: https://www.instagram.com/p/CROaCfcr4Zr/"
+      }
+    },
+    {
+      "kind": "magic-item",
+      "id": "greater-ring-of-shattering",
+      "name": "Greater Ring of shattering",
+      "data": {
+        "type": "Wondrous item",
+        "category": "wondrous item",
+        "rarity": [
+          "very rare"
+        ],
+        "attunement": true,
+        "text": "Additionally, the most outstanding members of the liberation army assault troops were rewarded with the most sublime works of the artisans who created the rings. The bearer of the ring gains the following benefits.\n\nAttacks with melee weapons held in the same hand as the ring of shattering ignore the immunities and resistances of any construct.\n\nThe ring can cast the spells “Shatter” and “shield” once\nThe ring regains this uses after a long rest\n\nCreated by Icearrow Games. Original post: https://www.instagram.com/p/Chok3tKsN0P/"
+      }
+    },
+    {
+      "kind": "magic-item",
+      "id": "the-spellbook-of-holding",
+      "name": "The Spellbook of Holding",
+      "data": {
+        "type": "Wondrous item",
+        "category": "wondrous item",
+        "rarity": [
+          "uncommon"
+        ],
+        "text": "tome with intricate spells engraved on its cover. It stores spell components, freeing up space in your adventuring pack. Simply speak the spell name to release its components and cast your magic.\n\nThe wizards of the sorcery tower grant one of these items to all of their students who surpass their first year.\n\nCreated by Icearrow Games. Original post: https://www.instagram.com/p/CoB7BfqMDJT/"
+      }
+    },
+    {
+      "kind": "magic-item",
+      "id": "brooch-of-northwood",
+      "name": "brooch of Northwood",
+      "data": {
+        "type": "Wondrous item",
+        "category": "wondrous item",
+        "rarity": [
+          "uncommon"
+        ],
+        "text": "This brooch represents the noble part of the city of Northwood that is dedicated to the exploitation of wood from the surrounding forest. It is said that this forest is enchanted and therefore a controlled felling of trees can have an inexhaustible supply of wood.\n\nThe bearer of the Northwood brooch always knows which way the town of Northwood is. Which makes it virtually impossible for him to get lost in the enchanted forest.\n\nThe wielder also gains advantage on checks to find food and hide in wooded environments.\n\nCreated by Icearrow Games. Original post: https://www.instagram.com/p/CokjHFKLglv/"
+      }
+    },
+    {
+      "kind": "magic-item",
+      "id": "steelheart-cuirass",
+      "name": "Steelheart cuirass",
+      "data": {
+        "type": "Wondrous item",
+        "category": "wondrous item",
+        "rarity": [
+          "rare"
+        ],
+        "text": "Sometimes the properties of a wondrous item are not given by its magical nature, sometimes it is the sum of the work of incredible artisans who have worked the most exquisite materials.\n\nSteelheart cuirass is a heavy armor made out of a chainmail with an heavily ornated Breastplate perfectly attached. this armor does not give disadvantage to stealth checks and provides 18AC. Due to the rarity of its materials and the complexity of its design, the market cost of this piece starts from a minimum of 20.000 gold pieces.\n\nCreated by Icearrow Games. Original post: https://www.instagram.com/p/Cpu_esMNzVa/"
+      }
+    },
+    {
+      "kind": "magic-item",
+      "id": "arcane-brooch",
+      "name": "Arcane Brooch",
+      "data": {
+        "type": "Wondrous item",
+        "category": "wondrous item",
+        "rarity": [
+          "uncommon"
+        ],
+        "text": "This cloak brooch contains a crystal that resonates in the proximity of other magical effects, emitting a small hum that is only perceptible to the wearer. in the same way, in contact with a magical object it will emit a faint luminescence that will reveal the school of the magical effect.\n\nCreated by Icearrow Games. Original post: https://www.instagram.com/p/CqNxfiAtFtH/"
+      }
+    },
+    {
+      "kind": "magic-item",
+      "id": "phoenix-feather-charm",
+      "name": "Phoenix feather charm",
+      "data": {
+        "type": "Wondrous item",
+        "category": "wondrous item",
+        "rarity": [
+          "rare"
+        ],
+        "text": "“you left me for dead! It will be your last mistake, bounty hunter”\n- Darren the sober\n\nA phoenix feather can result in enormous protection for its wearer if attached to a protective talisman. the bearer receives the following benefits:\n\n- Every time you start making death saves, your first failure counts as success\n\n- If you stay at 0HP during 1minute you regain 1HP. If you regain HP this way the charm turns into ashes.\n\nCreated by Icearrow Games. Original post: https://www.instagram.com/p/CqSPto_s7HC/"
+      }
+    },
+    {
+      "kind": "magic-item",
+      "id": "mistshadow",
+      "name": "Mistshadow",
+      "data": {
+        "type": "Wondrous item",
+        "category": "wondrous item",
+        "rarity": [
+          "very rare"
+        ],
+        "attunement": true,
+        "baseItem": {
+          "kind": "weapon",
+          "ids": [
+            "dagger"
+          ]
+        },
+        "attackBonus": 1,
+        "damageBonus": 1,
+        "text": "The blade of this dagger has a pattern that makes it appear as if a thin mist is sliding over a dark steel blade. For combat purposes, this weapon is a +1 dagger. A wielder bound to Mistshadow can spend 10 feet of their movement to have the dagger magically returned to their hand. During midnight, the character attuned to the dagger will be able to see through it for one hour.\n\nMistshadow comes with 2 charges. The wielder can spend a charge to teleport to the dagger’s location as long as both are on the same plane of existence and the moon is in the sky at the dagger’s location.\nThe charges are recovered with a simple ritual on the following full moon night.\n\nCreated by Icearrow Games. Original post: https://www.instagram.com/p/CqVOvUjs1Fl/"
+      }
+    },
+    {
+      "kind": "magic-item",
+      "id": "boots-of-diversion",
+      "name": "Boots of diversion",
+      "data": {
+        "type": "Wondrous item",
+        "category": "wondrous item",
+        "rarity": [
+          "uncommon"
+        ],
+        "text": "It is said that these boots originally belonged to a scoundrel who gave justice the slip for years. I personally got them in a poker game.....\n\nThese boots have a very peculiar and recognizable click sound. When their owner decides, they stop making noise and project this heeling at a nearby point, thus giving disadvantage in any checks to follow the trail of whoever wears this shoe if visual contact is lost with him.\n\nThe boots also have a “misty step” charge that recharges every full moon. This spell can be cast normally or as a reaction to taking damage.\n\nCreated by Icearrow Games. Original post: https://www.instagram.com/p/Cqx96bZted8/"
+      }
+    },
+    {
+      "kind": "magic-item",
+      "id": "dahe-collar",
+      "name": "Dahe collar",
+      "data": {
+        "type": "Wondrous item",
+        "category": "wondrous item",
+        "rarity": [
+          "rare"
+        ],
+        "text": "The Dahé house is known for having a large number of servers. Most of these are not subjugated by any spell, since their teachers greatly enjoy the frustration and despair that the loss of freedom entails, even with this, for the closest assistants to each noble Dahe these magical devices have been created that guarantee the good performance of the tasks as well as the reliability of the subjects.\n\nThe Dahe necklace is a cursed item, which can only be removed with a remove curse spell. The wearer of the necklace has disadvantage on all saving throws against the enchantment school. The necklace is placed in a ritual where the tasks and the attitude that the recipient of the necklace will have to exhibit are intoned. from then on, the necklace will have the same effect as the “Geas” spell.\n\nCreated by Icearrow Games. Original post: https://www.instagram.com/p/CrdkMMWNvPz/"
+      }
+    },
+    {
+      "kind": "magic-item",
+      "id": "arcane-contract",
+      "name": "Arcane contract",
+      "data": {
+        "type": "Wondrous item",
+        "category": "wondrous item",
+        "rarity": [
+          "uncommon"
+        ],
+        "text": "An arcane contract can only be signed by a creature that is not charmed and willingly agrees to sign it. although if the subject has been persuaded by non-magical coercion methods it will work.\n\nA pact signed in an arcane contract is sealed, and whoever breaks it will receive a terrible curse.\n\nThe subject who has broken the deal will see up to 3 of its results changed to a natural 1 when the DM considers it.\n\nCreated by Icearrow Games. Original post: https://www.instagram.com/p/CrlYnj1tZOl/"
+      }
+    },
+    {
+      "kind": "magic-item",
+      "id": "zutan-fruit",
+      "name": "Zutan fruit",
+      "data": {
+        "type": "Wondrous item",
+        "category": "wondrous item",
+        "rarity": [
+          "very rare"
+        ],
+        "text": "The fruit of the zutan resembles a huge peach, extremely aromatic and smooth in texture. A zutan tree bears only between 1 and three fruits a year, these are kept suitable for consumption without the need for additional means of preservation for a year. A zutan fruit is extremely invigorating and consuming it will bring comfort to those who enjoy this delicacy.\n\nWhoever has ingested at least 1/4 piece of zutan will consider his next short rest as a long rest. this serving also meets all the nutritional needs for an entire day..\n\nIf a creature is large in size, it will need to ingest the entire piece.\n\nCreated by Icearrow Games. Original post: https://www.instagram.com/p/CroI0BgtyxU/"
+      }
+    },
+    {
+      "kind": "magic-item",
+      "id": "rhas-party-mask",
+      "name": "Rhas party mask",
+      "data": {
+        "type": "Wondrous item",
+        "category": "wondrous item",
+        "rarity": [
+          "uncommon"
+        ],
+        "text": "The Aelvani of House Rhas are famous for their festivals. In them it is mandatory to wear one of these masks to be able to attend. This makes the meeting more interesting and fun.\n\nWhen someone wears a festive mask of the Rhas, their appearance changes, randomly appearing as another creature. this creature will always be humanoid and will have approximately the volume of the bearer, varying in height by no more than 15 centimeters and weight by no more than 20 kilos. The mask will camouflage the wearer’s voice making it fit coherently with their new appearance and will do the same with their clothing. Once activated, the skin will always represent the same character for half a year. With the festival of the equinox, the mask will change its projection.\n\ninteracting with the illusion will allow you to recognize that it is an illusion, but will not fade the effect or allow you to see through it.\n\nCreated by Icearrow Games. Original post: https://www.instagram.com/p/CsDk8v-NzGF/"
+      }
+    },
+    {
+      "kind": "magic-item",
+      "id": "ring-of-shadows",
+      "name": "Ring of shadows",
+      "data": {
+        "type": "Wondrous item",
+        "category": "wondrous item",
+        "rarity": [
+          "uncommon"
+        ],
+        "text": "This ring is a thin band of silver if light falls on it. When the light is dim it begins to darken and being away from direct light it is wrapped in dense shadows that flow over its surface.\n\nThe wearer of the “ring of shadows” will gain the following ability:\n\nWhen you use your “hide” ability in an unlit environment you can additionally perform a 10 foot move.\n\nSimilarly, by spending a bonus action, the ring will obscure a small hand-held object making it difficult to perceive. which will give advantage in any roll to hide that object from the sight of others while held by the character.\n\nCreated by Icearrow Games. Original post: https://www.instagram.com/p/CswLxKdNuT2/"
+      }
+    },
+    {
+      "kind": "magic-item",
+      "id": "crusader-lock",
+      "name": "Crusader Lock",
+      "data": {
+        "type": "Wondrous item",
+        "category": "wondrous item",
+        "rarity": [
+          "very rare"
+        ],
+        "text": "This lock has a hole that is not connected to anything. The opening mechanism is locked within its Ithilanium shell and will only react if a character uses their “lay on hands” ability to heal the lock for 1HP, at which point the lock will open.\n\nPicking this lock in any other way entails a check with burglar’s tools. The opening test for this lock as well as the breaking test is DC20 and if it is not dispelled it has a permanent “arcane lock” spell on top of that.\n\nCreated by Icearrow Games. Original post: https://www.instagram.com/p/CuCWweSMUc8/"
+      }
+    },
+    {
+      "kind": "magic-item",
+      "id": "ring-of-water-domain",
+      "name": "Ring of water domain",
+      "data": {
+        "type": "Wondrous item",
+        "category": "wondrous item",
+        "rarity": [
+          "very rare"
+        ],
+        "attunement": true,
+        "text": "This glowing band resembles light passing throw the oceans water. Its made out of a single gemstone and if you stare at it might seem like its fluid and slowly moving arount it wearers finger. The ring of water domain grats its bearer the following benefits:\n\n- Can breath underwater and has a swimming speed of 60 feet. can also walk over water with a speed of 40 feet propeled by the mass of watter itself.\n\n- Any water elemental that wants to make an attack roll against the wearer of the ring must succed on a WIS saving throw DC14 or will not be able to perform the attack.\n\n- Can cast create/destroy water up to 3 times. you regain the uses once you finish a long rest.\n\nCreated by Icearrow Games. Original post: https://www.instagram.com/p/Cu7F4Q5NfKx/"
+      }
+    },
+    {
+      "kind": "magic-item",
+      "id": "ithilanium-earings",
+      "name": "Ithilanium Earings",
+      "data": {
+        "type": "Wondrous item",
+        "category": "wondrous item",
+        "rarity": [
+          "common"
+        ],
+        "text": "Ithilanium is a difficult material to work with but it gives rise to exceptional results. it can be threaded into fine filaments that are very slightly repelled by magical effects in the environment. In Enor’s empire, it is common to see wealthy or adventurers wearing earrings with feathers made of ithilanium. When its wearer gets used to them, he is able to perceive the presence of magical effects like someone who feels a breeze.\n\nThe bearer will be able to make a DC18 Perception check, subtracting 1 from the difficulty for each level of the spell cast or present. If you exceed it, you will notice the earrings moving without any draft and this will mean the presence of a magical aura..\n\nCreated by Icearrow Games. Original post: https://www.instagram.com/p/Cu9lB4XN8ah/"
+      }
+    },
+    {
+      "kind": "magic-item",
+      "id": "wrath-of-gea",
+      "name": "wrath of gea",
+      "data": {
+        "type": "Wondrous item",
+        "category": "wondrous item",
+        "rarity": [
+          "very rare"
+        ],
+        "attunement": true,
+        "baseItem": {
+          "kind": "weapon",
+          "ids": [
+            "greatsword"
+          ]
+        },
+        "attackBonus": 1,
+        "damageBonus": 1,
+        "text": "Just as a flower is not made for war, a sword is not forged for peace. ---Mnemerron, Archidruid\n\nThis +1 Greatsword has been created using a crystalline core from the depths of the Deepstone mines, water from the lakes of the Northwood grove, forged with the spirit fire of megiddo and tempered by the breath of a silver dragon.\n\nWhile attuned to this weapon you know the spell moonbeam and can cast it once. you regain this use once you finish a long rest.\n\nAs an action, the wielder of the blade can ram it into the ground, dispelling any effects of “Desecrated ground” and “entangle” within 30 feet..\n\nIf the weapon stays stuck in the ground, within an hour it will sprout flowers in a 60 foot radius if the ground allows it. In 6 hours, the sword will have transformed into a huge fruit tree with a dozen ripe fruits that can each feed an adult individual as a complete meal.\nIts branches and roots will have comfortable shapes to make hammocks and shelter up to 6 people and protect them from the weather. Wild beasts may appear seeking shelter, but they instinctively know that this is a sacred place and will not attack anyone sheltered in the area with flowers as if it were a sactuary spell.\n\nThe wielder of the blade will be able to call the power of the elements up to 3 times, these charges are recovered with a long rest. When a charge is spent as a bonus action, the wielder gains resistance to a type of element and the sword now adds +2d6 damage of that element for one minute.\n\nCreated by Icearrow Games. Original post: https://www.instagram.com/p/CvXqbBUtX0e/"
+      }
+    },
+    {
+      "kind": "magic-item",
+      "id": "moonshard",
+      "name": "Moonshard",
+      "data": {
+        "type": "Short sword",
+        "category": "weapon",
+        "rarity": [
+          "very rare"
+        ],
+        "baseItem": {
+          "kind": "weapon",
+          "ids": [
+            "shortsword"
+          ]
+        },
+        "attackBonus": 1,
+        "damageBonus": 1,
+        "text": "This +1 short swords are carved from a shard of a gem known as “Isara’s Tear”. The story tells that before abandoning Aio, Isara shed a single tear, she poured all her emotions into it and delivered them to the world, so when all the creatures on creation could know the emotions, the goddess of secrets could finally forget them. the tear then remained as a memory of the container of that which elevated us to divine knowledge.\n\nWhen hitted by moonshard, the target will hardly feel any pain. If the weapon lands a killing blow, the target will die feeling just peace. Also, when Moonshard hits a target, you get to know the most intense feeling that the target is experiencing right now. (a general concept like: hate, envy, despair, love, guilt, revenge... etc)\n\nCreated by Icearrow Games. Original post: https://www.instagram.com/p/CvmWXPNM8T_/"
+      }
+    },
+    {
+      "kind": "magic-item",
+      "id": "hurmbrand",
+      "name": "Hurmbrand",
+      "data": {
+        "type": "Weapon",
+        "category": "weapon",
+        "rarity": [
+          "very rare"
+        ],
+        "text": "Hurmbrand, also known as Aether Cleavers, are weapons enchanted by the wizards of Orenheim. They draw on residual energy left in the environment each time a spell is cast, bathing its blade in crackling energy that lingers on the edge for a moment.\n\nTo receive this enchantment, the weapon must already be a +1 weapon and typically applies to hand axes, although highland craftsmen have also crafted swords and greatswords.\n\nWhen a spell is cast within 15 feet of a Hurmbrand, the Hurmbrand collects arcane residue and gains +1 thunder damage for 3 turns. Each time a new spell is cast, the Hurmbrand gains one additional point of damage and the duration of the charges is renewed. The simpler Hrumbrand has a cap of +5 additional damage points.\n\nCreated by Icearrow Games. Original post: https://www.instagram.com/p/Cv7Tudws3Tt/"
+      }
+    },
+    {
+      "kind": "magic-item",
+      "id": "helm-of-command",
+      "name": "Helm of command",
+      "data": {
+        "type": "wondrous item",
+        "category": "wondrous item",
+        "rarity": [
+          "uncommon"
+        ],
+        "text": "Although the front of this helmet is completely opaque, it allows the wearer to see perfectly through it. The helmet also makes the wearer’s voice unrecognizable to others. Which comes in handy for tax collectors or some particularly cruel squad captains.\n\nWhile it is worn, whenever its wearer succeeds an Intimidate check on an opponent, they will have advantage on their next attack against them. After performing this buff attack, you will not be able to benefit from this ability again until you finish a short rest.\n\nIts bearer has advantage on persuasion and intimidation checks against any creature belonging to the same organization/army and with lower rank on it.\n\nCreated by Icearrow Games. Original post: https://www.instagram.com/p/CwF50L_t-ym/"
+      }
+    },
+    {
+      "kind": "magic-item",
+      "id": "crown-of-the-ashen-queen",
+      "name": "Crown of the ashen queen",
+      "data": {
+        "type": "wondrous item",
+        "category": "wondrous item",
+        "rarity": [
+          "rare"
+        ],
+        "text": "This tiara made of extremely light steel and has a brilliant ruby that shines incandescently. When the crown is worn, a halo of embers and flames crown the individual who wears it.\n\nWhenever the wearer of the crown casts a spell that deals fire damage, the wearer gains temporary HP equal to the spell’s level plus her proficiency bonus. Whenever the bearer receives a melee attack while she has any of these temporary hit points, his attacker takes 1D6 fire damage.\n\nThe wearer of the crown has advantage on Intimidation rolls. and advantage on any saving throws against fear effects.\n\nCreated by Icearrow Games. Original post: https://www.instagram.com/p/CwNe9N0tMW7/"
+      }
+    },
+    {
+      "kind": "magic-item",
+      "id": "band-of-arcane-warding",
+      "name": "Band of arcane warding",
+      "data": {
+        "type": "wondrous item",
+        "category": "wondrous item",
+        "rarity": [
+          "rare"
+        ],
+        "text": "These magical silver rings have a brilliant sapphire set in them. Made by the priests who worship Isara, they are given to their clerics and allied magicians to give them protection on their journeys.\n\nThe wearer of one of these rings can spend his reaction to reduce any damage he is going to take by an amount equal to the highest level spell among his prepared and unspent spells. You regain the use of this ability each time you finish a long rest.\n\nAny priest of Isara will identify a bearer of this ring as someone who should be given shelter and protection.\n\nCreated by Icearrow Games. Original post: https://www.instagram.com/p/CwSel9CrHge/"
+      }
+    },
+    {
+      "kind": "magic-item",
+      "id": "stalwart-striders",
+      "name": "Stalwart Striders",
+      "data": {
+        "type": "wondrous item",
+        "category": "wondrous item",
+        "rarity": [
+          "uncommon"
+        ],
+        "text": "Embedded with the essence of equilibrium, the boots anchor the wearer’s steps, ensuring stability even in the face of the most tumultuous terrain or unexpected blows. Whether on treacherous ice, slippery slopes, or amidst chaotic battles, the Stalwart Striders serve as an unyielding foundation against the pull of gravity’s whims.\n\nThe wearer of these boots has advantage on all saving throws to avoid falling prone.\n\nAs a side effect, the boots give the wearer a very elegant walk and an advantage in performance checks related to dance.\n\nCreated by Icearrow Games. Original post: https://www.instagram.com/p/CwaiIhHN-Fb/"
+      }
+    },
+    {
+      "kind": "magic-item",
+      "id": "elixir-of-quickrest",
+      "name": "Elixir of Quickrest",
+      "data": {
+        "type": "wondrous item",
+        "category": "wondrous item",
+        "rarity": [
+          "very rare"
+        ],
+        "text": "As you unstopper the vial, a faint aroma of wildflowers dances on the air, soothing your senses. When consumed, the elixir’s gentle magic flows through your veins, numbing your limbs and casting you into a brief, dreamlike paralysis. The world around you seems to blur, time itself holding its breath.\n\nTwo turns pass, each heartbeat a distant whisper, as if the universe itself is pausing to mend your spirit. Yet, within this tranquil stasis, an inner symphony of restoration unfolds. Wounds knit together, exhaustion ebbs away, and the burdens of the day dissolve.\n\nWhen the elixir’s effects release their tender grip, you awaken, feeling as if you’ve wandered through a realm of tranquility. Your body is rejuvenated, your mind clear, and a sense of renewed vitality courses through you. It is as if you’ve stolen a moment of rest from the embrace of time itself.\n\nOnce you drink this vial you get “Paralyzed” condition for 2 turns, at the end you have the benefits of a long rest. The next time you do a long rest you only take the bennefit of a short rest.\n\nCreated by Icearrow Games. Original post: https://www.instagram.com/p/CwiHSd9NL8L/"
+      }
+    },
+    {
+      "kind": "magic-item",
+      "id": "mirror-of-isara",
+      "name": "Mirror of Isara",
+      "data": {
+        "type": "wondrous item",
+        "category": "wondrous item",
+        "rarity": [
+          "rare"
+        ],
+        "text": "This mirror is blessed by the goddess associated with secrets, magic, and death. It possesses the unique ability to unveil the most personal secrets of those who gaze into it. These personal secrets need not be the most significant but rather those that the individual has divulged to a limited number of people or shared with only a select few.\n\nTo perform the ritual, an individual must hold the mirror and look at their reflection alongside another person. During this moment, the mirror will unveil an intimate secret held by each of the individuals reflected in it unless they pass a WIS save DC18.\n\nAdditionally, the mirror has the capacity to cast the spell “speak with the dead” when the visage of a deceased person is reflected within it. Although the body remains lifeless, the reflection of the deceased individual will articulate responses and whisper them through the silver frame.\n\nThis abilitys cannot be used again until after a long rest has been taken.\n\nCreated by Icearrow Games. Original post: https://www.instagram.com/p/Cw7s6JPN8zF/"
+      }
+    },
+    {
+      "kind": "magic-item",
+      "id": "aether-pearl",
+      "name": "Aether Pearl",
+      "data": {
+        "type": "Wondrous item",
+        "category": "wondrous item",
+        "rarity": [
+          "uncommon"
+        ],
+        "text": "This fine silver washer is set with a pearl made of solid Aether. With a word of command, the pearl vanishes so that its wearer can absorb this aether and restore some of their arcane abilities.\n\nThe geometry of the band is designed to focus ambient Aether, if allowed to sit in a location where generous amounts of aether flow, it will re-form into a bead within a day.\n\nAs an action, the wielder can speak the command word and regain one expended spell slot up to 3rd level..\n\nCreated by Icearrow Games. Original post: https://www.instagram.com/p/Cx8X15esjq7/"
+      }
+    },
+    {
+      "kind": "magic-item",
+      "id": "enorian-shield",
+      "name": "Enorian shield",
+      "data": {
+        "type": "Shield",
+        "category": "armor",
+        "rarity": [
+          "rare"
+        ],
+        "attunement": true,
+        "baseItem": {
+          "kind": "shield",
+          "ids": [
+            "shield"
+          ]
+        },
+        "acBonus": 1,
+        "text": "This +1 knight’s shield grants exceptional protection to its bearer and those allies who remain close to him.\n\nAs a reaction, the shield bearer can attempt to provide protection with an Aether barrier to all of her allies within 10 feet who are targeted by a spell, allowing them to repeat the saving throw against it. You regain use of this ability after finishing a long rest.\n\nCreated by Icearrow Games. Original post: https://www.instagram.com/p/CyBjSOpsOMr/"
+      }
+    },
+    {
+      "kind": "magic-item",
+      "id": "ring-of-cantrips",
+      "name": "Ring of cantrips",
+      "data": {
+        "type": "Ring",
+        "category": "ring",
+        "rarity": [
+          "uncommon"
+        ],
+        "text": "Whenever its wielder deals damage with a cantrip to an enemy, it adds 1 to the damage of that attack. Whenever you roll dice to deal damage with a cantrip, you can reroll the first result of 1 on each die.\n\nCreated by Icearrow Games. Original post: https://www.instagram.com/p/CyOLvvcte2e/"
+      }
+    },
+    {
+      "kind": "magic-item",
+      "id": "ring-of-shattering",
+      "name": "Ring of Shattering",
+      "data": {
+        "type": "wondrous item",
+        "category": "wondrous item",
+        "rarity": [
+          "rare"
+        ],
+        "attunement": true,
+        "text": "During the war of liberation, most of the Aelvani’s strategic enclaves were defended by golems, constructs, and beasts. The Enorian golems were created to deal with the Aelvani beasts and for fights against enemy constructs these rings were forged.\n\nThe ring bearer automatically overcomes any constructs’ resistances with any weapon wielded with the ring-bearing hand. If a construct is immune to slashing, piercing, or bludgeoning damage you may also ignore this immunity to this damage for the weapon being holded in the ring-bearing hand.\n\nThe bearer of the ring will have an advantage in social tests with any Enor soldier, but may receive awkward questions about how he achieved it if it does not appear to be by inheritance.\n\nCreated by Icearrow Games. Original post: https://www.instagram.com/p/Cyd7YNuMIUA/"
+      }
+    },
+    {
+      "kind": "magic-item",
+      "id": "amulet-of-nefaria",
+      "name": "Amulet of Nefaria",
+      "data": {
+        "type": "Wondrous item",
+        "category": "wondrous item",
+        "rarity": [
+          "rare"
+        ],
+        "attunement": true,
+        "text": "Nefaria is the name of the person responsible for the school of necromancy and the city built by the house of Viel receives the same name.\n\nWhen the wearer of Nefaria’s amulet makes an attack roll against a creature with the “frightened” status, they can roll that attack with advantage.\n\nWhen a creature with the “frightened” status must make a saving throw against one of your spells, it rolls its saving throw with disadvantage.\n\nThis amulet can be used as an arcane focus by spellcasters.\n\nCreated by Icearrow Games. Original post: https://www.instagram.com/p/Cy0pFVqM0w7/"
+      }
+    },
+    {
+      "kind": "magic-item",
+      "id": "cape-of-seasons",
+      "name": "Cape of seasons",
+      "data": {
+        "type": "Wondrous item",
+        "category": "wondrous item",
+        "rarity": [
+          "uncommon"
+        ],
+        "text": "Seasonal Disguise: As a bonus action, you can attune the cloak to mimic the colors and patterns of the current season in your surroundings. As long as you stay motionless, resembling a pile of fallen leaves, you gain advantage on Stealth checks\n\nYou can cast the cantrip “Gust” at will by weaving the cape as an action.\n\nCreated by Icearrow Games. Original post: https://www.instagram.com/p/Cy8tfpiNPGp/"
+      }
+    },
+    {
+      "kind": "magic-item",
+      "id": "deepwood-deer-antler",
+      "name": "Deepwood deer antler",
+      "data": {
+        "type": "Wondrous item",
+        "category": "wondrous item",
+        "rarity": [
+          "uncommon"
+        ],
+        "text": "“If they only knew the power contained in a living specimen, they would never kill any, but their fate would undoubtedly be worse.”\n--Palantires, Eladrya Watchman\n\nThese antlers belong to a Deepwood stag, elusive creatures closely linked to evocation magic. Although they are quite protected by the Aelvani of House Eladrya, occasionally a deer gets too close to the edge of the forest and is hunted by people from the empire of Enor.\n\nWhen an evocation spell will deal area damage where the antler is located, you can discard all damage results that show a 6 on the die. After this the antlers lose this capacity.\n\nCreated by Icearrow Games. Original post: https://www.instagram.com/p/CzEkCAJNvZQ/"
+      }
+    },
+    {
+      "kind": "magic-item",
+      "id": "doomplate",
+      "name": "Doomplate",
+      "data": {
+        "type": "Wondrous item, cursed",
+        "category": "wondrous item",
+        "rarity": [
+          "rare"
+        ],
+        "baseItem": {
+          "kind": "armor",
+          "ids": [
+            "plate"
+          ]
+        },
+        "acBonus": 1,
+        "text": "“Its a death sentence in life, but somehow they are proud of wearing them...”\n--Lord Archival, First necromancer\n\nThis highly ornate armor offers excellent protection to its owner (+1 full plate), but its true power comes to light once it has failed to protect the warrior.\n\nWhen the wearer of a Doomplate drops to 0HP it will not collapse. The bearer of a doomplate will be able to continue fighting for three rounds, automatically attacking the nearest target (the player can choose target if there are more than one at the same distance). During this time, its bearer will normally make death saving throws. During this rounds the bearer is inmune to become frightened or charmed.\n\nCreated by Icearrow Games. Original post: https://www.instagram.com/p/CzJpV3lsOJS/"
+      }
+    },
+    {
+      "kind": "magic-item",
+      "id": "arcane-warpaint",
+      "name": "Arcane Warpaint",
+      "data": {
+        "type": "Wondrous item",
+        "category": "wondrous item",
+        "rarity": [
+          "uncommon"
+        ],
+        "text": "Warpaints of arcane protection are typical of some of the barbarian tribes of Gaea. In its preparation, mixed with the pigment is primordial shard powder treasured by the tribe and only spent in case of need.\n\nEach application of these paints lasts 8 hours and costs approximately 800 gold pieces in components. It only gives benefits to those who are not wearing armor of any kind.\n\nWhile the effect of the warpaints lasts, when the wearer is the target of an attack made by a spell of 2nd level or lower or a cantrip, the attack roll against them is made with disadvantage. Likewise, if the character protected by the paintings tries to cast a spell or cantrip, the attack rolls he makes will be made with disadvantage.\n\nCreated by Icearrow Games. Original post: https://www.instagram.com/p/Czbk53ttv8m/"
+      }
+    },
+    {
+      "kind": "magic-item",
+      "id": "ring-of-ignition",
+      "name": "Ring of Ignition",
+      "data": {
+        "type": "Wondrous item, ring, cursed",
+        "category": "wondrous item",
+        "rarity": [
+          "uncommon"
+        ],
+        "text": "You know and can cast the “Fire bolt” cantrip. When you cast this cantrip you can use your intelligence as an attack bonus.\n\nWhenever you cast the “fire bolt” cantrip you can decide to make the attack roll with advantage. If you do, you take 1D6 points of fire damage.\n\nYou cannot remove the ring unless you are the target of a remove curse spell. Every time you finish a long rest you take one point of fire damage for each character level you have.\n\nCreated by Icearrow Games. Original post: https://www.instagram.com/p/Cz8sW-EtlDw/"
+      }
+    },
+    {
+      "kind": "magic-item",
+      "id": "ring-of-thunder",
+      "name": "Ring of thunder",
+      "data": {
+        "type": "Wondrous item, ring, cursed",
+        "category": "wondrous item",
+        "rarity": [
+          "uncommon"
+        ],
+        "text": "Whenever you deal lightning damage to a creature, that creature and all creatures within 5 feet of it must succeed on a DC12 Constitution saving throw or take 1D4 thunder damage.\nEach time you deal damage with your shockin grasp cantrip you can push your target 5 feet.\n\nYou cannot remove the ring unless you are the target of a remove curse spell. Every time you cast an evocation spell that does not deal lighning damage, you take 1D4 lightning damage.\n\nCreated by Icearrow Games. Original post: https://www.instagram.com/p/Cz_t_Bit9pg/"
+      }
+    },
+    {
+      "kind": "magic-item",
+      "id": "efemerthas-blessing",
+      "name": "Efemerthas Blessing",
+      "data": {
+        "type": "Wondrous item",
+        "category": "wondrous item",
+        "rarity": [
+          "rare"
+        ],
+        "text": "An ethereal amulet, its core pulses with arcane energies. It bears a small shard of Efemerthas, the Primordial of Conjuration, within a swirling vortex of magical energies.\n\nThis amulet allows the wearer to cast the Misty Step spell once, you recover the use of this spell after finishing a long rest. Additionally, when casting summoning spells, creatures summoned gain temporary hit points equal to the wearer’s proficiency bonus\n\nCreated by Icearrow Games. Original post: https://www.instagram.com/p/C0MWFHvtxxQ/"
+      }
+    },
+    {
+      "kind": "magic-item",
+      "id": "ithilanium-talisman",
+      "name": "Ithilanium Talisman",
+      "data": {
+        "type": "Wondrous item",
+        "category": "wondrous item",
+        "rarity": [
+          "rare",
+          "uncommon"
+        ],
+        "text": "Whenever the wearer of this item is the target of a spell, roll a D20. With a result of 19 or more the spell does not affect you. You can add +1 to this roll for each other piece of Ithilanium you have equipped.\n\nThis effect applies to enemy spells, but also to your own or allies’ spells and potions.\n\nCreated by Icearrow Games. Original post: https://www.instagram.com/p/C0o6tUjNKjU/"
+      }
+    },
+    {
+      "kind": "magic-item",
+      "id": "ithilanium-band",
+      "name": "Ithilanium band",
+      "data": {
+        "type": "ring",
+        "category": "ring",
+        "rarity": [
+          "uncommon"
+        ],
+        "text": "This ring is made out of pure ithilanium. Given Ithilanium’s ability to repel magic, whenever the wearer of the Ithilanium ring enters an area with a magical effect, the band will subtly compress. This will allow its wielder to make a Perception check with DC = 14 - the level of the spell that is present in the area to realize that they are in a enchanted area.\n\nCreated by Icearrow Games. Original post: https://www.instagram.com/p/C1AVVnwLJjy/"
+      }
+    },
+    {
+      "kind": "magic-item",
+      "id": "ring-of-hope",
+      "name": "Ring of hope",
+      "data": {
+        "type": "Ringe",
+        "category": "ring",
+        "rarity": [
+          "uncommon"
+        ],
+        "text": "The failures along the way are lessons on the path to success.\n\nEach time the ring bearer rolls a natural 1 on a saving throw or attack, put a counter on the ring of hope. When you roll the dice, after seeing the result, you can spend a charge of this item to roll the dice again. The ring can only hold one charge at a time.\n\nCreated by Icearrow Games. Original post: https://www.instagram.com/p/C1wByy6Nr7_/"
+      }
+    },
+    {
+      "kind": "magic-item",
+      "id": "frostguard",
+      "name": "Frostguard",
+      "data": {
+        "type": "large shield",
+        "category": "armor",
+        "rarity": [
+          "very rare"
+        ],
+        "attunement": true,
+        "baseItem": {
+          "kind": "shield",
+          "ids": [
+            "shield"
+          ]
+        },
+        "acBonus": 1,
+        "text": "This +1 large shield is constantly cold and is sometimes covered in water due to condensation. The weilder of this shield becomes resistent to cold damage\n\nWhen the wielder is successfully hit, the shield emits a pulse and absorbs all heat from the surroundings, causing the attacker to make a DC13 CON saving throw. If they fail, they will take 1D6 points of cold damage and their speed will be reduced to zero on their next turn.\n\nCreated by Icearrow Games. Original post: https://www.instagram.com/p/C2fU_MOtMZ0/"
+      }
+    },
+    {
+      "kind": "magic-item",
+      "id": "primordial-rose",
+      "name": "Primordial Rose",
+      "data": {
+        "type": "Wondrous item",
+        "category": "wondrous item",
+        "rarity": [
+          "uncommon"
+        ],
+        "text": "This rose has been grown near the primordial storms of the deep forest. The petals of the Primordial Rose are a spectacle unto themselves, possessing a crystalline transparency akin to delicate glass. Their ethereal beauty, however, belies a profound connection to the magical forces that permeate the deep forest.\n\nWhen introduced into the radius of a magical effect, the Primordial Rose undergoes a mesmerizing transformation. The once translucent petals now burst into a kaleidoscope of colors, each hue revealing the underlying magical school or, at the very least, the predominant magical essence. It acts as an arcane barometer, attuned to the currents of magical energy that ebb and flow within its proximity.\n\nA well-grown and extracted primordial rose can live for years feeding on the ambient Aether without the need for water or soil.\n\nCreated by Icearrow Games. Original post: https://www.instagram.com/p/C226fDBrQk7/"
+      }
+    },
+    {
+      "kind": "magic-item",
+      "id": "sunfire-ring",
+      "name": "Sunfire ring",
+      "data": {
+        "type": "wondrous item",
+        "category": "wondrous item",
+        "rarity": [
+          "rare"
+        ],
+        "text": "This gold ring bears the mark of Aio, god of the sun and progress. When wielded by a paladin in their weapon hand, they gain the ability to channel their lay on hands pool offensively.\n\nAfter scoring a hit with his weapon, the paladin can spend 5 points from his lay on hands pool to add +1d6 fire or radiant damage to his attack. an attack cannot benefit from this and the “Smite” ability at the same time. The bearer of the ring can consume 15 points from his lay on hands pool to cast the “scorching ray” spell.\n\nIf the ring is worn in the shield hand, the paladin may spend his reaction and 5 points from his lay on hands pool to increase the AC of an ally within 10 feet by 2 until the start of his next turn. This is declared after that ally it is attacked and after knowing the result of the attack roll.\n\nCreated by Icearrow Games. Original post: https://www.instagram.com/p/C32zSkHtEJw/"
+      }
+    },
+    {
+      "kind": "magic-item",
+      "id": "impulse-greaves",
+      "name": "Impulse greaves",
+      "data": {
+        "type": "wondrous item",
+        "category": "wondrous item",
+        "rarity": [
+          "rare"
+        ],
+        "attunement": true,
+        "text": "Every time you take a channel divinity action, action surge or a rage action you can move up to 15 feet.\n\nYou can use your fighting style protection and interception with an ally within 10 feet instead of 5 feet, you then move 5 feet towards that ally.\n\nIf something were to cause you to fall prone, you can spend your reaction to avoid it. you recover the use of this skill once you finish a short rest.\n\nYou have disadvantage on stealth rolls.\n\nCreated by Icearrow Games. Original post: https://www.instagram.com/p/C4-ZtHyN8fz/"
+      }
+    },
+    {
+      "kind": "magic-item",
+      "id": "tome-of-flames",
+      "name": "Tome of Flames",
+      "data": {
+        "type": "Wondrous item",
+        "category": "wondrous item",
+        "rarity": [
+          "rare"
+        ],
+        "attunement": true,
+        "text": "This spellbook is a gift given to the evocators of the high tower of wizardry when they finish their training and leave it to go to the battle fronts.\n\nEach page of this spellbook can be torn out and used as a scroll. In the process the spell will be lost from the book. The time and gold cost of inscribing the spell in the book will also be equivalent to the cost of inscribing a spell scroll.\n\nWhen a wizard casts an evocation spell using this spellbook, they can always change the type of damage the spell deals to [fire].\n\nCreated by Icearrow Games. Original post: https://www.instagram.com/p/C5D_LeoNkwp/"
+      }
+    },
+    {
+      "kind": "magic-item",
+      "id": "shadowstep-boots",
+      "name": "Shadowstep boots",
+      "data": {
+        "type": "wondrous item",
+        "category": "wondrous item",
+        "rarity": [
+          "rare"
+        ],
+        "attunement": true,
+        "text": "These sleek, black leather boots exude an aura of darkness and mystery. When worn, they grant the wearer enhanced stealth and agility.\n\nStealthy Stride: While wearing these boots, your footsteps become nearly silent, allowing you to move stealthily with advantage on Dexterity (Stealth) checks.\n\nShadowstep: As a bonus action, you can meld into the shadows, teleporting from one area of dim light or darkness to another within 60 feet that you can see. Once you use this ability, you can’t use it again until you finish a short or long rest.\n\nCurse:\n\nThese boots are cursed, and once attuned, they cannot be removed by normal means. A remove curse spell must be used to break the attunement.\n\nCursed Effect:\n\nThe boots demand a price for their power. The wearer becomes more and more fascinated with the darkness, tending to shun light and avoid open spaces. When exposed to direct sunlight or intense light, the wearer has disadvantage on attack rolls, ability checks, and saving throws.\n\nCreated by Icearrow Games. Original post: https://www.instagram.com/p/C7Zg29SN4Tc/"
+      }
+    },
+    {
+      "kind": "magic-item",
+      "id": "bloodstone-ring",
+      "name": "Bloodstone Ring",
+      "data": {
+        "type": "Ring",
+        "category": "ring",
+        "rarity": [
+          "uncommon"
+        ],
+        "text": "This ring is made out of a single gemstone shaped in the form of a ring. Inside of the gem there are numerous red capillaries that resemble of veins.\n\nPlacing the ring on any ammount of blood larger than a small vial will allow its wearer to discover information about the procedence of the blood, revealing things like the race of the bloods owner, whether or not they have magical abilities or what kind of attack produced the wound that made the blood to spill.\n\nWhyle the blood is inside the ring, its wearer can roll with advantage any roll to track the bloods owner location or any insight checks against the bloods owner.\n\nThe ring can store a sample of blood during a week, or untill another sample is placed inside it.\n\nCreated by Icearrow Games. Original post: https://www.instagram.com/p/C76rN1It4GY/"
+      }
+    },
+    {
+      "kind": "magic-item",
+      "id": "fireblood-gloves",
+      "name": "Fireblood gloves",
+      "data": {
+        "type": "gloves",
+        "category": "wondrous item",
+        "rarity": [
+          "uncommon"
+        ],
+        "text": "This pair of black and crimsom gloves make sparks in the presence of blood.\n\nWhen the bearer of the gloves makes an attack against a creature they can decide to trigger the fireblood gloves to make the attack roll with advantage.\n\nIf the creature is below half its maximum HP the attack deals extra 1d6 fire damage as its own exposed blood ignites.\n\nIf the creature is avobe half of its maximum HP the bearer of the gloves takes 2D10 fire damage.\n\nyou regain the use of this ability when you finish a short rest.\n\nCreated by Icearrow Games. Original post: https://www.instagram.com/p/C8E1DAutAtu/"
+      }
+    },
+    {
+      "kind": "magic-item",
+      "id": "giant-slayer",
+      "name": "Giant Slayer",
+      "data": {
+        "type": "Great Axe",
+        "category": "weapon",
+        "rarity": [
+          "rare"
+        ],
+        "attunement": true,
+        "baseItem": {
+          "kind": "weapon",
+          "ids": [
+            "greataxe"
+          ]
+        },
+        "text": "This greataxe has the ability to deal mortal wounds to the largest adversaries. Forged in the dwarven city of Stonehold, this weapon was created by embedding a primordial fragment of conjuration, causing terrible wounds to appear on its enemies when wielded by expert hands.\n\nThe Giant Slayer gains a +1 to attack rolls for each size category above Medium that the target possesses. It also adds +1d6 damage against Large creatures or +1d12 if they are of a greater size.\n\nThe wielder of the weapon gains an additional 5 feet of reach for each size category above Medium that the target has.\n\nThe mere presence of the Giant Slayer is terrifying to some creatures. At the DM’s discretion, creatures of the Giant type and Titan type may be easily intimidated or terrified in the presence of this weapon.\n\nIn the same way, the weilder of the Giant Slayer might be revered by the dwarven people they meet, or maybe just have advantage on social rolls with them.\n\nCreated by Icearrow Games. Original post: https://www.instagram.com/p/C8RV7RjNxB-/"
+      }
+    },
+    {
+      "kind": "magic-item",
+      "id": "black-dragon-shield",
+      "name": "Black Dragon Shield",
+      "data": {
+        "type": "Shield",
+        "category": "armor",
+        "rarity": [
+          "rare"
+        ],
+        "attunement": true,
+        "baseItem": {
+          "kind": "shield",
+          "ids": [
+            "shield"
+          ]
+        },
+        "text": "This shield is made from black dragon scales.\n\nThe bearer of this shield gains the following benefits: resistance to acid damage, +1 AC against ranged attacks.\n\nThe bearer of this shield can breathe normally underwater and has a swim speed of 30 feet.\n\nCreated by Icearrow Games. Original post: https://www.instagram.com/p/C8UyGEatdE7/"
+      }
+    },
+    {
+      "kind": "magic-item",
+      "id": "nefarian-armor",
+      "name": "Nefarian armor",
+      "data": {
+        "type": "Armor (Any)",
+        "category": "armor",
+        "rarity": [
+          "rare"
+        ],
+        "attunement": true,
+        "baseItem": {
+          "kind": "armor",
+          "restriction": "any armor"
+        },
+        "text": "This armor is imbued with the latent energy of small shards of Nefaria, the primordial responsible for the school of Necromancy.\n\nAs long as the wearer does not take any offensive action against an undead, they will consider the wearer as one of their own and will not take hostile actions against them. Additionally, if the wearer of the armor is not resistant or immune to necrotic damage, they can reduce necrotic damage they receive by 1 point.\n\nAt the start of their turn, the wearer gains 1 temporary HP for every undead within 30 feet.\n\nCreated by Icearrow Games. Original post: https://www.instagram.com/p/C8exAi2Nu7q/"
+      }
+    },
+    {
+      "kind": "magic-item",
+      "id": "translocation-strike",
+      "name": "Translocation strike",
+      "data": {
+        "type": "Hand exe",
+        "category": "weapon",
+        "rarity": [
+          "rare"
+        ],
+        "baseItem": {
+          "kind": "weapon",
+          "ids": [
+            "handaxe"
+          ]
+        },
+        "text": "This handaxe is set with a fragment of the primordial Efemerthas, responsible for conjuration magic. Each hit with this weapon will push its target 10 feet if they fail a DC14 Strength saving throw. If the weapon successfully pushes its target, the wielder of the axe can teleport to an empty space adjacent to the pushed enemy.\n\nThe weapon’s gem emits a flash whenever a conjuration spell is cast or a creature teleports or changes planes within 60 feet.\n\nCreated by Icearrow Games. Original post: https://www.instagram.com/p/C8rXWY7NOWL/"
+      }
+    },
+    {
+      "kind": "magic-item",
+      "id": "blade-of-the-forsaken",
+      "name": "Blade of the forsaken",
+      "data": {
+        "type": "Greatsword",
+        "category": "weapon",
+        "rarity": [
+          "rare"
+        ],
+        "attunement": true,
+        "baseItem": {
+          "kind": "weapon",
+          "ids": [
+            "greatsword"
+          ]
+        },
+        "text": "This Greatsword causes 1 point of necrotic damage at the start of its bearer turn to all living and concious creatures within 40 feet (This includes its bearer and counts as a “Necrotic aura”).\n\nOn a successful hit, this weapon deals extra 2D4 necrotic damage. Creatures that take necrotic damage from this weapon cant regain hit points untill the end of their next turn.\n\nCreated by Icearrow Games. Original post: https://www.instagram.com/p/C8wsUIaNvHi/"
+      }
+    },
+    {
+      "kind": "magic-item",
+      "id": "black-dragon-bracers",
+      "name": "Black Dragon Bracers",
+      "data": {
+        "type": "Gloves",
+        "category": "wondrous item",
+        "rarity": [
+          "uncommon"
+        ],
+        "attunement": true,
+        "text": "This gloves are made from black dragon skin and scales.\n\nThe wearer of this gloves becomes resistant to acid damage. If the wearer already is resistant to acid damage they become inmune to it. If the wearer is already inmune to acid damage this item grants +1AC\n\nCreated by Icearrow Games. Original post: https://www.instagram.com/p/C89uTkPNdlX/"
+      }
+    },
+    {
+      "kind": "magic-item",
+      "id": "pride-of-redrondok",
+      "name": "Pride of Redrondok",
+      "data": {
+        "rarity": [
+          "uncommon"
+        ],
+        "attunement": true,
+        "text": "This Necklace grants +1 to saving throws against spells that target more than one subject.\n\nIf the wearer is already attuned to two black dragon set items, this one does not require attunement.\n\n“Redrondok was a dragon of extreme pride, never acknowledging any generic orders from Matriarch Dahe towards her troops, even while being magically subjected to her will.”\n\nCreated by Icearrow Games. Original post: https://www.instagram.com/p/C9NOG8hNh7-/"
+      }
+    },
+    {
+      "kind": "magic-item",
+      "id": "nagis-safe-tray",
+      "name": "Nagis Safe Tray",
+      "data": {
+        "type": "Wondrous item",
+        "category": "wondrous item",
+        "rarity": [
+          "uncommon"
+        ],
+        "text": "This tray appears to be made of a resilient, marble-like material. When any type of poison, spoiled food, or contaminated product is placed on it, the tray shatters into a thousand pieces, covering everything with glass shards. This provides the perfect excuse not to ingest the product. After 6 hours, the tray repairs itself.\n\nCreated by Icearrow Games. Original post: https://www.instagram.com/p/C9Sf5mUtZXg/"
+      }
+    },
+    {
+      "kind": "magic-item",
+      "id": "karonthrax-fang",
+      "name": "Karonthrax Fang",
+      "data": {
+        "type": "Short swords",
+        "category": "weapon",
+        "rarity": [
+          "very rare"
+        ],
+        "baseItem": {
+          "kind": "weapon",
+          "ids": [
+            "shortsword"
+          ]
+        },
+        "attackBonus": 1,
+        "damageBonus": 1,
+        "text": "Theese +1 Shortswords are both made out of a single fang of the mighty dragon Karonthrax.\n\nWhen both swords hit the same target in the same turn, their target catches on fire. They must succeed a DC14 DEX saving throw, takin 3D6 fire damage on a failed save and half as much if they succeed.\n\nWhen the bearer of this item fails a saving throw against a spell that deals fire damage, they take half damage from the spell.\n\nCreated by Icearrow Games. Original post: https://www.instagram.com/p/C9fZrFeibLi/"
+      }
+    },
+    {
+      "kind": "magic-item",
+      "id": "vapors-of-erumia",
+      "name": "Vapors of Erumia",
+      "data": {
+        "type": "Poison",
+        "rarity": [
+          "common"
+        ],
+        "text": "The fluid in this vial is a pale green. It almost looks like some kind of sweet or juice. All of this changes when the Erunima extract comes into contact with air.\n\nWhen the liquid is exposed to the air, it begins to emit rapidly evaporating vapors with a sharp, acidic smell that typically causes coughing and irritation.\n\nBreaking a vial of Erunima will cover a 15x15-foot area with vapors for 2 rounds. Any creature that starts its turn in this space will lose its sense of smell, if it has one, for 1d4+2 hours.\n\nAdditionally, anyone exposed to the vapors must make a Constitution saving throw with a DC of 13 or have disadvantage on perception checks that rely on sight for 1d4+2 hours.\n\nA couple of drops of Erunima extract diluted in a gallon of water make an excellent floor cleaner and remove odors very effectively. It works especially well with bloodstains.\n(Recommended by 9 out of 10 assassins)\n\nCreated by Icearrow Games. Original post: https://www.instagram.com/p/C-F05bpNwRf/"
+      }
+    },
+    {
+      "kind": "magic-item",
+      "id": "thunderwolf-fang",
+      "name": "Thunderwolf Fang",
+      "data": {
+        "type": "Exotic spell component",
+        "rarity": [
+          "rare",
+          "uncommon"
+        ],
+        "text": "Some creatures have a natural connection to the Aether, which allows them to display arcane abilities. Throughout their lives, these creatures and beasts accumulate residues from channeling the Aether, which can be harnessed by spellcasters as foci for their magic or as additional components that enhance a spell’s effects (consuming the component in the process).\n\nThunderwolves are majestic creatures native to the kingdom of Orenheim. Connected to storms and the primordial Erebus, their howls resonate like thunder, and their bites unleash the power of lightning. The upper fangs of an adult Thunderwolf are a powerful component that enhances spells causing lightning or thunder damage. Consuming a Thunderwolf fang with a spell increases the spell’s DC by 1 and ensures that the minimum result of each damage die is 3.\n\nCreated by Icearrow Games. Original post: https://www.instagram.com/p/C-Ss6fvN0-C/"
+      }
+    },
+    {
+      "kind": "magic-item",
+      "id": "phoenix-earrings",
+      "name": "Phoenix earrings",
+      "data": {
+        "type": "Wondrous item",
+        "category": "wondrous item",
+        "rarity": [
+          "uncommon"
+        ],
+        "text": "Phoenix feathers are an extremely rare material to obtain. These trinkets are actually made with feathers from much less exotic animals and some magic, but hey... the guy who sold them to me said they really offer good protection.... -- Sesmund, the chosen\n\nWhen the wearer fails their third death save, instead of dying the feathers of these earrings are consumed to ashes, they can ignore this roll.\n\nOn the next turn the character can make a death saving throw again as normal.\n\nCreated by Icearrow Games. Original post: https://www.instagram.com/p/C-njLUMNm3D/"
+      }
+    }
+  ]
+}
