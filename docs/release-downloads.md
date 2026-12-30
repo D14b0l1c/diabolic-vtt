@@ -50,9 +50,9 @@ Measured on 30 December 2026 with a draft of 1.1.0-dev, in bytes:
 | Winter Wonderland | 199 029 593 |
 | Halloween's monsters alone (`--monsters`) | 125 155 |
 | Winter's monsters alone (`--monsters`) | 240 874 |
-| All campaigns | 236 890 388 |
-| Setup, no campaign | 25 754 |
-| Full, without the image | 236 947 782 |
+| All campaigns | 236 890 387 |
+| Setup, no campaign | 25 862 |
+| Full, without the image | 236 947 890 |
 | Character Builder as one file | 1 493 032 |
 | What the image is built on | 131 834 |
 | The source code that goes with the image | 106 301 440 |
