@@ -23,6 +23,10 @@ Campaign packs have their own versions and notes in their folders under `campaig
 - The monster panel shows the hit points, to hit and damage that scaled creatures on the map fight with, with their rolls, above the monster's own numbers.
 - **Resume** with the DM key typed on another device works while a game is open that players started without a DM.
 - **Back to the guide** no longer lies over the Campaign Creator.
+- **Monsters added to a campaign can be placed:** one without a picture did nothing when **Place one** was pressed; it now goes down as its letter. In Winter Wonderland and Halloween copies, monsters you add are in the list on every map. The Monster Builder says where to find them.
+- **Pasted stat blocks** ([what can be read](docs/monster-builder.md#import-and-export)) copied from a website, from homebrew editors or in the newer layout are read with their challenge, saving throws, defenses and attacks. Bonus actions stand on their own, and lair actions no longer run into other entries.
+- **A PDF's monster** whose armor class stands under its label is no longer left out.
+- **After an update** a page no longer works with the rules of the version before for up to five minutes.
 
 ## [1.1.0] - 2026-12-30
 
