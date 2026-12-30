@@ -162,7 +162,7 @@ These work, and are off until you switch them on in `.env`: [the Workshop](docs/
 | [Contributing](CONTRIBUTING.md) | Help improve Diabolic VTT |
 | [Roadmap](docs/roadmap.md) | See what's coming next |
 
-**Status:** Stable. The latest release is 1.0.0, with API v1; what has changed since is in the changelog's Unreleased section. [Releases](https://github.com/D14b0l1c/diabolic-vtt/tags) · [Changelog](CHANGELOG.md)
+**Status:** Stable. The current version is 1.1.0, with API v1; what changed since 1.0.0 is in the changelog. [Releases](https://github.com/D14b0l1c/diabolic-vtt/tags) · [Changelog](CHANGELOG.md)
 
 ## Free and open source
 

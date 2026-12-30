@@ -69,3 +69,14 @@ test("a ZIP that holds one name as a file and as a folder is refused in words, a
   assert.throws(() => Package.importZip(zip, { customDir: custom }), e => e instanceof Package.PackageError && /Lairs\/a\.md both as a file and as a folder/.test(e.message) && !e.message.includes(dir));
   assert.ok(!fs.existsSync(custom) || !fs.readdirSync(custom).length, "nothing is left behind");
 });
+
+test("a ZIP whose monster profile has attacks or powers that are no list is refused in words, not with a server error", t => {
+  const dir = tmp(t), custom = path.join(dir, "custom"), profile = "content/monster-profiles/Goblin Scout.json";
+  const read = (rel = "") => fs.readdirSync(path.join(STARTER, rel), { withFileTypes: true }).flatMap(e => e.isDirectory() ? read(path.posix.join(rel, e.name)) : [{ name: path.posix.join(rel, e.name), data: fs.readFileSync(path.join(STARTER, rel, e.name)) }]);
+  const own = JSON.parse(fs.readFileSync(path.join(STARTER, profile), "utf8"));
+  for (const wrong of [{ attacks: 7 }, { attacks: "claw" }, { attacks: {} }, { attacks: [null] }, { powers: 7 }, { powers: [null] }]) {
+    const zip = Package.zip(read().map(f => f.name === profile ? { name: f.name, data: Buffer.from(JSON.stringify({ ...own, ...wrong })) } : f), { top: "starter-campaign" });
+    assert.throws(() => Package.importZip(zip, { customDir: custom }), e => e instanceof Package.PackageError && e.code === "INVALID_CAMPAIGN" && e.details.some(d => /The creature profile Goblin Scout\.json cannot be used/.test(d)), JSON.stringify(wrong));
+  }
+  assert.ok(!fs.existsSync(custom) || !fs.readdirSync(custom).length, "nothing is left behind");
+});

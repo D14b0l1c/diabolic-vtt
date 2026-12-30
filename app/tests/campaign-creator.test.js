@@ -534,6 +534,55 @@ test("the whole path: Create, set up, make a monster, place it, Save, Start, rol
   assert.equal((await json(await f.get("/api/library/campaigns"))).map(x => x.ref).sort().join(), "custom/bog-tales,custom/bog-tales-2,mounted/starter-campaign");
 });
 
+test("a removed creature's token picture stays while a token still uses it, and goes when none does", async t => {
+  const f = await builder(t);
+  const g = await json(await jpost(f, "/api/games", { campaign: "mounted/starter-campaign", name: "Friday" }));
+  const dm = await f.screen("dm", "Dana", "&gamekey=" + encodeURIComponent(g.dmKey)), as = { "x-connection": dm.id };
+  const state = async () => (await json(await f.get("/api/v1/game/state?view=dm", as)));
+  const seen = async url => (await f.get(url + "?ck=" + dm.hello.you.contentKey)).status;
+  const goblin = (await state()).tokens.find(k => k.name === "Goblin Scout");
+  assert.equal(await seen(goblin.url), 200);
+  // the monster stands on the map and is one of the campaign's starting tokens
+  assert.equal((await jpost(f, "/api/creator/creature/remove", { role: "monster", name: "Goblin Scout" }, as)).status, 200);
+  assert.ok(!(await json(await f.get("/api/creator", as))).creatures.some(c => c.name === "Goblin Scout"), "the creature is gone from the campaign");
+  assert.equal(await seen(goblin.url), 200, "its token on the map keeps its picture");
+  // off the map it is still a starting token: a reset puts it back with a picture that is there
+  await f.post("/api/action", { type: "remove", id: goblin.id }, { "content-type": "application/json", ...as });
+  await f.post("/api/action", { type: "campaignReset" }, { "content-type": "application/json", ...as });
+  const back = (await state()).tokens.find(k => k.name === "Goblin Scout");
+  assert.ok(back, "the reset seeds the starting token again"); assert.equal(await seen(back.url), 200);
+  // a picture no token uses goes with its creature; one a token of the game uses stays
+  const dir = draft(t), file = path.join(dir, "Monsters", "images", "Bog Wraith token.png");
+  for (const used of [[], ["/content/Monsters/images/Bog%20Wraith%20token.png"]]) {
+    Creator.putCreature(dir, { role: "monster", name: "Bog Wraith", ac: 12, hp: 9 }); Creator.putPicture(dir, { kind: "monster", name: "Bog Wraith", ext: "png", bytes: png });
+    assert.ok(fs.existsSync(file)); Creator.removeCreature(dir, { role: "monster", name: "Bog Wraith" }, used);
+    assert.equal(fs.existsSync(file), used.length > 0);
+  }
+});
+
+test("Save to library keeps a thing put on a map by hand, and leaves out one of the campaign's that was taken away", async t => {
+  const f = await builder(t), J = { "content-type": "application/json" };
+  const copy = (await json(await jpost(f, "/api/library/campaigns/duplicate", { ref: "mounted/starter-campaign", title: "Cottage Tale" }))).campaign;
+  const file = path.join(f.data, "campaigns", "custom", copy.id, "content", "map-things.json");
+  // a Create session: answers the DM's screen, what it does and the things it sees on the maps
+  const create = async key => {
+    const g = await json(await jpost(f, "/api/games", { campaign: copy.ref, mode: "authoring" }, key ? { "x-game-key": key } : {}));
+    const dm = await f.screen("dm", "Builder", "&gamekey=" + encodeURIComponent(g.dmKey)), as = { ...J, "x-connection": dm.id, "x-game-key": g.dmKey };
+    const act = async a => { const n = dm.messages.length; assert.equal((await f.post("/api/action", a, as)).status, 204); await until("the DM's screen has it", () => dm.messages.slice(n).some(m => m.type === "state")); };
+    return { g, as, act, things: () => dm.messages.findLast(m => m.state).state.things || [], save: async () => assert.equal((await f.post("/api/games/" + g.game.id + "/save-to-library", {}, as)).status, 200) };
+  };
+  const one = await create(), map = (await json(await f.get("/api/catalog", one.as))).maps[0];
+  await one.act({ type: "thingAdd", map: map.url, x: 0.25, y: 0.75, kind: "item", ref: "Rusty Key" });
+  await one.save();
+  assert.deepEqual(JSON.parse(fs.readFileSync(file, "utf8")).maps[map.name].map(e => e.item), ["Rusty Key"]);
+  // the next session of the campaign has it on the same square, as a thing of the campaign's own; taken away there, it is gone
+  const two = await create(one.g.dmKey), there = two.things().find(x => x.name === "Rusty Key");
+  assert.ok(there, "the thing lies on the map again"); assert.ok(Math.abs(there.x - 0.25) < 0.05 && Math.abs(there.y - 0.75) < 0.05, JSON.stringify(there));
+  await two.act({ type: "thingUpdate", id: there.id, op: "remove" });
+  await two.save();
+  assert.deepEqual(JSON.parse(fs.readFileSync(file, "utf8")).maps || {}, {});
+});
+
 test("an export download cancelled halfway leaves no temporary file behind", async t => {
   const f = await apiFixture(t, { env: {} });
   const made = await json(await jpost(f, "/api/library/campaigns", { title: "Big Bog" }));

@@ -41,7 +41,7 @@ A campaign's `revision` is the fingerprint of its content. It changes when the c
 
 ## Sizes
 
-Measured on 28 December 2026 with a draft of 1.1.0-dev, in bytes:
+Measured on 28 December 2026 with a draft of 1.1.0, in bytes:
 
 | Download | Size |
 |---|---:|

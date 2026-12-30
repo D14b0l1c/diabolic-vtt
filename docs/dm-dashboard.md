@@ -247,6 +247,7 @@ The authoring game's pinned copy is the base. Save to library writes that base, 
 - Their setups go to `content/map-configs/<slug>.json`, with the map address rewritten. Setups changed on the base's own maps are written the same way.
 - Monster and NPC sheets go to `content/game-start.json`, and each also gets a note in `Monsters/` or `NPCs/` with its picture as its token.
 - Tokens placed on a map become that map's encounter in `content/game-start.json`.
+- Things put on a map by hand (a book, a handout, a picture, an item) go to `content/map-things.json`, each on the square it lies on; one of the campaign's own that was taken away is left out. The rest of that file is kept as it was.
 - The table's own rules-catalog entries (items, rules) go to `customContent` in `content/game-start.json`; the pack's `content/rules-catalog.json` is kept as it was.
 - `templateVersion` goes up by one, and `updatedAt` is set.
 
