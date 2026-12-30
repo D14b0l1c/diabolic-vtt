@@ -50,6 +50,8 @@ services:
       MAP_BUILDER: ${DVTT_MAP_BUILDER:-}
       # 1: all the builders, the Map Builder too, with a library that needs no game. This makes a database in the data volume, and maps kept as files are copied into it once (docs/map-library.md, In the database)
       BUILDERS: ${DVTT_BUILDERS:-}
+      # 1: offers the new screens, which are still being built, beside the present ones; each browser chooses (docs/new-interface.md)
+      NEW_UI: ${DVTT_NEW_UI:-}
       # auto: the server keeps its games in a database. It moves them there by itself at its next start, after a backup, and stays with the
       # files when that is not possible. files: back to files (docs/engineering/switching-to-the-database.md). Empty: as it is
       GAME_STORAGE: ${DVTT_GAME_STORAGE:-}
