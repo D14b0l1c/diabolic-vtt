@@ -6,6 +6,8 @@ Campaign packs have their own versions and notes in their folders under `campaig
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-30
+
 ### Added
 
 - **Resting where the campaign allows it** ([how](docs/campaign-authoring.md#resting-and-hard-fights)): a campaign can say where the heroes may take a short or a long rest and which rooms must be cleared first, with a DM or without one; the DM's **Everyone rests** and **Offer a long rest** keep to it too. Winter Wonderland does. Players have a **Short rest** button under **My hero**, and are told why when a place is not safe.
@@ -222,10 +224,6 @@ Campaign packs have their own versions and notes in their folders under `campaig
 - A map, book or item a hero takes or is given opens on that player's screen and stays under Items on the hero; the DM can also just show one ("Show..."), to all or to chosen heroes, without giving it.
 - Players can use what is on the map: read and take books, papers and items their hero stands next to, and talk to an NPC with what their own sheet supports (the DM is told privately and decides). The DM puts things down, hides, gives and takes them back; a campaign can place its own with `content/map-things.json`.
 - The initiative strip has its own row above the map: the map moves down and is fitted again instead of being covered.
-
-## [1.1.0] - unreleased draft
-
-The next release. Its notes are gathered under [Unreleased] above until it is released.
 
 ## [1.0.0] - 2026-12-18
 
@@ -505,8 +503,8 @@ Preview. Recorded in the commit history, not tagged.
 
 The tag `v0.1.0` (2026-12-05) predates this versioning policy and marks the first Halloween Haunted Mansion content pack, not an application release. It stays where it is.
 
-[Unreleased]: https://github.com/D14b0l1c/diabolic-vtt/compare/v1.0.0...main
-[1.1.0]: https://github.com/D14b0l1c/diabolic-vtt/commits/main
+[Unreleased]: https://github.com/D14b0l1c/diabolic-vtt/compare/v1.1.0...main
+[1.1.0]: https://github.com/D14b0l1c/diabolic-vtt/releases/tag/v1.1.0
 [1.0.0]: https://github.com/D14b0l1c/diabolic-vtt/releases/tag/v1.0.0
 [0.7.0]: https://github.com/D14b0l1c/diabolic-vtt/releases/tag/v0.7.0
 [0.6.0]: https://github.com/D14b0l1c/diabolic-vtt/releases/tag/v0.6.0
