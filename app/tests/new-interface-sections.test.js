@@ -37,6 +37,18 @@ test("Home says what is open, in plain words", () => {
   assert.equal(Sections.continueLine({ id: "g-2", name: "Create session", title: "My campaign", mode: "authoring" }).button, "Go on with it");
 });
 
+test("Continue on Home goes straight into the open game only on its DM's own screen", () => {
+  const open = { id: "g-1", name: "Friday group", needsCode: true };
+  assert.equal(Sections.straightIn(open, { "g-1": "key" }), "g-1", "this browser holds the game's DM key");
+  assert.equal(Sections.straightIn(open, {}, "g-1"), "g-1", "this browser was the DM's screen of it last time");
+  assert.equal(Sections.straightIn({ id: "main", needsCode: false }, null, "main"), "main", "the server's first game has no key");
+  for (const [running, keys, was] of [[open, {}, ""], [open, { "g-2": "key" }, "g-2"], [open, null], [open, { "g-1": "" }], [null, { "g-1": "key" }, "g-1"], [{}, {}, ""]])
+    assert.equal(Sections.straightIn(running, keys, was), "", "a player, or the DM of another game, comes to Play");
+  const page = fs.readFileSync(path.join(__dirname, "..", "client", "shell", "sections.js"), "utf8");
+  assert.match(page, /\[data-resume\]/, "the DM goes in by the dashboard's own Continue beside the game");
+  assert.match(page, /dvtt-game-keys/);
+});
+
 test("Home lists the games played last, three at most, and never changes the list it was given", () => {
   const games = [{ id: "a", name: "A", lastPlayedAt: "2026-01-02T10:00:00Z" }, { id: "b", name: "B" }, { id: "c", name: "C", lastPlayedAt: "2026-03-01T10:00:00Z", campaign: { title: "Halloween" } }, { id: "d", name: "D", lastPlayedAt: "2026-02-01T10:00:00Z" }];
   const was = JSON.stringify(games), out = Sections.lately(games);
@@ -63,7 +75,8 @@ test("the sections move what the first screen has and name only things that are 
   const place = id => Places.ROWS.find(r => r.what.includes(id)).place;
   assert.equal(place("#toMaps"), "create"); assert.equal(place("#dashGames"), "play.games"); assert.equal(place("#dashNew"), "play.start"); assert.equal(place("#flowPick"), "create.campaigns");
   // nothing is written as markup, and nothing is kept or sent but the two questions the dashboard asks too
-  assert.doesNotMatch(code, /innerHTML|insertAdjacentHTML|document\.write|setItem|method:/);
+  assert.doesNotMatch(code, /innerHTML|insertAdjacentHTML|document\.write|method:/);
+  assert.deepEqual(code.match(/setItem\([^,]+/g), ["setItem(DM_OF"], "it keeps one thing: which game this browser was the DM's screen of");
   assert.deepEqual([...code.matchAll(/ask\("(\/api\/[^"]*)"/g)].map(m => m[1]), ["/api/games/running", "/api/games"]);
 });
 
