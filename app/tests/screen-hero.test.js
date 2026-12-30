@@ -98,3 +98,25 @@ test("a state that comes while the page is still being read is drawn once, when 
   all(); all(); assert.deepEqual([drawn, later.map(l => l[0])], [[], ["DOMContentLoaded"]]);
   document.readyState = "interactive"; later[0][1](); assert.ok(drawn.includes("renderEncounterControls")); assert.equal(drawn.length, new Set(drawn).size);
 });
+
+test("a page that is still signed in goes back into the game only when every script of the page is there", async () => {
+  const js = fs.readFileSync(path.join(__dirname, "../client/app.js"), "utf8"), from = js.indexOf("const pageRead"), body = js.slice(from, js.indexOf("\nasync function signIn(", from));
+  assert.ok(from > 0 && body.includes("const authKnown"), "the sign-in start of app.js");
+  const run = async (readyState, session) => {
+    const later = [], joined = [], shown = {}, document = { readyState, addEventListener: (e, f) => later.push([e, f]) };
+    const $ = q => (shown[q] ||= {}), fetch = async () => ({ ok: true, json: async () => session });
+    const known = new Function("document", "fetch", "$", "joinAs", "sessionStorage", "Dashboard", "authMode", body + "; return authKnown;")(document, fetch, $, (...a) => joined.push(a), { getItem: () => null }, undefined, "trusted");
+    return { later, joined, known, document };
+  };
+  const tick = () => new Promise(done => setTimeout(done, 5));
+  // while the page is being read: nothing yet, then straight in once it is read
+  const early = await run("loading", { mode: "protected", signedIn: true, role: "dm", name: "Test DM" });
+  await tick();
+  assert.deepEqual([early.joined, early.later.map(l => l[0])], [[], ["DOMContentLoaded"]], "not before the later scripts are read");
+  early.document.readyState = "interactive"; early.later[0][1](); await early.known;
+  assert.deepEqual(early.joined, [["Test DM", "dm", false]]);
+  // a page already read goes in at once; nobody signed in, or a trusted table, never
+  const read = await run("complete", { mode: "protected", signedIn: true, role: "player", name: "Pat" }); await read.known;
+  assert.deepEqual([read.joined, read.later], [[["Pat", "player", false]], []]);
+  for (const session of [{ mode: "protected", signedIn: false }, { mode: "trusted" }]) { const out = await run("complete", session); await out.known; assert.deepEqual(out.joined, []); }
+});

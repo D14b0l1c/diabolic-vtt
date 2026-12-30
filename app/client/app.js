@@ -63,8 +63,12 @@ $("#name").value = me.name;
 // code the DM made for them, the DM with the DM passphrase, and a page that is still signed in goes straight back in. Trusted
 // mode (the default): the join screen is exactly as it always was.
 let authMode = "trusted";
-const authKnown = fetch("/api/auth/session").then(r => (r.ok ? r.json() : null)).catch(() => null).then(s => {
+// The answer may come while the page's later scripts are still being read (sheet.js, monsters.js...): going back into the
+// game draws with them, so it waits until every script is there.
+const pageRead = new Promise(done => (document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", done, { once: true }) : done()));
+const authKnown = fetch("/api/auth/session").then(r => (r.ok ? r.json() : null)).catch(() => null).then(async s => {
   if (!s || s.mode !== "protected") return;
+  await pageRead;
   authMode = "protected";
   $("#secret").hidden = false;
   $("#joinHint").hidden = false;
