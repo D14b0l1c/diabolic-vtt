@@ -104,6 +104,7 @@ Campaign packs have their own versions and notes in their folders under `campaig
 
 ### Fixed
 
+- Another DM's copy of a shared pack holds copies of the things in it, so it no longer changes with its owner's things or stops working when they are no longer shared. Stopping to share a thing that a shared pack of yours holds asks first.
 - A token a player puts down is a player token in plain sight: monster, villain, NPC and hidden tokens are the DM's to place, on the server as on the player's screen.
 - A secret roll and the DM's own DM-only lines are sent to the DM's screen alone, also when a player's screen has joined under the DM's name.
 - The DM's **Secret (DM only)** box in Chat works again: a roll made while it is ticked is shown to the DM alone. It had no effect, because the passphrase field of the join screen had the same id.

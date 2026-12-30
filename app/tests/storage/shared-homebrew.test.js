@@ -77,6 +77,29 @@ test("what another DM has sent to be checked is theirs, a player gets nowhere, a
   await h.start(); const again = await another(h, "Bob"); assert.deepEqual((await again.sources()).map(s => [s.sourceKey, s.mine]), [[his.sourceKey, true]]);
 });
 
+test("another DM's copy of a shared pack holds copies of its things, and a thing a shared pack needs is not taken back without a question", TIME, async t => {
+  const h = await host(t, { protect: true, env: ON }), bob = await another(h, "Bob"), item = await h.good(L + "/item", wick), ref = id => "hb-homebrew-builder:item:" + id;
+  const set = await h.good(L + "/item", { name: "Lamp set", data: { pack: true, contents: [{ id: ref(item.id), quantity: 2 }] } });
+  const share = (things, shared, more) => h.ask(L + "/sharing", { things: things.map(x => ({ kind: x.kind, id: x.id })), shared, ...more });
+  assert.equal((await share([set], true, { withNeeded: true })).status, 200);
+  // the copy is whole and Bob's own: it holds a copy of the wick, private, without the owner's notes
+  const copy = await bob.good(L + "/item/" + set.id + "/copy", {}), held = copy.data.contents[0].id;
+  assert.equal(copy.name, "Lamp set copy"); assert.notEqual(held, ref(item.id), "it holds a wick of Bob's own");
+  const mine = (await bob.good(L + "/item?data=1")).things.filter(x => !x.keeper); assert.deepEqual(mine.map(x => x.name).sort(), ["Lamp set copy", "Wick copy"]);
+  const part = mine.find(x => x.name === "Wick copy"); assert.equal(held, ref(part.id)); assert.deepEqual([part.shared, part.own, part.origin.author], [undefined, undefined, "DM"]);
+  assert.equal((await h.ask(L + "/item/" + part.id)).status, 404, "private to Bob");
+  // the owner's own copy of the pack goes on holding the owner's wick
+  assert.equal((await h.good(L + "/item/" + set.id + "/copy", {})).data.contents[0].id, ref(item.id));
+  // taking back the wick alone is asked about, and nothing changes until it is said again
+  const no = await share([item], false); assert.equal(no.code, "STILL_NEEDED"); assert.match(no.body.error.message, /Lamp set/); assert.equal((await bob.good(L + "/item/" + item.id)).shared, true);
+  // the owner changes the wick and takes everything back: Bob's copy is as it was and still goes into a file
+  const now = await h.good(L + "/item/" + item.id); await h.good(L + "/item/" + item.id, { rev: now.rev, data: { ...now.data, text: "Changed by its owner." } }, { method: "PUT" });
+  assert.equal((await share([item], false, { anyway: true })).status, 200); assert.equal((await bob.ask(L + "/item/" + item.id)).status, 404);
+  const file = await bob.good("/api/homebrew-builder/file", { things: [{ kind: "item", id: copy.id }], title: "Bob's lamps" }); assert.ok(!JSON.stringify(file).includes("Changed by its owner."), "Bob's wick did not change with the owner's");
+  // a pack whose thing the owner keeps private is not copied: nothing private goes along
+  assert.equal((await bob.ask(L + "/item/" + set.id + "/copy", {})).code, "MISSING_PART"); assert.deepEqual((await bob.good(L)).things.filter(x => !x.keeper).map(x => x.name).sort(), ["Lamp set copy", "Wick copy"]);
+});
+
 test("the builders' library: private, shared with what it needs, copied, added and never changed by another DM", TIME, async t => {
   const h = await host(t, { protect: true, env: ON }), bob = await another(h, "Bob"), item = await h.good(L + "/item", wick), at = L + "/item/" + item.id;
   const set = await h.good(L + "/item", { name: "Lamp set", data: { pack: true, contents: [{ id: "hb-homebrew-builder:item:" + item.id, quantity: 2 }] } });
