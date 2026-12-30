@@ -3,7 +3,8 @@ const {spawn}=require("node:child_process");
 const fs=require("node:fs"),http=require("node:http"),path=require("node:path");
 // START_MS: a server reads its campaign pack when it starts; with the whole suite copying packs beside it the disk can be slow
 // for a while, so a start is given a minute (a quick one takes a few seconds). The time it took is in the error if it fails.
-const REQUEST_MS=20000, START_MS=60000, STOP_MS=2000, LIFE_MS=180000;
+const REQUEST_MS=20000, START_MS=60000, STOP_MS=2000, KILLED_MS=20000, LIFE_MS=180000;
+// A killed server is gone only when the system has finished its last disk access: on a busy runner that took more than STOP_MS.
 // Starting a game copies its whole campaign pack into the game's folder (about 180 MB for Winter Wonderland): a couple of
 // seconds on an idle disk, more than REQUEST_MS when the whole suite runs beside it. Such a request passes timeoutMs.
 const START_GAME_MS=120000;
@@ -37,7 +38,7 @@ function server(t,{root,data,content,books=path.join(root,"books"),env={},lifeMs
       child.kill("SIGTERM");
       if(!await waitExit(child,STOP_MS)){
         child.kill("SIGKILL");
-        if(!await waitExit(child,STOP_MS)){
+        if(!await waitExit(child,KILLED_MS)){
           child.stdout?.destroy();child.stderr?.destroy();child.unref();
           throw Error("Test server did not exit after forced termination.");
         }

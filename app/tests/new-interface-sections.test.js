@@ -1,0 +1,91 @@
+// Run from repository root: node --test app/tests/new-interface-sections.test.js
+// The five sections on the first screen of the new interface (client/shell/sections.js, docs/new-interface.md): which section
+// shows what, what Home says, and that the present join card, dashboard and builder links are moved, not made again.
+"use strict";
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const Sections = require("../client/shell/sections.js");
+const Choice = require("../client/shell/choice.js");
+const Places = require("../client/shell/places.js");
+const CLIENT = path.join(__dirname, "../client"), file = name => fs.readFileSync(path.join(CLIENT, name), "utf8");
+
+test("the sections are the five of the approved plan, in their order, and loaded before the frame", () => {
+  assert.deepEqual(Sections.SECTIONS.map(s => s[1]), ["Home", "Play", "Create", "Library", "Settings"]);
+  assert.ok(Choice.SCRIPTS.indexOf("shell/sections.js") > Choice.SCRIPTS.indexOf("shell/parts.js"));
+  assert.ok(Choice.SCRIPTS.indexOf("shell/sections.js") < Choice.SCRIPTS.indexOf("shell/shell.js"));
+});
+
+test("an address names a section; anything else is Home", () => {
+  assert.deepEqual(["#play", "#create", "#library", "#settings", "#home", "", "#watch=abc", "#Play", undefined].map(Sections.viewOf),
+    ["play", "create", "library", "settings", "home", "home", "home", "home", "home"]);
+});
+
+test("the dashboard's Start and Join are Play, its Create is Create", () => {
+  assert.equal(Sections.dashView(true, true), null); assert.equal(Sections.dashView(true, false), null);
+  assert.equal(Sections.dashView(false, true), "play"); assert.equal(Sections.dashView(false, false), "create");
+});
+
+test("Home says what is open, in plain words", () => {
+  const games = [{ id: "g-1", name: "Friday group", campaign: { title: "Winter Wonderland" } }];
+  assert.deepEqual(Sections.continueLine(null), { text: "No game is open yet.", button: "Play" });
+  assert.deepEqual(Sections.continueLine({ id: "main", name: "Diabolic VTT", title: "Diabolic VTT", needsCode: false }, []), { text: "No game has been started yet.", button: "Play" });
+  assert.deepEqual(Sections.continueLine({ id: "g-1", title: "Winter Wonderland", needsCode: true }, games), { text: "Friday group (Winter Wonderland) is open.", button: "Continue" });
+  // a browser the server tells no list: the open game still shows, by the name the server gives everybody
+  assert.equal(Sections.continueLine({ id: "g-1", name: "Friday group", title: "Friday group", needsCode: true }).text, "Friday group is open.");
+  assert.equal(Sections.continueLine({ id: "g-2", name: "Create session", title: "My campaign", mode: "authoring" }).button, "Go on with it");
+});
+
+test("Home lists the games played last, three at most, and never changes the list it was given", () => {
+  const games = [{ id: "a", name: "A", lastPlayedAt: "2026-01-02T10:00:00Z" }, { id: "b", name: "B" }, { id: "c", name: "C", lastPlayedAt: "2026-03-01T10:00:00Z", campaign: { title: "Halloween" } }, { id: "d", name: "D", lastPlayedAt: "2026-02-01T10:00:00Z" }];
+  const was = JSON.stringify(games), out = Sections.lately(games);
+  assert.deepEqual(out.map(g => g.id), ["c", "d", "a"]); assert.equal(out[0].note, "Halloween, last played 2026-03-01");
+  assert.equal(Sections.lately([{ id: "b", name: "B" }])[0].note, "not played yet");
+  assert.equal(JSON.stringify(games), was); assert.deepEqual(Sections.lately(null), []);
+});
+
+test("the TV's link joins as a player called TV and carries only a clean code", () => {
+  assert.equal(Sections.tvLink("/", ""), "/?join=player&name=TV");
+  assert.equal(Sections.tvLink("/", "abc234"), "/?join=player&name=TV&code=ABC234");
+  assert.equal(Sections.tvLink("/vtt/", "ab c&x=1\"<"), "/vtt/?join=player&name=TV&code=ABCX1");
+});
+
+test("the sections move what the first screen has and name only things that are there", () => {
+  const html = file("index.html"), code = file("shell/sections.js"), pages = html + ["characters", "maps", "monsters", "homebrew"].map(n => file(n + ".html")).join("");
+  for (const id of new Set([...code.matchAll(/["'`(]#([a-zA-Z][\w-]*)/g)].map(m => m[1]))) {
+    if (id.startsWith("ui") || Sections.SECTIONS.some(s => s[0] === id)) continue; // its own, and the sections' addresses
+    assert.match(pages, new RegExp(`id="${id}"`), "#" + id + " is in a page");
+  }
+  for (const sel of ["[data-dash-panel=create]", "[data-dash-panel=start]", "[data-dash-panel=join]", "data-dash=\"create\"", "data-dash=\"start\"", "data-role=\"dm\""])
+    assert.ok(html.includes(sel.replace(/^\[(.*)=(.*)\]$/, '$1="$2"')), sel);
+  // the builders' links and the choice keep the places the table gives them
+  const place = id => Places.ROWS.find(r => r.what.includes(id)).place;
+  assert.equal(place("#toMaps"), "create"); assert.equal(place("#dashGames"), "play.games"); assert.equal(place("#dashNew"), "play.start"); assert.equal(place("#flowPick"), "create.campaigns");
+  // nothing is written as markup, and nothing is kept or sent but the two questions the dashboard asks too
+  assert.doesNotMatch(code, /innerHTML|insertAdjacentHTML|document\.write|setItem|method:/);
+  assert.deepEqual([...code.matchAll(/ask\("(\/api\/[^"]*)"/g)].map(m => m[1]), ["/api/games/running", "/api/games"]);
+});
+
+test("Create has the six entries of the plan, and each builder's link is one the first screen has", () => {
+  assert.deepEqual(Sections.CREATE.map(e => e[0]), ["Campaigns", "Maps", "Characters", "Monsters", "Encounters", "Homebrew"]);
+  const html = file("index.html");
+  for (const [title, line, what] of Sections.CREATE) { assert.ok(line.length > 10, title); if (what.startsWith("#")) assert.match(html, new RegExp(`id="${what.slice(1)}"[^>]*>\\s*<a href="[a-z]+\\.html"`), what); }
+});
+
+test("each builder's page has the one main part and the title the frame takes, and the menu leads back to the first screen", () => {
+  const NewUi = require("../engine/new-ui.js");
+  for (const page of NewUi.PAGES.filter(p => p !== "index.html")) {
+    const html = file(page);
+    assert.equal(html.split("<main").length, 2, page); assert.match(html, /<body[^>]*>\s*<main[^>]*>\s*<p>.*<\/p>\s*<h1>[^<]+<\/h1>/, page + ": a line of links, then the title");
+  }
+  assert.equal(Sections.fromBuilder("play"), "./#play");
+});
+
+test("the builders' lists that the one search reads are there, with rows of the one kind", () => {
+  const lists = Sections.LISTS.split(", ");
+  assert.match(file("characters.html"), /class="ch-list"/); assert.match(file("maps.html"), /id="chList"/); assert.match(file("monsters.html"), /id="mlRows"/);
+  assert.equal(lists.length, 3);
+  for (const script of ["characters.js", "maps.js", "monster-library.js", "homebrew-page.js"]) assert.match(file(script), /<li class="ch-row"[^>]*>(<input[^>]*>|\$\{[^}]*\})?<div class="ch-who"><b>/, script + ": a row has its name in .ch-who");
+  assert.match(file("homebrew.html"), /id="hbSearch"/); // Homebrew keeps the search it has
+});
