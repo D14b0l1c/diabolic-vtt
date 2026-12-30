@@ -11105,9 +11105,12 @@ function encounterSquare(map, spot, inside) {
 function encounterPlaced(ahead) {
   const { table, map, level, rolled } = ahead, label = publicRoomLabel(map, "this road");
   const say = text => chat({ sys: true, secret: true, text: "🔒 " + text });
+  // several of one name are told apart: "Road Imp 1", "Road Imp 2"; one that comes later goes on from the highest number there
+  const numbers = state.tokens.filter(t => t.map === map).map(t => /^(.*?)(?: (\d+))?(?: - .+ Form)?$/.exec(String(t.name))).filter(m => m && m[1] === table.creature).map(m => Number(m[2] || 1));
+  const last = Math.max(0, ...numbers), called = i => (rolled.squares.length === 1 && !last ? table.creature : `${table.creature} ${last + i + 1}`);
   for (const [i, spot] of rolled.squares.entries()) {
     roomFor("tokens", state.tokens.length);
-    const t = { id: crypto.randomUUID(), url: require("./engine/picture-url.js").pictureUrl(table.token), name: table.creature, kind: "monster", owner: "", sheetId: "", map,
+    const t = { id: crypto.randomUUID(), url: require("./engine/picture-url.js").pictureUrl(table.token), name: called(i), kind: "monster", owner: "", sheetId: "", map,
       ...encounterSquare(map, spot, rolled.chamber && rolled.chamber[i]), size: 1, hidden: rolled.group === "ambush", ...(rolled.group === "ambush" ? { ambush: true } : {}), conds: [], encounter: table.name, ...(rolled.passive && rolled.box ? { waits: rolled.box } : {}) };
     if (table.own && table.own.brew) { const { size: _s, ...was } = t; placeHomebrew(t, table.own.brew); t.name = was.name; }
     state.tokens.push(t);

@@ -15,6 +15,8 @@ Campaign packs have their own versions and notes in their folders under `campaig
 - **Build an encounter** and **Scaling and difficulty** wait for the DM's connection when they are opened while the page is still connecting, and offer **Try again** after a refusal. Before, the dialog stayed on "DM connection required".
 - The scaling dialog's messages stay in sight when it is scrolled down, say what is wrong with dice in plain words ("Write the dice like 1d4"), and the words of a build say what the difficulty did to the dice.
 - A difficulty's limit per hero takes "1,5" as well as "1.5" and refuses what is no number. Before, that was kept as no limit.
+- Monsters that arrive by themselves are told apart when they share a name ("Corrupted Elf 1", "Corrupted Elf 2"), also one that comes later for a hero who joins.
+- A map thing or a way out that a monster stands on shows its marker beside the monster, so a press reaches the monster and the thing can still be opened.
 - The monster panel shows the hit points, to hit and damage that scaled creatures on the map fight with, with their rolls, above the monster's own numbers.
 - **Resume** with the DM key typed on another device works while a game is open that players started without a DM.
 - **Back to the guide** no longer lies over the Campaign Creator.
