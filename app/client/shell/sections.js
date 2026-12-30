@@ -39,7 +39,8 @@
     ["Homebrew", "Items, spells, classes, races, feats and more, all in one builder.", "#toHomebrew"]].map(Object.freeze));
   // the page of a builder inside the frame: the address of a section from there
   const fromBuilder = id => "./#" + id;
-  const pure = { SECTIONS, CREATE, fromBuilder, viewOf, dashView, continueLine, lately, tvLink };
+  const LISTS = ".ch-list, #chList, #mlRows", OWN_SEARCH = "#hbSearch";
+  const pure = { SECTIONS, CREATE, LISTS, fromBuilder, viewOf, dashView, continueLine, lately, tvLink };
   if (typeof document === "undefined") return Object.freeze(pure);
 
   // A builder's page (characters, maps, monsters, homebrew): the same section menu round it, Create marked, and a way back to
@@ -49,7 +50,31 @@
     if (!page || !title) return null;
     const frame = Parts.pageFrame({ title: title.textContent, current: "create", back: { label: "Create", href: fromBuilder("create") }, sections: SECTIONS.map(([id, label]) => ({ id, label, href: fromBuilder(id) })) });
     page.before(frame.root); page.setAttribute("role", "presentation"); page.classList.add("ui-moved"); frame.main.append(page);
-    return { frame };
+    return { frame, search: listSearch(doc, page, Parts) };
+  }
+  // One search for the lists of a builder's page. Every builder draws its things as rows of the same kind (li.ch-row, the
+  // name and a line about it in .ch-who), in one list or in several. The search hides the rows that do not fit; the builder's
+  // script draws its lists again whenever something changes, so the search is put on again each time. A page that has a
+  // search of its own (Homebrew) keeps it.
+  function listSearch(doc, page, Parts) {
+    const lists = [...page.querySelectorAll(LISTS)];
+    if (!lists.length || page.querySelector(OWN_SEARCH)) return null;
+    const { el } = Parts, count = el("span", { class: "hint", role: "status" });
+    const box = el("input", { type: "search", id: "uiListSearch", placeholder: "Search by name", "aria-label": "Search by name", autocomplete: "off", on: { input: () => apply() } });
+    const bar = el("div", { class: "ui-row ui-search ui-list-search", role: "search", hidden: true }, box, count);
+    const first = lists[0], head = first.closest("section[id]") || first; // above the first list, or above the part that holds it
+    (head.closest("#chPlaying, #chKept, #chShelf") ? head.parentNode.querySelector("#chPlaying") || head : head).before(bar);
+    function apply() {
+      const rows = lists.flatMap(l => [...l.querySelectorAll(":scope > li.ch-row")]), names = rows.map((r, i) => ({ i, name: (r.querySelector(".ch-who") || r).textContent }));
+      const fit = new Set(Parts.matching(names, box.value, {}).map(n => n.i));
+      rows.forEach((r, i) => r.classList.toggle("ui-out", !fit.has(i)));
+      bar.hidden = rows.length < 2 && !box.value; // one thing needs no search
+      count.textContent = !box.value.trim() ? "" : fit.size ? fit.size + " of " + rows.length : "Nothing fits. Try fewer words.";
+    }
+    const seen = new doc.defaultView.MutationObserver(apply);
+    for (const l of lists) seen.observe(l, { childList: true });
+    apply();
+    return { apply, bar };
   }
   function start(doc, win, Parts) {
     const join = doc.querySelector("#join"), card = join && join.querySelector(".card"), dash = doc.querySelector("#dashboard");

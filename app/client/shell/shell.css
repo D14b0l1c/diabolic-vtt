@@ -107,6 +107,13 @@ body.ui-new #join .ui-entry a { display: inline-flex; align-items: center; min-h
 body.ui-new #join .ui-entry .ui-off { display: none; }
 body.ui-new #join .ui-entry:has(> p[hidden]) .ui-off { display: block; }
 body.ui-new .ui-main > .ui-moved { margin: 12px 0 0 !important; padding: 0 !important; }
+/* the lists of the builders: rows of one look, as the shared list has them; the buttons of a row at its right */
+body.ui-new .ui-moved .ui-list-search { margin: 0 0 8px; }
+body.ui-new .ui-moved .ui-list-search input { flex: 1 1 220px; min-width: 0; max-width: 420px; }
+body.ui-new main.ui-moved:is(#characters, #mapsPage, #monsterPage, #homebrew) .ch-row { margin: 0; padding: 8px 0; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; }
+body.ui-new main.ui-moved:is(#characters, #mapsPage, #monsterPage, #homebrew) .ch-row.ui-out { display: none; }
+body.ui-new main.ui-moved:is(#characters, #mapsPage, #monsterPage, #homebrew) .ch-row > .ch-who { flex: 1 1 200px; min-width: 0; overflow-wrap: anywhere; }
+body.ui-new main.ui-moved:is(#characters, #mapsPage, #monsterPage, #homebrew) .ch-row > .ch-do { margin-left: auto; }
 body.ui-new .ui-main > .ui-moved > p:first-child, body.ui-new .ui-main > .ui-moved > h1 { display: none; }
 /* the dashboard: Start and Your games together in Play, the campaigns alone in Create; the section menu stands for its tabs */
 body.ui-new #join #dashboard > h2, body.ui-new #join #dashboard .dash-tabs { display: none; }
