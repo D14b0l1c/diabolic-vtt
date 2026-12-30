@@ -682,6 +682,7 @@ function lairVictory(note) {
   const v = m[1].replace(/\\(.)/g, "$1").trim();
   return v && v.length <= 2000 ? v : null;
 }
+const noteSpeeds = new Map(); // creature (Scaling.key) -> feet a round, from the "speed" line of its note's front matter
 function catalog() {
   if (catCache && Date.now() - catTime < 10000) return catCache;
   const maps = listImages("Lairs/images").filter(i => / map\./i.test(i.file)).map(i => {
@@ -691,11 +692,13 @@ function catalog() {
     const nav = typeof NAVIGATION_MAPS !== "undefined" && NAVIGATION_MAPS.has(name.toLowerCase());
     return { name, url: i.url, cols: g && !nav ? Number(g[1]) : null, ...(nav ? { navigation: true, grid: false } : {}), ...mapDimensions(path.join(CONTENT, "Lairs/images", i.file)), note: note ? enc(`Lairs/${name}.md`) : null };
   });
+  if (typeof noteSpeeds !== "undefined") noteSpeeds.clear(); // (another campaign, or a note that was changed: nothing of the old one stays)
   const monsters = []; // one without a picture goes down as its letter: without any address the DM could not place it
   for (const [dir, villain] of [["Monsters", false], ["Villain", true]]) {
     for (const f of listMd(dir)) {
       const text = read(`${dir}/${f}`);
       if (!/^type:\s*"?(monster|villain)"?\s*$/m.test(text)) continue;
+      const pace = speedOf((text.match(/^speed:\s*"([^"\r\n]*)"/m) || [])[1]); if (pace) noteSpeeds.set(Scaling.key(f.slice(0, -3)), pace);
       const name = f.slice(0, -3), lair = (text.match(/^lair:\s*"\[\[([^\]|]+)/m) || [])[1];
       const essence = (text.match(/^essence:\s*\n\s*-\s*"([^"]+)"/m) || [])[1] || null;
       const victory = lair ? lairVictory(read(`Lairs/${lair}.md`)) : null; // the DM's alone: a player's catalog has no monsters
@@ -1602,7 +1605,8 @@ function heroChangedHere(id, { sheet, token }) {
   else if (raw.build && !old.build) raw = PartyLedger.mergeSave(raw, old, null, PARTY_TOOLS).raw; // things a hand-filled hero carried
   if (full) raw.hp = 9999;
   const s = cleanSheet(raw);
-  s.hp = full ? s.hpMax : Math.min(old.hp, s.hpMax);
+  // more hit points in all are more now too, as with a level gained at the table; a hero who is down stays down
+  s.hp = full ? s.hpMax : old.hp > 0 && s.hpMax > old.hpMax ? s.hpMax - (old.hpMax - old.hp) : Math.min(old.hp, s.hpMax);
   s.token = token === undefined ? old.token || "" : token;
   putSheet(s, false, "", s.owner || old.owner || "");
   if (Number.isInteger(raw.xp)) s.xp = raw.xp;
@@ -5274,11 +5278,18 @@ function monsterNumbers(t) {
   const n = monsterOwn(t), less = typeof tricksOn === "function" ? tricksOn(t) : null; // the Tricks crushed before this fight (engine/candy-effects.js)
   return less ? { ...n, ac: Math.max(0, n.ac + less.ac), speed: n.speed > 0 ? Math.max(0, n.speed + less.speed) : n.speed } : n;
 }
+// Feet a round from a stat block's speed line: how it walks, or how it flies when it does not walk ("0 ft., fly 40 ft."). null: no number.
+function speedOf(text) {
+  const walk = /^\s*(\d{1,3})\b/.exec(String(text || "")), fly = /\bfly (\d{1,3})\b/i.exec(String(text || ""));
+  return walk && Number(walk[1]) > 0 ? Number(walk[1]) : fly ? Number(fly[1]) : walk ? 0 : null;
+}
+// what the campaign's note of this creature says ("speed" in its front matter; catalog()); 30 without one
+const noteSpeed = t => { if (typeof noteSpeeds === "undefined") return 30; catalog(); return noteSpeeds.get(Scaling.key(t.name)) || 30; };
 function monsterOwn(t) {
   const p = packProfileFor(t);
   if (p) {
     if (!CreatureProfiles.tracked(t)) { packLock(t, p); return monsterOwn(t); } // (its numbers are kept from here on, perhaps scaled ones)
-    const s = packShown(t, p), walk = parseInt(p.speed, 10);
+    const s = packShown(t, p), walk = speedOf(p.speed);
     return { ac: s.ac, hp: s.hp, saves: s.saves || {}, count: s.attacks || 1, defenses: p.defenses, speed: walk || (walk === 0 && t.scaled ? 0 : 30),
       wis: p.abilities ? Math.floor((p.abilities.wis - 10) / 2) : 0, ...HeroOptions.senses(p),
       attacks: s.attackList.filter(a => a.expr).map(a => ({ name: a.name, kind: a.kind, reach: a.reach || 5, range: a.range || 60, bonus: a.bonus, expr: a.expr, type: a.damageType || "" })) };
@@ -5287,11 +5298,11 @@ function monsterOwn(t) {
   if (whole && t.kind !== "villain") { // one of a lair's group the table set down: the group is the fight, not each creature
     const g = groupNumbers(t), mates = state.tokens.filter(k => k.map === t.map && k.group && k.kind !== "villain" && standing(k));
     const it = (state.init || {})[t.map], count = Scaling.share(g.P, mates.length, Math.max(0, mates.indexOf(t)), it ? it.round : 0);
-    return { ac: g.ac, hp: g.hp, saves: whole.saves, count, speed: 30, wis: whole.saves.wis || 0, ...HeroOptions.senses(data), attacks: [{ name: "attack", kind: "melee", reach: 5, bonus: g.atk, expr: g.dmg, type: "" }] };
+    return { ac: g.ac, hp: g.hp, saves: whole.saves, count, speed: noteSpeed(t), wis: whole.saves.wis || 0, ...HeroOptions.senses(data), attacks: [{ name: "attack", kind: "melee", reach: 5, bonus: g.atk, expr: g.dmg, type: "" }] };
   }
   const s = data ? Scaling.build(data, monsterL()) : t.kind === "villain" ? villainBase(t) : null;
   const kit = !data && s && typeof villainKit === "function" ? villainKit(t) : null; // the summoning Essences: a longer reach, an attack from afar
-  return s ? { ac: s.ac, hp: s.hp, saves: typeof s.saves === "object" ? s.saves : {}, count: s.attacks || s.claws || 1, defenses: s.defenses, speed: 30, wis: (s.saves && s.saves.wis) || 0, ...HeroOptions.senses(data),
+  return s ? { ac: s.ac, hp: s.hp, saves: typeof s.saves === "object" ? s.saves : {}, count: s.attacks || s.claws || 1, defenses: s.defenses, speed: noteSpeed(t), wis: (s.saves && s.saves.wis) || 0, ...HeroOptions.senses(data),
     attacks: [{ name: "attack", kind: "melee", reach: 5 + (kit ? kit.reach : 0), bonus: s.atk, expr: s.dmg || s.claw, type: "" }, ...(kit && kit.ranged ? [kit.ranged] : [])] }
     : { ac: 12, hp: t.hpMax || 10, saves: {}, count: 1, defenses: {}, speed: 30, wis: 0, ...HeroOptions.senses(null), attacks: [{ name: "attack", kind: "melee", reach: 5, bonus: 3, expr: "1d6+1", type: "" }] };
 }
@@ -5452,13 +5463,21 @@ function canStrike(m, h, grid) {
   return monsterNumbers(m).attacks.some(x => d <= ((x.kind === "ranged" ? x.range : x.reach) || 5)) && overLine(m, h);
 }
 // anyway: as if nobody stood in the way (whether there is a way at all, not whether a square is free now)
+// Whether a step onto this square takes a hero out of the room: a walk up to a monster goes round the ways out, so that nobody
+// leaves the fight by attacking. A monster takes no way out, so it may stand in one.
+function wayOutAt(t, grid) {
+  if (!t.sheetId || typeof exitData !== "function") return () => false;
+  const sq = grid.squareSizePx ?? grid.width / grid.squaresAcross, half = { x: sq / grid.width / 2, y: sq / grid.height / 2 };
+  const exits = (exitData() || { exits: [] }).exits.filter(e => e.map === t.map);
+  return at => exits.some(e => MapExits.over(e, at, half));
+}
 function pathTo(t, target, reach, squares, grid, anyway, lined, clearWay) { // lined: only a square it can strike from will do; clearWay: over free squares only
   const others = anyway ? [] : state.tokens.filter(o => o.map === t.map && o !== t && !o.hidden && standing(o));
-  const wall = moveBlocker(t), onLine = wallLineAt(t, grid);
+  const wall = moveBlocker(t), onLine = wallLineAt(t, grid), leaves = wayOutAt(t, grid);
   return EncounterPlay.walk({ from: t, grid, squares, near: target,
     done: at => EncounterPlay.feet(t.afloat || target.afloat ? { ...t, ...at } : { ...at, size: t.size }, target, grid) <= reach && (!lined || overLine({ ...t, ...at }, target)),
     free: at => !others.some(o => overlaps(at, t.size || 1, o, grid)) && !onLine(at),
-    blocked: (from, to) => wall({ x: from.x, y: from.y }, to) || (!!clearWay && others.some(o => overlaps(to, t.size || 1, o, grid))) });
+    blocked: (from, to) => leaves(to) || wall({ x: from.x, y: from.y }, to) || (!!clearWay && others.some(o => overlaps(to, t.size || 1, o, grid))) });
 }
 // The squares of this turn's walk on the whole way round the walls to the first of these heroes it can get to. That way may
 // lead away from them at first. null: there is no way to any of them; []: there is one, and no square to stop on now.
@@ -9831,7 +9850,7 @@ function act(a) {
       if (state.campaign.lockL == null) state.campaign.lockL = L;
       const encounterRoom=catalog().maps.find(x=>x.url===map)||{};
       const cols=state.grid[map]||encounterRoom.cols||30,cell=1/cols;
-      const encounterGrid=typeof placementGrid==="function"&&encounterRoom.calibration?placementGrid(encounterRoom,cols):null;
+      const encounterGrid=typeof placementGrid==="function"?placementGrid(encounterRoom,cols):null;
       const centre={x:.5,y:.5};
       const encounterPosition=(p,size=1)=>encounterGrid?encounterGrid.snapNormalized({x:p.x*encounterRoom.width,y:p.y*encounterRoom.height},size):p;
       const ring=(i,n,r)=>{
@@ -9885,7 +9904,8 @@ function act(a) {
     // ----- initiative -----
     case "initRoll": {
       if (!dm || !validMap(a.map)) return;
-      const entries = state.tokens.filter(t => t.map === a.map).map(t => initEntry(t));
+      // (a defeated monster still lying on the map rolls nothing and gets no turn)
+      const entries = state.tokens.filter(t => t.map === a.map && !(!t.sheetId && /^(monster|villain)$/.test(t.kind) && Number.isFinite(t.hp) && t.hp <= 0)).map(t => initEntry(t));
       if (!entries.length) return;
       if (typeof initShared === "function") initShared(entries);
       const fresh = !state.init[a.map] && typeof initSurprise === "function"; // rolled again during a fight: nobody is surprised any more
@@ -9901,7 +9921,7 @@ function act(a) {
     case "initAsk": {
       if (!dm || !validMap(a.map)) return;
       if (!sender.auto) for (const t of state.tokens) if (t.map === a.map && isFoeToken(t)) t.woken = true; // a DM's own fight: everything on the map is in it
-      const entries = state.tokens.filter(t => t.map === a.map).map(t => initEntry(t, true));
+      const entries = state.tokens.filter(t => t.map === a.map && !(!t.sheetId && /^(monster|villain)$/.test(t.kind) && Number.isFinite(t.hp) && t.hp <= 0)).map(t => initEntry(t, true));
       if (!entries.length) return;
       if (typeof initShared === "function") initShared(entries);
       const fresh = !state.init[a.map] && typeof initSurprise === "function";
@@ -11215,7 +11235,9 @@ function walkRoute(t, goal, near, every, strict) {
   const taken = new Set(state.tokens.filter(o => o !== t && o.map === t.map && !o.hidden && !(o.hp <= 0 && !o.sheetId) && !friend(o)).map(o => key(cellOf(o))));
   // the squares of the other ways out are walked round: a hero on the way somewhere does not leave by accident
   // (a square is in a way out exactly as a move into it is judged: MapExits.over with half a square)
-  const half = { x: dx / 2, y: dy / 2 }, data = exitData(), others = (data ? data.exits : []).filter(e => e.map === t.map && !MapExits.over(e, goal, half));
+  // (up to a monster standing in a way out too: the hero walks up to it and stays in the fight)
+  const toFoe = near && state.tokens.some(o => o.map === t.map && !o.hidden && isFoeToken(o) && Math.hypot(o.x - goal.x, o.y - goal.y) < 1e-6);
+  const half = { x: dx / 2, y: dy / 2 }, data = exitData(), others = (data ? data.exits : []).filter(e => e.map === t.map && (toFoe || !MapExits.over(e, goal, half)));
   const leaves = cell => { const p = mid(cell); return others.some(e => MapExits.over(e, p, half)); };
   // beside it: first a free square next to it with nothing between (a wall, a rail); where what is asked for stands walled
   // in (a relic on its pedestal), any free square next to it; and where none can be walked to, the nearest within two squares
@@ -12868,7 +12890,10 @@ function nightLairs(N, n, hall, heroes, { press, say, tell, types, up }) {
     // a hero, it began at once in one game and only after a search of the lair in the next.)
     if (o.placed && !o.won && !o.begun && !it && foes().some(standing) && group.some(sh => up(sh) && mapOfHero(sh) === o.map)) {
       o.begun = true;
-      startFight(o.map, foes().filter(standing), "The lair's creatures heard the door open.");
+      // (creatures at the far end come first, and the fight starts when they are near: one started at once would be over with
+      // the first initiative roll, for want of a monster near the heroes, and everybody would roll again)
+      if (!foesNearOn(o.map, true).length && followAfter(o.map, foes().filter(standing).map(t => t.id)).length) fightSay("The creatures of this lair heard the door open. They are coming!", o.map);
+      else startFight(o.map, foes().filter(standing), "The lair's creatures heard the door open.");
       changed = true; continue;
     }
     if (it && !it.waiting && !o.won && nightHazards(N, o, it, group)) changed = true;

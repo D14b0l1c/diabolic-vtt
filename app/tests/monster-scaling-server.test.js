@@ -140,6 +140,14 @@ test("Halloween: a lair and the villain at Hard have more hit points and nothing
   await s.dm({ type: "scalingToken", tokenId: hard.id, values: { maxHp: 300 } }); await s.sync(dm); assert.equal(dm.state().tokens.find(k => k.id === hard.id).hpMax, 300);
   assert.equal(dm.state().tokens.find(k => k.id === plain.id).hpMax, plain.hpMax);
 });
+test("Halloween: a lair's group stands on whole squares, each creature on one of its own", async t => {
+  const { s, dm, maps } = await campaign(t, "halloween-haunted-mansion", 1), room = maps.find(m => m.name === "05 Zombie Graveyard"), side = room.width / room.cols, had = new Set(dm.state().tokens.map(k => k.id));
+  await s.dm({ type: "encounter", monster: "Zombie", map: room.url, fresh: true, groups: 6 }); await s.sync(dm);
+  const placed = dm.state().tokens.filter(k => !had.has(k.id)), squares = placed.map(k => [k.x * room.width / side, k.y * room.height / side]);
+  assert.ok(placed.length >= 6);
+  for (const q of squares) for (const v of q) assert.ok(Math.abs(v - Math.floor(v) - 0.5) < 1e-6, "in the middle of a square: " + q);
+  assert.equal(new Set(squares.map(q => q.map(Math.floor).join())).size, placed.length, "no two on one square");
+});
 test("Christmas: monsters of the campaign's levels take a difficulty and a DM's numbers, and keep their own without", async t => {
   const { s, dm, maps } = await campaign(t, "winter-wonderland", 4), map = maps.find(m => m.name.startsWith("02 ")).url, id = "campaign:monster:corrupted-elf", place = async () => { const had = new Set(dm.state().tokens.map(k => k.id)); await s.dm({ type: "encounterBuild", map, entries: [{ monster: id, spawn: EACH }] }); await s.sync(dm); return dm.state().tokens.filter(k => !had.has(k.id)); };
   const own = await place(); assert.ok(own.length >= 2 && own.length <= 4); assert.equal(own[0].scaled, undefined);

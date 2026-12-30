@@ -9,7 +9,7 @@
     const letter = esc((String(h.name).match(/[A-Za-z0-9]/) || ["?"])[0].toUpperCase());
     const pic = h.picture ? `<img class="mh-pic" src="${esc(typeof ContentKey === "object" ? ContentKey.src(h.picture) : h.picture)}" alt="">` : `<span class="mh-pic mh-letter">${letter}</span>`;
     const about = `${h.cls || "Hero"}${/\d/.test(h.cls || "") ? "" : ` · Level ${h.level}`}`;
-    const whose = h.imported ? `From a hero file${h.player ? " · " + h.player : ""}` : `Last played by ${h.player || "nobody"}`;
+    const whose = h.imported ? `Not played yet${h.player ? " · " + h.player : ""}` : `Last played by ${h.player || "nobody"}`;
     return `<div class="sh-row"><button type="button" data-load="${esc(h.id)}"${h.inGame && dm ? " disabled" : ""}>${pic}<span><b>${esc(h.name)}</b><small>${esc(about)}</small><small>${esc(whose)}${h.game ? " · " + esc(h.game) : ""}${h.inGame ? " · In this game" : ""}</small></span></button><button type="button" class="ghost" data-file="${esc(h.id)}" aria-label="Save ${esc(h.name)} as a file">Save as file</button>${
       dm ? `<button type="button" class="danger" data-remove="${esc(h.id)}" aria-label="Remove ${esc(h.name)} from the saved heroes">Remove</button>` : ""}</div>`;
   };

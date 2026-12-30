@@ -181,7 +181,7 @@ All of these are JSON, and a refusal is `{"error":{"code","message"}}`. Each one
 
 | Method and path | Authority | What it does |
 | --- | --- | --- |
-| `GET /api/games/running` | none | The running game's id, name and title, whether a player needs a code (`needsCode`) and whether the DM is checked (`dmProtected`); in protected mode also `session: true` (the signed-in session is the DM's authority). No code or key is ever sent here. |
+| `GET /api/games/running` | none | The running game's id, name and title, whether a player needs a code (`needsCode`) and whether the DM is checked (`dmProtected`); in protected mode also `session: true` (the signed-in session is the DM's authority), and whoever is signed in may ask, a player too. No code or key is ever sent here. |
 | `GET /api/join?code=` | none | The game a join code belongs to, and whether it is the one running now (404 `NO_GAME` if no game has that code) |
 | `POST /api/join` `{code}` | dashboard; leave, or an idle table | A player's code of a saved game: the game is opened when it is not the one running, and the answer is the same with `running: true`. 404 `NO_GAME`; 409 `NOT_RUNNING` (a Create session, or the dashboard is not allowed) or `GAME_IN_PROGRESS` (somebody else is connected to the running game); 507 `SAVE_FAILED` (nothing was switched) |
 | `GET /api/library/campaigns` | dashboard | The library: `ref`, `id`, `kind` (prebuilt or custom), `source` (deployment or library), `title`, `description`, `templateVersion`, `features`, and `collections` for a campaign that names content collections |

@@ -31,6 +31,10 @@ Anyone who redistributes a built image takes on these components' notice and sou
 
 This work includes material taken from the System Reference Document 5.1 ("SRD 5.1") by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode. [LICENSE-SRD.md](LICENSE-SRD.md) lists where it is used and what was changed. Diabolic VTT is not affiliated with, endorsed, sponsored, or specifically approved by Wizards of the Coast LLC.
 
+## Community homebrew
+
+The collections in [homebrew](homebrew/README.md) were made by Icearrow Games, Dungeon Masters Lair and The Forgotten Guild. They belong to their creators, are included with permission, and are covered by none of the project's own licenses; the `LICENSE.md` in each folder says so. They are not in the container image.
+
 ## Material users supply
 
 Rulebook PDFs mounted at `/books`, uploads, and any other files a user adds at run time are not part of this project and are not covered by its licenses. Use and share them only as their rights holders allow.
