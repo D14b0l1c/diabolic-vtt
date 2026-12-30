@@ -309,7 +309,7 @@ test("scenario 5 in the center: the influence is rolled at the start of each of 
   const turnLines = () => g.secret().filter(x => /starts its turn in its Convergence Form: d6 [1-6] \(/.test(x));
   await g.ok({ type: "initRoll", map: center.map }); await settle();
   const order = g.dm.state().init[center.map].order, n = order.length, at = order.findIndex(o => o.tokenId === id);
-  assert.equal(n, 3);
+  assert.equal(n, 2, "the defeated elf has no place in the order");
   assert.equal(turnLines().length, at === 0 ? 1 : 0, "rolled at once only when the elf has the first turn");
   // two full rounds: the living elf rolls at each of its turn starts, the defeated one never
   let expected = at === 0 ? 1 : 0;

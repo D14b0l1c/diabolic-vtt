@@ -30,14 +30,14 @@
     }
     return cues;
   }
-  // The words on a cue. here: the cue is for the hero being played, in the room on screen.
-  function cueText(cue, here, room) {
+  // The words on a cue. here: the cue is for the hero being played, in the room on screen. rolled: this turn's death save has been rolled.
+  function cueText(cue, here, room, rolled) {
     const h = cue.hero, d = h.death || {};
     if (!here) return `It is ${h.name}'s turn in ${room}.`;
     if (!(h.hp <= 0)) return `Your turn, ${h.name}! Move, then do one thing.`;
     if (d.f >= 3) return `${h.name} has died. There is nothing to do this turn.`;
     if (d.s >= 3) return `Your turn, but ${h.name} is knocked out (stable). There is nothing to roll.`;
-    return `Your turn, but ${h.name} is down. Roll a death save.`;
+    return `Your turn, but ${h.name} is down. ${rolled ? "You have rolled: press End my turn." : "Roll a death save."}`;
   }
 
   // a death save is rolled only by a character at 0 health who is neither stable nor dead

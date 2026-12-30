@@ -16,7 +16,7 @@ const creators = fs.readdirSync(root, { withFileTypes: true }).filter(d => d.isD
 
 test("each creator's folder holds the collection and its notice, and nothing but the creator's own files beside them", () => {
   assert.ok(creators.length > 0);
-  for (const id of creators) assert.deepEqual(fs.readdirSync(path.join(root, id)).filter(f => f !== "original").sort(), ["LICENSE.md", "collection.json"], id);
+  for (const id of creators) assert.deepEqual(fs.readdirSync(path.join(root, id)).filter(f => f !== "original-cards").sort(), ["LICENSE.md", "collection.json"], id);
 });
 
 for (const id of creators) test("the collection of " + id, () => {
@@ -35,4 +35,21 @@ for (const id of creators) test("the collection of " + id, () => {
   assert.ok(row, "homebrew/README.md lists it");
   assert.ok(row.includes(`| ${pack.packVersion} |`), "with its version");
   assert.ok(row.includes(createHash("sha256").update(text).digest("hex")), "and its checksum: update the table when the file changes");
+});
+
+for (const id of creators) test("the original cards of " + id + ": every picture is listed with its creator and its post, and nothing else lies there", () => {
+  const dir = path.join(root, id, "original-cards"); if (!fs.existsSync(dir)) return;
+  const pack = JSON.parse(read(id + "/collection.json")), page = read(id + "/original-cards/README.md"), files = fs.readdirSync(dir).filter(f => f !== "README.md");
+  const names = new Set(pack.entries.map(e => e.name)), listed = new Set();
+  for (const row of page.split("\n").filter(l => /\]\([^)]+\.webp\)/.test(l))) {
+    const [, name, pictures, who, post] = row.split("|").map(s => s.trim());
+    assert.ok(names.has(name), name + " is in the collection");
+    assert.equal(who, pack.source.author, name); assert.match(post, /^\[Post\]\(https:\/\/www\.instagram\.com\/\S+\)$/, name);
+    for (const m of pictures.matchAll(/\]\(([^)]+)\)/g)) listed.add(m[1]);
+  }
+  assert.deepEqual([...listed].sort(), files.sort());
+  for (const f of files) {
+    const b = fs.readFileSync(path.join(dir, f));
+    assert.ok(b.toString("latin1", 0, 4) === "RIFF" && b.toString("latin1", 8, 12) === "WEBP", f); assert.ok(b.length < 300000, f + " is a small web copy");
+  }
 });

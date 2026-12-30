@@ -44,8 +44,8 @@ test("who bottles, which bottle is given up, and standing at the die", () => {
 
 // a small campaign with one door behind the die, its own monster with an Essence, a villain and the night's file; only the
 // players' screens stay connected
-async function night(t, change, { dm = false, setup } = {}) {
-  const f = await fixture(t, { configuration: null, env: dm ? { ...FAST, AUTO_DM_IDLE_MS: "600000" } : FAST });
+async function night(t, change, { dm = false, setup, env } = {}) {
+  const f = await fixture(t, { configuration: null, env: { ...FAST, ...(dm ? { AUTO_DM_IDLE_MS: "600000" } : {}), ...env } });
   const content = path.join(path.dirname(f.data), "content");
   for (const dir of ["Handouts", "Monsters", "Villain", "content"]) fs.mkdirSync(path.join(content, dir), { recursive: true });
   fs.writeFileSync(path.join(content, "Handouts", "Monster-List.md"), "## Door roll (d20)\n\n| d20 | Lair |\n|---|---|\n" + Array.from({ length: 20 }, (_, i) => `| ${i + 1} | [[01 Other]] |`).join("\n") + "\n");
@@ -275,6 +275,22 @@ test("a lair's fight begins by itself, no hero is attacked twice in a round, and
   for (const name of ["Hero A", "Hero B"]) assert.ok(before.filter(x => new RegExp("rolls to hit " + name).test(x)).length <= 3, name + " is attacked once a round");
   assert.ok(before.filter(x => /rolls to hit Hero/.test(x)).length <= 6);
   assert.match(lines[upTo], /Hero [AB]/, "one hero rolls the trap's save");
+});
+
+test("a lair's creature at the far end of a dark room comes first, and the heroes roll initiative once", async t => {
+  const f = await night(t, s => {
+    s.night = { greeted: ["hero-00a", "hero-00b"], out: { map: OTHER, lair: "01 Other", monster: "Goblin", heroes: ["hero-00a", "hero-00b"] } };
+    s.tokens.filter(k => k.sheetId).forEach((k, i) => Object.assign(k, { map: OTHER, x: 0.05, y: 0.45 + i * 0.1 }));
+    s.sheets.forEach(sh => { sh.room = OTHER; });
+    s.tokens.push({ id: "foe-1", url: "/minion.svg", name: "Goblin", kind: "monster", owner: "", map: OTHER, x: 0.95, y: 0.5, size: 1, hidden: false, conds: [], hp: 300, hpMax: 300 });
+  }, { setup: f => f.config({ type: "save", url: OTHER, configuration: envelope(OTHER, { ambient: "dark" }) }), env: { AUTO_FOLLOW_MS: "200" } });
+  await until("the fight starts", () => f.one.state().init[OTHER]);
+  await f.send({ type: "initMine", sheetId: "hero-00a" }, f.one); await f.send({ type: "initMine", sheetId: "hero-00b" }, f.two);
+  await until("a turn is played", () => { const i = f.one.state().init[OTHER]; return i && !i.waiting; });
+  const lines = f.chat();
+  assert.equal(lines.filter(x => /Everyone roll initiative/.test(x)).length, 1, lines.slice(-12).join(" / "));
+  assert.ok(!lines.some(x => /No monster is near/.test(x)));
+  assert.ok(lines.some(x => /heard the door open\. They are coming!/.test(x)));
 });
 
 test("a lair group with nobody left standing is carried home: the living wake with 1 hit point, the dead cost a bottle", async t => {

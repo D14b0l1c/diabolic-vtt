@@ -8,10 +8,16 @@ Campaign packs have their own versions and notes in their folders under `campaig
 
 ### Added
 
-- **Community homebrew** ([collections](homebrew/README.md)): magic items, spells, creatures and more by Icearrow Games, Dungeon Masters Lair and The Forgotten Guild, included with their permission, as files for the Homebrew panel. The work belongs to its creators.
+- **Community homebrew** ([collections](homebrew/README.md)): magic items, spells, creatures and more by Icearrow Games, Dungeon Masters Lair and The Forgotten Guild, included with their permission, as files for the Homebrew panel. Smaller copies of their original cards and art lie beside them. The work belongs to its creators.
 
 ### Fixed
 
+- **Monsters move at their own speed:** a monster that plays its own turn walks as far as its stat block says. In the Halloween campaign every monster walked 30 feet; now a Zombie walks 20 and a Black Cat 40.
+- **Monsters stand on whole squares** when a lair's group is placed, and one that stands between two squares steps onto one. Before, such a monster could stand beside a hero and "cannot reach anyone".
+- **Walk up and hit** no longer takes a hero through a gate or a door beside the monster and out of the fight.
+- **Without a DM** a lair's fight starts when its creatures are near the heroes. In a large dark lair it was over after the first initiative roll, and everybody had to roll again.
+- **Defeated monsters** that still lie on the map get no turn when the DM rolls initiative with the buttons.
+- **After a death save** the banner says that the turn can be ended, instead of asking for the roll again.
 - A hero who is hurt in a game keeps the damage taken, and no more, when a level is added on the Character Builder page: the new level's hit points now count, as with a level gained at the table.
 - In protected mode, a signed-in player can put a hero from the Character Builder page into the game that is open. The page said there was no game.
 - **Load a saved hero** says "Not played yet" for a hero nobody has played, also one made in the Character Builder. It said "From a hero file".
