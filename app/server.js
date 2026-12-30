@@ -9833,7 +9833,7 @@ function act(a) {
       if (state.campaign.lockL == null) state.campaign.lockL = L;
       const encounterRoom=catalog().maps.find(x=>x.url===map)||{};
       const cols=state.grid[map]||encounterRoom.cols||30,cell=1/cols;
-      const encounterGrid=typeof placementGrid==="function"&&encounterRoom.calibration?placementGrid(encounterRoom,cols):null;
+      const encounterGrid=typeof placementGrid==="function"?placementGrid(encounterRoom,cols):null;
       const centre={x:.5,y:.5};
       const encounterPosition=(p,size=1)=>encounterGrid?encounterGrid.snapNormalized({x:p.x*encounterRoom.width,y:p.y*encounterRoom.height},size):p;
       const ring=(i,n,r)=>{
