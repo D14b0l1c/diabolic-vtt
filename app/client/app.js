@@ -569,7 +569,7 @@ function renderTokens() {
     if (typeof ActiveEffects === "object") ActiveEffects.badge(el, t); // the names of the active effects this screen may know of (active-effects.js)
     const height = typeof tokenHeight === "function" ? tokenHeight(t) : "";
     if (height) { const h = document.createElement("div"); h.className = "elev" + (Number.isInteger(t.fly) ? " fly" : ""); h.textContent = height; h.title = t.afloat ? heightLine(t) : Number.isInteger(t.fly) ? "Flying at " + t.fly + " ft" : (typeof levelLine === "function" && levelLine(t)) || "Standing on ground " + t.ground + " ft high"; /* levelLine: Phase 16F */ el.appendChild(h); }
-    el.onpointerdown = e => dragToken(e, t, el);
+    el.onpointerdown = e => dragToken(e, t, el); el.movable = canMove(t);
     el.oncontextmenu = e => { e.preventDefault(); tokenMenu(e, t); };
     box.appendChild(el);
     if (typeof MapEffects === "object") MapEffects.token(el, t); // its shadow, and its glide when it moved (map-effects.js)
@@ -598,11 +598,11 @@ function renderPlayerLights(box){
     marker.type="button";marker.className="player-light-marker "+(l.lit?"lit":"unlit");marker.disabled=!l.tokenId;
     marker.textContent=l.lit?"*":"○";marker.title=marker.ariaLabel=l.lit?"Put out light":"Relight";
     Object.assign(marker.style,{position:"absolute",left:l.x*W()+"px",top:l.y*Hh()+"px",transform:"translate(-50%,-50%)",zIndex:"10",pointerEvents:l.tokenId?"auto":"none"});
-    marker.onpointerdown=e=>e.stopPropagation();
+    marker.onpointerdown=e=>pressMarker(e,marker);
     marker.onclick=async e=>{
       e.stopPropagation();
       const r=await send({type:"playerLight",connection,map:data.map,handle:l.handle,tokenId:l.tokenId,lit:!l.lit});
-      if(r.ok&&r.status===200){const result=await r.json();if(result.tries&&typeof Fight==="object")Fight.door(d.handle,result.message,result.tries);else if(result.message)refusedHere(result.message);}
+      if(r.ok&&r.status===200){const result=await r.json();if(result.message)refusedHere(result.message);}
     };
     box.appendChild(marker);
   }
@@ -621,10 +621,12 @@ async function openDoorAt(at) {
     if (!d || !d.tokenId) { toast("Your hero cannot get to that door yet. Walk closer first."); return false; }
   }
   const r = await send({ type: "playerDoor", connection, map, handle, tokenId: d.tokenId, state: "open" });
-  if (r.ok && r.status === 200) { const result = await r.json(); if (result.message) { refusedHere(result.message); return false; } }
+  if (r.ok && r.status === 200) { const result = await r.json(); if (result.message) { doorRefused(handle, result); return false; } }
   for (let i = 0; i < 15 && (same() || {}).state !== "open"; i++) await new Promise(r => setTimeout(r, 100));
   return (same() || {}).state === "open" || !same();
 }
+// a locked door: what this hero could try on it (fight.js), or the plain answer when there is nothing
+function doorRefused(handle, result) { if (result.tries && typeof Fight === "object") Fight.door(handle, result.message, result.tries); else if (result.message) refusedHere(result.message); }
 // Player markers contain only the server's current visible door midpoints.
 function renderPlayerDoors(box) {
   const preview=isDM()&&typeof HeroPreviewPanel==="object"&&HeroPreviewPanel.heroId;
@@ -651,7 +653,7 @@ function renderPlayerDoors(box) {
       if(preview)return;
       if(easy)return void openDoorAt({x:d.x,y:d.y});
       const r=await send({type:"playerDoor",connection,map:data.map,handle:d.handle,tokenId:d.tokenId,state:d.state==="open"?"closed":"open"});
-      if(r.ok&&r.status===200){const result=await r.json();if(result.message)refusedHere(result.message);}
+      if(r.ok&&r.status===200)doorRefused(d.handle,await r.json());
     };
     box.appendChild(marker);
   }
@@ -690,6 +692,16 @@ function dragToken(e, t, el) {
     }
     else { sel = sel === t.id ? null : t.id; renderTokens(); }
   };
+}
+// A marker lies over the tokens, and a hero often stands on one (every way of a region map ends where the way back begins). A press
+// belongs to the marker; dragged from there, it is the token below that goes along, as anywhere else.
+function pressMarker(e, marker) {
+  e.stopPropagation(); if (e.pointerType === "mouse" && e.button !== 0) return;
+  const el = document.elementsFromPoint(e.clientX, e.clientY).find(x => x.movable), from = { pointerType: e.pointerType, button: 0, pointerId: e.pointerId, clientX: e.clientX, clientY: e.clientY, stopPropagation() {} };
+  if (!el) return;
+  marker.setPointerCapture(e.pointerId);
+  marker.onpointermove = ev => { if (Math.hypot(ev.clientX - from.clientX, ev.clientY - from.clientY) < 8) return; marker.onpointermove = null; el.onpointerdown(from); if (el.onpointermove) el.onpointermove(ev); };
+  marker.onpointerup = marker.onpointercancel = () => { marker.onpointermove = null; };
 }
 function tokenMenu(e, t) {
   if (!isDM() && typeof Interact === "object" && Interact.isNpc(t)) return Interact.npc(t); // what this hero can try with them

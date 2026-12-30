@@ -6,6 +6,14 @@ Campaign packs have their own versions and notes in their folders under `campaig
 
 ## [Unreleased]
 
+### Fixed
+
+- **The region map on the Map Builder's own page** stopped working as soon as it had a place: no map, no outlines, and a way could not be set up.
+- **A hero who stands on a marker can be dragged away again.** A hero who had come by a way of a region map stood under the marker of the way back, and could not be moved with the mouse or a finger. The same goes for lights and for things that lie on the map.
+- **A locked door offers what the hero can try** (force it, pick the lock, cast Knock). The buttons had stopped appearing.
+- **The drawing page opens on the room you are looking at**, when that room was drawn there, and not on the last one of the list.
+- **The next step no longer opens a card each time a way of a region map comes into sight** or goes out of it.
+
 ## [1.1.0] - 2026-12-30
 
 ### Added
