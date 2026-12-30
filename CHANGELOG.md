@@ -17,6 +17,7 @@ Campaign packs have their own versions and notes in their folders under `campaig
 - A difficulty's limit per hero takes "1,5" as well as "1.5" and refuses what is no number. Before, that was kept as no limit.
 - The monster panel shows the hit points, to hit and damage that scaled creatures on the map fight with, with their rolls, above the monster's own numbers.
 - **Resume** with the DM key typed on another device works while a game is open that players started without a DM.
+- Bringing the same file into the Homebrew Builder twice no longer gives everything twice: what is there just the same is not added again, and the page says so.
 - **Back to the guide** no longer lies over the Campaign Creator.
 
 ## [1.1.0] - 2026-12-30

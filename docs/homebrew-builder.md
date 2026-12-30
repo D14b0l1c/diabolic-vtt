@@ -19,8 +19,9 @@ lists.
 ## Bring in a file
 
 **Bring in a file** takes a [PDF](homebrew-pdf.md), pasted text, [a filled-in sheet](import-formats.md), a homebrew file (JSON) or a table (CSV).
-You see what was found, fill in or skip what is missing, and add what you ticked to your homebrew. Nothing that is there already is replaced: what
-you bring in twice is there twice.
+You see what was found, fill in or skip what is missing, and add what you ticked to your homebrew. Nothing that is there already is
+replaced. What you have just the same already is not added again, so a file can be brought in twice; what is different, also because you changed it
+since, is added beside the one you have.
 
 Pictures and maps are not for this page ([maps from a file](map-import.md)). A ZIP goes into a game, in [the Homebrew panel](workshop.md).
 

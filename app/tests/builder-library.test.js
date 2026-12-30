@@ -76,3 +76,15 @@ both("everything of a homebrew file, brought in at once with ids that refer to e
   for (const [i, t] of things.entries()) { const r = await lib.get(t.kind, t.id); assert.equal(r.name, t.name); assert.deepEqual(r.data, made[i].data, t.name); assert.equal(r.origin.attribution, license.attribution); assert.equal(r.origin.redistribution, "with-attribution"); assert.equal(r.origin.url, license.url); }
   const satchel = made.find(r => r.name === "Keeper's Satchel"), { added } = await Builder.whole([satchel], (kind, id) => lib.get(kind, id)); assert.deepEqual(added, ["Signal Lens"]);
 });
+
+both("what somebody has just the same already is known again, and another DM's or a hidden one is not the same", async store => {
+  const Builder = require("../engine/homebrew-builder.js"), lib = create({ store, kinds: require("../engine/builder-kinds.js").KINDS }), idFor = require("../engine/builder-library.js").idFor;
+  const { entries, head } = Builder.open(JSON.parse(fs.readFileSync(path.join(__dirname, "../../docs/homebrew-samples/lamp-keepers.json"), "utf8"))), come = () => Builder.arrive(entries, head, idFor), how = { refs: Builder.pointsAt, rekey: Builder.rekeyed };
+  const first = await lib.sift(come(), { ...how, who: "dm" }); assert.equal(first.there.length, 0); const made = await lib.create(first.fresh, { withIds: true });
+  const second = await lib.sift(come(), how); assert.deepEqual(second.fresh, []); assert.deepEqual(second.there.map(r => r.id).sort(), made.map(r => r.id).sort());
+  assert.equal((await lib.sift(come(), { ...how, who: "another-dm" })).there.length, 0, "only one's own count");
+  assert.equal((await lib.sift(come().map(t => ({ ...t, dmOnly: !t.dmOnly })), how)).there.length, 0, "whether players may see it is part of it");
+  // one of them deleted: only that one comes again, and what holds it, for that one pointed at the old one
+  const plain = made.find(r => !made.some(o => Builder.pointsAt(o.kind, o.data).includes(r.kind + ":" + r.id))); await lib.remove(plain.kind, plain.id, plain.rev);
+  assert.deepEqual((await lib.sift(come(), how)).fresh.map(t => t.name), [plain.name]);
+});
