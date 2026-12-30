@@ -32870,7 +32870,7 @@
       },
       "Action_sheetPatch": {
         "title": "sheetPatch",
-        "description": "Applies only the changed sheet fields.\n\nWho: any (DM: owner and role fields).\n\nReply: 204; 400 missing sheet or unknown field.",
+        "description": "Applies only the changed sheet fields.\n\nWho: any (DM: owner and role fields).\n\nReply: 204; 400 missing sheet or unknown field. An NPC's or monster's sheet that is no hero's companion is the DM's: a player's sheet, sheetPatch, sheetHp, sheetHeal, sheetRest, sheetClasses, sheetAdd, carryLight, castSpell or place on one answers 403 DM_REQUIRED at a trusted table (protected mode: 403 NOT_YOUR_CHARACTER).",
         "allOf": [
           {
             "$ref": "#/components/schemas/ActionCommon"

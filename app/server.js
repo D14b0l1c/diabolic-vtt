@@ -8860,6 +8860,7 @@ function act(a) {
   // a campaign.json that switches a part of the campaign off closes its actions on the server too, not only on the screens
   if (typeof MANIFEST !== "undefined" && MANIFEST) { const off = CampaignManifest.switchedOff(MANIFEST, a); if (off) throw refusal(409, "FEATURE_OFF", "This campaign has " + off.label + " switched off, so that action is not available."); }
   if (!dm && sender.principal && typeof heroOwnership === "function") heroOwnership(a, who); // protected mode: a player's own characters only
+  if (!dm && typeof dmSheetOnly === "function") dmSheetOnly(a); // the DM's NPC and monster sheets are the DM's, at a trusted table too
   if (typeof toolAction === "function") toolAction(a, who, dm, sender); // a tool the server has switched off
   if (typeof contentTold === "function" && contentTold()) save(); // before anything works out a sheet anew
   if (!dm && a.type !== "playing" && a.type !== "playerDoorMarkers" && typeof turnTouched === "function") turnTouched(sender.connection || clientsForDoor(a.connection, who)); // the player is at work on this turn
@@ -13262,6 +13263,15 @@ function heroOwnership(a, who) {
     default: return;
   }
   if (sh && !Authorization.controlsSheet(me, sh, companionHero)) deny();
+}
+// The DM's own sheets: an NPC or a monster that is no hero's companion. The honour system of the trusted table is about heroes;
+// these change by the DM's hand only, in both modes, as deleting one already did. (A player's screen is sent their ids with
+// the tokens it is shown, and never offers to change them.)
+const DM_SHEET_ACTIONS = new Set(["sheetPatch", "sheetHp", "sheetHeal", "sheetRest", "sheetClasses", "carryLight", "castSpell", "place", "sheetAdd"]);
+function dmSheetOnly(a) {
+  const id = a.type === "sheet" ? a.sheet && a.sheet.id : DM_SHEET_ACTIONS.has(a.type) ? a.id : null;
+  const sh = typeof id === "string" && id ? state.sheets.find(s => s.id === id) : null;
+  if (sh && sh.role && !companionHero(sh)) throw dmRequired();
 }
 // Ended sessions (signed out, revoked, expired, a code reset): their open screens are told and closed.
 function endStreams(sessionIds) {

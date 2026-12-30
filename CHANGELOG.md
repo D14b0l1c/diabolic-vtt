@@ -104,6 +104,7 @@ Campaign packs have their own versions and notes in their folders under `campaig
 
 ### Fixed
 
+- An NPC's or monster's sheet is the DM's at a trusted table too: a player's request to change, damage, rest or replace one is refused, as deleting one already was. A hero's companion stays its player's.
 - Protected mode: a player's roll is for their own hero. A roll that names another player's hero no longer uses up that hero's action on its turn.
 - When the creature whose turn it is leaves the turn order (it falls to a reaction, or the DM removes it), the next creature's turn starts as any turn does: a scaled monster regenerates and a hero's start-of-turn healing comes, once.
 - Another DM's copy of a shared pack holds copies of the things in it, so it no longer changes with its owner's things or stops working when they are no longer shared. Stopping to share a thing that a shared pack of yours holds asks first.

@@ -171,6 +171,28 @@ test("a player deletes only a sheet of their own; another's is refused, and the 
   await until("the DM deleted the other", async () => !(await sheets()).length);
 });
 
+// The honour system of the trusted table is about heroes. An NPC's or monster's sheet is the DM's: a player's screen is told its
+// id with the token it is shown, and is never offered to change it.
+test("a player cannot change, damage, rest or replace the DM's NPC and monster sheets; a hero's companion stays its player's", async t => {
+  const f = await fixture(t);
+  const { one } = await f.players();
+  await f.dm({ type: "sheet", sheet: sheet("npc-keeper", "Innkeeper", { role: "npc", hp: 8, hpMax: 8, notes: "Knows where the key is." }) });
+  await f.dm({ type: "sheet", sheet: sheet("monster-ogre", "Ogre", { role: "monster", hp: 59, hpMax: 59, ac: 11 }) });
+  await f.dm({ type: "sheet", sheet: sheet("npc-wolf", "Wolf", { role: "npc", companionOf: "hero-00a" }) });
+  const stored = async id => (await f.saved()).sheets.find(x => x.id === id);
+  await until("the sheets are there", async () => await stored("npc-wolf"));
+  const before = [await stored("npc-keeper"), await stored("monster-ogre")];
+  for (const a of [{ type: "sheetHp", id: "npc-keeper", mode: "damage", amount: 8 }, { type: "sheetHp", id: "monster-ogre", mode: "damage", amount: 50 },
+    { type: "sheetPatch", id: "monster-ogre", patch: { name: "Mouse", ac: 1 } }, { type: "sheetRest", id: "monster-ogre" }, { type: "sheetClasses", id: "monster-ogre", classes: [] },
+    { type: "sheet", sheet: sheet("npc-keeper", "Mine now", { hp: 1 }) }, { type: "place", id: "monster-ogre" }, { type: "sheetDelete", id: "npc-keeper" }])
+    assert.deepEqual(await post(f, a, one.id), DM_REQUIRED, a.type);
+  assert.deepEqual([await stored("npc-keeper"), await stored("monster-ogre")], before, "nothing changed");
+  // a hero's companion is its player's, and the DM's hand is free
+  assert.equal((await post(f, { type: "sheetHp", id: "npc-wolf", mode: "damage", amount: 3 }, one.id))[0], 204);
+  assert.equal((await post(f, { type: "sheetHp", id: "monster-ogre", mode: "damage", amount: 9 }, f.watcher.id))[0], 204);
+  await until("both are hurt", async () => (await stored("npc-wolf")).hp === 17 && (await stored("monster-ogre")).hp === 50);
+});
+
 // ---------- protected mode (AUTH_MODE=protected): hero ownership on the server ----------
 const AuthKit = require("./auth-kit.js");
 async function owners(t) {
