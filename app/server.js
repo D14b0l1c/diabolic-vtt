@@ -1433,10 +1433,11 @@ function heroPictureOf(sh) {
   return file && IMG.test(file) ? { file, ext: path.extname(file).slice(1) } : null;
 }
 // Every hero of the running game goes to the saved heroes when it, or its picture, has changed. It never fails a save.
-function keepHeroes() {
+// only: the id of the one hero to look at.
+function keepHeroes(only) {
   try {
     const game = GAME_RECORD || library.games().find(g => g.id === library.ROOT_ID);
-    savedHeroes.sync(state.sheets.filter(sh => !sh.role && typeof sh.id === "string").map(sh => ({ sheet: candyFree(sh), player: sh.owner, picture: heroPictureOf(sh), pack: (x, before) => HeroFile.carry(x, deriveCatalogs(), originOf, before) })),
+    savedHeroes.sync(state.sheets.filter(sh => !sh.role && typeof sh.id === "string" && (only === undefined || sh.id === only)).map(sh => ({ sheet: candyFree(sh), player: sh.owner, picture: heroPictureOf(sh), pack: (x, before) => HeroFile.carry(x, deriveCatalogs(), originOf, before) })),
       { id: GAME_ID, name: game ? game.name : TITLE });
   } catch (e) { console.error("The saved heroes were not updated (" + e.message + ")."); }
 }
@@ -1496,6 +1497,7 @@ function loadHero(a, who, dm) {
   const xp = stored.xp;
   putSheet(s, dm, owner, who, "loaded");
   if (Number.isInteger(xp)) s.xp = xp; // experience is the hero's own
+  keepHeroes(s.id); // what this game holds of the hero is noted now, so that a change made before the game's next save counts as one
   const told = [plain ? "Some of its build choices are not in this game, so its sheet is filled in by hand now." : "", entry.picture && !token ? "There was no room for its picture." : ""].filter(Boolean).join(" ");
   return { id: s.id, ...(told ? { message: told } : {}) };
 }
