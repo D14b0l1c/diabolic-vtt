@@ -6,7 +6,7 @@
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const path = require("node:path");
+const fs = require("node:fs"), path = require("node:path");
 const { HALL, fixture, room, sheet } = require("./darkness-kit.js");
 const { actionHeaders, fetchTimed } = require("./server-test-kit.js");
 const { diceEnv } = require("./seeded-dice.js");
@@ -216,6 +216,17 @@ test("a monster that plays its own turn moves at the speed its stat block gives"
     const walked = Math.round((0.975 - f.token(name).x) / 0.05) * 5;
     assert.equal(walked, feet, name + " walked " + walked + " feet");
   }
+});
+
+test("a creature whose note is gone moves at the usual speed again", ALL, async t => {
+  const f = await table(t, { notes: NOTES }), note = path.join(path.dirname(f.data), "content", "Monsters", "Zombie.md");
+  await f.as({ type: "remove", id: f.token("Hero B").id });
+  await f.as({ type: "move", id: f.token("Hero A").id, x: 0.025, y: 0.525 });
+  fs.rmSync(note);
+  await new Promise(r => setTimeout(r, 10100)); // the campaign's folder is read again after ten seconds
+  await f.monster("Zombie", 0.975, 0.525); await f.as({ type: "initRoll" }); await f.turn("Zombie");
+  await f.as({ type: "monsterGo" }); await new Promise(r => setTimeout(r, 300)); await f.now();
+  assert.equal(Math.round((0.975 - f.token("Zombie").x) / 0.05) * 5, 60);
 });
 
 test("a swing at a hero who walks away is halved by what the hero resists, like any other blow", ALL, async t => {
