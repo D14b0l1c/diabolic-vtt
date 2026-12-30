@@ -22,3 +22,8 @@ test("a browser that may not see the list is offered the game that is open now, 
   assert.deepEqual([one.id, one.running, one.asksCode], ["g2", true, true]);
   assert.deepEqual(AddTo.places({ games: null, running: null, campaigns: null }), []);
 });
+
+test("what waits for closed games is said for one game and for several", () => {
+  assert.equal(AddTo.opened(["Friday"]), "it is opened");
+  assert.equal(AddTo.opened(["Friday", "Sunday"]), "they are opened");
+});

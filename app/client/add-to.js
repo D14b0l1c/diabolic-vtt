@@ -29,7 +29,8 @@
   // the small line under a place
   const about = p => p.kind === "campaign" ? "Your campaign. New games of it will have it."
     : (p.authoring ? "Create session" : "Game") + (p.campaign && p.campaign !== p.name ? " of " + p.campaign : "") + (p.running ? ". Open now." : ". Not open now: it goes in when the game is opened.");
-  const pure = { places, about };
+  const opened = names => (names.length > 1 ? "they are opened" : "it is opened"); // what waits for one closed game, or for several
+  const pure = { places, about, opened };
   if (typeof document === "undefined") return pure;
 
   const stored = (box, key) => { try { return box().getItem(key) || ""; } catch { return ""; } };
