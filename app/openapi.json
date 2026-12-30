@@ -28908,7 +28908,7 @@
       },
       "Action_add": {
         "title": "add",
-        "description": "Adds a token. `person` is the `key` of an NPC in the DM catalog's `homebrewPeople`: the token stands for their sheet, which is made the first time.\n\nWho: any (DM: `hpMax`, `person`, NPC/monster `sheetId`).\n\nReply: 204; 400 at the token limit, when the game does not use that NPC, or when they are on a map already.",
+        "description": "Adds a token. `person` is the `key` of an NPC in the DM catalog's `homebrewPeople`: the token stands for their sheet, which is made the first time.\n\nWho: any (DM: `hpMax`, `person`, NPC/monster `sheetId`, a `kind` other than `player`, `hidden`; a player's token is a `player` token in plain sight).\n\nReply: 204; 400 at the token limit, when the game does not use that NPC, or when they are on a map already.",
         "allOf": [
           {
             "$ref": "#/components/schemas/ActionCommon"

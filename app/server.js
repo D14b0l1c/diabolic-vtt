@@ -8264,9 +8264,11 @@ function act(a) {
       putSheetToken(sh, sh.room || state.map); break; }
     case "add": {
       const Pictures = require("./engine/picture-url.js");
-      const t = { id: crypto.randomUUID(), url: Pictures.pictureUrl(a.url), name: clean(a.name), kind: clean(a.kind, 10), owner: who,
+      // a player puts down a player token, in plain sight, as the player's screen offers: monsters, villains, NPCs and hidden
+      // tokens are the DM's to place (a monster token starts a fight where fights come by themselves)
+      const t = { id: crypto.randomUUID(), url: Pictures.pictureUrl(a.url), name: clean(a.name), kind: dm ? clean(a.kind, 10) : "player", owner: who,
         sheetId: clean(a.sheetId), map: validMap(a.map) ? a.map : state.map, x: within(a.x, 0, 1, 0.5), y: within(a.y, 0, 1, 0.5),
-        size: within(a.size, 0.5, 6, 1), hidden: !!a.hidden, conds: [] };
+        size: within(a.size, 0.5, 6, 1), hidden: dm && !!a.hidden, conds: [] };
       roomFor("tokens", state.tokens.length);
       if (dm && a.person !== undefined) placePerson(t, a.person, who); // somebody of a homebrew collection
       else if (dm && a.brew !== undefined) placeHomebrew(t, a.brew); // a monster of a homebrew collection or of the free rules
