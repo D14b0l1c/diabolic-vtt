@@ -1,0 +1,61 @@
+# The new interface beside the present one
+
+The screens are being reorganized: five sections (Home, Play, Create, Library, Settings) and a table with more room for the
+map. It is built in steps, and until it is finished the present screens stay the ones everybody gets. **So far the first screen has
+the five sections, with Home, Play and Create, and the builder pages have the section menu; in a game the screens are still
+the present ones.**
+
+## Trying it
+
+It is off unless the server is started with `NEW_UI=1` (`DVTT_NEW_UI=1` in `.env` with Docker Compose). Then the first screen,
+**Settings** in a game and the end of each builder's page have **Try the new screens**. The choice is kept in that browser
+alone: one person can try them while everybody else plays on the old ones. **Back to the old screens** is in the same places,
+and `?ui=old` after the address leads back as well, also when a new screen does not work. Changing loads the page again; in a
+game, join it again as after any reload.
+
+Nothing about a game depends on the choice. The server's addresses, the rights and the saved games are the same.
+
+## How it is built
+
+- **Without the switch nothing of it is there.** Every page is sent byte for byte as it is in `app/client/`, and the files in
+  `app/client/shell/` answer 404. With it, `engine/new-ui.js` adds one script, `shell/choice.js`, as the last of the five pages.
+- **`shell/choice.js`** offers the choice, and loads the rest only in a browser that chose the new screens.
+- **`shell/places.js`** says where every present panel goes, for the DM and for a player. Panels move whole, with their ids, so
+  the scripts that find a control by its id keep working.
+- **`shell/parts.js`** has the [shared parts](ui-design-system.md#parts-of-the-new-screens) every new screen is made of. With the switch on,
+  `/shell/parts.html` shows them with made-up things: a list, an editor, the DM's and a player's table and a TV.
+- **`shell/sections.js`** puts the five sections round the first screen (see below).
+- **`shell/shell.js`** is the frame. It marks the page (`body.ui-new`) and starts the sections; the table comes later.
+- **`shell/shell.css`** holds the new frame's styles. Every rule begins with `body.ui-new` and uses the tokens of the
+  [design system](ui-design-system.md).
+
+## The first screen in sections
+
+The join card, the DM dashboard and the links to the builders are the same elements as on the present screen, moved into the
+page frame with their ids. `app.js` and `dashboard.js` still do everything; `shell/sections.js` only decides what shows where.
+
+| Section | What it shows |
+|---|---|
+| **Home** | The banner, the name box and **Join as Player** and **Join as DM** as today, so joining takes no more presses. Under them the game that is open, with **Continue**, and the games played last. |
+| **Play** | The same join card. **Join as DM** opens the dashboard's **Start a game** and **Your games** together: start, resume, rename, duplicate and delete a game, its codes under More. A link opens a screen that only watches, for a TV. |
+| **Create** | Six entries: Campaigns (the dashboard's create and import part), Maps, Characters, Monsters, Encounters and Homebrew. Each builder's entry holds the present link to its page, and says so when the server has that builder switched off. Encounters says where they are made today. |
+| **Library**, **Settings** | Say where their things still are. Settings has **Back to the old screens**. |
+
+The four builder pages get the same section menu round them, with Create marked and **Back to Create**; the page itself is
+moved whole and works as before. Their lists get one look, a row for each thing with its buttons at
+the right, and one **Search by name** over the heroes, maps and monsters (Homebrew keeps the search it has). The editors
+are the present forms; in the monster and homebrew editors the buttons that save or leave stay at the foot of the screen
+while the form scrolls, as the hero builder's already do.
+
+In the saved games the open one is marked and every game shows its join code beside its name, so two games of one campaign
+can be told apart. While the DM's games are open the name box is not shown again above them. Links are gold, and every
+button of the first screen has one height, with the one main step of each part filled.
+
+Starting another game asks first, as before. Who is in a game and a game's backups need the DM's connection to that game, so
+they stay in the game's menu until the new table is built. The address names the section (`#play`), so a section can be linked.
+
+## When you add a panel or a control
+
+Put it in the present page as always, and give it a row in `shell/places.js`: who sees it, where it goes, its id. Something
+inside a panel that is listed goes with that panel and needs no row. A new script that draws controls needs a name in
+`SCRIPTS`, a new page one in `PAGES`. `tests/new-interface.test.js` names what is missing.
