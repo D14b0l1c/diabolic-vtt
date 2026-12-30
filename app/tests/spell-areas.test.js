@@ -269,3 +269,18 @@ test("a monster's line takes the heroes in it and nobody beside it", ALL, async 
   const said = f.lines().map(e => e.text || "");
   if (said.some(x => /uses Hellfire Blast/.test(x))) { assert.ok(said.some(x => /Hero A is caught and takes/.test(x)), said.slice(-6).join(" | ")); assert.equal(f.hero("Hero B").hp, 90, "Hero B stands 20 feet to the side"); } else assert.fail("no blast: " + said.slice(-4).join(" | "));
 });
+
+test("a condition from a spell loses one round for each turn, also when the DM steps back and forward again", ALL, async t => {
+  const f = await table(t);
+  await f.monster("Ogre", 0.625, 0.525); await f.put("Hero B", 0.225, 0.725); await f.fight();
+  await f.cast("Cast Web", "Ogre", { at: { id: f.id("Ogre") } });
+  assert.deepEqual(f.token("Ogre").conds, ["restrained"]);
+  const it = () => f.watcher.state().init[HALL];
+  await f.turn("Ogre"); await f.as({ type: "initNext" }); // its turn ends: one round of the ten is gone, and it has failed its save
+  const at = [it().turn, it().round];
+  for (let i = 0; i < 12; i++) { await f.as({ type: "initPrev" }); await f.as({ type: "initNext" }); }
+  assert.deepEqual([it().turn, it().round], at, "the same turn of the same round");
+  assert.deepEqual(f.token("Ogre").conds, ["restrained"], "twelve times back and forward took no round off it");
+  for (let i = 0; i < 12 && !f.lines().some(e => /no longer restrained/.test(e.text || "")); i++) { await f.turn("Ogre"); await f.as({ type: "initNext" }); }
+  assert.equal(it().round, 11, "ten turns of its own end it");
+});

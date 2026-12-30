@@ -4077,8 +4077,12 @@ function newTurn(o, it) {
 function initStep(it, dir) {
   // what ends with this creature's turn ends; what starts with the next one's starts
   const room = dir > 0 && typeof Powers !== "undefined" && !it.waiting ? Object.keys(state.init).find(m => state.init[m] === it) : null;
-  if (room) Powers.turnEnd(room, it.order[it.turn]);
-  if (dir > 0) { it.turn++; if (it.turn >= it.order.length) { it.turn = 0; it.round++; } if (it.order[it.turn]) newTurn(it.order[it.turn], it); if (room) { if (typeof scaledRegain === "function") scaledRegain(it.order[it.turn], it.round); Powers.turnStart(room, it.order[it.turn]); } } // whose turn starts has its action, bonus action and reaction again (engine/turn-guide.js)
+  // Once for each turn of each round: the DM may step back and forward again, and then no condition loses a second round, no
+  // creature saves against it a second time and nothing that comes at the start of a turn comes twice (o.ended and o.began are
+  // the last round in which this creature's turn ended and began; like o.regained, only the DM's screen is sent them).
+  const once = (o, key) => !!o && !(o[key] >= it.round) && ((o[key] = it.round), true);
+  if (room && once(it.order[it.turn], "ended")) Powers.turnEnd(room, it.order[it.turn]);
+  if (dir > 0) { it.turn++; if (it.turn >= it.order.length) { it.turn = 0; it.round++; } if (it.order[it.turn]) newTurn(it.order[it.turn], it); if (room) { if (typeof scaledRegain === "function") scaledRegain(it.order[it.turn], it.round); if (once(it.order[it.turn], "began")) Powers.turnStart(room, it.order[it.turn]); } } // whose turn starts has its action, bonus action and reaction again (engine/turn-guide.js)
   else if (it.turn <= 0 && it.round <= 1) return; // the first turn of round 1: there is nothing before it
   else { it.turn--; if (it.turn < 0) { it.turn = it.order.length - 1; it.round = Math.max(1, it.round - 1); } }
 }
