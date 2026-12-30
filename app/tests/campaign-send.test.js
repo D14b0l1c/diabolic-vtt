@@ -80,6 +80,16 @@ test("a campaign that came with the server is not changed: the changes go into a
   assert.deepEqual((await json(await f.get("/api/library/campaigns"))).filter(c => c.kind === "custom").map(c => c.title), ["Our own tale"], "a refused one leaves no campaign behind");
 });
 
+test("a campaign without a campaign.json gets the description written while playing", async t => {
+  const f = await apiFixture(t), { dmKey } = await json(await f.post("/api/games", { campaign: (await json(await f.get("/api/library/campaigns")))[0].ref }, H)), dm = await f.screen("dm", "Dana", "&gamekey=" + encodeURIComponent(dmKey)), as = { ...H, "x-connection": dm.id };
+  assert.equal(fs.existsSync(path.join(f.content, "campaign.json")), false, "as the Halloween campaign");
+  assert.equal((await f.post("/api/creator/settings", { visionAtStart: true, description: "" }, as)).status, 200, "Save settings with nothing changed"); const quiet = (await json(await f.get("/api/creator/library", as))).items.find(i => i.key === "settings"); assert.doesNotMatch(quiet ? quiet.note : "", /description/, "nothing was written about it yet");
+  assert.equal((await f.post("/api/creator/settings", { description: "Spooky and fun." }, as)).status, 200);
+  const seen = await json(await f.get("/api/creator/library", as)), of = seen.items.find(i => i.key === "settings"); assert.ok(of, "the look of the campaign is in the list"); assert.match(of.note, /description/);
+  const out = await json(await f.post("/api/creator/library", { to: "new", title: "Our mansion", keys: ["settings"], seen: seen.seen }, as)); assert.equal(out.campaign.title, "Our mansion", "the title the DM typed");
+  assert.deepEqual((await json(await f.get("/api/library/campaigns"))).filter(c => c.kind === "custom").map(c => [c.title, c.description]), [["Our mansion", "Spooky and fun."]]);
+});
+
 test("the game goes on while the campaign is copied; a change of the library meanwhile is not lost", async t => {
   const root = tmp(t), [from, to] = ["game", "library"].map(n => path.join(root, n)), game = { maps: [] }; for (const d of [from, to]) copyPack(STARTER, d);
   Creator.putCreature(from, wraith);

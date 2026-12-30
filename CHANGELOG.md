@@ -12,11 +12,17 @@ Campaign packs have their own versions and notes in their folders under `campaig
 - In protected mode, a signed-in player can put a hero from the Character Builder page into the game that is open. The page said there was no game.
 - **Load a saved hero** says "Not played yet" for a hero nobody has played, also one made in the Character Builder. It said "From a hero file".
 - A hero or a change that waits for several closed games says "when they are opened".
+- **Add or change while you play:** the game no longer takes a DM who works in the Campaign Creator or a map editor for one who has gone. After a minute it went on by itself and could end the DM's fight.
+- **Open in the Map Builder** in a Create session shows the building tools at once, not Play.
+- **Save settings** with nothing changed no longer gives an error in a game of the Halloween campaign, and a description written there is offered under **See what is different**.
+- **Resume** with the DM key typed on another device works while a game is open that players started without a DM.
+- **Back to the guide** no longer lies over the Campaign Creator.
 
 ## [1.1.0] - 2026-12-30
 
 ### Added
 
+- **New screens, being built** ([how](docs/new-interface.md)): with `NEW_UI=1` (`DVTT_NEW_UI=1` in `.env`) each browser can choose **Try the new screens** and go back at any time. Off by default. So far the first screen has five sections (Home, Play, Create, Library, Settings), with joining, starting and the saved games in Play and the builders in Create; in a game the screens are the present ones.
 - **Resting where the campaign allows it** ([how](docs/campaign-authoring.md#resting-and-hard-fights)): a campaign can say where the heroes may take a short or a long rest and which rooms must be cleared first, with a DM or without one; the DM's **Everyone rests** and **Offer a long rest** keep to it too. Winter Wonderland does. Players have a **Short rest** button under **My hero**, and are told why when a place is not safe.
 - **A warning before a hard fight:** where the campaign says so, the players are told who is hurt and choose to go on, rest first or wait. Resting is always the players' choice.
 - **Monster scaling** ([how](docs/monster-scaling.md)), off until a DM turns it on: any monster, of the free rules, a campaign, homebrew or your own, can follow the party's level, share one budget, or be changed by a difficulty (Story, Standard, Hard, or your own numbers). Recommended numbers for levels 1 to 20 are filled in for you to change. The original is never changed, and a creature keeps its numbers once its fight has begun. The Monster Builder has a **Scaling** tab, and the scaling goes with a monster's file. A map can keep an encounter with dice of its own, which comes when the first heroes get there, also without a DM. In the Campaign Creator and the Map Builder both are set for every new game of a campaign.
