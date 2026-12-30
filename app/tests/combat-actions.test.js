@@ -6,6 +6,7 @@
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
+const path = require("node:path");
 const { HALL, fixture, room, sheet } = require("./darkness-kit.js");
 const { actionHeaders, fetchTimed } = require("./server-test-kit.js");
 const { diceEnv } = require("./seeded-dice.js");
@@ -15,8 +16,8 @@ const HERO = { level: 5, hp: 90, hpMax: 90, ac: 14, speed: 30, abil: { str: 16, 
 const CLUMSY = { ...HERO, abil: { ...HERO.abil, dex: 1 } }, NIMBLE = { ...HERO, abil: { ...HERO.abil, dex: 30 }, skills: { Stealth: 2 } };
 
 // Hero A stands at the left (0.225, 0.525), Hero B at the right (0.775, 0.525); a square is 0.05 wide.
-async function table(t, { hero = HERO, die, dice, auto = true, walls = null } = {}) {
-  const f = await fixture(t, { configuration: walls, ...(die ? { env: diceEnv(1, { 20: die, ...dice }) } : {}) });
+async function table(t, { hero = HERO, die, dice, auto = true, walls = null, notes } = {}) {
+  const f = await fixture(t, { configuration: walls, notes, ...(die ? { env: diceEnv(1, { 20: die, ...dice }) } : {}) });
   await f.dm({ type: "sheet", owner: "Player One", sheet: sheet("hero-00a", "Hero A", hero) });
   f.one = await f.screen("player", "Player One", "hero-00a");
   f.now = () => f.sync(f.watcher, f.one);
@@ -196,6 +197,20 @@ for (const button of ["initRoll", "initAsk"]) {
 }
 
 // SRD 5.1, "Damage Resistance and Vulnerability": half of the damage of a type the creature resists, whoever deals it and when.
+const NOTES = ["Zombie", "Ghost", "Black Cat"].map(n => path.join(__dirname, "../../campaigns/halloween-haunted-mansion/Monsters", n + ".md"));
+test("a monster that plays its own turn moves at the speed its stat block gives", ALL, async t => {
+  // dashing is twice the speed: Zombie 20 ft., Black Cat 40 ft., Ghost 0 ft. on foot and 40 ft. in the air, a name without a note 30 ft.
+  for (const [name, feet] of [["Zombie 1", 40], ["Ghost", 80], ["Black Cat", 80], ["Grumble", 60]]) {
+    const f = await table(t, { notes: NOTES });
+    await f.as({ type: "remove", id: f.token("Hero B").id });
+    await f.as({ type: "move", id: f.token("Hero A").id, x: 0.025, y: 0.525 });
+    await f.monster(name, 0.975, 0.525); await f.as({ type: "initRoll" }); await f.turn(name);
+    await f.as({ type: "monsterGo" }); await new Promise(r => setTimeout(r, 300)); await f.now();
+    const walked = Math.round((0.975 - f.token(name).x) / 0.05) * 5;
+    assert.equal(walked, feet, name + " walked " + walked + " feet");
+  }
+});
+
 test("a swing at a hero who walks away is halved by what the hero resists, like any other blow", ALL, async t => {
   const build = { version: 1, ruleset: "5e-2014", race: { id: "dragonborn", choices: { ancestry: ["red"] } }, backgroundId: "acolyte", background: { languages: ["Elvish", "Dwarvish"] }, baseAbilities: { str: 14, dex: 14, con: 14, int: 16, wis: 16, cha: 16 },
     advancement: Array.from({ length: 5 }, (_, i) => ({ classId: "fighter", level: i + 1 })), subclasses: { fighter: require("../engine/class-options-2014.js").srdSubclasses.fighter }, equipment: [], spells: [] };

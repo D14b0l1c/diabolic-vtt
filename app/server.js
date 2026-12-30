@@ -680,6 +680,7 @@ function lairVictory(note) {
   const v = m[1].replace(/\\(.)/g, "$1").trim();
   return v && v.length <= 2000 ? v : null;
 }
+const noteSpeeds = new Map(); // creature (Scaling.key) -> feet a round, from the "speed" line of its note's front matter
 function catalog() {
   if (catCache && Date.now() - catTime < 10000) return catCache;
   const maps = listImages("Lairs/images").filter(i => / map\./i.test(i.file)).map(i => {
@@ -694,6 +695,7 @@ function catalog() {
     for (const f of listMd(dir)) {
       const text = read(`${dir}/${f}`);
       if (!/^type:\s*"?(monster|villain)"?\s*$/m.test(text)) continue;
+      const pace = speedOf((text.match(/^speed:\s*"([^"\r\n]*)"/m) || [])[1]); if (pace) noteSpeeds.set(Scaling.key(f.slice(0, -3)), pace);
       const name = f.slice(0, -3), lair = (text.match(/^lair:\s*"\[\[([^\]|]+)/m) || [])[1];
       const essence = (text.match(/^essence:\s*\n\s*-\s*"([^"]+)"/m) || [])[1] || null;
       const victory = lair ? lairVictory(read(`Lairs/${lair}.md`)) : null; // the DM's alone: a player's catalog has no monsters
@@ -5269,11 +5271,18 @@ function monsterNumbers(t) {
   const n = monsterOwn(t), less = typeof tricksOn === "function" ? tricksOn(t) : null; // the Tricks crushed before this fight (engine/candy-effects.js)
   return less ? { ...n, ac: Math.max(0, n.ac + less.ac), speed: n.speed > 0 ? Math.max(0, n.speed + less.speed) : n.speed } : n;
 }
+// Feet a round from a stat block's speed line: how it walks, or how it flies when it does not walk ("0 ft., fly 40 ft."). null: no number.
+function speedOf(text) {
+  const walk = /^\s*(\d{1,3})\b/.exec(String(text || "")), fly = /\bfly (\d{1,3})\b/i.exec(String(text || ""));
+  return walk && Number(walk[1]) > 0 ? Number(walk[1]) : fly ? Number(fly[1]) : walk ? 0 : null;
+}
+// what the campaign's note of this creature says ("speed" in its front matter; catalog()); 30 without one
+const noteSpeed = t => { if (typeof noteSpeeds === "undefined") return 30; catalog(); return noteSpeeds.get(Scaling.key(t.name)) || 30; };
 function monsterOwn(t) {
   const p = packProfileFor(t);
   if (p) {
     if (!CreatureProfiles.tracked(t)) { packLock(t, p); return monsterOwn(t); } // (its numbers are kept from here on, perhaps scaled ones)
-    const s = packShown(t, p), walk = parseInt(p.speed, 10);
+    const s = packShown(t, p), walk = speedOf(p.speed);
     return { ac: s.ac, hp: s.hp, saves: s.saves || {}, count: s.attacks || 1, defenses: p.defenses, speed: walk || (walk === 0 && t.scaled ? 0 : 30),
       wis: p.abilities ? Math.floor((p.abilities.wis - 10) / 2) : 0, ...HeroOptions.senses(p),
       attacks: s.attackList.filter(a => a.expr).map(a => ({ name: a.name, kind: a.kind, reach: a.reach || 5, range: a.range || 60, bonus: a.bonus, expr: a.expr, type: a.damageType || "" })) };
@@ -5282,11 +5291,11 @@ function monsterOwn(t) {
   if (whole && t.kind !== "villain") { // one of a lair's group the table set down: the group is the fight, not each creature
     const g = groupNumbers(t), mates = state.tokens.filter(k => k.map === t.map && k.group && k.kind !== "villain" && standing(k));
     const it = (state.init || {})[t.map], count = Scaling.share(g.P, mates.length, Math.max(0, mates.indexOf(t)), it ? it.round : 0);
-    return { ac: g.ac, hp: g.hp, saves: whole.saves, count, speed: 30, wis: whole.saves.wis || 0, ...HeroOptions.senses(data), attacks: [{ name: "attack", kind: "melee", reach: 5, bonus: g.atk, expr: g.dmg, type: "" }] };
+    return { ac: g.ac, hp: g.hp, saves: whole.saves, count, speed: noteSpeed(t), wis: whole.saves.wis || 0, ...HeroOptions.senses(data), attacks: [{ name: "attack", kind: "melee", reach: 5, bonus: g.atk, expr: g.dmg, type: "" }] };
   }
   const s = data ? Scaling.build(data, monsterL()) : t.kind === "villain" ? villainBase(t) : null;
   const kit = !data && s && typeof villainKit === "function" ? villainKit(t) : null; // the summoning Essences: a longer reach, an attack from afar
-  return s ? { ac: s.ac, hp: s.hp, saves: typeof s.saves === "object" ? s.saves : {}, count: s.attacks || s.claws || 1, defenses: s.defenses, speed: 30, wis: (s.saves && s.saves.wis) || 0, ...HeroOptions.senses(data),
+  return s ? { ac: s.ac, hp: s.hp, saves: typeof s.saves === "object" ? s.saves : {}, count: s.attacks || s.claws || 1, defenses: s.defenses, speed: noteSpeed(t), wis: (s.saves && s.saves.wis) || 0, ...HeroOptions.senses(data),
     attacks: [{ name: "attack", kind: "melee", reach: 5 + (kit ? kit.reach : 0), bonus: s.atk, expr: s.dmg || s.claw, type: "" }, ...(kit && kit.ranged ? [kit.ranged] : [])] }
     : { ac: 12, hp: t.hpMax || 10, saves: {}, count: 1, defenses: {}, speed: 30, wis: 0, ...HeroOptions.senses(null), attacks: [{ name: "attack", kind: "melee", reach: 5, bonus: 3, expr: "1d6+1", type: "" }] };
 }
