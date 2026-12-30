@@ -1,15 +1,15 @@
 "use strict";
 // Which interface this browser shows (docs/new-interface.md). The server adds this script to the pages only when it was started
-// with NEW_UI=1. The present screens are the default; "Try the new screens" is remembered in this browser alone and sends
-// nothing. ?ui=old in the address always leads back, also when a new screen does not work.
+// with NEW_UI=1. Then the new screens are what every browser gets; "Back to the old screens" is remembered in this browser
+// alone and sends nothing. ?ui=old in the address always leads back, also when a new screen does not work.
 (function (root, factory) {
   if (typeof module === "object" && module.exports) module.exports = factory();
   else { root.UiChoice = factory(); root.UiChoice.start(document, window); }
 })(typeof globalThis === "object" ? globalThis : this, function () {
   const KEY = "dvtt-ui", SCRIPTS = Object.freeze(["shell/places.js", "shell/parts.js", "shell/sections.js", "shell/shell.js"]), STYLE = "shell/shell.css";
-  const read = store => { try { return store.getItem(KEY) === "new" ? "new" : "old"; } catch { return "old"; } };
-  // the old screens are no entry at all, so a browser that went back is as it was before; false: this browser keeps nothing
-  const write = (store, choice) => { try { if (choice === "new") store.setItem(KEY, "new"); else store.removeItem(KEY); return true; } catch { return false; } };
+  const read = store => { try { return store.getItem(KEY) === "old" ? "old" : "new"; } catch { return "new"; } };
+  // the new screens are no entry at all, so only a browser that went back keeps something; false: this browser keeps nothing
+  const write = (store, choice) => { try { if (choice === "old") store.setItem(KEY, "old"); else store.removeItem(KEY); return true; } catch { return false; } };
   // ?ui=old or ?ui=new in the address; anything else says nothing
   const asked = search => { const v = new URLSearchParams(search || "").get("ui"); return v === "old" || v === "new" ? v : null; };
 
@@ -20,8 +20,9 @@
     note.setAttribute("role", "status");
     note.textContent = choice === "new" ? " The new screens are being built. Until a part is ready it looks as before." : "";
     button.addEventListener("click", () => {
-      if (!write(win.localStorage, choice === "new" ? "old" : "new")) { note.textContent = " This browser does not keep choices, so the screens stay as they are."; return; }
-      const url = new win.URL(win.location.href); url.searchParams.delete("ui"); // the button's choice, not the address's
+      const to = choice === "new" ? "old" : "new", url = new win.URL(win.location.href);
+      // the button's choice, not the address's; a browser that keeps nothing carries the choice in the address instead
+      if (write(win.localStorage, to)) url.searchParams.delete("ui"); else url.searchParams.set("ui", to);
       if (url.href === win.location.href) win.location.reload(); else win.location.replace(url.href);
     });
     line.append(button, note);
