@@ -77,6 +77,16 @@ function arrive(entries, { source = null, license = null, author = "" } = {}, ne
   });
 }
 
+// The data of a thing of the library with what it refers to written anew. ids: "kind:id" of a thing of the library -> its new id.
+function rekeyed(kind, was, ids) {
+  const data = copy(was);
+  for (const { ref, path } of Kinds.refsOf(kind, data)) {
+    const at = Contract.parseKey(ref); if (!at || at.namespace !== NAMESPACE || !ids.has(at.kind + ":" + at.id)) continue;
+    const steps = path.split("/").slice(2), last = steps.pop(); steps.reduce((o, k) => o[k], data)[last] = `${NAMESPACE}:${at.kind}:${ids.get(at.kind + ":" + at.id)}`;
+  }
+  return data;
+}
+
 // ---------- the originals of the free rules ----------
 // Only ever copied. Gear, spells and feats are taken as the rules lists have them (files: the tables of catalogs/srd-5.1); races, classes, their
 // paths and the background, which are in no list, from pack, the collection as storage/built-in.js reads it.
@@ -219,4 +229,4 @@ function forCampaign(t) {
   return told.length ? { ...option, text: [option.text, told.join("\n")].filter(Boolean).join("\n\n") } : option;
 }
 
-module.exports = { SOURCE, NAMESPACE, KINDS, LIMITS, BuilderError, check, open, table, arrive, originals, whole, licenseOf, file, inGame, placed, keptWhole, readCampaign, campaignFile, needing, needs, forCampaign, entryOf, keyOf };
+module.exports = { SOURCE, NAMESPACE, KINDS, LIMITS, BuilderError, check, open, table, arrive, originals, whole, rekeyed, licenseOf, file, inGame, placed, keptWhole, readCampaign, campaignFile, needing, needs, forCampaign, entryOf, keyOf };

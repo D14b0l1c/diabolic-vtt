@@ -15364,6 +15364,12 @@ function placeEntries(things, { gameId, replace = false, another = false }) {
 // with everything of the library it cannot do without
 const inBuilders = who => (kind, id) => builderLibrary.get(kind, id, who).catch(e => { if (e.status === 404) return null; throw e; });
 const wholeThing = (copy, who) => HomebrewBuilder.whole([copy], inBuilders(who)).then(r => r.things);
+// Which shared things of this DM cannot do without one of these, straight away or through another
+const sharedThingsNeeding = who => async gone => {
+  const keys = new Set(gone.filter(t => t.kind !== "monster").map(HomebrewBuilder.keyOf)); if (!keys.size) return [];
+  const mine = (await builderLibrary.list({ withData: true, who })).filter(t => !t.keeper && t.kind !== "monster");
+  return mine.filter(t => t.shared && HomebrewBuilder.needs(t, mine).some(n => keys.has(HomebrewBuilder.keyOf(n))));
+};
 async function placeThing(copy, how, who) {
   if (copy.kind === "monster") return changeRunningGame(() => placeInGame(copy, how));
   // what waited for a closed game brings its parts as they were when it was added
@@ -15424,7 +15430,7 @@ function builderRoute(req, res, url, p) {
     return answer(() => act(input));
   });
   if (p === "/api/builder") return req.method === "GET" ? answer(async () => json(200, { things: await builderLibrary.list({ kinds: (url.searchParams.get("kinds") || "").split(",").filter(Boolean).slice(0, 40), who }), ...(PROTECTED ? { sharing: true } : {}) })) : only("GET");
-  if (p === "/api/builder/sharing") return req.method !== "POST" ? only("POST") : post(async ({ things, shared, withNeeded }) => json(200, await builderLibrary.share(things, shared, { who, withNeeded: withNeeded === true, needs: async all => (await HomebrewBuilder.whole(all.filter(t => t.kind !== "monster"), inBuilders(who))).things })));
+  if (p === "/api/builder/sharing") return req.method !== "POST" ? only("POST") : post(async ({ things, shared, withNeeded, anyway }) => json(200, await builderLibrary.share(things, shared, { who, withNeeded: withNeeded === true, anyway: anyway === true, needs: async all => (await HomebrewBuilder.whole(all.filter(t => t.kind !== "monster"), inBuilders(who))).things, neededBy: sharedThingsNeeding(who) })));
   const m = p.match(/^\/api\/builder\/([a-z-]{1,40})(?:\/([a-z0-9-]{1,64})(\/copy|\/add)?)?$/);
   if (!m) return v1Error(res, 404, "NOT_FOUND", "Not found.");
   const [, kind, id, what] = m;
@@ -15436,7 +15442,8 @@ function builderRoute(req, res, url, p) {
     }) : only("GET", "POST");
   }
   if (what && req.method !== "POST") return only("POST");
-  if (what === "/copy") return post(async () => json(201, await builderLibrary.copy(kind, id, who)));
+  // (another DM's things that it holds are copied with it, so that the copy is whole and the asker's own)
+  if (what === "/copy") return post(async () => json(201, await builderLibrary.copy(kind, id, who, kind === "monster" ? {} : { parts: async t => (await HomebrewBuilder.whole([t], inBuilders(who))).things.slice(1), rekey: HomebrewBuilder.rekeyed })));
   if (what === "/add") return post(async input => {
     const at = builderTarget(req, url, kind, input), done = await builderLibrary.add(kind, id, input.operationId, at, who);
     // a creature of the campaign itself is never replaced: whoever adds one of its name is told that there are two now

@@ -9924,7 +9924,7 @@
             "$ref": "#/components/responses/MethodNotAllowed"
           },
           "409": {
-            "description": "NEEDS_SHARED, CHANGED_MEANWHILE",
+            "description": "NEEDS_SHARED, STILL_NEEDED, CHANGED_MEANWHILE",
             "content": {
               "application/json": {
                 "schema": {
@@ -9939,6 +9939,7 @@
                         "code": {
                           "enum": [
                             "NEEDS_SHARED",
+                            "STILL_NEEDED",
                             "CHANGED_MEANWHILE"
                           ]
                         }
@@ -10039,6 +10040,10 @@
                   "withNeeded": {
                     "type": "boolean",
                     "description": "true: share the private things they hold too, instead of being told of them."
+                  },
+                  "anyway": {
+                    "type": "boolean",
+                    "description": "true: stop sharing a thing although a shared pack of yours needs it, instead of being told which."
                   }
                 }
               }

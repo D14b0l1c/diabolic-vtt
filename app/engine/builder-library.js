@@ -112,24 +112,38 @@ function create({ store, kinds, newId = idFor, nameOf = () => "Another DM" }) {
   const marks = r => ({ ...(r.owner ? { owner: r.owner } : {}), ...(r.shared ? { shared: true } : {}) });
   // Lets the other DMs see and use things, or no longer: all of them or none. needs(things) finds what they cannot do without. When that is
   // private it is refused with its names, unless withNeeded says that it is to be shared too. Copies that were made of a thing stay.
-  async function share(things, shared, { who = OWNER, needs = async () => [], withNeeded = false } = {}) {
+  // Taking a thing back that a shared one of the same DM cannot do without (neededBy(things) finds those) is refused with their names,
+  // unless they are taken back with it or anyway says so: the other DMs could no longer use them.
+  async function share(things, shared, { who = OWNER, needs = async () => [], withNeeded = false, neededBy = async () => [], anyway = false } = {}) {
     if (typeof shared !== "boolean" || !Array.isArray(things) || !things.length || things.length > LIMITS.atOnce || !things.every(record)) no(400, "BAD_REQUEST", "Say what to share: { things: [{ kind, id }], shared: true or false }.");
     const at = r => r.kind + "/" + r.id, all = new Map(); for (const t of things) { const r = await owned(t.kind, t.id, who); all.set(at(r), r); }
     if (shared) {
       const closed = []; for (const t of await needs([...all.values()].map(r => whole(r, who)))) if (!all.has(at(t))) { const r = await found(t.kind, t.id, who); if (!r.shared) closed.push(r); }
       if (closed.length && !withNeeded) no(409, "NEEDS_SHARED", "This needs " + closed.slice(0, 5).map(r => r.name).join(", ") + (closed.length > 5 ? " and " + (closed.length - 5) + " more" : "") + ", which other DMs cannot see yet.");
       for (const r of closed) all.set(at(r), r);
+    } else if (!anyway) {
+      const left = (await neededBy([...all.values()].filter(r => r.shared).map(r => whole(r, who)))).filter(u => !all.has(at(u)));
+      if (left.length) no(409, "STILL_NEEDED", left.slice(0, 5).map(u => u.name).join(", ") + (left.length > 5 ? " and " + (left.length - 5) + " more" : "") + (left.length === 1 ? " needs" : " need") + " this and " + (left.length === 1 ? "stays" : "stay") + " shared: the other DMs could no longer use " + (left.length === 1 ? "it" : "them") + ".");
     }
     const change = [...all.values()].filter(r => !!r.shared !== shared);
     if (change.length) await put(change.map(({ shared: was, createdAt, updatedAt, ...r }) => ({ ...r, ...(shared ? { shared: true } : {}) })));
     return { shared, things: [...all.values()].map(({ kind, id, name }) => ({ kind, id, name })) };
   }
-  // A copy is the asker's own and private.
-  async function copy(kind, id, who = OWNER) {
-    const old = await found(kind, id, who), names = new Set((await store.list({ kinds: [kind] })).filter(seenBy(who)).map(r => r.name.toLowerCase()));
-    const base = old.name.replace(/ copy( \d+)?$/i, "").slice(0, 50).trim() + " copy"; let name = base;
-    for (let n = 2; names.has(name.toLowerCase()); n++) name = base + " " + n;
-    return (await make([{ ...old, data: dataFor(old, who), own: ownFor(old, who), origin: originFor(old, who), name }], { who }))[0];
+  // A copy is the asker's own and private. What it cannot do without and somebody else keeps is copied with it (parts(thing): those things;
+  // rekey(kind, data, ids): the data pointing at the copies, ids being "kind:id" -> the new id), so that the copy neither changes with its
+  // keeper's things nor stops working when they are no longer shared. What the asker cannot see is never among them: parts refuses then.
+  async function copy(kind, id, who = OWNER, { parts = async () => [], rekey = (k, data) => data } = {}) {
+    const old = await found(kind, id, who), all = [old];
+    for (const p of await parts(whole(old, who))) { const r = await found(p.kind, p.id, who); if (ownerOf(r) !== who) all.push(r); }
+    const taken = new Map(), ids = new Map(all.map(r => [r.kind + ":" + r.id, newId(r.name)])), ready = [];
+    for (const r of all) {
+      if (!taken.has(r.kind)) taken.set(r.kind, new Set((await store.list({ kinds: [r.kind] })).filter(seenBy(who)).map(x => x.name.toLowerCase())));
+      const names = taken.get(r.kind), base = r.name.replace(/ copy( \d+)?$/i, "").slice(0, 50).trim() + " copy"; let name = base;
+      for (let n = 2; names.has(name.toLowerCase()); n++) name = base + " " + n;
+      names.add(name.toLowerCase());
+      ready.push({ ...r, id: ids.get(r.kind + ":" + r.id), data: all.length > 1 ? rekey(r.kind, dataFor(r, who), ids) : dataFor(r, who), own: ownFor(r, who), origin: originFor(r, who), name });
+    }
+    return (await make(ready, { who, withIds: all.length > 1 }))[0];
   }
   async function remove(kind, id, rev, who = OWNER) {
     const old = await owned(kind, id, who);

@@ -66,8 +66,8 @@
 
   // Lets the other DMs of this server use things, or no longer. What they cannot do without goes along only after a yes.
   async function share(list, shared) {
-    const send = withNeeded => post("/api/builder/sharing", { things: list.map(({ kind, id }) => ({ kind, id })), shared, withNeeded }); let done;
-    try { done = await send(false); } catch (e) { if (e.code !== "NEEDS_SHARED") throw e; if (!window.confirm(e.message + " Share that too?")) return; done = await send(true); }
+    const send = yes => post("/api/builder/sharing", { things: list.map(({ kind, id }) => ({ kind, id })), shared, ...(shared ? { withNeeded: yes } : { anyway: yes }) }); let done;
+    try { done = await send(false); } catch (e) { if (e.code !== "NEEDS_SHARED" && e.code !== "STILL_NEEDED") throw e; if (!window.confirm(e.message + (shared ? " Share that too?" : " Stop sharing anyway?"))) return; done = await send(true); }
     await refresh(); const what = done.things.length === 1 ? done.things[0].name : done.things.length + " things";
     toast(shared ? "The other DMs of this server can use " + what + " now. Only you can change " + (done.things.length === 1 ? "it." : "them.") : what + (done.things.length === 1 ? " is" : " are") + " private again. Copies that were made stay.");
   }
