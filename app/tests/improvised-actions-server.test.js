@@ -160,8 +160,9 @@ test("with no DM the rules decide: words nobody has a ruling for stay open, and 
   await f.sync(f.watcher, f.one);
   f.watcher.res.destroy(); await closeDM(f.base);
   const alone = async a => { const r = await fetchTimed(f.base + "/api/action", { method: "POST", headers: await actionHeaders(f.base, "player", "Player One"), body: JSON.stringify({ who: "Player One", role: "player", connection: f.one.id, ...a }) }); return r.status === 200 ? r.json() : {}; };
-  await new Promise(r => setTimeout(r, 100));
-  const v = (await alone({ type: "improvLook", targetId: m.id })).improv; assert.equal(v.dm, false);
+  // the server notices that the DM's screen is gone a moment after it closes: asked again until it has, for at most five seconds
+  let v; for (let i = 0; i < 50; i++) { await new Promise(r => setTimeout(r, 100)); v = (await alone({ type: "improvLook", targetId: m.id })).improv; if (v.dm === false) break; }
+  assert.equal(v.dm, false);
   const none = await alone({ type: "improvAsk", said: "I negotiate with its shadow", targetId: m.id });
   assert.match(none.message, /No DM is at the table/); assert.equal(none.improv.asks[0].status, "open"); assert.equal(none.improv.matched.length, 0);
   const some = await alone({ type: "improvLook", said: "I bang the gong", targetId: m.id }); assert.equal(some.improv.matched[0], "thing:gong:distract");
@@ -208,4 +209,25 @@ test("a player cannot pick what hurts another hero; when the DM rules it, that h
   await f.dm({ type: "improvRule", id: ask.id, answer: "yes", ruling: { name: "Throw a mug", kind: "attack", ability: "str", trained: true, cost: "action", target: "creature", range: 20, success: [{ do: "damage", dice: "1d4", type: "bludgeoning", to: "target" }] } }); await f.sync(f.watcher, f.one);
   const done = await f.post({ type: "improvDo", askId: ask.id }), hurt = Number((/for (\d+) damage/.exec(done.message) || [])[1]);
   assert.ok(hurt > 0, done.message); assert.equal(hp(), full - hurt, done.message); assert.equal(f.at(other.id).hpMax, other.hpMax, "nothing of a monster is written on the hero's token");
+});
+
+test("a ruling about a thing is not carried out where the thing is not", async t => {
+  const f = await table(t, { die: 18 }), { OTHER } = require("./darkness-kit");
+  await f.move("Hero A", 0.225, 0.525); await f.thing({ kind: "fire", name: "Brazier", x: 0.275, y: 0.525 });
+  const m = await f.monster(0.325, 0.525); await f.fight();
+  await f.dm({ type: "improvSet", settings: { approval: "always" } });
+  assert.equal((await f.do("Knock over the brazier")).message, "The DM has been asked.");
+  const ask = f.watcher.state().improv.asks[0]; assert.equal(ask.thing, "Brazier");
+  await f.dm({ type: "improvRule", id: ask.id, answer: "yes" });
+  // the hero walks off to another map with the DM's yes in hand
+  await f.dm({ type: "room", id: "hero-00a", url: OTHER }); await f.sync(f.watcher, f.one);
+  const away = await f.post({ type: "improvDo", askId: ask.id });
+  assert.equal(away.message, "It is not here any more."); assert.equal(away.improv.asks[0].off, "It is not here any more.");
+  assert.equal(f.watcher.state().improv.asks.length, 1, "the ruling is kept for when the hero is back");
+  assert.ok(!f.told().some(e => /Knock over the brazier\. It works/.test(e.text || "")), "nothing was knocked over in the other room");
+  // and the DM takes the brazier away: the ruling has nothing to be done with
+  await f.dm({ type: "room", id: "hero-00a", url: HALL }); await f.move("Hero A", 0.225, 0.525);
+  await f.dm({ type: "improvSet", map: HALL, removeThing: "brazier" }); await f.sync(f.watcher, f.one);
+  assert.equal((await f.post({ type: "improvDo", askId: ask.id })).message, "It is not here any more.");
+  assert.equal(f.at(m.id).hp, 100);
 });

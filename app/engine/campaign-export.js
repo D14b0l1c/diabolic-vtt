@@ -4,6 +4,7 @@
 // Lairs/images/<name> map.<ext>), every map setup it saved (content/map-configs/<slug>.json, the map address rewritten), its
 // monster and NPC sheets, the tokens it placed on maps (the encounters) and its table rules-catalog entries (all three in
 // content/game-start.json, which a new game starts from), a note for each monster and NPC, and the pictures they use.
+// The things it put on the maps by hand go into content/map-things.json.
 // What is never written: keys, join codes, chat, exploration, initiative, combat progress or anything else of the live game.
 // Everything of the base the builder cannot edit (handouts, notes, unknown campaign.json and game-start.json fields) is kept as
 // it was, and a save that changed nothing gives back the campaign it started from (docs/campaign-creator.md, "Round trip"): the
@@ -33,7 +34,9 @@ const yaml = v => JSON.stringify(String(v)); // a double-quoted scalar is valid 
 // base's own are kept as they are.
 // names and setup(url): the map names and the text of a room setup, when they are not files of gameDir. aside(staging, version): where the
 // earlier version is put while it is not sure that this one stays; whoever gives it takes it away.
-function exportCampaign({ base, gameDir, target, state, expectVersion, startedAs, drawings, names: given, setup, aside }) {
+// things: what the DM did by hand with the things on the maps (content/map-things.json): { added: [{ map: its address in the game,
+// kind, ref, col, row, hidden }], removed: [{ map: its name, kind, ref, col, row }] of the campaign's own }.
+function exportCampaign({ base, gameDir, target, state, expectVersion, startedAs, drawings, names: given, setup, aside, things }) {
   const current = readManifest(target);
   if (current.templateVersion !== expectVersion)
     throw Object.assign(new Error("The campaign was saved from another session since this one started (version " + current.templateVersion + "). Start a new Create session from it to edit it again."), { code: "TEMPLATE_CHANGED" });
@@ -139,6 +142,18 @@ function exportCampaign({ base, gameDir, target, state, expectVersion, startedAs
     if (!custom) delete start.customContent;
     fs.mkdirSync(path.join(staging, "content"), { recursive: true });
     fs.writeFileSync(path.join(staging, "content", "game-start.json"), JSON.stringify(start, null, 2) + "\n");
+    // the things the DM put on the maps by hand, and without those of the campaign the DM took away; the rest of the file is kept
+    if (things && (things.added.length || things.removed.length)) {
+      const file = path.join(staging, "content", "map-things.json");
+      let had = { version: 1 }; try { had = JSON.parse(fs.readFileSync(file, "utf8")); } catch (e) { if (e.code !== "ENOENT") had = null; }
+      if (record(had) && had.version === 1) { // a file that cannot be read is left as it is
+        const on = record(had.maps) ? { ...had.maps } : {}, nameOf = url => decodeURI(room(url)).replace(/^.*\//, "").replace(/ map\.\w+$/i, "");
+        for (const d of things.removed) if (Array.isArray(on[d.map])) on[d.map] = on[d.map].filter(e => !(record(e) && typeof e[d.kind] === "string" && e[d.kind].trim() === d.ref && e.col === d.col && e.row === d.row));
+        for (const t of things.added) { const name = nameOf(t.map); on[name] = [...(Array.isArray(on[name]) ? on[name] : []), { [t.kind]: t.ref, col: t.col, row: t.row, ...(t.hidden ? { hidden: true } : {}) }]; }
+        for (const k of Object.keys(on)) if (Array.isArray(on[k]) && !on[k].length) delete on[k];
+        fs.writeFileSync(file, JSON.stringify({ ...had, maps: on }, null, 2) + "\n");
+      }
+    }
     // the manifest: the session's (the Creator edits it), with the library's id and the next version
     // what the Campaign Creator changed (title, description, features, colours, handout notes...) is in the session's own campaign.json
     let own = {}; try { own = readManifest(base).raw; } catch {}

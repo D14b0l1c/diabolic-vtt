@@ -1,6 +1,6 @@
 # Map builder baseline: how rooms work today
 
-What a new map builder must keep, recorded on main `7208e0c` (1.1.0-dev) on 2026-12-28. It describes the application as it is; nothing here is new behaviour. The room setup file itself is described in [map configuration](map-configuration.md).
+What a new map builder must keep, recorded on main `7208e0c` on 2026-12-28. It describes the application as it is; nothing here is new behaviour. The room setup file itself is described in [map configuration](map-configuration.md).
 
 `app/tests/map-legacy-rooms.test.js` holds the parts a test can check, on two rooms kept in `app/tests/fixtures/maps/`:
 

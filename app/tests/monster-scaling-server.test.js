@@ -193,3 +193,23 @@ test("regeneration comes once a round, also when the DM steps back and forward a
   while ((await init()).round === 1) await step("initNext"); while (await up() !== id) await step("initNext");
   assert.equal(await hp(), 30, "the next round's");
 });
+
+test("a creature whose turn starts because the one before it left on its own turn regenerates like any other", async t => {
+  const f = await game(t); await f.set("game", custom({ monsters: { [GOBLIN]: { scaling: table({ 1: { maxHp: 60, regeneration: 5 } }) } } }));
+  await f.dm({ type: "encounterBuild", map: HALL, entries: [{ monster: GOBLIN, spawn: spawn({ mode: "fixed", count: 3 }) }] }); await f.dm({ type: "initRoll", map: HALL });
+  const init = async () => { await f.sync(f.watcher); return f.watcher.state().init[HALL]; }, goblins = new Set((await f.foes()).map(k => k.id)), hp = async id => (await f.foes()).find(k => k.id === id).hp;
+  for (const id of goblins) await f.dm({ type: "update", id, hp: 20 });
+  // the DM takes the one whose turn it is out of the order, then removes the token of the next one whose turn it is
+  for (const leave of [o => f.dm({ type: "initRemove", map: HALL, id: o.id }), o => f.dm({ type: "remove", id: o.tokenId })]) {
+    let it = await init();
+    const at = it.order.findIndex((o, i) => i > 0 && goblins.has(o.tokenId)), next = it.order[at], before = it.order[at - 1]; // a hero may stand anywhere in the order
+    while ((it = await init()).order[it.turn].id !== before.id) await f.dm({ type: "initNext", map: HALL });
+    const was = await hp(next.tokenId);
+    await leave(before); it = await init();
+    assert.equal(it.order[it.turn].id, next.id, "the turn passes to the next one");
+    assert.equal(await hp(next.tokenId), was + 5, "and its turn starts as any turn does");
+    assert.equal(it.order[it.turn].began, it.round);
+    await f.dm({ type: "initPrev", map: HALL }); await f.dm({ type: "initNext", map: HALL });
+    assert.equal(await hp(next.tokenId), was + 5, "once");
+  }
+});

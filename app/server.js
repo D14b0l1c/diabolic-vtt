@@ -961,6 +961,20 @@ function adoptStored(stored, warn) {
     const ex = state.expedition, rec = x => !!x && typeof x === "object" && !Array.isArray(x);
     if (ex !== null && ex !== undefined && !(rec(ex) && Array.isArray(ex.dest) && ex.dest.every(x => rec(x) && Array.isArray(x.groups) && x.groups.every(rec)))) { state.expedition = null; warn("The saved Devil's Die roll of this round could not be used and was left out."); }
     for (const k of ["chat", "sent", "encounterRolls"]) { const kept = state[k].filter(rec); if (kept.length !== state[k].length) { warn("Saved " + k + ": " + (state[k].length - kept.length) + " could not be used and was left out."); state[k] = kept; } }
+    // and for what is only there while something is asked or offered: a part of the wrong kind, or an entry that is no record, would
+    // stop the table from playing by itself at every step
+    const out = what => warn("Saved " + what + " could not be used and was left out.");
+    const entries = (k, list, ok) => { const kept = list.filter(ok); if (kept.length !== list.length) { warn("Saved " + k + ": " + (list.length - kept.length) + " could not be used and was left out."); state[k] = kept; } };
+    for (const k of ["dmAsks", "reactions", "joinAsks", "noticeAsks", "guidedDue"]) {
+      if (state[k] === undefined || state[k] === null) continue;
+      if (!Array.isArray(state[k])) { delete state[k]; out(k); } else entries(k, state[k], k === "guidedDue" ? x => typeof x === "string" : rec);
+    }
+    for (const [k, ok] of [["leaveAsks", rec], ["guided", x => rec(x) && rec(x.heroes) && Object.values(x.heroes).every(rec)]]) {
+      if (state[k] === undefined || state[k] === null) continue;
+      if (!rec(state[k])) { delete state[k]; out(k); continue; }
+      for (const [id, x] of Object.entries(state[k])) if (!ok(x)) { delete state[k][id]; out(k + " (" + id + ")"); }
+    }
+    { const x = state.exitAsk; if (x !== undefined && x !== null && !(rec(x) && ["ask", "joins", "stays"].every(k => Array.isArray(x[k])))) { delete state.exitAsk; out("exitAsk"); } }
     renumberSavedRooms(warn); // before anything below checks a room against the catalog
   }
 if (!state.visionEnabled || typeof state.visionEnabled !== "object" || Array.isArray(state.visionEnabled)) state.visionEnabled = {};
@@ -1298,12 +1312,12 @@ function essencePowerView(sh, type, power) {
 }
 // ----- lair counterplay (engine/lair-counterplay.js): the campaign's content/counterplay.json, read again when it changes;
 // state.counterplay[room name] keeps the current visit's ticks. DM only.
-let counterplayFile = { at: -2, defs: {} };
+let counterplayFile = { of: "", at: -2, defs: {} }; // of: the campaign it was read from (another game's file may bear the same time)
 function counterplayDefs() {
   let at = -1; try { at = fs.statSync(path.join(CONTENT, "content", "counterplay.json")).mtimeMs; } catch {}
-  if (at !== counterplayFile.at) {
+  if (at !== counterplayFile.at || CONTENT !== counterplayFile.of) {
     let raw = null; try { raw = at < 0 ? null : JSON.parse(read("content/counterplay.json")); } catch (e) { console.error("content/counterplay.json cannot be read: " + e.message); }
-    counterplayFile = { at, defs: LairCounterplay.definitions(raw) };
+    counterplayFile = { of: CONTENT, at, defs: LairCounterplay.definitions(raw) };
   }
   return counterplayFile.defs;
 }
@@ -1421,10 +1435,11 @@ function heroPictureOf(sh) {
   return file && IMG.test(file) ? { file, ext: path.extname(file).slice(1) } : null;
 }
 // Every hero of the running game goes to the saved heroes when it, or its picture, has changed. It never fails a save.
-function keepHeroes() {
+// only: the id of the one hero to look at.
+function keepHeroes(only) {
   try {
     const game = GAME_RECORD || library.games().find(g => g.id === library.ROOT_ID);
-    savedHeroes.sync(state.sheets.filter(sh => !sh.role && typeof sh.id === "string").map(sh => ({ sheet: candyFree(sh), player: sh.owner, picture: heroPictureOf(sh), pack: (x, before) => HeroFile.carry(x, deriveCatalogs(), originOf, before) })),
+    savedHeroes.sync(state.sheets.filter(sh => !sh.role && typeof sh.id === "string" && (only === undefined || sh.id === only)).map(sh => ({ sheet: candyFree(sh), player: sh.owner, picture: heroPictureOf(sh), pack: (x, before) => HeroFile.carry(x, deriveCatalogs(), originOf, before) })),
       { id: GAME_ID, name: game ? game.name : TITLE });
   } catch (e) { console.error("The saved heroes were not updated (" + e.message + ")."); }
 }
@@ -1484,6 +1499,7 @@ function loadHero(a, who, dm) {
   const xp = stored.xp;
   putSheet(s, dm, owner, who, "loaded");
   if (Number.isInteger(xp)) s.xp = xp; // experience is the hero's own
+  keepHeroes(s.id); // what this game holds of the hero is noted now, so that a change made before the game's next save counts as one
   const told = [plain ? "Some of its build choices are not in this game, so its sheet is filled in by hand now." : "", entry.picture && !token ? "There was no room for its picture." : ""].filter(Boolean).join(" ");
   return { id: s.id, ...(told ? { message: told } : {}) };
 }
@@ -1637,7 +1653,8 @@ function heroesThatWaited() {
     } catch (e) { console.warn("A saved hero did not go into this game: " + e.message); chat({ sys: true, text: `${w.entry.sheet.name} could not be brought up to date from the Character Builder: ${e.message}` }); }
     savedHeroes.settle(id, GAME_ID);
   }
-  if (any) save(true);
+  // (a save that fails is tried again shortly, like any other: the game is open by now, and its screens must still be told)
+  if (any) try { save(true); } catch (e) { console.error("THE GAME WAS NOT SAVED (" + e.message + "). Trying again shortly."); save(); }
 }
 
 // A save waits for a quiet moment, but never longer than SAVE_MAX_WAIT_MS after the first change it holds: during steady play
@@ -2848,6 +2865,20 @@ function thingList() {
   for (const [id, t] of Object.entries(kept)) if (t && !seen.has(id) && MapThings.KINDS.includes(t.kind) && typeof t.map === "string") out.push({ ...t, id, hidden: !!t.hidden });
   // a holder that is no longer a hero of the game holds nothing: the thing lies there again
   return out.filter(t => !t.gone).map(t => t.holder && !state.sheets.some(s => s.id === t.holder && !s.role) ? { ...t, holder: undefined } : t);
+}
+// What the DM did by hand with the things on the maps, for Save to library (engine/campaign-export.js): the things put down, by
+// the square they lie on as content/map-things.json places them, and the campaign's own that were taken away.
+function thingsByHand() {
+  const kept = state.things && typeof state.things === "object" ? state.things : {}, added = [];
+  for (const t of thingList()) {
+    if (!t.id.startsWith("d-")) continue;
+    const room = catalog().maps.find(m => m.url === t.map), cols = room && (state.grid[room.url] || room.cols || 30), g = room && placementGrid(room, cols);
+    let ref = t.ref; if (t.kind === "handout" || t.kind === "picture") try { ref = ref.startsWith("/content/") ? decodeURI(ref.slice(9).replace(/[?#].*$/, "")) : ""; } catch { ref = ""; }
+    if (!g || !ref) continue;
+    const size = g.calibrated ? g.squareSizePx : g.width / cols, square = (at, off) => Math.min(200, Math.max(1, Math.floor((at - (g.calibrated ? off : 0)) / size) + 1));
+    added.push({ map: t.map, kind: t.kind, ref, col: square(t.x * g.width, g.offsetXPx), row: square(t.y * g.height, g.offsetYPx), hidden: !!t.hidden });
+  }
+  return { added, removed: MapThings.load(CONTENT).things.filter(d => (kept[thingId(d)] || {}).gone) };
 }
 function thingSet(id, change) {
   const all = { ...(state.things || {}) }, next = { ...(all[id] || {}), ...change };
@@ -4079,16 +4110,27 @@ function newTurn(o, it) {
   if (it) for (const x of it.order) if (x.helped === o.tokenId) delete x.helped;
   for (const [id, list] of Object.entries(state.boons || {})) if (list.some(b => b.helper === o.tokenId)) state.boons[id] = list.filter(b => b.helper !== o.tokenId);
 }
+// The turn of the creature at it.turn starts: it has its action, bonus action and reaction again (engine/turn-guide.js), its Dodge,
+// Help and readied action end, and what comes at the start of a turn comes. Once for each turn of each round (o.began, the last
+// round in which its turn began; like o.regained, only the DM's screen is sent it): when the DM steps back and forward again, what
+// the creature has done this turn stays done and nothing comes twice. The same when the turn passes because somebody left the order.
+function turnBegins(it) {
+  const o = it.order[it.turn]; if (!o) return;
+  const room = typeof Powers !== "undefined" && !it.waiting ? Object.keys(state.init).find(m => state.init[m] === it) : null;
+  if (!room) return newTurn(o, it);
+  if (o.began >= it.round) return;
+  o.began = it.round; newTurn(o, it);
+  if (typeof scaledRegain === "function") scaledRegain(o, it.round);
+  Powers.turnStart(room, o);
+}
 // one step through the order, forward or back: the DM's Next and Previous, and a player's "End my turn"
 function initStep(it, dir) {
-  // what ends with this creature's turn ends; what starts with the next one's starts
+  // what ends with this creature's turn ends, once for each turn of each round (o.ended, as o.began): no condition loses a second
+  // round and no creature saves against it a second time when the DM steps back and forward again
   const room = dir > 0 && typeof Powers !== "undefined" && !it.waiting ? Object.keys(state.init).find(m => state.init[m] === it) : null;
-  // Once for each turn of each round: the DM may step back and forward again, and then no condition loses a second round, no
-  // creature saves against it a second time and nothing that comes at the start of a turn comes twice (o.ended and o.began are
-  // the last round in which this creature's turn ended and began; like o.regained, only the DM's screen is sent them).
   const once = (o, key) => !!o && !(o[key] >= it.round) && ((o[key] = it.round), true);
   if (room && once(it.order[it.turn], "ended")) Powers.turnEnd(room, it.order[it.turn]);
-  if (dir > 0) { it.turn++; if (it.turn >= it.order.length) { it.turn = 0; it.round++; } if (it.order[it.turn]) newTurn(it.order[it.turn], it); if (room) { if (typeof scaledRegain === "function") scaledRegain(it.order[it.turn], it.round); if (once(it.order[it.turn], "began")) Powers.turnStart(room, it.order[it.turn]); } } // whose turn starts has its action, bonus action and reaction again (engine/turn-guide.js)
+  if (dir > 0) { it.turn++; if (it.turn >= it.order.length) { it.turn = 0; it.round++; } turnBegins(it); }
   else if (it.turn <= 0 && it.round <= 1) return; // the first turn of round 1: there is nothing before it
   else { it.turn--; if (it.turn < 0) { it.turn = it.order.length - 1; it.round = Math.max(1, it.round - 1); } }
 }
@@ -4106,7 +4148,7 @@ function initDrop(it, gone) {
   const next = after.find(o => kept.includes(o));
   if (next) it.turn = kept.indexOf(next);
   else { it.turn = 0; it.round = (Number(it.round) || 1) + 1; }
-  newTurn(kept[it.turn], it); // its turn starts now, as in initStep
+  turnBegins(it); // its turn starts now, as in initStep
 }
 // Ends the fight of one room: what lasts until the end of a fight ends for every token there.
 function endFight(map) {
@@ -5282,7 +5324,7 @@ function luckyRoll(derived, expr, mode) {
 function hurtHero(sh, amount, critical) {
   let shaped = "";
   if (typeof Powers !== "undefined") { const s = Powers.soak(sh, amount); amount = s.amount; shaped = s.text; }
-  const before = sh.hp, absorbed = Math.min(sh.temp || 0, amount);
+  const before = sh.hp, absorbed = Math.min(sh.temp || 0, amount), gone = dead(sh);
   // damage while down is a failed death save (two for a critical hit); as much as all its health again kills outright
   if (before <= 0 && amount > 0) sh.death = { s: 0, f: Math.min(3, ((sh.death || {}).f || 0) + (critical ? 2 : 1)) };
   if (amount - absorbed - Math.max(0, before) >= sh.hpMax) sh.death = { s: 0, f: 3 };
@@ -5299,7 +5341,9 @@ function hurtHero(sh, amount, critical) {
   sh.rev = (sh.rev || 0) + 1;
   tellOwner(sh, "damage", amount);
   if (amount && typeof concentrationDamage === "function") concentrationDamage("sheet:" + sh.id, amount);
-  return shaped + (held || (before > 0 && sh.hp <= 0 ? ` ${sh.name} is knocked down!` : ""));
+  // killed by this damage: said as after a third failed death save; where a fallen hero is helped up again the words stay as they were
+  const killed = !gone && dead(sh) && !(typeof neverOut === "function" && neverOut());
+  return shaped + (held || (killed ? " " + HeroOptions.fallenLine(sh.name, false) : before > 0 && sh.hp <= 0 ? ` ${sh.name} is knocked down!` : ""));
 }
 function healHero(sh, amount) {
   const before = Math.max(0, sh.hp); // health below 0 counts as 0: what is reported is what was really given back
@@ -5808,7 +5852,7 @@ function provoke(mover, from) {
       const hit = r.nat === 20 || (r.nat !== 1 && r.total >= ac);
       let text = `${EncounterPlay.capital(spoken(m))} ${waited ? `was waiting for ${hero.name}, swings` : `swings as ${hero.name} moves away`}, and misses.`;
       if (hit) {
-        const d = roll(r.nat === 20 || rules.critical ? critDice(use.expr) : use.expr), dealt = eased(m, d.total), amount = me.raging && /bludgeoning|piercing|slashing/i.test(use.type) ? Math.floor(dealt / 2) : dealt;
+        const d = roll(r.nat === 20 || rules.critical ? critDice(use.expr) : use.expr), dealt = eased(m, d.total), amount = Powers.lessen(hero, dealt, use.type); // what the hero resists counts here as for any other blow
         text = `${EncounterPlay.capital(spoken(m))} ${waited ? `was waiting, and hits ${hero.name}` : `hits ${hero.name} on the way out`} for ${amount} damage.` + hurtHero(hero, amount);
       }
       fightNote(`${m.name} ${waited ? "readied" : "opportunity"} attack: ${r.total} vs ${hero.name}'s AC ${ac}.`);
@@ -7101,7 +7145,7 @@ function pushAway(from, m, feet) {
 var Powers = require("./engine/play-powers.js").create({
   state: () => state, roll, d20Plus, say: fightSay, grid: fightGrid, feet: EncounterPlay.feet, clear: (a, b) => clearLine(a, b), isFoe: t => isFoeToken(t), standing, heroSheetOf, spoken,
   capital: EncounterPlay.capital, harm: EncounterPlay.harm, derived: fightDerived, featsOf: sh => HeroOptions.feats(sh, fightDerived(sh)), uses: powerUses, heal: healHero, hurt: hurtHero,
-  hurtMonster, numbers: monsterNumbers, ready: monsterReady, conditionRoll: (...a) => conditionRoll(...a), saveBonus: (sh, a) => require("./client/hero-cues.js").checkBonus(sh, "save", a),
+  hurtMonster, taken: (m, n, type) => villainTaken(m, n, type, {}), numbers: monsterNumbers, ready: monsterReady, conditionRoll: (...a) => conditionRoll(...a), saveBonus: (sh, a) => require("./client/hero-cues.js").checkBonus(sh, "save", a),
   checkBonus: (sh, a, s) => heroBonus(sh, a, s), holds: (by, name) => ((concentrationTable().by["sheet:" + by] || {}).name === name), screenOf: id => screenOf(id), sheetToken: sh => sheetToken(sh),
   canReact: o => canReact(o), prompt: ask => { settleBlast(); state.pendingHit = { id: crypto.randomUUID(), at: Date.now(), ...ask }; return { message: "Waiting for a hero to choose." }; },
   monsterDone: (...a) => monsterDone(...a), monsterGo: a => monsterGo(a), monsterL: () => monsterL(), ease: (t, n) => eased(t, n),
@@ -7176,7 +7220,7 @@ var ImprovPlay = require("./engine/improvised-play.js").create({
   },
   hurt: (t, n, type) => {
     const sh = heroSheetOf(t); if (sh) { const took = Powers.lessen(sh, n, type); sh.rev = (sh.rev || 0) + 1; return took ? `${sh.name} takes ${took} ${type} damage.${hurtHero(sh, took)}` : `${sh.name} is not hurt.`; }
-    monsterReady(t); const got = EncounterPlay.harm(n, type, monsterNumbers(t).defenses); return `${EncounterPlay.capital(spoken(t))} ${got.amount ? `takes ${got.amount} ${type} damage.` + hurtMonster(t, got.amount) : "is not hurt."}`;
+    monsterReady(t); const got = EncounterPlay.harm(villainTaken(t, n, type, {}), type, monsterNumbers(t).defenses); return `${EncounterPlay.capital(spoken(t))} ${got.amount ? `takes ${got.amount} ${type} damage.` + hurtMonster(t, got.amount) : "is not hurt."}`;
   },
   condition: (t, cond, rounds, by) => {
     const sh = heroSheetOf(t), name = sh ? sh.name : EncounterPlay.capital(spoken(t)), immune = sh ? require("./engine/save-rules.js").immune(fightDerived(sh), cond, { source: "" }) : ((monsterNumbers(t).defenses || {}).conditionImmunities || []).some(c => String(c).toLowerCase() === cond);
@@ -8859,6 +8903,7 @@ function act(a) {
   // a campaign.json that switches a part of the campaign off closes its actions on the server too, not only on the screens
   if (typeof MANIFEST !== "undefined" && MANIFEST) { const off = CampaignManifest.switchedOff(MANIFEST, a); if (off) throw refusal(409, "FEATURE_OFF", "This campaign has " + off.label + " switched off, so that action is not available."); }
   if (!dm && sender.principal && typeof heroOwnership === "function") heroOwnership(a, who); // protected mode: a player's own characters only
+  if (!dm && typeof dmSheetOnly === "function") dmSheetOnly(a); // the DM's NPC and monster sheets are the DM's, at a trusted table too
   if (typeof toolAction === "function") toolAction(a, who, dm, sender); // a tool the server has switched off
   if (typeof contentTold === "function" && contentTold()) save(); // before anything works out a sheet anew
   if (!dm && a.type !== "playing" && a.type !== "playerDoorMarkers" && typeof turnTouched === "function") turnTouched(sender.connection || clientsForDoor(a.connection, who)); // the player is at work on this turn
@@ -9270,7 +9315,9 @@ function act(a) {
         chat(entry); if (!hush) effectSecretNote(label || "A roll", rules);
         // on the hero's own turn an attack roll, or the damage of a cantrip the target saves against, is its action
         const saver = typeof TurnGuide === "undefined" || ctx ? null : TurnGuide.savedAgainst(label), actor = a.turn === false ? null : ctx && ctx.kind === "attack" ? ctx.token : saver ? sheetToken(state.sheets.find(s => !s.role && s.name === saver)) : null;
-        const marked = !!actor && typeof turnUsed === "function" && turnUsed(actor, "action", "attack");
+        // (protected mode: a roll that only names another player's hero in its label is not that hero's action)
+        const mine = dm || !sender.principal || !actor || Authorization.controlsSheet({ role: "player", name: who }, state.sheets.find(s => s.id === actor.sheetId), companionHero);
+        const marked = !!actor && mine && typeof turnUsed === "function" && turnUsed(actor, "action", "attack");
         save(); if (marked && !use) broadcastState();
       }
       if (use) { effectSpentOut(use); break; } // a use spent changes the state every screen is sent
@@ -13194,7 +13241,7 @@ function actionSender(req, a) {
 // A request from the DM's screen. With an x-connection header that connection must be a DM's. With DM_PASSPHRASE set, the
 // passphrase in x-dm-key does as well, and nothing else: a name is not a key. Without either, a request with no
 // x-connection may still use the old x-role and x-name headers for one release (a page loaded before the update); that is
-// logged once as deprecated.
+// logged once as deprecated. With ONE_CODE=1 they are not taken: the DM is the one screen that holds the DM's place.
 // Protected mode: the DM's signed-in session, and nothing else.
 // The same goes for a game with a DM key of its own (the DM dashboard's): that key in x-game-key, or the passphrase.
 let mapDMNameWarned = false;
@@ -13205,7 +13252,7 @@ function mapDM(req) {
   if (c && c.dm) return true;
   if (GAME_RECORD && GAME_RECORD.dmKeyHash && gameKeysOf(req).some(k => library.dmKeyMatches(GAME_RECORD, k))) return true;
   if (process.env.DM_PASSPHRASE) return dmKeyAccepted(req, new URL("http://x/")); // the header only, never key= in the address
-  if (dmIsGuarded() || req.headers["x-connection"]) return false;
+  if (dmIsGuarded() || ONE_CODE || req.headers["x-connection"]) return false; // one code for everybody: one DM at a time, the seated one
   const ok = req.headers["x-role"] === "dm" && [...clients].some(c => c.dm && c.name === clean(req.headers["x-name"]));
   if (ok && !mapDMNameWarned) { mapDMNameWarned = true; console.warn("Deprecated: a DM request named the DM by x-role and x-name without x-connection. Reload the DM's page."); }
   if (ok) deprecated(req, "x-role and x-name name the DM: send x-connection");
@@ -13246,7 +13293,7 @@ function heroOwnership(a, who) {
   switch (a.type) {
     case "sheet": sh = sheet(a.sheet && a.sheet.id); break;
     case "sheetPatch": case "sheetHp": case "sheetHeal": case "sheetRest": case "sheetClasses": case "sheetDelete": case "carryLight": case "castSpell": case "place": case "playing": case "sheetAdd": case "team": sh = sheet(a.id); break;
-    case "initMine": case "initDone": case "levelMine": case "turnMark": case "partyTake": case "partyPut": case "partyPurse": case "add": sh = sheet(a.sheetId); break; // add: a token tied to a sheet
+    case "initMine": case "initDone": case "levelMine": case "turnMark": case "partyTake": case "partyPut": case "partyPurse": case "add": case "roll": sh = sheet(a.sheetId); break; // add: a token tied to a sheet; roll: the hero it is rolled for
     case "candyUse": case "candyGive": case "candyFeed": case "essenceUse": case "essenceLearn": case "atlasTravel": case "loreStudy": case "loreChoose": case "loreReady": sh = sheet(a.heroId); break; // held candy: the giver's or user's own hero
     case "move": case "update": case "remove": case "tokenFly": {
       const t = state.tokens.find(t => t.id === a.id);
@@ -13259,6 +13306,15 @@ function heroOwnership(a, who) {
     default: return;
   }
   if (sh && !Authorization.controlsSheet(me, sh, companionHero)) deny();
+}
+// The DM's own sheets: an NPC or a monster that is no hero's companion. The honour system of the trusted table is about heroes;
+// these change by the DM's hand only, in both modes, as deleting one already did. (A player's screen is sent their ids with
+// the tokens it is shown, and never offers to change them.)
+const DM_SHEET_ACTIONS = new Set(["sheetPatch", "sheetHp", "sheetHeal", "sheetRest", "sheetClasses", "carryLight", "castSpell", "place", "sheetAdd"]);
+function dmSheetOnly(a) {
+  const id = a.type === "sheet" ? a.sheet && a.sheet.id : DM_SHEET_ACTIONS.has(a.type) ? a.id : null;
+  const sh = typeof id === "string" && id ? state.sheets.find(s => s.id === id) : null;
+  if (sh && sh.role && !companionHero(sh)) throw dmRequired();
 }
 // Ended sessions (signed out, revoked, expired, a code reset): their open screens are told and closed.
 function endStreams(sessionIds) {
@@ -14889,6 +14945,9 @@ function restoreBackup(id, { drawings = false } = {}) {
   catch (e) { return [507, "BACKUP_FAILED", "The current game could not be backed up first (" + e.message + "), so nothing was restored."]; }
   const before = { state, explored, ledger: combatMovement.snapshot(state) }, had = regions && fs.existsSync(own) ? fs.readFileSync(own) : null;
   const warnings = [...notes, ...adoptGame(stored)];
+  // The saved heroes are the server's, not this game's: a hero as the backup holds it is no change made in play, so it is never
+  // put over the saved one (which another game may have changed since). What this game holds of it is noted at the next save.
+  for (const sh of state.sheets) if (!sh.role && typeof sh.id === "string") try { savedHeroes.forget(sh.id, GAME_ID); } catch (e) { console.error("The saved hero " + sh.id + " may take its older sheet from the restored game (" + e.message + ")."); }
   try { if (regions) { if (PLAY) keepFiles(own); else BackupParts.begin(GAME_DIR, savedGameText(), own); SafeWrite.replaceFile(own, JSON.stringify(regions, null, 2) + "\n", { retries: 20 }); } save(true); }
   catch (e) {
     if (regions) try { if (had) SafeWrite.replaceFile(own, had, { retries: 20 }); else fs.rmSync(own, { force: true }); } catch (x) { console.error("The region maps could not be put back as they were", x); }
@@ -15285,7 +15344,7 @@ function dashboardRoute(req, res, url, p) {
     const c = library.campaign(g.campaign.ref);
     if (!c || c.kind !== "custom") return refuse(409, "READ_ONLY_CAMPAIGN", "Only a custom campaign can be saved to the library.");
     let out;
-    try { out = CampaignExport.exportCampaign({ base: CONTENT, gameDir: GAME_DIR, target: c.dir, state, expectVersion: g.campaign.templateVersion ?? 0, startedAs: g.campaign.title, drawings: drawingsToLibrary(), ...(PLAY && publishTurn(g.id, c.id)) }); }
+    try { out = CampaignExport.exportCampaign({ base: CONTENT, gameDir: GAME_DIR, target: c.dir, state, expectVersion: g.campaign.templateVersion ?? 0, startedAs: g.campaign.title, drawings: drawingsToLibrary(), things: thingsByHand(), ...(PLAY && publishTurn(g.id, c.id)) }); }
     catch (e) {
       if (e.code === "TEMPLATE_CHANGED") return refuse(409, "TEMPLATE_CHANGED", e.message);
       console.error("Save to library failed", e); return refuse(500, "SAVE_FAILED", "The campaign could not be saved (" + e.message + "). The library is as it was.");
@@ -15656,7 +15715,7 @@ function creatorRoute(req, res, url, p) {
   if (p === "/api/creator/scaling") return post(input => Creator.putScaling(CONTENT, input)); // monster scaling and the maps' encounters
   if (p === "/api/creator/creature") return post(input => ({ creature: Creator.putCreature(CONTENT, input) }));
   if (p === "/api/creator/monsters") return post(input => ({ creatures: Creator.putMonsters(CONTENT, input) }), null, CREATOR_MONSTERS_BYTES); // whole stat blocks (engine/monster-statblock.js)
-  if (p === "/api/creator/creature/remove") return post(input => Creator.removeCreature(CONTENT, input));
+  if (p === "/api/creator/creature/remove") return post(input => Creator.removeCreature(CONTENT, input, state.tokens.map(t => t.url))); // a picture a token still uses stays
   if (p === "/api/creator/handout") return post(input => Creator.putHandout(CONTENT, input, unwritten));
   if (p === "/api/creator/handout/remove") return post(input => Creator.removeHandout(CONTENT, input.name, unwritten));
   if (p === "/api/creator/event") return post(input => ({ events: Creator.putEvent(CONTENT, input) }));

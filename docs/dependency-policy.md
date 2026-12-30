@@ -37,6 +37,8 @@ Removing a dependency needs no review beyond the usual tests.
 - A Node.js major upgrade changes `engines` and the image base together, in one reviewed change, with the full test suite run on every supported line.
 - Security fixes to a dependency go out as a patch release of the app.
 
+What the image is built on (Node.js, npm and the Alpine packages) is not in this register. A tool lists it from the image itself: [what is in the image](image-contents.md).
+
 ## Register
 
 | Package | Version | Licence | Runtime or dev | Reason | Reviewed |

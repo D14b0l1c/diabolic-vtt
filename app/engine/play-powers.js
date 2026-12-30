@@ -494,7 +494,7 @@ function create(api) {
     // the monster tries a save; answers whether it failed
     const fails = (m, abil, dc) => api.monsterSave(m, abil) < dc;
     const boost = (key, label, hint, cost, u, boon, line, group = "extra") => power(key, label, hint, cost, u, boons(sh).some(b => b.name === label) ? "You already have it." : "", () => { give(sh, { name: label, ...boon }); return said(line); }, group);
-    const hurtOne = (m, expr, type) => { api.ready(m); const got = api.harm(dice(expr), type, api.numbers(m).defenses); return ` (${got.amount} damage)` + api.hurtMonster(m, got.amount); };
+    const hurtOne = (m, expr, type) => { api.ready(m); const n = dice(expr), got = api.harm(api.taken ? api.taken(m, n, type) : n, type, api.numbers(m).defenses); return ` (${got.amount} damage)` + api.hurtMonster(m, got.amount); };
 
     // --- resting ---
     if (self && outOfFight && sh.hp > 0) {

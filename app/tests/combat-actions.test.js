@@ -15,8 +15,8 @@ const HERO = { level: 5, hp: 90, hpMax: 90, ac: 14, speed: 30, abil: { str: 16, 
 const CLUMSY = { ...HERO, abil: { ...HERO.abil, dex: 1 } }, NIMBLE = { ...HERO, abil: { ...HERO.abil, dex: 30 }, skills: { Stealth: 2 } };
 
 // Hero A stands at the left (0.225, 0.525), Hero B at the right (0.775, 0.525); a square is 0.05 wide.
-async function table(t, { hero = HERO, die, auto = true, walls = null } = {}) {
-  const f = await fixture(t, { configuration: walls, ...(die ? { env: diceEnv(1, { 20: die }) } : {}) });
+async function table(t, { hero = HERO, die, dice, auto = true, walls = null } = {}) {
+  const f = await fixture(t, { configuration: walls, ...(die ? { env: diceEnv(1, { 20: die, ...dice }) } : {}) });
   await f.dm({ type: "sheet", owner: "Player One", sheet: sheet("hero-00a", "Hero A", hero) });
   f.one = await f.screen("player", "Player One", "hero-00a");
   f.now = () => f.sync(f.watcher, f.one);
@@ -194,3 +194,31 @@ for (const button of ["initRoll", "initAsk"]) {
     await f.as({ type: button }); assert.equal(f.said(/^Surprise!/), false); assert.equal(f.it().order.some(o => o.surprised), false);
   });
 }
+
+// SRD 5.1, "Damage Resistance and Vulnerability": half of the damage of a type the creature resists, whoever deals it and when.
+test("a swing at a hero who walks away is halved by what the hero resists, like any other blow", ALL, async t => {
+  const build = { version: 1, ruleset: "5e-2014", race: { id: "dragonborn", choices: { ancestry: ["red"] } }, backgroundId: "acolyte", background: { languages: ["Elvish", "Dwarvish"] }, baseAbilities: { str: 14, dex: 14, con: 14, int: 16, wis: 16, cha: 16 },
+    advancement: Array.from({ length: 5 }, (_, i) => ({ classId: "fighter", level: i + 1 })), subclasses: { fighter: require("../engine/class-options-2014.js").srdSubclasses.fighter }, equipment: [], spells: [] };
+  const f = await table(t, { die: 15, dice: { 6: 3 }, hero: { cls: "Fighter", level: 5, hp: 90, hpMax: 90, ac: 10, build } }); // (a red dragonborn takes half of fire)
+  await f.as({ type: "encounterBuild", hidden: false, entries: [{ monster: "srd-5-1:monster:fire-elemental", count: 1 }] });
+  await f.as({ type: "move", id: f.token("Fire Elemental").id, x: 0.275, y: 0.525 }); await f.as({ type: "initRoll" });
+  const hp = () => f.watcher.state().sheets.find(s => s.id === "hero-00a").hp;
+  await f.turn("Fire Elemental"); let had = hp(); await f.as({ type: "monsterGo" });
+  assert.equal(had - hp(), 8, "its two touches on its own turn: 2d6+3 fire is 9, halved to 4 each");
+  await f.turn("Hero A"); had = hp(); await f.send({ type: "move", id: f.token("Hero A").id, x: 0.125, y: 0.525 });
+  assert.ok(f.said(/^The Fire Elemental hits Hero A on the way out for 4 damage\./), f.lines().slice(-3).map(e => e.text).join(" | "));
+  assert.equal(had - hp(), 4, "and the touch as the hero leaves is halved too");
+});
+
+test("what a creature has done on its turn stays done when the DM steps back and forward again", ALL, async t => {
+  const f = await table(t, { auto: false });
+  await f.monster("Ghoul", 0.275, 0.525); await f.as({ type: "initRoll" }); await f.turn("Hero A");
+  await f.do("trick:dodge"); await f.turn("Ghoul"); await f.monsterDoes("dodge");
+  const hero = JSON.stringify(f.entry("Hero A").did), ghoul = JSON.stringify(f.entry("Ghoul").did); assert.ok(f.entry("Ghoul").dodge);
+  await f.as({ type: "initPrev" }); await f.as({ type: "initNext" });
+  assert.equal(JSON.stringify(f.entry("Ghoul").did), ghoul, "the Ghoul's action is still used"); assert.ok(f.entry("Ghoul").dodge, "and it still dodges");
+  assert.equal(JSON.stringify(f.entry("Hero A").did), hero); assert.ok(f.entry("Hero A").dodge);
+  // a new round is a new turn
+  await f.as({ type: "initNext" }); await f.turn("Ghoul");
+  assert.equal(f.entry("Ghoul").did, undefined); assert.equal(f.entry("Ghoul").dodge, undefined);
+});

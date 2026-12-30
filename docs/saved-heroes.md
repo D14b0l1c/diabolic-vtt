@@ -13,7 +13,7 @@ To move a hero to another server, save it as a [hero file](hero-files.md). The [
 
 After each save of a game, every hero in it (not NPCs or monsters) whose sheet or picture changed in that game is written to the library. The heroes of a game saved before this existed enter it when that game is next run.
 
-A game never writes over a saved hero just by being opened: only a change made there does. When the same hero is changed in two games, the later change is the one kept.
+A game never writes over a saved hero just by being opened: only a change made there does. Restoring a [saved-game backup](game-backups.md) is no such change: the game gets the heroes of the backup, and the saved heroes stay as they are. When the same hero is changed in two games, the later change is the one kept.
 
 A hero changed on the Character Builder page is changed in its games only when the person says so. For a game that is not open the change, or a hero added to it, waits with the saved hero until that game is opened.
 

@@ -144,7 +144,7 @@ These work, and are off until you switch them on in `.env`: [the Workshop](docs/
 | Guide | What it covers |
 | :--- | :--- |
 | [Getting started](docs/getting-started.md) | Install, update, stop or fix the game |
-| [Back up everything](docs/backup-and-restore.md) | Copy every game to a safe place, try the copy out, get it back |
+| [Back up everything](docs/backup-and-restore.md) | Copy every game to a safe place, try the copy out, get it back ([with the ready-made image](docs/ready-made-backup.md)) |
 | [Player's Guide](campaigns/halloween-haunted-mansion/Player%20Guide/Player%27s%20Guide.md) | Learn to play the Halloween adventure |
 | [Dungeon Master's Guide (spoilers)](campaigns/halloween-haunted-mansion/DM%20Secrets/Dungeon%20Master%27s%20Guide.md) | Run the Halloween adventure |
 | [DM's modes and map cards](docs/dm-ui-modes.md) | Play, Build and Combat, and the cards for doors, lights and areas |
@@ -162,7 +162,7 @@ These work, and are off until you switch them on in `.env`: [the Workshop](docs/
 | [Contributing](CONTRIBUTING.md) | Help improve Diabolic VTT |
 | [Roadmap](docs/roadmap.md) | See what's coming next |
 
-**Status:** Stable. The latest release is 1.0.0, with API v1; what has changed since is in the changelog's Unreleased section. [Releases](https://github.com/D14b0l1c/diabolic-vtt/tags) · [Changelog](CHANGELOG.md)
+**Status:** Stable. The current version is 1.1.0, with API v1; what changed since 1.0.0 is in the changelog. [Releases](https://github.com/D14b0l1c/diabolic-vtt/tags) · [Changelog](CHANGELOG.md)
 
 ## Free and open source
 

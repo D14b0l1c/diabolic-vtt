@@ -204,7 +204,7 @@ function create(api) {
     const out = { id: x.id, said: x.said, status: x.status, ...(x.note ? { note: x.note } : {}) };
     if (x.status !== "ruled") return out;
     const kk = api.with(k, x.targetId), a = askRuling(x), thing = thingFor(kk || k, x, a);
-    if (!kk) return { ...out, ruling: Rules.describe(a, s, { level: k.level }), off: "It is not here any more." };
+    if (!kk || (!thing && (x.thingId || a.thingId))) return { ...out, ruling: Rules.describe(a, s, { level: k.level }), off: "It is not here any more." };
     return { ...out, ruling: { ...row(kk, a, s, thing), key: undefined }, ...(why(kk, a, thing, s) ? { off: why(kk, a, thing, s) } : {}) };
   };
   const askRuling = x => ({ ...x.ruling, key: x.ruling.key || "ask:" + x.id });
@@ -239,7 +239,8 @@ function create(api) {
     if (x.status !== "ruled") return { message: x.status === "no" ? "The DM said no to that." : "The DM has not answered yet." };
     const s = settings(), a = askRuling(x), kk = api.with(k, x.targetId);
     if (!kk) return { message: "It is not here any more." };
-    const before = kk.it, r = run(kk, a, thingFor(kk, x, a), s, x);
+    const thing = thingFor(kk, x, a); if (!thing && (x.thingId || a.thingId)) return { message: "It is not here any more." }; // the thing was taken away, or the hero has left its map
+    const before = kk.it, r = run(kk, a, thing, s, x);
     // done: a ruling is for one try, unless the DM said it may be done again. (Rolling initiative first is not a try.)
     if (r.won !== undefined && a.repeat !== "repeat") { const g = game(); g.asks = g.asks.filter(q => q.id !== x.id); }
     return { ...r, fight: !before };

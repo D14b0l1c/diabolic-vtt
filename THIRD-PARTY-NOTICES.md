@@ -18,9 +18,9 @@ None. `app/package.json` declares no dependencies of any kind, and there is no `
 
 - Node.js: MIT, with the third-party components Node.js bundles (for example V8, libuv, OpenSSL, ICU and npm) under the licenses listed in Node.js's own `LICENSE` file: https://github.com/nodejs/node/blob/main/LICENSE
 - The official image's build files: MIT, https://github.com/nodejs/docker-node
-- Alpine Linux packages (for example musl libc, BusyBox and apk-tools) under their own licenses, some of them GPL; their sources are published by the Alpine Linux project: https://gitlab.alpinelinux.org/alpine/aports
+- Alpine Linux packages (for example musl libc, BusyBox and apk-tools) under their own licenses, some of them GPL. The table and the texts are in [app/base-image-licenses](app/base-image-licenses/README.md), and in the image in `/app/licenses/base-image/`.
 
-Anyone who redistributes a built image takes on these components' notice and source obligations. List the packages of the exact image (for example with `apk info -v` inside the image, or a software bill of materials tool) at the digest it was built from before distributing it.
+Anyone who redistributes a built image takes on these components' notice and source obligations. Two tools do that for an exact image: one lists every package in it with version and license, the other gathers the source code that the GPL, LGPL and MPL ask for ([what is in the image](docs/image-contents.md)). A release carries both files.
 
 ## Optional images and tools
 

@@ -255,3 +255,23 @@ test("closing and deleting the open game: when the switch to the first game fail
   assert.equal(await running(s.f), "main");
   assert.equal(fs.existsSync(path.dirname(s.A.stateFile)), false);
 });
+
+test("a hero waits for B and B cannot be saved right after the switch: A's screens are still told and sent away, and the hero is in B once the disk writes again", { timeout: START_GAME_MS }, async t => {
+  const s = await twoGames(t);
+  const heroes = path.join(s.f.data, "saved-heroes");
+  await until("A's hero is a saved hero", () => fs.existsSync(heroes) && fs.readdirSync(heroes).some(n => n.endsWith(".json") && read(path.join(heroes, n)).includes("hero-a0001")));
+  const later = await s.f.post("/api/saved-heroes/hero-a0001/add", { game: s.B.id, player: "Player A" }, { "content-type": "application/json", "x-connection": s.dm.id });
+  assert.equal(later.status, 200, await later.clone().text());
+  assert.equal((await later.json()).state, "later");
+  s.fault.on(s.B.stateFile);
+  const r = await s.resume(s.B);
+  assert.equal(r.status, 200, await r.clone().text());
+  await wholeSwitch(s); // without the repair the answer is an error, A's screens stay, and what they do lands in B
+  assert.deepEqual(kept(s.B), own(s.B, "B"), "B's file is as it was while the disk refuses");
+  s.fault.off();
+  await until("the hero that waited is saved in B", () => kept(s.B).heroes.includes("Hero A"));
+  assert.deepEqual(kept(s.B).said, ["said in B"]);
+  assert.deepEqual(kept(s.A), own(s.A, "A"));
+  assert.equal(await s.restart(), s.B.id);
+  assert.deepEqual(kept(s.B).heroes, ["Hero B", "Hero A"]);
+});

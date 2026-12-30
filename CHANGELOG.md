@@ -6,6 +6,8 @@ Campaign packs have their own versions and notes in their folders under `campaig
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-30
+
 ### Added
 
 - **New screens, being built** ([how](docs/new-interface.md)): with `NEW_UI=1` (`DVTT_NEW_UI=1` in `.env`) each browser can choose **Try the new screens** and go back at any time. Off by default. So far the first screen has five sections (Home, Play, Create, Library, Settings), with joining, starting and the saved games in Play and the builders in Create; in a game the screens are the present ones.
@@ -21,6 +23,10 @@ Campaign packs have their own versions and notes in their folders under `campaig
 - **Every action in combat, for heroes and monsters** ([how](docs/tabletop-reference.md)): Attack, Cast a Spell, Dash, Disengage, Dodge, Help, Hide, Ready, Search and Use an Object, in every campaign that plays the fifth edition rules. Heroes find them under **Actions in combat**, and can also help a friend with a task, and ready a blow, a shot or a spell. The DM has the same ones for the monster whose turn it is, under **Monster combat**. A monster that plays its own turn dashes when it reaches nobody, and searches when every hero hides.
 - **The order of combat when the DM starts the fight:** **Roll initiative for everyone here** and **Ask players to roll initiative** now find out who is surprised, as a fight that starts by itself did, and give identical monsters ("Goblin 1", "Goblin 2") one roll. Fights that are already going keep their order.
 - **Several DMs on one server, each with homebrew of their own** ([how](docs/shared-homebrew.md)): in protected mode the DM who runs the server makes sign-in codes for other DMs. Collections and things in the builders' library are private until their keeper shares them. Other DMs then find them with the keeper's name, use them in games and campaigns and copy them, and never change or delete them.
+- **Downloads, prepared:** a publishing job makes the release files, uploads the image for Intel/AMD and ARM, signs both and ends at a draft release, after a maintainer has approved it. Nothing is published yet ([how](docs/publishing.md)).
+- **ARM processors:** the container image is built and started on a 64-bit ARM machine for every change, as Raspberry Pi and Docker on newer Apple computers use it.
+- **What the image is built on:** a tool lists Node.js, npm and every Alpine package of an image, with version and license, as an SPDX file; another gathers the source code that the GPL, LGPL and MPL packages ask for. The image carries their license texts ([how](docs/image-contents.md)).
+- **Backups for the ready-made image:** a guide to back up, bring back, update and go back without the source code, with the backup program inside the image ([how](docs/ready-made-backup.md)). It is in the setup and full downloads too.
 - **Change a room while you play:** **Change this room** in the Map tab of a game being played shows the building tools, so walls, doors, lights and the grid can be corrected at the table ([how](docs/map-builder-guide.md#in-a-game-being-played)). **Back to playing** puts them away.
 - **Update a drawn room in the game:** **Update the map in the game** on the drawing page gives the map that is there the new drawing. Heroes, doors, pins and what was explored stay, and players see the new picture at once. The Map Builder's own page does the same for the open game ([how](docs/map-publishing.md#bringing-a-change-into-the-game)).
 - A campaign of your own takes whole classes, effects, conditions, NPCs and packs from the Homebrew Builder ([how](docs/homebrew-builder.md#your-homebrew)). Every game started from it has them, also after the campaign was exported and imported.
@@ -105,6 +111,23 @@ Campaign packs have their own versions and notes in their folders under `campaig
 
 ### Fixed
 
+- A hero killed by damage is said to have fallen: when one blow leaves as much damage over as the hero's hit point maximum, or damage to a hero at 0 hit points is the third failed death save, the table reads "has fallen" and no longer "is knocked down" or nothing. A hero who only drops to 0 is still knocked down, and a game without a DM, where a fallen hero is helped up again, reads as before.
+- The summoned villain takes fire, acid and radiant damage by his own rules whoever deals it: an improvised action (**Try Something Cool**) and a helper a hero called (a guardian, an elemental) now keep his wounds open with fire or acid and do double radiant damage in the light, as attacks and area spells did.
+- With one code for everybody (`ONE_CODE=1`), the server's first game also has one DM at a time: only the screen that holds the DM's place is taken for the DM.
+- A saved hero that is loaded into a game and changed there right away (within a second, before the game was next saved) is saved with that change. Before, that first change did not reach the saved hero until the hero was changed again.
+- **Save to library** keeps the things the DM put on a map by hand in a Create session (a book, a handout, a picture or an item to find). They go into the campaign's `content/map-things.json`, on the square they lie on, and one of the campaign's own that the DM took away is left out. Before, they were dropped without a word while tokens and pinned notes were saved.
+- A monster or an NPC taken out of a game's campaign keeps its token picture while a token still uses it: a token on a map, in a fight, or one of the campaign's starting tokens. Before, the picture was deleted at once, and a campaign reset put the creature back with a picture that was gone.
+- When the DM presses Previous and then Next in a fight, what the creature has already done on its turn stays done: its action, bonus action and reaction stay used, and its Dodge, Help and readied action go on until its next turn.
+- An NPC's or monster's sheet is the DM's at a trusted table too: a player's request to change, damage, rest or replace one is refused, as deleting one already was. A hero's companion stays its player's.
+- Protected mode: a player's roll is for their own hero. A roll that names another player's hero no longer uses up that hero's action on its turn.
+- When the creature whose turn it is leaves the turn order (it falls to a reaction, or the DM removes it), the next creature's turn starts as any turn does: a scaled monster regenerates and a hero's start-of-turn healing comes, once.
+- Try Something Cool: a ruling the DM gave for a thing in a room (a brazier, a chandelier) is no longer carried out after the thing was taken away or in another room the hero walked to. The player is told that it is not there any more, and the ruling is kept.
+- A monster's swing at a hero who walks out of its reach, and the blow of a monster that waited for a hero, are now halved by what the hero resists (a dragonborn's fire, a boon of the campaign), as its other blows always were.
+- A saved game with a damaged question or offer (to the DM, a reaction, joining or leaving a group, a roll to notice, the guided exploration) no longer stops a table without a DM from playing by itself after it is imported and restored. The damaged part is left out and the DM is told.
+- Opening another game into which a hero from the Character Builder was waiting to go, at a moment the disk refused the save: the screens of the game left are told and sent away as after any switch. They stayed connected, and what they did landed in the other game. The save is tried again shortly.
+- The DM's lair counterplay list is always the one of the open game's campaign. After a switch of games it could be the list of the game left, when both campaigns' `content/counterplay.json` bore the same file time.
+- **Restore** of a saved-game backup no longer puts each hero's older sheet over the [saved hero](docs/saved-heroes.md) of the server, where another game may have changed it since. The game gets the heroes of the backup; the saved heroes stay as they are.
+- Importing a campaign whose monster profile has attacks or powers that are not a list answered with a server error; it is now refused with words that name the profile.
 - Another DM's copy of a shared pack holds copies of the things in it, so it no longer changes with its owner's things or stops working when they are no longer shared. Stopping to share a thing that a shared pack of yours holds asks first.
 - A token a player puts down is a player token in plain sight: monster, villain, NPC and hidden tokens are the DM's to place, on the server as on the player's screen.
 - A secret roll and the DM's own DM-only lines are sent to the DM's screen alone, also when a player's screen has joined under the DM's name.
@@ -206,10 +229,6 @@ Campaign packs have their own versions and notes in their folders under `campaig
 - A map, book or item a hero takes or is given opens on that player's screen and stays under Items on the hero; the DM can also just show one ("Show..."), to all or to chosen heroes, without giving it.
 - Players can use what is on the map: read and take books, papers and items their hero stands next to, and talk to an NPC with what their own sheet supports (the DM is told privately and decides). The DM puts things down, hides, gives and takes them back; a campaign can place its own with `content/map-things.json`.
 - The initiative strip has its own row above the map: the map moves down and is fitted again instead of being covered.
-
-## [1.1.0] - unreleased draft
-
-The next release. Its notes are gathered under [Unreleased] above until it is released.
 
 ## [1.0.0] - 2026-12-18
 
@@ -489,8 +508,8 @@ Preview. Recorded in the commit history, not tagged.
 
 The tag `v0.1.0` (2026-12-05) predates this versioning policy and marks the first Halloween Haunted Mansion content pack, not an application release. It stays where it is.
 
-[Unreleased]: https://github.com/D14b0l1c/diabolic-vtt/compare/v1.0.0...main
-[1.1.0]: https://github.com/D14b0l1c/diabolic-vtt/commits/main
+[Unreleased]: https://github.com/D14b0l1c/diabolic-vtt/compare/v1.1.0...main
+[1.1.0]: https://github.com/D14b0l1c/diabolic-vtt/releases/tag/v1.1.0
 [1.0.0]: https://github.com/D14b0l1c/diabolic-vtt/releases/tag/v1.0.0
 [0.7.0]: https://github.com/D14b0l1c/diabolic-vtt/releases/tag/v0.7.0
 [0.6.0]: https://github.com/D14b0l1c/diabolic-vtt/releases/tag/v0.6.0

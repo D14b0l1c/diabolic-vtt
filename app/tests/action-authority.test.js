@@ -171,6 +171,28 @@ test("a player deletes only a sheet of their own; another's is refused, and the 
   await until("the DM deleted the other", async () => !(await sheets()).length);
 });
 
+// The honour system of the trusted table is about heroes. An NPC's or monster's sheet is the DM's: a player's screen is told its
+// id with the token it is shown, and is never offered to change it.
+test("a player cannot change, damage, rest or replace the DM's NPC and monster sheets; a hero's companion stays its player's", async t => {
+  const f = await fixture(t);
+  const { one } = await f.players();
+  await f.dm({ type: "sheet", sheet: sheet("npc-keeper", "Innkeeper", { role: "npc", hp: 8, hpMax: 8, notes: "Knows where the key is." }) });
+  await f.dm({ type: "sheet", sheet: sheet("monster-ogre", "Ogre", { role: "monster", hp: 59, hpMax: 59, ac: 11 }) });
+  await f.dm({ type: "sheet", sheet: sheet("npc-wolf", "Wolf", { role: "npc", companionOf: "hero-00a" }) });
+  const stored = async id => (await f.saved()).sheets.find(x => x.id === id);
+  await until("the sheets are there", async () => await stored("npc-wolf"));
+  const before = [await stored("npc-keeper"), await stored("monster-ogre")];
+  for (const a of [{ type: "sheetHp", id: "npc-keeper", mode: "damage", amount: 8 }, { type: "sheetHp", id: "monster-ogre", mode: "damage", amount: 50 },
+    { type: "sheetPatch", id: "monster-ogre", patch: { name: "Mouse", ac: 1 } }, { type: "sheetRest", id: "monster-ogre" }, { type: "sheetClasses", id: "monster-ogre", classes: [] },
+    { type: "sheet", sheet: sheet("npc-keeper", "Mine now", { hp: 1 }) }, { type: "place", id: "monster-ogre" }, { type: "sheetDelete", id: "npc-keeper" }])
+    assert.deepEqual(await post(f, a, one.id), DM_REQUIRED, a.type);
+  assert.deepEqual([await stored("npc-keeper"), await stored("monster-ogre")], before, "nothing changed");
+  // a hero's companion is its player's, and the DM's hand is free
+  assert.equal((await post(f, { type: "sheetHp", id: "npc-wolf", mode: "damage", amount: 3 }, one.id))[0], 204);
+  assert.equal((await post(f, { type: "sheetHp", id: "monster-ogre", mode: "damage", amount: 9 }, f.watcher.id))[0], 204);
+  await until("both are hurt", async () => (await stored("npc-wolf")).hp === 17 && (await stored("monster-ogre")).hp === 50);
+});
+
 // ---------- protected mode (AUTH_MODE=protected): hero ownership on the server ----------
 const AuthKit = require("./auth-kit.js");
 async function owners(t) {
@@ -213,6 +235,21 @@ test("protected: a player changes their own hero and makes a new one under their
   assert.equal((await sheetOf("hero-brin2")).owner, "Brin");
   assert.equal((await s.act(dm, { type: "sheetHp", id: "hero-rowan", mode: "damage", amount: 2 }))[0], 204);
   assert.equal((await sheetOf("hero-rowan")).hp, 18);
+});
+
+test("protected: a roll in the name of another player's hero is not that hero's roll and does not use up its action", async t => {
+  const { s, dm, brin, rowan, tokenOf } = await owners(t);
+  const oak = await tokenOf("hero-rowan"), turn = async () => { const it = (await s.req("/api/v1/game/state", { cookie: dm }))[1].init[oak.map]; return it.order[it.turn]; };
+  assert.equal((await s.act(dm, { type: "autoFight", on: false }))[0], 204);
+  assert.equal((await s.act(dm, { type: "initRoll", map: oak.map }))[0], 204);
+  for (let i = 0; i < 4 && (await turn()).tokenId !== oak.id; i++) assert.equal((await s.act(dm, { type: "initNext", map: oak.map }))[0], 204);
+  assert.equal((await turn()).tokenId, oak.id, "it is Oak's turn");
+  assert.deepEqual(code(await s.act(brin.cookie, { type: "roll", expr: "1d20+5", sheetId: "hero-rowan", kind: "attack", label: "Longsword to hit" })), NOT_YOURS);
+  assert.equal((await s.act(brin.cookie, { type: "roll", expr: "1d20+5", label: "Oak: Longsword to hit" }))[0], 204, "the dice are still rolled, under the sender's own name");
+  assert.equal((await turn()).did, undefined, "Oak still has its action");
+  // Oak's own player's attack roll is Oak's action, as before
+  assert.equal((await s.act(rowan.cookie, { type: "roll", expr: "1d20+5", label: "Oak: Longsword to hit" }))[0], 204);
+  assert.deepEqual((await turn()).did, { action: "attack" });
 });
 
 test("trusted mode with DM_PASSPHRASE: after 20 wrong passphrases from one address it is a player for a while, and is told", async t => {
