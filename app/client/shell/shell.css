@@ -106,7 +106,8 @@ body.ui-new #join[data-ui-view=create] :is(.join-strip, #playChoice, #joinMsg, #
 
 /* by touch every control of the first screen is a full target, the small ones of the dashboard too */
 @media (pointer: coarse), (max-width: 900px) {
-  body.ui-new #join :is(button, summary, select, input:not([type=checkbox], [type=radio])) { min-height: var(--target-player); }
+  body.ui-new #join :is(button, summary, select, input) { min-height: var(--target-player); }
+  body.ui-new #join input:is([type=checkbox], [type=radio]) { min-height: 0; }
   body.ui-new #join #dashboard .dash-list :is(button, summary) { display: inline-flex; align-items: center; }
 }
 @media (max-width: 900px) {
