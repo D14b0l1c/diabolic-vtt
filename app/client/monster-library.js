@@ -50,8 +50,8 @@
       const own = place.kind === "game" && typeof keys[place.id] === "string" ? keys[place.id] : "", all = (AddTo.headers()["x-game-key"] || "").split(",").filter(k => k && k !== own);
       try {
         const out = await call("POST", AT + "/" + r.id + "/add", { operationId, ...target, ...(taken === at ? { replace: true } : {}) }, own ? { "x-game-key": [own, ...all].slice(0, 10).join(",") } : {});
-        if (out.sameName) return r.name + " is in " + place.name + " now. The campaign has a monster of that name too: yours is the one under Homebrew in the monster list.";
-        return out.status === "waiting" ? r.name + " goes into " + place.name + " when that game is opened." : r.name + " is in " + place.name + " now." + (place.kind === "game" && !place.authoring ? " Find it under Homebrew in the monster list." : "");
+        if (out.sameName) return r.name + " is in " + place.name + " now. The campaign has a monster of that name too: yours is the one under Homebrew, under Characters, Monsters.";
+        return out.status === "waiting" ? r.name + " goes into " + place.name + " when that game is opened." : r.name + " is in " + place.name + " now." + (place.kind === "game" && !place.authoring ? " Find it under Characters, Monsters." : "");
       } catch (e) {
         if (e.status) operationId = newId(); // refused: nothing was done under that name
         if (e.code === "NAME_TAKEN" && taken !== at) { taken = at; throw new Error(e.message + " Choose " + place.name + " again to replace it."); }

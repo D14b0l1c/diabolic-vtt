@@ -343,7 +343,7 @@
       return say((out.sent.length === 1 ? out.sent[0] + " is" : out.sent.length + " things are") + " in " + out.campaign.title + (made ? ", a new campaign in your library." : " in your library.") + (out.left ? " A Create session of it has its own version of " + (out.left === 1 ? "one of them" : out.left + " of them") + ", which comes back when that session is saved." : ""));
     }
     if (act === "shelf") { shelf = { tab: d.of, things: (await shelfCall("GET", "/api/builder?kinds=" + LIBRARY[d.of].join(","))).things }; return render(); }
-    if (act === "shelfAdd") { const t = shelf.things[Number(d.index)]; return run(() => shelfCall("POST", "/api/builder/" + t.kind + "/" + t.id + "/add", { game: game.id, operationId: newId() }), t.name + " added." + (playing() && t.kind === "monster" ? " It is in this game's monster list, under Tokens." : "")); }
+    if (act === "shelfAdd") { const t = shelf.things[Number(d.index)]; return run(() => shelfCall("POST", "/api/builder/" + t.kind + "/" + t.id + "/add", { game: game.id, operationId: newId() }), t.name + " added." + (playing() && t.kind === "monster" ? " Find it under Characters, Monsters." : "")); }
     if (act === "retry") { note = ""; bad = false; render(); return start(); }
     if (act === "mapMaterials") { tab = "materials"; matMap = d.name; return render(); }
     if (act === "matClear") return run(() => api("POST", "/api/creator/materials", { map: matMap, lists: null }), matMap + " shows everything.");
