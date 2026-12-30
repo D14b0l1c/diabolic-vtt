@@ -17,6 +17,7 @@ const Profiles = require("./creature-profiles.js");
 const Statblock = require("./monster-statblock.js");
 const Scaling = require("../client/scaling.js");
 const Moves = require("./monster-moves.js");
+const { planOf } = require("./encounter-play.js");
 const Spawn = require("./encounter-spawn.js");
 const { mix: shareOut } = require("./encounters.js");
 
@@ -103,19 +104,9 @@ const mean = terms => terms.reduce((t, x) => t + (x.k !== undefined ? x.k : x.n 
 const squares = (feet, least = 1) => Math.max(least, Math.floor((Number(feet) || 0) / 5));
 // a plain damage type counts; one with conditions written around it is left out (encounter-play.js harm)
 const types = list => new Set((Array.isArray(list) ? list : []).flatMap(v => String(v).toLowerCase().split(",").map(x => x.trim())));
-const NUMBER = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6 };
 const moveOf = m => ({ name: m.name, abil: m.abil, dc: m.dc, terms: m.dice ? parseExpr(m.dice) : null, half: !!m.half, cond: m.cond || "", rounds: m.rounds || 2, area: !!m.area, range: squares(m.range), once: !!m.once,
   targets: m.targets || 0, magic: !!m.magic, fury: m.fury || 0, recharge: m.recharge || 0 });
 
-// Which attacks a Multiattack is made of, when its text says so ("one with its bite and two with its claws"); else null.
-function planOf(text, attacks, n) {
-  const plan = [], say = String(text || "").toLowerCase();
-  for (const a of attacks) {
-    const name = a.name.toLowerCase().replace(/s$/, "").replace(/[^a-z ]/g, "."), m = new RegExp("\\b(one|two|three|four|five|six)\\b(?: [a-z']+){0,3}? " + name + "s?\\b").exec(say);
-    if (m) for (let i = 0; i < NUMBER[m[1]]; i++) plan.push(a);
-  }
-  return plan.length === n ? plan : null;
-}
 // p: a checked creature profile (creature-profiles.js); form: a creature form tag
 function fromProfile(p, L, { heroes = 4, form } = {}) {
   const s = Profiles.stats(p, L, { heroes, form }), values = s.values || {}, notes = [], count = Math.max(1, s.attacks || 1);

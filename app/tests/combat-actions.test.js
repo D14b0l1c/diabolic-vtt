@@ -243,6 +243,23 @@ test("a swing at a hero who walks away is halved by what the hero resists, like 
   assert.equal(had - hp(), 4, "and the touch as the hero leaves is halved too");
 });
 
+// SRD 5.1, "Multiattack": an owlbear strikes once with its beak and once with its claws, a young dragon bites once and claws twice.
+test("a monster's turn uses the attacks its Multiattack names, and comes near enough for them", ALL, async t => {
+  const f = await table(t, { die: 15, dice: { 6: 3, 8: 3, 10: 3 } }); // every attack hits
+  const swings = async (id, name, x, turns = 1) => {
+    await f.as({ type: "encounterBuild", hidden: false, entries: [{ monster: "srd-5-1:monster:" + id, count: 1 }] });
+    await f.as({ type: "move", id: f.token(name).id, x, y: 0.525 }); await f.as({ type: "initRoll" });
+    let before = 0; for (let i = 0; i < turns; i++) { await f.turn(name); before = f.lines().length; await f.as({ type: "monsterGo" }); }
+    const dice = f.lines().slice(before).map(e => (/a hit for .*\((\d+d\d+)/.exec(e.text || "") || [])[1]).filter(Boolean);
+    const at = f.token(name).x; await f.as({ type: "remove", id: f.token(name).id }); await f.as({ type: "initEnd" });
+    return { dice, at };
+  };
+  assert.deepEqual((await swings("owlbear", "Owlbear", 0.3)).dice, ["1d10", "2d8"], "beak, then claws");
+  const dragon = await swings("young-red-dragon", "Young Red Dragon", 0.4, 2); // (its first turn is its breath) its bite reaches 10 feet, its claws 5
+  assert.deepEqual(dragon.dice.map(d => d.split("+")[0]), ["2d10", "2d6", "2d6"], "one bite, two claws");
+  assert.ok(dragon.at < 0.4, "it walked up to use its claws too");
+});
+
 test("what a creature has done on its turn stays done when the DM steps back and forward again", ALL, async t => {
   const f = await table(t, { auto: false });
   await f.monster("Ghoul", 0.275, 0.525); await f.as({ type: "initRoll" }); await f.turn("Hero A");

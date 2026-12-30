@@ -5292,7 +5292,8 @@ function monsterOwn(t) {
     const s = packShown(t, p), walk = speedOf(p.speed);
     return { ac: s.ac, hp: s.hp, saves: s.saves || {}, count: s.attacks || 1, defenses: p.defenses, speed: walk || (walk === 0 && t.scaled ? 0 : 30),
       wis: p.abilities ? Math.floor((p.abilities.wis - 10) / 2) : 0, ...HeroOptions.senses(p),
-      attacks: s.attackList.filter(a => a.expr).map(a => ({ name: a.name, kind: a.kind, reach: a.reach || 5, range: a.range || 60, bonus: a.bonus, expr: a.expr, type: a.damageType || "" })) };
+      attacks: s.attackList.filter(a => a.expr).map(a => ({ name: a.name, kind: a.kind, reach: a.reach || 5, range: a.range || 60, bonus: a.bonus, expr: a.expr, type: a.damageType || "" })),
+      multi: ((s.powers || []).find(w => /^multiattack\b/i.test(w.name)) || {}).text || "" };
   }
   const data = profileOf(t.name)?.data, whole = t.group && data ? Scaling.build(data, t.group.L) : null;
   if (whole && t.kind !== "villain") { // one of a lair's group the table set down: the group is the fight, not each creature
@@ -8541,6 +8542,11 @@ function monsterSwings() {
   const mine = it.order.find(x => x.tokenId === token.id) || {};
   while (turn.left > 0 && sh.hp > 0) {
     turn.left--;
+    if (turn.plan && turn.use.kind !== "ranged") { // the next attack of its Multiattack that reaches the hero; one that does not is lost
+      const far = EncounterPlay.feet(t, token, fightGrid(turn.map)), i = turn.plan.findIndex(x => far <= x.reach);
+      if (i < 0) continue;
+      [turn.use] = turn.plan.splice(i, 1);
+    }
     const crowded = turn.use.kind === "ranged" && state.tokens.some(x => x.map === turn.map && (heroSheetOf(x) || {}).hp > 0 && EncounterPlay.feet(t, x, fightGrid(turn.map)) <= 5);
     // protection: a shield beside the one attacked
     const guard = state.tokens.find(k => k.map === turn.map && k !== token && heroSheetOf(k) && heroSheetOf(k).hp > 0 && EncounterPlay.feet(k, token, fightGrid(turn.map)) <= 5 && canReact(entryOf(it, k.id)) &&
@@ -8707,6 +8713,12 @@ function monsterGo(a) {
   const melee = n.attacks.filter(x => x.kind !== "ranged"), ranged = n.attacks.filter(x => x.kind === "ranged");
   let dist = EncounterPlay.feet(t, target, grid), use = null, walked = false, shut = false, stepped = 0;
   const inReach = list => list.find(x => dist <= (x.kind === "ranged" ? x.range : x.reach) && overLine(t, target));
+  // the attacks its Multiattack names (a bite and two claws): it comes near enough for the shortest of them when it can
+  const named = n.count > 1 && melee.length > 1 ? EncounterPlay.planOf(n.multi, melee, n.count) : null, close = named ? Math.min(...named.map(x => x.reach)) : 0;
+  if (named && !acted && squares && dist > close && melee.some(x => x.reach > close)) {
+    const go = pathTo(t, target, close, squares, grid, false, true), to = go && go.found && go.path[go.path.length - 1];
+    if (to) { act({ type: "move", id: t.id, x: to.x, y: to.y }, { dm: true, who: "DM", own: true }); walked = true; stepped = go.path.length; dist = EncounterPlay.feet(t, target, grid); }
+  }
   use = inReach(melee);
   if (!use && fair && t.kind === "villain") use = inReach(ranged); // nobody beside him: what his Essences let him throw
   if (!use) {
@@ -8780,7 +8792,9 @@ function monsterGo(a) {
   if (!use) return next(walked ? `${spoken(t)} moves closer to ${sh.name}.` : `${spoken(t)} cannot reach anyone.`);
   if (t.group && n.count === 0) return next(`${spoken(t)} circles, waiting for an opening.`); // the group's attacks of this round are with the others
   if (fair) fair.push(target.id);
-  state.monsterTurn = { map: a.map, tokenId: t.id, targetId: target.id, left: t.slow || fair ? 1 : Math.max(1, n.count), ...(fair && !t.slow ? { more: Math.max(0, n.count - 1), walkLeft: Math.max(0, squares - stepped) } : {}), walked, use, hits: 0, total: 0, down: "" };
+  // an attack its Multiattack does not name, the only one that reaches the hero, is made once
+  const plan = named && use.kind !== "ranged" ? (inReach(named) ? [...named] : [use]) : null;
+  state.monsterTurn = { map: a.map, tokenId: t.id, targetId: target.id, left: t.slow || fair ? 1 : plan ? plan.length : Math.max(1, n.count), ...(plan ? { plan } : {}), ...(fair && !t.slow ? { more: Math.max(0, n.count - 1), walkLeft: Math.max(0, squares - stepped) } : {}), walked, use, hits: 0, total: 0, down: "" };
   return monsterSwings();
 }
 // ----- the actions in combat for a monster (SRD 5.1, p. 93 and 94) -----
@@ -8851,7 +8865,7 @@ function groupStruck(it) {
 // in reach, or can still walk to with what is left of its movement. With nobody left, the rest of its attacks are lost.
 function groupNext(turn, it, t) {
   const grid = fightGrid(turn.map), n = monsterNumbers(t), struck = groupStruck(it);
-  const melee = n.attacks.filter(x => x.kind !== "ranged"), ranged = n.attacks.filter(x => x.kind === "ranged");
+  const melee = turn.plan || n.attacks.filter(x => x.kind !== "ranged"), ranged = n.attacks.filter(x => x.kind === "ranged");
   const heroes = state.tokens.filter(k => k.map === turn.map && !k.hidden && (heroSheetOf(k) || {}).hp > 0 && !struck.includes(k.id) && !Powers.warded(t, heroSheetOf(k)))
     .sort((x, y) => EncounterPlay.feet(t, x, grid) - EncounterPlay.feet(t, y, grid));
   let left = turn.walkLeft || 0;
@@ -8865,7 +8879,7 @@ function groupNext(turn, it, t) {
     if (!use) use = reach(ranged);
     if (!use) continue;
     struck.push(k.id);
-    return { map: turn.map, tokenId: t.id, targetId: k.id, left: 1, more: turn.more - 1, walkLeft: Math.max(0, left), walked, use, hits: 0, total: 0, down: "" };
+    return { map: turn.map, tokenId: t.id, targetId: k.id, left: 1, more: turn.more - 1, ...(turn.plan ? { plan: turn.plan } : {}), walkLeft: Math.max(0, left), walked, use, hits: 0, total: 0, down: "" };
   }
   return null;
 }

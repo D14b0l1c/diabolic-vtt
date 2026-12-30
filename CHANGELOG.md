@@ -41,6 +41,7 @@ Campaign packs have their own versions and notes in their folders under `campaig
 - **Pasted stat blocks** ([what can be read](docs/monster-builder.md#import-and-export)) copied from a website, from homebrew editors or in the newer layout are read with their challenge, saving throws, defenses and attacks. Bonus actions stand on their own, and lair actions no longer run into other entries.
 - **A PDF's monster** whose armor class stands under its label is no longer left out.
 - **After an update** a page no longer works with the rules of the version before for up to five minutes.
+- **A monster's turn uses the attacks its Multiattack names:** one bite and two claws, where it used to bite three times. It comes near enough for the shortest of them when it can.
 
 ## [1.1.0] - 2026-12-30
 

@@ -55,6 +55,15 @@ test("a creature standing between two squares steps onto one and gets to its her
   assert.equal(large.found, true); assert.ok(Math.abs(large.path.at(-1).x * 20 - Math.round(large.path.at(-1).x * 20)) < 1e-6);
 });
 
+test("the attacks a Multiattack names", () => {
+  const list = ["Bite", "Claws", "Tail"].map(name => ({ name })), names = (text, n) => { const p = Play.planOf(text, list, n); return p && p.map(a => a.name); };
+  assert.deepEqual(names("The beast makes three attacks: one with its bite and two with its claws.", 3), ["Bite", "Claws", "Claws"]);
+  assert.deepEqual(names("It makes three attacks: one with its bite and two with its claws. It can make one tail attack in place of its two claw attacks.", 3), ["Bite", "Claws", "Claws"]);
+  assert.equal(names("The beast makes two melee attacks.", 2), null, "no attack is named");
+  assert.equal(names("The beast makes one bite attack.", 2), null, "another number than it makes");
+  assert.equal(names("", 2), null);
+});
+
 test("defenses, health words and the sneak dice", () => {
   assert.deepEqual(Play.harm(9, "fire", { resistances: ["fire"] }), { amount: 4, word: "resists" });
   assert.deepEqual(Play.harm(9, "fire", { vulnerabilities: ["Fire"] }), { amount: 18, word: "weak" });
