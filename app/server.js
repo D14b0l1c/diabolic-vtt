@@ -955,6 +955,10 @@ function adoptStored(stored, warn) {
     state.tokens = state.tokens.filter(t => t && typeof t === "object"); state.sheets = state.sheets.filter(s => s && typeof s === "object");
     // a fight whose order cannot be read is left out and said: one alone would keep every player from joining
     for (const [url, it] of Object.entries(state.init)) if (!it || typeof it !== "object" || !Array.isArray(it.order) || it.order.some(o => !o || typeof o !== "object")) { delete state.init[url]; warn("The saved fight of " + url + " could not be used and was left out."); }
+    // the same for this round's Devil's Die roll, and for a line of chat, a group sent out or a roll asked for that is no record at all
+    const ex = state.expedition, rec = x => !!x && typeof x === "object" && !Array.isArray(x);
+    if (ex !== null && ex !== undefined && !(rec(ex) && Array.isArray(ex.dest) && ex.dest.every(x => rec(x) && Array.isArray(x.groups) && x.groups.every(rec)))) { state.expedition = null; warn("The saved Devil's Die roll of this round could not be used and was left out."); }
+    for (const k of ["chat", "sent", "encounterRolls"]) { const kept = state[k].filter(rec); if (kept.length !== state[k].length) { warn("Saved " + k + ": " + (state[k].length - kept.length) + " could not be used and was left out."); state[k] = kept; } }
     renumberSavedRooms(warn); // before anything below checks a room against the catalog
   }
 if (!state.visionEnabled || typeof state.visionEnabled !== "object" || Array.isArray(state.visionEnabled)) state.visionEnabled = {};
