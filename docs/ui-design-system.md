@@ -114,6 +114,23 @@ with the map and also appear in full on the token card. Settings â†’ Text size â
 | Turn banner | `.cue` in `#turn` | Docked above the map; one per hero whose turn it is. |
 | Pop-up | `#toast` | Visual echo of a roll or an HP change. The same text is always in Chat as well. |
 
+### Parts of the new screens
+
+The [new screens](new-interface.md) are put together from the parts in `client/shell/parts.js`; no screen makes its own. They
+use the tokens, sizes and keys of this page. With `NEW_UI=1` the server shows them all with made-up things at
+`/shell/parts.html`.
+
+| Part | What it is | Rules |
+| --- | --- | --- |
+| `pageFrame` | The five sections, a title, the page's main action, messages | Sections at the left; a row at the bottom up to 900px. The chosen one has `aria-current="page"`. A skip link comes first. |
+| `tableFrame` | Top bar, tools, strip, map, panel, bottom bar | What is not given takes no room. Up to 900px the tools are a row under the map. A TV has the map and the strip only. |
+| `panel` | The table's one panel, with tabs | Hidden and shown with one button, resized at its edge (the width of the menu, same key), split into two halves. Closed at first below 1280px. Up to 900px it slides up over at most 60% of the map; Escape puts it down. |
+| `itemList` | Search, filters and rows of things | A press on the name opens it. **More** has the rest, always in this order: Rename, Copy, Save as file, Add to a campaign or game, Delete. |
+| `editorFrame` | Name, saved or not, what is to be put right, preview | Save tells what is wrong and goes there. A failed save says so and loses nothing. Close asks when something is not saved. |
+| `card` | A thing on the map | Not modal. Escape closes it while the focus is in it and gives the focus back. |
+| `ask` | A question over the page | Escape means No. For what cannot be undone the focus begins on No. |
+| `message` | What came of something | Read out; an error at once (`role="alert"`). |
+
 ### Tabs
 
 The side panel tabs (`#tabs`) follow the WAI-ARIA tabs pattern: `role="tablist"` on the bar, `role="tab"` with

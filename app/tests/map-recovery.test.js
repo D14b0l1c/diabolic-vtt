@@ -34,7 +34,10 @@ async function table(t) {
   // true: the server died on the way and is started again; false: it answered before its n-th write
   k.dies = async (n, ask) => {
     const child = f.s.child, gone = new Promise(done => child.once("exit", () => done(true))); await new Promise(r => setTimeout(r, 20)); fs.writeFileSync(order.file, String(n));
-    const died = await Promise.race([gone, ask().then(() => false, () => gone)]); fs.rmSync(order.file); if (!died) return false;
+    let died = await Promise.race([gone, ask().then(() => false, () => gone)]); fs.rmSync(order.file);
+    // the n-th write may have been a save of the game's own, just after the answer and before the order was taken back
+    if (!died) died = await Promise.race([gone, new Promise(r => setTimeout(() => r(false), 200))]);
+    if (!died) return false;
     await f.s.stop(); await f.s.start(); await k.enter(); return true;
   };
   return k;
