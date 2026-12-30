@@ -692,7 +692,7 @@ function catalog() {
     const nav = typeof NAVIGATION_MAPS !== "undefined" && NAVIGATION_MAPS.has(name.toLowerCase());
     return { name, url: i.url, cols: g && !nav ? Number(g[1]) : null, ...(nav ? { navigation: true, grid: false } : {}), ...mapDimensions(path.join(CONTENT, "Lairs/images", i.file)), note: note ? enc(`Lairs/${name}.md`) : null };
   });
-  noteSpeeds.clear(); // (another campaign, or a note that was changed: nothing of the old one stays)
+  if (typeof noteSpeeds !== "undefined") noteSpeeds.clear(); // (another campaign, or a note that was changed: nothing of the old one stays)
   const monsters = [];
   for (const [dir, villain] of [["Monsters", false], ["Villain", true]]) {
     for (const f of listMd(dir)) {
