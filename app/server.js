@@ -5638,6 +5638,16 @@ function initShared(entries) {
     if (first) { e.die = first.die; e.value = first.value; whyOnce(e, first); } else shared.set(kind, e);
   }
 }
+// A monster that comes into a fight that has only just begun. While the heroes still roll it acts together with its like, on
+// their roll; and in the first round it is surprised like the others when every hero of the fight is still out of sight.
+function lateFoe(map, it, t, e) {
+  const kind = o => String(o.name).replace(/ #?\d+$/, "") + "|" + o.mod;
+  const like = it.waiting && it.order.find(o => !o.hero && !o.pending && kind(o) === kind(e) && (k => k && !k.sheetId && isFoeToken(k))(state.tokens.find(k => k.id === o.tokenId)));
+  if (like) initShared([like, e]);
+  if (it.round > 1 || t.ambush) return;
+  const quiet = it.order.filter(o => o.hero).map(o => (o.unseen && Number.isFinite(o.stealth) ? o.stealth : null));
+  if (quiet.some(q => q !== null) && HeroOptions.surprised(monsterNumbers(t).passive, quiet)) { e.surprised = true; fightSay(`Surprise! ${t.name} is caught off guard.`, map); }
+}
 // Surprise in a fight the DM starts with a button, judged as in one that starts by itself (startFight): heroes who sneak
 // against each monster's passive Perception, monsters lying in ambush against each hero's. Whoever noticed nobody of the
 // other side misses the first turn. A monster the DM only hid counts for neither side: its Stealth is not known.
@@ -5753,7 +5763,7 @@ function fightWatch() {
     // (a guardian or a villain that has woken does not come nearer by itself: it is in the room's fight from where it stands)
     for (const t of foes.filter(t => t.map === map && !it.foes.includes(t.id) && !t.lost && (near(t) || (typeof keepsPlace === "function" && keepsPlace(t))))) {
       it.foes.push(t.id); monsterReady(t); delete t.follows;
-      if (!it.order.some(o => o.tokenId === t.id)) { const cur = it.order[it.turn]; it.order.push(initEntry(t)); initResort(it, cur); }
+      if (!it.order.some(o => o.tokenId === t.id)) { const cur = it.order[it.turn], e = initEntry(t); lateFoe(map, it, t, e); it.order.push(e); initResort(it, cur); }
     }
     if (!state.tokens.some(t => t.map === map && it.foes.includes(t.id) && standing(t))) { endFight(map); fightTidy(map); fightSay("You won! The fight is over.", map); continue; }
     // every monster of the fight is out of view and out of reach: the fight is over, and they follow
