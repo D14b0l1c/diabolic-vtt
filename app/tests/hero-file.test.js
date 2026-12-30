@@ -161,7 +161,7 @@ test("the list offers the file, and the card names what is missing, all escaped"
   const esc = v => String(v).replace(/</g, "&lt;");
   const h = { id: "h1", name: "<b>Ardent", cls: "Fighter", level: 3, player: "Player One", picture: "", imported: true };
   assert.match(row(h, false, esc), /data-file="h1"[\s\S]*Save as file/);
-  assert.match(row(h, false, esc), /From a hero file · Player One/);
+  assert.match(row(h, false, esc), /Not played yet · Player One/);
   const card = fileCard({ name: "<i>A", cls: "Rogue 5", level: 5, notes: ["<u>n"], missing: [{ kind: "item", id: "x", name: "<s>Blade" }] }, esc, "Add");
   assert.ok(!/<i>|<u>|<s>/.test(card));
   assert.match(card, /Bring in without it/);

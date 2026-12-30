@@ -99,6 +99,7 @@ const MATRIX = [
   ["/api/library/campaigns/duplicate", 401, 403, 200],
   ["/api/library/campaigns/delete", 401, 403, 200],
   ["/api/games", 401, 403, 200],
+  ["/api/games/running", 401, 200, 200],
   ["/api/games/g-1a2b3c4d5e", 401, 403, 200],
   ["/api/games/g-1a2b3c4d5e/rename", 401, 403, 200],
   ["/api/games/g-1a2b3c4d5e/duplicate", 401, 403, 200],

@@ -73,6 +73,7 @@ const ROUTES = Object.freeze([
   // the DM dashboard's games (Start, Resume, rename, duplicate, delete, DM key, save to library) and the trusted table's join
   // code routes: the DM's in protected mode, where everybody signs in instead (they were the DM's by the default row before)
   { path: "/api/games", need: "dm" },
+  { path: "/api/games/running", need: "player" }, // its name, for whoever plays in it: a player adds a hero of their own from the Character Builder page
   { prefix: "/api/games/", need: "dm" },
   { path: "/api/join", need: "dm" },
   // the Workshop (docs/workshop.md, off unless WORKSHOP=1): what it can do is told to anybody in the game; the rest of it is the DM's
