@@ -221,6 +221,8 @@ jobs:
         run: echo "Container smoke test for commit $GITHUB_SHA" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Build the image (local only, never pushed)
         run: docker build --pull --build-arg GIT_COMMIT=${GITHUB_SHA::12} --build-context licenses=. -t "$IMAGE" app
+      - name: List what the image is built on, every license with its text
+        run: node tools/distribution/image-manifest.js --out "$RUNNER_TEMP/image.spdx.json" --image "$IMAGE"
       - name: Start a throwaway container
         run: >-
           docker run -d --name "$CONTAINER"
@@ -292,6 +294,8 @@ jobs:
           rm -r "$RUNNER_TEMP/packs"/*/ && cp -r "$table/packs/." "$RUNNER_TEMP/packs/"
           docker restart "$CONTAINER-packs"
           docker exec "$CONTAINER-packs" node installer/cli.js probe --expect starter-campaign,winter-wonderland --absent halloween-haunted-mansion
+      - name: Back up and bring back with the ready-made image, by the guide's own commands (removes what it makes)
+        run: node tools/ci/docker-backup.js --image "$IMAGE"
       - name: To the database and back with Docker, by the guide's own commands (about two minutes; removes what it makes)
         run: node tools/ci/docker-switch.js
       - name: The switch that the server makes by itself, killed at work, on a full disk and back (about two minutes; removes what it makes)
@@ -306,6 +310,49 @@ jobs:
         run: |
           docker rm -f "$CONTAINER" "$CONTAINER-packs" || true
           docker volume rm -f "$VOLUME" "$VOLUME-packs" || true
+          docker image rm -f "$IMAGE" || true
+
+  # The same image for 64-bit ARM: Raspberry Pi, small servers, and Docker on Apple computers. Built and started on a real ARM machine.
+  container-arm:
+    name: Container on ARM
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 20
+    env:
+      IMAGE: diabolic-vtt:ci-arm-${{ github.run_id }}
+      CONTAINER: dvtt-ci-arm-${{ github.run_id }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "26"
+      - name: Name the commit
+        run: echo "ARM container for commit $GITHUB_SHA" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Build the image (local only, never pushed)
+        run: docker build --pull --build-arg GIT_COMMIT=${GITHUB_SHA::12} --build-context licenses=. -t "$IMAGE" app
+      - name: It is an ARM image, and every license in it has its text
+        run: |
+          [ "$(docker image inspect -f '{{.Os}}/{{.Architecture}}' "$IMAGE")" = linux/arm64 ]
+          node tools/distribution/image-manifest.js --out "$RUNNER_TEMP/image.spdx.json" --image "$IMAGE"
+      - name: Start it with a campaign, playing from the database
+        run: >-
+          docker run -d --name "$CONTAINER"
+          -p 127.0.0.1:38084:3000
+          -e GAME_STORAGE=auto
+          -v "$PWD/campaigns/halloween-haunted-mansion:/content:ro"
+          "$IMAGE"
+      - name: It is healthy and reports this version and commit
+        run: node tools/ci/smoke-health.js --url http://127.0.0.1:38084 --timeout 90 --expect-version "$(node -p "require('./app/package.json').version")" --expect-build "${GITHUB_SHA::12}"
+      - name: Play, back up and bring back with the setup files, by the guide's own commands
+        run: node tools/ci/docker-backup.js --image "$IMAGE"
+      - name: Container log
+        if: always()
+        run: docker logs "$CONTAINER" || true
+      - name: Remove the container and image
+        if: always()
+        run: |
+          docker rm -f -v "$CONTAINER" || true
           docker image rm -f "$IMAGE" || true
 
   # Endurance: a ten-times longer session and the performance suite three times in a row, on the nightly schedule or by

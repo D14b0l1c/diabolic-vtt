@@ -5,7 +5,7 @@
 //   node tools/ci/release-check.js v0.5.0      (a tag name or a bare version)
 //
 // Checks: the version is SemVer 2.0.0; when app/package.json exists its version is the same; when CHANGELOG.md exists it
-// has a "## [X.Y.Z]" section. A pre-release tag (v0.5.0-rc.1) must match package.json exactly as well.
+// has a "## [X.Y.Z]" section; the pages that go into the downloads do not say that nothing is published yet. A pre-release tag (v0.5.0-rc.1) must match package.json exactly as well.
 "use strict";
 const fs = require("node:fs");
 const path = require("node:path");
@@ -33,6 +33,11 @@ function releaseChecks(ref, root) {
     add(new RegExp(`^## \\[${escaped}\\]`, "m").test(text), `CHANGELOG.md has a "## [${version}]" section`);
   } else {
     results.push({ ok: true, what: "CHANGELOG.md not present: changelog check skipped", skipped: true });
+  }
+  // both pages are in the downloads themselves
+  for (const page of ["docs/selected-campaigns.md", "docs/installer.md"]) {
+    const file = path.join(root, page); if (!fs.existsSync(file)) continue;
+    add(!/is published yet/.test(fs.readFileSync(file, "utf8")), `${page} does not say that nothing is published yet`);
   }
   return { version, results, ok: results.every(r => r.ok) };
 }

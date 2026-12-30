@@ -1,6 +1,7 @@
 # Release verification: proves a tag (or a version chosen by hand) is ready to release.
-# It builds and checks only. It never publishes an image, creates a GitHub release, pushes or moves a tag, or deploys:
-# maintainers do those by hand after this passes (CONTRIBUTING.md).
+# It builds and checks only. After a pushed tag has passed everything, the last job hands over to publish.yml, which waits for a
+# maintainer's approval, uploads the image and ends at a draft release (docs/publishing.md). Run by hand, it only checks.
+# Nothing here pushes or moves a tag, publishes the draft, or deploys.
 # Every CI job (security, performance, campaign integrity and the container smoke test among them) must pass, and an open
 # critical or high finding in docs/system-acceptance-plan.md blocks the release.
 name: Release check
@@ -105,3 +106,16 @@ jobs:
           docker rm -f "$CONTAINER" || true
           docker volume rm -f "$VOLUME" || true
           docker image rm -f "$IMAGE" || true
+
+  publish:
+    name: Publish
+    needs: [release-gate, release-image]
+    if: github.event_name == 'push' && github.repository == 'D14b0l1c/diabolic-vtt'
+    # the most that publish.yml may give its jobs; each takes only what it needs
+    permissions:
+      contents: write
+      packages: write
+      id-token: write
+      attestations: write
+      actions: read
+    uses: ./.github/workflows/publish.yml

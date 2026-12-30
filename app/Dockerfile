@@ -15,6 +15,8 @@ COPY installer ./installer
 # context "licenses": docker-compose.yml sets it (additional_contexts), and a plain build passes --build-context licenses=.
 # from the repository root. The root .dockerignore lets only these files into that context.
 COPY --from=licenses LICENSE LICENSE-CONTENT LICENSE-SRD.md THIRD-PARTY-NOTICES.md ASSET-LICENSES.md ./licenses/
+# the licences of Node.js's and Alpine's parts of this image, and where their source code is
+COPY base-image-licenses ./licenses/base-image
 # APP_VERSION: the version this image is built as. Optional, but when given it must be package.json's version (optionally
 # with +build metadata), or the build stops. GIT_COMMIT: the commit it is built from, reported as build by /api/version.
 ARG APP_VERSION=
