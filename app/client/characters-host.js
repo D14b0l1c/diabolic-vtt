@@ -32,11 +32,11 @@ const BuilderLists = (() => {
   }
   return {
     ready,
-    options: async kind => { await ready(); return catalog.list(kind); },
+    options: async kind => { await ready(); return catalog.list(kind, { text: "own" }); },
     entry: async id => { await ready(); const e = catalog.get(id); if (!e) throw new Error("No such entry"); return e; },
     add: async raw => { await ready(); const next = structuredClone(own); Rules().customAdd(next, raw, { dm: true, who: "You" }); await HeroShelf.putOwn(next); own = next; build(); },
     // what the rules engine reads (build-sheet.js catalogsFor), as the server puts it together
-    catalogs: () => { const B = DiabolicEngine.buildSheet; return B.catalogsFor(srd, B.EXTRA_KINDS.flatMap(k => catalog.list(k)).filter(o => o.source !== "srd")); },
+    catalogs: () => { const B = DiabolicEngine.buildSheet; return B.catalogsFor(srd, B.EXTRA_KINDS.flatMap(k => catalog.list(k, { text: "own" })).filter(o => o.source !== "srd")); },
   };
 })();
 

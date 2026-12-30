@@ -88,7 +88,7 @@ function personOf({ name, dmOnly, data }, key, monster = () => null) {
   for (const [k, t] of [["skills", "Skills"], ["vulnerabilities", "Vulnerable to"], ["resistances", "Resists"], ["immunities", "Immune to damage"], ["conditionImmunities", "Immune to conditions"], ["senses", "Senses"], ["languages", "Languages"]]) parts(k, t);
   if (!/^\d+ ?(?:ft\.?|feet)?$/i.test(block.speed)) told.push("Speed: " + block.speed);
   for (const k of Statblock.SECTIONS) for (const e of block[k] || []) told.push(e.name + ". " + e.text);
-  const bonus = k => Math.floor((block.abilities[k] - 10) / 2), named = data.class && (Contract.parseKey(data.class)?.id || data.class), cls = named ? named[0].toUpperCase() + named.slice(1) : "";
+  const bonus = k => Math.floor((block.abilities[k] - 10) / 2), of = data.class && Contract.parseKey(data.class), named = of ? (of.namespace === "hb-homebrew-builder" ? of.id.replace(/-[a-z0-9]{6}$/, "") : of.id).replace(/-/g, " ") : data.class, cls = named ? named[0].toUpperCase() + named.slice(1) : "";
   const skills = {}; for (const part of String(block.skills || "").split(",")) { const m = /^\s*(.+?)\s*[+-]\s?\d+\s*$/.exec(part), s = m && SKILLS.find(x => plain(x) === plain(m[1])); if (s) skills[s] = 1; }
   const level = data.level || Math.min(20, Math.max(1, Math.floor(Number(block.cr)) || 1)), saves = Statblock.savesOf(block.saves) || {};
   return { ...out, size: { Large: 2, Huge: 3, Gargantuan: 4 }[data.size || block.size] || 1, sheet: { name, race: data.race, cls: [cls + (cls && data.level ? " " + data.level : ""), data.subclass, data.role].filter(Boolean).join(", ").slice(0, 120), level, role: "npc",

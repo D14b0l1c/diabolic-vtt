@@ -68,7 +68,7 @@
   // ---------- one level's values ----------
   // { maxHp: 24, attacks: { scimitar: { attackBonus, damageDice, damageModifier } }, specialAbilities: { "fire-breath": { ... } }, ... }. null, for any
   // of them, is "the original from here on". Answers the known values alone; err(path, message) is told of each that cannot be used.
-  const DICE = (v, path, err) => { if (record(v) && whole(v.count, 0, 40) && SIDES.includes(v.sides)) return { count: v.count, sides: v.sides }; err(path, "Damage dice are { count: 0 to 40, sides: one of " + SIDES.join(", ") + " }."); };
+  const DICE = (v, path, err) => { if (record(v) && whole(v.count, 0, 40) && SIDES.includes(v.sides)) return { count: v.count, sides: v.sides }; err(path, "Write damage dice like 2d6: 0 to 40 dice with " + SIDES.join(", ").replace(/, (\d+)$/, " or $1") + " sides."); };
   const number = (v, [lo, hi], path, err, what) => { if (whole(v, lo, hi)) return v; err(path, what + " is a whole number from " + lo + " to " + hi + ", not " + say(v) + "."); };
   const ACTION = { attackBonus: "Attack bonus", damageDice: "Damage dice", damageModifier: "Damage modifier" };
   const POWER = { saveDc: "Saving throw DC", damageDice: "Damage dice", damageModifier: "Damage modifier", uses: "Uses", recharge: "Recharge", unlocked: "Unlocked" };

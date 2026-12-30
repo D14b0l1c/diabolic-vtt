@@ -278,8 +278,8 @@ test("Long rest is under Health on the player's My hero tab while no fight is on
   const page = client("index.html");
   assert.match(page, /<span id="partyInfo"><\/span> <button id="restAll" class="mini"[^>]*>Everyone rests<\/button> <button id="restOffer" class="mini"[^>]*>Offer a long rest<\/button>/);
   const sheets = client("sheet.js");
-  assert.match(sheets, /\$\("#restAll"\)\.onclick = \(\) => \{ if \(confirm\([^)]*\)\) sendTold\(\{ type: "sheetRest", id: "party", party: "rest" \}\); \};/);
-  assert.match(sheets, /\$\("#restOffer"\)\.onclick = \(\) => sendTold\(\{ type: "sheetRest", id: "party", party: "offer" \}\);/);
+  assert.match(sheets, /\$\("#restAll"\)\.onclick = \(\) => \{ if \(confirm\([^)]*\)\) sendTold\(\{ type: "sheetRest", id: "party", party: "rest" \}\)\.then\(saidBack\); \};/);
+  assert.match(sheets, /\$\("#restOffer"\)\.onclick = \(\) => sendTold\(\{ type: "sheetRest", id: "party", party: "offer" \}\)\.then\(saidBack\);/);
 });
 
 // ----- a player who leaves, and the DM's Kick player -----

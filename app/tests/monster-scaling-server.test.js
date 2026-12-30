@@ -99,9 +99,20 @@ test("only the DM may, bad input changes nothing, and an encounter is placed who
   await bad({ type: "scalingSet", scope: "game", settings: custom({ monsters: { [GOBLIN]: { scaling: { ...table({}), levels: { 25: { maxHp: 5 } } } } } }) }, /level/i);
   await bad({ type: "encounterBuild", map: HALL, entries: [{ monster: GOBLIN, spawn: spawn({ mode: "fixed", count: 3 }) }, { monster: "srd-5-1:monster:nobody" }] }, /no such monster/);
   await bad({ type: "encounterBuild", map: HALL, entries: Array.from({ length: 3 }, () => ({ monster: GOBLIN, spawn: spawn({ mode: "fixed", count: 20 }) })) }, /40 at most/);
+  // what is wrong is said as a DM would write it, with no place in a file
+  const words = async a => (await f.action(a))[1];
+  for (const text of [await words({ type: "encounterBuild", map: HALL, entries: [{ monster: GOBLIN, spawn: { schemaVersion: 1, spawn: { mode: "dice", dice: {} } } }] }),
+    await words({ type: "scalingSet", scope: "game", settings: custom({ monsters: { [GOBLIN]: { spawn: { schemaVersion: 1, spawn: { mode: "dice", dice: {} } } } } }) })]) { assert.match(text, /like 1d4: 1 to 20 dice with 2, .* 20 or 100 sides/); assert.doesNotMatch(text, /sides:|\(\//); }
   await bad({ type: "scalingSet", scope: "map", map: "/content/nowhere.png", settings: null }, /map/i);
   assert.equal((await f.foes()).length, 0); assert.equal((await f.view()).game, null);
   const [status] = await f.preview({ monster: "nobody" }); assert.equal(status, 400);
+});
+
+test("the words of a build say what the difficulty did to the dice", async t => {
+  const f = await game(t), four = spawn({ mode: "dice", dice: { count: 4, sides: 2 }, rollPer: "group", minimum: 0, maximum: { type: "none" } });
+  const build = async more => (await f.action({ type: "encounterBuild", map: HALL, entries: [{ monster: GOBLIN, spawn: four }], ...more }))[1];
+  assert.match(await build({ difficulty: "hard" }), /; the difficulty makes it 125%; each /);
+  assert.doesNotMatch(await build({}), /the difficulty makes it/);
 });
 
 test("a shared budget is divided among those who come", async t => {

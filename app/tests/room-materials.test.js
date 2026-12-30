@@ -50,6 +50,11 @@ test("the DM's screen allows a map's own materials, and everything on a map with
   assert.deepEqual(Client.extras({ ...cat, notes }, "/a"), []);
 });
 
+test("a monster no map names, one the DM added to the campaign, is listed on every map", () => {
+  const cat = { roomMaterials: { rooms: { "00 Hall": { creatures: [] }, "01 Cellar": { creatures: ["Rat"] } } } };
+  assert.equal(Client.unlisted(cat, "Bog Shambler"), true); assert.equal(Client.unlisted(cat, "Rat"), false); assert.equal(Client.unlisted({}, "Rat"), true);
+});
+
 const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAFgwJ/l5k8VwAAAABJRU5ErkJggg==", "base64");
 async function pack(t, file) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "vtt-rooms-")), data = path.join(root, "data"), content = path.join(root, "content");

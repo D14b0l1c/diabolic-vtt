@@ -691,7 +691,7 @@ function catalog() {
     const nav = typeof NAVIGATION_MAPS !== "undefined" && NAVIGATION_MAPS.has(name.toLowerCase());
     return { name, url: i.url, cols: g && !nav ? Number(g[1]) : null, ...(nav ? { navigation: true, grid: false } : {}), ...mapDimensions(path.join(CONTENT, "Lairs/images", i.file)), note: note ? enc(`Lairs/${name}.md`) : null };
   });
-  const monsters = [];
+  const monsters = []; // one without a picture goes down as its letter: without any address the DM could not place it
   for (const [dir, villain] of [["Monsters", false], ["Villain", true]]) {
     for (const f of listMd(dir)) {
       const text = read(`${dir}/${f}`);
@@ -702,7 +702,7 @@ function catalog() {
       const pic = listImages(`${dir}/images`).find(i => i.file.replace(/\.\w+$/, "").toLowerCase() === (name + " token").toLowerCase());
       const pr = profileOf(name), pack = typeof packProfiles === "function" ? packProfiles().by[Scaling.key(name)] : null; // the pack's own profile comes first
       monsters.push({ name, villain, essence, ...(victory ? { victory } : {}), note: enc(`${dir}/${f}`), lair: lair ? enc(`Lairs/${lair}.md`) : null,
-        token: pic ? pic.url : null, profile: pack ? pack.url : pr ? "/monster-profiles/" + pr.file : null, ...(pack ? { pack: true, ...packSize(pack.data) } : {}) });
+        token: pic ? pic.url : require("./engine/picture-url.js").letterUrl(name), profile: pack ? pack.url : pr ? "/monster-profiles/" + pr.file : null, ...(pack ? { pack: true, ...packSize(pack.data) } : {}) });
     }
   }
   const notes = guideNotes(listMd, enc);
@@ -1745,7 +1745,7 @@ function rulesCatalog() { // rebuilt when a custom entry changes or the campaign
   }
   return rulesCache.cat;
 }
-// GET /api/rules-catalog[?kind=weapon][&text=1][&role=dm] and GET /api/rules-catalog/entry?id=srd-5-1:weapon:longsword[&role=dm].
+// GET /api/rules-catalog[?kind=weapon][&text=1][&role=dm], ?own=1[&role=dm] and GET /api/rules-catalog/entry?id=srd-5-1:weapon:longsword[&role=dm].
 // role=dm asks for the entries marked for the DM only, which are left out without it. route() drops it first when the request
 // is not the DM's: in protected mode, and on a trusted table with a DM passphrase or a game with a DM key. With none it is the honour system.
 function rulesCatalogRoute(p, query) {
@@ -1755,9 +1755,12 @@ function rulesCatalogRoute(p, query) {
     return entry ? [200, entry] : [404, { error: { code: "NO_ENTRY", message: "No such entry" } }];
   }
   const kind = query.get("kind");
+  // What Find adds to the free rules (client/lookup.js). A player's screen does not get what would tell the story: rules to look up hold
+  // traps and poisons too, and the campaign's own things are found by playing.
+  if (query.get("own") === "1") return [200, { options: RulesCatalog.KINDS.flatMap(k => cat.list(k, { role, text: true })).filter(o => o.source !== "srd" && (role === "dm" || (o.source !== "campaign" && o.kind !== "ability"))) }];
   if (!kind) return [200, { kinds: cat.kinds({ role }) }];
   if (!RulesCatalog.KINDS.includes(kind)) return [400, { error: { code: "UNKNOWN_KIND", message: "Unknown kind" } }];
-  return [200, { kind, options: cat.list(kind, { role, text: query.get("text") === "1", replaced: query.get("replaced") === "1" }) }];
+  return [200, { kind, options: cat.list(kind, { role, text: query.get("text") === "own" ? "own" : query.get("text") === "1", replaced: query.get("replaced") === "1" }) }];
 }
 try { rulesCatalog(); } catch (e) { console.error("rules catalog unavailable", e.message); } // report a bad campaign pack at start
 // What the derived-sheet engine reads for a sheet with a build: the SRD files as they are, plus the campaign's and the table's
@@ -1766,7 +1769,7 @@ let deriveCache = { cat: null, out: null };
 function deriveCatalogs() {
   const cat = rulesCatalog();
   if (deriveCache.cat !== cat) {
-    const extras = BuildSheet.EXTRA_KINDS.flatMap(kind => cat.list(kind, { role: "dm", replaced: true }).filter(o => o.source !== "srd"));
+    const extras = BuildSheet.EXTRA_KINDS.flatMap(kind => cat.list(kind, { role: "dm", replaced: true, text: "own" }).filter(o => o.source !== "srd"));
     deriveCache = { cat, out: BuildSheet.catalogsFor(srdFiles, extras) };
   }
   return deriveCache.out;
@@ -1790,7 +1793,7 @@ function contentTold() {
     if (told[sh.id] === key) continue;
     told[sh.id] = key;
     const gone = [...new Set((JSON.stringify(sh.build).match(/"hb-[a-z0-9-]+:[a-z-]+:[a-z0-9-]+"/g) || []).map(x => x.slice(1, -1)))].filter(id => !rulesCatalog().get(id, { role: "dm" }));
-    notes.push({ sheet: sh, text: `The rules or homebrew of this game are not the same as when the sheet of ${sh.name} was last worked out. At its next change: ${changes.slice(0, 12).join(", ")}${changes.length > 12 ? " and " + (changes.length - 12) + " more" : ""}.${gone.length ? " Not in this game any more: " + gone.slice(0, 6).map(id => id.split(":")[2].replace(/-/g, " ")).join(", ") + "." : ""}` });
+    notes.push({ sheet: sh, text: `The rules or homebrew of this game are not the same as when the sheet of ${sh.name} was last worked out. At its next change: ${changes.slice(0, 12).join(", ")}${changes.length > 12 ? " and " + (changes.length - 12) + " more" : ""}.${gone.length ? " Not in this game any more: " + gone.slice(0, 6).map(id => (id.startsWith(HomebrewBuilder.NAMESPACE + ":") ? id.replace(/-[a-z0-9]{6}$/, "") : id).split(":")[2].replace(/-/g, " ")).join(", ") + "." : ""}` });
   }
   for (const id of Object.keys(told)) if (!state.sheets.some(sh => sh.id === id)) delete told[id];
   if (Object.keys(told).length) state.contentTold = told; else delete state.contentTold;
@@ -7622,8 +7625,10 @@ function nextStepOf(sh, only, bare) {
   // never empty: with nothing else to say, the ways on from here are named (the rooms nobody has to visit among them);
   // bare: not for the room's first words, which then say nothing of it
   if (bare) return "";
+  // (not the ways of a region map: those are there only while the hero sees them, so these words, which open as a card whenever they
+  // change, would come up again at every corner; their markers bear their names)
   let ways = [];
-  try { ways = (typeof playerExitsFor === "function" ? playerExitsFor({ url: map, hero: sh }) : []).map(e => e.name).filter((n, i, all) => n && n !== "Exit" && all.indexOf(n) === i); } catch { ways = []; }
+  try { ways = (typeof playerExitsFor === "function" ? playerExitsFor({ url: map, hero: sh }) : []).filter(e => !e.travel).map(e => e.name).filter((n, i, all) => n && n !== "Exit" && all.indexOf(n) === i); } catch { ways = []; }
   if (ways.length === 1) return `Look around, then go on through the ${ways[0]}.`;
   if (ways.length) return `Look around, then pick a way to go: ${ways.slice(0, 5).join(", ")}${ways.length > 5 ? " and more" : ""}.`;
   return "Look around. Tap anything on the map to see what it is.";
@@ -11959,7 +11964,7 @@ function packSize(p) {
 function packListed(monsters) {
   for (const e of packProfiles().list) {
     const p = e.data; if (monsters.some(m => Scaling.key(m.name) === Scaling.key(p.name))) continue;
-    monsters.push({ name: p.name, villain: false, essence: null, note: p.note ? enc(p.note) : null, lair: null, token: p.token ? enc(p.token) : null, profile: e.url, pack: true, ...packSize(p),
+    monsters.push({ name: p.name, villain: false, essence: null, note: p.note ? enc(p.note) : null, lair: null, token: p.token ? enc(p.token) : require("./engine/picture-url.js").letterUrl(p.name), profile: e.url, pack: true, ...packSize(p),
       ...(p.tokenNames[0] ? { tokenName: p.tokenNames[0] } : {}) });
   }
 }
@@ -12329,7 +12334,7 @@ function scalingAction(a) {
   if (a.type === "scalingSet") {
     const all = plainRecord(state.scaling) ? state.scaling : {}, maps = plainRecord(all.maps) ? all.maps : {}; let settings = null;
     if (!["game", "map"].includes(a.scope)) throw Error("scope is game or map."); if (a.scope === "map" && !validMap(a.map)) throw Error("Choose a map.");
-    if (a.settings !== null) { const r = MonsterScaling.settings(a.settings, EncounterSpawn.validate); if (!r.settings) { const f = r.findings.find(x => x.severity === "error"); throw Error(f.message + (f.path ? ` (${f.path})` : "")); } settings = r.settings; }
+    if (a.settings !== null) { const r = MonsterScaling.settings(a.settings, EncounterSpawn.validate); if (!r.settings) { const f = r.findings.find(x => x.severity === "error"); throw Error(f.message); } settings = r.settings; }
     if (settings && a.scope === "map" && !Object.hasOwn(maps, a.map) && Object.keys(maps).length >= MonsterScaling.LIMIT.maps) throw Error(`Settings are kept for ${MonsterScaling.LIMIT.maps} maps at most.`);
     const next = { schemaVersion: MonsterScaling.SCHEMA, ...(a.scope === "game" ? (settings ? { game: settings } : {}) : all.game ? { game: all.game } : {}), maps: Object.fromEntries([...Object.entries(maps).filter(([k]) => !(a.scope === "map" && k === a.map)), ...(a.scope === "map" && settings ? [[a.map, settings]] : [])]) };
     if (!Object.keys(next.maps).length) delete next.maps; if (next.game || next.maps) state.scaling = next; else delete state.scaling;
@@ -12390,7 +12395,7 @@ function scaledEncounter(a, who) {
         if (p) CreatureProfiles.lock(t, p, { L, heroes }); else { const s = Scaling.build(profileOf(src.base.name).data, L); t.hpMax = t.hp = s.hp; }
       }
       const t = placed.at(-1), n = t.stat ? CreatureProfiles.stats(packProfileFor(t), L, { heroes }) : null;
-      said.push(`${came.count} × ${first.name} (${EncounterSpawn.words(rule)}${came.rolls.length ? ": " + came.rolls.join(", ") : ""}; each ${t.hpMax} HP${n ? `, AC ${n.ac}, ${CreatureProfiles.sign(n.atk || 0)} to hit, ${n.dmg || "no attack"}` : ""}${use ? ", scaled" : ""})`);
+      said.push(`${came.count} × ${first.name} (${EncounterSpawn.words(rule)}${came.rolls.length ? ": " + came.rolls.join(", ") : ""}${rule.spawn.mode === "dice" && choice.difficulty.count !== 1 ? `; the difficulty makes it ${Math.round(choice.difficulty.count * 100)}%` : ""}; each ${t.hpMax} HP${n ? `, AC ${n.ac}, ${CreatureProfiles.sign(n.atk || 0)} to hit, ${n.dmg || "no attack"}` : ""}${use ? ", scaled" : ""})`);
     }
   } catch (e) { state.homebrewCreatures = before; if (before === undefined) delete state.homebrewCreatures; state.scaledCreatures = scaledBefore; if (scaledBefore === undefined) delete state.scaledCreatures; throw e; }
   state.tokens.push(...placed);
@@ -12933,11 +12938,12 @@ function tellOwner(sh, mode, amount) {
 }
 
 // ---------- http ----------
+const ENGINE_FILES = path.join(__dirname, "engine") + path.sep;
 function sendFile(res, file, extra = {}) {
   fs.stat(file, (err, st) => {
     if (err || !st.isFile()) { res.writeHead(404); return res.end("not found"); }
     res.writeHead(200, { "Content-Type": TYPES[path.extname(file).toLowerCase()] || "application/octet-stream",
-      ...extra, "Content-Length": st.size, "Cache-Control": extra["Cache-Control"] || (file.startsWith(CLIENT) ? "no-cache" : "max-age=300") }); // app files: always check for a new version
+      ...extra, "Content-Length": st.size, "Cache-Control": extra["Cache-Control"] || (file.startsWith(CLIENT) || file.startsWith(ENGINE_FILES) ? "no-cache" : "max-age=300") }); // app files: always check for a new version, or a page works with its old rules for five minutes after an update
     fs.createReadStream(file).on("error", () => res.destroy()).pipe(res); // a file that vanished or cannot be read ends that one answer
   });
 }
@@ -16086,22 +16092,24 @@ function wakeAnswer(sh, key) {
 function partyRest(how) {
   const heroes = state.sheets.filter(s => !s.role && sheetToken(s) && !(typeof isAway === "function" && isAway(s)));
   if (!heroes.length) return { message: "No hero is on a map yet." };
-  const calm = heroes.filter(s => !state.init[mapOfHero(s)] && !(typeof atlasNoRest === "function" && atlasNoRest(s))), names = list => list.map(s => s.name).join(", ");
-  if (!calm.length) return { message: "Not in the middle of a fight. They can rest when it is over." };
-  const why = s => (typeof campaignRestOff === "function" ? campaignRestOff(s, "long") : ""), barred = calm.filter(why), free = calm.filter(s => !why(s));
-  if (!free.length) return { message: `Nobody can take a long rest where they are. ${why(barred[0])}` };
-  const fighting = heroes.filter(s => !calm.includes(s) && state.init[mapOfHero(s)]);
-  const left = (fighting.length ? ` Not ${names(fighting)}: in a fight.` : "") + (barred.length ? ` Not ${names(barred)}: ${why(barred[0])}` : "");
+  const names = list => list.map(s => s.name).join(", "), FIGHT = "in a fight.";
+  const why = s => state.init[mapOfHero(s)] ? FIGHT : (typeof atlasNoRest === "function" && atlasNoRest(s)) || (typeof campaignRestOff === "function" ? campaignRestOff(s, "long") : "");
+  const off = new Map(), free = []; for (const s of heroes) { const w = why(s); if (w) off.set(w, [...(off.get(w) || []), s]); else free.push(s); } // each reason with those it holds for
+  if (off.size === 1 && off.has(FIGHT) && !free.length) return { message: "Not in the middle of a fight. They can rest when it is over." };
+  const left = [...off].map(([w, list]) => ` Not ${names(list)}: ${w}`).join("");
+  if (!free.length) return { message: `Nobody can take a long rest where they are.${off.size === 1 ? " " + [...off.keys()][0] : left}` };
   if (how === "rest") {
     for (const sh of free) { nightRest(sh); if (state.wakeAsks) delete state.wakeAsks[sh.id]; }
     chat({ sys: true, text: `Everyone rests. Fully rested: ${names(free)}.` });
     return { message: `Fully rested: ${names(free)}.${left}` };
   }
   const asked = free.filter(s => s.hp > 0 && playerHere(s)), asks = state.wakeAsks = state.wakeAsks || {};
-  if (!asked.length) return { message: "No player is at a screen to be asked. Use Everyone rests." };
+  const down = free.filter(s => !(s.hp > 0)), gone = free.filter(s => s.hp > 0 && !playerHere(s));
+  const unasked = (down.length ? ` Not ${names(down)}: down, and cannot choose.` : "") + (gone.length ? ` Not ${names(gone)}: no player at a screen.` : "") + left;
+  if (!asked.length) return { message: down.length ? `Nobody was asked.${unasked} Everyone rests works without asking.` : "No player is at a screen to be asked. Use Everyone rests." };
   for (const sh of asked) asks[sh.id] = { id: crypto.randomUUID(), at: Date.now(), party: true, offered: true };
   fightSay("A long rest is offered. Each player chooses: Rest now, or Keep going.");
-  return { message: `Asked: ${names(asked)}.${left}` };
+  return { message: `Asked: ${names(asked)}.${unasked}` };
 }
 // ----- playing without a DM: nothing waits for a press that nobody is there to make -----
 // While no DM screen is connected (and at least one player's is), monsters take their turns, a question a player does not

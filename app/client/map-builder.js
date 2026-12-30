@@ -507,6 +507,13 @@ const MapBuilder = (() => {
     await ask("DELETE", place(what)); const was = at.project; leave(); await list(); await first(HOST.own || projects.some(x => x.id === was) ? was : null); say("“" + name + "” is deleted.");
   }
   // the newest room of a project, or of any; without one the form for a new room
+  // in a game: the room the DM looks at, when it was drawn here ("Change this room" means that one). Looked at again without going to
+  // another room in between, the page stays on the drawing it was left at
+  let looked = null;
+  function played() {
+    const map = !HOST.own && typeof viewMap === "function" ? viewMap() : null, before = looked; looked = map; if (!map || map === before) return null;
+    for (const p of projects) { const b = p.boards.find(b => b.map === map); if (b) return { project: p.id, board: b.id }; } return null;
+  }
   async function first(id) { const p = projects.find(x => (!id || x.id === id) && x.boards.length); if (p) await openBoard(p.id, p.boards[p.boards.length - 1].id); else { forming = true; refresh(); } }
   // the surroundings in words. They have no rules, and the page says so.
   function about() {
@@ -643,7 +650,7 @@ const MapBuilder = (() => {
   async function open(id) {
     if (id && id !== only) { only = id; forming = false; leave(); }
     el.hidden = false; document.body.classList.add("mb-open"); refresh(); say("Loading…");
-    try { await idle(); await list(); say(""); if (at && !queue.length) await openBoard(at.project, at.board); else if (!at) await first(only); refresh(); }
+    try { await idle(); await list(); say(""); const now = queue.length ? null : played() || at; if (now) await openBoard(now.project, now.board); else if (!at) await first(only); refresh(); }
     catch (e) { failed(e); }
   }
   // the picture of every room of a map, as players get it: a Map of room id -> blob. For the page's list, while the drawing page is closed.

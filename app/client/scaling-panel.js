@@ -19,7 +19,7 @@
     const r = await fetch("/api/action", { method: "POST", headers: headers(), body: JSON.stringify({ who: me.name, role: me.role, connection, ...a }) }), text = await r.text(); let out = null; try { out = JSON.parse(text); } catch {}
     if (!r.ok) throw Error((out && out.error && out.error.message) || text || "The server did not answer. Try again."); return out;
   }
-  const say = (text, wrong) => { note = text; bad = !!wrong; const p = q("[data-note]"); if (p) { p.textContent = text; p.classList.toggle("bad", bad); } };
+  const say = (text, wrong) => { note = text; bad = !!wrong; const p = q("[data-note]"); if (p) { p.textContent = text; p.classList.toggle("bad", bad); } if (!view) draw(); };
   const doing = fn => Promise.resolve().then(fn).catch(e => say(e.message, true));
   const here = () => viewMap(), room = () => (view.rooms.find(r => r.url === here()) || { name: "this map", level: view.level, heroes: view.heroes });
   const heroes = () => Math.min(12, Math.max(1, room().heroes || 1));
@@ -34,7 +34,7 @@
 
   // ---------- drawing ----------
   function draw(focus) {
-    if (!view) { body.innerHTML = `<p data-note role="status">${html(note || "Loading...")}</p>`; return; }
+    if (!view) { body.innerHTML = `<p data-note role="status">${html(note || "Loading...")}</p>${bad ? `<p><button type="button" data-do="reload">Try again</button></p>` : ""}`; return; }
     mount = null;
     body.innerHTML = `<div class="monster-tabs" role="tablist"><button type="button" role="tab" data-part="settings" aria-selected="${part === "settings"}">Settings</button><button type="button" role="tab" data-part="encounter" aria-selected="${part === "encounter"}">Build an encounter</button></div>
       <p data-note role="status" class="${bad ? "bad" : ""}">${html(note)}</p>${part === "settings" ? settingsHtml() : encounterHtml()}<datalist id="scalingMonsters">${view.monsters.map(m => `<option value="${html(label(m))}">`).join("")}</datalist>`;
@@ -98,7 +98,7 @@
     if (t.closest("[data-one-form]")) return;
     if (d.set === "scope") { scope = t.value; chosen = ""; draft = null; note = ""; return draw("[data-set=scope]"); }
     if (d.set) return void doing(async () => { await save(s => { if (t.value) s[d.set] = t.value; else delete s[d.set]; }); draw(`[data-set=${d.set}]`); });
-    if (d.preset) return void doing(async () => { const k = whole().difficulty, n = d.preset === "most" ? Number(t.value) || 0 : Number(t.value) / 100; if (d.preset !== "most" && !(n >= 0.25 && n <= 4)) throw Error("This is a number from 25 to 400 percent."); await save(s => { ((s.presets ||= {})[k] ||= {})[d.preset] = n; }, M.DIFFICULTY[k] + " is changed."); draw(`[data-preset=${d.preset}]`); });
+    if (d.preset) return void doing(async () => { const k = whole().difficulty, n = d.preset === "most" ? F.perHero(t.value) : F.share(t.value); await save(s => { ((s.presets ||= {})[k] ||= {})[d.preset] = n; }, M.DIFFICULTY[k] + " is changed."); draw(`[data-preset=${d.preset}]`); });
     if (d.one === "fixed") { draft.mode = t.checked ? "fixed" : undefined; return drawMonster(); }
     if (d.sp) {
       const entry = t.closest("[data-entry]"), box = entry || t.closest("[data-one-spawn]"), rule = F.readSpawn(box), shape = ["mode", "maxType"].includes(d.sp);
@@ -122,6 +122,7 @@
   dialog.addEventListener("click", e => {
     const b = e.target.closest("button"); if (!b || b.closest("[data-one-form]")) return; const d = b.dataset;
     if (d.do === "close") return dialog.close();
+    if (d.do === "reload") return show(part, wanted);
     if (d.part) { part = d.part; note = ""; return draw(`[data-part=${part}]`); }
     if (d.open) return void doing(() => open(d.open));
     if (d.remove) { entries.splice(Number(d.remove), 1); return draw("[data-add]"); }
@@ -141,9 +142,12 @@
       entries = []; note = out.message; bad = false; draw("[data-add]");
     });
   });
+  // Opened while the page is still connecting (or connecting again): the server knows the DM by the connection, so this waits for it.
+  async function connected() { for (let i = 0; !connection; i++) { if (i >= 150) throw Error("The game is not connected yet."); await new Promise(done => setTimeout(done, 200)); } }
+  let wanted, opening = 0;
   async function show(which, id) {
-    if (!isDM()) return; part = which || "settings"; note = ""; bad = false; view = null; chosen = ""; draft = null; draw(); if (!dialog.open) dialog.showModal();
-    await doing(async () => { view = await ask("/api/scaling"); if (view.authoring) scope = "campaign"; else if (scope === "campaign") scope = "game"; entries = []; fill(); draw(); if (id && whole().mode === "custom") await open(id); else if (id) say("Turn scaling on to give " + nameOf(id) + " numbers of its own."); });
+    if (!isDM()) return; const mine = ++opening; wanted = id; part = which || "settings"; note = ""; bad = false; view = null; chosen = ""; draft = null; draw(); if (!dialog.open) dialog.showModal();
+    await doing(async () => { await connected(); const got = await ask("/api/scaling"); if (mine !== opening) return; view = got; if (view.authoring) scope = "campaign"; else if (scope === "campaign") scope = "game"; entries = []; fill(); draw(); if (id && whole().mode === "custom") await open(id); else if (id) say("Turn scaling on to give " + nameOf(id) + " numbers of its own."); });
   }
 
   // ---------- one creature on the map ----------
@@ -151,7 +155,7 @@
   const kept = new Map();
   function profile(t) {
     const k = t && t.scaled; if (!k) return null;
-    if (!kept.has(k)) { kept.set(k, null); ask("/api/scaling/kept/" + encodeURIComponent(k)).then(c => { kept.set(k, { ...c, checked: CreatureProfiles.check(c.profile) }); for (const f of [typeof renderMonsterCombat === "function" && renderMonsterCombat, typeof renderTokCard === "function" && renderTokCard]) if (f) f(); }).catch(() => kept.delete(k)); }
+    if (!kept.has(k)) { kept.set(k, null); ask("/api/scaling/kept/" + encodeURIComponent(k)).then(c => { kept.set(k, { ...c, checked: CreatureProfiles.check(c.profile) }); for (const f of [typeof renderMonster === "function" && renderMonster, typeof renderMonsterCombat === "function" && renderMonsterCombat, typeof renderTokCard === "function" && renderTokCard]) if (f) f(); }).catch(() => kept.delete(k)); }
     return (kept.get(k) || {}).checked || null;
   }
   const ONE = [["maxHp", "Maximum HP"], ["armorClass", "Armor class"], ["attackBonus", "To hit"], ["damageDice", "Damage dice"], ["damageModifier", "Added damage"], ["saveDc", "Save DC"]], folds = new Set();

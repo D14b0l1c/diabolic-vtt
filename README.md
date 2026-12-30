@@ -139,6 +139,16 @@ the campaigns made on your server are then in the database as well, sorted by th
 
 These work, and are off until you switch them on in `.env`: [the Workshop](docs/workshop.md) for homebrew, [drawing rooms](docs/map-builder-draw.md) from nothing with [region maps](docs/region-maps.md) and [maps the computer makes](docs/map-generators.md), and, for test installations only, [saving in a database](docs/engineering/switching-to-the-database.md), which the server can move your games into and out of by itself.
 
+## Community homebrew
+
+Magic items, spells, creatures and more by homebrew creators, included with their permission and ready to add to your game:
+
+- **[Icearrow Games](https://www.instagram.com/icearrowgames/)**: magic items
+- **[Dungeon Masters Lair](https://www.instagram.com/dungeonmasterslair/)**: magic items, spells and creatures
+- **[The Forgotten Guild](https://www.instagram.com/theforgottenguild/)**: items, spells, creatures, species and subclasses
+
+[Meet the creators and get their collections](homebrew/README.md)
+
 ## Need help?
 
 | Guide | What it covers |
@@ -166,6 +176,6 @@ These work, and are off until you switch them on in `.env`: [the Workshop](docs/
 
 ## Free and open source
 
-Software: [MIT](LICENSE). Original campaign writing, maps, art and monsters: [CC BY-NC 4.0](LICENSE-CONTENT) (noncommercial). D&D SRD 5.1 material: [CC BY 4.0](LICENSE-SRD.md). Rulebook PDFs are not included. Third-party notices are in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) and the source and license of every image in [ASSET-LICENSES.md](ASSET-LICENSES.md). Not affiliated with or endorsed by Wizards of the Coast.
+Software: [MIT](LICENSE). Original campaign writing, maps, art and monsters: [CC BY-NC 4.0](LICENSE-CONTENT) (noncommercial). D&D SRD 5.1 material: [CC BY 4.0](LICENSE-SRD.md). The community homebrew in [homebrew](homebrew/README.md) belongs to its creators and is under none of these licenses. Rulebook PDFs are not included. Third-party notices are in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) and the source and license of every image in [ASSET-LICENSES.md](ASSET-LICENSES.md). Not affiliated with or endorsed by Wizards of the Coast.
 
 *Built for adventurers, storytellers and world builders.*
