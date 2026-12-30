@@ -57,7 +57,7 @@ test("into the open game and changed there from the page: damage, coins and the 
   const dm = await f.screen("dm", "Test DM"), sheet = () => dm.last("state").state.sheets.find(s => s.id === id);
   await f.action({ type: "sheetHp", id, mode: "damage", amount: 5 });
   await until("the damage", () => dm.last("state") && sheet().hp === sheet().hpMax - 5);
-  const hurt = sheet().hp, row = await p.one(id);
+  const row = await p.one(id);
   assert.deepEqual([row.inGame, row.games.map(g => g.open)], [true, [true]]);
   const file = await p.file(id); file.hero.name = "Odo Fenn"; file.hero.build.advancement.push({ classId: "rogue" }); file.hero.build.equipment.push({ id: "leather", equipped: true });
   const at = `/api/saved-heroes/${id}?base=${encodeURIComponent(row.updatedAt)}`;
@@ -65,7 +65,7 @@ test("into the open game and changed there from the page: damage, coins and the 
   const put = await p.ask("PUT", at + "&games=change", file);
   assert.equal(put.out.changed.length, 1, JSON.stringify(put.out));
   await until("the change", () => sheet().name === "Odo Fenn");
-  assert.deepEqual([sheet().level, sheet().hp, sheet().owner, sheet().build.equipment.length], [3, hurt, "Player One", 2]);
+  assert.deepEqual([sheet().level, sheet().hp, sheet().owner, sheet().build.equipment.length], [3, sheet().hpMax - 5, "Player One", 2]);
   assert.equal(dm.last("state").state.tokens.find(x => x.sheetId === id).name, "Odo Fenn");
   // played on: the page sees the newer hero, and its older copy is refused
   await f.action({ type: "sheetPatch", id, patch: { notes: "met the king" } });

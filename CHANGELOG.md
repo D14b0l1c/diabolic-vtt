@@ -6,6 +6,10 @@ Campaign packs have their own versions and notes in their folders under `campaig
 
 ## [Unreleased]
 
+### Fixed
+
+- A hero who is hurt in a game keeps the damage taken, and no more, when a level is added on the Character Builder page: the new level's hit points now count, as with a level gained at the table.
+
 ## [1.1.0] - 2026-12-30
 
 ### Added

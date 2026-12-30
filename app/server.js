@@ -1600,7 +1600,8 @@ function heroChangedHere(id, { sheet, token }) {
   else if (raw.build && !old.build) raw = PartyLedger.mergeSave(raw, old, null, PARTY_TOOLS).raw; // things a hand-filled hero carried
   if (full) raw.hp = 9999;
   const s = cleanSheet(raw);
-  s.hp = full ? s.hpMax : Math.min(old.hp, s.hpMax);
+  // more hit points in all are more now too, as with a level gained at the table; a hero who is down stays down
+  s.hp = full ? s.hpMax : old.hp > 0 && s.hpMax > old.hpMax ? s.hpMax - (old.hpMax - old.hp) : Math.min(old.hp, s.hpMax);
   s.token = token === undefined ? old.token || "" : token;
   putSheet(s, false, "", s.owner || old.owner || "");
   if (Number.isInteger(raw.xp)) s.xp = raw.xp;
