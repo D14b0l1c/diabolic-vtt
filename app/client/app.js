@@ -883,7 +883,7 @@ $("#upload").onchange = async e => {
 };
 
 // ---------- dice + chat ----------
-const secret = () => isDM() && $("#secret").checked;
+const secret = () => isDM() && $("#secretRoll").checked;
 function roll(expr, label, adv) { send({ type: "roll", expr, label, adv, secret: secret() }); }
 document.querySelectorAll(".dice button").forEach(b => b.onclick = () => {
   const q = Math.min(Math.max(Number($("#qty").value) || 1, 1), 50), m = Number($("#dmod").value) || 0;
