@@ -70,5 +70,9 @@ test("a map thing's marker stands beside a creature that is on its square, so th
   let b = draw([]); assert.deepEqual({ ...b.style }, { left: "500px", top: "500px" });
   b = draw([at("monster", 0.5, 0.5, { hp: 5 })]); assert.match(b.style.left, /^calc\(525px \+ 15px/); assert.match(b.style.top, /^calc\(500px \+ 0px/); assert.ok(b.classList.has("aside"));
   b = draw([at("monster", 0.5, 0.5, { hp: 5 }), at("player", 0.55, 0.5)]); assert.match(b.style.left, /^calc\(475px \+ -15px/, "not on the hero to the right");
+  // shown small, a player's marker is larger and further out: the side is chosen by that size, so it does not cover the next monster instead
+  const crowd = [at("monster", 0.5, 0.5, { hp: 5 }), at("monster", 0.6, 0.5, { hp: 5 })]; b = draw(crowd); assert.match(b.style.left, /^calc\(525px/);
+  Object.assign(ctx, { isDM: () => false, view: { z: 0.25 } }); ctx.state.playerThings = { map: "/hall", markers: [{ handle: "h", kind: "book", x: 0.5, y: 0.5, tokenId: "t" }] };
+  b = draw(crowd); assert.match(b.style.left, /^calc\(475px \+ -15px/); Object.assign(ctx, { isDM: () => true, view: undefined });
   for (const t of [at("player", 0.5, 0.5), at("monster", 0.5, 0.5, { hp: 0 }), at("monster", 0.5, 0.5, { hp: 5, map: "/other" }), at("monster", 0.7, 0.5, { hp: 5 })]) assert.equal(draw([t]).style.left, "500px");
 });

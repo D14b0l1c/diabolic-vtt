@@ -198,8 +198,11 @@ const Interact = (() => {
   function aside(px, py) {
     const on = (state.tokens || []).filter(t => t.map === viewMap() && (!t.hidden || isDM()) && !(t.hp <= 0)).map(t => ({ foe: t.kind !== "player" && t.kind !== "object", x: t.x * W(), y: t.y * Hh(), half: sizeOf(t) / 2 }));
     const covers = (t, x, y) => Math.abs(t.x - x) < t.half && Math.abs(t.y - y) < t.half, under = on.find(t => t.foe && covers(t, px, py)); if (!under) return null;
-    const ways = [[1, 0], [-1, 0], [0, -1], [0, 1]], step = under.half + 14, inside = ([a, b]) => { const x = under.x + a * step, y = under.y + b * step; return x > 0 && y > 0 && x < W() && y < Hh(); };
-    const [a, b] = ways.find(w => inside(w) && !on.some(t => covers(t, under.x + w[0] * step, under.y + w[1] * step))) || ways.find(inside) || ways[0];
+    // the marker's real size: on a player's screen it keeps a size to tap when the map is shown small (style.css, --unzoom)
+    const grown = Math.max(1, 1 / ((typeof view === "object" && view && view.z) || 1)), wide = isDM() ? 13 : 14 * grown, step = under.half + 15 * grown, spot = ([a, b]) => [under.x + a * step, under.y + b * step];
+    const ways = [[1, 0], [-1, 0], [0, -1], [0, 1]].filter(w => { const [x, y] = spot(w); return x > wide && y > wide && x < W() - wide && y < Hh() - wide; });
+    const free = (w, part) => { const [x, y] = spot(w); return !on.some(t => t !== under && Math.abs(t.x - x) < wide + t.half * part && Math.abs(t.y - y) < wide + t.half * part); };
+    const [a, b] = ways.find(w => free(w, 1)) || ways.find(w => free(w, 0)) || ways[0] || [1, 0]; // nobody touched; else nobody's middle covered
     const put = (mid, way) => `calc(${mid + way * under.half}px + ${way * 15}px * max(1, var(--unzoom, 1)))`; // clear of the creature at any zoom
     return { left: put(under.x, a), top: put(under.y, b) };
   }
