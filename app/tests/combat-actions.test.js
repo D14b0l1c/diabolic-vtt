@@ -166,6 +166,13 @@ test("a monster that reaches nobody dashes by itself", ALL, async t => {
 });
 
 for (const button of ["initRoll", "initAsk"]) {
+  test(button + ": a defeated monster on the map rolls nothing and gets no turn", ALL, async t => {
+    const f = await table(t, { auto: false });
+    await f.monster("Ghoul 1", 0.275, 0.525); await f.monster("Ghoul 2", 0.325, 0.525);
+    await f.as({ type: "update", id: f.token("Ghoul 1").id, hp: 0 });
+    await f.as({ type: button });
+    assert.equal(f.entry("Ghoul 1"), undefined); assert.ok(f.entry("Ghoul 2")); assert.ok(f.entry("Hero A"));
+  });
   test(button + ": identical monsters share a roll, others do not", ALL, async t => {
     const f = await table(t, { auto: false }), names = ["Goblin 1", "Goblin 2", "Goblin 3", "Goblin 4", "Goblin 5", "Goblin 6"];
     for (const [i, n] of names.entries()) await f.monster(n, 0.525 + i * 0.05, 0.125);

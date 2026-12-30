@@ -12,6 +12,7 @@ Campaign packs have their own versions and notes in their folders under `campaig
 - **Monsters stand on whole squares** when a lair's group is placed, and one that stands between two squares steps onto one. Before, such a monster could stand beside a hero and "cannot reach anyone".
 - **Walk up and hit** no longer takes a hero through a gate or a door beside the monster and out of the fight.
 - **Without a DM** a lair's fight starts when its creatures are near the heroes. In a large dark lair it was over after the first initiative roll, and everybody had to roll again.
+- **Defeated monsters** that still lie on the map get no turn when the DM rolls initiative with the buttons.
 - **After a death save** the banner says that the turn can be ended, instead of asking for the roll again.
 
 ## [1.1.0] - 2026-12-30

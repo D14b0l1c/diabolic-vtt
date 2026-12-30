@@ -9895,7 +9895,8 @@ function act(a) {
     // ----- initiative -----
     case "initRoll": {
       if (!dm || !validMap(a.map)) return;
-      const entries = state.tokens.filter(t => t.map === a.map).map(t => initEntry(t));
+      // (a defeated monster still lying on the map rolls nothing and gets no turn)
+      const entries = state.tokens.filter(t => t.map === a.map && !(!t.sheetId && /^(monster|villain)$/.test(t.kind) && Number.isFinite(t.hp) && t.hp <= 0)).map(t => initEntry(t));
       if (!entries.length) return;
       if (typeof initShared === "function") initShared(entries);
       const fresh = !state.init[a.map] && typeof initSurprise === "function"; // rolled again during a fight: nobody is surprised any more
@@ -9911,7 +9912,7 @@ function act(a) {
     case "initAsk": {
       if (!dm || !validMap(a.map)) return;
       if (!sender.auto) for (const t of state.tokens) if (t.map === a.map && isFoeToken(t)) t.woken = true; // a DM's own fight: everything on the map is in it
-      const entries = state.tokens.filter(t => t.map === a.map).map(t => initEntry(t, true));
+      const entries = state.tokens.filter(t => t.map === a.map && !(!t.sheetId && /^(monster|villain)$/.test(t.kind) && Number.isFinite(t.hp) && t.hp <= 0)).map(t => initEntry(t, true));
       if (!entries.length) return;
       if (typeof initShared === "function") initShared(entries);
       const fresh = !state.init[a.map] && typeof initSurprise === "function";
