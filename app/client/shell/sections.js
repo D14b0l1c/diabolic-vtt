@@ -31,12 +31,30 @@
     const c = String(code || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8);
     return pathname + "?join=player&name=TV" + (c ? "&code=" + c : "");
   }
-  const pure = { SECTIONS, viewOf, dashView, continueLine, lately, tvLink };
+  // What Create offers, in the order of the approved plan: [title, what it is for, the present link that opens it]. Encounters
+  // have no page of their own yet; items, spells, classes and races are made in the one Homebrew Builder.
+  const CREATE = Object.freeze([["Campaigns", "A whole adventure: make one, bring one in from a file, or change one you have.", "campaigns"],
+    ["Maps", "Draw a map or bring in a picture, with walls, doors and light.", "#toMaps"], ["Characters", "Make a hero step by step, or bring in a character sheet.", "#toCharacters"],
+    ["Monsters", "Make a monster, or bring in a stat block.", "#toMonsters"], ["Encounters", "For now these are made inside a running game: open the game, then the Map tab.", ""],
+    ["Homebrew", "Items, spells, classes, races, feats and more, all in one builder.", "#toHomebrew"]].map(Object.freeze));
+  // the page of a builder inside the frame: the address of a section from there
+  const fromBuilder = id => "./#" + id;
+  const pure = { SECTIONS, CREATE, fromBuilder, viewOf, dashView, continueLine, lately, tvLink };
   if (typeof document === "undefined") return Object.freeze(pure);
 
+  // A builder's page (characters, maps, monsters, homebrew): the same section menu round it, Create marked, and a way back to
+  // Create. The page itself is moved whole; its own first line of links and its title are stood for by the frame's.
+  function builderPage(doc, Parts) {
+    const page = doc.querySelector("body > main"), title = page && page.querySelector("h1");
+    if (!page || !title) return null;
+    const frame = Parts.pageFrame({ title: title.textContent, current: "create", back: { label: "Create", href: fromBuilder("create") }, sections: SECTIONS.map(([id, label]) => ({ id, label, href: fromBuilder(id) })) });
+    page.before(frame.root); page.setAttribute("role", "presentation"); page.classList.add("ui-moved"); frame.main.append(page);
+    return { frame };
+  }
   function start(doc, win, Parts) {
     const join = doc.querySelector("#join"), card = join && join.querySelector(".card"), dash = doc.querySelector("#dashboard");
-    if (!join || !card || !dash || !Parts) return null; // a builder's page: its own frame comes with Create
+    if (!Parts) return null;
+    if (!join || !card || !dash) return builderPage(doc, Parts);
     const { el, button } = Parts, $ = s => doc.querySelector(s);
     const frame = Parts.pageFrame({ title: "Diabolic VTT", current: "home", sections: SECTIONS.map(([id, label]) => ({ id, label, href: "#" + id })) });
     const heading = frame.root.querySelector("h1"), links = [...frame.root.querySelectorAll(".ui-sections a")];
@@ -55,9 +73,10 @@
       el("h2", { text: "Players and backups" }), el("p", { class: "hint", id: "uiInGame", text: "Who is in a game, and a game's backups (back up now, restore, save as a file), belong to the game that is open. For now they are in the game itself: Menu, then Characters. They come here with the new table." }));
     // ----- Create -----
     const campaigns = button("Campaigns: create, import, change", () => { if (dash.hidden) { wantCreate = true; dmButton.click(); } else tab("create").click(); }, { id: "uiCampaigns", class: "go" });
-    const builders = el("div", { id: "uiBuilders" }, ["#toCharacters", "#toMonsters", "#toHomebrew", "#toMaps"].map($));
-    const create = el("section", { class: "ui-part", "data-ui-view": "create" }, el("div", { id: "uiCreateWays" }, el("p", {}, campaigns), builders,
-      el("p", { class: "hint", text: "Encounters are made inside a running game for now: open the game, then the Map tab." })));
+    const off = () => el("p", { class: "hint ui-off", text: "Not switched on on this server." });
+    const entry = (title, line, thing, more) => el("div", { class: "ui-entry" }, el("h2", { text: title }), el("p", { class: "hint", text: line }), thing, more);
+    const create = el("section", { class: "ui-part", "data-ui-view": "create" }, el("div", { id: "uiCreateWays", class: "ui-entries" }, CREATE.map(([title, line, what]) =>
+      what === "campaigns" ? entry(title, line, el("p", {}, campaigns)) : what ? entry(title, line, $(what), off()) : entry(title, line))));
     // ----- Library and Settings: still where they were -----
     const library = el("section", { class: "ui-part", "data-ui-view": "library" }, el("p", { text: "The Library is being built." }),
       el("p", { class: "hint", text: "Until then: rulebooks, your homebrew and packages are in a game, under Menu, Characters. Campaigns are under Create." }), el("p", {}, el("a", { href: "#create", text: "Go to Create" })));
