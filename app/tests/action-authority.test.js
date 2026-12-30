@@ -215,6 +215,21 @@ test("protected: a player changes their own hero and makes a new one under their
   assert.equal((await sheetOf("hero-rowan")).hp, 18);
 });
 
+test("protected: a roll in the name of another player's hero is not that hero's roll and does not use up its action", async t => {
+  const { s, dm, brin, rowan, tokenOf } = await owners(t);
+  const oak = await tokenOf("hero-rowan"), turn = async () => { const it = (await s.req("/api/v1/game/state", { cookie: dm }))[1].init[oak.map]; return it.order[it.turn]; };
+  assert.equal((await s.act(dm, { type: "autoFight", on: false }))[0], 204);
+  assert.equal((await s.act(dm, { type: "initRoll", map: oak.map }))[0], 204);
+  for (let i = 0; i < 4 && (await turn()).tokenId !== oak.id; i++) assert.equal((await s.act(dm, { type: "initNext", map: oak.map }))[0], 204);
+  assert.equal((await turn()).tokenId, oak.id, "it is Oak's turn");
+  assert.deepEqual(code(await s.act(brin.cookie, { type: "roll", expr: "1d20+5", sheetId: "hero-rowan", kind: "attack", label: "Longsword to hit" })), NOT_YOURS);
+  assert.equal((await s.act(brin.cookie, { type: "roll", expr: "1d20+5", label: "Oak: Longsword to hit" }))[0], 204, "the dice are still rolled, under the sender's own name");
+  assert.equal((await turn()).did, undefined, "Oak still has its action");
+  // Oak's own player's attack roll is Oak's action, as before
+  assert.equal((await s.act(rowan.cookie, { type: "roll", expr: "1d20+5", label: "Oak: Longsword to hit" }))[0], 204);
+  assert.deepEqual((await turn()).did, { action: "attack" });
+});
+
 test("trusted mode with DM_PASSPHRASE: after 20 wrong passphrases from one address it is a player for a while, and is told", async t => {
   const s = await guarded(t, "lantern and key");
   for (let i = 0; i < 20; i++) assert.equal((await s.hello("role=dm&name=Test%20DM&key=wrong" + i)).you.dm, false);

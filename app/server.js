@@ -9271,7 +9271,9 @@ function act(a) {
         chat(entry); if (!hush) effectSecretNote(label || "A roll", rules);
         // on the hero's own turn an attack roll, or the damage of a cantrip the target saves against, is its action
         const saver = typeof TurnGuide === "undefined" || ctx ? null : TurnGuide.savedAgainst(label), actor = a.turn === false ? null : ctx && ctx.kind === "attack" ? ctx.token : saver ? sheetToken(state.sheets.find(s => !s.role && s.name === saver)) : null;
-        const marked = !!actor && typeof turnUsed === "function" && turnUsed(actor, "action", "attack");
+        // (protected mode: a roll that only names another player's hero in its label is not that hero's action)
+        const mine = dm || !sender.principal || !actor || Authorization.controlsSheet({ role: "player", name: who }, state.sheets.find(s => s.id === actor.sheetId), companionHero);
+        const marked = !!actor && mine && typeof turnUsed === "function" && turnUsed(actor, "action", "attack");
         save(); if (marked && !use) broadcastState();
       }
       if (use) { effectSpentOut(use); break; } // a use spent changes the state every screen is sent
@@ -13247,7 +13249,7 @@ function heroOwnership(a, who) {
   switch (a.type) {
     case "sheet": sh = sheet(a.sheet && a.sheet.id); break;
     case "sheetPatch": case "sheetHp": case "sheetHeal": case "sheetRest": case "sheetClasses": case "sheetDelete": case "carryLight": case "castSpell": case "place": case "playing": case "sheetAdd": case "team": sh = sheet(a.id); break;
-    case "initMine": case "initDone": case "levelMine": case "turnMark": case "partyTake": case "partyPut": case "partyPurse": case "add": sh = sheet(a.sheetId); break; // add: a token tied to a sheet
+    case "initMine": case "initDone": case "levelMine": case "turnMark": case "partyTake": case "partyPut": case "partyPurse": case "add": case "roll": sh = sheet(a.sheetId); break; // add: a token tied to a sheet; roll: the hero it is rolled for
     case "candyUse": case "candyGive": case "candyFeed": case "essenceUse": case "essenceLearn": case "atlasTravel": case "loreStudy": case "loreChoose": case "loreReady": sh = sheet(a.heroId); break; // held candy: the giver's or user's own hero
     case "move": case "update": case "remove": case "tokenFly": {
       const t = state.tokens.find(t => t.id === a.id);
