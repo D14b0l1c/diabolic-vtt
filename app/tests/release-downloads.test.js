@@ -13,6 +13,9 @@ const Inventory = require("../../tools/distribution/inventory.js");
 const Package = require("../engine/campaign-package.js");
 
 const ROOT = path.join(__dirname, "..", ".."), IMAGE = "example/vtt@sha256:" + "a".repeat(64);
+// A release is built from a small repository that the test commits with git. Where git is not installed (the app's own
+// container) the tests that build one are skipped and say so.
+const NO_GIT = (() => { try { execFileSync("git", ["--version"], { stdio: "pipe" }); return false; } catch { return "git is not installed"; } })();
 const sha = b => crypto.createHash("sha256").update(b).digest("hex");
 const put = (root, rel, data) => { const f = path.join(root, ...rel.split("/")); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, typeof data === "string" ? data : JSON.stringify(data)); };
 // what the image tools make, for this commit
@@ -36,7 +39,7 @@ function repo(t, version = "2.0.0") {
 // the names in a ZIP, hidden ones too (readZip refuses those: no campaign has them)
 function zipNames(file) { const b = fs.readFileSync(file), end = b.length - 22, out = []; for (let i = 0, p = b.readUInt32LE(end + 16); i < b.readUInt16LE(end + 10); i++) { const n = b.readUInt16LE(p + 28); out.push(b.toString("utf8", p + 46, p + 46 + n)); p += 46 + n; } return out; }
 
-test("a release: the catalog, the bundles and the checksums agree, and it passes its own check", t => {
+test("a release: the catalog, the bundles and the checksums agree, and it passes its own check", { skip: NO_GIT }, t => {
   const { root, out } = repo(t), { catalog } = Release.buildRelease({ root, out, image: IMAGE, ...parts(root) }), n = Release.names("2.0.0"), { manifest, sources } = Release.parts("2.0.0");
   assert.deepEqual([catalog.catalogFormat, catalog.release, catalog.draft, catalog.image], [1, "2.0.0", false, IMAGE]);
   assert.deepEqual(fs.readdirSync(out).sort(), ["SHA256SUMS", "one.zip", "two.zip", manifest, sources, ...Object.values(n)].sort());
@@ -51,7 +54,7 @@ test("a release: the catalog, the bundles and the checksums agree, and it passes
   assert.deepEqual(Release.verifyRelease({ root, dir: out }), []);
 });
 
-test("a development version, an image without a digest or an uncommitted change makes a draft", t => {
+test("a development version, an image without a digest or an uncommitted change makes a draft", { skip: NO_GIT }, t => {
   const dev = repo(t, "2.0.0-dev"); assert.equal(Release.buildRelease({ ...dev, image: IMAGE, ...parts(dev.root, "2.0.0-dev") }).catalog.draft, true);
   const local = repo(t); assert.equal(Release.buildRelease({ ...local, image: "diabolic-vtt:local", ...parts(local.root) }).catalog.draft, true);
   const bare = repo(t), { sources } = parts(bare.root); assert.equal(Release.buildRelease({ ...bare, image: IMAGE, sources }).catalog.draft, true, "without the list of what the image is built on");
@@ -63,7 +66,7 @@ test("a development version, an image without a digest or an uncommitted change 
   for (const image of ["", "a b", "x@sha256:12", "$(x)", "x\nDVTT_PASSPHRASE=1"]) assert.throws(() => Release.buildRelease({ ...changed, image }), /--image/);
 });
 
-test("the check finds a changed, missing, extra or rebuilt file", t => {
+test("the check finds a changed, missing, extra or rebuilt file", { skip: NO_GIT }, t => {
   const { root, out } = repo(t), n = Release.names("2.0.0"), { manifest, sources } = Release.parts("2.0.0"); Release.buildRelease({ root, out, image: IMAGE, ...parts(root) });
   const check = () => Release.verifyRelease({ root, dir: out }), keep = (f, fn) => { const p = path.join(out, f), was = fs.readFileSync(p), sums = fs.readFileSync(path.join(out, "SHA256SUMS")); fn(p, was); const r = check(); fs.writeFileSync(p, was); fs.writeFileSync(path.join(out, "SHA256SUMS"), sums); return r.join("; "); };
   const resum = () => fs.writeFileSync(path.join(out, "SHA256SUMS"), fs.readdirSync(out).filter(f => f !== "SHA256SUMS").sort().map(f => sha(fs.readFileSync(path.join(out, f))) + "  " + f + "\n").join(""));
@@ -79,7 +82,7 @@ test("the check finds a changed, missing, extra or rebuilt file", t => {
   assert.deepEqual(check(), []);
 });
 
-test("a campaign's monsters are a file of the release when asked for, checked against this checkout", t => {
+test("a campaign's monsters are a file of the release when asked for, checked against this checkout", { skip: NO_GIT }, t => {
   const { root, out } = repo(t), folder = "campaigns/winter-wonderland/content/monster-profiles", git = (...a) => execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@example.com", "-c", "commit.gpgsign=false", ...a], { cwd: root, stdio: "pipe" });
   put(root, "docker-compose.yml", "      - ./campaigns/winter-wonderland:/packs/winter-wonderland:ro\n"); put(root, "campaigns/winter-wonderland/campaign.json", { version: 1, ruleset: "5e-2014", id: "winter-wonderland", title: "Winter", features: {} });
   put(root, folder + "/Ember Imp.json", fs.readFileSync(path.join(ROOT, folder, "Ember Imp.json"), "utf8")); git("add", "-A"); git("commit", "-qm", "winter");

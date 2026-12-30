@@ -14,6 +14,12 @@ const Manifest = require("../engine/campaign-manifest.js");
 const GameLibrary = require("../engine/game-library.js");
 
 const STARTER = path.join(__dirname, "..", "..", "VTT Engine", "Starter Campaign");
+// The build asks git which commit it is and what is not committed. Where git is not installed (the app's own container), or
+// this copy of the repository is not a checkout git can read, the tests that build are skipped and say so.
+const ROOT = path.join(__dirname, "..", "..");
+const gitWorks = (...a) => { try { execFileSync("git", a, { cwd: ROOT, stdio: "pipe" }); return true; } catch { return false; } };
+const NO_GIT = gitWorks("--version") ? false : "git is not installed";
+const NO_CHECKOUT = NO_GIT || (gitWorks("rev-parse", "HEAD") ? false : "this copy of the repository is not a git checkout");
 const sha = b => crypto.createHash("sha256").update(b).digest("hex");
 const put = (root, rel, data) => { const f = path.join(root, ...rel.split("/")); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, typeof data === "string" ? data : JSON.stringify(data)); };
 function tmp(t) { const d = fs.mkdtempSync(path.join(os.tmpdir(), "dvtt-packs-test-")); t.after(() => fs.rmSync(d, { recursive: true, force: true })); return d; }
@@ -30,7 +36,7 @@ function repo(t) {
   return { root, git, out: path.join(base, "out"), base };
 }
 
-test("the shipped campaigns build, and each ZIP is what packs.json says", { timeout: 300000 }, t => {
+test("the shipped campaigns build, and each ZIP is what packs.json says", { timeout: 300000, skip: NO_CHECKOUT }, t => {
   const out = tmp(t), list = Build.buildPacks({ out, allowChanges: true }), total = Object.keys(Build.notices(path.join(__dirname, "..", ".."))).length;
   assert.deepEqual(list.packs.map(p => p.id).sort(), ["halloween-haunted-mansion", "starter-campaign", "winter-wonderland"]);
   assert.deepEqual(fs.readdirSync(out).sort(), [...list.packs.map(p => p.file), "packs.json"].sort());
@@ -42,7 +48,7 @@ test("the shipped campaigns build, and each ZIP is what packs.json says", { time
   }
 });
 
-test("one commit gives the same bytes in any time zone, at any time", t => {
+test("one commit gives the same bytes in any time zone, at any time", { skip: NO_GIT }, t => {
   const { root, out, base } = repo(t), build = (to, TZ) => execFileSync(process.execPath, ["-e", "require(process.argv[1]).buildPacks({ root: process.argv[2], out: process.argv[3] })", require.resolve("../../tools/distribution/build-packs.js"), root, to], { env: { ...process.env, TZ } });
   build(out, "Asia/Tokyo"); fs.utimesSync(path.join(root, "Two", "Lairs", "Cellar.md"), 1, 1); build(path.join(base, "again"), "America/Los_Angeles");
   for (const f of ["one.zip", "two.zip", "packs.json"]) assert.ok(fs.readFileSync(path.join(out, f)).equals(fs.readFileSync(path.join(base, "again", f))), f);
@@ -50,7 +56,7 @@ test("one commit gives the same bytes in any time zone, at any time", t => {
   assert.deepEqual([zip.readUInt16LE(10), zip.readUInt16LE(12)], [0, (46 << 9) | (1 << 5) | 1], "1 January 2026, 00:00");
 });
 
-test("a download can be unpacked into the packs folder or imported, and is the campaign it was", t => {
+test("a download can be unpacked into the packs folder or imported, and is the campaign it was", { skip: NO_GIT }, t => {
   const { root, out, base } = repo(t), list = Build.buildPacks({ root, out });
   assert.equal(list.uncommittedChanges, false); assert.match(list.commit, /^[0-9a-f]{40}$/);
   const packs = path.join(base, "packs"), data = path.join(base, "data");
@@ -65,7 +71,7 @@ test("a download can be unpacked into the packs folder or imported, and is the c
   for (const p of list.packs) assert.equal(library.fingerprint(path.join(packs, p.id)), p.fingerprint);
 });
 
-test("a build is refused, and leaves nothing behind, when it could not be repeated or would lose something", t => {
+test("a build is refused, and leaves nothing behind, when it could not be repeated or would lose something", { skip: NO_GIT }, t => {
   const { root, git, out } = repo(t), refused = (re, o = {}) => { assert.throws(() => Build.buildPacks({ root, out, ...o }), re); assert.deepEqual(fs.existsSync(out) ? fs.readdirSync(out) : [], []); };
   refused(/outside the repository/, { out: path.join(root, "dist") });
   refused(/no official campaign three \(there are one, two\)/, { only: ["one", "three"] });
