@@ -95,7 +95,7 @@ body.ui-new #join .ui-part { max-width: 720px; }
 body.ui-new #join .ui-part h2 { margin: 20px 0 6px; font-size: var(--fs-title); }
 body.ui-new #join .ui-part .ui-row > p { margin: 0; }
 body.ui-new #join .ui-part .hint, body.ui-new #join #uiBuilders > .hint { margin: 6px 0; font-size: var(--fs-field); text-align: left; }
-body.ui-new #join #uiBuilders a, body.ui-new #join #uiTv { display: inline-flex; align-items: center; min-height: var(--target-player); }
+body.ui-new #join #uiBuilders a, body.ui-new #join .ui-part a { display: inline-flex; align-items: center; min-height: var(--target-player); }
 body.ui-new #join .ui-part .ui-items li > .ui-name { font-weight: 600; }
 /* the dashboard: Start and Your games together in Play, the campaigns alone in Create; the section menu stands for its tabs */
 body.ui-new #join #dashboard > h2, body.ui-new #join #dashboard .dash-tabs { display: none; }
@@ -104,6 +104,11 @@ body.ui-new #join[data-ui-view=play] #dashboard > :is([data-dash-panel=start], [
 body.ui-new #join[data-ui-view=play] #dashboard > [data-dash-panel=create] { display: none; }
 body.ui-new #join[data-ui-view=create] :is(.join-strip, #playChoice, #joinMsg, #dashRunning) { display: none; }
 
+/* by touch every control of the first screen is a full target, the small ones of the dashboard too */
+@media (pointer: coarse), (max-width: 900px) {
+  body.ui-new #join :is(button, summary, select, input:not([type=checkbox], [type=radio])) { min-height: var(--target-player); }
+  body.ui-new #join #dashboard .dash-list :is(button, summary) { display: inline-flex; align-items: center; }
+}
 @media (max-width: 900px) {
   body.ui-new .ui-page { flex-direction: column; }
   body.ui-new .ui-sections { position: fixed; inset: auto 0 0; z-index: 4; flex-direction: row; gap: 0; width: auto; height: auto; padding: 0 0 env(safe-area-inset-bottom); border-right: 0; border-top: 1px solid var(--line); }
