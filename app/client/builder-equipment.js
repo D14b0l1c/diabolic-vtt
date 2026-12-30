@@ -131,7 +131,7 @@
     const inCategory = c => { const def = E().options.equipmentCategories[c]; if (!def) return []; return arr(cat[def.catalog]).filter(x => Object.entries(def.match).every(([k, v]) => x[k] === v)).map(x => ({ id: x.id, name: x.name })); };
     const item = i => (i.category ? { category: i.category, qty: i.qty, label: (i.qty > 1 ? i.qty + " x " : "") + "any " + title(i.category).toLowerCase(), choices: inCategory(i.category) } : { id: i.id, qty: i.qty, label: (i.qty > 1 ? i.qty + " x " : "") + name(i.id) });
     const group = items => { const list = items.map(item); return { items: list, label: list.map(x => x.label).join(" and ") }; };
-    return { classId, choices: kit.choices.map(c => ({ options: c.options.map(o => ({ key: o.key, ifProficient: o.ifProficient, ...group(o.items) })) })), fixed: group(kit.fixed) };
+    return { classId, className: Core.className(classId), choices: kit.choices.map(c => ({ options: c.options.map(o => ({ key: o.key, ifProficient: o.ifProficient, ...group(o.items) })) })), fixed: group(kit.fixed) };
   }
   // selections: one per choice, { key, picks: [ids for the "any ..." items of that option, in order] }. Adds the chosen and the
   // fixed items to the build; nothing is taken away.
@@ -174,11 +174,12 @@
   }
   function startingHtml(kit, selections) {
     const sel = arr(selections);
-    return `<div class="bd-group"><h4>Starting equipment for a ${esc(title(kit.classId))}</h4><p class="hint">What a new ${esc(title(kit.classId))} sets out with. Choose one from each list, then add it all at once.</p>${
+    if (!kit.choices.length && !kit.fixed.items.length) return `<p class="hint">Nothing says what a new ${esc(kit.className)} sets out with. Add what your DM gives you from the lists below.</p>`; // (a homebrew class may have none)
+    return `<div class="bd-group"><h4>Starting equipment for a ${esc(kit.className)}</h4><p class="hint">What a new ${esc(kit.className)} sets out with. ${kit.choices.length ? "Choose one from each list, then add it all at once." : ""}</p>${
       kit.choices.map((c, i) => { const cur = c.options.find(o => o.key === obj(sel[i]).key) || c.options[0];
         return `<select data-start="${i}" class="bd-select">${c.options.map(o => `<option value="${esc(o.key)}"${o === cur ? " selected" : ""}>${esc(o.label)}${o.ifProficient ? " (if you are trained with it)" : ""}</option>`).join("")}</select>` +
           cur.items.filter(x => x.category).map((x, n) => `<select data-start-pick="${i}" data-n="${n}" class="bd-select" aria-label="${esc(x.label)}">${x.choices.map(o => `<option value="${esc(o.id)}"${o.id === arr(obj(sel[i]).picks)[n] ? " selected" : ""}>${esc(o.name)}</option>`).join("")}</select>`).join(""); }).join("")}
-      <p class="hint">And always: ${esc(kit.fixed.label)}.</p><button type="button" data-start-go="1">Add this starting equipment</button></div>`;
+      ${kit.fixed.items.length ? `<p class="hint">And always: ${esc(kit.fixed.label)}.</p>` : ""}<button type="button" data-start-go="1">Add this starting equipment</button></div>`;
   }
 
   const api = { MAX_ATTUNED, pickers, baseOptions, rows, addItem, setItem, removeItem, settleHands, starting, applyStarting, summaryHtml, rowsHtml, pickersHtml, startingHtml };

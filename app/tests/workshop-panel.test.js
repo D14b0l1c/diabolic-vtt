@@ -70,3 +70,13 @@ test("the page has the panel for the DM only, hidden until the server says there
   const read = f => fs.readFileSync(path.join(__dirname, "../client", f), "utf8"), html = read("index.html");
   assert.match(html, /<details id="workshop" class="dm-only" hidden><\/details>/); assert.match(html, /<script src="workshop\.js"><\/script>/); assert.match(read("app.js"), /WorkshopPanel\.joined\(\)/);
 });
+
+test("a file is taken though the panel was drawn again while it was being looked for, and waits while the lists are read", () => {
+  const field = () => ({ files: [], on: null, addEventListener(type, f) { assert.equal(type, "change"); this.on = f; } }), old = field(), now = field(), sent = [], later = [];
+  const c = { busy: "Reading...", send: f => sent.push(f) };
+  UI.listenForFile({ querySelector: () => old }, c, f => later.push(f)); UI.listenForFile({ querySelector: () => now }, c, f => later.push(f)); // drawn twice
+  old.on(); assert.deepEqual([sent, later], [[], []], "nothing was chosen"); old.files = ["lamps.json"]; old.on(); assert.deepEqual(sent, []); later.shift()(); assert.deepEqual(sent, []);
+  c.busy = ""; later.shift()(); assert.deepEqual([sent, later], [["lamps.json"], []]);
+  now.files = ["more.csv"]; now.on(); assert.deepEqual(sent, ["lamps.json", "more.csv"]);
+  UI.listenForFile({ querySelector: () => null }, c); // while something is being checked there is no such field
+});

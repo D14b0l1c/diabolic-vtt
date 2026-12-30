@@ -8,6 +8,28 @@ function srdLoad() {
   return srdLoading || (srdLoading = Promise.all(SRD_FILES.map(([f, kind]) => fetch(`/srd/${f}.json`).then(r => r.json()).then(a => a.map(e => ({ ...e, _k: kind }))).catch(() => [])))
     .then(all => { srdData = all.flat(); }));
 }
+// What this game has beside the free rules: homebrew, what people added at the table and, for the DM, the campaign's own. Asked for again
+// when the server says that a list has changed (app.js, "rulesCatalog").
+let ownRules = null, ownAsked = null;
+function ownChanged() { const seen = ownRules || ownAsked; ownRules = ownAsked = null; if (seen && $("#lookupQ").value.trim().length > 1) srdSearch(); }
+function ownLoad() {
+  if (ownAsked) return ownAsked;
+  const asked = ownAsked = fetch("/api/rules-catalog?own=1" + (isDM() ? "&role=dm" : ""), { cache: "no-store", headers: typeof connection === "string" && connection ? { "X-Connection": connection } : {} })
+    .then(r => r.json()).then(a => (Array.isArray(a.options) ? a.options : [])).catch(() => []).then(list => { if (ownAsked === asked) { ownRules = list; srdSearch(); } });
+  return asked;
+}
+const OWN_KIND = { race: "Race", class: "Class", background: "Background", feat: "Feat", spell: "Spell", weapon: "Weapon", armor: "Armor", item: "Item", "magic-item": "Magic item", ability: "Rule", condition: "Condition" };
+const OWN_FROM = { homebrew: "homebrew", custom: "your table", campaign: "this campaign" };
+function ownCard(e) {
+  const signed = n => (n >= 0 ? "+" : "") + n, list = (t, v) => Array.isArray(v) && v.length ? t + v.join(", ") : "", price = e.cost && typeof e.cost === "object" ? coin(e.cost) : "";
+  const facts = [e.kind === "spell" && (e.level ? ord(e.level) + "-level " + (e.school || "spell") : (e.school || "") + " cantrip"), e.kind === "spell" && list("", e.classes), e.castingTime && "Casting time: " + e.castingTime,
+    e.kind === "spell" && typeof e.range === "string" && "Range: " + e.range, list("Components: ", e.components), e.duration && "Duration: " + e.duration, list("", e.rarity), e.attunement && "needs attunement", e.category, e.weaponKind, e.damage && e.damage + " " + (e.damageType || ""),
+    Array.isArray(e.range) && "range " + e.range.join("/") + " ft.", list("", e.properties), e.baseAc && "AC " + e.baseAc, e.abilityBonus && Object.entries(e.abilityBonus).map(([k, n]) => signed(n) + " " + k.toUpperCase()).join(", "), e.speed && "speed " + e.speed + " ft.", list("traits: ", e.traits), list("speaks ", e.languages), list("", e.skills), e.hitDie && "d" + e.hitDie + " hit die", e.acBonus && signed(e.acBonus) + " AC", price, typeof e.weight === "number" && e.weight + " lb."]
+    .filter(x => typeof x === "string" && x.trim());
+  const levels = Array.isArray(e.featuresByLevel) ? `<p>${e.featuresByLevel.map(f => esc("Level " + f.level + ": " + f.name)).join("<br>")}</p>` : "";
+  return (facts.length ? `<p>${esc(facts.join(" · "))}</p>` : "") + String(e.text || "").split(/\n{2,}/).filter(Boolean).map(p => `<p>${esc(p)}</p>`).join("") + levels +
+    (Array.isArray(e.manual) && e.manual.length ? `<p class="hint">Not worked out by the app: ${esc(e.manual.join("; "))}.</p>` : "") + (e.dmOnly ? `<p class="hint">Only the DM sees this.</p>` : "");
+}
 const ord = n => n + (["th", "st", "nd", "rd"][n % 100 > 10 && n % 100 < 14 ? 0 : n % 10] || "th");
 const coin = c => c ? `${c.amount} ${c.unit}` : "—";
 const pars = a => (a || []).map(p => `<p>${esc(p)}</p>`).join("");
@@ -52,12 +74,14 @@ const localHtml = hits => hits.length ? `<div class="lk-local">${hits.map(h => `
 function srdSearch() {
   const q = $("#lookupQ").value.trim().toLowerCase(), out = $("#lookupOut");
   if (q.length < 2) { out.innerHTML = ""; return; }
-  const local = localHtml(localHits(q));
+  if (!ownRules) ownLoad();
+  const own = (ownRules || []).filter(e => e.name.toLowerCase().includes(q)).sort((a, b) => b.name.toLowerCase().startsWith(q) - a.name.toLowerCase().startsWith(q)).slice(0, 10);
+  const local = localHtml(localHits(q)) + own.map(e => `<details class="lk" ${own.length === 1 ? "open" : ""}><summary><b>${esc(e.name)}</b> <small>${esc(OWN_KIND[e.kind] || "Rule")}, ${esc(OWN_FROM[e.source] || "homebrew")}</small></summary><div class="note-body">${ownCard(e)}</div></details>`).join("");
   if (!srdData) { out.innerHTML = local + `<p class="hint">Loading the rules...</p>`; return srdLoad().then(srdSearch); }
   const pool = srdData.filter(e => isDM() || e._k !== "Monster");
   const hits = pool.filter(e => e.name.toLowerCase().startsWith(q)).concat(pool.filter(e => !e.name.toLowerCase().startsWith(q) && e.name.toLowerCase().includes(q))).slice(0, 15);
   out.innerHTML = local + (hits.length ? hits.map((e, i) => `<details class="lk" ${hits.length === 1 && !local ? "open" : ""}><summary><b>${esc(e.name)}</b> <small>${e._k === "Monster" ? "Free-rules monster" : e._k}</small></summary><div class="note-body">${srdCard(e)}</div></details>`).join("")
-    : local ? "" : `<p class="hint">Nothing with that name in the free rules.</p>`);
+    : local ? "" : `<p class="hint">Nothing with that name in the free rules or in this game.</p>`);
 }
 // a sheet opens; a map becomes the one the DM views; a token on this map is selected, as a click on it would
 $("#lookupOut").addEventListener("click", e => {

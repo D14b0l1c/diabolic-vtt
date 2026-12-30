@@ -106,3 +106,17 @@ test("the DM puts a free-rules monster on the map from its card; a player's scre
     assert.deepEqual(JSON.parse(JSON.stringify(sent)), who === "DM" ? [{ type: "encounter", brew: "srd-5-1:monster:goblin", count: 3, map: "/lairs/hall.png" }] : []);
   }
 });
+
+test("the box finds homebrew and what the table added, says what it is, and asks again when the lists have changed", async () => {
+  for (const who of ["DM", "Ann"]) {
+    const p = page(who), asked = [], settle = () => new Promise(r => setImmediate(() => setImmediate(r)));
+    let options = [{ id: "hb-x:ability:falling-lamp", kind: "ability", name: "Falling <Lamp>", source: "homebrew", text: "It falls.\n\nDC 12." }, { id: "hb-x:race:lampkin", kind: "race", name: "Lampkin", source: "homebrew", abilityBonus: { dex: 2 }, speed: 25, text: "" }];
+    p.ctx.fetch = url => { asked.push(url); return Promise.resolve({ json: () => Promise.resolve(url.startsWith("/api/") ? { options } : []) }); };
+    p.type("lamp"); await settle(); await settle();
+    assert.deepEqual(asked.filter(u => u.startsWith("/api/")), ["/api/rules-catalog?own=1" + (who === "DM" ? "&role=dm" : "")]);
+    assert.match(p.out.innerHTML, /<b>Falling &#60;Lamp&#62;<\/b> <small>Rule, homebrew<\/small>/); assert.match(p.out.innerHTML, /<p>It falls\.<\/p><p>DC 12\.<\/p>/); assert.match(p.out.innerHTML, /Lampkin<\/b> <small>Race, homebrew[\s\S]*\+2 DEX · speed 25 ft\./);
+    options = [{ id: "custom:item:lamp-oil", kind: "item", name: "Lamp Oil", source: "custom" }]; vm.runInContext("ownChanged()", p.ctx); await settle(); await settle();
+    assert.match(p.out.innerHTML, /Lamp Oil<\/b> <small>Item, your table/); assert.doesNotMatch(p.out.innerHTML, /Lampkin/);
+    p.type("zzz"); assert.match(p.out.innerHTML, /Nothing with that name in the free rules or in this game/);
+  }
+});

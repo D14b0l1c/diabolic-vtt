@@ -1626,7 +1626,19 @@
             "name": "text",
             "in": "query",
             "required": false,
-            "description": "1: include rules text.",
+            "description": "1: include rules text. own: only that of entries that are not from the free rules.",
+            "schema": {
+              "enum": [
+                "1",
+                "own"
+              ]
+            }
+          },
+          {
+            "name": "own",
+            "in": "query",
+            "required": false,
+            "description": "1: everything this game has beside the free rules, of every kind and with its text. The players' answer leaves out the campaign's own entries and the rules to look up (kind `ability`), which can tell the story.",
             "schema": {
               "enum": [
                 "1"
@@ -1636,7 +1648,7 @@
         ],
         "responses": {
           "200": {
-            "description": "`{\"kinds\":[...]}` without `kind`, else `{\"kind\",\"options\":[...]}`.",
+            "description": "`{\"kinds\":[...]}` without `kind`, else `{\"kind\",\"options\":[...]}`; `{\"options\":[...]}` with `own`.",
             "content": {
               "application/json": {
                 "schema": {

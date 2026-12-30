@@ -1744,7 +1744,7 @@ function rulesCatalog() { // rebuilt when a custom entry changes or the campaign
   }
   return rulesCache.cat;
 }
-// GET /api/rules-catalog[?kind=weapon][&text=1][&role=dm] and GET /api/rules-catalog/entry?id=srd-5-1:weapon:longsword[&role=dm].
+// GET /api/rules-catalog[?kind=weapon][&text=1][&role=dm], ?own=1[&role=dm] and GET /api/rules-catalog/entry?id=srd-5-1:weapon:longsword[&role=dm].
 // role=dm asks for the entries marked for the DM only, which are left out without it. route() drops it first when the request
 // is not the DM's: in protected mode, and on a trusted table with a DM passphrase or a game with a DM key. With none it is the honour system.
 function rulesCatalogRoute(p, query) {
@@ -1754,9 +1754,12 @@ function rulesCatalogRoute(p, query) {
     return entry ? [200, entry] : [404, { error: { code: "NO_ENTRY", message: "No such entry" } }];
   }
   const kind = query.get("kind");
+  // What Find adds to the free rules (client/lookup.js). A player's screen does not get what would tell the story: rules to look up hold
+  // traps and poisons too, and the campaign's own things are found by playing.
+  if (query.get("own") === "1") return [200, { options: RulesCatalog.KINDS.flatMap(k => cat.list(k, { role, text: true })).filter(o => o.source !== "srd" && (role === "dm" || (o.source !== "campaign" && o.kind !== "ability"))) }];
   if (!kind) return [200, { kinds: cat.kinds({ role }) }];
   if (!RulesCatalog.KINDS.includes(kind)) return [400, { error: { code: "UNKNOWN_KIND", message: "Unknown kind" } }];
-  return [200, { kind, options: cat.list(kind, { role, text: query.get("text") === "1", replaced: query.get("replaced") === "1" }) }];
+  return [200, { kind, options: cat.list(kind, { role, text: query.get("text") === "own" ? "own" : query.get("text") === "1", replaced: query.get("replaced") === "1" }) }];
 }
 try { rulesCatalog(); } catch (e) { console.error("rules catalog unavailable", e.message); } // report a bad campaign pack at start
 // What the derived-sheet engine reads for a sheet with a build: the SRD files as they are, plus the campaign's and the table's
@@ -1765,7 +1768,7 @@ let deriveCache = { cat: null, out: null };
 function deriveCatalogs() {
   const cat = rulesCatalog();
   if (deriveCache.cat !== cat) {
-    const extras = BuildSheet.EXTRA_KINDS.flatMap(kind => cat.list(kind, { role: "dm", replaced: true }).filter(o => o.source !== "srd"));
+    const extras = BuildSheet.EXTRA_KINDS.flatMap(kind => cat.list(kind, { role: "dm", replaced: true, text: "own" }).filter(o => o.source !== "srd"));
     deriveCache = { cat, out: BuildSheet.catalogsFor(srdFiles, extras) };
   }
   return deriveCache.out;
@@ -1789,7 +1792,7 @@ function contentTold() {
     if (told[sh.id] === key) continue;
     told[sh.id] = key;
     const gone = [...new Set((JSON.stringify(sh.build).match(/"hb-[a-z0-9-]+:[a-z-]+:[a-z0-9-]+"/g) || []).map(x => x.slice(1, -1)))].filter(id => !rulesCatalog().get(id, { role: "dm" }));
-    notes.push({ sheet: sh, text: `The rules or homebrew of this game are not the same as when the sheet of ${sh.name} was last worked out. At its next change: ${changes.slice(0, 12).join(", ")}${changes.length > 12 ? " and " + (changes.length - 12) + " more" : ""}.${gone.length ? " Not in this game any more: " + gone.slice(0, 6).map(id => id.split(":")[2].replace(/-/g, " ")).join(", ") + "." : ""}` });
+    notes.push({ sheet: sh, text: `The rules or homebrew of this game are not the same as when the sheet of ${sh.name} was last worked out. At its next change: ${changes.slice(0, 12).join(", ")}${changes.length > 12 ? " and " + (changes.length - 12) + " more" : ""}.${gone.length ? " Not in this game any more: " + gone.slice(0, 6).map(id => (id.startsWith(HomebrewBuilder.NAMESPACE + ":") ? id.replace(/-[a-z0-9]{6}$/, "") : id).split(":")[2].replace(/-/g, " ")).join(", ") + "." : ""}` });
   }
   for (const id of Object.keys(told)) if (!state.sheets.some(sh => sh.id === id)) delete told[id];
   if (Object.keys(told).length) state.contentTold = told; else delete state.contentTold;
