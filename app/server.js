@@ -5456,13 +5456,21 @@ function canStrike(m, h, grid) {
   return monsterNumbers(m).attacks.some(x => d <= ((x.kind === "ranged" ? x.range : x.reach) || 5)) && overLine(m, h);
 }
 // anyway: as if nobody stood in the way (whether there is a way at all, not whether a square is free now)
+// Whether a step onto this square takes a hero out of the room: a walk up to a monster goes round the ways out, so that nobody
+// leaves the fight by attacking. A monster takes no way out, so it may stand in one.
+function wayOutAt(t, grid) {
+  if (!t.sheetId || typeof exitData !== "function") return () => false;
+  const sq = grid.squareSizePx ?? grid.width / grid.squaresAcross, half = { x: sq / grid.width / 2, y: sq / grid.height / 2 };
+  const exits = (exitData() || { exits: [] }).exits.filter(e => e.map === t.map);
+  return at => exits.some(e => MapExits.over(e, at, half));
+}
 function pathTo(t, target, reach, squares, grid, anyway, lined, clearWay) { // lined: only a square it can strike from will do; clearWay: over free squares only
   const others = anyway ? [] : state.tokens.filter(o => o.map === t.map && o !== t && !o.hidden && standing(o));
-  const wall = moveBlocker(t), onLine = wallLineAt(t, grid);
+  const wall = moveBlocker(t), onLine = wallLineAt(t, grid), leaves = wayOutAt(t, grid);
   return EncounterPlay.walk({ from: t, grid, squares, near: target,
     done: at => EncounterPlay.feet(t.afloat || target.afloat ? { ...t, ...at } : { ...at, size: t.size }, target, grid) <= reach && (!lined || overLine({ ...t, ...at }, target)),
     free: at => !others.some(o => overlaps(at, t.size || 1, o, grid)) && !onLine(at),
-    blocked: (from, to) => wall({ x: from.x, y: from.y }, to) || (!!clearWay && others.some(o => overlaps(to, t.size || 1, o, grid))) });
+    blocked: (from, to) => leaves(to) || wall({ x: from.x, y: from.y }, to) || (!!clearWay && others.some(o => overlaps(to, t.size || 1, o, grid))) });
 }
 // The squares of this turn's walk on the whole way round the walls to the first of these heroes it can get to. That way may
 // lead away from them at first. null: there is no way to any of them; []: there is one, and no square to stop on now.
@@ -11214,7 +11222,9 @@ function walkRoute(t, goal, near, every, strict) {
   const taken = new Set(state.tokens.filter(o => o !== t && o.map === t.map && !o.hidden && !(o.hp <= 0 && !o.sheetId) && !friend(o)).map(o => key(cellOf(o))));
   // the squares of the other ways out are walked round: a hero on the way somewhere does not leave by accident
   // (a square is in a way out exactly as a move into it is judged: MapExits.over with half a square)
-  const half = { x: dx / 2, y: dy / 2 }, data = exitData(), others = (data ? data.exits : []).filter(e => e.map === t.map && !MapExits.over(e, goal, half));
+  // (up to a monster standing in a way out too: the hero walks up to it and stays in the fight)
+  const toFoe = near && state.tokens.some(o => o.map === t.map && !o.hidden && isFoeToken(o) && Math.hypot(o.x - goal.x, o.y - goal.y) < 1e-6);
+  const half = { x: dx / 2, y: dy / 2 }, data = exitData(), others = (data ? data.exits : []).filter(e => e.map === t.map && (toFoe || !MapExits.over(e, goal, half)));
   const leaves = cell => { const p = mid(cell); return others.some(e => MapExits.over(e, p, half)); };
   // beside it: first a free square next to it with nothing between (a wall, a rail); where what is asked for stands walled
   // in (a relic on its pedestal), any free square next to it; and where none can be walked to, the nearest within two squares
