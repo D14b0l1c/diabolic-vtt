@@ -6,6 +6,10 @@ Campaign packs have their own versions and notes in their folders under `campaig
 
 ## [Unreleased]
 
+### Added
+
+- **Community homebrew** ([collections](homebrew/README.md)): magic items, spells, creatures and more by Icearrow Games, Dungeon Masters Lair and The Forgotten Guild, included with their permission, as files for the Homebrew panel. The work belongs to its creators.
+
 ### Fixed
 
 - **Monsters move at their own speed:** a monster that plays its own turn walks as far as its stat block says. In the Halloween campaign every monster walked 30 feet; now a Zombie walks 20 and a Black Cat 40.
@@ -14,17 +18,31 @@ Campaign packs have their own versions and notes in their folders under `campaig
 - **Without a DM** a lair's fight starts when its creatures are near the heroes. In a large dark lair it was over after the first initiative roll, and everybody had to roll again.
 - **Defeated monsters** that still lie on the map get no turn when the DM rolls initiative with the buttons.
 - **After a death save** the banner says that the turn can be ended, instead of asking for the roll again.
+- **The region map on the Map Builder's own page** stopped working as soon as it had a place: no map, no outlines, and a way could not be set up.
+- **A hero who stands on a marker can be dragged away again.** A hero who had come by a way of a region map stood under the marker of the way back, and could not be moved with the mouse or a finger. The same goes for lights and for things that lie on the map.
+- **A locked door offers what the hero can try** (force it, pick the lock, cast Knock). The buttons had stopped appearing.
+- **The drawing page opens on the room you are looking at**, when that room was drawn there, and not on the last one of the list.
+- **The next step no longer opens a card each time a way of a region map comes into sight** or goes out of it.
 - **Add or change while you play:** the game no longer takes a DM who works in the Campaign Creator or a map editor for one who has gone. After a minute it went on by itself and could end the DM's fight.
 - **Open in the Map Builder** in a Create session shows the building tools at once, not Play.
 - **Save settings** with nothing changed no longer gives an error in a game of the Halloween campaign, and a description written there is offered under **See what is different**.
+- **Everyone rests** and **Offer a long rest** tell the DM what came of it: who rested or was asked, and for each of the others why not (in a fight, no place to rest, down, or no player at a screen). Before, the words were never shown, so on a road the button seemed to do nothing.
+- **Build an encounter** and **Scaling and difficulty** wait for the DM's connection when they are opened while the page is still connecting, and offer **Try again** after a refusal. Before, the dialog stayed on "DM connection required".
+- The scaling dialog's messages stay in sight when it is scrolled down, say what is wrong with dice in plain words ("Write the dice like 1d4"), and the words of a build say what the difficulty did to the dice.
+- A difficulty's limit per hero takes "1,5" as well as "1.5" and refuses what is no number. Before, that was kept as no limit.
+- The monster panel shows the hit points, to hit and damage that scaled creatures on the map fight with, with their rolls, above the monster's own numbers.
 - **Resume** with the DM key typed on another device works while a game is open that players started without a DM.
 - **Back to the guide** no longer lies over the Campaign Creator.
+- **Monsters added to a campaign can be placed:** one without a picture did nothing when **Place one** was pressed; it now goes down as its letter. In Winter Wonderland and Halloween copies, monsters you add are in the list on every map. The Monster Builder says where to find them.
+- **Pasted stat blocks** ([what can be read](docs/monster-builder.md#import-and-export)) copied from a website, from homebrew editors or in the newer layout are read with their challenge, saving throws, defenses and attacks. Bonus actions stand on their own, and lair actions no longer run into other entries.
+- **A PDF's monster** whose armor class stands under its label is no longer left out.
+- **After an update** a page no longer works with the rules of the version before for up to five minutes.
 
 ## [1.1.0] - 2026-12-30
 
 ### Added
 
-- **New screens, being built** ([how](docs/new-interface.md)): with `NEW_UI=1` (`DVTT_NEW_UI=1` in `.env`) each browser can choose **Try the new screens** and go back at any time. Off by default. So far the first screen has five sections (Home, Play, Create, Library, Settings), with joining, starting and the saved games in Play and the builders in Create; in a game the screens are the present ones.
+- **New screens, being built** ([how](docs/new-interface.md)): with `NEW_UI=1` (`DVTT_NEW_UI=1` in `.env`) every browser gets them, and **Back to the old screens** is remembered in each browser. Off by default. So far the first screen has five sections (Home, Play, Create, Library, Settings), with joining, starting and the saved games in Play and the builders in Create; in a game the screens are the present ones.
 - **Resting where the campaign allows it** ([how](docs/campaign-authoring.md#resting-and-hard-fights)): a campaign can say where the heroes may take a short or a long rest and which rooms must be cleared first, with a DM or without one; the DM's **Everyone rests** and **Offer a long rest** keep to it too. Winter Wonderland does. Players have a **Short rest** button under **My hero**, and are told why when a place is not safe.
 - **A warning before a hard fight:** where the campaign says so, the players are told who is hurt and choose to go on, rest first or wait. Resting is always the players' choice.
 - **Monster scaling** ([how](docs/monster-scaling.md)), off until a DM turns it on: any monster, of the free rules, a campaign, homebrew or your own, can follow the party's level, share one budget, or be changed by a difficulty (Story, Standard, Hard, or your own numbers). Recommended numbers for levels 1 to 20 are filled in for you to change. The original is never changed, and a creature keeps its numbers once its fight has begun. The Monster Builder has a **Scaling** tab, and the scaling goes with a monster's file. A map can keep an encounter with dice of its own, which comes when the first heroes get there, also without a DM. In the Campaign Creator and the Map Builder both are set for every new game of a campaign.
@@ -125,6 +143,11 @@ Campaign packs have their own versions and notes in their folders under `campaig
 
 ### Fixed
 
+- Spells you made yourself work like those of the free rules when they are cast: **What does it do?** shows their text, and the damage, the saving throw and the spell attack filled in count, under **My hero** and in a fight. Before, they were only named and used up a spell slot.
+- **Find** also finds the homebrew and the things added at the table that this game has. Traps, poisons, diseases, campaign rules and story texts could be read nowhere before. Rules to look up are found by the DM only, for they may be a trap.
+- The character builder calls a homebrew class by its name and no longer by the id it was given, says so when a class has no starting equipment, and marks a homebrew path or background as homebrew once it is chosen too.
+- A file chosen to bring in homebrew is no longer ignored when the panel was drawn again meanwhile.
+- "+2 Dexterity, +1 Wisdom" is understood for the ability scores of a race, like "Dexterity +2, Wisdom +1".
 - A hero killed by damage is said to have fallen: when one blow leaves as much damage over as the hero's hit point maximum, or damage to a hero at 0 hit points is the third failed death save, the table reads "has fallen" and no longer "is knocked down" or nothing. A hero who only drops to 0 is still knocked down, and a game without a DM, where a fallen hero is helped up again, reads as before.
 - The summoned villain takes fire, acid and radiant damage by his own rules whoever deals it: an improvised action (**Try Something Cool**) and a helper a hero called (a guardian, an elemental) now keep his wounds open with fire or acid and do double radiant damage in the light, as attacks and area spells did.
 - With one code for everybody (`ONE_CODE=1`), the server's first game also has one DM at a time: only the screen that holds the DM's place is taken for the DM.

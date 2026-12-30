@@ -141,6 +141,8 @@ test("the page is made of files that are there, and is offered only where the ma
   const dir = path.join(__dirname, "..", "client"), html = fs.readFileSync(path.join(dir, "maps.html"), "utf8"), f = await host(t);
   const parts = [...html.matchAll(/<(?:script src|link rel="stylesheet" href)="([^"]+)"/g)].map(m => m[1]); assert.ok(parts.length > 20);
   for (const p of parts) assert.equal((await fetch(new URL(p, f.base + "/maps.html"))).status, 200, p);
+  // what the region map page asks other files for is loaded before it: without region-map.js it stopped as soon as a place was there
+  for (const n of ["region-map.js", "/engine/atlas.js"]) assert.ok(parts.includes(n) && parts.indexOf(n) < parts.indexOf("region-builder.js"), n);
   assert.match(fs.readFileSync(path.join(dir, "index.html"), "utf8"), /<p[^>]*id="toMaps" hidden><a href="maps.html">/);
   assert.equal((await f.ok("GET", "/api/games/running")).mapBuilder, true);
   const off = await apiFixture(t, { env: { MAP_BUILDER: "0" } }); assert.equal((await (await off.get("/api/games/running")).json()).mapBuilder, undefined);

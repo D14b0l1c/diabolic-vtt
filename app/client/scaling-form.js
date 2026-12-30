@@ -20,6 +20,13 @@
     if (field === "damageDice") { const m = /^(\d{1,3})\s*d\s*(\d{1,3})$/i.exec(t); return m ? { count: Number(m[1]), sides: Number(m[2]) } : t; }
     return /^[+-]?\d+$/.test(t) ? Number(t) : t;
   }
+  // A share of what a monster or a difficulty has: "130" or "130%" is 1.3. How many may come for each hero: "1.5" or "1,5"; empty or 0 is no limit.
+  // Something else is refused in words, and nothing is kept.
+  function share(text) { const m = /^(\d{1,4})\s*%?$/.exec(String(text).trim()), n = m ? Number(m[1]) / 100 : 0; if (n >= 0.25 && n <= 4) return n; throw Error("This is a whole number from 25 to 400 percent, like 130."); }
+  function perHero(text) {
+    const t = String(text).trim().replace(",", "."), n = t === "" ? 0 : /^\d{1,2}(\.\d{1,2})?$/.test(t) ? Number(t) : NaN; if (n === 0 || (n >= 0.25 && n <= 10)) return n;
+    throw Error("This is how many may come for each hero, from 0.25 to 10, like 1.5. Leave it empty for no limit.");
+  }
   const shown = v => v === undefined ? "" : v === null ? "original" : typeof v === "object" ? v.count + "d" + v.sides : String(v);
   const read = (row, path) => path.reduce((o, k) => (o && typeof o === "object" ? o[k] : undefined), row);
   function write(row, path, v) { // an object that is left empty goes
@@ -141,5 +148,5 @@
     const p = Spawn.preview(r.spawn, { heroes, level, times, most }); if (p.minimum === p.maximum) return `<p class="hint">${heroes} ${heroes === 1 ? "hero" : "heroes"}: always ${p.minimum}.</p>`;
     return `<div class="sc-chances"><p class="hint">${heroes} ${heroes === 1 ? "hero" : "heroes"}, level ${level}: ${p.minimum} to ${p.maximum}, on average ${p.average.toFixed(2)}.</p><ul>${p.chances.map(([n, c]) => `<li><span>${n}</span><meter min="0" max="1" value="${c}">${percent(c)}</meter><span>${percent(c)}</span></li>`).join("")}</ul></div>`;
   }
-  return Object.freeze({ mount, table, parse, shown, write, plainLevels, spawnHtml, readSpawn, spawnPreview, simple, percent });
+  return Object.freeze({ mount, table, parse, share, perHero, shown, write, plainLevels, spawnHtml, readSpawn, spawnPreview, simple, percent });
 });

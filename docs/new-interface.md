@@ -7,19 +7,20 @@ the present ones.**
 
 ## Trying it
 
-It is off unless the server is started with `NEW_UI=1` (`DVTT_NEW_UI=1` in `.env` with Docker Compose). Then the first screen,
-**Settings** in a game and the end of each builder's page have **Try the new screens**. The choice is kept in that browser
-alone: one person can try them while everybody else plays on the old ones. **Back to the old screens** is in the same places,
-and `?ui=old` after the address leads back as well, also when a new screen does not work. Changing loads the page again; in a
-game, join it again as after any reload.
+It is off unless the server is started with `NEW_UI=1` (`DVTT_NEW_UI=1` in `.env` with Docker Compose). Then every browser gets
+the new screens straight away. The first screen's **Settings**, **Settings** in a game and the end of each builder's page have
+**Back to the old screens**. That choice is kept in that browser alone, so one person can stay on the old screens while
+everybody else uses the new ones; **Try the new screens** in the same places undoes it. `?ui=old` after the address leads back
+as well, also when a new screen does not work. Changing loads the page again; in a game, join it again as after any reload.
 
-Nothing about a game depends on the choice. The server's addresses, the rights and the saved games are the same.
+Nothing about a game depends on the choice. The server's addresses, the rights and the saved games are the same. A server
+started without `NEW_UI=1` has the present screens only.
 
 ## How it is built
 
 - **Without the switch nothing of it is there.** Every page is sent byte for byte as it is in `app/client/`, and the files in
   `app/client/shell/` answer 404. With it, `engine/new-ui.js` adds one script, `shell/choice.js`, as the last of the five pages.
-- **`shell/choice.js`** offers the choice, and loads the rest only in a browser that chose the new screens.
+- **`shell/choice.js`** loads the rest, unless this browser went back to the old screens, and offers the way back and forth.
 - **`shell/places.js`** says where every present panel goes, for the DM and for a player. Panels move whole, with their ids, so
   the scripts that find a control by its id keep working.
 - **`shell/parts.js`** has the [shared parts](ui-design-system.md#parts-of-the-new-screens) every new screen is made of. With the switch on,

@@ -22,7 +22,7 @@
     for (const k of Object.keys(s)) if (!KNOWN[s.mode].includes(k)) findings.push({ severity: "warning", code: "UNKNOWN_FIELD", path: p + k.slice(0, 40), message: "Not kept: a rule of this kind has no such field." });
     if (s.mode === "fixed") { if (whole(s.count, 0, MOST)) out.count = s.count; else err(p + "count", "How many is a whole number from 0 to " + MOST + "."); }
     else {
-      if (record(s.dice) && whole(s.dice.count, 1, 20) && SIDES.includes(s.dice.sides)) out.dice = { count: s.dice.count, sides: s.dice.sides }; else err(p + "dice", "The dice are { count: 1 to 20, sides: one of " + SIDES.join(", ") + " }.");
+      if (record(s.dice) && whole(s.dice.count, 1, 20) && SIDES.includes(s.dice.sides)) out.dice = { count: s.dice.count, sides: s.dice.sides }; else err(p + "dice", "Write the dice like 1d4: 1 to 20 dice with " + SIDES.join(", ").replace(/, (\d+)$/, " or $1") + " sides.");
       if (["hero", "group"].includes(s.rollPer ?? "group")) out.rollPer = s.rollPer ?? "group"; else err(p + "rollPer", "The dice are rolled per hero or per group.");
       if (whole(s.divisor ?? 1, 1, 10)) out.divisor = s.divisor ?? 1; else err(p + "divisor", "The divisor is a whole number from 1 to 10.");
       if (["total", "each"].includes(s.divide ?? "total")) { if (s.divide === "each") out.divide = "each"; } else err(p + "divide", "What is divided is the total or each die.");

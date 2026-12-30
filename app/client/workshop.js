@@ -348,6 +348,12 @@
   }
 
   // library: see controller. Without it the panel belongs to the game that is open.
+  // The panel may be drawn again while the person is still looking for the file: the field that was pressed is then no longer on the page, but
+  // it is the one that hears of the choice. So each field listens for itself, and a choice made while the lists are being read waits for them.
+  function listenForFile(body, c, later = setTimeout) {
+    const field = body.querySelector('[data-w="file"]'), go = f => (c.busy ? later(() => go(f), 100) : c.send(f));
+    if (field) field.addEventListener("change", () => { if (field.files && field.files[0]) go(field.files[0]); });
+  }
   function mount(doc, { library = null, title = "Homebrew" } = {}) {
     const box = typeof doc.getElementById === "function" ? doc.getElementById("workshop") : null; if (!box || box.dataset.ready || (box.dataset.of === "library" && !library)) return null;
     box.dataset.ready = "1"; box.innerHTML = `<summary><b>${esc(title)}</b></summary><div data-w="body"></div><div data-w="map"></div>`;
@@ -372,6 +378,7 @@
         const answer = body.querySelector('[data-w="said"]'), wrote = answer && answer.value !== answer.defaultValue ? answer.value : null, same = drawn === of; body.innerHTML = HTML(c); const now = fields(); typed = null;
         if (same && old.length) { if (now.length) now.forEach((f, i) => { if (!old[i]) return; if (f.type === "checkbox") f.checked = old[i][1]; else f.value = old[i][0]; }); else typed = old; } // (not drawn while the server is asked)
         const word = body.querySelector('[data-w="said"]'); if (word && wrote !== null) word.value = wrote; drawn = of;
+        listenForFile(body, c);
         const first = c.draft && !c.busy && lastOpen !== c.draft.open && body.querySelector('form[data-d="answers"]'); if (first && lastOpen !== undefined && first.scrollIntoView) first.closest("li").scrollIntoView({ block: "nearest" }); if (!c.busy) lastOpen = c.draft ? c.draft.open : undefined;
         for (const x of body.querySelectorAll("button, input, select, textarea")) if (c.busy) x.disabled = true;
       }
@@ -416,7 +423,6 @@
     });
     box.addEventListener("change", e => {
       const k = e.target.dataset && e.target.dataset.w;
-      if (k === "file") { const f = e.target.files && e.target.files[0]; if (f) c.send(f); }
       if (k === "pick") c.pick(e.target.dataset.source, e.target.value);
     });
     const confirmed = t => window.confirm(t);
@@ -425,7 +431,7 @@
     if (library) c.look();
     return (api.panel = c);
   }
-  const api = { controller, mount, HTML, panel: null };
+  const api = { controller, mount, HTML, listenForFile, panel: null };
   // the DM's screen joined, or joined again: is there a Workshop here?
   api.joined = () => { if (api.panel) api.panel.look(); };
   return api;

@@ -135,7 +135,7 @@
   // ---------- an attack's text ----------
   const DAMAGE = "(\\d+)(?: \\((\\d+d\\d+(?: ?[+-] ?\\d+)?)\\))? ([a-z]+(?: or [a-z]+)*) damage";
   const HEAD = /^(Melee or Ranged|Melee|Ranged) (Weapon|Spell) Attack: ?([+-]\d+) to hit\b,? ?(.*?) ?Hit: ?(.*)$/i;
-  const HIT = new RegExp("^" + DAMAGE + "(?: plus " + DAMAGE + ")?");
+  const HIT = new RegExp("^" + DAMAGE + "(?: plus " + DAMAGE + ")?", "i");
   const tight = s => s.replace(/\s/g, "");
   // { mode: "melee" | "ranged" | "both", spell, toHit, reach?, range?, long?, target, damage?, damageType?, extraDamage?, extraType?, after },
   // or null for a text that is no attack. An attack that deals no damage first has no damage, and its words in after.
@@ -145,7 +145,7 @@
     const target = m[4].replace(/^.*(?:ft\.?|feet),? ?/i, "").replace(/\.$/, "").trim(), hit = HIT.exec(m[5]);
     const out = { mode, spell: /spell/i.test(m[2]), toHit: Number(m[3]), target };
     if (reach) out.reach = Number(reach[1]); if (range) { out.range = Number(range[1]); if (range[2]) out.long = Number(range[2]); }
-    if (hit) { out.damage = tight(hit[2] || hit[1]); out.damageType = hit[3]; if (hit[4]) { out.extraDamage = tight(hit[5] || hit[4]); out.extraType = hit[6]; } }
+    if (hit) { out.damage = tight(hit[2] || hit[1]); out.damageType = hit[3].toLowerCase(); if (hit[4]) { out.extraDamage = tight(hit[5] || hit[4]); out.extraType = hit[6].toLowerCase(); } }
     out.after = (hit ? m[5].slice(hit[0].length) : m[5]).replace(/^\. ?/, "").trim();
     return out;
   }
@@ -164,10 +164,11 @@
   }
 
   // ---------- pasted stat blocks ----------
-  const SIZE_LINE = new RegExp("^(" + SIZES.join("|") + ")\\s+([a-z][^(,]*?)\\s*(?:\\(([^)]*)\\))?\\s*,\\s*(.+)$", "i");
-  const FIELD = [["ac", /^armor class\b:?\s*/i], ["hp", /^hit points\b:?\s*/i], ["speed", /^speed\b:?\s*/i], ["saves", /^saving throws\b:?\s*/i], ["skills", /^skills\b:?\s*/i], ["vulnerabilities", /^damage vulnerabilit(?:ies|y)\b:?\s*/i],
-    ["resistances", /^damage resistances?\b:?\s*/i], ["immunities", /^damage immunit(?:ies|y)\b:?\s*/i], ["conditionImmunities", /^condition immunities\b:?\s*/i], ["senses", /^senses\b:?\s*/i], ["languages", /^languages\b:?\s*/i], ["cr", /^challenge(?: rating)?\b:?\s*/i]];
-  const HEADING = { actions: "actions", reactions: "reactions", "legendary actions": "legendaryActions" };
+  const SIZE_LINE = new RegExp("^(" + SIZES.join("|") + ")(?:\\s+or\\s+(?:" + SIZES.join("|") + "))?\\s+([a-z][^(,]*?)\\s*(?:\\(([^)]*)\\))?\\s*,\\s*(.+)$", "i");
+  const FIELD = [["ac", /^armor class\b\s*:*\s*/i], ["hp", /^hit points\b\s*:*\s*/i], ["speed", /^speed\b\s*:*\s*/i], ["saves", /^saving throws\b\s*:*\s*/i], ["skills", /^skills\b\s*:*\s*/i], ["vulnerabilities", /^damage vulnerabilit(?:ies|y)\b\s*:*\s*/i],
+    ["resistances", /^damage resistances?\b\s*:*\s*/i], ["immunities", /^damage immunit(?:ies|y)\b\s*:*\s*/i], ["conditionImmunities", /^condition immunities\b\s*:*\s*/i], ["senses", /^senses\b\s*:*\s*/i], ["languages", /^languages\b\s*:*\s*/i], ["cr", /^challenge(?: rating)?\b\s*:*\s*/i]];
+  const HEADING = { traits: "traits", actions: "actions", "bonus actions": "actions", reactions: "reactions", "legendary actions": "legendaryActions" };
+  const LAIR = /^(?:lair actions|regional effects|mythic actions)$/i, BONUS = /^\+?\d{1,2}$/, PROFICIENCY = /^proficiency bonus\b\s*:*\s*(?:\+?\d{1,2})?$/i, XP_LINE = /^\(?[\d,]+ ?XP\)?$/i;
   const SMALL = /^(a|an|and|as|at|by|for|from|in|into|of|on|or|the|to|with|per|vs)$/;
   // The name an entry begins with ("Fire Breath (Recharge 5-6)"), or "": its words are capitalized, unlike those of a sentence.
   function entryName(line) {
@@ -177,43 +178,49 @@
   }
   // Answers { monsters: [raw data], findings }: the fields as read, still to be checked.
   function readText(text) {
-    const lines = String(text || "").replace(/\t\r[ \u00a0]*/g, " ").replace(/\r\n?/g, "\n").split("\n").map(l => l.replace(/<br\s*\/?>/gi, " ").replace(/^[\s>#|_-]+(?=[A-Za-z*|0-9])/, "").replace(/\*+|_{2,}/g, "").replace(/\|/g, " ")).map(l => clean(l).replace(/-{2,}/g, "-"))
+    const lines = String(text || "").replace(/\t\r[ \u00a0]*/g, " ").replace(/\r\n?/g, "\n").split("\n").filter(l => !/^\s*(?:\{\{.*|\}\}|\\?column|\\?page|:+)\s*$/i.test(l)).map(l => l.replace(/^[\s>]+/, "").replace(/<br\s*\/?>/gi, " ").replace(/^[\s>#|_-]+(?=[A-Za-z*|0-9])/, "").replace(/\*+|_{2,}/g, "").replace(/\|/g, " ")).map(l => clean(l).replace(/-{2,}/g, "-"))
       .filter(l => l && !/^[-:=\s]+$/.test(l) && !/^(?:(?:\d+ )?System Reference Document 5\.1(?: \d+)?|Monsters \([A-Z]\))$/i.test(l));
     // "Small humanoid (goblinoid)," broken before its alignment
     for (let i = 1; i < lines.length - 1; i++) if (/,$/.test(lines[i]) && SIZE_LINE.test(lines[i] + " x")) lines.splice(i, 2, lines[i] + " " + lines[i + 1]);
     const starts = []; lines.forEach((l, i) => { if (i > 0 && SIZE_LINE.test(l) && lines.slice(i + 1, i + 3).some(x => FIELD[0][1].test(x))) starts.push(i - 1); });
     if (!starts.length) return { monsters: [], findings: [finding("error", "NO_MONSTER", "", "No stat block was found. It starts with the name, then a line like \"Small humanoid (goblinoid), neutral evil\", then Armor Class.")] };
-    return { monsters: starts.map((s, i) => readBlock(lines.slice(s, starts[i + 1]))), findings: starts[0] > 0 ? [finding("warning", "TEXT_SKIPPED", "", "The text above the first stat block was passed over.")] : [] };
+    const findings = starts[0] > 0 ? [finding("warning", "TEXT_SKIPPED", "", "The text above the first stat block was passed over.")] : [], lairs = [];
+    const monsters = starts.map((s, i) => readBlock(lines.slice(s, starts[i + 1]), lairs));
+    if (lairs.length) findings.push(finding("warning", "TEXT_SKIPPED", "", "Lair actions, regional effects and mythic actions are not taken, a monster here has no place for them: " + lairs.slice(0, 8).join(", ") + (lairs.length > 8 ? " and " + (lairs.length - 8) + " more" : "") + "."));
+    return { monsters, findings };
   }
   // A line and the next one: a word broken at its hyphen ("disease-" "curing") is joined again.
   const join = (a, b) => (/[a-z0-9]-$/i.test(a) && /^[a-z]/.test(b) ? a + b : (a + " " + b).trim());
-  function readBlock(lines) {
+  function readBlock(lines, lairs = []) {
     while (lines.length > 2 && !FIELD[0][1].test(lines[2])) lines = [lines[0], join(lines[1], lines[2]), ...lines.slice(3)]; // a kind line of two lines
     const kind = SIZE_LINE.exec(lines[1]), out = { name: lines[0], size: cap(kind[1].toLowerCase()), type: kind[2].trim(), alignment: kind[4].trim() }; if (kind[3]) out.tags = kind[3];
     let i = 2, last = null; const scores = [], head = {};
     for (; i < lines.length; i++) { // the top: fields by their names, the ability table, and lines that carry on the one before
       const l = lines[i], f = FIELD.find(x => x[1].test(l));
-      if (HEADING[l.toLowerCase()]) break;
+      if (HEADING[l.toLowerCase()] || LAIR.test(l)) break;
+      if (PROFICIENCY.test(l)) { if (BONUS.test(lines[i + 1] || "")) i++; continue; } // the table counts it from the challenge
       if (f && head[f[0]] === undefined) { head[f[0]] = l.replace(f[1], ""); last = f[0]; continue; }
       if (scores.length < 6 && /^(?:(?:STR|DEX|CON|INT|WIS|CHA)\b ?)+/i.test(l) || last === "scores" && scores.length < 6) {
         for (const m of l.matchAll(/(\d{1,2})(?: ?\( ?[+-]? ?\d+ ?\))?/g)) if (scores.length < 6) scores.push(Number(m[1])); last = "scores"; continue;
       }
-      if (head.cr !== undefined) break;
+      if (head.cr) { if (/\(/.test(head.cr) || !XP_LINE.test(l)) break; head.cr += " (" + l.replace(/[()]/g, "") + ")"; continue; }
+      if (last === "cr" && !/^[\d/]+\b/.test(l)) break;
       if (last && last !== "scores") head[last] = join(head[last], l); else break;
     }
-    const ac = /^(\d+)\s*(?:\((.*)\))?(.*)$/.exec(head.ac || ""), hp = /^(\d+)\s*(?:\(([^)]*)\))?/.exec(head.hp || ""), cr = /^([\d/]+)\s*(?:\(([\d,]+) ?XP\))?/i.exec(head.cr || "");
+    const ac = /^(\d+)\s*(?:\((.*)\))?(.*)$/.exec(head.ac || ""), hp = /^(\d+)\s*(?:\(([^)]*)\))?/.exec(head.hp || ""), cr = /^([\d/]+)\s*(?:\(([\d,]+) ?XP\b)?/i.exec(head.cr || "");
     if (ac) { out.ac = Number(ac[1]); const note = ac[2] || ac[3].trim(); if (note) out.acNote = note; }
     if (hp) { out.hp = Number(hp[1]); if (hp[2]) out.hitDice = hp[2]; }
     if (cr) { out.cr = cr[1]; if (cr[2]) out.xp = Number(cr[2].replace(/,/g, "")); }
     for (const k of ["speed", "saves", "skills", "vulnerabilities", "resistances", "immunities", "conditionImmunities", "senses", "languages"]) if (head[k]) out[k] = head[k];
     if (scores.length === 6) out.abilities = Object.fromEntries(ABIL.map((k, n) => [k, scores[n]]));
-    let section = "traits", entry = null;
+    let section = "traits", entry = null, bonus = false, cut = false;
     for (; i < lines.length; i++) {
       const l = lines[i], to = HEADING[l.toLowerCase()];
-      if (to) { section = to; entry = null; continue; }
+      if (to) { section = to; entry = null; cut = false; bonus = /^bonus/i.test(l); continue; }
+      if (LAIR.test(l)) { cut = true; if (!lairs.includes(out.name)) lairs.push(out.name); } if (cut) continue;
       // an entry ends with its sentence; a list of spells ends without a full stop
       const ended = !entry || /[.!?:)"']$/.test(entry.text) || /\bspells\b[^.]*:/i.test(entry.text), name = ended ? entryName(l) : "";
-      if (name) { entry = { name, text: l.slice(l.indexOf(name) + name.length + 1).trim() }; (out[section] = out[section] || []).push(entry); }
+      if (name) { entry = { name: bonus && !/bonus action/i.test(name) ? name + " (Bonus Action)" : name, text: l.slice(l.indexOf(name) + name.length + 1).trim() }; (out[section] = out[section] || []).push(entry); }
       else if (entry) entry.text = join(entry.text, l);
       else if (section === "legendaryActions") out.legendaryIntro = join(out.legendaryIntro || "", l);
       else { entry = { name: "Description", text: l }; (out[section] = out[section] || []).push(entry); }
@@ -289,7 +296,7 @@
     if (s.startsWith("%PDF-")) return stop("This is a PDF, which cannot be read here. Open it, select the monster's text, copy it, and paste it in the box.");
     if (s.length > LIMIT.fileChars) return stop("The file is over " + LIMIT.fileChars / 1e6 + " MB.");
     let list = [], skipped = [], findings = [];
-    if (/^[[{]/.test(s)) {
+    if (/^(?:\[|\{(?!\{))/.test(s)) {
       let v; try { v = JSON.parse(s); } catch (e) { return stop("The file looks like JSON but cannot be read: " + clean(e.message).slice(0, 160)); }
       if (Array.isArray(v)) list = v;
       else if (v.format !== undefined) {
@@ -350,8 +357,8 @@
       const save = section !== "traits" && /DC (\d+) (Strength|Dexterity|Constitution|Intelligence|Wisdom|Charisma) saving throw/i.exec(text);
       if (save) {
         w.save = ABILITY[save[2].toLowerCase()]; w.dc = Math.min(40, Math.max(1, Number(save[1]))); if (dc === null) dc = w.dc;
-        const d = new RegExp("saving throw[^.]*?\\b(?:taking|take|or take) (\\d+)(?: \\((\\d+d\\d+(?: ?[+-] ?\\d+)?)\\))? (" + TYPE_WORDS + ") damage", "i").exec(text);
-        if (d) { w.fixedDamage = tight(d[2] || d[1]); w.damageType = d[3].toLowerCase(); w.onSave = /half as much|half the damage|half damage/i.test(text) ? "half" : "none"; }
+        const d = new RegExp("saving throw(?:[^.]*?|\\. (?:On a failed save|On a failure|If it fails)\\b[^.]*?)\\b(?:taking|takes?) (\\d+)(?: \\((\\d+d\\d+(?: ?[+-] ?\\d+)?)\\))? (" + TYPE_WORDS + ") damage", "i").exec(text);
+        if (d) { w.fixedDamage = tight(d[2] || d[1]); w.damageType = d[3].toLowerCase(); w.onSave = /half as much|half (?:the |that )?(?:[a-z]+ )?damage/i.test(text) ? "half" : "none"; }
         const area = areaOf(text), within = /within (\d+) (?:feet|ft)/i.exec(text); if (area || within) w.range = area || within[1] + " ft";
         if (!area && !/\beach\b/i.test(text)) w.targets = 1;
       }

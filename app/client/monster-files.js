@@ -33,8 +33,11 @@
     return { monsters, skipped: entries.filter(e => e.kind !== "monster").map(e => S.clean((e.name || "no name") + " (" + e.kind + ")").slice(0, 100)), findings };
   }
   async function readText(text) {
-    if (!/^\s*[[{\ufeff]/.test(text)) { const { Reader, Formats } = await tools(), lines = Reader.linesOf(text); if (Formats.has(lines)) return { ...taken(Reader.find(lines), [], true), text }; }
-    return { ...S.readFile(text), text: /^\s*[[{\ufeff]/.test(text) ? "" : text };
+    if (/^\s*[[{\ufeff]/.test(text) && !/^\s*\{\{/.test(text)) return { ...S.readFile(text), text: "" };
+    const { Reader, Formats } = await tools(), lines = Reader.linesOf(text); if (Formats.has(lines)) return { ...taken(Reader.find(lines), [], true), text };
+    // stat blocks in the newer layout ("AC 15", "CR 3") are known to the reader of PDFs alone: whichever finds more is right
+    const plain = S.readFile(text); if (plain.findings.some(f => f.code === "FORMAT_UNSUPPORTED")) return { ...plain, text };
+    const other = taken(Reader.find(lines), []); return { ...(other.monsters.length > plain.monsters.length ? other : plain), text };
   }
   async function readPdf(bytes, progress) {
     const { Reader, Formats, Pdf } = await tools(), pages = []; if (bytes.length > Pdf.LIMITS.file) return stop("A PDF may be at most " + MB(Pdf.LIMITS.file) + ".");

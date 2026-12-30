@@ -256,7 +256,7 @@
   }
   // homebrew: installed entries in the shape this list has, by namespace (homebrew-kinds.js has already checked every value).
   const homebrewPacks = groups => Object.entries(groups || {}).map(([namespace, entries]) => pack("local", namespace,
-    entries.map(({ id, collection, ...e }) => packEntry(e, id, { collection }))));
+    entries.map(({ id, collection, ...e }) => packEntry(e, id, collection ? { collection } : {}))));
   const customPack = list => pack("local", NAMESPACES.custom, list.map(({ id, creator, ...e }) => packEntry(e, id, { creator })));
 
   // ---------- custom entries ----------
@@ -369,12 +369,13 @@
       if (e.data.replaced) out.replaced = true;
       if (e.data.creator) out.creator = e.data.creator;
       if (e.data.collection) out.collection = { ...e.data.collection };
-      if (text) out.text = e.data.text;
+      if (text === "own" ? out.source !== "srd" : text) out.text = e.data.text;
       return out;
     }
     const ofKind = (kind, r) => catalog.list({ kind: inner(kind, "x").kind, role: role(r) }).filter(e => e.data.kind === kind);
     // The options of one kind, sorted by name: { id, kind, name, source, ...structured fields }, plus dmOnly: true on entries
-    // only the DM sees and creator on custom entries. Descriptions are left out unless text is asked for.
+    // only the DM sees and creator on custom entries. Descriptions are left out unless text is asked for
+    // ("own": only of what is not from the free rules, whose text everybody has in the files).
     // replaced: also what another entry of the campaign stands in for, marked `replaced`.
     function list(kind, { role: r = "player", text = false, replaced = false } = {}) {
       if (!KINDS.includes(kind)) throw new RangeError("Unknown kind: " + String(kind).slice(0, 40));
