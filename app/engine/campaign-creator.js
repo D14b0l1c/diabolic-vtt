@@ -445,6 +445,9 @@ function noteFacts(text) {
   while (/^- \*\*/.test(lines[0] || "")) lines.shift();
   return { ...out, description: lines.join("\n").trim() };
 }
+// a profile's attacks or powers as the Creator lists them: a campaign may come from anywhere, so what is not a list of records is
+// passed over here; the check of the profile itself (validatePack) says what is wrong with it
+const listOf = v => (Array.isArray(v) ? v : []).filter(record);
 function creatureOf(dir, role, name) {
   const folder = ROLES[role].folder;
   let profile = null; try { profile = JSON.parse(fs.readFileSync(path.join(dir, ...PROFILES.split("/"), name + ".json"), "utf8")); } catch {}
@@ -455,8 +458,8 @@ function creatureOf(dir, role, name) {
   const statBlock = profile && profile.statBlock ? MonsterStatblock.check(profile.statBlock).data : null;
   if (statBlock) note.description = ownText(text);
   const pic = listFiles(path.join(dir, folder, "images"), PICTURE).find(f => f.replace(PICTURE, "").toLowerCase() === (name + " token").toLowerCase());
-  return { role, name, path: folder + "/" + name + ".md", ac: line.ac ?? note.ac, hp: line.hp ?? note.hp, description: note.description, attacks: profile ? (profile.attacks || []).map(a => ({ name: a.name, kind: a.kind, damage: a.fixedDamage, damageType: a.damageType || "", reach: a.reach, range: a.range, bonus: a.bonus })) : [],
-    powers: profile ? (profile.powers || []).map(p => ({ name: p.name, text: p.text || "" })) : [], type: profile && profile.type || note.type, speed: profile && profile.speed || note.speed, senses: profile && profile.senses || note.senses, abilities: profile && profile.abilities || null,
+  return { role, name, path: folder + "/" + name + ".md", ac: line.ac ?? note.ac, hp: line.hp ?? note.hp, description: note.description, attacks: profile ? listOf(profile.attacks).map(a => ({ name: a.name, kind: a.kind, damage: a.fixedDamage, damageType: a.damageType || "", reach: a.reach, range: a.range, bonus: a.bonus })) : [],
+    powers: profile ? listOf(profile.powers).map(p => ({ name: p.name, text: p.text || "" })) : [], type: profile && profile.type || note.type, speed: profile && profile.speed || note.speed, senses: profile && profile.senses || note.senses, abilities: profile && profile.abilities || null,
     attackBonus: line.attack ?? null, saveDc: line.dc ?? null, profile: !!profile, scales: !oneLine(profile), ...(statBlock ? { statBlock } : {}), token: pic ? "/content/" + encodeURI(folder + "/images/" + pic) : null };
 }
 function listCreatures(dir) {

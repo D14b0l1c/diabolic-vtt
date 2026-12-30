@@ -113,6 +113,7 @@ Campaign packs have their own versions and notes in their folders under `campaig
 - Opening another game into which a hero from the Character Builder was waiting to go, at a moment the disk refused the save: the screens of the game left are told and sent away as after any switch. They stayed connected, and what they did landed in the other game. The save is tried again shortly.
 - The DM's lair counterplay list is always the one of the open game's campaign. After a switch of games it could be the list of the game left, when both campaigns' `content/counterplay.json` bore the same file time.
 - **Restore** of a saved-game backup no longer puts each hero's older sheet over the [saved hero](docs/saved-heroes.md) of the server, where another game may have changed it since. The game gets the heroes of the backup; the saved heroes stay as they are.
+- Importing a campaign whose monster profile has attacks or powers that are not a list answered with a server error; it is now refused with words that name the profile.
 - Another DM's copy of a shared pack holds copies of the things in it, so it no longer changes with its owner's things or stops working when they are no longer shared. Stopping to share a thing that a shared pack of yours holds asks first.
 - A token a player puts down is a player token in plain sight: monster, villain, NPC and hidden tokens are the DM's to place, on the server as on the player's screen.
 - A secret roll and the DM's own DM-only lines are sent to the DM's screen alone, also when a player's screen has joined under the DM's name.
