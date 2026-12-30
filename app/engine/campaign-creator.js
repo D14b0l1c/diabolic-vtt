@@ -820,7 +820,7 @@ function putScaling(dir, input) {
   const out = inside(dir, ...SCALING_FILE.split("/"));
   if (input.settings === null) { try { fs.unlinkSync(out); } catch (e) { if (e.code !== "ENOENT") throw e; } return { settings: null }; }
   const { settings, findings } = MonsterScaling.settings(input.settings, EncounterSpawn.validate);
-  if (!settings) { const f = findings.find(x => x.severity === "error"); throw new CreatorError(f.message + (f.path ? " (" + f.path + ")" : ""), "BAD_REQUEST", 400); }
+  if (!settings) { const f = findings.find(x => x.severity === "error"); throw new CreatorError(f.message, "BAD_REQUEST", 400); }
   room(dir, 20000); writeJson(out, settings); return { settings };
 }
 

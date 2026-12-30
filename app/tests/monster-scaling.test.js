@@ -109,6 +109,13 @@ test("scaling travels in a monster file, and a new name for an attack in the bui
   const plain = Block.check(block("Goblin")).data; assert.equal(plain.scaling, undefined); assert.ok(plain.actions.every(a => a.id === undefined), "a monster without scaling is stored as before");
 });
 
+test("a difficulty's own numbers: percent with or without its sign, a decimal comma, and what is no number is refused, never kept as no limit", () => {
+  assert.deepEqual([Form.share("130"), Form.share(" 130% "), Form.share("25"), Form.share("400")], [1.3, 1.3, 0.25, 4]);
+  for (const t of ["", "abc", "24", "401", "1.3", "-50"]) assert.throws(() => Form.share(t), /25 to 400 percent/, t);
+  assert.deepEqual([Form.perHero("2"), Form.perHero("1.5"), Form.perHero("2,5"), Form.perHero(""), Form.perHero("0")], [2, 1.5, 2.5, 0, 0]);
+  for (const t of ["abc", "11", "0.1", "-1", "1.555"]) assert.throws(() => Form.perHero(t), /0\.25 to 10/, t);
+});
+
 test("the form reads what is typed", () => {
   assert.deepEqual([Form.parse("damageDice", "2D6"), Form.parse("maxHp", " 0 "), Form.parse("maxHp", "Original"), Form.parse("maxHp", ""), Form.parse("maxHp", "ten")], [{ count: 2, sides: 6 }, 0, null, undefined, "ten"]);
   const row = {}; Form.write(row, ["attacks", "bite", "attackBonus"], 3); assert.deepEqual(row, { attacks: { bite: { attackBonus: 3 } } }); Form.write(row, ["attacks", "bite", "attackBonus"], undefined); assert.deepEqual(row, {});

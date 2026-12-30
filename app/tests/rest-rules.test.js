@@ -155,6 +155,15 @@ test("with a DM at the table the same places hold for players and for the DM's r
   assert.equal(await told(f, dm, "rest"), "Fully rested: Hero A. Not Hero B: " + ROAD);
   await until("Hero A has slept", () => f.hero(A).hp === 40);
   assert.equal(dm.state().sheets.find(h => h.id === B).hp, 5);
+  // one who is down cannot choose: the DM reads why nobody was asked, and that the other button works
+  await f.dm({ type: "sheetHp", id: A, mode: "damage", amount: 40 }); await f.sync(dm);
+  assert.equal(await told(f, dm, "offer"), "Nobody was asked. Not Hero A: down, and cannot choose. Not Hero B: " + ROAD + " Everyone rests works without asking.");
+  await told(f, dm, "rest"); await until("up again", () => f.hero(A).hp === 40);
+  // in a fight and on the road: each with its own reason
+  await f.dm({ type: "add", name: "Goblin", kind: "monster", url: "/minion.svg", map: HALL, x: 0.9, y: 0.1, hp: 9, hpMax: 9 }); await f.dm({ type: "initRoll", map: HALL }); await f.sync(dm);
+  assert.ok(dm.state().init[HALL], "a fight is on");
+  assert.equal(await told(f, dm, "rest"), "Nobody can take a long rest where they are. Not Hero A: in a fight. Not Hero B: " + ROAD);
+  await f.dm({ type: "initEnd", map: HALL }); for (const k of dm.state().tokens.filter(k => k.name === "Goblin")) await f.dm({ type: "remove", id: k.id }); await f.sync(dm);
   // an offer taken along to a place without rest is asked by the rule again, where the hero stands when they answer
   await f.dm({ type: "sheetHp", id: A, mode: "damage", amount: 10 });
   assert.match(await told(f, dm, "offer"), /^Asked: Hero A\./);

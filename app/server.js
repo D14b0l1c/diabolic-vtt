@@ -12328,7 +12328,7 @@ function scalingAction(a) {
   if (a.type === "scalingSet") {
     const all = plainRecord(state.scaling) ? state.scaling : {}, maps = plainRecord(all.maps) ? all.maps : {}; let settings = null;
     if (!["game", "map"].includes(a.scope)) throw Error("scope is game or map."); if (a.scope === "map" && !validMap(a.map)) throw Error("Choose a map.");
-    if (a.settings !== null) { const r = MonsterScaling.settings(a.settings, EncounterSpawn.validate); if (!r.settings) { const f = r.findings.find(x => x.severity === "error"); throw Error(f.message + (f.path ? ` (${f.path})` : "")); } settings = r.settings; }
+    if (a.settings !== null) { const r = MonsterScaling.settings(a.settings, EncounterSpawn.validate); if (!r.settings) { const f = r.findings.find(x => x.severity === "error"); throw Error(f.message); } settings = r.settings; }
     if (settings && a.scope === "map" && !Object.hasOwn(maps, a.map) && Object.keys(maps).length >= MonsterScaling.LIMIT.maps) throw Error(`Settings are kept for ${MonsterScaling.LIMIT.maps} maps at most.`);
     const next = { schemaVersion: MonsterScaling.SCHEMA, ...(a.scope === "game" ? (settings ? { game: settings } : {}) : all.game ? { game: all.game } : {}), maps: Object.fromEntries([...Object.entries(maps).filter(([k]) => !(a.scope === "map" && k === a.map)), ...(a.scope === "map" && settings ? [[a.map, settings]] : [])]) };
     if (!Object.keys(next.maps).length) delete next.maps; if (next.game || next.maps) state.scaling = next; else delete state.scaling;
@@ -12389,7 +12389,7 @@ function scaledEncounter(a, who) {
         if (p) CreatureProfiles.lock(t, p, { L, heroes }); else { const s = Scaling.build(profileOf(src.base.name).data, L); t.hpMax = t.hp = s.hp; }
       }
       const t = placed.at(-1), n = t.stat ? CreatureProfiles.stats(packProfileFor(t), L, { heroes }) : null;
-      said.push(`${came.count} × ${first.name} (${EncounterSpawn.words(rule)}${came.rolls.length ? ": " + came.rolls.join(", ") : ""}; each ${t.hpMax} HP${n ? `, AC ${n.ac}, ${CreatureProfiles.sign(n.atk || 0)} to hit, ${n.dmg || "no attack"}` : ""}${use ? ", scaled" : ""})`);
+      said.push(`${came.count} × ${first.name} (${EncounterSpawn.words(rule)}${came.rolls.length ? ": " + came.rolls.join(", ") : ""}${rule.spawn.mode === "dice" && choice.difficulty.count !== 1 ? `; the difficulty makes it ${Math.round(choice.difficulty.count * 100)}%` : ""}; each ${t.hpMax} HP${n ? `, AC ${n.ac}, ${CreatureProfiles.sign(n.atk || 0)} to hit, ${n.dmg || "no attack"}` : ""}${use ? ", scaled" : ""})`);
     }
   } catch (e) { state.homebrewCreatures = before; if (before === undefined) delete state.homebrewCreatures; state.scaledCreatures = scaledBefore; if (scaledBefore === undefined) delete state.scaledCreatures; throw e; }
   state.tokens.push(...placed);
@@ -16085,22 +16085,24 @@ function wakeAnswer(sh, key) {
 function partyRest(how) {
   const heroes = state.sheets.filter(s => !s.role && sheetToken(s) && !(typeof isAway === "function" && isAway(s)));
   if (!heroes.length) return { message: "No hero is on a map yet." };
-  const calm = heroes.filter(s => !state.init[mapOfHero(s)] && !(typeof atlasNoRest === "function" && atlasNoRest(s))), names = list => list.map(s => s.name).join(", ");
-  if (!calm.length) return { message: "Not in the middle of a fight. They can rest when it is over." };
-  const why = s => (typeof campaignRestOff === "function" ? campaignRestOff(s, "long") : ""), barred = calm.filter(why), free = calm.filter(s => !why(s));
-  if (!free.length) return { message: `Nobody can take a long rest where they are. ${why(barred[0])}` };
-  const fighting = heroes.filter(s => !calm.includes(s) && state.init[mapOfHero(s)]);
-  const left = (fighting.length ? ` Not ${names(fighting)}: in a fight.` : "") + (barred.length ? ` Not ${names(barred)}: ${why(barred[0])}` : "");
+  const names = list => list.map(s => s.name).join(", "), FIGHT = "in a fight.";
+  const why = s => state.init[mapOfHero(s)] ? FIGHT : (typeof atlasNoRest === "function" && atlasNoRest(s)) || (typeof campaignRestOff === "function" ? campaignRestOff(s, "long") : "");
+  const off = new Map(), free = []; for (const s of heroes) { const w = why(s); if (w) off.set(w, [...(off.get(w) || []), s]); else free.push(s); } // each reason with those it holds for
+  if (off.size === 1 && off.has(FIGHT) && !free.length) return { message: "Not in the middle of a fight. They can rest when it is over." };
+  const left = [...off].map(([w, list]) => ` Not ${names(list)}: ${w}`).join("");
+  if (!free.length) return { message: `Nobody can take a long rest where they are.${off.size === 1 ? " " + [...off.keys()][0] : left}` };
   if (how === "rest") {
     for (const sh of free) { nightRest(sh); if (state.wakeAsks) delete state.wakeAsks[sh.id]; }
     chat({ sys: true, text: `Everyone rests. Fully rested: ${names(free)}.` });
     return { message: `Fully rested: ${names(free)}.${left}` };
   }
   const asked = free.filter(s => s.hp > 0 && playerHere(s)), asks = state.wakeAsks = state.wakeAsks || {};
-  if (!asked.length) return { message: "No player is at a screen to be asked. Use Everyone rests." };
+  const down = free.filter(s => !(s.hp > 0)), gone = free.filter(s => s.hp > 0 && !playerHere(s));
+  const unasked = (down.length ? ` Not ${names(down)}: down, and cannot choose.` : "") + (gone.length ? ` Not ${names(gone)}: no player at a screen.` : "") + left;
+  if (!asked.length) return { message: down.length ? `Nobody was asked.${unasked} Everyone rests works without asking.` : "No player is at a screen to be asked. Use Everyone rests." };
   for (const sh of asked) asks[sh.id] = { id: crypto.randomUUID(), at: Date.now(), party: true, offered: true };
   fightSay("A long rest is offered. Each player chooses: Rest now, or Keep going.");
-  return { message: `Asked: ${names(asked)}.${left}` };
+  return { message: `Asked: ${names(asked)}.${unasked}` };
 }
 // ----- playing without a DM: nothing waits for a press that nobody is there to make -----
 // While no DM screen is connected (and at least one player's is), monsters take their turns, a question a player does not
