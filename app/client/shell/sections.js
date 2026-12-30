@@ -62,8 +62,7 @@
     const { el } = Parts, count = el("span", { class: "hint", role: "status" });
     const box = el("input", { type: "search", id: "uiListSearch", placeholder: "Search by name", "aria-label": "Search by name", autocomplete: "off", on: { input: () => apply() } });
     const bar = el("div", { class: "ui-row ui-search ui-list-search", role: "search", hidden: true }, box, count);
-    const first = lists[0], head = first.closest("section[id]") || first; // above the first list, or above the part that holds it
-    (head.closest("#chPlaying, #chKept, #chShelf") ? head.parentNode.querySelector("#chPlaying") || head : head).before(bar);
+    (page.querySelector("#chPlaying") || lists[0]).before(bar); // above the first list; the heroes' three lists share it
     function apply() {
       const rows = lists.flatMap(l => [...l.querySelectorAll(":scope > li.ch-row")]), names = rows.map((r, i) => ({ i, name: (r.querySelector(".ch-who") || r).textContent }));
       const fit = new Set(Parts.matching(names, box.value, {}).map(n => n.i));

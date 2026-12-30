@@ -52,10 +52,10 @@ test("the TV's link joins as a player called TV and carries only a clean code", 
 });
 
 test("the sections move what the first screen has and name only things that are there", () => {
-  const html = file("index.html"), code = file("shell/sections.js");
+  const html = file("index.html"), code = file("shell/sections.js"), pages = html + ["characters", "maps", "monsters", "homebrew"].map(n => file(n + ".html")).join("");
   for (const id of new Set([...code.matchAll(/["'`(]#([a-zA-Z][\w-]*)/g)].map(m => m[1]))) {
     if (id.startsWith("ui") || Sections.SECTIONS.some(s => s[0] === id)) continue; // its own, and the sections' addresses
-    assert.match(html, new RegExp(`id="${id}"`), "#" + id + " is in index.html");
+    assert.match(pages, new RegExp(`id="${id}"`), "#" + id + " is in a page");
   }
   for (const sel of ["[data-dash-panel=create]", "[data-dash-panel=start]", "[data-dash-panel=join]", "data-dash=\"create\"", "data-dash=\"start\"", "data-role=\"dm\""])
     assert.ok(html.includes(sel.replace(/^\[(.*)=(.*)\]$/, '$1="$2"')), sel);
@@ -80,4 +80,12 @@ test("each builder's page has the one main part and the title the frame takes, a
     assert.equal(html.split("<main").length, 2, page); assert.match(html, /<body[^>]*>\s*<main[^>]*>\s*<p>.*<\/p>\s*<h1>[^<]+<\/h1>/, page + ": a line of links, then the title");
   }
   assert.equal(Sections.fromBuilder("play"), "./#play");
+});
+
+test("the builders' lists that the one search reads are there, with rows of the one kind", () => {
+  const lists = Sections.LISTS.split(", ");
+  assert.match(file("characters.html"), /class="ch-list"/); assert.match(file("maps.html"), /id="chList"/); assert.match(file("monsters.html"), /id="mlRows"/);
+  assert.equal(lists.length, 3);
+  for (const script of ["characters.js", "maps.js", "monster-library.js", "homebrew-page.js"]) assert.match(file(script), /<li class="ch-row"[^>]*>(<input[^>]*>|\$\{[^}]*\})?<div class="ch-who"><b>/, script + ": a row has its name in .ch-who");
+  assert.match(file("homebrew.html"), /id="hbSearch"/); // Homebrew keeps the search it has
 });

@@ -42,7 +42,9 @@ page frame with their ids. `app.js` and `dashboard.js` still do everything; `she
 | **Library**, **Settings** | Say where their things still are. Settings has **Back to the old screens**. |
 
 The four builder pages get the same section menu round them, with Create marked and **Back to Create**; the page itself is
-moved whole and works as before. Their lists and editors still look as they did.
+moved whole and works as before. Their lists get one look, a row for each thing with its buttons at
+the right, and one **Search by name** over the heroes, maps and monsters (Homebrew keeps the search it has). The editors
+are the present forms.
 
 Starting another game asks first, as before. Who is in a game and a game's backups need the DM's connection to that game, so
 they stay in the game's menu until the new table is built. The address names the section (`#play`), so a section can be linked.
