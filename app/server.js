@@ -959,6 +959,20 @@ function adoptStored(stored, warn) {
     const ex = state.expedition, rec = x => !!x && typeof x === "object" && !Array.isArray(x);
     if (ex !== null && ex !== undefined && !(rec(ex) && Array.isArray(ex.dest) && ex.dest.every(x => rec(x) && Array.isArray(x.groups) && x.groups.every(rec)))) { state.expedition = null; warn("The saved Devil's Die roll of this round could not be used and was left out."); }
     for (const k of ["chat", "sent", "encounterRolls"]) { const kept = state[k].filter(rec); if (kept.length !== state[k].length) { warn("Saved " + k + ": " + (state[k].length - kept.length) + " could not be used and was left out."); state[k] = kept; } }
+    // and for what is only there while something is asked or offered: a part of the wrong kind, or an entry that is no record, would
+    // stop the table from playing by itself at every step
+    const out = what => warn("Saved " + what + " could not be used and was left out.");
+    const entries = (k, list, ok) => { const kept = list.filter(ok); if (kept.length !== list.length) { warn("Saved " + k + ": " + (list.length - kept.length) + " could not be used and was left out."); state[k] = kept; } };
+    for (const k of ["dmAsks", "reactions", "joinAsks", "noticeAsks", "guidedDue"]) {
+      if (state[k] === undefined || state[k] === null) continue;
+      if (!Array.isArray(state[k])) { delete state[k]; out(k); } else entries(k, state[k], k === "guidedDue" ? x => typeof x === "string" : rec);
+    }
+    for (const [k, ok] of [["leaveAsks", rec], ["guided", x => rec(x) && rec(x.heroes) && Object.values(x.heroes).every(rec)]]) {
+      if (state[k] === undefined || state[k] === null) continue;
+      if (!rec(state[k])) { delete state[k]; out(k); continue; }
+      for (const [id, x] of Object.entries(state[k])) if (!ok(x)) { delete state[k][id]; out(k + " (" + id + ")"); }
+    }
+    { const x = state.exitAsk; if (x !== undefined && x !== null && !(rec(x) && ["ask", "joins", "stays"].every(k => Array.isArray(x[k])))) { delete state.exitAsk; out("exitAsk"); } }
     renumberSavedRooms(warn); // before anything below checks a room against the catalog
   }
 if (!state.visionEnabled || typeof state.visionEnabled !== "object" || Array.isArray(state.visionEnabled)) state.visionEnabled = {};

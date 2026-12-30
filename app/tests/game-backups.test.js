@@ -255,3 +255,29 @@ test("restoring a backup never puts a hero's older sheet over the saved hero of 
   await level("hero-00a", 4);
   await until("the saved hero is level 4", () => savedHero("hero-00a").sheet.level === 4);
 });
+
+test("a saved game with a damaged question or offer is restored without it, and the table still plays by itself", async t => {
+  // a table whose DM has gone quiet: the server takes the next step itself, several times a second
+  const f = await apiFixture(t, { env: { AUTO_DM_IDLE_MS: "1", AUTO_STEP_MS: "150" } });
+  f.dm = f.dmHeaders();
+  await f.screen("dm", "Test DM");
+  await f.action({ type: "sheet", sheet: sheet("hero-00a", "Test Hero A", "Player One") });
+  await f.action({ type: "chat", text: "before the backup" });
+  await until("the chat line is saved", () => fs.existsSync(f.stateFile) && saved(f).includes("before the backup"));
+  const whole = JSON.parse(saved(f));
+  for (const damage of [{ dmAsks: 5 }, { dmAsks: [null] }, { reactions: "x" }, { joinAsks: { a: 1 } }, { noticeAsks: "x" }, { noticeAsks: [null] }, { guidedDue: 5 }, { leaveAsks: { "hero-00a": null } },
+    { guided: { room: { id: "r" } } }, { exitAsk: 5 }]) {
+    const what = JSON.stringify(damage), [part] = Object.keys(damage);
+    const r = await f.post("/api/v1/game/backups/import", JSON.stringify({ ...whole, ...damage }), f.dm);
+    assert.equal(r.status, 201, await r.clone().text());
+    const { id, warnings } = await r.json();
+    assert.ok(warnings.some(w => w.includes(part) && /could not be used and was left out/.test(w)), what + " is said to be left out: " + JSON.stringify(warnings));
+    const from = f.s.output.length;
+    assert.equal((await f.post("/api/v1/game/backups/" + id + "/restore", undefined, f.dm)).status, 200);
+    await new Promise(done => setTimeout(done, 300)); // a few steps of the table
+    assert.doesNotMatch(f.s.output.slice(from), /TypeError/, what); // without the repair every step fails here
+    const now = JSON.parse(saved(f));
+    assert.ok(now[part] === undefined || (typeof now[part] === "object" && Object.values(now[part]).every(x => x && typeof x === "object")), what);
+    assert.ok(now.chat.some(m => m.text === "before the backup"), "the rest of the game is kept");
+  }
+});
