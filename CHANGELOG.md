@@ -6,6 +6,14 @@ Campaign packs have their own versions and notes in their folders under `campaig
 
 ## [Unreleased]
 
+### Fixed
+
+- **Everyone rests** and **Offer a long rest** tell the DM what came of it: who rested or was asked, and for each of the others why not (in a fight, no place to rest, down, or no player at a screen). Before, the words were never shown, so on a road the button seemed to do nothing.
+- **Build an encounter** and **Scaling and difficulty** wait for the DM's connection when they are opened while the page is still connecting, and offer **Try again** after a refusal. Before, the dialog stayed on "DM connection required".
+- The scaling dialog's messages stay in sight when it is scrolled down, say what is wrong with dice in plain words ("Write the dice like 1d4"), and the words of a build say what the difficulty did to the dice.
+- A difficulty's limit per hero takes "1,5" as well as "1.5" and refuses what is no number. Before, that was kept as no limit.
+- The monster panel shows the hit points, to hit and damage that scaled creatures on the map fight with, with their rolls, above the monster's own numbers.
+
 ## [1.1.0] - 2026-12-30
 
 ### Added

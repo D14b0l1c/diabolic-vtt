@@ -33,6 +33,12 @@ const sendTold = a => send(a).then(async r => {
   if (!r.ok && !r.saveTold) { const text = (await refusalText(r)).trim() || "That could not be done."; if (typeof toast === "function") toast(text, "bad"); alertLog(text); }
   return r;
 });
+// For a press whose answer is words ("Everyone rests": who did not, and why): they are shown, and stay in the log.
+const saidBack = async r => {
+  const text = r.ok && r.status === 200 ? ((await r.json().catch(() => null)) || {}).message : "";
+  if (text) { if (typeof toast === "function") toast(text, "good"); alertLog(text); }
+  return r;
+};
 // What a refused request says: the message of a {"error":{"code","message"}} answer, or the plain text of an older one
 async function refusalText(r) {
   const text = await r.text();

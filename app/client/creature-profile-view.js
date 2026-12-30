@@ -82,6 +82,15 @@
   ${s.locked.length ? `<details><summary>Unlocks at higher levels (${s.locked.length})</summary>${s.locked.map(w => power(w, true)).join("")}</details>` : ""}
   ${(s.notes || []).length ? `<details><summary>Reminders</summary><ul>${s.notes.map(n => `<li>${html(n)}</li>`).join("")}</ul></details>` : ""}`;
   }
+  // Creatures of this monster on the map on screen that fight with scaled numbers: each set of numbers once, with its rolls. The panel's own are the
+  // monster's as it is written.
+  function scaledHere(m, r) {
+    // (a monster without a profile of the campaign's own is known by its name on the map: "Banshee", "Banshee 2")
+    const own = [m.name, m.tokenName].filter(Boolean), is = t => !t.brew && !m.brew && own.includes(String(t.name).replace(/ \d+$/, ""));
+    const sets = new Map(), map = typeof viewMap === "function" ? viewMap() : null;
+    for (const t of state.tokens || []) { if (t.map !== map || !t.scaled || !((monsterOf(t) || {}).name === m.name || is(t))) continue; const s = tokenStats(t); if (s) sets.set(t.scaled, { s, names: [...((sets.get(t.scaled) || {}).names || []), t.name], hp: t.hpMax, ac: t.ac ?? s.ac }); }
+    return [...sets.values()].map(({ s, names, hp, ac }) => `<div class="ab mp-scaled"><b>On this map, scaled: ${html(names.join(", "))}</b> <span class="kind">${html(hp)} HP · AC ${html(ac)}${s.dc ? " · save DC " + s.dc : ""} · ${s.attacks}/action</span>${s.attackList.map(a => `<div>${html(a.name)}: ${r("1d20" + sign(a.bonus), a.name + " to hit", "to hit " + sign(a.bonus))} ${a.expr ? r(a.expr, a.name + " damage", a.damageText) : ""}</div>`).join("")}</div>`).join("");
+  }
   // Damage typed on the token card: temporary hit points take it first. Answers what they took (and tells the server).
   function absorb(t, n) {
     const had = Number(t.temp) > 0 ? t.temp : 0, taken = Math.min(had, Math.max(0, n));
@@ -128,5 +137,5 @@
       }
     });
   }
-  globalThis.CreatureProfileView = { brew, monsterOf, profileOf, listStats, tokenStats, roomLevel, attackText, powerLine, panel, absorb, decorate };
+  globalThis.CreatureProfileView = { brew, monsterOf, profileOf, listStats, tokenStats, roomLevel, attackText, powerLine, panel, scaledHere, absorb, decorate };
 })();
