@@ -471,14 +471,19 @@ function listCreatures(dir) {
   }
   return out;
 }
-function removeCreature(dir, { role, name }) {
+// The note and the profile go. The token picture stays while a token still uses it: one of the campaign's starting tokens
+// (content/game-start.json) or one of usedByTokens, the picture addresses of the running game's tokens.
+function removeCreature(dir, { role, name }, usedByTokens = []) {
   if (!ROLES[role]) bad("A creature is a monster or an NPC.");
   const base = nameOn(inside(dir, ROLES[role].folder), name, /\.md$/i), note = inside(dir, ROLES[role].folder, base + ".md");
   if (!base || !fs.existsSync(note)) bad("There is no such creature.", "NOT_FOUND", 404);
   fs.unlinkSync(note);
   try { fs.unlinkSync(inside(dir, ...PROFILES.split("/"), base + ".json")); } catch (e) { if (e.code !== "ENOENT") throw e; }
   const images = inside(dir, ROLES[role].folder, "images");
-  for (const f of listFiles(images, PICTURE)) if (f.replace(PICTURE, "").toLowerCase() === (base + " token").toLowerCase()) fs.unlinkSync(path.join(images, f));
+  let start = null; try { start = JSON.parse(fs.readFileSync(path.join(dir, "content", "game-start.json"), "utf8")); } catch {}
+  const plain = u => { try { return decodeURIComponent(u); } catch { return u; } };
+  const used = new Set([...usedByTokens, ...(start && Array.isArray(start.tokens) ? start.tokens : []).map(t => t && t.url)].filter(u => typeof u === "string").map(plain));
+  for (const f of listFiles(images, PICTURE)) if (f.replace(PICTURE, "").toLowerCase() === (base + " token").toLowerCase() && !used.has("/content/" + ROLES[role].folder + "/images/" + f)) fs.unlinkSync(path.join(images, f));
   return { removed: 1 };
 }
 

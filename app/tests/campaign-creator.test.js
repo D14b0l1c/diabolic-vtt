@@ -534,6 +534,32 @@ test("the whole path: Create, set up, make a monster, place it, Save, Start, rol
   assert.equal((await json(await f.get("/api/library/campaigns"))).map(x => x.ref).sort().join(), "custom/bog-tales,custom/bog-tales-2,mounted/starter-campaign");
 });
 
+test("a removed creature's token picture stays while a token still uses it, and goes when none does", async t => {
+  const f = await builder(t);
+  const g = await json(await jpost(f, "/api/games", { campaign: "mounted/starter-campaign", name: "Friday" }));
+  const dm = await f.screen("dm", "Dana", "&gamekey=" + encodeURIComponent(g.dmKey)), as = { "x-connection": dm.id };
+  const state = async () => (await json(await f.get("/api/v1/game/state?view=dm", as)));
+  const seen = async url => (await f.get(url + "?ck=" + dm.hello.you.contentKey)).status;
+  const goblin = (await state()).tokens.find(k => k.name === "Goblin Scout");
+  assert.equal(await seen(goblin.url), 200);
+  // the monster stands on the map and is one of the campaign's starting tokens
+  assert.equal((await jpost(f, "/api/creator/creature/remove", { role: "monster", name: "Goblin Scout" }, as)).status, 200);
+  assert.ok(!(await json(await f.get("/api/creator", as))).creatures.some(c => c.name === "Goblin Scout"), "the creature is gone from the campaign");
+  assert.equal(await seen(goblin.url), 200, "its token on the map keeps its picture");
+  // off the map it is still a starting token: a reset puts it back with a picture that is there
+  await f.post("/api/action", { type: "remove", id: goblin.id }, { "content-type": "application/json", ...as });
+  await f.post("/api/action", { type: "campaignReset" }, { "content-type": "application/json", ...as });
+  const back = (await state()).tokens.find(k => k.name === "Goblin Scout");
+  assert.ok(back, "the reset seeds the starting token again"); assert.equal(await seen(back.url), 200);
+  // a picture no token uses goes with its creature; one a token of the game uses stays
+  const dir = draft(t), file = path.join(dir, "Monsters", "images", "Bog Wraith token.png");
+  for (const used of [[], ["/content/Monsters/images/Bog%20Wraith%20token.png"]]) {
+    Creator.putCreature(dir, { role: "monster", name: "Bog Wraith", ac: 12, hp: 9 }); Creator.putPicture(dir, { kind: "monster", name: "Bog Wraith", ext: "png", bytes: png });
+    assert.ok(fs.existsSync(file)); Creator.removeCreature(dir, { role: "monster", name: "Bog Wraith" }, used);
+    assert.equal(fs.existsSync(file), used.length > 0);
+  }
+});
+
 test("an export download cancelled halfway leaves no temporary file behind", async t => {
   const f = await apiFixture(t, { env: {} });
   const made = await json(await jpost(f, "/api/library/campaigns", { title: "Big Bog" }));

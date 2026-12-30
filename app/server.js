@@ -15685,7 +15685,7 @@ function creatorRoute(req, res, url, p) {
   if (p === "/api/creator/scaling") return post(input => Creator.putScaling(CONTENT, input)); // monster scaling and the maps' encounters
   if (p === "/api/creator/creature") return post(input => ({ creature: Creator.putCreature(CONTENT, input) }));
   if (p === "/api/creator/monsters") return post(input => ({ creatures: Creator.putMonsters(CONTENT, input) }), null, CREATOR_MONSTERS_BYTES); // whole stat blocks (engine/monster-statblock.js)
-  if (p === "/api/creator/creature/remove") return post(input => Creator.removeCreature(CONTENT, input));
+  if (p === "/api/creator/creature/remove") return post(input => Creator.removeCreature(CONTENT, input, state.tokens.map(t => t.url))); // a picture a token still uses stays
   if (p === "/api/creator/handout") return post(input => Creator.putHandout(CONTENT, input, unwritten));
   if (p === "/api/creator/handout/remove") return post(input => Creator.removeHandout(CONTENT, input.name, unwritten));
   if (p === "/api/creator/event") return post(input => ({ events: Creator.putEvent(CONTENT, input) }));
