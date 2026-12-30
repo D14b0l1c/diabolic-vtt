@@ -44,7 +44,8 @@ page frame with their ids. `app.js` and `dashboard.js` still do everything; `she
 The four builder pages get the same section menu round them, with Create marked and **Back to Create**; the page itself is
 moved whole and works as before. Their lists get one look, a row for each thing with its buttons at
 the right, and one **Search by name** over the heroes, maps and monsters (Homebrew keeps the search it has). The editors
-are the present forms.
+are the present forms; in the monster and homebrew editors the buttons that save or leave stay at the foot of the screen
+while the form scrolls, as the hero builder's already do.
 
 Starting another game asks first, as before. Who is in a game and a game's backups need the DM's connection to that game, so
 they stay in the game's menu until the new table is built. The address names the section (`#play`), so a section can be linked.
