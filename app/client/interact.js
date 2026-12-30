@@ -207,7 +207,7 @@ const Interact = (() => {
     const b = document.createElement("button");
     b.type = "button"; b.className = "thing-marker " + cls; b.textContent = glyph; b.title = label; b.setAttribute("aria-label", label);
     const at = aside(x * W(), y * Hh()); Object.assign(b.style, at || { left: x * W() + "px", top: y * Hh() + "px" }); if (at) b.classList.add("aside");
-    b.onpointerdown = e => e.stopPropagation();
+    b.onpointerdown = e => pressMarker(e, b);
     box.appendChild(b);
     return b;
   }

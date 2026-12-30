@@ -196,12 +196,15 @@ test("saving: note, profile and stat block; the DM's text is kept; a bad list wr
 
 test("through the server: two of the monster are hurt and spend apart; all of it is there after a restart", async t => {
   const f = await apiFixture(t), json = async r => JSON.parse(await r.text()), post = (p, b, h = {}) => f.post(p, b, { "content-type": "application/json", ...h });
-  assert.equal((await f.get("/engine/monster-statblock.js")).status, 200);
+  const rules = await f.get("/engine/monster-statblock.js"); assert.deepEqual([rules.status, rules.headers.get("cache-control")], [200, "no-cache"], "a page never works with the rules of the version before");
   const made = await json(await post("/api/library/campaigns", { title: "Bog Tales" })), g = await json(await post("/api/games", { campaign: made.ref, mode: "authoring" }));
   const key = "&gamekey=" + encodeURIComponent(g.dmKey); let dm = await f.screen("dm", "Builder", key); const h = () => ({ "x-connection": dm.id });
   const bad = await post("/api/creator/monsters", { monsters: [{ data: { ...lurker(), hp: 0 } }] }, h()); assert.equal(bad.status, 400); assert.match((await json(bad)).error.message, /Bog Lurker.*hp/);
   assert.equal((await post("/api/creator/monsters", { monsters: [{ data: lurker() }, { data: srd("Goblin") }] }, h())).status, 200);
   assert.deepEqual((await json(await f.get("/api/catalog", h()))).monsters.map(m => [m.name, m.pack, m.size]).sort(), [["Bog Lurker", true, 2], ["Goblin", true, undefined]]);
+  // neither has a picture: each has its letter, the DM's Place button sends that address
+  const listed = (await json(await f.get("/api/catalog", h()))).monsters; assert.ok(listed.every(m => /^\/letter\/[A-Z]-\d+\.svg$/.test(m.token)), JSON.stringify(listed.map(m => m.token)));
+  assert.equal((await f.get(listed[0].token)).status, 200);
   const act = async a => { const r = await post("/api/action", a, h()); assert.ok(r.ok, a.type + ": " + await r.clone().text()); return r; };
   const state = () => dm.last("state").state.tokens.filter(x => /^Lurker/.test(x.name) || /^Bog Lurker/.test(x.name));
   const wait = async check => { for (let i = 0; i < 200; i++) { const v = dm.last("state") && state(); if (v && check(v)) return v; await new Promise(r => setTimeout(r, 20)); } assert.fail("the state did not follow: " + JSON.stringify(dm.last("state") && state())); };

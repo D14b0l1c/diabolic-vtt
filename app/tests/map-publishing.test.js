@@ -90,6 +90,7 @@ test("a drawn room is put in the game: whole or not at all, beside the map that 
   const two = await publish({ operationId: "two", expectedRevision: 2 }); assert.deepEqual([two.body.version, two.body.name], [2, "Smuggler vault v2"]); assert.notEqual(two.body.url, one.body.url);
   assert.equal(config(), was); assert.equal(files("map-uploads").length, 2);
   const draft = await (await f.get("/api/map-projects/" + project + "/boards/" + board + "/draft", as(dm))).json(); assert.equal(draft.published.releaseId, two.body.releaseId);
+  const listed = await (await f.get("/api/map-projects", as(dm))).json(); assert.equal(listed.projects.find(p => p.id === project).boards.find(b => b.id === board).map, draft.published.url, "the list says which map of the game a room is");
 
   // a restart keeps it all
   await f.s.stop(); await f.s.start(); dm = await f.screen("dm", "Test DM"); const again = await f.screen("player", "Brin");

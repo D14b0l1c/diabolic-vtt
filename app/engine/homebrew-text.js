@@ -31,7 +31,7 @@
   const RARITY = /\b(?:very rare|uncommon|common|rare|legendary|artifact|rarity (?:varies|by \w+)|unique|unknown rarity)\b/i;
   const ITEM = /^(wondrous item|(?:magic )?weapon|armor|potion|ring|rod|staff|wand|scroll|ammunition|shield|instrument|adventuring gear|tattoo|trinket|elixir|poison)\b\s*(\([^)]*\)?)?\s*,/i;
   const itemLine = (t, next) => { if (!ITEM.test(t)) return null; const both = t + " " + (next || ""); return RARITY.test(t) ? (/\([^)]*$/.test(t) || /,$/.test(t) || /^(or\b|\()/.test(next || "") ? { type: both, used: 2 } : { type: t, used: 1 }) : RARITY.test(both) && t.length > 25 ? { type: both, used: 2 } : null; };
-  const SIZES = any(Statblock.SIZES), MONSTER = rx(`^${SIZES}(?: or ${SIZES})? [a-z].*(,|\\))`), AC = /^(armor class|ac)\b[: ]*\d/i;
+  const SIZES = any(Statblock.SIZES), MONSTER = rx(`^${SIZES}(?: or ${SIZES})? [a-z].*(,|\\))`), AC = /^(armor class|ac)\b[: ]*(\d|$)/i;
   const FEATURE = [rx(`^(?:starting |beginning |also |and )?(?:at|when you reach|by|upon reaching|once you reach|when you choose this [a-z ]+ at) ${ORDINAL}[- ]level\\b`), rx(`^(?:starting|beginning) (?:at|when you [a-z ]+ at) ${ORDINAL}[- ]level\\b`), rx(`^${ORDINAL}[- ]level [a-z' ]+ feature\\b`)];
   // "When you join the College of Lore at 3rd level", in the first words under a heading
   const EARLY = rx(`^[^.]{0,110}?\\b(?:at|reach|reaching|by|from) ${ORDINAL}[- ]level\\b`), featureLevel = t => { for (const r of FEATURE) { const m = r.exec(t); if (m) return Number(m[1]); } const m = rx(`^when you (?:choose|select|take|join) this [a-z ]+ (?:at|when you reach) ${ORDINAL} level`).exec(t); return m ? Number(m[1]) : 0; };
@@ -181,7 +181,7 @@
   // ---------- monsters: the block is cut out here and read by monster-statblock.js ----------
   // The newer layout ("AC 15", "HP 45 (6d8 + 18)", "CR 3 (XP 700)", an ability table with saves) is written as the older one first.
   function olderBlock(lines) {
-    const out = [], scores = new Map(), notes = []; let bonus = false, cut = false;
+    const out = [], scores = new Map(), saves = [], notes = []; let bonus = false, cut = false;
     for (const l of lines) {
       let t = straight(l.text), m;
       if (/^(lair actions|regional effects|mythic actions|.{0,40}'s lair)$/i.test(t)) { cut = true; notes.push(title(t)); }
@@ -189,7 +189,12 @@
       if (/^bonus actions$/i.test(t)) { bonus = true; if (!out.some(x => /^actions$/i.test(x))) out.push("Actions"); continue; }
       if ((m = /^AC\b:? *(\d+)(.*?)(?:\s*initiative\b.*)?$/i.exec(t))) t = "Armor Class " + m[1] + m[2]; else if ((m = /^HP\b:? *(\d.*)$/i.exec(t))) t = "Hit Points " + m[1];
       else if ((m = /^CR\b:? *([\d/]+)(?: *\((?:XP )?([\d,]+)(?: XP)?.*)?$/i.exec(t))) t = "Challenge " + m[1] + (m[2] ? ` (${m[2]} XP)` : "");
-      else { const some = [...t.matchAll(/\b(str|dex|con|int|wis|cha) (\d{1,2}) [+-]?\d+ [+-]?\d+/gi)]; if (some.length) { for (const s of some) scores.set(s[1].toLowerCase(), Number(s[2])); if (scores.size === 6) { out.push("STR DEX CON INT WIS CHA", ["str", "dex", "con", "int", "wis", "cha"].map(k => { const n = Math.floor((scores.get(k) - 10) / 2); return scores.get(k) + " (" + (n < 0 ? n : "+" + n) + ")"; }).join(" ")); } continue; } }
+      else { const some = [...t.matchAll(/\b(str|dex|con|int|wis|cha) (\d{1,2}) ([+-]?\d+) ([+-]?\d+)/gi)]; if (some.length) { for (const s of some) { scores.set(s[1].toLowerCase(), Number(s[2])); if (Number(s[3]) !== Number(s[4])) saves.push(s[1].toUpperCase() + " " + s[4]); } if (scores.size === 6) { out.push("STR DEX CON INT WIS CHA", ["str", "dex", "con", "int", "wis", "cha"].map(k => { const n = Math.floor((scores.get(k) - 10) / 2); return scores.get(k) + " (" + (n < 0 ? n : "+" + n) + ")"; }).join(" ")); if (saves.length) out.push("Saving Throws " + saves.splice(0).join(", ")); } continue; } }
+      // its shorter lines, attacks and saving throws in the older words, which the table knows how to play
+      if ((m = /^(resistances|vulnerabilities)\b:? +(?=\S)/i.exec(t))) t = "Damage " + title(m[1]) + " " + t.slice(m[0].length);
+      else if ((m = /^immunities\b:? +(\S.*)$/i.exec(t))) { const all = m[1].split(/[;,] */), damage = all.filter(x => rx("^" + any(DAMAGE) + "$").test(x.trim())), rest = all.filter(x => !damage.includes(x)); if (damage.length) out.push("Damage Immunities " + damage.join(", ")); if (!rest.length) continue; t = "Condition Immunities " + rest.join(", "); }
+      else if (/^gear\b +\S/i.test(t) && !out.some(x => /^challenge\b/i.test(x))) continue;
+      t = t.replace(/\b(Melee or Ranged|Melee|Ranged) Attack Roll: *([+-] ?\d+)/gi, "$1 Weapon Attack: $2 to hit").replace(/\b(Strength|Dexterity|Constitution|Intelligence|Wisdom|Charisma) Saving Throw: *DC (\d+)/gi, "DC $2 $1 saving throw").replace(/\. *(?:First )?Failure: *(?=\d+ \()/gi, ", taking ").replace(/\bSuccess: *Half damage\b/gi, "Half damage on a successful save");
       if (bonus && RUN_IN.test(t)) t = t.replace(RUN_IN, (all, name) => name + " (Bonus Action). ");
       out.push(t);
     }

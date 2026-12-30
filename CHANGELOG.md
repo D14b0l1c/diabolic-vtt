@@ -8,6 +8,11 @@ Campaign packs have their own versions and notes in their folders under `campaig
 
 ### Fixed
 
+- **The region map on the Map Builder's own page** stopped working as soon as it had a place: no map, no outlines, and a way could not be set up.
+- **A hero who stands on a marker can be dragged away again.** A hero who had come by a way of a region map stood under the marker of the way back, and could not be moved with the mouse or a finger. The same goes for lights and for things that lie on the map.
+- **A locked door offers what the hero can try** (force it, pick the lock, cast Knock). The buttons had stopped appearing.
+- **The drawing page opens on the room you are looking at**, when that room was drawn there, and not on the last one of the list.
+- **The next step no longer opens a card each time a way of a region map comes into sight** or goes out of it.
 - **Add or change while you play:** the game no longer takes a DM who works in the Campaign Creator or a map editor for one who has gone. After a minute it went on by itself and could end the DM's fight.
 - **Open in the Map Builder** in a Create session shows the building tools at once, not Play.
 - **Save settings** with nothing changed no longer gives an error in a game of the Halloween campaign, and a description written there is offered under **See what is different**.
@@ -20,6 +25,10 @@ Campaign packs have their own versions and notes in their folders under `campaig
 - The monster panel shows the hit points, to hit and damage that scaled creatures on the map fight with, with their rolls, above the monster's own numbers.
 - **Resume** with the DM key typed on another device works while a game is open that players started without a DM.
 - **Back to the guide** no longer lies over the Campaign Creator.
+- **Monsters added to a campaign can be placed:** one without a picture did nothing when **Place one** was pressed; it now goes down as its letter. In Winter Wonderland and Halloween copies, monsters you add are in the list on every map. The Monster Builder says where to find them.
+- **Pasted stat blocks** ([what can be read](docs/monster-builder.md#import-and-export)) copied from a website, from homebrew editors or in the newer layout are read with their challenge, saving throws, defenses and attacks. Bonus actions stand on their own, and lair actions no longer run into other entries.
+- **A PDF's monster** whose armor class stands under its label is no longer left out.
+- **After an update** a page no longer works with the rules of the version before for up to five minutes.
 
 ## [1.1.0] - 2026-12-30
 
