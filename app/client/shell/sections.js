@@ -1,0 +1,117 @@
+"use strict";
+// The five sections on the first screen of the new interface (docs/new-interface.md): Home, Play, Create, Library, Settings.
+// The join card, the DM dashboard and the links to the builders are moved whole, with their ids, into the page frame; what
+// they do is still done by app.js and dashboard.js. This file only decides what shows in which section. It sends nothing of
+// its own but two questions the dashboard asks too (the open game, the saved games), and keeps nothing.
+(function (root, factory) {
+  if (typeof module === "object" && module.exports) module.exports = factory(); else root.UiSections = factory();
+})(typeof globalThis === "object" ? globalThis : this, function () {
+  const SECTIONS = Object.freeze([["home", "Home", "Diabolic VTT"], ["play", "Play", "Play"], ["create", "Create", "Create"], ["library", "Library", "Library"], ["settings", "Settings", "Settings"]].map(Object.freeze));
+  const ids = SECTIONS.map(s => s[0]);
+  // the section an address names (#play), else Home
+  const viewOf = hash => { const v = String(hash || "").replace(/^#/, ""); return ids.includes(v) ? v : "home"; };
+  // The section the DM dashboard belongs to now: its Start and Join tabs are Play, its Create tab is Create. null: it is shut.
+  const dashView = (shut, createShut) => (shut ? null : createShut ? "play" : "create");
+  // what Home says about the game that is open on this server; running: the answer of /api/games/running, or null
+  function continueLine(running, games = []) {
+    if (!running || !running.id) return { text: "No game is open yet.", button: "Play" };
+    const g = games.find(x => x.id === running.id), name = (g && g.name) || running.name || "A game";
+    if (running.mode === "authoring") return { text: "A campaign is being made: " + (running.title || name) + ".", button: "Go on with it" };
+    if (!g && !running.needsCode) return { text: "No game has been started yet.", button: "Play" }; // the server's own first game, never played
+    return { text: name + (running.title && running.title !== name ? " (" + running.title + ")" : "") + " is open.", button: "Continue" };
+  }
+  // The saved games for Home, the last played first, three at most. One never played comes after those that were.
+  function lately(games, n = 3) {
+    return [...(games || [])].sort((a, b) => String(b.lastPlayedAt || "").localeCompare(String(a.lastPlayedAt || ""))).slice(0, n)
+      .map(g => ({ id: g.id, name: g.name, note: [(g.campaign && g.campaign.title) || "", g.lastPlayedAt ? "last played " + g.lastPlayedAt.slice(0, 10) : "not played yet"].filter(Boolean).join(", ") }));
+  }
+  // The address that opens this page as a screen that only watches: a player called TV, with no hero. A game that asks for a
+  // code gets it from the link.
+  function tvLink(pathname, code) {
+    const c = String(code || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8);
+    return pathname + "?join=player&name=TV" + (c ? "&code=" + c : "");
+  }
+  const pure = { SECTIONS, viewOf, dashView, continueLine, lately, tvLink };
+  if (typeof document === "undefined") return Object.freeze(pure);
+
+  function start(doc, win, Parts) {
+    const join = doc.querySelector("#join"), card = join && join.querySelector(".card"), dash = doc.querySelector("#dashboard");
+    if (!join || !card || !dash || !Parts) return null; // a builder's page: its own frame comes with Create
+    const { el, button } = Parts, $ = s => doc.querySelector(s);
+    const frame = Parts.pageFrame({ title: "Diabolic VTT", current: "home", sections: SECTIONS.map(([id, label]) => ({ id, label, href: "#" + id })) });
+    const heading = frame.root.querySelector("h1"), links = [...frame.root.querySelectorAll(".ui-sections a")];
+    const createPanel = dash.querySelector("[data-dash-panel=create]"), tab = k => dash.querySelector(`[data-dash=${k}]`), dmButton = join.querySelector("[data-role=dm]");
+    let view = "home", wantCreate = false;
+
+    // ----- Home -----
+    const cont = el("p", { id: "uiContinueLine" }), contGo = button("Play", () => go("play", true), { class: "go", id: "uiContinue" });
+    const latelyList = el("ul", { class: "ui-items", id: "uiLately", "aria-label": "Games played lately" }), latelyBox = el("div", { hidden: true }, el("h2", { text: "Played lately" }), latelyList);
+    const home = el("section", { class: "ui-part ui-home", "data-ui-view": "home" }, el("h2", { text: "Continue" }), el("div", { class: "ui-row" }, cont, contGo), latelyBox,
+      el("h2", { text: "Make something" }), el("p", { class: "hint", text: "Campaigns, maps, heroes, monsters and homebrew are made in Create, with or without a game." }), el("p", {}, el("a", { href: "#create", text: "Go to Create" })));
+    // ----- Play -----
+    const tv = el("a", { id: "uiTv", href: tvLink(win.location.pathname, ""), target: "_blank", rel: "noopener", text: "Open the game on this screen as a TV" });
+    const play = el("section", { class: "ui-part", "data-ui-view": "play" }, el("h2", { text: "A screen that only watches" }),
+      el("p", { class: "hint", text: "For a TV or a second screen at the table: it shows the map and the story, and has no hero. It opens in a new tab." }), el("p", {}, tv),
+      el("h2", { text: "Players and backups" }), el("p", { class: "hint", id: "uiInGame", text: "Who is in a game, and a game's backups (back up now, restore, save as a file), belong to the game that is open. For now they are in the game itself: Menu, then Characters. They come here with the new table." }));
+    // ----- Create -----
+    const campaigns = button("Campaigns: create, import, change", () => { if (dash.hidden) { wantCreate = true; dmButton.click(); } else tab("create").click(); }, { id: "uiCampaigns", class: "go" });
+    const builders = el("div", { id: "uiBuilders" }, ["#toCharacters", "#toMonsters", "#toHomebrew", "#toMaps"].map($));
+    const create = el("section", { class: "ui-part", "data-ui-view": "create" }, el("div", { id: "uiCreateWays" }, el("p", {}, campaigns), builders,
+      el("p", { class: "hint", text: "Encounters are made inside a running game for now: open the game, then the Map tab." })));
+    // ----- Library and Settings: still where they were -----
+    const library = el("section", { class: "ui-part", "data-ui-view": "library" }, el("p", { text: "The Library is being built." }),
+      el("p", { class: "hint", text: "Until then: rulebooks, your homebrew and packages are in a game, under Menu, Characters. Campaigns are under Create." }), el("p", {}, el("a", { href: "#create", text: "Go to Create" })));
+    const settings = el("section", { class: "ui-part", "data-ui-view": "settings" }, el("h2", { text: "This screen" }), $("#uiChoice"),
+      el("h2", { text: "People, access and the server" }), el("p", { class: "hint", text: "Being built. Until then: sign-ins and the settings of this screen are in a game, under Menu. The server's own settings are in its .env file." }));
+    const parts = [home, play, create, library, settings];
+
+    frame.main.append(home, card, play, create, library, settings);
+    join.append(frame.root);
+    // headings for the two halves of the dashboard that Play shows together
+    for (const [k, words] of [["start", "Start a game"], ["join", "Your games"]]) dash.querySelector(`[data-dash-panel=${k}]`).prepend(el("h3", { class: "ui-added", text: words }));
+
+    function paint() {
+      join.dataset.uiView = view;
+      for (const p of parts) p.hidden = p.dataset.uiView !== view;
+      // the card: the join strip on Home and Play; in Create only while the dashboard is open, for its Create part
+      card.hidden = !(view === "home" || view === "play" || (view === "create" && !dash.hidden));
+      create.querySelector("#uiCreateWays").hidden = !dash.hidden; // its links stay one press away: Back closes the dashboard
+      for (const a of links) { if (a.getAttribute("href") === "#" + view) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); }
+      heading.textContent = SECTIONS.find(s => s[0] === view)[2];
+      const code = $("#joinCode"); tv.href = tvLink(win.location.pathname, code && code.value);
+    }
+    // by: true when a person chose the section; the dashboard's tab then follows it
+    function go(to, by) {
+      const next = ids.includes(to) ? to : "home";
+      if (by) { wantCreate = false; if (!dash.hidden && next === "create" && createPanel.hidden) tab("create").click(); else if (!dash.hidden && next === "play" && !createPanel.hidden) tab("start").click(); }
+      view = next; paint();
+      if (win.location.hash !== "#" + view && (view !== "home" || win.location.hash)) win.history.replaceState(null, "", "#" + view);
+    }
+    // the dashboard opened, shut or changed its tab: the section follows it
+    new win.MutationObserver(() => {
+      if (!dash.hidden && wantCreate) { wantCreate = false; if (createPanel.hidden) return tab("create").click(); }
+      const want = dashView(dash.hidden, createPanel.hidden);
+      if (want && want !== view && ["home", "play", "create"].includes(view)) return go(want);
+      paint();
+    }).observe(dash, { attributes: true, attributeFilter: ["hidden"], subtree: true });
+    for (const a of links) a.addEventListener("click", e => { e.preventDefault(); go(a.getAttribute("href").slice(1), true); frame.main.focus(); });
+    for (const a of frame.main.querySelectorAll(".ui-part a[href^='#']")) a.addEventListener("click", e => { e.preventDefault(); go(a.getAttribute("href").slice(1), true); });
+    win.addEventListener("hashchange", () => { if (viewOf(win.location.hash) !== view) go(viewOf(win.location.hash), true); });
+    const code = $("#joinCode"); if (code) code.addEventListener("input", paint);
+
+    // what Home knows: the open game (anybody may ask), and the saved games where the server tells this browser
+    async function fill() {
+      const ask = async (url, headers) => { try { const r = await win.fetch(url, { headers }); return r.ok ? await r.json() : null; } catch { return null; } };
+      const h = {}; try { const pass = win.sessionStorage.getItem("dvtt-dm-key"); if (pass) h["x-dm-key"] = pass; } catch {}
+      const [running, list] = await Promise.all([ask("/api/games/running"), ask("/api/games", h)]), games = (list && list.games) || [];
+      const line = continueLine(running, games); cont.textContent = line.text; contGo.textContent = line.button;
+      const some = lately(games);
+      latelyList.replaceChildren(...some.map(g => el("li", {}, el("span", { class: "ui-name", text: g.name }), el("span", { class: "hint ui-note", text: g.note }))));
+      latelyBox.hidden = !some.length;
+    }
+    go(win.location.search.includes("code=") ? "play" : viewOf(win.location.hash));
+    fill();
+    return { go, fill, get view() { return view; } };
+  }
+  return Object.freeze({ ...pure, start });
+});

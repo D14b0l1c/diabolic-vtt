@@ -84,6 +84,26 @@ body.ui-new .ui-card { position: absolute; left: 8px; bottom: 8px; z-index: 2; w
 body.ui-new .ui-card > header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 body.ui-new .ui-card h2 { margin: 0; font-size: var(--fs-field); overflow-wrap: anywhere; }
 
+/* the first screen: the join card, the dashboard and the builders' links inside the page frame (shell/sections.js) */
+body.ui-new #join { display: block; padding: 0; }
+body.ui-new #join::before { display: none; }
+body.ui-new #join .card { width: auto; max-width: 720px; margin: 16px 0; text-align: left; }
+body.ui-new #join[data-ui-view=play] .card:has(> #dashboard:not([hidden])), body.ui-new #join[data-ui-view=create] .card { max-width: 960px; }
+body.ui-new #join .card .join-banner { height: clamp(90px, 22vh, 220px); object-fit: cover; object-position: center 40%; }
+body.ui-new #join:not([data-ui-view=home]) .card .join-banner { display: none; }
+body.ui-new #join .ui-part { max-width: 720px; }
+body.ui-new #join .ui-part h2 { margin: 20px 0 6px; font-size: var(--fs-title); }
+body.ui-new #join .ui-part .ui-row > p { margin: 0; }
+body.ui-new #join .ui-part .hint, body.ui-new #join #uiBuilders > .hint { margin: 6px 0; font-size: var(--fs-field); text-align: left; }
+body.ui-new #join #uiBuilders a, body.ui-new #join #uiTv { display: inline-flex; align-items: center; min-height: var(--target-player); }
+body.ui-new #join .ui-part .ui-items li > .ui-name { font-weight: 600; }
+/* the dashboard: Start and Your games together in Play, the campaigns alone in Create; the section menu stands for its tabs */
+body.ui-new #join #dashboard > h2, body.ui-new #join #dashboard .dash-tabs { display: none; }
+body.ui-new #join #dashboard .ui-added { margin: 16px 0 6px; font-size: var(--fs-title); }
+body.ui-new #join[data-ui-view=play] #dashboard > :is([data-dash-panel=start], [data-dash-panel=join]) { display: block; }
+body.ui-new #join[data-ui-view=play] #dashboard > [data-dash-panel=create] { display: none; }
+body.ui-new #join[data-ui-view=create] :is(.join-strip, #playChoice, #joinMsg, #dashRunning) { display: none; }
+
 @media (max-width: 900px) {
   body.ui-new .ui-page { flex-direction: column; }
   body.ui-new .ui-sections { position: fixed; inset: auto 0 0; z-index: 4; flex-direction: row; gap: 0; width: auto; height: auto; padding: 0 0 env(safe-area-inset-bottom); border-right: 0; border-top: 1px solid var(--line); }

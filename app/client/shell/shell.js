@@ -1,10 +1,14 @@
 "use strict";
-// The new interface's frame (docs/new-interface.md): loaded after places.js, and only in a browser that chose it. It will move
-// the present panels, whole and with their ids, to where places.js says. For now it marks the page and moves nothing.
+// The new interface's frame (docs/new-interface.md): loaded after places.js, parts.js and sections.js, and only in a browser
+// that chose it. It marks the page and, on the first screen, puts the five sections round the join card (shell/sections.js).
+// In a game the screens are still the present ones: the table comes in a later step.
 (function (root, factory) {
   if (typeof module === "object" && module.exports) module.exports = factory();
-  else { root.UiShell = factory(); root.UiShell.start(document); }
+  else { root.UiShell = factory(); root.UiShell.start(document, root); }
 })(typeof globalThis === "object" ? globalThis : this, function () {
-  function start(doc) { doc.body.classList.add("ui-new"); }
+  function start(doc, win) {
+    doc.body.classList.add("ui-new");
+    return win && win.UiSections && win.UiParts ? win.UiSections.start(doc, win, win.UiParts) : null;
+  }
   return Object.freeze({ start });
 });
