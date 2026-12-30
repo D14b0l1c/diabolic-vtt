@@ -71,11 +71,24 @@ test("over HTTP: made from an original, brought in from a file, saved as one, al
   assert.equal((await ask("GET", HB + "originals/spell/light"))[1].name, "Light"); assert.deepEqual(code(await ask("GET", HB + "originals/spell/none")), [404, "NOT_FOUND"]);
   const [, opened] = await ask("POST", HB + "open", { file: sample() }), [, seen] = await ask("POST", HB + "check", { entries: opened.entries, source: opened.head.source }); assert.ok(seen.things.every(x => !x.problems.length));
   const [brought, kept] = await ask("POST", HB + "bring", opened); assert.equal(brought, 201, JSON.stringify(kept)); assert.equal(kept.things.length, sample().entries.length);
-  const [again, more] = await ask("POST", HB + "bring", opened); assert.equal(again, 201); assert.notEqual(more.things[0].id, kept.things[0].id, "nothing that is there is replaced");
+  const [again, more] = await ask("POST", HB + "bring", opened); assert.equal(again, 200); assert.deepEqual(more, { things: [], there: kept.things }, "what is there just the same is not added again");
   const satchel = kept.things.find(x => x.name === "Keeper's Satchel"), [, file] = await ask("POST", HB + "file", { things: [satchel], title: "Satchel" }); assert.ok(file.added.length); assert.equal(file.pack.license.redistribution, "allowed");
   assert.deepEqual(code(await ask("POST", HB + "bring", { entries: [{ kind: "spell", id: "x", name: "X", data: { level: 99 } }] })), [422, "NOT_USABLE"]); assert.deepEqual(code(await ask("POST", HB + "file", { things: [] })), [400, "BAD_REQUEST"]);
   assert.deepEqual(code(await ask("GET", HB + "check")), [405, "METHOD_NOT_ALLOWED"]); assert.deepEqual(code(await ask("GET", HB + "none")), [404, "NOT_FOUND"]);
   const player = await f.screen("player", "Player One"); for (const p of ["originals/spell", "check"]) assert.deepEqual(code(await ask(p === "check" ? "POST" : "GET", HB + p, p === "check" ? {} : undefined, [], { "x-connection": player.id })), [403, "DM_REQUIRED"]);
+});
+
+test("what is brought in twice is there once, and what was changed since is kept beside it, whole", async t => {
+  const f = await apiFixture(t, { env: { BUILDERS: "1" } }), ask = caller(f), HB = "/api/homebrew-builder/", all = async () => (await ask("GET", "/api/builder"))[1].things;
+  const [, opened] = await ask("POST", HB + "open", { file: sample() }), [, { things }] = await ask("POST", HB + "bring", opened), n = things.length, named = x => things.find(y => y.name === x);
+  const [, own] = await ask("POST", HB + "file", { things, title: "Mine" }), [, saved] = await ask("POST", HB + "open", { file: own.pack });
+  assert.deepEqual((await ask("POST", HB + "bring", saved))[1].things, [], "a file saved here is known again, under its other name"); assert.equal((await all()).length, n);
+  // the lens in the satchel was changed: the file's lens is another thing, and so is the satchel that holds it
+  const lens = named("Signal Lens"), [, was] = await ask("GET", "/api/builder/item/" + lens.id); assert.equal((await ask("PUT", "/api/builder/item/" + lens.id, { rev: was.rev, data: { ...was.data, text: "Cracked." } }))[0], 200);
+  const [status, more] = await ask("POST", HB + "bring", opened); assert.equal(status, 201); assert.ok(more.things.some(x => x.name === "Signal Lens") && more.things.some(x => x.name === "Keeper's Satchel"), JSON.stringify(more.things)); assert.equal(more.things.length + more.there.length, n); assert.ok(more.there.length > 0);
+  assert.equal((await ask("GET", "/api/builder/item/" + lens.id))[1].data.text, "Cracked.", "nothing that is there is replaced");
+  const satchel = (await ask("GET", "/api/builder/item/" + more.things.find(x => x.name === "Keeper's Satchel").id))[1], text = JSON.stringify(satchel.data); assert.ok(text.includes(more.things.find(x => x.name === "Signal Lens").id) && !text.includes(lens.id), "it holds the lens it came with");
+  assert.deepEqual((await ask("POST", HB + "bring", opened))[1].things, [], "and then it is there as well");
 });
 
 test("a game keeps its copy: in the rules lists at once, with what it needs, hidden things for the DM only, and still there when it is opened again", async t => {

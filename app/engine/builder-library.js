@@ -22,7 +22,7 @@
 //           arrived({ operationId })             it waits no longer
 //   kinds   { monster: { check({ id, name, dmOnly, data }) } }: { name, data, findings }, data null when it cannot be kept.
 //           credited(data, name), where there is one: the data with the name of the DM whose it is, unless it names somebody
-const crypto = require("node:crypto");
+const crypto = require("node:crypto"), { isDeepStrictEqual } = require("node:util");
 
 class BuilderError extends Error {
   constructor(status, code, message, findings) { super(message); this.name = "BuilderError"; this.status = status; this.code = code; if (findings) this.findings = findings; }
@@ -101,6 +101,22 @@ function create({ store, kinds, newId = idFor, nameOf = () => "Another DM" }) {
     for (const kind of new Set(ready.map(r => r.record.kind)))
       if ((await store.list({ kinds: [kind] })).length + ready.filter(r => r.record.kind === kind).length > LIMITS.each) no(507, "LIBRARY_FULL", "The library holds up to " + LIMITS.each + " of these. Delete some first.");
     return (await put(ready.map(r => ({ ...r.record, ...(who === OWNER ? {} : { owner: who }), rev: 0 })))).map((r, i) => ({ ...whole(r, who), findings: ready[i].findings }));
+  }
+  // Which of these things, as make takes them with their ids, the asker keeps already, word for word: { fresh, there }. there are the kept ones.
+  // Only the asker's own count, and one that was changed since is not the same. refs(kind, data): the "kind:id" it points at; rekey(kind,
+  // data, ids) as for copy. What is fresh points at the kept ones. Nothing in things may hold itself.
+  async function sift(things, { who = OWNER, refs = () => [], rekey = (k, data) => data } = {}) {
+    const plain = v => JSON.parse(JSON.stringify(v)), at = t => t.kind + ":" + t.id, all = new Map(things.map(t => [at(t), t])), ids = new Map(), done = new Map(), mine = new Map();
+    for (const r of await store.list({ kinds: [...new Set(things.map(t => t.kind))], withData: true })) if (ownerOf(r) === who) { const k = r.kind + ":" + r.name; mine.set(k, [...(mine.get(k) || []), r]); }
+    const look = t => {
+      if (done.has(at(t))) return;
+      done.set(at(t), null); for (const need of refs(t.kind, t.data)) if (all.has(need)) look(all.get(need));
+      const c = checked(t.kind, { ...t, data: rekey(t.kind, t.data, ids), origin: undefined }).record;
+      const same = (mine.get(c.kind + ":" + c.name) || []).find(r => !!r.dmOnly === !!c.dmOnly && isDeepStrictEqual(plain(r.data), plain(c.data)));
+      if (same) { ids.set(at(t), same.id); done.set(at(t), same); }
+    };
+    things.forEach(look);
+    return { fresh: things.filter(t => !done.get(at(t))).map(t => ({ ...t, data: rekey(t.kind, t.data, ids) })), there: [...new Set(things.map(t => done.get(at(t))).filter(Boolean))].map(r => head(r, who)) };
   }
   // Saves a changed one. rev: the version that was opened. What is not given stays as it is, so a name alone is a rename.
   async function save({ kind, id, rev, ...change }, who = OWNER) {
@@ -187,7 +203,7 @@ function create({ store, kinds, newId = idFor, nameOf = () => "Another DM" }) {
     }
     return done;
   }
-  return Object.freeze({ list, get, count, share, create: make, put: save, copy, remove, add, deliver, kinds: Object.keys(kinds) });
+  return Object.freeze({ list, get, count, share, sift, create: make, put: save, copy, remove, add, deliver, kinds: Object.keys(kinds) });
 }
 
 // A store in memory, for tests and for trying the pages out: it keeps nothing.

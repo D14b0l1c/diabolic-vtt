@@ -14145,7 +14145,7 @@
         "tags": [
           "DM dashboard"
         ],
-        "summary": "Keeps checked things in the builders' library, all or none, with new ids",
+        "summary": "Keeps checked things in the builders' library, all or none, with new ids; what the asker has just the same already is not kept again",
         "security": [],
         "parameters": [
           {
@@ -14183,8 +14183,8 @@
           }
         },
         "responses": {
-          "201": {
-            "description": "What was kept.",
+          "200": {
+            "description": "Everything was there already: things is empty.",
             "content": {
               "application/json": {
                 "schema": {
@@ -14206,10 +14206,78 @@
                           }
                         }
                       }
+                    },
+                    "there": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string"
+                          },
+                          "id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          }
+                        }
+                      }
                     }
                   },
                   "required": [
-                    "things"
+                    "things",
+                    "there"
+                  ]
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "things: what was kept, with new ids. there: the asker's own that were the same already and were not kept again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "things": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string"
+                          },
+                          "id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    "there": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string"
+                          },
+                          "id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "things",
+                    "there"
                   ]
                 }
               }

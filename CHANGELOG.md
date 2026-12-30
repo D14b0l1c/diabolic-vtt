@@ -36,6 +36,7 @@ Campaign packs have their own versions and notes in their folders under `campaig
 - A difficulty's limit per hero takes "1,5" as well as "1.5" and refuses what is no number. Before, that was kept as no limit.
 - The monster panel shows the hit points, to hit and damage that scaled creatures on the map fight with, with their rolls, above the monster's own numbers.
 - **Resume** with the DM key typed on another device works while a game is open that players started without a DM.
+- Bringing the same file into the Homebrew Builder twice no longer gives everything twice: what is there just the same is not added again, and the page says so.
 - **Back to the guide** no longer lies over the Campaign Creator.
 - **Monsters added to a campaign can be placed:** one without a picture did nothing when **Place one** was pressed; it now goes down as its letter. In Winter Wonderland and Halloween copies, monsters you add are in the list on every map. The Monster Builder says where to find them.
 - **Pasted stat blocks** ([what can be read](docs/monster-builder.md#import-and-export)) copied from a website, from homebrew editors or in the newer layout are read with their challenge, saving throws, defenses and attacks. Bonus actions stand on their own, and lair actions no longer run into other entries.

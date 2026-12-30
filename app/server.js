@@ -15597,12 +15597,14 @@ function homebrewBuilderRoute(req, res, url, p) {
     const h = head && typeof head === "object" ? head : {}, source = h.source && typeof h.source === "object" ? h.source : null;
     const seen = HomebrewBuilder.check(entries, { known: await known(), ...(source ? { source } : {}) }), bad = seen.find(e => e.problems.length || e.status === "unchecked");
     if (bad) throw builderRefusal(422, "NOT_USABLE", `"${bad.name || bad.id}" cannot be kept yet: ${bad.problems.length ? bad.problems[0].message : "it was not checked."}`);
+    const arrived = HomebrewBuilder.arrive(entries, { source, license: h.license, author: typeof h.author === "string" ? h.author.trim().slice(0, 120) : "" }, BuilderLibrary.idFor), kept = [];
+    // what the DM has just so already is not kept a second time
+    const { fresh: things, there } = await builderLibrary.sift(arrived, { who, refs: HomebrewBuilder.pointsAt, rekey: HomebrewBuilder.rekeyed });
     // they are kept a part at a time, so whether there is room for all is asked first
-    const there = await builderLibrary.count([...new Set(entries.map(e => e.kind))]), count = kind => entries.filter(e => e.kind === kind).length;
-    if (entries.some(e => there[e.kind] + count(e.kind) > BuilderLibrary.LIMITS.each)) throw builderRefusal(507, "LIBRARY_FULL", "The library holds up to " + BuilderLibrary.LIMITS.each + " things of a kind. Delete some first.");
-    const things = HomebrewBuilder.arrive(entries, { source, license: h.license, author: typeof h.author === "string" ? h.author.trim().slice(0, 120) : "" }, BuilderLibrary.idFor), kept = [];
+    const held = await builderLibrary.count([...new Set(things.map(e => e.kind))]), count = kind => things.filter(e => e.kind === kind).length;
+    if (things.some(e => held[e.kind] + count(e.kind) > BuilderLibrary.LIMITS.each)) throw builderRefusal(507, "LIBRARY_FULL", "The library holds up to " + BuilderLibrary.LIMITS.each + " things of a kind. Delete some first.");
     for (let i = 0; i < things.length; i += BuilderLibrary.LIMITS.atOnce) kept.push(...await builderLibrary.create(things.slice(i, i + BuilderLibrary.LIMITS.atOnce), { withIds: true, who }));
-    return json(201, { things: kept.map(({ kind, id, name }) => ({ kind, id, name })) });
+    const short = ({ kind, id, name }) => ({ kind, id, name }); return json(kept.length ? 201 : 200, { things: kept.map(short), there: there.map(short) });
   });
   // one homebrew file of the things that are named, with what they cannot do without
   if (p === "/api/homebrew-builder/file") return post(async ({ things, title, author, share }) => {

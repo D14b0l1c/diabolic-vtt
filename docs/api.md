@@ -221,7 +221,7 @@ In a game started from the dashboard, `POST /api/action` takes actions only from
 | POST | `/api/homebrew-builder/check` | DM | `{entries, source?}` | 200 `{things: [{kind, id, name, status, problems, notes, data?}]}`, in the same order |
 | POST | `/api/homebrew-builder/open` | DM | `{file}`: a homebrew file | 200 `{entries, notes, head}`; 422 when it is none |
 | POST | `/api/homebrew-builder/table` | DM | `{text, kind?, weight?}`: a CSV table | 200 `{entries, notes, head}`, or `{asks, kinds}` when `kind` or `weight` (`lb`, `kg`) must be said; 422 |
-| POST | `/api/homebrew-builder/bring` | DM | `{entries, head?}` | 201 `{things: [{kind, id, name}]}`: kept in the library with new ids; 422 `NOT_USABLE` when one has an error, and nothing is kept |
+| POST | `/api/homebrew-builder/bring` | DM | `{entries, head?}` | 201 `{things: [{kind, id, name}], there: [{kind, id, name}]}`: `things` are kept in the library with new ids, `there` the asker's own that were the same already and are not kept again (200 when that is all of them); 422 `NOT_USABLE` when one has an error, and nothing is kept |
 | POST | `/api/homebrew-builder/file` | DM | `{things: [{kind, id}], title?, author?, share?}` | 200 `{name, pack, added, ask}`: a homebrew file, what went along, and whose work may not be passed on unasked; 404, 409 `MISSING_PART` |
 
 ### Campaign Creator and campaign packages (JSON)

@@ -120,7 +120,7 @@
     // The last step: what is ticked is installed as it was checked, and this game uses it.
     c.addDraft = () => act("Adding...", async (Draft, d) => {
       const n = Draft.ticked(d).length;
-      if (host.library) { say("Adding..."); const { entries, ...head } = Draft.pack(d, true); await host.library.bring(entries, head); c.draft = null; pdf = null; c.message = `${count(n, "thing is", "things are")} in your homebrew now.`; return; }
+      if (host.library) { say("Adding..."); const { entries, ...head } = Draft.pack(d, true); const { things, there } = await host.library.bring(entries, head); c.draft = null; pdf = null; c.message = (things.length ? `${count(things.length, "thing is", "things are")} in your homebrew now.` : "") + (there.length ? `${things.length ? " " : ""}${count(there.length, "thing was", "things were")} there already, just the same, and ${there.length === 1 ? "was" : "were"} not added again.` : ""); return; }
       await ask(true); const part = d.part;
       if (!c.file.preview.usable) { const m = (c.file.findings.find(f => f.severity === "error") || {}).message || (c.file.preview.needs[0] ? `"${c.file.preview.needs[0].neededBy}" needs "${c.file.preview.needs[0].entry}", which is not ticked.` : ""); await drop(); throw Error("This cannot be added yet. " + m); }
       if (c.file.preview.absent.length || c.file.preview.summary.changed) { c.draft = null; c.message = "A version of this collection is installed already. Below is what would change. Install it if that is right."; return; }
