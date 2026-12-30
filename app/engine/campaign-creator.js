@@ -154,7 +154,7 @@ function putSettings(dir, input, unwritten) {
     // the home note is the DM's own text once it has been written to: only the note the Creator made is rewritten
     if (!have || have === "# " + short(raw.title, 120) + "\n\n" + short(raw.description, 500) + "\n") writeAtomic(home, "# " + next.title + "\n\n" + short(next.description, 500) + "\n");
   }
-  return getSettings(dir);
+  return getSettings(dir, unwritten);
 }
 
 // ---------- pictures ----------

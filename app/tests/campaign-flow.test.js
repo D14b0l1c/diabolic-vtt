@@ -147,3 +147,12 @@ test("adding and changing in a game of a campaign that has no campaign.json, as 
   await ask("/api/creator/handout/remove", { name: "Torn letter" }); assert.equal((await ask("/api/creator")).handouts.length, 1);
   assert.ok(!fs.existsSync(path.join(f.content, "campaign.json")), "the campaign itself is as it was");
 });
+
+test("Open in the Map Builder shows the building tools, in a Create session and in a game being played", () => {
+  const fs = require("node:fs"), path = require("node:path"), src = fs.readFileSync(path.join(__dirname, "..", "client", "creator.js"), "utf8"), from = src.indexOf('if (act === "mapBuilder")'), code = src.slice(from, src.indexOf("return; }", from) + 9);
+  for (const playing of [true, false]) {
+    const did = [], DmModes = { change: on => did.push("change " + on), set: (m, how) => did.push("set " + m + " " + how) };
+    new Function("act", "d", "close", "playing", "DmModes", "jumpTo", "document", code)("mapBuilder", { url: "/m.png" }, () => did.push("close"), () => playing, DmModes, u => did.push("to " + u), { querySelector: () => ({ click: () => did.push("tab") }) });
+    assert.deepEqual(did, ["close", playing ? "change true" : "set build click", "to /m.png", "tab"]);
+  }
+});

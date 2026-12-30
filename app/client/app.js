@@ -975,6 +975,15 @@ function dmHere() {
   if (isDM() && connection && typeof Dashboard !== "undefined" && (Dashboard.running() || {}).oneCode) fetch("/api/health", { cache: "no-store", headers: { "x-connection": connection } }).catch(() => {});
 }
 setInterval(dmHere, 20000);
+// The DM at work in the Campaign Creator or a map editor does nothing the game sees, sometimes for minutes. The page says so, at most
+// every 15 seconds, or the game would take the DM for gone and play by itself (end a fight, move monsters).
+let toldAtWork = 0;
+function dmAtWork() {
+  const open = ["creatorPanel", "mapBuilder", "mapEditorPanel"].some(id => { const el = document.getElementById(id); return el && !el.hidden; });
+  if (!open || !connection || !isDM() || Date.now() - toldAtWork < 15000) return;
+  toldAtWork = Date.now(); fetch("/api/health", { cache: "no-store", headers: { "x-connection": connection, "x-at-work": "1" } }).catch(() => {});
+}
+for (const type of ["pointerdown", "keydown", "wheel"]) addEventListener(type, dmAtWork, { capture: true, passive: true });
 // A browser keeps a page that was left for a while, with its connection: the game would still count it as there. So the page
 // disconnects when it is left, and one that comes back (the Back button) starts afresh.
 addEventListener("pagehide", () => { if (window.es) window.es.close(); });

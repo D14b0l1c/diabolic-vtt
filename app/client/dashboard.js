@@ -177,8 +177,12 @@
       if (!g || !g.joinCode || !(oneCode() || (g.openDm && !keyOf(which)))) break;
       remember(which, g.joinCode); r = await fn();
     }
-    if (needsKey(r)) {
+    // the key of the game asked for can be right and the open game still need its own: its code when players started it, else one more question
+    for (let last = ""; needsKey(r) && r.code !== last;) {
+      last = r.code;
       const which = r.code === "GAME_IN_PROGRESS" || !id ? (running && running.id) : id;
+      const open = r.code === "GAME_IN_PROGRESS" && saved.find(x => x.id === which);
+      if (open && open.openDm && open.joinCode && !keyOf(which)) { remember(which, open.joinCode); r = await fn(); continue; }
       const typed = which && await ask(oneCode() ? { title: "Game code needed", intro: which === id ? "Type this game's code." : "A game is being played. Type its code.", field: { label: "Game code" }, ok: "Continue" } : { title: "DM key needed", intro: r.code === "GAME_IN_PROGRESS" ? "A game is being played. To leave it, type its DM key." : which !== id ? "Type the DM key of the game being played now." : "Type this game's DM key. It was shown once, when the game was started. The browser that started the game still has it.",
         field: { label: "DM key" }, ok: "Continue" });
       if (!typed) return r;
