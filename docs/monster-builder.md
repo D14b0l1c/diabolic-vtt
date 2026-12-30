@@ -31,6 +31,8 @@ A monster has one set of numbers for every level. A creature whose profile scale
 
 A power that recharges ("Recharge 5-6") can be used once; the DM rolls the d6 at the start of its turn and presses **Take back** when it recharges. Legendary actions are counted by the DM.
 
+When the game plays the monster's turn, it makes the attacks its Multiattack names ("one with its bite and two with its claws"). When the text names none, or leaves a choice ("two melee attacks"), it repeats the first melee attack that reaches the hero.
+
 ## Import and export
 
 **Import monsters** reads:

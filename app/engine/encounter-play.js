@@ -130,6 +130,21 @@ function classLevel(sheet, id) {
 }
 // "the Corrupted Elf" for a creature, "Eldrivar" for someone with a name of their own
 const theName = (name, creature) => (creature && !/^(the) /i.test(name) && !/,/.test(name) ? "the " + name : name);
+// Which attacks a Multiattack is made of, when its text says so ("one with its bite and two with its claws"); else null.
+// When the whole text names more than n (another way to do it follows), the first sentence that names exactly n counts.
+const NUMBER = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6 };
+function planOf(text, attacks, n) {
+  const whole = String(text || "").toLowerCase();
+  for (const say of [whole, ...whole.split(/[.;]\s+/)]) {
+    const plan = [];
+    for (const a of attacks) {
+      const name = a.name.toLowerCase().replace(/s$/, "").replace(/[^a-z ]/g, "."), m = new RegExp("\\b(one|two|three|four|five|six)\\b(?: [a-z']+){0,3}? " + name + "s?\\b").exec(say);
+      if (m) for (let i = 0; i < NUMBER[m[1]]; i++) plan.push(a);
+    }
+    if (plan.length === n) return plan;
+  }
+  return null;
+}
 const capital = s => s.charAt(0).toUpperCase() + s.slice(1);
 
-module.exports = Object.freeze({ featureRow, sneakRow, usesDexterity, reachOf, spellReach, feet, walk, harm, healthWord, sneakDice, classLevel, theName, capital });
+module.exports = Object.freeze({ featureRow, sneakRow, usesDexterity, reachOf, spellReach, feet, walk, harm, healthWord, sneakDice, classLevel, theName, capital, planOf });
