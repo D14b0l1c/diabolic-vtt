@@ -6,6 +6,14 @@ Campaign packs have their own versions and notes in their folders under `campaig
 
 ## [Unreleased]
 
+### Fixed
+
+- **Add or change while you play:** the game no longer takes a DM who works in the Campaign Creator or a map editor for one who has gone. After a minute it went on by itself and could end the DM's fight.
+- **Open in the Map Builder** in a Create session shows the building tools at once, not Play.
+- **Save settings** with nothing changed no longer gives an error in a game of the Halloween campaign, and a description written there is offered under **See what is different**.
+- **Resume** with the DM key typed on another device works while a game is open that players started without a DM.
+- **Back to the guide** no longer lies over the Campaign Creator.
+
 ## [1.1.0] - 2026-12-30
 
 ### Added
