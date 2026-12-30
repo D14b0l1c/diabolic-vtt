@@ -98,7 +98,7 @@ body.ui-new #join .ui-part .hint { margin: 6px 0; font-size: var(--fs-field); te
 body.ui-new #join .ui-part a { display: inline-flex; align-items: center; min-height: var(--target-player); }
 body.ui-new #join .ui-part .ui-items li > .ui-name { font-weight: 600; }
 /* Create: one entry for each kind of thing; a builder's page inside the frame */
-body.ui-new #join .ui-entries { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; max-width: none; }
+body.ui-new #join .ui-entries { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; max-width: none; margin-top: 12px; }
 body.ui-new #join .ui-part:has(> .ui-entries) { max-width: 960px; }
 body.ui-new #join .ui-entry { padding: 12px 16px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius-card); }
 body.ui-new #join .ui-entry h2 { margin: 0 0 4px; }
@@ -106,7 +106,7 @@ body.ui-new #join .ui-entry > p { margin: 6px 0; font-size: var(--fs-field); tex
 body.ui-new #join .ui-entry a { display: inline-flex; align-items: center; min-height: var(--target-player); color: var(--accent); }
 body.ui-new #join .ui-entry .ui-off { display: none; }
 body.ui-new #join .ui-entry:has(> p[hidden]) .ui-off { display: block; }
-body.ui-new .ui-main > .ui-moved { margin: 0; padding: 0; max-width: none; }
+body.ui-new .ui-main > .ui-moved { margin: 12px 0 0 !important; padding: 0 !important; }
 body.ui-new .ui-main > .ui-moved > p:first-child, body.ui-new .ui-main > .ui-moved > h1 { display: none; }
 /* the dashboard: Start and Your games together in Play, the campaigns alone in Create; the section menu stands for its tabs */
 body.ui-new #join #dashboard > h2, body.ui-new #join #dashboard .dash-tabs { display: none; }

@@ -66,3 +66,18 @@ test("the sections move what the first screen has and name only things that are 
   assert.doesNotMatch(code, /innerHTML|insertAdjacentHTML|document\.write|setItem|method:/);
   assert.deepEqual([...code.matchAll(/ask\("(\/api\/[^"]*)"/g)].map(m => m[1]), ["/api/games/running", "/api/games"]);
 });
+
+test("Create has the six entries of the plan, and each builder's link is one the first screen has", () => {
+  assert.deepEqual(Sections.CREATE.map(e => e[0]), ["Campaigns", "Maps", "Characters", "Monsters", "Encounters", "Homebrew"]);
+  const html = file("index.html");
+  for (const [title, line, what] of Sections.CREATE) { assert.ok(line.length > 10, title); if (what.startsWith("#")) assert.match(html, new RegExp(`id="${what.slice(1)}"[^>]*>\\s*<a href="[a-z]+\\.html"`), what); }
+});
+
+test("each builder's page has the one main part and the title the frame takes, and the menu leads back to the first screen", () => {
+  const NewUi = require("../engine/new-ui.js");
+  for (const page of NewUi.PAGES.filter(p => p !== "index.html")) {
+    const html = file(page);
+    assert.equal(html.split("<main").length, 2, page); assert.match(html, /<body[^>]*>\s*<main[^>]*>\s*<p>.*<\/p>\s*<h1>[^<]+<\/h1>/, page + ": a line of links, then the title");
+  }
+  assert.equal(Sections.fromBuilder("play"), "./#play");
+});
