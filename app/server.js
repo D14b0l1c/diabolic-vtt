@@ -14890,6 +14890,9 @@ function restoreBackup(id, { drawings = false } = {}) {
   catch (e) { return [507, "BACKUP_FAILED", "The current game could not be backed up first (" + e.message + "), so nothing was restored."]; }
   const before = { state, explored, ledger: combatMovement.snapshot(state) }, had = regions && fs.existsSync(own) ? fs.readFileSync(own) : null;
   const warnings = [...notes, ...adoptGame(stored)];
+  // The saved heroes are the server's, not this game's: a hero as the backup holds it is no change made in play, so it is never
+  // put over the saved one (which another game may have changed since). What this game holds of it is noted at the next save.
+  for (const sh of state.sheets) if (!sh.role && typeof sh.id === "string") try { savedHeroes.forget(sh.id, GAME_ID); } catch (e) { console.error("The saved hero " + sh.id + " may take its older sheet from the restored game (" + e.message + ")."); }
   try { if (regions) { if (PLAY) keepFiles(own); else BackupParts.begin(GAME_DIR, savedGameText(), own); SafeWrite.replaceFile(own, JSON.stringify(regions, null, 2) + "\n", { retries: 20 }); } save(true); }
   catch (e) {
     if (regions) try { if (had) SafeWrite.replaceFile(own, had, { retries: 20 }); else fs.rmSync(own, { force: true }); } catch (x) { console.error("The region maps could not be put back as they were", x); }

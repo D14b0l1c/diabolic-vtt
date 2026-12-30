@@ -227,3 +227,31 @@ test("a saved game with a damaged Devil's Die roll or list entry is restored wit
     assert.ok(now.chat.some(m => m.text === "before the backup"), "the rest of the game is kept");
   }
 });
+
+test("restoring a backup never puts a hero's older sheet over the saved hero of the server", async t => {
+  const f = await game(t);
+  const heroes = path.join(f.data, "saved-heroes");
+  const savedHero = id => fs.readdirSync(heroes).filter(n => n.endsWith(".json")).map(n => JSON.parse(fs.readFileSync(path.join(heroes, n), "utf8"))).find(e => e.id === id);
+  const inGame = id => JSON.parse(saved(f)).sheets.find(s => s.id === id);
+  const level = (id, n) => f.action({ type: "sheet", sheet: { ...inGame(id), level: n } });
+  await f.action({ type: "sheet", sheet: sheet("hero-00b", "Test Hero B", "Player Two") });
+  await until("both heroes are saved heroes", () => fs.existsSync(heroes) && savedHero("hero-00a") && savedHero("hero-00b"));
+  assert.equal(savedHero("hero-00a").sheet.level, 3);
+  const backup = await f.backup();
+  // since the backup: one hero gains levels (any game of this server loads it so), the other is changed and then removed from the saved heroes
+  await level("hero-00a", 5); await level("hero-00b", 4);
+  await until("the saved heroes have the new levels", () => savedHero("hero-00a").sheet.level === 5 && savedHero("hero-00b").sheet.level === 4);
+  await f.action({ type: "heroRemove", id: "hero-00b" });
+  await until("the second saved hero is removed", () => savedHero("hero-00b").removed);
+
+  assert.equal((await f.restore(backup.id)).status, 200);
+  await f.action({ type: "chat", text: "after the restore" });
+  await until("the restored game is saved again", () => saved(f).includes("after the restore"));
+  assert.deepEqual([inGame("hero-00a").level, inGame("hero-00b").level], [3, 3], "the game has the heroes of the backup");
+  assert.equal(savedHero("hero-00a").sheet.level, 5, "the saved hero is not the backup's");
+  assert.equal(savedHero("hero-00b").removed, true, "a removed hero is not brought back");
+
+  // a change made in the restored game is saved as ever
+  await level("hero-00a", 4);
+  await until("the saved hero is level 4", () => savedHero("hero-00a").sheet.level === 4);
+});
