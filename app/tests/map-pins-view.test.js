@@ -298,3 +298,13 @@ test("Add a pin dismisses the monster card, turning it off does not", () => {
   p.el.mapPinAdd.fire("click");
   assert.equal(calls, 1);
 });
+
+test("the die of the campaign is drawn as a die with its name under it, and opens like any pin", () => {
+  const p = page({ role: "player" });
+  p.set([{ ...shown, mark: "die" }, plain]);
+  const [die, other] = p.markers();
+  assert.ok(die.classList.contains("die") && !other.classList.contains("die"));
+  assert.deepEqual([die.style.width, die.children.map(c => c.textContent), other.children], ["45px", ["", "", "", "", "", shown.title], []]);
+  die.fire("click"); assert.equal(p.el.pinCard.hidden, false);
+  assert.match(read("style.css"), /body:not\(\.dm\) \.map-pin\.die \{ min-width: calc\(44px/, "a fingertip or more on every player's screen");
+});

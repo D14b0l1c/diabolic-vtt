@@ -52,7 +52,7 @@ small { font-size: max(var(--fs-small), .85em); } h5 { font-size: max(var(--fs-s
 /* The join screen: one framed panel in the middle of the screen, like the cover of a game box. On top, the banner whole
    and sharp, never drawn larger than its own 2172 x 724 pixels; under it, joined to it, the name box and two big buttons.
    The game's title is in the page for screen readers only. */
-#join { position: fixed; inset: 0; display: grid; place-items: start; padding: 2vh 2vw; overflow-y: auto; }
+#join { position: fixed; inset: 0; display: grid; place-items: start; padding: 2vh 2vw; overflow-y: auto; grid-auto-rows: max-content; align-content: safe center; }
 #join > .card { margin: auto; } /* in the middle, but a card taller than the screen starts at its top: centred, its top could not be scrolled to */
 /* with the dashboard open the banner is smaller, so that the dashboard is on the screen (a phone's banner is small already) */
 @media (min-width: 641px) {
@@ -97,6 +97,7 @@ small { font-size: max(var(--fs-small), .85em); } h5 { font-size: max(var(--fs-s
 #join .row button { min-height: 56px; font-size: 18px; }
 #join button[data-role="player"] { background: var(--accent); color: var(--accent-ink); font-weight: 600; border: 0; }
 #join button[data-role="dm"] { color: var(--gold); border-color: var(--gold); }
+#join > .hint { margin: 12px auto 0; font-size: 15px; text-align: center; } /* the links to the builders, together under the card */
 #join button:hover, #join input:focus { border-color: var(--gold); }
 /* a phone: the panel is the full width of the screen, and the name box sits above the buttons */
 @media (max-width: 640px) {
@@ -116,11 +117,16 @@ small { font-size: max(var(--fs-small), .85em); } h5 { font-size: max(var(--fs-s
 #board { position: absolute; transform-origin: 0 0; }
 #map { display: block; user-select: none; -webkit-user-drag: none; }
 #tokens { position: absolute; inset: 0; }
+/* the lighting effects (map-effects.js): over the picture only; the darkness, the grid and the tokens lie above it */
+#mapEffects { position: absolute; pointer-events: none; } #mapEffects[hidden], #board.map-editing #mapEffects, #board.nomap #mapEffects { display: none; }
+#board.rim-light .token::after { content: ""; position: absolute; inset: 0; border-radius: 50%; pointer-events: none; box-shadow: inset 2px 2px 4px -1px rgb(255 236 200 / .85), inset -1px -1px 5px rgb(150 185 255 / .3); }
 /* Keep playable door controls above token artwork; only their own buttons take clicks. */
 #tokens > .token { z-index: 0; } #tokens > .token.mine { z-index: 1; } .token.mine span { font-weight: bold; color: var(--accent); }
 #tokens > .player-door-marker { z-index: 10; }
 /* a map image that did not load: the tokens are still drawn, on a plain background of the map's size */
 #board.nomap { background: var(--control); outline: 1px dashed var(--line); } #board.nomap #map { visibility: hidden; }
+#map:not([src]), #map[src=""] { visibility: hidden; }
+#mapNone { position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%); margin: 0; padding: 0 16px; max-width: 32em; text-align: center; color: var(--dim); } #mapNone[hidden] { display: none; }
 #mapError { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); z-index: 6; margin: 0; background: var(--overlay); border: 1px solid var(--blood); border-radius: 8px; padding: 6px 12px; pointer-events: none; }
 .token { position: absolute; transform: translate(-50%, -50%); cursor: move; touch-action: none; }
 .token img { width: 100%; height: 100%; border-radius: 50%; pointer-events: none; box-shadow: 0 2px 8px var(--shadow); }
@@ -295,8 +301,8 @@ body.sheet-wide:not(.dm) #sidePanel #sheet:not([hidden]) { position: fixed; inse
 /* the DM's Map tab in Play or Build (map-tab-mode.js): only what is shown changes, by id, so no control moves or is renamed */
 #mapMode { display: flex; gap: 4px; } #mapMode button { flex: 1; min-width: 0; } #mapMode button.on { background: var(--accent); color: var(--accent-ink); }
 /* a game being played: no building tools (dm-modes.js; they are there in a Create session) */
-body.no-build :is(#dmModeBuild, #mapMode, #mapManage, #gridRowSquares, #gridRowLines, #gridAlignment, #mapEditor, #mapSetups, #mapUploadBox, #formRegionTools, #mapMaterials) { display: none !important; }
-.tab[data-mode="play"] :is(#mapManage, #gridRowSquares, #gridRowLines, #gridAlignment, #mapEditor, #mapSetups, #mapUploadBox),
+body.no-build :is(#dmModeBuild, #mapMode, #mapManage, #gridRowSquares, #gridRowLines, #gridAlignment, #mapEditor, #mapSetups, #mapUploadBox, #formRegionTools, #mapMaterials, #mapEncounter) { display: none !important; }
+.tab[data-mode="play"] :is(#mapManage, #gridRowSquares, #gridRowLines, #gridAlignment, #mapEditor, #mapSetups, #mapDraw, #mapUploadBox),
 .tab[data-mode="build"] :is(#allHere, #mapVisionStatus, #mapVisionSwitch, #mapVisionCheck, #exitSealControls, #roomLightPanel, #mapForgetRow, #areaTools, #heroPreview, #mapPinTools, #sketchTools) { display: none !important; }
 /* the DM's Characters tab, one kind at a time (character-filter.js): the buttons name the kind, so the list's own headings go */
 #charFilter { display: flex; gap: 4px; } #charFilter button { flex: 1; min-width: 0; } #charFilter button.on { background: var(--accent); color: var(--accent-ink); }
@@ -344,6 +350,11 @@ body.dm .tab[data-filter="monster"] [data-kind]:not([data-kind="monster"]), body
 .map-pin { position: absolute; box-sizing: border-box; transform: translate(-50%, -50%); border-radius: 50%; background: var(--accent); border: 2px solid var(--bg); pointer-events: auto; cursor: pointer; touch-action: none; }
 .map-pin.unshown { background: var(--panel); border: 2px dashed var(--accent); } /* the DM's own: not shown to players */
 .map-pin.open, .map-pin:focus-visible { outline: 2px solid var(--ink); }
+/* the die a night's heroes gather around: a bone die showing five, with its name under it */
+.map-pin.die { border-radius: 18%; border: 3px solid var(--gold); background: var(--ink); }
+.map-pin-pip { position: absolute; width: 18%; height: 18%; transform: translate(-50%, -50%); border-radius: 50%; background: var(--bg); pointer-events: none; }
+body:not(.dm) .map-pin.die { min-width: calc(44px * var(--unzoom, 1)); min-height: calc(44px * var(--unzoom, 1)); }
+.map-pin-name { position: absolute; left: 50%; top: calc(100% + 6px * var(--unzoom, 1)); transform: translateX(-50%); white-space: nowrap; pointer-events: none; background: var(--overlay); color: var(--ink); border-radius: 6px; padding: 0 .4em; font-size: calc(14px * var(--unzoom, 1)); font-weight: 700; }
 #board.map-editing .map-pin { opacity: .45; pointer-events: none; }
 body:not(.dm) .map-pin { min-width: calc(28px * var(--unzoom, 1)); min-height: calc(28px * var(--unzoom, 1)); } /* a player's pin is 28 px on the screen or more, however far out the map is */
 #stage.pinning, #stage.pinning .token { cursor: crosshair; }
@@ -354,7 +365,7 @@ body:not(.dm) .map-pin { min-width: calc(28px * var(--unzoom, 1)); min-height: c
 #stage.sketching, #stage.sketching .token { cursor: crosshair; }
 #sketchTools { margin-top: 6px; } #sketchTools > div, #sketchLabelForm { margin: 4px 0; } #sketchTools small { display: block; margin: 4px 0; }
 #sketchTools button.on { background: var(--accent); color: var(--accent-ink); }
-#mapSetups { margin-top: 10px; } #mapSetups small { display: block; margin: 4px 0; } #mapSetupsSummary, #mapSetupsStepSummary { white-space: pre-line; }
+#mapSetups { margin-top: 10px; } #mapSetups input[type="file"] { max-width: 100%; box-sizing: border-box; } #mapSetups small { display: block; margin: 4px 0; } #mapSetupsSummary, #mapSetupsStepSummary { white-space: pre-line; }
 #mapSetupsControls { display: grid; gap: 8px; min-width: 0; max-width: 100%; overflow-wrap: anywhere; margin: 8px 0; }
 #mapSetupsControls .setup-control-group { min-width: 0; max-width: 100%; padding: 6px; border: 1px solid var(--line); border-radius: 6px; }
 #mapSetupsControls .setup-control-heading { display: block; margin-bottom: 4px; font-size: var(--fs-small); }
@@ -609,19 +620,19 @@ aside summary { padding-block: 4px; }
 @media (pointer: coarse), (max-width: 900px) { #partyBox button, #partyBox input:not([type=checkbox]), #partyBox select { min-height: 44px; font-size: var(--fs-field); } #partyBox textarea { font-size: var(--fs-field); } #partyBox summary, .pl-ticks label, #partyBox .pl-tick { min-height: 44px; box-sizing: border-box; padding: 10px 0; } }
 
 /* collapsible right-hand menu */
-body.menu-closed aside:not(#scene) { display: none; }
+body.menu-closed aside#sidePanel { display: none; }
 #menuShow { position: fixed; right: 0; top: 50%; transform: translateY(-50%); z-index: 7; writing-mode: vertical-rl; padding: 10px 4px; border-radius: 8px 0 0 8px; color: var(--accent); }
 #menuShow[hidden] { display: none; }
 .tc-fold summary { cursor: pointer; color: var(--dim); margin: 4px 0; }
 @media (max-width: 900px) {
-  body.menu-closed aside:not(#scene) { display: flex; }
+  body.menu-closed aside#sidePanel { display: flex; }
   #menuShow { display: none; }
 
   #app { height: 100dvh; }
   #stageCol { width: 100vw; }
-  aside { position: fixed; left: 0; right: 0; bottom: 0; width: auto; height: 62dvh; z-index: 12; border-left: 0; border-top: 2px solid var(--accent);
+  aside:where(#sidePanel, #scene) { position: fixed; left: 0; right: 0; bottom: 0; width: auto; height: 62dvh; z-index: 12; border-left: 0; border-top: 2px solid var(--accent);
     border-radius: 14px 14px 0 0; transform: translateY(105%); transition: transform .2s; padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
-  body.drawer-open aside:not(#scene) { transform: none; }
+  body.drawer-open aside#sidePanel { transform: none; }
   aside#scene { top: 0; bottom: 0; right: auto; width: min(420px, 92vw); height: auto; transform: none; border-radius: 0 14px 14px 0; border-top: 0; border-right: 2px solid var(--accent); z-index: 13; }
   #drawerBtn { display: block; position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 14;
     border-color: var(--accent); color: var(--accent); background: var(--overlay); border-radius: 22px; padding: 8px 18px; box-shadow: 0 4px 14px var(--shadow); }
@@ -702,7 +713,7 @@ aside .tab.chat #log { contain: size; }
 .pg-title { margin: 8px 0 4px; } .pg-title:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; } .pg-body { overflow-x: auto; } .pg-body .note-body { font-size: var(--fs-compact); } .pg-body summary { cursor: pointer; padding: 6px 0; } .pg-reader > button { min-height: 44px; margin-top: 6px; }
 .mh-pick { display: flex; flex-direction: column; gap: 6px; }
 .mh-pick button { display: flex; align-items: center; gap: 10px; text-align: left; padding: 8px; }
-.mh-pick span { display: flex; flex-direction: column; } .mh-pick small, .mh-card small { color: var(--dim); }
+.mh-pick span:not(.mh-letter) { display: flex; flex-direction: column; } .mh-pick small, .mh-card small { color: var(--dim); }
 .mh-pic { width: 56px; height: 56px; border-radius: 50%; flex: none; object-fit: cover; }
 .mh-letter { display: grid; place-items: center; background: #5a3d7a; border: 3px solid #b89c7c; color: #fff; font: bold 28px Georgia, serif; }
 .mh-card { display: flex; align-items: center; gap: 10px; } .mh-card .mh-pic { width: 72px; height: 72px; }
@@ -716,8 +727,9 @@ aside .tab.chat #log { contain: size; }
 .mh-abils, .mh-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; } .mh-abils b { color: var(--accent); }
 .mh-big { width: 100%; } .go { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: bold; }
 .mh-atk { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; } .mh-atk b, .mh-atk .mh-wide { grid-column: 1 / -1; } .mh-atk b small { font-weight: normal; }
-#wiz, #savedHeroes, #healAsk { position: fixed; inset: 0; background: var(--scrim); display: grid; place-items: center; z-index: 40; }
-#savedHeroes .tm-card { width: min(460px, 96vw); } #savedHeroes .sh-row { display: flex; gap: 6px; align-items: stretch; } #savedHeroes .sh-row > button:first-child { flex: 1; } #savedHeroes .sh-row > .danger { flex: none; }
+#wiz, #savedHeroes, #healAsk, #regionMap { position: fixed; inset: 0; background: var(--scrim); display: grid; place-items: center; z-index: 40; }
+#savedHeroes .tm-card { width: min(460px, 96vw); } #savedHeroes .tm-card > * { flex: none; } #savedHeroes .sh-row { display: flex; gap: 6px; align-items: stretch; } #savedHeroes .sh-row > button:first-child { flex: 1; } #savedHeroes .sh-row > .danger, #savedHeroes .sh-row > .ghost { flex: none; }
+#savedHeroes .sh-file { border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; margin: 8px 0; }
 .wz { display: flex; flex-direction: column; gap: 6px; font-size: var(--fs-field); } .wz input { font-size: var(--fs-large); padding: 10px; }
 .wz-cls { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; } .wz-cls button { min-height: 44px; }
 #toast { position: absolute; left: 50%; top: 38%; transform: translate(-50%, -50%); z-index: 12; pointer-events: none; background: var(--overlay); border: 2px solid var(--accent);
@@ -779,6 +791,7 @@ button:disabled { opacity: .4; cursor: default; }
 /* Find, above the menu tabs (lookup.js): the box in a row with its word, the matches below it in a scrolling list */
 .find-row { display: flex; align-items: center; gap: 6px; font-weight: 600; color: var(--accent); } .find-row input { flex: 1; min-width: 0; }
 #lookupOut { max-height: 45vh; overflow-y: auto; } #lookupOut:empty, #lookupOut:empty + #lookupNote { display: none; }
+#srdCredit { margin-top: 4px; font-size: var(--fs-small); color: var(--dim); overflow-wrap: anywhere; } #srdCredit summary { cursor: pointer; } #srdCredit p { margin: 4px 0; } #srdCredit a { color: var(--accent); }
 #findBtn { margin: 4px 8px 4px 0; }
 #lookupQ { width: 100%; font-size: var(--fs-player); padding: 7px; } .lk { border-bottom: 1px solid var(--tint-line); padding: 3px 0; } .lk summary small { color: var(--dim); } .lk .note-body { font-size: var(--fs-compact); max-height: 50vh; overflow: auto; }
 .lk-own { border-left: 3px solid var(--acc, var(--accent)); padding-left: 6px; }
@@ -904,6 +917,7 @@ img.note-img { max-width: 100%; height: auto; border-radius: 4px; }
 #settingsBox { font-size: var(--fs-small); color: var(--dim); } #settingsBox summary { cursor: pointer; }
 #settingsBox label { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 4px 0; }
 #settingsBox fieldset { border: 1px solid var(--line); border-radius: 6px; margin: 4px 0; padding: 4px 6px; min-width: 0; } #settingsBox select { max-width: 100%; }
+#settingsBox fieldset details label { flex-wrap: nowrap; align-items: flex-start; } #settingsBox fieldset details input { flex: none; }
 body.text-large aside > *, body.text-large .sheet-card > *, body.text-large #tokCard > *, body.text-large #mapCard > *, body.text-large #dock > * { zoom: 1.15; }
 body.reduce-motion *, body.reduce-motion *::before, body.reduce-motion *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 /* the DM's wall, door and light editor (map-editor.js): flat lines over the map picture, tools in the Map tab */
@@ -1072,7 +1086,18 @@ body:not(.dm) #sidePanel #sheet:not([hidden]) ~ :not(#tokCard), body:not(.dm) #s
 .token.cloaked img { opacity: .45; } .conds.cloak { top: auto; bottom: -9px; color: var(--ink); background: var(--scrim); border-color: var(--dim); }
 .token.sensed { border: 2px dashed var(--dim); border-radius: 50%; opacity: .7; box-sizing: border-box; } .token.sensed img { visibility: hidden; }
 .sneak-note { margin: 6px 0; padding: 6px 8px; border: 1px solid var(--dim); border-radius: 6px; background: var(--tint); font-weight: bold; }
-.fc-sneak h4 { margin: 8px 0 0; } .fc-sneak .fc-do { border: 1px dashed var(--dim); } .fc-do.fc-pick { outline: 3px solid var(--gold); }
+#mcActs .row { flex-wrap: wrap; }
+#mcActs .row button { flex: 0 0 auto; width: auto; white-space: nowrap; }
+/* aiming a spell with an area (area-aim.js), and choosing who shares a healing */
+#aimOverlay { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 4; pointer-events: none; }
+#aimOverlay .aim-shape { fill: var(--accent); fill-opacity: .22; stroke: var(--accent); stroke-width: 3px; } #aimOverlay .aim-no { fill-opacity: .08; stroke-dasharray: 8 6; }
+#aimOverlay .aim-foe, #aimOverlay .aim-friend { fill: none; stroke-width: 4px; stroke: var(--gold); } #aimOverlay .aim-friend { stroke: var(--bad); stroke-dasharray: 10 5; }
+#stage.aiming { cursor: crosshair; touch-action: none; }
+.fc-aim { font-size: var(--fs-large); font-weight: bold; margin: 8px 0; } .fc-warn { border-left: 4px solid var(--bad); padding-left: 8px; }
+.fc-spot { min-height: 48px; text-align: left; } .fc-spot b, .fc-spot small { display: block; } .fc-spot[aria-pressed=true] { outline: 3px solid var(--gold); }
+.fc-person { display: flex; align-items: center; gap: 10px; min-height: 48px; cursor: pointer; } .fc-person input { width: 24px; height: 24px; flex: none; } .fc-person b, .fc-person small { display: block; }
+@media (max-width: 700px) { #fightCard.aiming { max-height: 46vh; max-height: 46dvh; } }
+.fc-sneak h4, .fc-combat h4 { margin: 8px 0 0; } .fc-sneak .fc-do { border: 1px dashed var(--dim); } .fc-do.fc-pick { outline: 3px solid var(--gold); }
 .fc-attack, .fc-magic, .fp-foe { border: 2px solid var(--gold); } .fc-said { font-size: var(--fs-large); font-weight: bold; margin: 8px 0; } .fc-note { margin: 4px 0; }
 #fightPick button { min-height: 52px; margin: 4px 0; font-size: var(--fs-large); }
 #fightBanner { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 32; box-sizing: border-box; width: max-content; max-width: min(640px, calc(100vw - 16px)); background: var(--panel); border: 2px solid var(--gold); border-radius: 12px; padding: 12px 18px; font-size: 1.3rem; font-weight: bold; text-align: center; pointer-events: none; }
@@ -1167,6 +1192,42 @@ body.self-run #npcCard .npc-do button { min-height: 52px; font-size: 1.15rem; } 
 }
 /* the DM paused the game: said on every screen, over the map, without blocking a press */
 #pausedBanner { position: fixed; left: 50%; top: 10px; transform: translateX(-50%); z-index: 60; pointer-events: none; padding: 8px 36px; font-size: 2rem; font-weight: 700; background: var(--panel); border: 3px solid var(--gold); border-radius: 12px; } #pausedBanner[hidden] { display: none; }
+/* The pages of the builders: characters.html (docs/character-builder.md) and maps.html (docs/map-library.md) */
+body:is(.characters, .maps) { display: block; height: auto; min-height: 100vh; overflow: auto; }
+:is(#characters, #mapsPage) { max-width: 860px; margin: 0 auto; padding: 20px 16px 60px; }
+:is(#characters .ch-list, #chList) { list-style: none; margin: 0; padding: 0; } #characters h3 { margin: 18px 0 8px; } #characters small.ch-where { color: var(--gold); }
+#chCode { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; margin: 0 0 12px; } #chCode[hidden] { display: none; } #chCode input { min-height: 44px; display: block; }
+body.characters #sheet { display: block; place-items: stretch; overflow-y: auto; background: var(--bg); } body.characters #sheet[hidden] { display: none; }
+body.characters #dashAsk { z-index: 70; } /* asked over the builder and the editor */
+body.characters :is([data-trk-use], [data-trk-back], [data-trk-rest]) { display: none; } /* nothing is played here */
+#sheet .he-card { width: auto; max-width: 1200px; max-height: none; overflow: visible; border: 0; background: none; margin: 0 auto; padding: 10px 12px 60px; } #sheet #sheetBody { width: 100%; } #sheet .he-top { position: sticky; top: 0; z-index: 2; background: var(--bg); padding: 8px 0; display: flex; flex-wrap: wrap; gap: 8px; } #sheet .he-top button { min-height: 44px; } #sheet .he-top p { flex: 1 1 100%; margin: 0; color: var(--warn); } #heMsg:empty, #heClassMsg:empty { display: none; }
+:is(#characters, #mapsPage) .ch-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; padding: 12px; margin: 0 0 10px; border: 1px solid var(--line); border-radius: 10px; }
+:is(#characters, #mapsPage) .ch-who { flex: 1 1 180px; min-width: 0; } :is(#characters, #mapsPage) .ch-who b, :is(#characters, #mapsPage) .ch-who small { display: block; overflow-wrap: anywhere; }
+:is(#characters, #mapsPage) .ch-do, :is(#characters, #mapsPage) .ch-top { display: flex; flex-wrap: wrap; gap: 6px; }
+:is(#characters, #mapsPage) button { min-height: 44px; }
+#chMsg:empty { display: none; }
+:is(#characters, #mapsPage) a, :is(#toCharacters, #toMaps) a { color: var(--gold); }
+#storageNotice { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 31; box-sizing: border-box; width: max-content; max-width: min(640px, calc(100vw - 16px)); display: flex; gap: 12px; align-items: center; background: var(--bg); color: var(--ink); border: 2px solid var(--accent); border-radius: 8px; padding: 10px 14px; }
+#storageNoticeOk { flex: none; min-width: 44px; }
+
+/* the DM's Homebrew panel (workshop.js) */
+#workshop .bad, #workshop .ws-error summary, #workshop .ws-blocked { color: var(--bad); }
+#workshop form label, #workshop .ws-sources label { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 6px 0; }
+#workshop form input, #workshop form select { min-width: 0; flex: 1 1 130px; }
+#workshop table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: var(--fs-small); margin: 8px 0; }
+#workshop th, #workshop td { text-align: left; padding: 3px 4px; overflow-wrap: anywhere; vertical-align: top; } #workshop td select { width: 100%; }
+#workshop ul { margin: 6px 0; padding-left: 18px; } #workshop .ws-entries, #workshop .ws-sources { list-style: none; padding-left: 0; }
+#workshop li { overflow-wrap: anywhere; } #workshop .ws-note { white-space: pre-wrap; border-left: 2px solid currentColor; padding-left: 8px; margin: 4px 0; } #workshop textarea, #workshop [data-w="key"] { width: 100%; box-sizing: border-box; } #workshop textarea { font: inherit; color: inherit; background: transparent; border: 1px solid currentColor; border-radius: 6px; padding: 6px 8px; } #workshop .ws-entries { max-height: 340px; overflow: auto; }
+#workshop h4 { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0 6px; overflow-wrap: anywhere; } #workshop .ws-row { display: flex; flex-wrap: wrap; gap: 6px; }
+#workshop .hd-list { list-style: none; padding-left: 0; } #workshop .hd-row { border-top: 1px solid var(--line); padding: 6px 0; } #workshop .hd-row > div { display: flex; align-items: flex-start; gap: 8px; } #workshop .hd-row > div > input { margin-top: 6px; flex: none; }
+#workshop .hd-name { flex: 1; min-width: 0; text-align: left; background: none; border: 0; padding: 2px 0; color: inherit; font: inherit; cursor: pointer; overflow-wrap: anywhere; } #workshop .hd-name small { display: block; } #workshop .hd-row form { margin: 4px 0 8px; padding-left: 10px; border-left: 2px solid var(--gold); }
+#workshop .hd .import-gaps label { display: block; } #workshop .hd-line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; } #workshop form.hd-line input { flex: 0 1 70px; } #workshop .hd-line input[type="checkbox"], #workshop .hd-row input[type="checkbox"] { width: auto; flex: none; min-width: 0; } #workshop summary { cursor: pointer; }
+/* the region map (region-map.js) */
+#regionMap .tm-card { display: block; width: min(720px, 96vw); max-height: 94vh; overflow: auto; } #regionMap ul { padding-left: 20px; } #regionMap li { margin: 6px 0; }
+.rm-chart { display: block; width: 100%; max-width: 600px; aspect-ratio: 1; margin: 8px 0; background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius); }
+.rm-lines path { stroke: var(--line); stroke-width: 1; opacity: .5; } .rm-place { cursor: pointer; } .rm-place polygon { fill: var(--accent); fill-opacity: .25; stroke: var(--gold); stroke-width: 4; }
+.rm-place text { fill: var(--ink); font-size: 34px; paint-order: stroke; stroke: var(--bg); stroke-width: 8px; } .rm-place circle { fill: var(--gold); } .rm-place:is(.chosen, .here) polygon { fill-opacity: .5; }
+.rm-place:focus-visible polygon { stroke: var(--ink); stroke-width: 9; } .rm-draft { fill: none; stroke: var(--gold); stroke-width: 5; stroke-dasharray: 14 10; } .rm-corner { fill: var(--gold); }
 /* the DM's preview of one hero (hero-preview-panel.js): a plain bar over the map, and dimmed tokens that hero cannot see */
 #heroPreviewBanner { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); z-index: 6; max-width: calc(100% - 20px); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; background: var(--bg); color: var(--ink); border: 2px solid var(--accent); border-radius: 8px; padding: 6px 10px; font-weight: 600; }
 #heroPreview { margin-top: 6px; } #heroPreview small { display: block; margin: 4px 0; }
@@ -1180,3 +1241,5 @@ body.self-run #npcCard .npc-do button { min-height: 52px; font-size: 1.15rem; } 
 .class-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; } .class-row input[type=number] { width: 64px; }
 .wz-class-row { margin-top: 6px; } .sheet-class-row { margin-bottom: 8px; }
 .ho-bar { margin: 4px 0; } .ho-list img.note-img { display: block; margin: 6px 0; }
+#mapImport canvas { display: block; max-width: 100%; height: auto; margin: 8px 0; } #mapImport label { display: block; margin: 6px 0; } #mapImport .import-gaps label { display: block; }
+#mapUploadForm [data-old][hidden] { display: none; }

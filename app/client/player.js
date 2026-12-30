@@ -31,7 +31,6 @@ const KITS = {
   Wizard: { die: 6, order: ["int", "con", "dex", "wis", "cha", "str"], saves: ["int", "wis"], ac: [10, 9, 0], skills: ["Arcana", "Investigation"], cast: "int", about: "A scholar of magic with the most spells to choose from, but very fragile.",
     attacks: [["Fire Bolt (spell)", "cast", "1d10", "fire"], ["Quarterstaff", "str", "1d6", "bludgeoning"]], gear: "Quarterstaff, spellbook, arcane focus." },
 };
-const HIT_DIE = Object.fromEntries(Object.entries(KITS).map(([k, v]) => [k, v.die]));
 // a level 1 hero of that class with every number already worked out
 function kitSheet(name, cls) {
   const k = KITS[cls], abil = { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 };
@@ -89,7 +88,7 @@ const dmNames = () => new Set(users.filter(u => u.dm).map(u => u.name));
 let heroAskShut = false;
 function heroAskHtml(cards, any) {
   return `<h2>Who is your hero?</h2><p class="hint">${any ? "Tap your hero, or make a new one." : "Make your hero to start playing!"}</p>
-    <div class="mh-pick">${cards}</div><button type="button" class="mh-big go" data-a="new">＋ Make a new hero</button><button type="button" class="mh-big" data-a="load">Load a saved hero</button>`;
+    <div class="mh-pick">${cards}</div><button type="button" class="mh-big go" data-a="new">＋ Make a new hero</button><button type="button" class="mh-big" data-a="load">Load a saved hero</button><button type="button" class="ghost" data-a="watch">Just watch on this screen</button>`;
 }
 function renderHeroAsk(cards, any) {
   const el = $("#heroAsk"); if (!el) return;
@@ -101,11 +100,23 @@ function renderHeroAsk(cards, any) {
 }
 if ($("#heroAsk") && $("#heroAsk").addEventListener) $("#heroAsk").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.a === "watch") { // a shared television: the map is all it shows, the menu brings the heroes back
+    heroAskShut = true; renderHeroAsk(null);
+    if (phone()) drawer(false); else menuOpen(false);
+    return toast("Watching. Open the menu to pick a hero.");
+  }
   const same = b.dataset.pick ? [...$("#myHero").querySelectorAll("button[data-pick]")].find(x => x.dataset.pick === b.dataset.pick) : $("#myHero").querySelector(`button[data-a="${b.dataset.a === "load" ? "load" : "new"}"]`);
   if (!b.dataset.pick) heroAskShut = true; // the builder or the saved heroes open next; My hero keeps the chooser
   renderHeroAsk(null);
   if (same) same.click();
 });
+// A hero with no light in a dark room sees nothing but itself: said here, with a torch to press. The other lights are on the token card.
+function darkBox(s) {
+  const t = (state.tokens || []).find(t => t.sheetId === s.id && t.map === viewMap()), sight = state.sight;
+  if (typeof DarknessDraw !== "object" || !t || !sight || sight.map !== viewMap() || sight.ambient !== "dark" || s.hp <= 0 || Object.hasOwn(state.carriedLights || {}, s.id)) return "";
+  try { if (DarknessDraw.shows(sight, t.x, t.y)) return ""; } catch { return ""; }
+  return `<div class="mh-group">It is too dark for ${esc(s.name)} to see. <button class="mh-big" data-a="torch">Light a torch</button></div>`;
+}
 function renderMyHero() {
   const box = $("#myHero"); if (!box || isDM()) return;
   document.body.classList.toggle("more-open", mhMore);
@@ -142,14 +153,16 @@ function renderMyHero() {
   const line = grouped() ? Expedition.groupLine(state, s.id, { die: featureOn("devilsDie") }) : "", group = line ? `<div class="mh-group">${featureOn("campaignClock") ? `<b>${esc(Expedition.roundLabel((state.campaign || {}).round))}</b>` : ""}<span>${esc(line)}</span></div>` : "";
   const need = HeroCues.initNeed(state, s), myTurn = up.has(s.id);
   const pct = Math.max(0, Math.min(100, 100 * s.hp / s.hpMax)), it = (state.init || {})[viewMap()], comps = SheetRoles.companions(s, sheets);
-  box.innerHTML = `${strip}${group}
+  box.innerHTML = `${strip}${group}${darkBox(s)}
     <div class="mh-card">${heroPic(s, "mh-pic")}<div><b class="mh-name">${esc(s.name)}</b><small>${esc(s.cls || "Hero")}${s.classes ? "" : ` · Level ${s.level}`} · Armor ${s.ac}</small></div></div>
     <section id="heroItems" data-hero="${esc(s.id)}">${typeof Given === "object" && Given.itemsHtml ? Given.itemsHtml(s.id) : ""}</section>
     <div class="mh-hp"><b>Health: ${s.hp} of ${s.hpMax}</b>${s.hp <= 0 ? ` <span class="mh-down">You are down!</span>` : ""}
       <div class="bar big"><i></i></div>
       <div class="mh-hprow"><button data-a="hurt" class="danger">− I got hurt</button><input id="mhAmt" type="number" min="1" value="${mhAmt}" title="How many points"><button data-a="heal">＋ I got healed</button></div>
       <p class="hint">Type how many points, then tap hurt or healed.</p>
-      ${restNow(s) ? `<button class="mh-big" data-a="rest" title="A full night's sleep: back to full health">Long rest <small>(sleep and wake at full health)</small></button>` : ""}</div>
+      ${restNow(s) ? `<button class="mh-big" data-a="rest" title="A full night's sleep: back to full health">Long rest <small>(sleep and wake at full health)</small></button>` : ""}
+      ${shortNow(s) ? `<button class="mh-big" data-a="restShort" title="An hour of rest: spend hit dice to heal">Short rest <small>(an hour: your hit dice heal you)</small></button>` : ""}
+      ${restWhy(s) ? `<p class="hint">${esc(restWhy(s))}</p>` : ""}</div>
     ${s.hp <= 0 ? downBox(s) : ""}
     ${typeof ActiveEffects === "object" ? ActiveEffects.heroPanel(s, comps) : ""}
     <h3>Roll a die</h3>
@@ -182,7 +195,11 @@ function renderMyHero() {
   foldMyHero(box, !!it || myTurn);
 }
 // "Long rest" sits under Health whenever no fight is on where the hero stands (during a fight it is not offered at all).
-const restNow = s => !(state.tokens || []).some(t => t.sheetId === s.id && (state.init || {})[t.map]) && !(state.night && state.night.rest);
+const restNow = s => !(state.tokens || []).some(t => t.sheetId === s.id && (state.init || {})[t.map]) && !(state.night && state.night.rest) && !(state.restOff && state.restOff.long);
+const inFight = s => (state.tokens || []).some(t => t.sheetId === s.id && (state.init || {})[t.map]);
+const shortNow = s => s.hp > 0 && (state.tokens || []).some(t => t.sheetId === s.id) && !inFight(s) && !(state.restOff && state.restOff.short);
+// why the hero cannot sleep where it stands (state.restOff, by kind); a night that plays by itself says it when it is pressed
+const restWhy = s => (inFight(s) || (state.night && state.night.rest) ? "" : (state.restOff || {}).long || "");
 // The panel is short: each part under a heading (Roll a die, Try something, Fight, Spells, My hero...) folds under its title,
 // and a tap opens it. What the player opened stays open; Fight opens by itself while a fight is on.
 const mhOpen = new Set(), mhShut = new Set();
@@ -199,7 +216,10 @@ function foldMyHero(box, fighting) {
   }
 }
 
-const rollDeathSave = s => send({ type: "roll", expr: "1d20", label: `${s.name}: Death save` });
+const rollDeathSave = s => {
+  for (const c of HeroCues.turnCues(state, screenName(), s.id)) if (c.hero.id === s.id) deathRolled.add(c.key); // this turn's save, whichever button rolled it
+  return send({ type: "roll", expr: "1d20", label: `${s.name}: Death save` });
+};
 // at 0 health: the death saving throws, explained
 function downBox(s) {
   const d = s.death || { s: 0, f: 0 }, pips = (n, cls) => [0, 1, 2].map(i => `<i class="pip ${i < n ? cls : ""}"></i>`).join("");
@@ -230,11 +250,17 @@ $("#myHero").addEventListener("click", e => {
   if (a === "modeCheck" || a === "modeSave") { mhSave = a === "modeSave"; return renderMyHero(); }
   if ("adv" in d) { mhAdv = d.adv; return renderMyHero(); }
   if (a === "crit") { mhCrit = !mhCrit; return renderMyHero(); }
+  if (a === "torch") return send({ type: "carryLight", id: s.id, source: "torch" });
   if (a === "death") { // only for the hero shown, and only at 0 health
-    if (!HeroCues.canDeathSave(s)) { toast("Death saves are only rolled at 0 health.", "bad"); return renderMyHero(); }
+    const no = HeroCues.noDeathSave(state, s, deathRolled); if (no) { toast(no, "bad"); return renderMyHero(); }
     return rollDeathSave(s);
   }
+  if (a === "restShort") {
+    if (!confirm("Take a short rest? An hour passes, and hit dice are spent to heal your hero.")) return;
+    return sendTold({ type: "sheetRest", id: s.id, kind: "short" });
+  }
   if (a === "rest") { if (state.night && state.night.rest) return toast(state.night.rest, "bad"); // a night that plays by itself: its own rule for rests
+    if (state.restOff && state.restOff.long) return toast(state.restOff.long, "bad"); // the campaign says where the heroes may rest
     if ((state.tokens || []).some(t => t.sheetId === s.id && (state.init || {})[t.map])) return toast("You can rest when the fight is over.", "bad");
     if (!confirm("Take a long rest? Your hero sleeps for the night and wakes at full health. Only do this when the story gives you a night's rest.")) return;
     SheetSync.longRest(s); /* spell slots and features come back too */ send({ type: "sheetRest", id: s.id }); toast("Fully rested!", "good"); return renderMyHero(); }
@@ -521,7 +547,7 @@ function renderTurnCues() {
   b.innerHTML = rows.map(c => c.request ? `<div class="cue ask"><span>The DM asks ${esc(c.hero.name)} to roll: ${esc(c.request.label)}</span><button data-request="${esc(c.request.id)}">Roll</button><button class="cue-x" data-x="${esc(c.key)}" title="Hide this banner" aria-label="Hide this banner">✕</button></div>`
     : c.sent ? `<div class="cue other sent"><span>${esc(HeroCues.sentText(c))}</span><button data-switch="${esc(c.hero.id)}">Switch to ${esc(c.hero.name)}</button><button class="cue-x" data-x="${esc(c.key)}" title="Hide this banner" aria-label="Hide this banner">✕</button></div>`
     : c.ask ? `<div class="cue${here(c) ? "" : " other"} ask"><span>${esc(HeroCues.askText(c, here(c)))}</span><button data-roll="${esc(c.hero.id)}">Roll initiative</button><button class="cue-x" data-x="${esc(c.key)}" title="Hide this banner" aria-label="Hide this banner">✕</button></div>`
-    : `<div class="cue${here(c) ? "" : " other"}${c.hero.hp <= 0 ? " down" : ""}"><span>${esc(HeroCues.cueText(c, here(c), room(c)))}</span>${here(c) && HeroCues.canDeathSave(c.hero) && !deathRolled.has(c.key) ? `<button data-death="${esc(c.key)}">Roll a death save</button>` : ""}<button data-end="${esc(c.hero.id)}" data-map="${esc(c.map)}">End my turn</button>${
+    : `<div class="cue${here(c) ? "" : " other"}${c.hero.hp <= 0 ? " down" : ""}"><span>${esc(HeroCues.cueText(c, here(c), room(c)))}</span>${here(c) && !HeroCues.noDeathSave(state, c.hero, deathRolled) ? `<button data-death="${esc(c.key)}">Roll a death save</button>` : ""}<button data-end="${esc(c.hero.id)}" data-map="${esc(c.map)}">End my turn</button>${
     here(c) ? "" : `<button data-switch="${esc(c.hero.id)}">Switch to ${esc(c.hero.name)}</button>`}<button class="cue-x" data-x="${esc(c.key)}" title="Hide this banner" aria-label="Hide this banner">✕</button>${c.hero.hp > 0 && typeof TurnHelper === "object" ? TurnHelper.chips(TurnHelper.find(state, c.map, c.hero.id)) : ""}</div>`).join("");
 }
 $("#turn").addEventListener("click", e => {
@@ -529,7 +555,7 @@ $("#turn").addEventListener("click", e => {
   if (b.dataset.switch) return switchHero(b.dataset.switch);
   if (b.dataset.end) return endMyTurn(b.dataset.map, b.dataset.end);
   if (b.dataset.roll) return rollMyInitiative(b.dataset.roll);
-  if (b.dataset.death) { const s = playing(); if (!HeroCues.canDeathSave(s)) return renderTurnCues(); deathRolled.add(b.dataset.death); renderTurnCues(); return rollDeathSave(s); }
+  if (b.dataset.death) { const s = playing(); if (HeroCues.noDeathSave(state, s, deathRolled)) return renderTurnCues(); rollDeathSave(s); return renderTurnCues(); }
   if (b.dataset.request) return encounterSend({ type: "encounterRespond", id: b.dataset.request }, b);
   if (b.dataset.x) { cueGone.add(b.dataset.x); renderTurnCues(); }
 });

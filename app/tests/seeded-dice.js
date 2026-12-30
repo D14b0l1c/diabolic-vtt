@@ -3,6 +3,8 @@
 // Node's own NODE_OPTIONS then loads this file into the server process before server.js, and with TEST_DICE_SEED set it
 // replaces crypto.randomInt by a seeded sequence. The server itself is not changed. The test works out the same dice with
 // dice(seed): the n-th int(min, max) it asks for is the server's n-th roll.
+// fixed: { sides: value }, dice that always show one value: diceEnv(1, { 20: 15 }) makes every d20 a 15, in whatever order the
+// server rolls (a fight's timers decide that order, so a seed alone does not say which roll an attack gets).
 "use strict";
 const crypto = require("node:crypto");
 const path = require("node:path");
@@ -21,16 +23,16 @@ function dice(seed) {
   return { next, int: (min, max) => min + Math.floor(next() * (max - min)) };
 }
 
-function diceEnv(seed) {
+function diceEnv(seed, fixed = {}) {
   const file = path.resolve(__filename).replace(/\\/g, "/");
-  return { TEST_DICE_SEED: String(seed), NODE_OPTIONS: [process.env.NODE_OPTIONS, `--require "${file}"`].filter(Boolean).join(" ") };
+  return { TEST_DICE_SEED: String(seed), TEST_DICE_FIXED: JSON.stringify(fixed), NODE_OPTIONS: [process.env.NODE_OPTIONS, `--require "${file}"`].filter(Boolean).join(" ") };
 }
 
 if (process.env.TEST_DICE_SEED !== undefined && require.main !== module) {
-  const seeded = dice(process.env.TEST_DICE_SEED);
+  const seeded = dice(process.env.TEST_DICE_SEED), fixed = JSON.parse(process.env.TEST_DICE_FIXED || "{}");
   crypto.randomInt = function randomInt(min, max, callback) {
     if (typeof max !== "number") { callback = max; max = min; min = 0; }
-    const v = seeded.int(min, max);
+    const rolled = seeded.int(min, max), v = Object.hasOwn(fixed, max - min) ? min + fixed[max - min] - 1 : rolled;
     if (typeof callback === "function") { process.nextTick(callback, null, v); return undefined; }
     return v;
   };

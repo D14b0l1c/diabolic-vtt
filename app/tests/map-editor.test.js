@@ -1567,9 +1567,9 @@ test("a player cannot open the editor, sees no markers and never asks for the co
   d.panel.roomShown(URL_START);
   assert.equal(d.panel.session, null); assert.equal(d.open, false);
   assert.equal(srv.requests.length, count);
-  // the only client files that name the DM's endpoint are the DM's four tools (creature-forms.js: regions)
+  // the only client files that name the DM's endpoint are the DM's five tools (creature-forms.js: regions; map-import.js: a new map with its walls)
   const users = fs.readdirSync(path.join(app, "client")).filter(f => f.endsWith(".js") && read("client/" + f).includes("/api/map-configuration"));
-  assert.deepEqual(users.sort(), ["creature-forms.js", "grid-alignment.js", "map-configuration.js", "map-editor.js"]);
+  assert.deepEqual(users.sort(), ["creature-forms.js", "grid-alignment.js", "map-configuration.js", "map-editor.js", "map-import.js"]);
 });
 
 // ---------- the page ----------
@@ -3004,7 +3004,7 @@ test("editor control groups use the setup panel bounded wrapping pattern",()=>{
  assert.match(css,/#mapEditor \.setup-control-actions label \{[^}]*display: flex;[^}]*flex-wrap: wrap;[^}]*min-width: 0;[^}]*max-width: 100%;/);
  assert.match(css,/#mapEditor \.setup-control-actions \.gridrow, #mapEditorRoomNav,[^{}]*\{[^}]*flex-wrap: wrap;[^}]*min-width: 0;[^}]*max-width: 100%;/);
  assert.match(css,/aside \{ overflow-y: auto; \}/);
- assert.match(css,/@media \(max-width: 900px\) \{[\s\S]*?aside \{ position: fixed; left: 0; right: 0; bottom: 0; width: auto;/);
+ assert.match(css,/@media \(max-width: 900px\) \{[\s\S]*?aside:where\(#sidePanel, #scene\) \{ position: fixed; left: 0; right: 0; bottom: 0; width: auto;/);
 });
 
 test("collapsed Trace help covers the actual editor keyboard and mouse shortcuts",()=>{

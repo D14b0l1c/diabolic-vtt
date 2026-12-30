@@ -6,10 +6,10 @@ How to move a running Diabolic VTT server from one release to the next without l
 
 1. **Check what is running.** Open `http://<host>:<port>/api/version`. It names the application version, the build (commit) and the HTTP API version.
 2. **Read the notes.** Read every `CHANGELOG.md` section between the running version and the new one, and every section of this guide for those versions.
-3. **Back up the game.** In the DM screen, make a saved-game backup, or copy the data volume while the server is stopped. Never upgrade during a session.
+3. **Back up everything** with one command, and try the backup out: [Back up everything, and get it back](backup-and-restore.md). A release that does not have `tools/installation_backup.js` yet uses the one of the new release: fetch it (the two `git` commands of step 4), make the backup, and only then rebuild. Never upgrade during a session.
 4. **Update and rebuild.** Fetch the release (`git fetch --tags` and `git switch --detach vX.Y.Z`), then `docker compose up -d --build`.
 5. **Check it.** `/api/health` answers `"ok":true`, `/api/version` names the new version, and the DM and a player can join and see the saved game.
-6. **If it goes wrong,** switch back to the previous tag, rebuild, and restore the backup from step 3.
+6. **If it goes wrong,** switch back to the previous tag, rebuild, and [restore the backup](backup-and-restore.md#get-it-back) from step 3 into a new volume.
 
 Saved games, room setups and campaign content stay in the data volume and the campaign folder; an upgrade rebuilds only the application image.
 
@@ -18,6 +18,12 @@ Saved games, room setups and campaign content stay in the data volume and the ca
 - Within a major version, a newer release loads every saved game an older one wrote.
 - HTTP API v1 routes keep their names and meanings for as long as v1 is served. New fields may be added to answers; clients ignore fields they do not know.
 - While the application is below 1.0.0, a minor release may change behaviour; such changes are listed under "Changed" or "Removed" in the changelog and, when an action is needed, in this guide.
+
+## 1.0.0 to the next release
+
+Nothing has to be done, and nothing changes on its own: games stay in files. New is the setting `DVTT_GAME_STORAGE=auto` in `.env`, with which the server moves its games into a database by itself at its next start, after a backup: [Switching to the database](engineering/switching-to-the-database.md). It is still experimental.
+
+If you have used it and want to return to 1.0.0 or an older version: first `DVTT_GAME_STORAGE=files` and `docker compose up -d` with the newer version, wait until the table opens, then switch back as in the general steps. An older version started without that stops with `EEXIST ... map-configs` and changes nothing.
 
 ## Node 22 to Node 26 LTS (image base, 0.5.0)
 

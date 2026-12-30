@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Character Builder - Diabolic VTT</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="import-gaps.css">
+<link rel="stylesheet" href="add-to.css">
+</head>
+<body class="characters">
+<main id="characters">
+  <p><a href="/">Back to the table</a></p>
+  <h1>Character Builder</h1>
+  <p>Make, change and keep heroes here, with no game running. Save one as a file, or add it to a campaign or a game when you like.</p>
+  <p class="ch-top"><button type="button" id="chNew" class="go">Make a new hero</button> <button type="button" id="chImport" class="ghost">Bring in a hero file or sheet PDF</button></p>
+  <input type="file" id="chPick" accept=".json,application/json,.pdf,application/pdf" aria-label="Hero file" hidden>
+  <input type="file" id="chPicture" accept="image/png,image/jpeg,image/webp,image/gif" aria-label="Picture" hidden>
+  <p id="chMsg" role="alert"></p>
+  <div id="chFile" role="status"></div>
+  <h2>Your heroes</h2>
+  <p id="chNone" class="hint" hidden>No hero yet.</p>
+  <p id="chServer" class="hint"></p>
+  <form id="chCode" hidden><label>Join code of the game that is open now <input id="chCodeBox" maxlength="8" autocomplete="off" autocapitalize="characters"></label> <button>Show the heroes on the server</button></form>
+  <section id="chPlaying" hidden><h3>In the game now</h3><p class="hint">What you change here changes in the game too. Hit points lost, used spell slots and the party's things stay as they are.</p><ul class="ch-list"></ul></section>
+  <section id="chKept" hidden><h3>On this server</h3><ul class="ch-list"></ul></section>
+  <section id="chShelf" hidden><h3>In this browser</h3><ul class="ch-list"></ul><p id="chKeep" class="hint"></p></section>
+  <p class="hint">In a game, <b>Load a saved hero</b> offers all of these. For another server, use the file.</p>
+</main>
+<div id="sheet" hidden></div>
+<div id="toast" role="status" hidden></div>
+<script src="/engine/bundle.js"></script>
+<script src="sheet-sync.js"></script>
+<script src="sheet-sections.js"></script>
+<script src="hero-cues.js"></script>
+<script src="standard-sheet.js"></script>
+<script src="hero-shelf.js"></script>
+<script src="add-to.js"></script>
+<script src="hero-server.js"></script>
+<script src="import-gaps.js"></script>
+<script src="hero-file-card.js"></script>
+<script src="pdf-form.js"></script>
+<script src="sheet-match.js"></script>
+<script src="sheet-pdf.js"></script>
+<script src="characters-host.js"></script>
+<script src="builder-core.js"></script>
+<script src="builder-spells.js"></script>
+<script src="builder-equipment.js"></script>
+<script src="builder.js"></script>
+<script src="hero-editor.js"></script>
+<script src="ui-dialogs.js"></script>
+<script src="characters.js"></script>
+</body>
+</html>

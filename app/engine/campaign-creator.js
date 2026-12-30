@@ -6,26 +6,38 @@
 //   settings        campaign.json: title, description, ruleset, colours, feature switches, vision at start
 //   creatures       a monster or NPC: its note (Monsters/ or NPCs/) and, when it can attack, a creature profile
 //                   (content/monster-profiles/<name>.json, engine/creature-profiles.js) so its attack button rolls
+//   stat blocks     a monster written or imported as a whole stat block (engine/monster-statblock.js): the same note and profile,
+//                   made from it, with the stat block itself kept in the profile file as "statBlock" (docs/monster-builder.md)
 //   pictures        token pictures (Monsters/images, NPCs/images) and handout pictures (Handouts/)
 //   handouts        text notes the DM shows to the players (Handout Notes/, listed in campaign.json "extraNotes")
 //   area events     content/area-events.json (engine/area-events.js), as far as that format goes
 //   goals           the campaign's goals by chapter: area events of the type "Goal", so the Events panel runs and tracks them
 //   house rules     text rules: handouts in the group "House rules", the DM's until the DM shows them
 //   rules options   the campaign's own items, weapons, spells, feats... (content/rules-catalog.json, engine/rules-catalog.js)
+//   improvised      what heroes can try beyond the listed actions: rulings and things on maps (content/improvised-actions.json)
 //   validatePack    every check a campaign must pass before it is published, shared, imported or started
 // Every name becomes a plain file name, every path is built here and checked to stay inside the folder, every file is written
 // whole through a temporary file, and the folder as a whole is capped.
 const fs = require("node:fs");
 const path = require("node:path");
 const crypto = require("node:crypto");
+const EncounterSpawn = require("./encounter-spawn.js");
+const MonsterScaling = require("./monster-scaling.js");
 const CampaignManifest = require("./campaign-manifest.js");
+const CampaignCollections = require("./campaign-collections.js");
 const CampaignTheme = require("./campaign-theme.js");
 const CreatureProfiles = require("./creature-profiles.js");
+const MonsterStatblock = require("./monster-statblock.js");
 const AreaEvents = require("./area-events.js");
 const RoomMaterials = require("./room-materials.js");
 const MapConfiguration = require("./map-configuration.js");
+const MapAtlasPack = require("./map-atlas-pack.js");
 const RulesCatalog = require("./rules-catalog.js");
+const HomebrewFields = require("./homebrew-fields.js");
 const GoalRules = require("./goal-rules.js");
+const Rulesets = require("./rulesets.js");
+const Homebrew = require("./homebrew-builder.js");
+const ImprovisedActions = require("./improvised-actions.js");
 
 const LIMITS = Object.freeze({
   packBytes: 300e6,        // the whole campaign folder
@@ -34,6 +46,7 @@ const LIMITS = Object.freeze({
   creatures: 200, handouts: 100, pictures: 400, attacks: 8, powers: 12,
   areas: 60, areaEvents: 200, textChars: 6000,
   rules: 300,              // the campaign's own rules options
+  homebrew: 1000, homebrewBytes: 5e6, // content/homebrew.json
   rulesBytes: 2e6,         // content/rules-catalog.json
 });
 const PICTURE = /\.(png|jpe?g|webp|gif)$/i;
@@ -73,7 +86,9 @@ function folderBytes(dir) {
 }
 function room(dir, add) { if (folderBytes(dir) + add > LIMITS.packBytes) bad("The campaign folder would be over " + Math.round(LIMITS.packBytes / 1e6) + " MB. Remove something first.", "PACK_FULL", 507); }
 const listFiles = (dir, re) => { try { return fs.readdirSync(dir, { withFileTypes: true }).filter(d => d.isFile() && !d.name.startsWith(".") && (!re || re.test(d.name))).map(d => d.name).sort(); } catch { return []; } };
-const readManifestRaw = dir => { const raw = JSON.parse(fs.readFileSync(path.join(dir, "campaign.json"), "utf8")); if (!record(raw)) throw new TypeError("campaign.json is not an object"); return raw; };
+// unwritten: what a campaign without a campaign.json (Halloween Haunted Mansion) would have in it, so that a game of one can be changed
+// too (campaign-manifest.js). It is written with the first change that belongs in the file. Not given: such a folder is an error.
+const readManifestRaw = (dir, unwritten) => { let text; try { text = fs.readFileSync(path.join(dir, "campaign.json"), "utf8"); } catch (e) { if (e.code === "ENOENT" && unwritten) return structuredClone(unwritten); throw e; } const raw = JSON.parse(text); if (!record(raw)) throw new TypeError("campaign.json is not an object"); return raw; };
 
 // ---------- settings ----------
 // The switches the Creator offers: those that do something (engine/campaign-manifest.js). The others are kept as they are.
@@ -82,8 +97,8 @@ const FEATURE_LABELS = Object.freeze({
   splitParty: "Heroes in different rooms", campaignClock: "A campaign clock", devilsDie: "The Devil's Die lair table", tricksOrTreats: "Tricks and treats (candy)",
   essence: "Essences and clues", finalProgression: "A final progression (toll and dawn)",
 });
-function getSettings(dir) {
-  const raw = readManifestRaw(dir), m = CampaignManifest.normalizeManifest(raw);
+function getSettings(dir, unwritten) {
+  const raw = readManifestRaw(dir, unwritten), m = CampaignManifest.normalizeManifest(raw);
   let theme = null; try { theme = CampaignTheme.loadTheme(dir); } catch {}
   return { id: m.id, title: m.title, description: short(raw.description, 500), ruleset: m.ruleset, features: { ...m.features }, visionAtStart: m.visionAtStart,
     theme: theme ? { name: theme.name || "", colors: { ...theme.colors } } : null, status: raw.status === "draft" ? "draft" : "published", templateVersion: Number.isSafeInteger(raw.templateVersion) ? raw.templateVersion : null,
@@ -91,13 +106,13 @@ function getSettings(dir) {
 }
 // input: any of { title, description, ruleset, features: { name: boolean }, visionAtStart, theme: { name?, colors: {} } | null }.
 // Only what is given changes; everything else in campaign.json (library, extraNotes, creatureForms, ...) is kept as it is.
-function putSettings(dir, input) {
+function putSettings(dir, input, unwritten) {
   if (!record(input)) bad("The settings were not an object.");
-  const raw = readManifestRaw(dir), next = { ...raw };
+  const raw = readManifestRaw(dir, unwritten), next = { ...raw };
   if (input.title !== undefined) { const t = short(input.title, 120); if (!t) bad("A campaign needs a title."); next.title = t; }
   // an empty description is not written into a campaign.json that has none (a re-save of the form changes nothing)
   if (input.description !== undefined) { const d = short(input.description, 500); if (d || raw.description !== undefined) next.description = d; }
-  if (input.ruleset !== undefined) { if (input.ruleset !== "5e-2014") bad('The ruleset must be "5e-2014": it is the one this version of the tabletop plays.', "BAD_RULESET"); next.ruleset = "5e-2014"; }
+  if (input.ruleset !== undefined) { if (!Rulesets.isSupported(input.ruleset)) bad(`The ruleset must be "${Rulesets.DEFAULT}": it is the one this version of the tabletop plays.`, "BAD_RULESET"); next.ruleset = input.ruleset; }
   if (input.features !== undefined) {
     if (!record(input.features)) bad("The features were not a list of switches.");
     const f = { ...(record(raw.features) ? raw.features : {}) };
@@ -189,13 +204,13 @@ function listPictures(dir) {
 // A house rule is a handout in the group "House rules": the same file, the same showing to the players, listed apart.
 const HANDOUT_DIR = "Handout Notes", HANDOUT_GROUP = "Handouts", RULE_GROUP = "House rules";
 const handoutGroup = (raw, rel) => { const e = (record(raw) && Array.isArray(raw.extraNotes) ? raw.extraNotes : []).find(x => record(x) && x.path === rel); return e && typeof e.group === "string" ? e.group : HANDOUT_GROUP; };
-function putHandout(dir, { name, text, houseRule }) {
+function putHandout(dir, { name, text, houseRule }, unwritten) {
   const rule = houseRule === true, word = rule ? "house rule" : "handout";
   const base = fileName(name, ""); if (!base) bad("Give the " + word + " a name.");
   const body = String(text == null ? "" : text).replace(/\r\n?/g, "\n").replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, "");
   if (body.length > LIMITS.noteChars) bad("A " + word + " may be at most " + LIMITS.noteChars + " characters.", "TOO_LARGE", 413);
   const existing = listFiles(inside(dir, HANDOUT_DIR), /\.md$/i), same = existing.find(f => f.toLowerCase() === (base + ".md").toLowerCase());
-  const raw = readManifestRaw(dir), rel = HANDOUT_DIR + "/" + (same || base + ".md"); // the name as it is already spelled on the disk
+  const raw = readManifestRaw(dir, unwritten), rel = HANDOUT_DIR + "/" + (same || base + ".md"); // the name as it is already spelled on the disk
   if (same && (handoutGroup(raw, rel) === RULE_GROUP) !== rule) bad("There is already a " + (rule ? "handout" : "house rule") + " called " + base + ".", "NAME_TAKEN", 409);
   if (!same && existing.length >= LIMITS.handouts) bad("There are already " + LIMITS.handouts + " handouts.", "TOO_MANY", 507);
   room(dir, body.length * 2);
@@ -210,11 +225,11 @@ function putHandout(dir, { name, text, houseRule }) {
   if (JSON.stringify(raw.extraNotes) !== before) writeJson(path.join(dir, "campaign.json"), raw);
   return { name: base, path: rel };
 }
-function removeHandout(dir, name) {
+function removeHandout(dir, name, unwritten) {
   const base = fileName(name, ""), rel = HANDOUT_DIR + "/" + base + ".md", file = inside(dir, ...rel.split("/"));
   if (!base || !fs.existsSync(file)) bad("There is no such handout.", "NOT_FOUND", 404);
   fs.unlinkSync(file);
-  const raw = readManifestRaw(dir);
+  const raw = readManifestRaw(dir, unwritten);
   if (Array.isArray(raw.extraNotes)) { raw.extraNotes = raw.extraNotes.filter(e => !(record(e) && e.path === rel)); if (!raw.extraNotes.length) delete raw.extraNotes; writeJson(path.join(dir, "campaign.json"), raw); }
   return { removed: 1 };
 }
@@ -268,6 +283,7 @@ function putCreature(dir, input) {
   let oldText = null; try { oldText = fs.readFileSync(noteFile, "utf8").replace(/\r\n?/g, "\n"); } catch {}
   let oldProfile = null; try { const v = JSON.parse(fs.readFileSync(profileFile, "utf8")); if (record(v)) oldProfile = v; } catch {}
   const shown = oldText !== null || oldProfile ? creatureOf(dir, role, name) : null, scales = !oneLine(oldProfile);
+  if (shown && shown.statBlock) bad(name + " was made as a full stat block: change it there, so its numbers and its text stay the same.", "STAT_BLOCK", 409);
   const given = k => input[k] !== undefined && input[k] !== "" && input[k] !== null;
   let ac = null, hp = null, attackBonus = null, dc = null;
   if (scales) {
@@ -315,12 +331,7 @@ function putCreature(dir, input) {
   const descLimit = Math.max(LIMITS.noteChars, shown ? shown.description.length : 0);
   // the note's text is Markdown the notes view escapes, so "<" and ">" (a quotation) are kept; only control characters go
   const desc = String(input.description == null ? "" : input.description).replace(/\r\n?/g, "\n").replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, "").trim().slice(0, descLimit);
-  const head = () => {
-    const out = [], facts = [type, speed && "Speed " + speed, senses && "Senses " + senses].filter(Boolean); if (facts.length) out.push("*" + facts.join(". ") + "*", "");
-    for (const a of attacks) out.push("- **" + a.name + "** (" + a.kind + "): " + (a.fixedDamage !== undefined ? a.fixedDamage : "scales") + (a.damageType ? " " + a.damageType : "") + ".");
-    for (const p of powers) out.push("- **" + p.name + ".** " + (p.text || ""));
-    return out;
-  };
+  const head = () => headLines({ type, speed, senses, attacks, powers });
   let note;
   if (oldText === null) {
     const lines = ["---", "type: " + JSON.stringify(ROLES[role].type), ...(ac != null ? ["ac: " + ac] : []), ...(hp != null ? ["hp: " + hp] : []), "---", "# " + name, "", ...head()];
@@ -350,6 +361,71 @@ function putCreature(dir, input) {
   else { try { fs.unlinkSync(profileFile); } catch (e) { if (e.code !== "ENOENT") throw e; } }
   return creatureOf(dir, role, name);
 }
+// what a creature's note says under its heading: a line of facts, then its attacks and powers
+function headLines({ type, speed, senses, attacks, powers }) {
+  const out = [], facts = [type, speed && "Speed " + speed, senses && "Senses " + senses].filter(Boolean); if (facts.length) out.push("*" + facts.join(". ") + "*", "");
+  for (const a of attacks) out.push("- **" + a.name + "** (" + a.kind + "): " + (a.fixedDamage !== undefined ? a.fixedDamage : "scales") + (a.damageType ? " " + a.damageType : "") + ".");
+  for (const p of powers) out.push("- **" + p.name + ".** " + (p.text || ""));
+  return out;
+}
+// Monsters as whole stat blocks, one from the builder or many from a file:
+//   { monsters: [{ role?: "monster" | "npc", data, description? }], replace?: true }
+// data has the fields of engine/monster-statblock.js; description is the DM's own text, kept under "## Notes" in the creature's
+// note. Every monster is checked before the first file is written, so a refused list writes nothing. A creature of the same name is
+// replaced only with replace, and never one whose profile holds what a stat block has no place for (levels, forms, pools).
+const NOTES = "## Notes";
+function putMonsters(dir, input) {
+  const list = record(input) && Array.isArray(input.monsters) ? input.monsters : null;
+  if (!list || !list.length) bad("There is no monster to save.");
+  if (list.length > LIMITS.creatures) bad("A campaign holds up to " + LIMITS.creatures + " creatures.", "TOO_MANY", 507);
+  const ready = [], names = new Set(), taken = [], count = new Set();
+  for (const role of Object.keys(ROLES)) for (const f of listFiles(inside(dir, ROLES[role].folder), /\.md$/i)) count.add(role + "/" + f.replace(/\.md$/i, "").toLowerCase());
+  for (const m of list) {
+    const role = record(m) && m.role === "npc" ? "npc" : "monster", { data, findings } = MonsterStatblock.check(record(m) ? m.data : null);
+    const label = record(m) && record(m.data) && short(m.data.name, 60) || "A monster";
+    if (!data) { const f = findings.find(x => x.severity === "error"); bad(label + ": " + f.message + (f.path ? " (" + f.path + ")" : ""), "BAD_MONSTER"); }
+    const folder = inside(dir, ROLES[role].folder), name = nameOn(folder, data.name.replace(/\//g, "-"), /\.md$/i); // "Succubus/Incubus": a file name has no slash
+    if (!name || !/[a-z]/i.test(name)) bad(label + ": its name needs at least one letter from a to z.", "BAD_MONSTER");
+    if (names.has(name.toLowerCase())) bad('Two of these monsters are called "' + name + '".', "BAD_MONSTER"); names.add(name.toLowerCase());
+    if (count.has((role === "monster" ? "npc" : "monster") + "/" + name.toLowerCase())) bad("There is already " + (role === "monster" ? "an NPC" : "a monster") + " called " + name + ".", "NAME_TAKEN", 409);
+    const profileFile = inside(dir, ...PROFILES.split("/"), name + ".json"); let old = null; try { const v = JSON.parse(fs.readFileSync(profileFile, "utf8")); if (record(v)) old = v; } catch {}
+    const there = count.has(role + "/" + name.toLowerCase()); if (there || old) taken.push(name);
+    if (old && !old.statBlock && data.form !== "levels" && (!oneLine(old) || ["forms", "pools", "spellcasting"].some(k => old[k] !== undefined))) bad(name + "'s profile has levels, forms or pools that a stat block cannot hold: change it in " + PROFILES + "/" + name + ".json.", "SCALING_PROFILE", 409);
+    data.name = name;
+    const whole = data.form === "levels" ? ownPaths(dir, data.profile) : MonsterStatblock.compile(data).profile;
+    const full = { version: 1, ...whole, name, note: ROLES[role].folder + "/" + name + ".md", ...(old ? Object.fromEntries(["token", "tokenNames"].filter(k => old[k] !== undefined).map(k => [k, old[k]])) : {}), ...(data.form ? {} : { statBlock: data }) };
+    if (!CreatureProfiles.check(full, m => { throw new CreatorError(m.replace(/ was left out:/, " cannot be used:"), "BAD_PROFILE"); })) bad(name + "'s statistics could not be used.", "BAD_PROFILE");
+    count.add(role + "/" + name.toLowerCase());
+    ready.push({ role, name, data, full, profileFile, description: record(m) ? m.description : undefined });
+  }
+  if (taken.length && input.replace !== true) bad((taken.length === 1 ? taken[0] + " is" : taken.slice(0, 8).join(", ") + (taken.length > 8 ? " and " + (taken.length - 8) + " more are" : " are")) + " in this campaign already. Choose to replace, or change the name.", "NAME_TAKEN", 409);
+  if (count.size > LIMITS.creatures) bad("The campaign would have more than " + LIMITS.creatures + " creatures.", "TOO_MANY", 507);
+  for (const r of ready) r.note = statBlockNote(dir, r);
+  room(dir, ready.reduce((n, r) => n + Buffer.byteLength(r.note) + 2 * JSON.stringify(r.full).length, 0));
+  if (input.check === true) return ready.map(r => ({ role: r.role, name: r.name })); // only asked whether it would do
+  for (const r of ready) { writeAtomic(inside(dir, ROLES[r.role].folder, r.name + ".md"), r.note); writeJson(r.profileFile, r.full); }
+  return ready.map(r => creatureOf(dir, r.role, r.name));
+}
+// The note of a stat block: its front matter (the lines a note there has already stay), the stat block, then the DM's own text.
+// a profile from a file names files of the campaign it came from: only those that are here too are kept
+function ownPaths(dir, profile) {
+  const out = { ...profile };
+  for (const k of ["token", "powersNote"]) if (out[k] !== undefined) { let here = false; try { here = fs.statSync(inside(dir, ...String(out[k]).split("/"))).isFile(); } catch {} if (!here) delete out[k]; }
+  return out;
+}
+function statBlockNote(dir, { role, name, data, full, description }) {
+  let old = ""; try { old = fs.readFileSync(path.join(dir, ROLES[role].folder, name + ".md"), "utf8").replace(/\r\n?/g, "\n"); } catch {}
+  const fm = old.match(/^---\n([\s\S]*?)\n---\n/), front = (fm ? fm[1].split("\n") : []).filter(l => !/^(type|ac|hp):/.test(l));
+  const levels = data.form === "levels", line = levels && oneLine(full) ? full.statLines[0] : data;
+  const own = description === undefined ? (!old ? "" : levels ? creatureOf(dir, role, name).description : ownText(old)) : String(description).replace(/\r\n?/g, "\n").replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, "").trim().slice(0, LIMITS.noteChars);
+  return ["---", "type: " + JSON.stringify(ROLES[role].type), ...(line.ac === undefined || typeof line.hp !== "number" ? [] : ["ac: " + line.ac, "hp: " + line.hp]), ...front, "---", "# " + name, "",
+    ...(levels ? headLines({ type: short(full.type, 120), speed: short(full.speed, 120), senses: short(full.senses, 160), attacks: full.attacks, powers: (full.powers || []).map(p => ({ name: p.name, text: short(p.text, 600) })) }) : [MonsterStatblock.markdown(data)]),
+    ...(own ? ["", ...(levels ? [] : [NOTES, ""]), own] : [])].join("\n") + "\n";
+}
+// The DM's own text in a creature's note: what is under "## Notes", or, in a note no stat block wrote, everything below its head.
+function ownText(text) {
+  const at = text.indexOf("\n" + NOTES + "\n"); return at >= 0 ? text.slice(at + NOTES.length + 2).trim() : /^\| STR \| DEX \|/m.test(text) ? "" : noteFacts(text).description;
+}
 // The top of a note's body as putCreature writes it: { heading: "# Name" or "", head: the facts line and the attack and power lines }.
 function noteHead(body) {
   const lines = body.split("\n"), out = { heading: "", head: [] }; let i = 0;
@@ -375,10 +451,13 @@ function creatureOf(dir, role, name) {
   const line = oneLine(profile) && profile && profile.statLines && profile.statLines[0] || {}; // a profile that scales has no one set of numbers
   let text = ""; try { text = fs.readFileSync(path.join(dir, folder, name + ".md"), "utf8").replace(/\r\n?/g, "\n"); } catch {}
   const note = noteFacts(text);
+  // a stat block kept in the profile: checked again, because a campaign may come from anywhere
+  const statBlock = profile && profile.statBlock ? MonsterStatblock.check(profile.statBlock).data : null;
+  if (statBlock) note.description = ownText(text);
   const pic = listFiles(path.join(dir, folder, "images"), PICTURE).find(f => f.replace(PICTURE, "").toLowerCase() === (name + " token").toLowerCase());
   return { role, name, path: folder + "/" + name + ".md", ac: line.ac ?? note.ac, hp: line.hp ?? note.hp, description: note.description, attacks: profile ? (profile.attacks || []).map(a => ({ name: a.name, kind: a.kind, damage: a.fixedDamage, damageType: a.damageType || "", reach: a.reach, range: a.range, bonus: a.bonus })) : [],
     powers: profile ? (profile.powers || []).map(p => ({ name: p.name, text: p.text || "" })) : [], type: profile && profile.type || note.type, speed: profile && profile.speed || note.speed, senses: profile && profile.senses || note.senses, abilities: profile && profile.abilities || null,
-    attackBonus: line.attack ?? null, saveDc: line.dc ?? null, profile: !!profile, scales: !oneLine(profile), token: pic ? "/content/" + encodeURI(folder + "/images/" + pic) : null };
+    attackBonus: line.attack ?? null, saveDc: line.dc ?? null, profile: !!profile, scales: !oneLine(profile), ...(statBlock ? { statBlock } : {}), token: pic ? "/content/" + encodeURI(folder + "/images/" + pic) : null };
 }
 function listCreatures(dir) {
   const out = [];
@@ -553,7 +632,8 @@ const srdCatalog = () => { // the free rules a campaign's entries may refer to, 
   return srdFiles;
 };
 // The file as it is: { version: 1, entries: [] } when there is none. Throws with words for a person when it cannot be used as it is.
-function readRules(dir) {
+function readRules(dir) { const h = holds(dir); return h ? h.rules || (h.rules = rulesFile(dir)) : rulesFile(dir); }
+function rulesFile(dir) {
   const file = path.join(dir, ...RULES_FILE.split("/")); let raw;
   try { if (fs.statSync(file).size > LIMITS.rulesBytes) throw new Error("it is larger than " + LIMITS.rulesBytes / 1e6 + " MB"); raw = fs.readFileSync(file, "utf8"); } catch (e) { if (e.code === "ENOENT") return { version: 1, entries: [] }; throw e; }
   if (!raw.trim()) return { version: 1, entries: [] };
@@ -567,8 +647,23 @@ function checkRules(v) {
 const ruleKey = e => e.kind + ":" + e.id;
 // { entries, problem }: the options as the form shows them; problem says why the file cannot be used (then the form changes nothing)
 function listRules(dir) {
-  try { return { entries: readRules(dir).entries.map(e => ({ ...e, key: ruleKey(e), editable: RULE_FORM.some(r => r.kind === e.kind) })), problem: "" }; }
-  catch (e) { return { entries: [], problem: "content/rules-catalog.json cannot be used: " + e.message }; }
+  const whole = readHomebrew(dir), more = whole.entries.map(({ kind, id, name, dmOnly }) => ({ kind, id, name, ...(dmOnly ? { dmOnly } : {}), key: Homebrew.keyOf({ kind, id }), label: HomebrewFields.called(kind), editable: false }));
+  const problem = whole.problems.length ? HOMEBREW_FILE + ": " + whole.problems[0] + (whole.problems.length > 1 ? ` (and ${whole.problems.length - 1} more)` : "") : "";
+  try { return { entries: [...readRules(dir).entries.map(e => ({ ...e, key: ruleKey(e), editable: RULE_FORM.some(r => r.kind === e.kind) })), ...more], problem }; }
+  catch (e) { return { entries: more, problem: "content/rules-catalog.json cannot be used: " + e.message }; }
+}
+// Many of these at once (campaign-send.js): work() puts them in, and what the two files hold is read, checked and written once instead of for each.
+// When something in it is refused, work() runs again one by one, so the refusal names the thing. Then nothing is held back.
+let held = null;
+const holds = dir => held && held.dir === dir ? held : null;
+function together(dir, work) {
+  held = { dir, things: [] }; let all = null;
+  try { work(); all = held; } catch {} finally { held = null; }
+  try {
+    if (!all) throw 0;
+    if (all.brewed) { usefulHomebrew(all.homebrew.entries, { credit: all.homebrew.credit, things: all.things }, ""); writeHomebrew(dir, all.homebrew.entries, { credit: all.homebrew.credit, things: all.things }); }
+    if (all.ruled) writeRules(dir, all.rules);
+  } catch { work(); }
 }
 const usableRules = dir => { try { return readRules(dir); } catch (e) { bad("content/rules-catalog.json cannot be used, so nothing was changed: " + e.message, "BAD_RULES"); } };
 // { key?, kind, name, text?, dmOnly?, ...fields of RULE_FORM }. key: the entry to change ("weapon:bone-club"); its kind stays.
@@ -626,15 +721,80 @@ function putRule(dir, input) {
   writeRules(dir, file);
   return listRules(dir);
 }
+// A thing of the Homebrew Builder (homebrew-builder.js forCampaign), whole: with the fields the form above has no box for. One of that name is
+// replaced only when replace says so; it keeps its id, so heroes who have it go on having it. check: only looks whether it can be done.
+function addRule(dir, option, { replace = false, check = false } = {}) {
+  const file = usableRules(dir), at = file.entries.findIndex(e => e.kind === option.kind && e.name.toLowerCase() === option.name.toLowerCase()), old = file.entries[at];
+  const label = (RULE_FORM.find(r => r.kind === option.kind) || { label: option.kind }).label.toLowerCase();
+  if (old) { const { id, ...rest } = old; if (JSON.stringify(Object.entries(rest).sort()) === JSON.stringify(Object.entries(option).sort())) return { entry: old, replaced: false, same: true }; }
+  if (old && !replace) bad("The campaign already has a " + label + " called " + old.name + ". Put this one in its place?", "NAME_TAKEN", 409);
+  if (!old && file.entries.length >= LIMITS.rules) bad("There are already " + LIMITS.rules + " rules options.", "TOO_MANY", 507);
+  const used = new Set(file.entries.filter(e => e.kind === option.kind).map(e => e.id)), slug = slugOf(option.name, "entry").slice(0, 50).replace(/-+$/, "");
+  let id = old ? old.id : slug; if (!old) for (let i = 2; used.has(id); i++) id = slug + "-" + i;
+  const entry = { ...option, id }; if (old) file.entries[at] = entry; else file.entries.push(entry);
+  if (check) checkedRules(file); else writeRules(dir, file);
+  return { entry, replaced: !!old };
+}
+// ---------- what the rules options have no place for (content/homebrew.json, homebrew-builder.js readCampaign) ----------
+const HOMEBREW_FILE = "content/homebrew.json";
+function readHomebrew(dir) { const h = holds(dir); return h ? h.homebrew || (h.homebrew = homebrewFile(dir)) : homebrewFile(dir); }
+function homebrewFile(dir) {
+  const file = path.join(dir, ...HOMEBREW_FILE.split("/"));
+  try { if (fs.statSync(file).size > LIMITS.homebrewBytes) return { entries: [], credit: "", problems: ["it is larger than " + LIMITS.homebrewBytes / 1e6 + " MB"] }; return Homebrew.readCampaign(fs.readFileSync(file, "utf8")); }
+  catch (e) { if (e.code === "ENOENT") return { entries: [], credit: "", problems: [] }; throw e; }
+}
+// to change it: nothing that cannot be read is written over
+const usableHomebrew = dir => { const v = readHomebrew(dir); if (v.problems.length) bad(HOMEBREW_FILE + " cannot be used as it is, so nothing was changed: " + v.problems[0] + ".", "BAD_RULES"); return v; };
+const hasHomebrew = (dir, { kind, id }) => readHomebrew(dir).entries.some(e => e.kind === kind && e.id === id);
+function writeHomebrew(dir, entries, about) {
+  const h = holds(dir); if (h) { h.homebrew = { entries, credit: about.credit, problems: [] }; h.things.push(...(about.things || [])); h.brewed = true; return; }
+  const out = inside(dir, ...HOMEBREW_FILE.split("/"));
+  if (!entries.length) { try { fs.unlinkSync(out); } catch (e) { if (e.code !== "ENOENT") throw e; } return; }
+  room(dir, 20000); writeJson(out, Homebrew.campaignFile(entries, about));
+}
+// can a campaign have these? name: whose refusal it is
+function usefulHomebrew(next, { credit, things }, name) {
+  if (next.length > LIMITS.homebrew) bad("A campaign holds up to " + LIMITS.homebrew + " of these.", "TOO_MANY", 507);
+  if (Buffer.byteLength(JSON.stringify(Homebrew.campaignFile(next, { credit, things }), null, 2)) > LIMITS.homebrewBytes) bad("The campaign's homebrew would be over " + LIMITS.homebrewBytes / 1e6 + " MB.", "TOO_LARGE", 507);
+  const { warnings } = RulesCatalog.createRulesCatalog({ srd: srdCatalog(), homebrew: { [Homebrew.NAMESPACE]: next.map(e => Homebrew.inGame(e).option).filter(Boolean) } });
+  if (warnings.length) bad(name + " refers to something the campaign does not have, so it was not added.", "NOT_USABLE", 422);
+}
+// Things of the Homebrew Builder as they are, the one that was asked for first and then what it cannot do without: all of them or none.
+function addHomebrew(dir, things, { replace = false, check = false } = {}) {
+  const { entries, credit } = usableHomebrew(dir), first = things[0], next = Homebrew.placed(entries, things, { where: "campaign", replace });
+  // the same thing may be among the rules options, from when it held nothing else
+  const option = Homebrew.inGame(first).option, rules = option ? usableRules(dir) : null, old = option && !entries.some(e => e.kind === first.kind && e.id === first.id) ? rules.entries.find(e => e.kind === option.kind && !e.subclassOf === !option.subclassOf && e.name.toLowerCase() === option.name.toLowerCase()) : null;
+  // and so may what comes along with it: then it is there once, here
+  const alike = (a, b) => JSON.stringify(Object.entries(a).sort()) === JSON.stringify(Object.entries(b).sort()), along = things.slice(1).filter(t => !entries.some(e => e.kind === t.kind && e.id === t.id) && Homebrew.inGame(t).option && !Homebrew.keptWhole(t)).map(Homebrew.forCampaign);
+  const listed = along.length ? usableRules(dir) : rules, twice = new Set(listed ? listed.entries.filter(e => { const { id, ...rest } = e; return e === old || along.some(o => alike(o, rest)); }) : []);
+  if (old && !replace) bad("The campaign has a rules option called " + old.name + " already. Put this one in its place?", "NAME_TAKEN", 409);
+  if (!holds(dir)) usefulHomebrew(next, { credit, things }, first.name);
+  if (!check) {
+    if (JSON.stringify(next) !== JSON.stringify(entries)) writeHomebrew(dir, next, { credit, things });
+    const now = listed && listed.entries.filter(e => !twice.has(e) && !(old && e.kind === old.kind && e.id === old.id)); if (now && now.length < listed.entries.length) writeRules(dir, { ...listed, entries: now });
+  }
+  return { name: first.name };
+}
+function removeHomebrew(dir, key) {
+  const { entries, credit } = usableHomebrew(dir), gone = entries.find(e => Homebrew.keyOf(e) === key), kept = entries.filter(e => e !== gone);
+  if (!gone) bad("There is no such rules option.", "NOT_FOUND", 404);
+  const needs = Homebrew.needing(kept, key); if (needs.length) bad(needs[0].name + " needs " + gone.name + ". Remove " + needs[0].name + " first.", "IN_USE", 409);
+  writeHomebrew(dir, kept, { credit });
+}
 function removeRule(dir, { key }) {
+  if (typeof key === "string" && key.startsWith(Homebrew.NAMESPACE + ":")) { removeHomebrew(dir, key); return listRules(dir); }
   const file = usableRules(dir), kept = file.entries.filter(e => ruleKey(e) !== key);
   if (kept.length === file.entries.length) bad("There is no such rules option.", "NOT_FOUND", 404);
   file.entries = kept; writeRules(dir, file);
   return listRules(dir);
 }
-function writeRules(dir, file) {
-  if (JSON.stringify(file) === JSON.stringify(readRules(dir))) return; // nothing changed: the file stays as it is written
+function checkedRules(file) {
   try { checkRules(file); } catch (e) { bad("The rules option could not be used: " + e.message.replace(/^entry \d+ \([^)]*\): /, "").replace(/^Invalid (\w+)$/, (m, k) => { const f = RULE_FORM.flatMap(r => r.fields).find(x => x.key === k); return (f ? f.label : k) + " has a value the tabletop cannot use"; }) + ".", "BAD_RULE"); }
+}
+function writeRules(dir, file) {
+  const h = holds(dir); if (h) { h.rules = file; h.ruled = true; return; }
+  if (JSON.stringify(file) === JSON.stringify(readRules(dir))) return; // nothing changed: the file stays as it is written
+  checkedRules(file);
   room(dir, 20000);
   const out = inside(dir, ...RULES_FILE.split("/"));
   if (file.entries.length) writeJson(out, file); else { try { fs.unlinkSync(out); } catch (e) { if (e.code !== "ENOENT") throw e; } }
@@ -644,11 +804,23 @@ function writeRules(dir, file) {
 // Everything that must be true before a campaign is published, exported or imported. { errors, warnings, summary }.
 // An error means the campaign cannot be used as it is; a warning means it can, but something is missing or left out.
 const MAP_FILE = /^(.+) map\.(png|jpe?g|webp|gif)$/i;
-function validatePack(dir) {
+// available: the content collections there are, as engine/campaign-collections.js takes them (without it, all that come with the
+// application). A campaign that names collections gets them back with their state, as `collections`.
+// The campaign's monster scaling and the encounters of its maps (monster-scaling.js), as every game of it starts with. Null takes the file away.
+const SCALING_FILE = "content/scaling.json";
+function putScaling(dir, input) {
+  const out = inside(dir, ...SCALING_FILE.split("/"));
+  if (input.settings === null) { try { fs.unlinkSync(out); } catch (e) { if (e.code !== "ENOENT") throw e; } return { settings: null }; }
+  const { settings, findings } = MonsterScaling.settings(input.settings, EncounterSpawn.validate);
+  if (!settings) { const f = findings.find(x => x.severity === "error"); throw new CreatorError(f.message + (f.path ? " (" + f.path + ")" : ""), "BAD_REQUEST", 400); }
+  room(dir, 20000); writeJson(out, settings); return { settings };
+}
+
+function validatePack(dir, { available = CampaignCollections.builtIn(), unwritten } = {}) {
   const errors = [], warnings = [], err = m => errors.push(m), warn = m => warnings.push(m);
   const summary = { maps: 0, monsters: 0, npcs: 0, profiles: 0, handouts: 0, houseRules: 0, rules: 0, areas: 0, events: 0, goals: 0, tokensAtStart: 0, bytes: 0 };
   let raw = null, manifest = null;
-  try { raw = readManifestRaw(dir); manifest = CampaignManifest.normalizeManifest(raw, m => warn("campaign.json: " + m)); } catch (e) { err(e.code === "ENOENT" ? "There is no campaign.json." : "campaign.json cannot be used: " + e.message); }
+  try { raw = readManifestRaw(dir, unwritten); manifest = CampaignManifest.normalizeManifest(raw, m => warn("campaign.json: " + m)); } catch (e) { err(e.code === "ENOENT" ? "There is no campaign.json." : "campaign.json cannot be used: " + e.message); }
   if (raw) {
     const version = raw.schemaVersion === undefined ? 1 : raw.schemaVersion;
     if (!Number.isSafeInteger(version) || version < 1) err("campaign.json: schemaVersion is not a whole number from 1.");
@@ -679,6 +851,7 @@ function validatePack(dir) {
       if (!mapUrls.has(env.map)) warn("The map setup " + f + " is for a map the campaign does not have (" + short(env.map, 120) + ").");
     } catch (e) { err("The map setup " + f + " cannot be used: " + e.message); }
   }
+  try { MapAtlasPack.read(dir); MapAtlasPack.travel(dir); } catch (e) { err("The drawings of its rooms (content/atlas) cannot be used: " + e.message + "."); }
   // creatures and profiles
   const creatures = listCreatures(dir); summary.monsters = creatures.filter(c => c.role === "monster").length; summary.npcs = creatures.filter(c => c.role === "npc").length;
   const profileNames = new Set();
@@ -714,10 +887,25 @@ function validatePack(dir) {
   if (ae && ae.areas) for (const m of GoalRules.problems(ae)) (/wait on each other|after itself/.test(m) ? err : warn)(m);
   // the campaign's own rules options
   const rules = listRules(dir); summary.rules = rules.entries.length; if (rules.problem) err(rules.problem + ".");
+  // improvised actions: a ruling or a thing that cannot be read is left out in play
+  try { const f = inside(dir, "content", "improvised-actions.json"); if (fs.existsSync(f)) { const r = ImprovisedActions.readFile(JSON.parse(fs.readFileSync(f, "utf8"))); summary.improvised = r.data.actions.length + Object.values(r.data.things).reduce((n, l) => n + l.length, 0); for (const m of r.errors.slice(0, 20)) warn("Improvised actions, " + m); } } catch { err("content/improvised-actions.json cannot be read."); }
   // the manifest's own references
   if (manifest && manifest.creatureForms) for (const cf of manifest.creatureForms) if (!profileNames.has(CreatureProfiles.key(cf.creature)) && !creatures.some(c => CreatureProfiles.key(c.name) === CreatureProfiles.key(cf.creature))) warn("creatureForms names " + cf.creature + ", a creature the campaign does not have.");
-  return { ok: !errors.length, errors, warnings, summary, id: manifest && manifest.id || null, title: manifest && manifest.title || null };
+  const named = manifest && manifest.collections ? CampaignCollections.resolve(manifest.collections, manifest.ruleset, available) : null;
+  if (named) for (const f of named.findings) warn(f.message + " It can be played all the same: the tabletop does not use collections yet.");
+  return { ok: !errors.length, errors, warnings, summary, ...(named ? { collections: named.collections } : {}), id: manifest && manifest.id || null, title: manifest && manifest.title || null };
 }
 
-module.exports = { LIMITS, FEATURE_LABELS, SKILL_NAMES, CLASS_IDS, CreatorError, fileName, getSettings, putSettings, putPicture, removePicture, listPictures, putHandout, removeHandout, listHandouts,
-  putCreature, listCreatures, removeCreature, listEvents, putEvent, removeEvent, RULE_FORM, listGoals, putGoal, listRules, putRule, removeRule, validatePack, folderBytes };
+// The campaign's improvised actions (improvised-actions.js): its settings, its own rulings and the things on its maps. Null takes the file away.
+const IMPROVISED_FILE = "content/improvised-actions.json";
+function putImprovised(dir, file) {
+  const out = inside(dir, ...IMPROVISED_FILE.split("/"));
+  if (file === null) { try { fs.unlinkSync(out); } catch (e) { if (e.code !== "ENOENT") throw e; } return { file: null }; }
+  const { data, errors } = ImprovisedActions.readFile(file);
+  if (errors.length) throw new CreatorError(errors.slice(0, 5).join(" "), "BAD_REQUEST", 400);
+  room(dir, 60000); writeJson(out, data); return { file: data };
+}
+
+module.exports = { LIMITS, PROFILES, FEATURE_LABELS, SKILL_NAMES, CLASS_IDS, CreatorError, fileName, getSettings, putSettings, putPicture, removePicture, listPictures, putHandout, removeHandout, listHandouts,
+  putCreature, putMonsters, listCreatures, removeCreature, listEvents, putEvent, removeEvent, RULE_FORM, listGoals, putGoal, listRules, putRule, addRule, removeRule, putScaling, SCALING_FILE, putImprovised, IMPROVISED_FILE, hasHomebrew, addHomebrew, validatePack, folderBytes,
+  readEvents, writeEvents, readRules, writeRules, readHomebrew, together, writeAtomic, writeJson }; // for campaign-send.js, which writes the same files

@@ -11,14 +11,14 @@ const Index = require("../client/lookup-index.js");
 const read = f => fs.readFileSync(path.join(__dirname, "..", f), "utf8").replace(/\r/g, "");
 
 const sheets = [
-  { id: "h1", name: "Selene Nightshade", owner: "Ann", cls: "Rogue 3" },
+  { id: "h1", name: "Selina Nightshade", owner: "Ann", cls: "Rogue 3" },
   { id: "h2", name: "Sir Selwyn", owner: "Bea", cls: "Paladin 3" },
   { id: "n1", name: "Selma the Cook", owner: "DM", role: "npc" },
   { id: "m1", name: "Seltzer Imp", owner: "DM", role: "monster", limited: true },
 ];
 const maps = [{ url: "/lairs/cellar.png", name: "Wine Cellar" }, { url: "/lairs/hall.png", name: "Great Hall" }, { url: "/lairs/sel.png", name: "Selkie Pool" }];
 const tokens = [
-  { id: "t1", name: "Selene Nightshade", sheetId: "h1", map: "/lairs/hall.png", kind: "player" },
+  { id: "t1", name: "Selina Nightshade", sheetId: "h1", map: "/lairs/hall.png", kind: "player" },
   { id: "t2", name: "Sir Selwyn", sheetId: "h2", map: "/lairs/hall.png", kind: "player" },
   { id: "t3", name: "Selfish Ghost", map: "/lairs/hall.png", kind: "monster", hidden: true },
   { id: "t4", name: "Selfish Ghost 2", map: "/lairs/cellar.png", kind: "monster" },
@@ -67,7 +67,7 @@ function page(who) {
   });
   vm.runInContext("let sel = null;\n" + read("client/lookup.js"), ctx);
   const click = (kind, id) => handlers["out:click"]({ target: { closest: () => ({ dataset: { lkKind: kind, lkId: id } }) } });
-  return { ctx, out, q, opened, jumped, drawn, click, type(v) { q.value = v; handlers["q:input"](); }, sel: () => vm.runInContext("sel", ctx) };
+  return { ctx, out, q, opened, jumped, drawn, click, clickOn: e => handlers["out:click"](e), type(v) { q.value = v; handlers["q:input"](); }, sel: () => vm.runInContext("sel", ctx) };
 }
 
 test("the box lists the matches as buttons and each opens, switches or selects", async () => {
@@ -92,4 +92,17 @@ test("a player's screen opens nothing it could not have found, even from a made-
 test("the page loads the index before the box", () => {
   const html = read("client/index.html");
   assert.ok(html.indexOf('<script src="lookup-index.js"></script>') > 0 && html.indexOf("lookup-index.js") < html.indexOf('<script src="lookup.js">'));
+});
+
+test("the DM puts a free-rules monster on the map from its card; a player's screen has no such button and sends nothing", () => {
+  const goblin = { ...require("../catalogs/srd-5.1/monsters.json").find(m => m.id === "goblin"), _k: "Monster" };
+  for (const who of ["DM", "Ann"]) {
+    const p = page(who), sent = []; p.ctx.sendTold = a => sent.push(a); p.ctx.goblin = goblin;
+    const card = vm.runInContext("srdCard(goblin)", p.ctx);
+    assert.equal(/data-srd-place="goblin"/.test(card), who === "DM");
+    const button = { dataset: { srdPlace: "goblin" }, parentElement: { querySelector: () => ({ value: "3" }) } };
+    p.ctx.press = { target: { closest: s => (s === "[data-srd-place]" ? button : null) } };
+    p.clickOn(p.ctx.press);
+    assert.deepEqual(JSON.parse(JSON.stringify(sent)), who === "DM" ? [{ type: "encounter", brew: "srd-5-1:monster:goblin", count: 3, map: "/lairs/hall.png" }] : []);
+  }
 });

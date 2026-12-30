@@ -8,4 +8,4 @@ The resolver combines base and subrace adjustments, requires valid selections fo
 
 The character schema branch is not present in the main baseline used for this branch. This module is independent of that schema; integrate race selection and chosen options into the structured build in a subsequent branch after both foundations are merged. Local catalog extensions, additional licensed race options, UI, persistence and Docker integration are not implemented here. Existing sheets and campaigns remain unchanged.
 
-Tests: node --test app/tests/races-2014.test.js. These test cases were authored but not executed during this branch's creation.
+The hero builder and [the derived sheet](derive-sheet.md) use this module. Tests: `node --test app/tests/races-2014.test.js`.

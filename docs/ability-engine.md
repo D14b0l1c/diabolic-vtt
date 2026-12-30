@@ -11,4 +11,4 @@ Effective scores are derived separately from unique additive effect IDs and thei
 
 The future content catalog must support original themed items, spells, weapons, abilities and companions in campaign packs, alongside licensed SRD and locally supplied content. Do not embed campaign-specific item names or triggers into the shared engine. Use the uploaded 2014 Player's Handbook for character, weapon and spell rules; Dungeon Master's Guide for magic items and custom mechanics; Monster Manual for creature attacks and innate casting. Keep private books and non-distributable catalog content outside public commits.
 
-Earlier foundation branches are not yet merged into the inspected main baseline. This module is independent and does not modify the existing application, saved sheets or campaign. Run node --test app/tests/abilities-2014.test.js. Ten tests authored; execution not verified at creation.
+The hero builder, the sheets and the rolls of play use this module through [the derived sheet](derive-sheet.md). Tests: `node --test app/tests/abilities-2014.test.js`.

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Monster Builder - Diabolic VTT</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="creator.css">
+<link rel="stylesheet" href="import-gaps.css">
+<link rel="stylesheet" href="add-to.css">
+<link rel="stylesheet" href="monster-library.css">
+<link rel="stylesheet" href="scaling.css">
+</head>
+<body class="builder-page">
+<main id="monsterPage">
+  <p><a href="/">Back to the table</a> · <a href="homebrew.html">Homebrew Builder</a></p>
+  <h1>Monster Builder</h1>
+  <p id="mlIntro">Make your own monsters here. You need no game and no campaign.</p>
+  <p id="mlMsg" role="status" tabindex="-1"></p>
+  <form id="mlKey" hidden><label>The DM passphrase <input id="mlPass" type="password" autocomplete="current-password"></label> <button>Open</button></form>
+  <section id="mlList" hidden>
+    <p class="ch-top"><button type="button" class="go" data-do="new">Make a new monster</button> <button type="button" class="ghost" data-do="bring">Bring in a file</button></p>
+    <h2>Your monsters</h2>
+    <p id="mlNone" class="hint" hidden>No monster yet. Make one, or start from a monster of the free rules and change it.</p>
+    <ul id="mlRows"></ul>
+    <p id="mlAll" hidden><button type="button" class="ghost" data-do="all">Save all as one file</button></p>
+    <p class="hint">They are kept on this server, apart from every game and campaign. What you add to a campaign or a game is a copy: changing one leaves the other as it is.</p>
+  </section>
+  <section id="mlWork" class="creator-card" hidden></section>
+</main>
+<script src="/engine/rulesets.js"></script>
+<script src="/engine/creature-profiles.js"></script>
+<script src="/engine/monster-scaling.js"></script>
+<script src="/engine/encounter-spawn.js"></script>
+<script src="/engine/monster-statblock.js"></script>
+<script src="scaling-form.js"></script>
+<script src="import-gaps.js"></script>
+<script src="monster-builder.js"></script>
+<script src="monster-files.js"></script>
+<script src="add-to.js"></script>
+<script src="ui-dialogs.js"></script>
+<script src="monster-library.js"></script>
+</body>
+</html>

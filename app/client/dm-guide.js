@@ -134,7 +134,7 @@ const DmGuide = (() => {
     const at = members().length ? members()[0].room : null;
     if (step.mapName) out.push(el("p", "guide-where", "Where: " + step.mapName + "." + (at && at !== step.map && mapName(at) ? " The heroes are on " + mapName(at) + "." : "")));
     if (step.map) out.push(button("Show this map", "mini", () => follow({ type: "map", ref: step.map }, step)));
-    if (step.map && at !== step.map && members().length) out.push(button((groups.length > 1 ? "Send group " + group : "Send the party") + " there", "mini enc", async () => { const r = await sendTold({ type: "teamRoom", group, url: step.map }); if (r.ok) lookAt(step.map); }));
+    if (step.map && at !== step.map && members().length) out.push(button((groups.length > 1 ? "Send group " + group : "Send the party") + " there", "mini enc", async () => { if (!mayMeet(step.map, members().map(s => s.id))) return; const r = await sendTold({ type: "teamRoom", group, url: step.map }); if (r.ok) lookAt(step.map); }));
     if (step.say) { out.push(el("h4", "", "Read aloud")); out.push(el("blockquote", "guide-say", step.say)); }
     if (step.do.length) { out.push(el("h4", "", "Do")); const ul = el("ul"); for (const t of step.do) ul.append(line("li", t, step)); out.push(ul); }
     for (const b of step.buttons) out.push(button(b.label, "mini guide-go", () => follow(b, step)));
@@ -166,7 +166,9 @@ const DmGuide = (() => {
     box.replaceChildren(...body(g));
   }
   if (typeof document === "object" && byId("guideBack")) byId("guideBack").onclick = back;
-  return { render, back };
+  // a button that opens a place in the Scene panel (ui-navigation.js) shows the tools the guide keeps folded away
+  function unfold() { if (more) return; more = true; drawn = ""; render(); }
+  return { render, back, unfold };
 })();
 // drawn with everything else a state update redraws (app.js renderAll), after the DM's modes have set theirs
 if (typeof renderAll === "function") renderAll = (base => function () { base(); DmGuide.render(); })(renderAll);

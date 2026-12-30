@@ -1,11 +1,11 @@
 // Encounter groups are derived from server-owned hero room assignments.
 let lairFormKey="",lairTabKey="",lairContextKey="",lairFormRound="";
 function lairMonster(url){const room=(catalog.maps||[]).find(m=>m.url===url);return room&&room.note&&(catalog.monsters||[]).find(m=>!m.villain&&m.lair===room.note);} // a map without a room note (a navigation map) is nobody's lair
-function lairGroups(){return (catalog.maps||[]).filter(m=>lairMonster(m.url)).map(m=>({map:m,monster:lairMonster(m.url),heroes:SheetRoles.heroes(state.sheets).filter(s=>s.room===m.url)})).filter(g=>g.heroes.length);}
+function lairGroups(){return (catalog.maps||[]).filter(m=>lairMonster(m.url)).map(m=>({map:m,monster:lairMonster(m.url),heroes:SheetRoles.present(state.sheets).filter(s=>s.room===m.url)})).filter(g=>g.heroes.length);}
 function renderLairGroups(){
  if(typeof VillageTravelPanel==="object")VillageTravelPanel.render();
  if(!isDM())return;
- const heroes=SheetRoles.heroes(state.sheets),ex=state.expedition,maps=(catalog.maps||[]).filter(m=>lairMonster(m.url));
+ const heroes=SheetRoles.present(state.sheets),ex=state.expedition,maps=(catalog.maps||[]).filter(m=>lairMonster(m.url));
  const available=ex?maps.filter(m=>ex.dest.some(d=>d.map===m.url)):maps;
  // which expedition the form was filled in for: when the round changes or the expedition is gone (the clock struck, a campaign
  // reset), the ticks and the lair chosen for the previous one are dropped
@@ -58,7 +58,8 @@ function renderLairGroups(){
   lairContextKey=ck;
   const picker=$("#monsters");
   if(mapped){delete picker.dataset.options;picker.value="";renderMonsterPick();} // every creature of the map, not the lair monster alone
-  else encounterOptions(picker,m?[[m.name,m.name]]:[["","Pick a monster"],...(catalog.monsters||[]).map(x=>[x.name,x.name])]);
+  else{encounterOptions(picker,m?[[m.name,m.name]]:[["","Pick a monster"],...(catalog.monsters||[]).map(x=>[x.name,x.name])]);
+   if(typeof homebrewOptions==="function"){picker.querySelectorAll("optgroup").forEach(g=>g.remove());picker.insertAdjacentHTML("beforeend",homebrewOptions());}} // homebrew goes in any room
   // The room's monster panel opens with the room, unless the DM closed it in this room before (remembered for the session):
   // then it stays closed until the DM picks the monster again.
   picker.value=m&&!monsterPanelClosedIn(viewMap())?m.name:"";

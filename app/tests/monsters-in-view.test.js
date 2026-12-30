@@ -9,6 +9,7 @@ const path = require("node:path");
 const vm = require("node:vm");
 const { HALL, OTHER, seg, envelope, fixture, sheet, until } = require("./darkness-kit");
 const { actionHeaders, fetchTimed, said } = require("./server-test-kit");
+const { diceEnv } = require("./seeded-dice");
 
 // the hall is 100 feet across: 0.05 of it is 5 feet. Both heroes start at the left edge.
 async function table(t, { configuration = null, enabled = false } = {}) {
@@ -111,8 +112,37 @@ test("the game's own fight lines do not name a creature the players cannot see",
   for (const s of [f.one, f.two, f.tv]) assert.doesNotMatch(s.messages.filter(m => m.type === "chat").map(m => m.entry.text || m.entry.label || "").join("\n").split(/^.*rolls to hit/m)[0], /grumble/i, s.name);
 });
 
+test("a monster strikes the hero it can reach, not a healthier one as near behind a wall, and a hidden one is not named", async t => {
+  // a wall between the squares of Hero A and Hero B, who both stand beside the monster
+  const f = await table(t, { configuration: envelope(HALL, { walls: [seg(0.5, 0, 0.5, 1)] }) });
+  await f.dm({ type: "autoFight", on: false });
+  await f.dm({ type: "sheet", owner: "Player Two", sheet: sheet("hero-00b", "Hero B", { hp: 40, hpMax: 40 }) });
+  await f.move("Hero A", 0.475, 0.525);
+  await f.move("Hero B", 0.525, 0.475);
+  const m = await f.add(0.475, 0.475);
+  await f.dm({ type: "initRoll", map: HALL });
+  await f.dm({ type: "initFill", map: HALL });
+  await f.sync2();
+  const it = () => f.watcher.state().init[HALL];
+  for (let i = 0; i < 4 && it().order[it().turn].tokenId !== m.id; i++) { await f.dm({ type: "initNext", map: HALL }); await f.sync(f.watcher); }
+  assert.equal(it().order[it().turn].tokenId, m.id);
+  await f.dm({ type: "update", id: m.id, hidden: true });
+  await f.dm({ type: "monsterGo", map: HALL });
+  await f.sync2();
+  // (it was in plain view when the dice for initiative fell; hidden since, no line sent to a player names it)
+  const lines = s => s.messages.filter(x => x.type === "chat").map(x => x.entry);
+  const told = lines(f.watcher).map(e => e.text).join("\n");
+  assert.doesNotMatch(told, /cannot reach anyone/);
+  assert.match(told, /Grumble.*Hero A/);
+  for (const s of [f.one, f.two]) assert.doesNotMatch(JSON.stringify(lines(s).filter(e => (e.fight || e.dice) && !/^Monsters roll/.test(e.text))), /grumble/i, s.name);
+});
+
 test("creatures a road's table puts down do not stand on the arriving heroes, and only those in view are sent", async t => {
-  const f = await fixture(t, { configuration: null });
+  // the road is 40 squares of 5 feet across, 200 feet. The dice are fixed: two creatures come; the first rolls the very square the
+  // hero arrives on (column 21, row 21: the 742nd of the 38 x 38 inside the outer ring), the second the far corner of them
+  const COLS = 40;
+  const f = await fixture(t, { configuration: null, env: { AUTO_STEP_MS: "60000", AUTO_GONE_MS: "60000", ...diceEnv(1, { 4: 4, 1444: 742, 1443: 1 }) } });
+  await f.dm({ type: "grid", url: OTHER, cols: COLS });
   const content = path.join(path.dirname(f.data), "content"); // the campaign folder the fixture made
   fs.mkdirSync(path.join(content, "content"), { recursive: true });
   fs.writeFileSync(path.join(content, "content", "encounters.json"), JSON.stringify({ version: 1, level: "campaign", tables: [{ name: "Road imps", creature: "Road Imp", token: HALL,
@@ -123,13 +153,14 @@ test("creatures a road's table puts down do not stand on the arriving heroes, an
   await f.dm({ type: "room", id: "hero-00a", url: OTHER });
   await f.sync(f.watcher, one);
   const here = f.watcher.state().tokens.filter(k => k.map === OTHER), hero = here.find(k => k.sheetId === "hero-00a"), imps = here.filter(k => !k.sheetId);
-  assert.ok(imps.length, "something is there");
-  for (const k of imps) {
-    assert.ok(Math.max(Math.abs(k.x - hero.x), Math.abs(k.y - hero.y)) >= 0.049, "not on the hero");
-    const feet = Math.max(Math.abs(k.x - hero.x), Math.abs(k.y - hero.y)) * 100, sent = one.state().tokens.some(x => x.id === k.id);
-    if (feet > 90) assert.ok(!sent, "far off: not sent");
-    if (feet < 40) assert.ok(sent, "close by: sent");
-  }
+  const square = k => [Math.floor(k.x * COLS) + 1, Math.floor(k.y * COLS) + 1], sent = k => one.state().tokens.some(x => x.id === k.id);
+  assert.equal(imps.length, 2, "two are there");
+  assert.deepEqual(square(hero), [21, 21], "the hero stands on the square the first one rolled");
+  const near = imps.find(k => square(k).join() !== "2,2"), far = imps.find(k => k !== near);
+  assert.deepEqual(square(near).map((n, i) => Math.abs(n - square(hero)[i])).sort(), [0, 1], "not on the hero: on the square beside: " + square(near));
+  assert.deepEqual(square(far), [2, 2]);
+  assert.ok(sent(near), "close by: sent");
+  assert.ok(!sent(far), "95 feet away: not sent");
 });
 
 test("a second tab's remembered hero is not taken from the screen playing it, and a tap still switches", async t => {

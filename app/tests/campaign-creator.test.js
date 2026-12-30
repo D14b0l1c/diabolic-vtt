@@ -393,6 +393,9 @@ test("import refuses what is not a plain campaign: bad names, links, programs, b
   const broken = zip([...base, { name: "mini/content/monster-profiles/Bad.json", data: JSON.stringify({ version: 1, name: "Bad" }) }]);
   assert.throws(() => imp(broken), e => e.code === "INVALID_CAMPAIGN" && e.details.some(d => /Bad\.json/.test(d)));
   assert.deepEqual(fs.readdirSync(custom), ["mini"], "a refused campaign leaves nothing behind");
+  // an empty file is packed too by some programs (Python's zipfile does): it is an empty file, not a damaged one
+  const empty = Package.readZip(zip([...base, { name: "mini/Lairs/Empty.md", data: "", method: 8 }]));
+  assert.deepEqual(empty.map(e => [e.name, e.data.length]), [["mini/campaign.json", M.length], ["mini/Lairs/Empty.md", 0]]);
   // a deflate bomb is stopped at its declared size
   const bomb = zip([...base, { name: "mini/big.md", data: "A".repeat(2e6), method: 8, usize: 100 }]);
   packErr(() => imp(bomb), /lies about a size|damaged/);
@@ -508,8 +511,9 @@ test("the whole path: Create, set up, make a monster, place it, Save, Start, rol
   assert.ok((await act2({ type: "areaEvent", event: goal.id, status: "resolved" })).status < 300);
   const houseUrl = "/content/Handout%20Notes/Slow%20mud.md";
   assert.equal((await f.get(houseUrl, { "x-connection": pat.id })).status, 404, "the house rule is the DM's until it is shown");
-  const lists = async role => (await json(await f.get("/api/rules-catalog?kind=magic-item" + role, {}))).options.some(x => x.name === "Wraith Lantern");
-  assert.equal(await lists(""), false); assert.equal(await lists("&role=dm"), true);
+  const lists = async (role, by) => (await json(await f.get("/api/rules-catalog?kind=magic-item" + role, by ? { "x-connection": by.id } : {}))).options.some(x => x.name === "Wraith Lantern");
+  assert.equal(await lists("", dm2), false); assert.equal(await lists("&role=dm", dm2), true);
+  assert.equal(await lists("&role=dm"), false, "this game has a DM key: asking as the DM is not enough"); assert.equal(await lists("&role=dm", pat), false);
 
   // export from the library and import into the same library under a new id
   const z = await f.get("/api/library/export?ref=custom/bog-tales");
@@ -549,7 +553,7 @@ test("an export download cancelled halfway leaves no temporary file behind", asy
 
 test("creator routes belong to a Create session's DM only: nobody, a screen that is not the DM, and a played game are all refused", async t => {
   const f = await builder(t);
-  const routes = [["GET", "/api/creator"], ["POST", "/api/creator/settings", {}], ["POST", "/api/creator/creature", {}], ["POST", "/api/creator/picture?kind=monster&name=X", png], ["POST", "/api/creator/handout", {}], ["POST", "/api/creator/event", {}], ["POST", "/api/creator/goal", {}], ["POST", "/api/creator/rule", {}], ["POST", "/api/creator/rule/remove", {}], ["GET", "/api/creator/validate"]];
+  const routes = [["GET", "/api/creator"], ["POST", "/api/creator/settings", {}], ["POST", "/api/creator/creature", {}], ["POST", "/api/creator/scaling", {}], ["POST", "/api/creator/monsters", {}], ["POST", "/api/creator/picture?kind=monster&name=X", png], ["POST", "/api/creator/handout", {}], ["POST", "/api/creator/event", {}], ["POST", "/api/creator/goal", {}], ["POST", "/api/creator/rule", {}], ["POST", "/api/creator/rule/remove", {}], ["GET", "/api/creator/validate"]];
   const call = (m, p, body, headers = {}) => m === "GET" ? f.get(p, headers) : Buffer.isBuffer(body) ? f.post(p, body, { "content-type": "image/png", ...headers }) : jpost(f, p, body, headers);
   // a played game (the root game): the DM's own screen is told the session is not a Create session; nobody and a player are refused first
   const player = await f.screen("player", "Pat"), dmRoot = await f.screen("dm", "Root DM");

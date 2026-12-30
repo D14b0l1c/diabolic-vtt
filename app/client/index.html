@@ -6,7 +6,12 @@
 <title>Diabolic VTT</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="improvised.css">
+<link rel="stylesheet" href="import-gaps.css">
 <link rel="stylesheet" href="creator.css">
+<link rel="stylesheet" href="monster-library.css">
+<link rel="stylesheet" href="scaling.css">
+<link rel="stylesheet" href="import-gaps.css">
 </head>
 <body class="no-build">
 <div id="join" class="banner-bg">
@@ -35,14 +40,23 @@
       <h2>DM dashboard</h2>
       <p id="dashRunning" class="hint"></p>
       <div class="dash-tabs" role="tablist" aria-label="DM dashboard">
-        <button data-dash="start" role="tab" class="on">Start</button><button data-dash="join" role="tab">Join</button><button data-dash="create" role="tab">Create</button>
+        <button data-dash="start" role="tab" class="on">Start</button><button data-dash="join" role="tab">Join</button><button data-dash="create" role="tab" id="dashCreateTab">Create or import</button>
       </div>
       <section data-dash-panel="start" role="tabpanel">
+        <div id="dashNone" hidden>
+          <p><b>There is no campaign to start yet.</b></p>
+          <p class="hint" data-tool="creator">Import a campaign ZIP, or make a campaign of your own and save it to the library. It then appears here.</p>
+          <p class="hint" data-no-tool="creator" hidden>Import a campaign ZIP. It then appears here.</p>
+          <p class="row"><button id="dashNoneImport">Import a campaign</button> <button id="dashNoneCreate" class="ghost" data-tool="creator">Create a campaign</button> <button id="dashNoneResume" class="ghost" hidden>Resume a saved game</button></p>
+        </div>
+        <div id="dashNew">
         <p class="hint">A new game of a campaign: its own join code, fresh state and autosave. The campaign itself is not changed.</p>
         <p class="hint" id="dashOneGame">One game is played at a time. Starting or resuming another saves the game that is running, sends its players back to the join screen and asks for the running game's DM key. You can resume it from Join whenever you like.</p>
         <label>Campaign <select id="dashCampaign"></select></label>
         <input id="dashGameName" aria-label="Game name" placeholder="Game name (for example: Friday group)" maxlength="80">
         <button id="dashStart">Start new game</button>
+        <p class="hint">Not in the list? <button id="dashNewImport" class="ghost mini">Import a campaign</button> <button id="dashNewCreate" class="ghost mini" data-tool="creator">Create a campaign</button></p>
+        </div>
       </section>
       <section data-dash-panel="join" role="tabpanel" hidden>
         <p class="hint">Resume a saved game exactly where it was left.</p>
@@ -51,10 +65,13 @@
         <button id="dashJoin">Join game</button>
       </section>
       <section data-dash-panel="create" role="tabpanel" hidden>
-        <p class="hint">Make a campaign of your own. The wizard names it and sets its look and its features; then the Campaign Creator opens, where you add maps, monsters, NPCs, handouts and events, place encounters, and Save to library. It then appears under Start.</p>
+        <div id="flowMake" hidden>
+        <div data-tool="creator">
+        <h3>Create a campaign</h3>
         <ol id="wizSteps" class="wiz-steps"><li class="on">1 Name</li><li>2 Look</li><li>3 Features</li><li>4 Create</li></ol>
         <div data-wiz="1">
           <input id="dashTitle" aria-label="Campaign title" placeholder="Campaign title" maxlength="120">
+          <label>Begin with <select id="wizFrom"><option value="">An empty campaign</option></select></label>
           <textarea id="dashDesc" aria-label="About the campaign" placeholder="One paragraph about it (optional)" maxlength="500" rows="2"></textarea>
         </div>
         <div data-wiz="2" hidden>
@@ -62,14 +79,29 @@
           <label>Colours <select id="wizTheme" aria-label="Colours"></select></label>
           <label><input type="checkbox" id="wizVision"> Start every map with vision on (for maps that have a vision setup)</label>
         </div>
-        <div data-wiz="3" hidden><p class="hint">Switch on what your campaign uses. Anything left off is hidden and closed in play.</p><div id="wizFeatures" class="wiz-features"></div></div>
-        <div data-wiz="4" hidden><p id="wizReview" class="hint"></p></div>
-        <div class="row"><button id="wizBack" class="ghost mini" hidden>Back</button> <button id="wizNext" class="mini">Next</button> <button id="dashCreate" hidden>Create campaign</button></div>
+        <div data-wiz="3" hidden><p class="hint">Switch on what your campaign uses. Anything left off is hidden and closed in play. Not sure? Leave them as they are: you can change them later.</p><div id="wizFeatures" class="wiz-features"></div></div>
+        <div data-wiz="4" hidden><p id="wizReview" class="hint"></p><p class="hint">Next come its maps, its monsters and people, and its story, one step at a time. Then you start playing.</p></div>
+        <div class="row"><button id="wizBack" class="ghost mini">Back</button> <button id="wizNext" class="mini">Next</button> <button id="dashCreate" hidden>Create campaign</button></div>
+        </div>
+        </div>
+        <div id="flowBring" hidden>
+        <h3>Import a campaign</h3>
+        <ol id="flowSteps" class="wiz-steps"><li class="on">1 Choose</li><li>2 Check</li><li>3 Play</li></ol>
+        <div id="flowChoose">
+          <p class="hint">Choose a campaign file: a ZIP saved with Export, from this or another Diabolic VTT, or a ZIP of a campaign's folder. You see what is in it before anything is added.</p>
+          <input id="dashImportFile" type="file" accept=".zip,application/zip" aria-label="Campaign ZIP">
+          <div class="row"><button id="flowLeave" class="ghost mini">Back</button></div>
+        </div>
+        <div id="flowFound" role="region" aria-label="The campaign file" hidden></div>
+        </div>
+        <div id="flowPick">
+        <div class="flow-ways">
+          <button id="flowCreate" data-tool="creator"><b>Create a campaign</b><small>Give it a name, then add maps, monsters and a story, step by step.</small></button>
+          <button id="flowImport"><b>Import a campaign</b><small>Bring in a campaign file. It is checked first.</small></button>
+        </div>
         <h3>Campaigns in the library</h3>
         <ul id="dashDrafts" class="dash-list"></ul>
-        <h3>Import a campaign</h3>
-        <p class="hint">A campaign ZIP made by Export, from this or another Diabolic VTT. It is checked first and added under Start only if it passes.</p>
-        <input id="dashImportFile" type="file" accept=".zip,application/zip" aria-label="Campaign ZIP"> <button id="dashImport" class="mini">Import</button>
+        </div>
       </section>
       <div id="dashKey" hidden></div>
       <p id="dashMsg" role="status"></p>
@@ -77,6 +109,10 @@
       <button id="dashBack" class="ghost mini">Back</button>
     </div>
   </div>
+  <p class="hint" id="toCharacters"><a href="characters.html">Character Builder: make a hero without a game</a></p>
+  <p class="hint" id="toMonsters" hidden><a href="monsters.html">Monster Builder: make monsters without a game</a></p>
+  <p class="hint" id="toHomebrew" hidden><a href="homebrew.html" class="to-builder">Homebrew Builder: make spells, items, races and more without a game</a></p>
+  <p class="hint" id="toMaps" hidden><a href="maps.html">Map Builder: make a map without a game</a></p>
 </div>
 
 <div id="creatorPanel" role="dialog" aria-modal="true" aria-label="Campaign Creator" hidden></div>
@@ -162,6 +198,7 @@
 <label>Mode <select id="mcAdv"><option value="">Normal</option><option value="adv">Advantage</option><option value="dis">Disadvantage</option></select></label>
 <p class="hint">Confirm eligibility, range, action economy, <span data-feature="tricksOrTreats">candy modifiers </span>and critical rules. Baseline damage only; use the profile for special attacks.</p>
 <button id="mcRoll" class="mini">Roll baseline attack</button>
+<div id="mcActs" hidden></div>
 <details><summary>Level-gated abilities</summary><div id="mcAbilities"></div></details>
 <details open><summary>Attack results and confirmed damage</summary><div id="mcHistory"></div></details>
 <p id="mcStatus" role="status"></p>
@@ -341,6 +378,7 @@
       <div id="toast" hidden></div>
       <p id="toastAnnounce" class="visually-hidden" role="status" aria-live="polite"></p>
       <div id="heroPreviewBanner" role="status" hidden><span id="heroPreviewText"></span> <button id="heroPreviewBack" class="mini" type="button">Back to DM view</button></div>
+      <p id="mapNone" role="status" hidden></p>
       <p id="mapError" role="status" hidden>This map image could not be shown.</p>
       <div id="roomJump" hidden></div>
       <button id="drawerBtn" type="button" title="Open the menu" aria-controls="sidePanel" aria-expanded="false">☰ Menu <span id="unread2" hidden></span></button>
@@ -370,6 +408,29 @@
         <label><input type="checkbox" id="setGridCustom"> My own look where the DM chose none:</label>
         <select id="setGridColour" aria-label="Default grid line colour"></select> <select id="setGridStrength" aria-label="Default grid line strength"></select>
       </fieldset>
+      <!-- drawn over the map picture by the graphics chip (map-effects.js); kept in this browser like the rest -->
+      <fieldset><legend>Lighting and surfaces on this screen</legend>
+        <label>Effects <select id="setEffects"><option value="off">Off</option><option value="light">Light</option><option value="full">Full</option><option value="own">My own choice</option></select></label>
+        <details><summary>Choose each effect</summary>
+          <label><input type="checkbox" data-effect="displacement"> <span>Raised surfaces (displacement)</span></label>
+          <label><input type="checkbox" data-effect="normal"> <span>Light on every bump (normal mapping)</span></label>
+          <label><input type="checkbox" data-effect="roughness"> <span>Shiny and dull surfaces (roughness)</span></label>
+          <label><input type="checkbox" data-effect="occlusion"> <span>Darker corners and joints (ambient occlusion)</span></label>
+          <label><input type="checkbox" data-effect="shadows"> <span>Soft shadows</span></label>
+          <label><input type="checkbox" data-effect="subsurface"> <span>Glow through snow, ice and leaves (subsurface scattering)</span></label>
+          <label><input type="checkbox" data-effect="fog"> <span>Drifting fog (volumetric fog)</span></label>
+          <label><input type="checkbox" data-effect="depth"> <span>Blur far from the action (depth of field)</span></label>
+          <label><input type="checkbox" data-effect="motion"> <span>Blur while moving (motion blur)</span></label>
+          <label><input type="checkbox" data-effect="bloom"> <span>Glow round bright lights (HDR bloom)</span></label>
+          <label><input type="checkbox" data-effect="detail"> <span>Fine grain close up (procedural noise)</span></label>
+          <label><input type="checkbox" data-effect="grass"> <span>Swaying grass on green ground (instanced grass)</span></label>
+          <label><input type="checkbox" data-effect="reflection"> <span>Water that mirrors sky and lights (reflections)</span></label>
+          <label><input type="checkbox" data-effect="rim"> <span>Lit edge on tokens (rim light)</span></label>
+          <label><input type="checkbox" data-effect="clouds"> <span>Clouds passing over, for open-air maps (volumetric clouds)</span></label>
+          <label><input type="checkbox" data-effect="film"> <span>Colours like film (ACES tone mapping)</span></label>
+        </details>
+        <small id="setEffectsNote" role="status"></small>
+      </fieldset>
       <label class="dm-only"><input type="checkbox" id="setDmModeAuto" checked> Turn to Combat when a fight starts in the room on screen</label>
       <button id="setOnline" class="mini dm-only" type="button">Manage players (Online)</button>
     </details>
@@ -383,6 +444,12 @@
       <label class="find-row"><span>Find</span> <input id="lookupQ" type="search" placeholder="Spell, item, condition..." autocomplete="off"></label>
       <div id="lookupOut"></div>
       <p id="lookupNote" class="hint">Rules from the free rules (System Reference Document 5.1).</p>
+      <!-- the attribution the SRD 5.1 asks for, word for word as in LICENSE-SRD.md; always here, also before a search -->
+      <details id="srdCredit">
+        <summary>Rules credit (SRD 5.1)</summary>
+        <p>This work includes material taken from the System Reference Document 5.1 ("SRD 5.1") by Wizards of the Coast LLC and available at <a href="https://dnd.wizards.com/resources/systems-reference-document" target="_blank" rel="noopener noreferrer">https://dnd.wizards.com/resources/systems-reference-document</a>. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at <a href="https://creativecommons.org/licenses/by/4.0/legalcode" target="_blank" rel="noopener noreferrer">https://creativecommons.org/licenses/by/4.0/legalcode</a>.</p>
+        <p>The text was reformatted for this app. <a href="/srd/SRD_CC_v5.1.pdf" target="_blank" rel="noopener noreferrer">Read the SRD 5.1 PDF</a> (on this server, also offline).</p>
+      </details>
     </section>
     <nav id="tabs">
       <button data-tab="party"><span class="dm-only">Characters</span><span class="player-only">My hero</span></button>
@@ -404,6 +471,8 @@
       <section id="playerParty" class="player-only" hidden></section>
       <section id="playerCampaign" class="player-only" hidden></section>
       <section id="playerJournal" class="player-only" hidden></section>
+      <!-- the places the party has found (region-map.js), in a game that has a region map -->
+      <section id="regionMapBox" hidden><button id="regionMapOpen" type="button">Region map</button></section>
       <section id="playerLibrary" class="player-only" hidden></section>
       <section id="playerGiven" class="player-only" hidden></section>
       <section id="playerHandouts" class="player-only" hidden></section>
@@ -423,7 +492,7 @@
           <p>When the DM asks <i>you</i> for a roll, a box appears here with one <b>Roll</b> button. Tap it once.</p>
           <p>In a fight everyone takes turns. When the DM asks for initiative, tap <b>Roll initiative</b> once. A green banner above the map tells you when it is your turn: move your token, then do one thing, like attack, then tap <b>End my turn</b>. The <b>Your turn</b> box here shows what you have left: your move, action, bonus action and reaction. If you play more than one hero, an orange banner tells you when another of your heroes is up in a different room.</p>
           <p>If you get hurt, type the number and tap <b>I got hurt</b>. At 0 health you are knocked out and the panel shows what to roll.</p>
-          <p class="hint">The game uses the 2014 fifth edition rules. Free rules: <a href="https://www.dndbeyond.com/sources/dnd/basic-rules-2014" target="_blank" rel="noopener noreferrer">2014 basic rules</a>.</p>
+          <p class="hint">The game uses the 2014 fifth edition rules. Free rules: <a href="/srd/SRD_CC_v5.1.pdf" target="_blank" rel="noopener noreferrer">SRD 5.1</a>.</p>
         </details>
       </section>
       <!-- the DM's Characters tab shows one kind at a time (character-filter.js); what is not of that kind is hidden by its data-kind -->
@@ -448,6 +517,7 @@
       </section>
       <details id="localAi" class="dm-only"><summary>Local AI (optional)</summary><div id="localAiBody"></div></details>
       <details id="gameBackups" class="dm-only"></details>
+      <details id="workshop" class="dm-only" hidden></details>
       <details id="signIns" class="dm-only" hidden></details>
       <section class="dm-only" data-kind="monster">
         <h3>Monsters</h3>
@@ -465,6 +535,7 @@
         <button id="mapModePlay" class="mini" type="button" aria-pressed="true" title="What you use during play: vision, lighting, reveal, pins and sketches">Play</button>
         <button id="mapModeBuild" class="mini" type="button" aria-pressed="false" title="Set the map up: grid, walls and lights, room setups and uploads">Build</button>
       </div>
+      <div id="mapChangeRow" class="gridrow" hidden><button id="mapChange" class="mini" type="button" aria-pressed="false" title="Walls, doors, lights and the grid of the room on this screen. The game goes on meanwhile.">Change this room</button></div>
       <section>
         <h3>Map <small>(what you are viewing)</small></h3>
         <select id="maps" aria-label="Map you are viewing"></select>
@@ -473,6 +544,7 @@
         <div id="storySteps" hidden></div>
         <button id="finaleToggle" class="mini" type="button" hidden>Show finale controls</button>
         <button id="mapMaterials" class="mini" type="button" hidden title="Choose what belongs to this map (Create sessions)">Materials for this map</button>
+        <button id="mapEncounter" class="mini" type="button" data-scaling="encounter" hidden title="What waits on this map, and how many of each: every new game of the campaign starts with it (Create sessions)">Map encounter</button>
         <div id="mapManage" hidden><button id="mapRename" class="mini">Rename uploaded map</button> <button id="mapDelete" class="mini">Delete uploaded map</button></div>
         <div id="gridRowSquares" class="gridrow"><label><input type="checkbox" id="gridOn"> Grid</label>
           <label>Squares across <input type="number" id="gridCols" min="5" max="120"></label></div>
@@ -759,19 +831,23 @@
           <div id="mapSetupsCheckBox"><table id="mapSetupsTable"></table></div>
           <small id="mapSetupsTotal" role="status"></small></div>
       </section>
+      <section id="mapDraw" hidden><h3>Draw a room</h3><button id="mapDrawOpen" type="button">Open the drawing page</button> <small id="mapDrawNote" role="status"></small>
+        <p class="hint">Draw a room of your own from floors and furniture. Rooms you draw stay private until you put them in the game and play them.</p></section>
       <section id="mapUploadBox">
-        <h3>Upload battle map</h3>
+        <h3>Bring in a map</h3>
+        <p class="hint">A picture, a page of a PDF, or a map file with its walls and lights (.dd2vtt, .uvtt, .df2vtt).</p>
         <form id="mapUploadForm">
-          <label>Map name <input id="mapUploadName" maxlength="80" placeholder="Custom map"></label>
-          <label class="upload">Choose map image <input type="file" id="mapUploadFile" accept="image/png,image/jpeg,image/webp"></label>
-          <button id="mapUploadSubmit" type="submit" class="mini">Upload map</button>
-          <small id="mapUploadStatus" role="status" aria-live="polite">PNG, JPEG or WebP, up to 20 MB. Original artwork is preserved.</small>
+          <label data-old>Map name <input id="mapUploadName" maxlength="80" placeholder="Custom map"></label>
+          <label class="upload">1. Choose the file <input type="file" id="mapUploadFile" accept="image/*,application/pdf,.pdf,.dd2vtt,.uvtt,.df2vtt,.json"></label>
+          <button id="mapUploadSubmit" type="submit" class="mini" data-old>Upload map</button>
+          <small id="mapUploadStatus" role="status" aria-live="polite">Nothing is saved before you press Add.</small>
         </form>
+        <div id="mapImport" hidden></div>
       </section>
     </div>
 
     <div class="tab chat" data-tab="chat">
-      <div class="qty"><label>Quantity <input type="number" id="qty" value="1" min="1" max="50" title="How many dice to roll at once"></label><label>Modifier <input type="number" id="dmod" value="0" title="A number added to the roll; a minus number takes it away"></label><label class="dm-only"><input type="checkbox" id="secret"> Secret (DM only)</label></div>
+      <div class="qty"><label>Quantity <input type="number" id="qty" value="1" min="1" max="50" title="How many dice to roll at once"></label><label>Modifier <input type="number" id="dmod" value="0" title="A number added to the roll; a minus number takes it away"></label><label class="dm-only"><input type="checkbox" id="secretRoll"> Secret (DM only)</label></div>
       <div class="dice">
         <button title="Roll a four-sided die">d4</button><button title="Roll a six-sided die">d6</button><button title="Roll an eight-sided die">d8</button><button title="Roll a ten-sided die">d10</button><button title="Roll a twelve-sided die">d12</button><button class="d20" title="Roll a twenty-sided die: attacks, checks and saves">d20</button>
       </div>
@@ -810,6 +886,11 @@
         <button id="removeDefeated" class="mini" title="Take the monsters at 0 HP in this room off the map. Heroes, NPCs and companions stay.">Remove defeated monsters</button>
       </section>
       <section>
+        <h3>Monster scaling</h3>
+        <button class="mini" type="button" data-scaling="encounter" title="Any mix of monsters, with dice for how many of each come">Build an encounter</button>
+        <button class="mini" type="button" data-scaling="settings" title="Difficulty, and monsters whose numbers follow the party's level">Scaling and difficulty</button>
+      </section>
+      <section>
         <h3>In the Scene panel</h3>
         <button class="mini" type="button" data-scene="monsterCombat" title="Open the Scene panel at Monster combat">Monster combat</button>
         <button class="mini" type="button" data-scene="encounterControls" title="Open the Scene panel at Ask a hero to roll">Ask a hero to roll</button>
@@ -818,6 +899,10 @@
       <!-- what each hero in this room's fight has left this turn, with the DM's corrections (turn-helper.js) -->
       <label class="dm-only"><input type="checkbox" id="autoFight" checked> Monsters and fights come by themselves</label>
       <label class="dm-only" title="Every screen shows the hit points of a monster the players can see"><input type="checkbox" id="monsterHp" checked> Players see monster HP</label>
+      <!-- what heroes may try beyond the listed actions (improvised.js, docs/improvised-actions.md) -->
+      <section class="dm-only"><h3>Improvised actions</h3>
+        <button class="mini" type="button" data-improv-dm="things" title="Chandeliers, braziers, drops, gaps: what heroes can use on this map">Things to use on this map</button>
+        <button class="mini" type="button" data-improv-dm="settings" title="When you are asked, what happens without a DM, difficulty">Try Something Cool: settings</button></section>
       <section id="combatTurns" hidden></section>
       <!-- the active effects in this room; each token's are put on, inspected and taken off on its token card (active-effects.js) -->
       <section id="combatEffects" hidden></section>
@@ -850,6 +935,7 @@
 <!-- a player's pop-ups in the middle of the screen, one at a time, each closed with its own button: what the hero was just told
      or given (given.js), and "Who is your hero?" for a player with no hero yet (player.js) -->
 <div id="pausedBanner" role="status" hidden>Paused</div>
+<div id="storageNotice" class="dm-only" role="status" hidden><span id="storageNoticeText"></span> <button id="storageNoticeOk" class="mini" type="button" title="Put this notice away">OK</button></div>
 <section id="tellCard" class="player-only" role="status" aria-live="polite" hidden></section>
 <div id="heroAsk" class="player-only" role="dialog" aria-label="Who is your hero?" hidden></div>
 <div id="nextCard" class="player-only" role="dialog" aria-label="What to do next" hidden></div>
@@ -863,6 +949,7 @@
 <div id="mpanel" hidden></div>
 <div id="sheet" hidden><div class="sheet-card" id="sheetBody"></div></div>
 <a id="printableSheet" href="https://media.wizards.com/2016/dnd/downloads/5E_CharacterSheet_Fillable.pdf" target="_blank" rel="noopener noreferrer" hidden>Printable sheet</a>
+<script src="capabilities.js"></script>
 <script src="content-key.js"></script>
 <script src="notes.js"></script>
 <script src="tokenmaker.js"></script>
@@ -873,8 +960,19 @@
 <script src="campaign-theme.js"></script>
 <script src="/engine/map-grid.js"></script>
 <script src="grid-style.js"></script>
+<script src="/engine/rulesets.js"></script>
+<script src="campaign-flow.js"></script>
 <script src="dashboard.js"></script>
+<script src="/engine/monster-scaling.js"></script>
+<script src="/engine/encounter-spawn.js"></script>
+<script src="/engine/monster-statblock.js"></script>
+<script src="scaling-form.js"></script>
+<script src="import-gaps.js"></script>
+<script src="monster-builder.js"></script>
+<script src="monster-files.js"></script>
 <script src="creator.js"></script>
+<script src="named-actions.js"></script>
+<script src="storage-notice.js"></script>
 <script src="app.js"></script>
 <script src="map-tab-mode.js"></script>
 <script src="dm-modes.js"></script>
@@ -894,9 +992,11 @@
 <script src="sheet.js"></script>
 <script src="scaling.js"></script>
 <script src="/engine/creature-profiles.js"></script>
+<script src="scaling-panel.js"></script>
 <script src="creature-profile-view.js"></script>
 <script src="monsters.js"></script>
 <script src="initiative.js"></script>
+<script src="own-content.js"></script>
 <script src="active-effects.js"></script>
 <script src="combat-tab.js"></script>
 <script src="dm-dice.js"></script>
@@ -907,6 +1007,12 @@
 <script src="story.js"></script>
 <script src="room-materials.js"></script>
 <script src="player.js"></script>
+<script src="hero-shelf.js"></script>
+<script src="import-gaps.js"></script>
+<script src="hero-file-card.js"></script>
+<script src="pdf-form.js"></script>
+<script src="sheet-match.js"></script>
+<script src="sheet-pdf.js"></script>
 <script src="saved-heroes.js"></script>
 <script src="turn-helper.js"></script>
 <script src="heal-ask.js"></script>
@@ -926,7 +1032,11 @@
 <script src="lore-boosts.js"></script>
 <script src="interact.js"></script>
 <script src="level-up.js"></script>
+<script src="area-aim.js"></script>
 <script src="fight.js"></script>
+<script src="/engine/improvised-actions.js"></script>
+<script src="/engine/improvised-simulate.js"></script>
+<script src="improvised.js"></script>
 <script src="sneak.js"></script>
 <script src="player-guide.js"></script>
 <script src="lookup.js"></script>
@@ -937,6 +1047,7 @@
 <script src="fight-guide.js"></script>
 <script src="lair-combat-guide.js"></script>
 <script src="game-backups.js"></script>
+<script src="workshop.js"></script>
 <script src="sign-ins.js"></script>
 <script src="/engine/vision.js"></script>
 <script src="/engine/vision-check.js"></script>
@@ -951,12 +1062,18 @@
 <script src="creature-forms.js"></script>
 <script src="map-pins-view.js"></script>
 <script src="map-setups.js"></script>
+<script src="map-import.js"></script>
+<script src="region-map.js"></script>
+<script src="map-builder-load.js"></script>
 <script src="/engine/exploration.js"></script>
 <script src="/engine/map-drawings.js"></script>
 <script src="map-drawings-view.js"></script>
 <script src="darkness-draw.js"></script>
 <script src="darkness-overlay.js"></script>
 <script src="hero-preview-panel.js"></script>
+<script src="map-effects-core.js"></script>
+<script src="map-effects-shaders.js"></script>
+<script src="map-effects.js"></script>
 <script src="local-ai.js"></script>
 <script src="/engine/bundle.js"></script>
 <script src="builder-core.js"></script>

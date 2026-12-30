@@ -262,7 +262,12 @@ test("Winter Wonderland with no DM: the next step is never empty; on the roads t
   }).catch(e => { throw Error(e.message + JSON.stringify([one.state().fightAsk, one.state().storyNow, one.state().selfRun, Object.keys(one.state().init || {}), one.state().tokens.map(k => [k.name, k.hp, k.kind])])); });
   const on = one.state().fightAsk.exit;
   assert.deepEqual([on.text, on.options.map(o => o.label)], ["The road is clear!", ["Keep going to Hall of Silent Bells", "Stay here"]]);
-  assert.equal((await as(one, { type: "exitAnswer", id: on.id, key: "go" })).went, "hero-00a");
+  // the campaign warns before the Hall's hard fight, once: this is the moment, with the road behind them
+  assert.equal((await as(one, { type: "exitAnswer", id: on.id, key: "go" })).message, "A hard fight comes next. Are you ready?");
+  await until("the warning", () => /^A hard fight waits in the Hall of Silent Bells\./.test(((one.state().fightAsk || {}).exit || {}).text || ""));
+  const warned = one.state().fightAsk.exit;
+  assert.deepEqual(warned.options.map(o => o.label), ["Go on", "Not yet"], "a road is no place to rest");
+  assert.equal((await as(one, { type: "exitAnswer", id: warned.id, key: "go" })).went, "hero-00a");
   await until("both are in the Hall", () => ["hero-00a", "hero-00b"].every(id => room(two, id) === hall));
   // the Hall's own next step (when what waits in the Hall starts a fight at once, the fight's own prompts come first)
   await until("the Hall's next step", () => two.state().storyNow === "Ring the Ceremonial Bells in the right order." || Object.keys(two.state().init || {}).includes(hall)).catch(e => { throw Error(e.message + JSON.stringify([two.state().storyNow, two.state().fightAsk])); });
@@ -698,4 +703,27 @@ test("a walk ordered to a way out never ends by leaving through a wall", async t
     await f.sync(f.one);
     assert.equal(f.hero().map, HALL, "still in the room");
   }
+});
+
+test("a shared screen can close the hero chooser: only the map stays, and the menu brings the heroes back", () => {
+  const player = client("player.js"), vm = require("node:vm"), calls = [];
+  const el = { hidden: true, dataset: {}, innerHTML: "", addEventListener(type, fn) { this.click = fn; } };
+  const ctx = vm.createContext({ $: s => (s === "#heroAsk" ? el : null), document: { body: { classList: { toggle() {} } } }, isDM: () => false, playing: () => ctx.hero || null,
+    phone: () => false, drawer: o => calls.push("drawer " + o), menuOpen: o => calls.push("menu " + o), toast: text => calls.push(text) });
+  vm.runInContext(player.slice(player.indexOf("let heroAskShut"), player.indexOf("// A hero with no light in a dark room")), ctx);
+  ctx.renderHeroAsk("", false);
+  assert.equal(el.hidden, false); assert.match(el.innerHTML, /data-a="watch">Just watch on this screen</);
+  el.click({ target: { closest: () => ({ dataset: { a: "watch" } }) } });
+  assert.deepEqual([el.hidden, calls], [true, ["menu false", "Watching. Open the menu to pick a hero."]]);
+  ctx.renderHeroAsk("", true); assert.equal(el.hidden, true, "the next change at the table does not open it again");
+  ctx.hero = { id: "h" }; ctx.renderHeroAsk("", true); ctx.hero = null; ctx.renderHeroAsk("", true);
+  assert.equal(el.hidden, false, "asked again once a hero was played and left");
+});
+
+test("the cards beside the map do not move or close with the side menu: what a phone does with the menu is said of the menu alone", () => {
+  const css = client("style.css"), html = client("index.html");
+  for (const id of ["npcCard", "fightCard"]) assert.match(html, new RegExp('<aside id="' + id + '"'), id + " is an aside too");
+  // each rule that folds, slides or places an aside names which one it is for
+  for (const m of css.matchAll(/^[^\n{}]*\baside[^\n{}]*\{[^}]*\}/gm)) if (/display: none|[ ;{]transform:|position: fixed/.test(m[0])) assert.match(m[0], /^[^{]*#(sidePanel|scene)\b/, m[0].slice(0, 90));
+  assert.doesNotMatch(css, /aside:not\(#scene\)/);
 });

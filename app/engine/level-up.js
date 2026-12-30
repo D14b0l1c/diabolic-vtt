@@ -18,12 +18,13 @@ const Options = require("./class-options-2014");
 const Classes = require("./classes-2014");
 const Legacy = require("./legacy-level");
 const ClassText = require("../client/class-text.js");
-const { subclassUnlocks } = require("./subclasses-2014");
+const { unlockOf } = require("./subclasses-2014");
+const Spellcasting = require("./spellcasting-2014");
 
 const ABIL = ["str", "dex", "con", "int", "wis", "cha"];
 const ABIL_NAMES = { str: "Strength", dex: "Dexterity", con: "Constitution", int: "Intelligence", wis: "Wisdom", cha: "Charisma" };
 const LANGUAGES = ["Common", "Dwarvish", "Elvish", "Giant", "Gnomish", "Goblin", "Halfling", "Orc", "Abyssal", "Celestial", "Draconic", "Deep Speech", "Infernal", "Primordial", "Sylvan", "Undercommon"];
-const KNOWN_CASTERS = ["bard", "ranger", "sorcerer", "warlock"]; // they know their spells; the others prepare them
+const knowsSpells = id => Classes.isClass(id) && Spellcasting.knownLimits(id, 1).mode === "known"; // they know their spells; the others prepare them
 const SPELL_KINDS = ["cantrip", "spell", "prepared", "any-spell", "arcanum"];
 // the scores a class leans on, the most useful first: where "Choose for me" puts an ability score improvement
 const MAIN = { barbarian: ["str", "con", "dex"], bard: ["cha", "dex", "con"], cleric: ["wis", "con", "str"], druid: ["wis", "con", "dex"], fighter: ["str", "con", "dex"], monk: ["dex", "wis", "con"],
@@ -71,7 +72,7 @@ function adoptSpells(sheet, catalogs) {
     const able = casters.filter(c => (s.classes || []).includes(c)), classId = able.find(c => line.includes(c)) || able[0];
     line = line.slice(0, at) + " ".repeat(name.length) + line.slice(at + name.length); // "cure wounds" is not found again inside "mass cure wounds"
     if (!classId || out.some(x => x.id === s.id && x.classId === classId)) continue;
-    out.push({ id: s.id, classId, ...(s.level > 0 && !KNOWN_CASTERS.includes(classId) ? { prepared: true } : {}) });
+    out.push({ id: s.id, classId, ...(s.level > 0 && !knowsSpells(classId) ? { prepared: true } : {}) });
   }
   return out;
 }
@@ -118,7 +119,7 @@ function plan(sheet, catalogs, ask = {}) {
   if (!build) return plainPlan(sheet, from, to);
   // the class that grows: one the hero has, or, when asked to add one (ask.add), a new class it takes its first level in
   // (ask.force: the sheet's class editor and the hero makers, where an adult decides, add a class whatever the scores)
-  const ALL = require("./character-build.js").CLASSES, rows = classRows(build), blocked = id => (ask.force === true ? "" : addBlock(id, rows, sheet.abil));
+  const ALL = require("./character-build.js").CLASSES, rows = classRows(build), homebrew = rows.some(r => !ALL.includes(r.classId)), blocked = id => (homebrew ? "A homebrew class cannot be combined with another class yet." : ask.force === true ? "" : addBlock(id, rows, sheet.abil));
   const adding = ask.add === true && ALL.includes(ask.classId) && !rows.some(r => r.classId === ask.classId) && !blocked(ask.classId);
   const classId = adding || rows.some(r => r.classId === ask.classId) ? ask.classId : rows[0].classId;
   const before = deriveSheet(build, catalogs), up = deriveLevelUp(build, classId, catalogs), classLevel = up.classLevel, def = Classes.getClass(classId);
@@ -127,7 +128,7 @@ function plan(sheet, catalogs, ask = {}) {
   const catalogSpells = Array.isArray(catalogs && catalogs.spells) ? catalogs.spells : [];
   // --- the subclass: when the level brings it, and for a hero past that level whose sheet never said which
   const subclasses = Growth.subclassList(classId, [...(growth.custom || []), ...((build.custom || {}).subclasses || [])]);
-  if (!subNow && classLevel >= subclassUnlocks[classId]) {
+  if (!subNow && classLevel >= unlockOf(classId)) {
     const guess = hand ? Growth.guessSubclass(sheet, classId) : null, first = subclasses.find(s => s.id === guess) || subclasses.find(s => s.id === Options.srdSubclasses[classId]) || subclasses[0];
     choices.push({ key: "subclass", kind: "subclass", title: def.name + " path", hint: "The path your " + def.name.toLowerCase() + " follows. It gives features now and at later levels.", count: 1, free: true,
       options: subclasses.map(s => ({ id: s.id, name: s.name, features: Object.entries(s.features).filter(([n]) => Number(n) <= classLevel).flatMap(([, names]) => names.map(n => featureLine(n, classId))) })), picked: [first.id] });
@@ -136,7 +137,7 @@ function plan(sheet, catalogs, ask = {}) {
   // --- an ability score improvement, or a feat
   if (up.choices.some(c => c.kind === "asi-or-feat")) {
     const scores = Object.fromEntries(ABIL.map(k => [k, hand ? Number((sheet.abil || {})[k]) || 10 : before.abilities[k].permanent ?? before.abilities[k].score]));
-    const order = [...(MAIN[classId] || ABIL), ...ABIL], asi = {}; let left = 2;
+    const order = [...(MAIN[classId] || [def.spellAbility, ...def.saves].filter(Boolean)), ...ABIL], asi = {}; let left = 2;
     for (const k of order) { const room = Math.min(left, Math.max(0, 20 - scores[k] - (asi[k] || 0))); if (room > 0) { asi[k] = (asi[k] || 0) + room; left -= room; } if (!left) break; }
     const feats = [...new Map([...(((build.custom || {}).feats) || []), ...(Array.isArray(catalogs && catalogs.feats) ? catalogs.feats : [])].map(f => [f.id, f])).values()]
       .map(f => ({ id: f.id, name: f.name, note: String(f.prerequisite ? "Needs: " + f.prerequisite : f.note || "").slice(0, 200) }));
@@ -174,7 +175,7 @@ function plan(sheet, catalogs, ask = {}) {
   // what fell due at an earlier level and was never chosen (a builder's hero made in a hurry, a sheet that never said)
   for (const o of before.pending) if (o.source === "class:" + classId && (Options.optionKinds.includes(o.kind) || (o.kind === "expertise" && !hand)) && !choices.some(c => c.kind === o.kind)) optionChoice(o);
   // a hero given its subclass late also chooses what that subclass asked for on the way
-  if (!subNow && classLevel > subclassUnlocks[classId]) for (const s of subclasses) for (let l = 1; l < classLevel; l++) {
+  if (!subNow && classLevel > unlockOf(classId)) for (const s of subclasses) for (let l = 1; l < classLevel; l++) {
     const base = Options.optionsDueAt(classId, l, null).length;
     for (const o of Options.optionsDueAt(classId, l, s.id).slice(base)) if (!["spell", "cantrip"].includes(o.kind)) optionChoice(o, s.id);
   }
@@ -184,7 +185,7 @@ function plan(sheet, catalogs, ask = {}) {
     const mine = new Set((build.spells || []).filter(s => isObj(s) && s.classId === classId).map(s => s.id)), always = new Set(before.spells.filter(s => s.alwaysPrepared).map(s => s.id));
     // (a cantrip the hero has from another class is not offered again; a spell another class has ready is not the default)
     const any = new Set((build.spells || []).filter(isObj).map(s => s.id));
-    const pool = level => catalogSpells.filter(s => (s.classes || []).includes(classId) && !mine.has(s.id) && !always.has(s.id) && (level === 0 ? s.level === 0 && !any.has(s.id) : s.level >= 1 && s.level <= max));
+    const pool = level => catalogSpells.filter(s => Spellcasting.onList(s, classId) && !mine.has(s.id) && !always.has(s.id) && (level === 0 ? s.level === 0 && !any.has(s.id) : s.level >= 1 && s.level <= max));
     const fresh = list => (list.some(s => !any.has(s.id)) ? list.filter(s => !any.has(s.id)) : list);
     const cantrip = up.choices.find(o => o.kind === "cantrip"), found = up.choices.find(o => o.kind === "spell" && o.from), secrets = classId === "bard" && [10, 14, 18].includes(classLevel) ? 2 : 0;
     const learn = found && found.count - secrets > 0 ? { ...found, count: found.count - secrets } : null, prep = up.choices.find(o => o.kind === "prepared-spells");
@@ -308,7 +309,7 @@ function grow(build, classId, choices, picks, catalogs) {
       let room = c.ready === undefined ? Infinity : c.ready;
       for (const id of got) {
         if (b.spells.some(x => isObj(x) && x.id === id && x.classId === classId)) continue; // chosen twice in one go
-        const def = (Array.isArray(catalogs && catalogs.spells) ? catalogs.spells : []).find(s => s.id === id) || { level: 1 }, prepared = def.level > 0 && !KNOWN_CASTERS.includes(classId) && room-- > 0;
+        const def = (Array.isArray(catalogs && catalogs.spells) ? catalogs.spells : []).find(s => s.id === id) || { level: 1 }, prepared = def.level > 0 && !knowsSpells(classId) && room-- > 0;
         b.spells.push({ id, classId, ...(prepared ? { prepared: true } : {}), ...(c.kind === "any-spell" ? { anyList: true } : {}), ...(c.kind === "arcanum" ? { arcanum: true } : {}) });
       }
       continue;
@@ -328,14 +329,14 @@ function grow(build, classId, choices, picks, catalogs) {
 // leaves open is filled, a wizard's from the spellbook (the highest level first), the others' from the class's list.
 // Answers { limit, names, waiting } (waiting: spells in the spellbook that are not ready), or null for a class that prepares none.
 function readySpells(build, classId, catalogs) {
-  if (KNOWN_CASTERS.includes(classId) || !Classes.getClass(classId).spellAbility) return null;
+  if (knowsSpells(classId) || !Classes.getClass(classId).spellAbility) return null;
   const derived = deriveSheet(build, catalogs), c = derived.spellcasting.classes[classId];
   if (!c || !(c.prepared > 0)) return null;
   const defs = new Map((Array.isArray(catalogs && catalogs.spells) ? catalogs.spells : []).map(x => [x.id, x])), always = new Set(derived.spells.filter(x => x.alwaysPrepared).map(x => x.id));
   const mine = () => (build.spells || []).filter(x => isObj(x) && x.classId === classId && !always.has(x.id) && (defs.get(x.id) || {}).level > 0), room = () => c.prepared - mine().filter(x => x.prepared === true).length;
   if (room() > 0 && c.mode === "spellbook") for (const x of mine().filter(x => !x.prepared).sort((a, b) => defs.get(b.id).level - defs.get(a.id).level).slice(0, room())) x.prepared = true;
   else if (room() > 0) {
-    const have = new Set(mine().map(x => x.id)), pool = [...defs.values()].filter(x => (x.classes || []).includes(classId) && x.level >= 1 && x.level <= c.maxSpellLevel && !have.has(x.id) && !always.has(x.id));
+    const have = new Set(mine().map(x => x.id)), pool = [...defs.values()].filter(x => Spellcasting.onList(x, classId) && x.level >= 1 && x.level <= c.maxSpellLevel && !have.has(x.id) && !always.has(x.id));
     build.spells = [...(build.spells || []), ...spellDefaults(classId, pool, room()).map(id => ({ id, classId, prepared: true }))];
   }
   const name = x => (defs.get(x.id) || { name: x.id }).name;
@@ -507,11 +508,14 @@ function note(name, p, lines) {
 function walk(sheet, catalogs, to = 20, finish = s => s, classId) {
   const steps = []; let now = sheet;
   while ((Number(now.level) || 1) < to) {
-    const done = apply(now, catalogs, { classId });
+    const done = known.apply(now, catalogs, { classId });
     now = finish(done.sheet);
     steps.push({ level: now.level, plan: done.plan, chosen: done.chosen, sheet: now });
   }
   return steps;
 }
 
-module.exports = Object.freeze({ MAIN, plan, apply, walk, note, buildView, adoptSpells, withClasses, classRows, proficiency });
+// the class of a hero may be one made at home, which its build carries
+const own = fn => (sheet, ...rest) => Classes.within(isObj(sheet) ? sheet.build : null, () => fn(sheet, ...rest));
+const known = { plan: own(plan), apply: own(apply) };
+module.exports = Object.freeze({ MAIN, ...known, walk, note, buildView, adoptSpells, withClasses, classRows, proficiency });

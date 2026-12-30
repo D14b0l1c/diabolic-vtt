@@ -12,20 +12,33 @@
   // The catalog monster a token is: by its name, by the name its tokens carry, or by the creature whose form it is.
   function monsterOf(t) {
     const list = (typeof catalog === "object" && catalog && catalog.monsters) || [], e = E(); if (!t || !e) return null;
+    if (t.brew) return ((catalog && catalog.homebrew) || []).find(m => m.brew === t.brew) || { name: t.name, brew: t.brew, pack: true, villain: false, note: null };
     const k = e.key(t.name), form = t.form && t.form.creature ? e.key(t.form.creature) : "";
     return list.find(m => m.pack && (e.key(m.name) === k || (m.tokenName && e.key(m.tokenName) === k) || e.key(m.name) === form)) ||
       list.filter(m => m.pack && k.startsWith(e.key(m.name))).sort((a, b) => b.name.length - a.name.length)[0] || null;
   }
   // The checked profile of a catalog monster, once its file has been read (monsters.js profCache): null until then.
   const checked = new Map();
+  // A monster of a homebrew collection, as the server has it ({ profile, note }): asked for once, null until it is here.
+  const brewed = new Map();
+  function brew(id) {
+    if (!brewed.has(id)) {
+      brewed.set(id, null);
+      fetch("/api/v1/workshop/creatures/" + encodeURIComponent(id), { cache: "no-store", headers: { "X-Connection": connection } }).then(r => r.ok ? r.json() : Promise.reject(Error())).then(c => {
+        brewed.set(id, c);
+        for (const draw of [typeof renderMonster === "function" && renderMonster, typeof renderMonsterCombat === "function" && renderMonsterCombat, typeof renderTokCard === "function" && renderTokCard]) if (draw) draw();
+      }).catch(() => brewed.delete(id)); // asked again when it is next needed
+    }
+    return brewed.get(id) || null;
+  }
   function profileOf(m) {
-    const raw = m && m.pack && typeof profCache === "object" ? profCache[m.name] : null, e = E(); if (!raw || !e) return null;
+    const raw = m && m.brew ? (brew(m.brew) || {}).profile : m && m.pack && typeof profCache === "object" ? profCache[m.name] : null, e = E(); if (!raw || !e) return null;
     if (!checked.has(raw)) checked.set(raw, e.check(raw) || null);
     return checked.get(raw);
   }
   // The level a fight in the room on screen would be played at, as the server chooses it (fightLevel).
   function roomLevel() {
-    const heroes = typeof SheetRoles === "object" ? SheetRoles.heroes(state.sheets || []) : [], room = typeof viewMap === "function" ? viewMap() : null;
+    const heroes = typeof SheetRoles === "object" ? SheetRoles.present(state.sheets || []) : [], room = typeof viewMap === "function" ? viewMap() : null;
     const here = heroes.filter(s => (s.room || state.map) === room), average = l => SheetRoles.partyLevel(l);
     return { L: (state.campaign && state.campaign.lockL) || (here.length ? average(here) : heroes.length ? average(heroes) : 1), heroes: (here.length ? here : heroes).length || undefined };
   }
@@ -39,9 +52,9 @@
     for (const c of forms) for (const f of c.forms) if (n === (c.creature + " - " + f.name).toLowerCase()) return f.tag;
     return undefined;
   }
-  function tokenStats(t) { const p = profileOf(monsterOf(t)); return p ? E().tokenStats(t, p, roomLevel().L, formOf(t)) : null; }
+  function tokenStats(t) { const p = (t && t.scaled && typeof ScalingPanel === "object" && ScalingPanel.profile(t)) || profileOf(monsterOf(t)); return p ? E().tokenStats(t, p, roomLevel().L, formOf(t)) : null; }
   const attackText = a => `${a.name}: ${a.kind} ${a.kind === "ranged" ? "range " + a.range : "reach " + a.reach} ft., ${sign(a.bonus)} to hit, ${a.damageText || "no dice at this level"}${a.damageType ? " " + a.damageType : ""}${a.extraType ? " (the added part is " + a.extraType + ")" : ""}`;
-  const powerLine = w => [w.kind + (w.level > 1 ? ", level " + w.level : ""), w.uses ? `${w.uses} per ${w.per}` : "", w.cost ? Object.entries(w.cost).map(([n, c]) => `costs ${c} of ${n}`).join(", ") : "",
+  const powerLine = w => [w.kind + (w.level > 1 ? ", level " + w.level : ""), w.recharge ? `recharge ${w.recharge === 6 ? "6" : w.recharge + "-6"}` : w.uses ? `${w.uses} per ${w.per}` : "", w.cost ? Object.entries(w.cost).map(([n, c]) => `costs ${c} of ${n}`).join(", ") : "",
     w.range || "", w.attack ? "attack " + sign(w.bonus) : "", w.save ? `${w.save.toUpperCase()} save DC ${w.dc}${w.onSave === "half" ? " (half on a success)" : ""}` : "",
     w.damageText ? w.damageText + (w.damageType ? " " + w.damageType : "") : ""].filter(Boolean).join(" · ");
   // The monster panel's statistics. r(expr, label, text): the panel's own roll button.
@@ -51,7 +64,7 @@
     const list = (k, title) => (d[k] || []).length ? `<p><b>${title}:</b> ${d[k].map(html).join(", ")}</p>` : "";
     const power = (w, dim) => `<div class="ab${dim ? " dim" : ""}"><b>${html(w.name)}</b> <span class="kind">${html(powerLine(w))}</span><div>${html(w.text || "")}${w.counter ? " <i>" + html(w.counter) + "</i>" : ""}</div></div>`;
     return `
-  <p class="hint">${html(s.type || "")}${s.speed ? " · speed " + html(s.speed) : ""}${s.senses ? " · " + html(s.senses) : ""}. These numbers are the campaign's own, for level ${s.L}${s.hpByHeroes ? " and the heroes in this room" : ""}; a token keeps the level of the fight it started in.</p>
+  <p class="hint">${html(s.type || "")}${s.speed ? " · speed " + html(s.speed) : ""}${s.senses ? " · " + html(s.senses) : ""}${/\.$/.test(s.senses || s.speed || s.type || "") ? "" : "."} These numbers are the campaign's own, for level ${s.L}${s.hpByHeroes ? " and the heroes in this room" : ""}; a token keeps the level of the fight it started in.</p>
   <table class="mp-stats">
     <tr><th>HP</th><td>${s.hp}${s.hpByHeroes ? " <small>(" + Object.entries(s.hpByHeroes).map(([n, v]) => v + " for " + n).join(", ") + " heroes)</small>" : ""}</td><th>AC</th><td>${s.ac}</td></tr>
     <tr><th>Attack</th><td>${r("1d20" + sign(s.atk), "attack", sign(s.atk))} × ${s.attacks}/action</td><th>Save DC</th><td>${s.dc ?? "—"}</td></tr>
@@ -95,7 +108,7 @@
         ${s.spells.list.map(x => `<div class="tc-prof-power"><b>${html(x.name)}</b> <small>${x.spellLevel === undefined ? "level not given" : x.spellLevel ? "level " + x.spellLevel + ", " + s.spells.costs[x.spellLevel] + " points" : "cantrip"}${x.note ? " · " + html(x.note) : ""}</small>
           <button class="mini" type="button" data-prof="cast" data-name="${html(x.name)}"${x.spellLevel === undefined ? ' data-ask="1"' : ""}>Cast</button></div>`).join("")}</details>`;
     }
-    el.innerHTML = out; card.appendChild(el);
+    el.innerHTML = out; card.appendChild(el); if (typeof ScalingPanel === "object") ScalingPanel.card(el, t);
     for (const f of el.querySelectorAll("details[data-fold]")) { const k = t.id + ":" + f.dataset.fold; f.open = !!folds[k]; f.addEventListener("toggle", () => { folds[k] = f.open; }); }
     el.addEventListener("change", e => {
       const d = e.target.dataset.prof;
@@ -115,5 +128,5 @@
       }
     });
   }
-  globalThis.CreatureProfileView = { monsterOf, profileOf, listStats, tokenStats, roomLevel, attackText, powerLine, panel, absorb, decorate };
+  globalThis.CreatureProfileView = { brew, monsterOf, profileOf, listStats, tokenStats, roomLevel, attackText, powerLine, panel, absorb, decorate };
 })();

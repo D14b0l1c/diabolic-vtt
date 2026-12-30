@@ -15,6 +15,8 @@ test("first-room and real-lair walkthrough control names match the editor",()=>{
  for(const m of html.matchAll(/<div class="gridnudge"[^>]*>([^<]+)/g))labels.add(norm(m[1]));
  // The selected-door button changes its text in the panel model.
  for(const m of js.matchAll(/label:r\.item\.state==="open"\?"([^"]+)":"([^"]+)"/g)){labels.add(m[1]);labels.add(m[2]);}
+ // The steps of Bring in a map are written by its own module.
+ for(const m of read("app/client/map-import.js").matchAll(/<button\b[^>]*>([^<$]+)<\/button>/g))labels.add(norm(m[1]));
  for(const file of ["docs/map-builder-first-room.md","docs/map-builder-real-lairs.md"]){
   const names=[...read(file).matchAll(/\*\*([^*]+)\*\*/g)].map(m=>m[1]);
   assert.ok(names.length>20,file+" contains control names");

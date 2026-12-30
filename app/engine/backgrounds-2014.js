@@ -3,6 +3,8 @@
 const SKILLS=Object.freeze(["Acrobatics","Animal Handling","Arcana","Athletics","Deception","History","Insight","Intimidation","Investigation","Medicine","Nature","Perception","Performance","Persuasion","Religion","Sleight of Hand","Stealth","Survival"]);
 const slug=/^[a-z0-9][a-z0-9-]{0,79}$/;
 function id(v){if(typeof v!=="string"||!slug.test(v))throw new TypeError("Invalid identifier");return v;}
+// A tool a campaign or the table made is named in full ("custom:item:tide-harp-x1y2z3").
+function toolId(v){if(typeof v!=="string"||!/^[a-z0-9][a-z0-9:-]{0,199}$/.test(v))throw new TypeError("Invalid identifier");return v;}
 function str(v,max=120){if(typeof v!=="string"||!v.trim()||v.length>max)throw new TypeError("Invalid text");return v;}
 function unique(v,allowed,count){if(!Array.isArray(v)||v.length!==count||new Set(v).size!==count||v.some(x=>!allowed.includes(x)))throw new RangeError("Invalid selections");return [...v];}
 const core={id:"acolyte",name:"Acolyte",skills:["Insight","Religion"],tools:[],toolChoices:0,languageChoices:2,feature:{id:"shelter-of-the-faithful",name:"Shelter of the Faithful"},equipment:[{id:"holy-symbol-amulet",quantity:1},{id:"prayer-book",quantity:1},{id:"incense-stick",quantity:5},{id:"vestments",quantity:1},{id:"clothes-common",quantity:1},{id:"pouch",quantity:1}],gold:15};
@@ -21,7 +23,7 @@ function normalize(d,tools){
 }
 function createBackgroundCatalog({local=[],tools=[],languages=[]}={}){
  if(!Array.isArray(local)||!Array.isArray(tools)||!Array.isArray(languages))throw new TypeError("Invalid catalog");
- const pool=[...new Set(tools.map(x=>id(x)))],langs=[...new Set(languages.map(x=>str(x)))];
+ const pool=[...new Set(tools.map(x=>toolId(x)))],langs=[...new Set(languages.map(x=>str(x)))];
  const entries=new Map();
  for(const d of [core,...local]){const n=normalize(d,pool);if(entries.has(n.id))throw new RangeError("Duplicate background");entries.set(n.id,n);}
  function resolve(backgroundId,choices={},existing={}){

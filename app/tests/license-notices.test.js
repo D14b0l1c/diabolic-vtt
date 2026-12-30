@@ -26,6 +26,15 @@ test("the licence notices exist at the repository root", () => {
   assert.match(read("LICENSE-SRD.md"), /^License identifier: CC-BY-4\.0\.$/m);
 });
 
+test("the Halloween monsters beside the software are content, not software, wherever a notice says so", () => {
+  const dir = path.join(root, "app", "monster-profiles");
+  assert.deepEqual(fs.readdirSync(dir).filter(f => !f.endsWith(".json")), ["LICENSE.md"], "the folder holds the profiles and its own notice");
+  assert.match(read("app/monster-profiles/LICENSE.md"), /^License identifier: CC-BY-NC-4\.0$/m);
+  assert.match(read("LICENSE-CONTENT"), /app\/ without app\/monster-profiles\//);
+  for (const f of ["THIRD-PARTY-NOTICES.md", "CONTRIBUTING.md", "docs/tabletop-reference.md", "campaigns/halloween-haunted-mansion/README.md"])
+    assert.ok(read(f).split("\n").some(l => l.includes("app/monster-profiles/") && l.includes("CC BY-NC 4.0")), f);
+});
+
 test("the image copies every notice to /app/licenses from the named context, keeping ./app as the build context", () => {
   const docker = read("app/Dockerfile");
   const copy = docker.match(/^COPY --from=licenses (.+) \.\/licenses\/$/m);
@@ -78,4 +87,15 @@ test("the notices name no local paths", () => {
     const text = read(f);
     assert.doesNotMatch(text, /[A-Za-z]:\\|\/Users\/|\/home\/|\\Users\\/, f + " names a local path");
   }
+});
+
+test("the page shows the SRD 5.1 attribution of LICENSE-SRD.md by the Find box, with its links", () => {
+  const statement = read("LICENSE-SRD.md").split("\n").find(l => l.startsWith("This work includes material"));
+  const credit = read("app/client/index.html").match(/<details id="srdCredit">([\s\S]*?)<\/details>/);
+  assert.ok(credit, "a fold-out, closed by default, for both roles");
+  const text = credit[1].match(/<p>(This work includes[\s\S]*?)<\/p>/)[1].replace(/<[^>]+>/g, "");
+  assert.equal(text, statement);
+  const links = [...credit[1].matchAll(/<a href="([^"]+)" target="_blank" rel="noopener noreferrer">/g)].map(m => m[1]);
+  assert.deepEqual(links, ["https://dnd.wizards.com/resources/systems-reference-document",
+    "https://creativecommons.org/licenses/by/4.0/legalcode", "/srd/SRD_CC_v5.1.pdf"]);
 });

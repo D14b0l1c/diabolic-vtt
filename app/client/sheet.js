@@ -20,6 +20,7 @@ const dirty = new Set(), inflight = new Map();
 // Either way the DM is told, as a pop-up and in their own log, and the select goes back to the room the hero is really in.
 async function sendHeroToRoom(id, url, select) {
   let r = null, told = "";
+  if (typeof mayMeet === "function" && !mayMeet(url, [id])) { const now = (state.sheets || []).find(x => x.id === id); select.value = (now && now.room) || state.map; return; }
   try { r = await sendTold({ type: "room", id, url }); } catch { told = "The hero could not be moved. Check the connection and try again."; }
   if (r && r.ok && r.status === 200) {
     try { const result = await r.json(); if (result && typeof result.message === "string") told = result.message; } catch {}
@@ -99,6 +100,7 @@ function focusedField() {
 // they are typing in keep what this screen has; everything else takes the server's value, on the sheet and in the form.
 function refreshOpen(srv) {
   if (!cur || !srv || srv.id !== cur.id) return;
+  if (typeof OwnContent === "object") OwnContent.refresh(srv); // its token's own conditions
   const a = focusedField(), before = SheetSync.structKey(cur);
   cur = SheetSync.mergeOpen(cur, srv, [...dirty, ...inflight.keys(), ...(a ? [SheetSync.pathOf(a.dataset.k, cur)] : [])]);
   if (!formIsCur()) return;
@@ -250,7 +252,7 @@ function drawSheet() {
       <button id="closeSheet" type="button" aria-label="Close the sheet" title="Close">✕</button>
     </div>`;
   $("#sheetBody").innerHTML = StandardSheet.html(s, { esc, page: sec, pageList: pages, prof: prof(s), bonus: k => bonus(k, s), slots: {
-    tools, assign: isDM() ? assignControls(s) : "", links: companionLinks(s), player: s.owner || "",
+    tools, assign: isDM() ? assignControls(s) : "", links: companionLinks(s) + (typeof OwnContent === "object" ? OwnContent.sheet(s) : ""), player: s.owner || "",
     items: player && typeof Given === "object" && Given.itemsHtml && SheetRoles.isHero(s) ? `<section id="sheetItems" data-hero="${esc(s.id)}">${Given.itemsHtml(s.id)}</section>` : "",
     picture: typeof heroPic === "function" ? heroPic(s, "ss-pic") : "",
     attack: (a, i, f) => (a.save || (typeof HeroCues !== "undefined" && HeroCues.attackInfo(a).sure) ? saveRow(a, i, f, s) : null),
@@ -323,6 +325,8 @@ function sheetRoll(s, key, advantage = "") {
   if (kind === "dmg") { expr = info.expr; a = ""; }
   if (kind === "death") { // only at 0 health
     if (!HeroCues.canDeathSave(s)) return { error: "Death saves are only rolled at 0 HP.", bad: true };
+    const wait = typeof isDM === "function" && !isDM() && typeof deathRolled === "object" ? HeroCues.noDeathSave(state, s, deathRolled) : ""; // a player: once a turn
+    if (wait) return { error: wait, bad: true };
     expr = "1d20";
   }
   if (!expr) return null;
@@ -463,7 +467,7 @@ $("#sheetBody").addEventListener("click", async e => {
   if (!canEdit(s)) return;
   if (typeof Builder !== "undefined" && Builder.sheetClick(t, s)) return;
   if (t.id === "editClasses") return editHeroClasses(s);
-  if (t.dataset.skill && s.build) return toast("Skills on this sheet come from the guided builder. Tap Guided builder to change them.");
+  if (t.dataset.skill && s.build) return toast("Skills on this sheet come from the guided builder." + (typeof Capabilities !== "object" || Capabilities.on("characters") ? " Tap Guided builder to change them." : ""));
   if (t.dataset.skill) { const n = t.dataset.skill; s.skills[n] = ((s.skills[n] || 0) + 1) % 3; t.textContent = ["○", "●", "◆"][s.skills[n]]; return changed("skills." + n); }
   // a death save bubble: tap the third to count three, tap the last filled one to take it back
   if (t.dataset.deathSet) { const [kind, n] = t.dataset.deathSet.split(":"), now = Number(s.death[kind]) || 0;

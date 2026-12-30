@@ -10,6 +10,10 @@ When a lair's monster card covers part of the map, starting **Edit walls and lig
 
 You can also upload your own battle map. Enter a name, choose a PNG, JPEG or WebP image, and select **Upload map**. The limit is 20 MB. The original artwork is preserved.
 
+## In a game being played
+
+The building tools are always there in a Create session. In a game being played the Map tab is kept for play; press **Change this room** there to get them: the grid, **Edit walls and lights**, room setups and uploads. The game goes on meanwhile: a door that a hero opens while you draw stays open when you save. Save, then press **Back to playing**. The choice is for this screen only, and is gone when the page is loaded again.
+
 ## Line up the grid
 
 A square represents five feet. The **Grid** checkbox shows or hides the grid. **Squares across** sets the ordinary grid size.

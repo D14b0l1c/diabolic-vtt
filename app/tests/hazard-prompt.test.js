@@ -9,7 +9,7 @@ function setup({areas=[area("Rubble pit")],from=.1,hidden=false,walls=[],kind="p
  const token={id:"hero",sheetId:"sheet",name:"Hero name",kind,map,x:from,y:.5,size:1,hidden};
  const state={tokens:[token],sheets:[{id:"sheet",hp:20}],grid:{[map]:10},chat:[],groups:[],init:{}};
  const clients=[{dm:true,name:"DM1"},{dm:true,name:"DM2"},{dm:false,name:"Mover"},{dm:false,name:"Other"},{dm:false,name:"DM1"}],sent=[];
- const chatApi=new Function("state","clients","send","chatNamed","visionMaps","sightFor","chatFor",between("function canSee(","// A line the server writes")+between("function chat(entry, named)","function channel(")+"\nreturn {chat,chatHistory};")(
+ const chatApi=new Function("state","clients","send","chatNamed","visionMaps","sightFor","chatFor",between("function canSee(","// A line the server writes")+between("function chat(entry, named, met)","function channel(")+"\nreturn {chat,chatHistory};")(
  state,clients,(c,msg)=>sent.push([c,msg]),new WeakMap(),()=>null,()=>null,e=>e);
  const within=source.split("\n").find(s=>s.startsWith("function within("));
  const config={vision:{ambient:"bright",walls,doors:[],windows:[],lights:[]},terrain:areas};

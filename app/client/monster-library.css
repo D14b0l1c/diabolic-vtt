@@ -1,0 +1,16 @@
+/* The Monster Builder page (monsters.html, docs/monster-builder.md). Its rows look like those of the other builder pages. */
+body.builder-page { display: block; height: auto; min-height: 100vh; overflow: auto; }
+#monsterPage { max-width: 860px; margin: 0 auto; padding: 20px 16px 60px; }
+#monsterPage a, #toMonsters a { color: var(--gold); }
+#monsterPage button { min-height: 44px; }
+#mlRows { list-style: none; margin: 0; padding: 0; }
+#monsterPage .ch-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; padding: 12px; margin: 0 0 10px; border: 1px solid var(--line); border-radius: 10px; }
+#monsterPage .ch-who { flex: 1 1 180px; min-width: 0; }
+#monsterPage .ch-who b, #monsterPage .ch-who small { display: block; overflow-wrap: anywhere; }
+#monsterPage .ch-do, #monsterPage .ch-top { display: flex; flex-wrap: wrap; gap: 6px; }
+#monsterPage .ch-row form { flex: 1 1 100%; display: flex; flex-wrap: wrap; align-items: end; gap: 8px; }
+#monsterPage .ch-row form label, #mlKey label { flex: 1 1 200px; }
+#monsterPage .ch-row form input, #mlKey input { width: 100%; box-sizing: border-box; min-height: 44px; }
+#mlMsg:empty { display: none; }
+#mlMsg.bad { color: var(--bad); }
+#monsterPage .creator-card { width: 100%; }

@@ -1,6 +1,10 @@
 "use strict";
 // SRD 5.1 mechanics represented as feature metadata. See LICENSE-SRD.md.
 const unlocks=Object.freeze({barbarian:3,bard:3,cleric:1,druid:2,fighter:3,monk:3,paladin:3,ranger:3,rogue:3,sorcerer:1,warlock:1,wizard:2});
+const Homebrew=require("./homebrew-class");
+// the class level at which a subclass is chosen; a homebrew class without paths has none
+const unlockOf=id=>{const own=Homebrew.local(id);return own?own.pathLevel||Infinity:unlocks[id];};
+const knows=id=>Object.hasOwn(unlocks,id)||!!Homebrew.local(id);
 const core=[
  ["berserker","barbarian","Path of the Berserker",{3:["Frenzy"],6:["Mindless Rage"],10:["Intimidating Presence"],14:["Retaliation"]}],
  ["lore","bard","College of Lore",{3:["Bonus Proficiencies","Cutting Words"],6:["Additional Magical Secrets"],14:["Peerless Skill"]}],
@@ -17,8 +21,8 @@ const core=[
 ].map(([id,classId,name,features])=>({id,classId,name,features,source:"srd-5.1",casting:null,companionSources:[]}));
 const slug=/^[a-z0-9][a-z0-9-]{0,79}$/;
 function normalizeDefinition(d){
- if(!d||typeof d!=="object"||!Object.hasOwn(unlocks,d.classId)||typeof d.id!=="string"||!slug.test(d.id)||typeof d.name!=="string"||!d.name.trim()||d.name.length>100)throw new TypeError("Invalid subclass definition");
- const unlock=unlocks[d.classId], features={};
+ if(!d||typeof d!=="object"||!knows(d.classId)||typeof d.id!=="string"||!slug.test(d.id)||typeof d.name!=="string"||!d.name.trim()||d.name.length>100)throw new TypeError("Invalid subclass definition");
+ const unlock=unlockOf(d.classId), features={};
  if(!d.features||typeof d.features!=="object"||Array.isArray(d.features))throw new TypeError("Invalid feature map");
  for(const [key,value] of Object.entries(d.features)){
   const n=Number(key);
@@ -34,18 +38,18 @@ function normalizeDefinition(d){
 }
 function createCatalog(local=[]){
  if(!Array.isArray(local))throw new TypeError("Invalid local catalog");
- const entries=[...core.map(normalizeDefinition),...local.map(d=>normalizeDefinition({...d,source:"local"}))];
+ const entries=[...core.map(normalizeDefinition),...Homebrew.allPaths().map(normalizeDefinition),...local.map(d=>normalizeDefinition({...d,source:"local"}))];
  const map=new Map();
  for(const d of entries){const key=d.classId+":"+d.id;if(map.has(key))throw new RangeError("Duplicate subclass");map.set(key,d);}
- function list(classId){if(!Object.hasOwn(unlocks,classId))throw new RangeError("Unknown class");return structuredClone(entries.filter(d=>d.classId===classId));}
+ function list(classId){if(!knows(classId))throw new RangeError("Unknown class");return structuredClone(entries.filter(d=>d.classId===classId));}
  function resolve(classId,subclassId,level){
-  if(!Object.hasOwn(unlocks,classId)||!Number.isInteger(level)||level<1||level>20)throw new RangeError("Invalid class or level");
-  if(subclassId==null)return {status:level<unlocks[classId]?"locked":"choice-required",unlock:unlocks[classId],features:[],casting:null,companionSources:[]};
-  if(level<unlocks[classId])throw new RangeError("Subclass not unlocked");
+  if(!knows(classId)||!Number.isInteger(level)||level<1||level>20)throw new RangeError("Invalid class or level");
+  if(subclassId==null)return {status:level<unlockOf(classId)?"locked":"choice-required",unlock:unlockOf(classId),features:[],casting:null,companionSources:[]};
+  if(level<unlockOf(classId))throw new RangeError("Subclass not unlocked");
   const d=map.get(classId+":"+subclassId);
   if(!d)throw new RangeError("Unknown subclass for class");
   return structuredClone({...d,status:"selected",features:Object.entries(d.features).filter(([n])=>Number(n)<=level).map(([n,names])=>({level:Number(n),names})),companionSources:d.companionSources.filter(x=>x.level<=level)});
  }
  return {list,resolve};
 }
-module.exports={createCatalog,subclassUnlocks:unlocks};
+module.exports={createCatalog,subclassUnlocks:unlocks,unlockOf};

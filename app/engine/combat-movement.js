@@ -20,7 +20,7 @@ function create({baseSpeed}={}){
     for(const map of Object.keys(state.init||{})){
       const now=active(state,map);if(!now)continue;
       const old=Array.isArray(saved)?saved.find(x=>x&&x.map===map&&x.tokenId===now.token.id&&x.round===now.round):null;
-      if(old&&Number.isFinite(old.feet)&&old.feet>=0&&(old.warnedAt===null||Number.isFinite(old.warnedAt)&&old.warnedAt>=0&&old.warnedAt<=old.feet))totals.set(map,{...now,feet:old.feet,warnedAt:old.warnedAt,dashed:old.dashed===true});
+      if(old&&Number.isFinite(old.feet)&&old.feet>=0&&(old.warnedAt===null||Number.isFinite(old.warnedAt)&&old.warnedAt>=0&&old.warnedAt<=old.feet))totals.set(map,{...now,feet:old.feet,warnedAt:old.warnedAt,dashed:old.dashed===true,dashes:old.dashes===2?2:1});
       else restoredUnknown.set(map,now);
     }
   }
@@ -28,7 +28,7 @@ function create({baseSpeed}={}){
     reconcile(state);
     return Object.keys(state.init||{}).flatMap(map=>{
       const now=active(state,map);if(!now||restoredUnknown.has(map))return [];
-      const old=totals.get(map);return [{map,tokenId:now.token.id,round:now.round,feet:old?.feet??0,warnedAt:old?.warnedAt??null,...(old?.dashed?{dashed:true}:{})}];
+      const old=totals.get(map);return [{map,tokenId:now.token.id,round:now.round,feet:old?.feet??0,warnedAt:old?.warnedAt??null,...(old?.dashed?{dashed:true,...(old.dashes===2?{dashes:2}:{})}:{})}];
     });
   }
   function reconcile(state){
@@ -51,16 +51,17 @@ function create({baseSpeed}={}){
     const based=baseSpeed?baseSpeed(token,own):own;
     const speed=Conditions.speed(token.conds,Number.isFinite(based)&&based>=0?based:own).speed;
     const old=totals.get(token.map);
-    return {...now,speed:matches(now,old||{})&&old.dashed?speed*2:speed};
+    return {...now,speed:matches(now,old||{})&&old.dashed?speed*(old.dashes===2?3:2):speed};
   }
-  function dash(state,token,who,companionOwner,dm=false){
+  // again: a second Dash in the same turn, by an action and a bonus action (a rogue, a monk). Two at the most.
+  function dash(state,token,who,companionOwner,dm=false,again=false){
     reconcile(state);
     const now=active(state,token.map);
     if(!now||now.token!==token||(!dm&&!allowance(state,token,who,companionOwner)))return "You can only Dash on your own turn.";
     if(restoredUnknown.has(token.map))return "Dash is not ready this turn. Try next turn.";
     const old=totals.get(token.map);
-    if(old?.dashed)return "You have already used Dash this turn.";
-    totals.set(token.map,{...now,feet:old?.feet??0,warnedAt:null,dashed:true});
+    if(old?.dashed&&(!again||old.dashes===2))return "You have already used Dash this turn.";
+    totals.set(token.map,{...now,feet:old?.feet??0,warnedAt:null,dashed:true,dashes:old?.dashed?2:1});
     return "Dash used. You can move twice your speed this turn.";
   }
   // The turn helper's correction (engine/turn-guide.js): what "used" counts all the movement as spent, "free" none of it, and
@@ -71,7 +72,7 @@ function create({baseSpeed}={}){
     if(!now||now.token!==token)return false;
     const old=totals.get(token.map);restoredUnknown.delete(token.map);
     const dashed=what!=="dash"&&old?.dashed===true;
-    totals.set(token.map,{...now,feet:what==="used"?Math.max(old?.feet??0,Math.max(0,speed)):what==="free"?0:old?.feet??0,warnedAt:null,dashed});
+    totals.set(token.map,{...now,feet:what==="used"?Math.max(old?.feet??0,Math.max(0,speed)):what==="free"?0:old?.feet??0,warnedAt:null,dashed,dashes:dashed&&old?.dashes===2?2:1});
     return true;
   }
   function dashed(state,token){
@@ -87,7 +88,7 @@ function create({baseSpeed}={}){
     if(!Number.isFinite(feet))return null;
     const warnedAt=old?.warnedAt??null;
     const warn=feet>now.speed+1e-8&&(warnedAt===null||feet-warnedAt>=30-1e-8);
-    totals.set(token.map,{...now,feet,warnedAt:warn?feet:warnedAt,dashed:old?.dashed===true});
+    totals.set(token.map,{...now,feet,warnedAt:warn?feet:warnedAt,dashed:old?.dashed===true,dashes:old?.dashes===2?2:1});
     if(!warn)return null;
     const display=n=>String(Math.ceil(n-1e-9));
     // never "26 of your 25": how far, and how much more than the turn allows

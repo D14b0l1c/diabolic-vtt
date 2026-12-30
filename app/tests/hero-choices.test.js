@@ -9,6 +9,7 @@ const Classes = require("../engine/classes-2014.js");
 const Rules = require("../engine/hero-options.js");
 const { HALL, fixture, sheet } = require("./darkness-kit");
 const { actionHeaders, fetchTimed } = require("./server-test-kit");
+const { diceEnv } = require("./seeded-dice");
 
 test("leaving a reach, surprise, smite dice and what a quiet monster sees", () => {
   const grid = { width: 1000, height: 1000, squaresAcross: 20 }, at = (x, y = 0.525) => ({ x, y, size: 1 });
@@ -35,8 +36,8 @@ const reply = async (f, a, who, screen) => {
   const r = await fetchTimed(f.base + "/api/action", { method: "POST", headers: await actionHeaders(f.base, "player", who), body: JSON.stringify({ who, role: "player", connection: screen.id, ...a }) });
   return r.status === 200 ? r.json() : {};
 };
-async function table(t, cls, level, { auto = true } = {}) {
-  const f = await fixture(t, { configuration: null });
+async function table(t, cls, level, { auto = true, env } = {}) {
+  const f = await fixture(t, { configuration: null, env });
   if (!auto) await f.dm({ type: "autoFight", on: false });
   await f.dm({ type: "sheet", owner: "Player One", sheet: made("hero-00a", "Hero A", cls, level) });
   f.one = await f.screen("player", "Player One", "hero-00a");
@@ -120,7 +121,7 @@ test("a fight asks the player to roll, offers nothing until then, and keeps to t
   assert.ok((await f.card()).choices.some(c => c.label === "Action Surge"));
 });
 
-test("walking out of reach is swung at by itself, and Step away safely stops it", async t => {
+test("walking out of reach is swung at by itself, and Disengage stops it", async t => {
   const f = await table(t, "rogue", 2);
   await f.fight();
   const rolls = () => f.one.messages.filter(m => m.type === "chat" && /as Hero A moves away|on the way out/.test(m.entry.text)).length;
@@ -130,7 +131,7 @@ test("walking out of reach is swung at by itself, and Step away safely stops it"
   await f.dm({ type: "initNext", map: HALL });
   await f.turnTo(f.token("Hero A").id);
   await f.dm({ type: "move", id: f.token("Hero A").id, x: 0.225, y: 0.525, drag: true });
-  const card = await f.card(), step = card.choices.find(c => c.label === "Step away safely");
+  const card = await f.card(), step = card.choices.find(c => c.label === "Disengage: step away safely");
   assert.ok(step, card.note + " " + card.choices.map(c => c.label).join(" | "));
   await f.do(step.key);
   await reply(f, { type: "move", id: f.token("Hero A").id, x: 0.125, y: 0.525 }, "Player One", f.one);
@@ -139,15 +140,13 @@ test("walking out of reach is swung at by itself, and Step away safely stops it"
 });
 
 test("a rogue is asked about a hit before it lands", async t => {
-  const f = await table(t, "rogue", 5);
+  // the hero's armor comes from its build, so typing a lower one changes nothing, and left to chance the monster could miss
+  // turn after turn: every d20 of this server shows 15, a hit and not a critical one
+  const f = await table(t, "rogue", 5, { env: diceEnv(1, { 20: 15 }) });
   const m = await f.fight();
-  await f.dm({ type: "sheetPatch", id: "hero-00a", patch: { ac: 1 } });
-  for (let i = 0; i < 8; i++) {
-    await f.turnTo(m.id);
-    await f.dm({ type: "monsterGo", map: HALL });
-    await f.sync2();
-    if (f.one.state().fightAsk?.defend) break;
-  }
+  await f.turnTo(m.id);
+  await f.dm({ type: "monsterGo", map: HALL });
+  await f.sync2();
   const ask = f.one.state().fightAsk.defend;
   assert.deepEqual(ask.options.map(o => o.label), ["Uncanny Dodge", "Take the hit"]);
   const hp = f.watcher.state().sheets.find(s => s.id === "hero-00a").hp;
@@ -184,4 +183,34 @@ test("a downed hero rolls to hang on, and the DM can press it for them", async t
   await f.sync2();
   const d = f.watcher.state().sheets.find(s => s.id === "hero-00a");
   assert.ok(d.hp > 0 || d.death.s + d.death.f >= 1);
+});
+
+test("a death save the player rolls takes the DM's button away, so no second one is rolled for the same turn", async t => {
+  const f = await table(t, "fighter", 1), asks = () => (f.watcher.state().dmAsks || []).filter(a => a.death === "hero-00a");
+  await f.fight();
+  await f.dm({ type: "sheetPatch", id: "hero-00a", patch: { hp: 0 } });
+  await f.dm({ type: "initNext", map: HALL });
+  await f.turnTo(f.token("Hero A").id);
+  assert.equal(asks().length, 1, "the DM is told");
+  const old = asks()[0];
+  await reply(f, { type: "sheetPatch", id: "hero-00a", patch: { "death.s": 1, "death.f": 0 } }, "Player One", f.one); // what the player's screen sends after its roll
+  await f.sync2();
+  assert.deepEqual(asks(), []);
+  await f.dm({ type: "fightSeen", id: old.id }); // a press that crossed with it rolls nothing
+  await f.sync2();
+  assert.deepEqual(f.watcher.state().sheets.find(s => s.id === "hero-00a").death, { s: 1, f: 0 });
+});
+
+test("the DM is not asked twice for one hero's death save, nor for a hero who is up again", async t => {
+  const f = await table(t, "fighter", 1), asks = () => (f.watcher.state().dmAsks || []).filter(a => a.death === "hero-00a");
+  await f.fight();
+  await f.dm({ type: "sheetPatch", id: "hero-00a", patch: { hp: 0 } });
+  await f.dm({ type: "initNext", map: HALL });
+  await f.turnTo(f.token("Hero A").id);
+  await f.dm({ type: "initNext", map: HALL }); // nobody rolled
+  await f.turnTo(f.token("Hero A").id);
+  assert.equal(asks().length, 1);
+  await f.dm({ type: "sheetHp", id: "hero-00a", mode: "heal", amount: 3 });
+  await f.sync2();
+  assert.deepEqual(asks(), []);
 });

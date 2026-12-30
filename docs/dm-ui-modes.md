@@ -15,6 +15,8 @@ The switch sits above the map beside Measure, Dice and Find. Players never see i
   Combat tab's Scene panel buttons, an area card's roll) unfolds them first.
 - The Map tab's own **Play | Build** follows the switch, and the switch follows it: Build is Build in both; Play or Combat is
   Play in the Map tab. Opening the Map Builder in any way turns the switch to Build.
+- A Create session always has Build. A game being played has it after the DM presses **Change this room** in the Map tab, until
+  **Back to playing** or until the page is loaded again ([how](map-builder-guide.md#in-a-game-being-played)).
 - The mode and the fold are remembered on this screen. Tokens, sheets and characters stay where they were (the Tokens and
   Characters tabs).
 

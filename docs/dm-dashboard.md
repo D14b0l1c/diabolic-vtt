@@ -44,6 +44,37 @@ Every campaign is named by a source-qualified reference, so the same id in two p
 
 Mounted and prebuilt campaigns are read-only to the builder; only a custom campaign can be opened in Create. A pack that can't be read (a broken `campaign.json`, an id that doesn't match its folder, or a `schemaVersion` newer than the server reads) is left out of the list and logged once. It never stops the server or the other campaigns.
 
+### Choosing the campaigns
+
+A server may offer any of the shipped campaigns, or none. In `docker-compose.yml`, delete (or put a `#` before) the line under `volumes:` that mounts a campaign you don't want, then run `docker compose up -d`. To have none, take out all three. The server starts and is healthy without a campaign; **Start** then shows the ways to get one: **Import a campaign**, **Create a campaign**, and **Resume a saved game** when there is one.
+
+- **Your own campaigns** (made, imported or duplicated) are in the data volume and are not touched.
+- **Games already started** stay under **Join** and play on, with their maps, pictures, notes and creatures: each has its own copy of the campaign. The same goes for a campaign folder that changes: only new games have the change.
+- **The first game of a single-campaign server** (`CONTENT_DIR`) has no copy: it reads the mounted folder. Without that folder it stays in the list when it has heroes, and the saved game is kept, but its maps and pictures are missing until the folder is mounted again. Duplicate it while the folder is mounted to get a game with a copy of its own.
+- An empty folder under `CONTENT_PACKS_DIR` is not listed. Docker makes one when a mounted folder does not exist.
+
+### Choosing the tools
+
+A server is the complete application unless it is told otherwise. `DVTT_TOOLS` in `.env` (the server's `SERVER_TOOLS`) names the tools it offers, with commas between them; then run `docker compose up -d`.
+
+| Tool | What it is | Needs |
+| --- | --- | --- |
+| `play` | The table: joining, heroes, dice, fights, exploring, running with or without a DM, saved games, backups, and importing, checking and exporting a campaign | - |
+| `maps` | Room setup and map editing: grids, walls, doors, lights, regions, uploaded maps, room setup files | `play` |
+| `characters` | The guided character builder, and entries of your own in its lists | `play` |
+| `creator` | The Campaign Creator (**Create**, Save to library) and renaming, duplicating and deleting campaigns of the library | `play`, `maps` |
+
+- Empty or left out: every tool. **`DVTT_TOOLS=play`** is a table to play at and nothing else.
+- A name the server does not know, or a tool without the one it needs, stops the server at the start; the log says what to change.
+- **Nothing is taken away.** Maps with their walls, doors and lights, saved heroes, built sheets and saved games stay as they are and play on, and are all editable again when the tool is back. A room setup saved for a map still applies.
+- **A hero without the guided builder:** a player picks a hero of the game, loads a saved hero, or chooses **Make a new hero**, which goes straight to the quick way (a name and a class; the numbers are filled in). A blank sheet can be filled in by hand. A hero made with the guided builder keeps its choices, plays and levels up; only the choices themselves can't be changed.
+- **Doors and vision are play.** The DM still opens, closes, locks and reveals doors and switches vision on or off without `maps`.
+- **`play,maps`** has no Create session, so the map tools stand in the game being played.
+- **A Create session** can't be started or resumed without `creator`. If one was open when it was switched off, the server opens its first game; the session is kept.
+- The server refuses the routes and actions of a tool that is off (409 `TOOL_DISABLED`); the pages also hide its controls. It is not a permission: a tool that is on gives nobody a right they did not have. It is not a campaign's [feature switch](campaign-creator.md#feature-switches) either, which is about what one campaign uses.
+
+`GET /api/capabilities` says what the server offers whoever asks ([API](api.md#health-and-version)).
+
 ### One campaign layout
 
 Prebuilt and custom campaigns use one layout: the campaign pack the tabletop already reads ([campaign framework](campaign-framework.md#runtime-paths-and-authoring-folders)). A campaign's parts map to that layout as follows:
@@ -61,7 +92,7 @@ Prebuilt and custom campaigns use one layout: the campaign pack the tabletop alr
 
 ### campaign.json
 
-The manifest of [campaign-manifest.js](../app/engine/campaign-manifest.js), with these extra fields. The manifest loader ignores them, except `extraNotes`, `navigationMaps`, `library` and `creatureForms`, whose bad entries it leaves out, and `visionAtStart`:
+The manifest of [campaign-manifest.js](../app/engine/campaign-manifest.js), with these extra fields. The manifest loader ignores them, except `extraNotes`, `navigationMaps`, `library`, `creatureForms` and `collections`, whose bad entries it leaves out, and `visionAtStart`:
 
 | Field | Meaning |
 | --- | --- |
@@ -74,6 +105,7 @@ The manifest of [campaign-manifest.js](../app/engine/campaign-manifest.js), with
 | `navigationMaps` | Names of maps drawn without a grid (travel or navigation overviews). See [campaign authoring](campaign-authoring.md#runtime-paths-and-authoring-folders). |
 | `library` | The DM's Library: book covers to choose the book the players' roll found, each book's notes and rolls in one panel, and a Found books shelf for the players. See [campaign authoring](campaign-authoring.md#runtime-paths-and-authoring-folders). |
 | `creatureForms` | Creatures with several forms (`[{ "creature", "forms": [{ "tag", "name", "token", "powers", "entryRoll" }] }]`) that change form when they cross a region the DM tagged in the Map Builder. See [campaign authoring](campaign-authoring.md#creatures-with-forms). |
+| `collections` | The content collections the campaign needs or suggests: `[{ "source", "versions", "required" }]`. See [campaign authoring](campaign-authoring.md#collections). |
 | `visionAtStart` | `true`: a new game starts with vision switched on for every map whose shipped room setup has a vision setup, and off for the others. Absent or `false`: every map starts with vision off. A game that is already saved is never changed by it. See [campaign authoring](campaign-authoring.md#vision-at-start). |
 | `createdAt`, `updatedAt` | ISO times written by Create and Save to library. |
 
@@ -140,7 +172,7 @@ No file is moved. The game that existed before game instances, with `state.json`
 - Its state, backups, uploads, map setups and map names stay exactly where they were, and it keeps reading the deployment's pack (`CONTENT_DIR`) live, as it always has.
 - A deployment that never opens the dashboard runs exactly as before: same files, same join screen, players join without a code, and the DM is checked as before (`DM_PASSPHRASE` when it is set, otherwise the honor system).
 - The root game's save format isn't changed or converted, and no snapshot is made of its campaign. The id `main` is reserved: every other game id is `g-` and ten characters.
-- Rolling back to an older image should be safe: an older server ignores `games/` and `campaigns/` and opens the root game. Prove it before deploying. Back up the data volume, run the new image against a copy of it, then open that copy with the previous image (see [Release check](#release-check)).
+- Rolling back to an older image should be safe: an older server ignores `games/` and `campaigns/` and opens the root game. Prove it before deploying. [Back up everything](backup-and-restore.md), run the new image against a restored copy, then open that copy with the previous image (see [Release check](#release-check)).
 - If `active.json` or a game record can't be read, the server opens the root game and logs why.
 
 ## API
@@ -151,12 +183,12 @@ All of these are JSON, and a refusal is `{"error":{"code","message"}}`. Each one
 | --- | --- | --- |
 | `GET /api/games/running` | none | The running game's id, name and title, whether a player needs a code (`needsCode`) and whether the DM is checked (`dmProtected`); in protected mode also `session: true` (the signed-in session is the DM's authority). No code or key is ever sent here. |
 | `GET /api/join?code=` | none | The game a join code belongs to, and whether it is the one running now (404 `NO_GAME` if no game has that code) |
-| `POST /api/join` `{code}` | dashboard; leave, or an idle table | A player's code of a saved game: the game is opened when it is not the one running, and the answer is the same with `running: true`. 404 `NO_GAME`; 409 `NOT_RUNNING` (a Create session, or the dashboard is not allowed) or `GAME_IN_PROGRESS` (somebody else is connected to the running game); 507 `SAVE_FAILED` |
-| `GET /api/library/campaigns` | dashboard | The library: `ref`, `id`, `kind` (prebuilt or custom), `source` (deployment or library), `title`, `description`, `templateVersion`, `features` |
+| `POST /api/join` `{code}` | dashboard; leave, or an idle table | A player's code of a saved game: the game is opened when it is not the one running, and the answer is the same with `running: true`. 404 `NO_GAME`; 409 `NOT_RUNNING` (a Create session, or the dashboard is not allowed) or `GAME_IN_PROGRESS` (somebody else is connected to the running game); 507 `SAVE_FAILED` (nothing was switched) |
+| `GET /api/library/campaigns` | dashboard | The library: `ref`, `id`, `kind` (prebuilt or custom), `source` (deployment or library), `title`, `description`, `templateVersion`, `features`, and `collections` for a campaign that names content collections |
 | `POST /api/library/campaigns` `{title, description}` | dashboard | Create: a new custom campaign (201). The title is required; a title already in use gets `-2`, `-3` and so on. |
 | `GET /api/games` | dashboard | `{ running, games: [...] }`, every game with its join code, newest played first. It never includes a key or a key's hash. |
-| `POST /api/games` `{campaign, name, mode}` | dashboard + leave (a game to play: or an idle table) | Start: 201 `{ game, dmKey }`. The DM key is shown this one time. In protected mode there is no `dmKey`: the DM's session is the DM of every game. `mode: "authoring"` (custom campaigns only) is Create's working game. 404 `NO_CAMPAIGN`; 409 `GAME_IN_PROGRESS`, `DRAFT_CAMPAIGN` or `READ_ONLY_CAMPAIGN`; 507 `SAVE_FAILED` (the running game couldn't be saved, so nothing was switched) |
-| `POST /api/games/{id}/resume` | DM of that game + leave | Join (resume): 200 `{ game }`. Restores the saved game exactly; it never reseeds or resets it. 403 `DM_KEY_REQUIRED`; 404 `NO_GAME`; 409 `GAME_IN_PROGRESS`; 507 `SAVE_FAILED` |
+| `POST /api/games` `{campaign, name, mode}` | dashboard + leave (a game to play: or an idle table) | Start: 201 `{ game, dmKey }`. The DM key is shown this one time. In protected mode there is no `dmKey`: the DM's session is the DM of every game. `mode: "authoring"` (custom campaigns only) is Create's working game. 404 `NO_CAMPAIGN`; 409 `GAME_IN_PROGRESS`, `DRAFT_CAMPAIGN` or `READ_ONLY_CAMPAIGN`; 507 `SAVE_FAILED` (the server couldn't write to its disk: nothing was switched and the new game isn't kept) |
+| `POST /api/games/{id}/resume` | DM of that game + leave | Join (resume): 200 `{ game }`. Restores the saved game exactly; it never reseeds or resets it. 403 `DM_KEY_REQUIRED`; 404 `NO_GAME`; 409 `GAME_IN_PROGRESS`; 507 `SAVE_FAILED` (the server couldn't write to its disk: the running game goes on for every screen) |
 | `POST /api/games/{id}/save-to-library` | DM of that game | Create's Save to library, for the running authoring game (see [Save to library](#save-to-library)): 200 `{ campaign, templateVersion, maps, sheets, tokens }`. 409 `NOT_AUTHORING`, `NOT_RUNNING`, `READ_ONLY_CAMPAIGN` or `TEMPLATE_CHANGED` |
 | `GET /api/games/{id}` | DM of that game | What a saved game holds: its heroes' names, and how many uploaded pictures, uploaded maps and backups |
 | `POST /api/games/{id}/rename`, `/duplicate`, `/delete` | DM of that game | See [Managing the library](#managing-the-library) |
@@ -232,7 +264,7 @@ The library is never left without the campaign.
 
 ## Managing the library
 
-Every saved game under **Join** and every campaign of your own under **Create** has a **More** button with these. A campaign that came with the server has **Duplicate**.
+Every saved game under **Join** and every campaign of your own under **Create or import** has a **More** button with these. A campaign that came with the server has **Duplicate**.
 
 | | Rename | Duplicate | Delete |
 | --- | --- | --- | --- |
@@ -253,9 +285,9 @@ A request names only an id or a reference, which is looked up in the list, so it
 
 - **Join screen.** The first screen has the name box, **Join as Player** and **Join as DM**; the join-code box is never on it. **Join as Player** asks what to do: **Start a campaign** or **Join a game**. **Join a game** shows the code box and a **Join** button; a link may carry the code (`?code=ABC234`), which is then already filled in. **Start a campaign** lists the campaigns of the library (drafts left out); picking one starts a new game that plays with no DM, shows its code for the other players, and **Play** goes in. This browser keeps the new game's DM key, as the dashboard does. Starting, and opening a saved game by its code, work at an idle table only ([Permissions](#permissions)): otherwise the player is told that another game is being played. Where the dashboard needs a passphrase the player is told that the DM starts the games at this table. In protected mode **Join as Player** goes straight to the sign-in. A refused join comes back to this screen with the reason. **Join as DM** opens the dashboard. A `?join=dm` link still goes straight into the game being played.
 - **Dashboard** (client/dashboard.js), with the default palette:
-  - **Start:** the campaign list from the library, grouped by source, drafts left out; a game name; **Start new game**. The new game's join code and DM key are shown once. This browser keeps the key (`localStorage` `dvtt-game-keys`).
-  - **Join:** the saved games, with **Continue** for the running one and **Resume** for the others, and a box for a game id or join code. A key this browser doesn't hold is asked for once. **More** renames, duplicates or deletes a game.
-  - **Create:** a four-step wizard (title and description; rules and look; features; review), then a Create session where the DM's **Creator** panel makes the content ([Campaign Creator](campaign-creator.md)). Every campaign of the library is listed, with **Check** and **Export** (a ZIP); custom ones also with **Edit**, and **More** to rename, duplicate or delete (those that came with the server have **Duplicate**). **Import** loads a ZIP.
+  - **Start:** the campaign list from the library, grouped by source, drafts left out; a game name; **Start new game**. With no campaign to start: **Import a campaign**, **Create a campaign** and **Resume a saved game** (when there is one). Both ways to get a campaign are under the list too. The new game's join code and DM key are shown once. This browser keeps the key (`localStorage` `dvtt-game-keys`).
+  - **Join:** the saved games, with **Continue** for the running one and **Resume** for the others, and a box for a game id or join code. A key this browser doesn't hold is asked for once. Before another game is closed for it, the DM is asked, with how many players are in that one; **Create a campaign**, **Go on** and **Edit** ask the same. **More** renames, duplicates or deletes a game.
+  - **Create or import:** two ways, each in its own steps, ending in a game that is played ([The way through](campaign-creator.md#the-way-through)). **Create a campaign:** name, or a copy of another; rules and look; features; review; then a Create session where the DM's **Creator** goes on step by step. **Import a campaign:** choose a ZIP, check what is in it, add it, play. Below them every campaign of the library is listed, with **Check** and **Export** (a ZIP); custom ones also with **Edit** (**Go on** for one not saved yet), which opens the Create session it was left in, and **More** to rename, duplicate or delete (those that came with the server have **Duplicate**).
   - The passphrase, when the deployment has one, is asked for once per tab.
 - **In the game.** The DM's menu header shows the players' join code (`Code ABC234`). In a Create session it shows **Save to library** instead, which reports what was written. When the DM changes game, every open screen returns to the join screen with a note.
 
@@ -282,7 +314,7 @@ These are the owner-approved recommendations of 2026-12-10, given in review of t
 
 Before this ships to a live deployment:
 
-- Back up the data volume.
+- [Back up everything](backup-and-restore.md).
 - Run the new image against a copy of it. Check that the root game opens with its heroes, tokens, fog and campaign progress, that players join without a code, and that the DM is checked as before.
 - Start a second game, resume the root game, and stop the server.
 - Open the same copy with the previous image, and check that the root game is unchanged.

@@ -1,0 +1,7 @@
+/* The Map Builder's own page (maps.html). The list is that of the Character Builder (style.css). */
+#mpCard > form, #mpCard > div { margin: 12px 0; padding: 12px; border: 1px solid var(--line); border-radius: 10px; }
+#mpCard label, #mpKey label { display: block; margin: 8px 0; } #mpCard label :is(input, select), #mpKey input { width: 100%; box-sizing: border-box; min-height: 44px; }
+#mpCard canvas { display: block; max-width: 100%; height: auto; margin: 8px 0; } #mpCard h3, #mpCard h4 { margin: 4px 0 8px; } #mpCard ul { padding-left: 20px; }
+#mpCard .bad { color: var(--bad); }
+#addTo { z-index: 80; } /* it can be asked over the drawing page */
+body.mb-open { overflow: hidden; }

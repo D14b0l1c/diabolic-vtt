@@ -8,4 +8,4 @@ The catalog factory accepts trusted local definitions, rejects duplicate class/s
 
 Beast Master is an example of a locally supplied subclass option; Pact of the Chain is a warlock class feature, not a subclass. Spell-granted familiars, mounts and summons require separate source handling. No companion is added to the hero roster.
 
-Earlier character, race and class modules are not yet merged in the inspected main baseline, so this module is standalone. Reconcile unlock metadata with the class engine during integration. No existing application or campaign file is modified. Tests: node --test app/tests/subclasses-2014.test.js (seven cases authored; execution not verified during creation).
+The hero builder and [the derived sheet](derive-sheet.md) use this module together with [the class engine](class-engine.md). Tests: `node --test app/tests/subclasses-2014.test.js`.

@@ -43,3 +43,26 @@ test("dmOnly, to and group are obeyed for chat and rolls; channel, when given, d
   const roll = c => c.messages.some(m => m.type === "chat" && m.entry.label === "a roll for the DM");
   assert.deepEqual(everyone.map(roll), [true, false, false, true], "the roll: its roller and the DM");
 });
+
+// What is the DM's alone stays the DM's whatever name a player's screen joins under: a line is shown to the name that wrote it,
+// and a player may type any name on the trusted table, the DM's too.
+test("a player's screen that joined under the DM's own name is sent neither the DM's secret roll nor the DM's own DM-only line", async t => {
+  const f = await fixture(t, { configuration: null });
+  const twin = await f.screen("player", "Test DM"), { one } = await f.players();
+  assert.equal(twin.hello.you.dm, false);
+  assert.equal((await f.action({ type: "roll", expr: "1d20+7", label: "behind the screen", secret: true }))[0], 204);
+  assert.equal((await f.action({ type: "roll", expr: "1d20", label: "for the DM's eyes", channel: "dm" }))[0], 204);
+  assert.equal((await f.action({ type: "chat", text: "a note the DM keeps", dmOnly: true }))[0], 204);
+  assert.equal((await f.action({ type: "chat", text: "from a player to the DM", dmOnly: true }, "Player One", "player"))[0], 204);
+  await f.sync(twin, one, f.watcher);
+  const got = c => [...c.hello.state.chat, ...c.messages.filter(m => m.type === "chat").map(m => m.entry)].map(e => e.label || e.text);
+  for (const line of ["behind the screen", "for the DM's eyes", "a note the DM keeps"]) {
+    assert.ok(got(f.watcher).includes(line), "the DM: " + line);
+    assert.ok(!got(twin).includes(line), "not the player under the DM's name: " + line);
+    assert.ok(!got(one).includes(line), "not another player: " + line);
+  }
+  assert.ok(got(one).includes("from a player to the DM") && got(f.watcher).includes("from a player to the DM"), "a player still reads their own line to the DM");
+  // nor when that screen comes back and is sent the log again
+  const again = await f.screen("player", "Test DM");
+  for (const line of ["behind the screen", "for the DM's eyes", "a note the DM keeps"]) assert.ok(!got(again).includes(line), "not in the log sent again: " + line);
+});

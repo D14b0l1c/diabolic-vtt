@@ -325,6 +325,27 @@ test("story cards never pile up: one beside the map, the rest wait, and a screen
   assert.deepEqual(again.sent, []);
 });
 
+test("a candy card offers Use only while its hero holds the candy: on joining, while it waits, and while it is open", async () => {
+  const state = { sheets: [], init: {}, granted: [], campaign: { recentCandy: [] } };
+  const page = reader(state, { id: A }), tick = () => new Promise(r => setImmediate(() => setImmediate(r)));
+  const card = (id, held) => ({ kind: "candy", trick: true, ids: [id], hero: A, name: "Trick of Weakness", held });
+  page.given.render();
+  page.given.reveal(card("k0", false)); // used before this screen joined
+  assert.equal(page.dialog().open, true, "the card is still shown");
+  assert.doesNotMatch(page.body().innerHTML, /candy-use|candy-keep/);
+  page.given.reveal(card("k1", true)); page.given.reveal(card("k2", true));
+  state.campaign.recentCandy = [{ id: "k1", gone: true }, { id: "k2" }]; // the DM uses it while the card waits
+  page.dialog().close(); await tick();
+  assert.equal(page.dialog().open, true);
+  assert.doesNotMatch(page.body().innerHTML, /candy-use|candy-keep/);
+  page.dialog().close(); await tick();
+  assert.match(page.body().innerHTML, /data-gv="candy-use" data-id="k2"/, "a held one is offered as before");
+  state.campaign.recentCandy = [{ id: "k1", gone: true }, { id: "k2", gone: true }]; // the DM uses it while the card is open
+  page.given.render();
+  assert.equal(page.dialog().open, true);
+  assert.doesNotMatch(page.body().innerHTML, /candy-use|candy-keep/);
+});
+
 test("a candy or Essence card opens in a window over the screen, one after the other, and waits for a question", async () => {
   const state = { sheets: [], init: {}, granted: [] };
   const page = reader(state, { id: A });

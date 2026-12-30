@@ -66,6 +66,8 @@ const INFLUENCES = ["Spirit — Despair", "Air — Sorrow", "Fire — Wrath", "E
 const settle = (ms = 150) => new Promise(r => setTimeout(r, ms));
 
 // ---------- a game on the real pack ----------
+// levels 8 to 12, smoothed on 2026-12-28: hit points, attack, save DC, basic damage
+const SMOOTHED = { 8: [28, "+5", "12", "1d6 + 2"], 9: [33, "+6", "13", "1d8 + 2"], 10: [39, "+6", "14", "1d8 + 2"], 11: [46, "+7", "14", "2d6 + 2"], 12: [53, "+7", "15", "2d6 + 3"] };
 async function game(t) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "vtt-elf-")), data = path.join(root, "data"); fs.mkdirSync(data);
   const s = server(t, { root, data, content: pack });
@@ -96,7 +98,7 @@ async function game(t) {
   // an elf put down by the DM: the destination decides its form
   g.elf = async (map, at, { tag = "spirit", level = 1, hidden = false } = {}) => {
     const before = new Set(g.dm.state().tokens.map(x => x.id));
-    await g.ok({ type: "add", map, url: tokenUrl(tag), name: nameOf(tag), kind: "monster", ...at, hpMax: 7 + 4 * level, hidden: true });
+    await g.ok({ type: "add", map, url: tokenUrl(tag), name: nameOf(tag), kind: "monster", ...at, hpMax: SMOOTHED[level]?.[0] ?? 7 + 4 * level, hidden: true });
     await settle();
     const id = g.dm.state().tokens.find(x => !before.has(x.id)).id;
     if (!hidden) { await g.ok({ type: "update", id, hidden: false }); await settle(); }
@@ -367,11 +369,11 @@ test("scenario 6: twelve crossings in a row heal nothing, restore nothing and re
   const before = strip(g.dm.state()), said = g.secret().length;
   for (let i = 0; i < 12; i++) {
     const tok = await g.move(id, sq(i % 2 ? 20 : 21, 12));
-    assert.deepEqual([tok.form.tag, tok.hp, tok.hpMax, tok.conds], [i % 2 ? a.tag : b.tag, 3, 43, ["bloodied", "frightened"]], "crossing " + (i + 1));
+    assert.deepEqual([tok.form.tag, tok.hp, tok.hpMax, tok.conds], [i % 2 ? a.tag : b.tag, 3, 33, ["bloodied", "frightened"]], "crossing " + (i + 1));
   }
   assert.equal(strip(g.dm.state()), before, "but for the elf's picture, name, form and place the whole game is as it was: heroes, effects, initiative, campaign record");
   assert.equal(g.secret().length, said + 12, "twelve changes, twelve lines, nothing else said to the DM");
-  assert.ok(g.secret().slice(-12).every(x => /HP 3\/43 kept\.$/.test(x)));
+  assert.ok(g.secret().slice(-12).every(x => /HP 3\/33 kept\.$/.test(x)));
   assert.equal(changes(pat.sc.texts()).length, 12, "one notice for each change");
   assert.ok(!g.dm.texts().slice(-30).some(x => /reward|heal|regain|experience|XP|treasure/i.test(x)));
 });
@@ -467,6 +469,10 @@ test("scenario 10: the level 1 to 20 table follows the approved formulas, and a 
   const points = L => L <= 2 ? [2, "1st"] : L <= 4 ? [3, "2nd"] : L <= 8 ? [5, "3rd"] : L <= 12 ? [7, "4th"] : L <= 16 ? [9, "5th"] : [12, "6th"];
   table.forEach((r, i) => {
     const L = i + 1, pb = pbOf(L);
+    if (SMOOTHED[L]) {
+      const [hp, attack, dc, damage] = SMOOTHED[L], rest = L === 8 ? ["2d6", "5", "cantrips", "1"] : [band(L)[2], String(points(L)[0]), points(L)[1], "2"];
+      return assert.deepEqual(r, [String(L), "+" + pb, String(hp), String(12 + Math.floor(L / 5)), attack, dc, damage, "2", ...rest], "level " + L);
+    }
     if (L >= 5 && L <= 8) return assert.deepEqual(r, [String(L), "+3", "24", "13", "+5", "12", "1d6 + 1", "2", "2d6", "5", "cantrips", "1"], "level " + L); // balance, 2026-12-22
     assert.deepEqual(r, [String(L), "+" + pb, String(7 + 4 * L), String(12 + Math.floor(L / 5)), "+" + (pb + 2 + Math.floor(L / 8)), String(10 + pb + Math.floor(L / 8)),
       band(L)[0], String(band(L)[1]), band(L)[2], String(points(L)[0]), points(L)[1], String(L <= 4 ? 1 : 2)], "level " + L);

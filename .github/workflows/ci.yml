@@ -26,7 +26,7 @@ jobs:
   node-tests:
     name: Node ${{ matrix.node }} tests
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 35
     strategy:
       fail-fast: false
       matrix:
@@ -42,8 +42,32 @@ jobs:
         run: echo "Node ${{ matrix.node }} tests for commit $GITHUB_SHA" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Regression suite
         run: node --test app/tests/*.test.js
+      - name: Storage suite, one file at a time
+        run: node --test --test-concurrency=1 app/tests/storage/*.test.js
       - name: Startup smoke test (no container)
         run: node tools/ci/smoke-health.js --server --timeout 60
+
+  # The same tests with every server playing from the database (docs/engineering/sqlite-foundation.md). The tests that cannot pass that
+  # way are in app/tests/on-database/listed.json, each with its reason; one that passes after all fails the job until it is taken off.
+  database-tests:
+    name: Tests on the database, part ${{ matrix.part }} of 3
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ["1", "2", "3"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+      - name: Name the commit
+        run: echo "Tests on the database, part ${{ matrix.part }}, for commit $GITHUB_SHA" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Every test that starts a server, on the database
+        run: node app/tests/on-database/run.js --part ${{ matrix.part }}/3
 
   # Python 3.11 to 3.14 on Linux and 3.14 on Windows must pass (the tools handle Windows paths).
   # 3.15 runs as forward-compatibility evidence and does not block a merge.
@@ -77,6 +101,29 @@ jobs:
         run: echo "Python ${{ matrix.python }} on ${{ matrix.os }} for commit $GITHUB_SHA" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Publication tool tests
         run: python -I -m unittest discover -s tools/tests -v
+
+  # Playing from the database, its import and export, and the installation backup, where most people run the server without Docker.
+  database-windows:
+    name: Database on Windows
+    runs-on: windows-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+      - name: Name the commit
+        shell: bash
+        run: echo "Database on Windows for commit $GITHUB_SHA" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Storage suite
+        shell: bash
+        run: node --test --test-concurrency=4 --test-timeout=300000 app/tests/storage/*.test.js app/tests/named-actions.test.js app/tests/passing-actions.test.js
+      - name: The guide to the database and back, in PowerShell
+        if: ${{ !cancelled() }}
+        shell: powershell
+        run: ./tools/ci/database-switch.ps1
 
   # The security suite (docs/system-acceptance-plan.md): required for every merge and every release.
   security:
@@ -193,14 +240,72 @@ jobs:
             sleep 3
           done
           exit 1
+      - name: The release Compose file is valid
+        run: DVTT_IMAGE="$IMAGE" docker compose -f distribution/compose.yaml config --quiet
+      - name: Make the release files and check them (a draft, never published)
+        run: |
+          node tools/distribution/build-release.js --out "$RUNNER_TEMP/downloads" --image "$IMAGE"
+          node tools/distribution/build-release.js --verify "$RUNNER_TEMP/downloads"
+          (cd "$RUNNER_TEMP/downloads" && sha256sum --check SHA256SUMS)
+      - name: Unpack one campaign ZIP into a packs folder
+        run: |
+          mkdir "$RUNNER_TEMP/packs"
+          unzip -q "$RUNNER_TEMP/downloads/starter-campaign.zip" -d "$RUNNER_TEMP/packs"
+      - name: The same image with only that campaign
+        run: >-
+          docker run -d --name "$CONTAINER-packs"
+          -p 127.0.0.1:38082:3000
+          -e CONTENT_PACKS_DIR=/packs
+          -v "$RUNNER_TEMP/packs:/packs:ro"
+          -v "$VOLUME-packs:/data"
+          "$IMAGE"
+      - name: It lists that campaign alone and starts a game of it
+        run: |
+          node tools/ci/smoke-health.js --url http://127.0.0.1:38082 --timeout 90
+          node tools/ci/check-library.js --url http://127.0.0.1:38082 --expect mounted/starter-campaign --start mounted/starter-campaign
+      - name: It starts with no campaign at all
+        run: |
+          mv "$RUNNER_TEMP/packs/starter-campaign" "$RUNNER_TEMP/taken-out"
+          docker restart "$CONTAINER-packs"
+          node tools/ci/smoke-health.js --url http://127.0.0.1:38082 --timeout 90
+          node tools/ci/check-library.js --url http://127.0.0.1:38082
+      - name: The full download offers every campaign
+        run: |
+          unzip -q "$RUNNER_TEMP"/downloads/diabolic-vtt-full-*.zip -d "$RUNNER_TEMP/full"
+          cp -r "$RUNNER_TEMP"/full/diabolic-vtt/packs/. "$RUNNER_TEMP/packs/"
+          docker restart "$CONTAINER-packs"
+          node tools/ci/smoke-health.js --url http://127.0.0.1:38082 --timeout 90
+          node tools/ci/check-library.js --url http://127.0.0.1:38082 --expect mounted/halloween-haunted-mansion --expect mounted/starter-campaign --expect mounted/winter-wonderland
+      # distribution/dvtt with everything but Compose: the installer inside the image, on a folder of its own (docs/installer.md)
+      - name: The installer in the image changes campaigns, says when there is nothing to do, and goes back
+        run: |
+          table="$RUNNER_TEMP/my table"; mkdir -p "$table/packs"
+          step() { want=$1; shift; code=0; docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges --user "$(id -u):$(id -g)" --mount "type=bind,source=$table,target=/install" --mount "type=bind,source=$RUNNER_TEMP/downloads,target=/release,readonly" --entrypoint node "$IMAGE" installer/cli.js "$1" --install /install --release /release --image "$IMAGE" "${@:2}" || code=$?; [ "$code" = "$want" ]; }
+          change() { step 10 preview "$@" && step 10 prepare "$@" && step 0 switch && step 0 commit; }
+          change setup --packs starter-campaign,winter-wonderland
+          step 0 preview setup --packs starter-campaign,winter-wonderland
+          change packs disable winter-wonderland
+          step 0 preview packs verify
+          [ "$(ls "$table/packs")" = starter-campaign ]
+          change rollback
+          step 0 preview packs verify
+          rm -r "$RUNNER_TEMP/packs"/*/ && cp -r "$table/packs/." "$RUNNER_TEMP/packs/"
+          docker restart "$CONTAINER-packs"
+          docker exec "$CONTAINER-packs" node installer/cli.js probe --expect starter-campaign,winter-wonderland --absent halloween-haunted-mansion
+      - name: To the database and back with Docker, by the guide's own commands (about two minutes; removes what it makes)
+        run: node tools/ci/docker-switch.js
+      - name: The switch that the server makes by itself, killed at work, on a full disk and back (about two minutes; removes what it makes)
+        run: node tools/ci/docker-switch-by-itself.js
       - name: Container log
         if: always()
-        run: docker logs "$CONTAINER" || true
+        run: |
+          docker logs "$CONTAINER" || true
+          docker logs "$CONTAINER-packs" || true
       - name: Remove the container, volume and image
         if: always()
         run: |
-          docker rm -f "$CONTAINER" || true
-          docker volume rm -f "$VOLUME" || true
+          docker rm -f "$CONTAINER" "$CONTAINER-packs" || true
+          docker volume rm -f "$VOLUME" "$VOLUME-packs" || true
           docker image rm -f "$IMAGE" || true
 
   # Endurance: a ten-times longer session and the performance suite three times in a row, on the nightly schedule or by

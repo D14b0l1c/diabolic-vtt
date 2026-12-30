@@ -13,14 +13,24 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
+const http = require("node:http");
 const os = require("node:os");
 const path = require("node:path");
 const { server, fetchTimed, START_GAME_MS } = require("./server-test-kit.js");
-// A failed request names itself. A request that moves a whole campaign (about 200 MB) keeps the server busy for seconds; it is
-// sent on a connection of its own (connection: close), so the next request never lands on a kept-alive connection the busy
-// server is just then closing (a reset seen about one run in three before).
+// A failed request names itself.
 const fetch = async (u, o = {}) => { try { return await fetchTimed(u, o); } catch (e) { e.message += " (" + (o.method || "GET") + " " + u + ")"; throw e; } };
+// A request that moves a whole campaign (about 200 MB) keeps this test or the server busy for seconds, and the server closes
+// its idle connections meanwhile. "connection: close" only closes a connection afterwards: fetch may still send the request on
+// a kept one that is already closed (write EPIPE). So an upload is sent on a new connection of its own (agent: false).
 const BIG = { connection: "close" };
+const upload = (u, bytes) => new Promise((resolve, reject) => {
+  const failed = e => { e.message += " (POST " + u + ")"; reject(e); };
+  const req = http.request(u, { method: "POST", agent: false, signal: AbortSignal.timeout(START_GAME_MS), headers: { "content-type": "application/zip", "content-length": bytes.length } }, res => {
+    const parts = [];
+    res.on("data", d => parts.push(d)).on("error", failed).on("end", () => resolve(new Response(Buffer.concat(parts), { status: res.statusCode })));
+  });
+  req.on("error", failed).end(bytes);
+});
 const { diceEnv } = require("./seeded-dice.js");
 const Elevation = require("../engine/elevation.js");
 const Package = require("../engine/campaign-package.js");
@@ -308,9 +318,9 @@ async function scenario(t, plan) {
   const top = ref.split("/")[1];
   const events = Package.readZip(zip).find(e => e.name === top + "/content/area-events.json");
   assert.ok(events && events.data.toString("utf8").includes(plan.goal.title), "the goal is in the export");
-  const check = await fetch(s.base + "/api/library/import?step=check", { method: "POST", timeoutMs: START_GAME_MS, body: zip, headers: { "content-type": "application/zip", ...BIG } });
+  const check = await upload(s.base + "/api/library/import?step=check", zip);
   assert.equal(check.status, 200, await check.clone().text());
-  const imp = await fetch(s.base + "/api/library/import", { method: "POST", timeoutMs: START_GAME_MS, body: zip, headers: { "content-type": "application/zip", ...BIG } });
+  const imp = await upload(s.base + "/api/library/import", zip);
   assert.equal(imp.status, 201, await imp.clone().text());
   const again = (await imp.json()).campaign.ref;
   const valid = await json(await get("/api/library/validate?ref=" + encodeURIComponent(again)));
@@ -318,7 +328,7 @@ async function scenario(t, plan) {
   assert.ok((await json(await get("/api/library/campaigns"))).some(c => c.ref === again));
   // the shipped pack itself, as it is mounted (the Halloween pack has no campaign.json of its own): its export is one the import takes
   const shipped = Buffer.from(await (await get("/api/library/export?ref=mounted/" + plan.pack, BIG)).arrayBuffer());
-  const shippedCheck = await fetch(s.base + "/api/library/import?step=check", { method: "POST", timeoutMs: START_GAME_MS, body: shipped, headers: { "content-type": "application/zip", ...BIG } });
+  const shippedCheck = await upload(s.base + "/api/library/import?step=check", shipped);
   assert.equal(shippedCheck.status, 200, await shippedCheck.clone().text());
   lap("export and import");
 

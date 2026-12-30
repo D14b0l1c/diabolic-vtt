@@ -51,6 +51,8 @@ function spellReach(text, words) {
   const thrown = /^self$/i.test(t.trim()) && /ranged spell attack/i.test(String(words || "")) ? /within (\d+) feet/i.exec(String(words)) : null;
   if (thrown) return Number(thrown[1]);
   if (/^self/i.test(t)) return n ? Number(n[1]) : 5;
+  if (/\bmiles?\b/i.test(t)) return (n ? Number(n[1]) : 1) * 5280;
+  if (/^(sight|unlimited)/i.test(t)) return 1000;
   return n ? Number(n[1]) : 30;
 }
 // How far apart two tokens are, in feet, from edge to edge as squares are counted (next to each other = 5).
@@ -90,13 +92,15 @@ function walk({ from, grid, squares, done, free, blocked, near }) {
   return { path: best ? back(best) : [], found: false };
 }
 // What a creature's defenses make of one kind of damage: { amount, word } where word is "", "resists", "immune" or "weak".
-// Only a plain name counts ("fire"); a defense with conditions written around it is left to the DM.
-function harm(amount, type, defenses) {
+// Only a plain name counts ("fire"); a defense with conditions written around it is left to the DM, but for one: "from
+// nonmagical attacks" counts for a plain weapon (o.plain), never for a spell or a weapon that is more than a plain one.
+function harm(amount, type, defenses, o = {}) {
   const d = defenses || {}, t = String(type || "").toLowerCase().split(/[ ,]/)[0];
-  const has = list => !!t && (Array.isArray(list) ? list : []).some(v => String(v).toLowerCase().split(",").map(x => x.trim()).includes(t));
+  const has = list => !!t && (Array.isArray(list) ? list : []).some(v => { const s = String(v).toLowerCase(); return s.split(",").map(x => x.trim()).includes(t) || (!!o.plain && /\bnon-?magical\b/.test(s) && !/\b(while|until)\b/.test(s) && !(/silver/.test(s) && /silver/i.test(o.name)) && !(/adamantine/.test(s) && /adamantine/i.test(o.name)) && new RegExp("\\b" + t + "\\b").test(s)); });
   if (has(d.damageImmunities) || has(d.immunities)) return { amount: 0, word: "immune" };
-  if (has(d.vulnerabilities)) return { amount: amount * 2, word: "weak" };
-  if (has(d.resistances) || has(d.resistance)) return { amount: Math.floor(amount / 2), word: "resists" };
+  const resists = has(d.resistances) || has(d.resistance);
+  if (has(d.vulnerabilities)) return resists ? { amount: Math.floor(amount / 2) * 2, word: "" } : { amount: amount * 2, word: "weak" }; // both: resistance first
+  if (resists) return { amount: Math.floor(amount / 2), word: "resists" };
   return { amount, word: "" };
 }
 const healthWord = (hp, max) => !Number.isFinite(hp) || !max ? "" : hp <= 0 ? "down" : hp >= max ? "not hurt" : hp * 2 > max ? "a bit hurt" : "badly hurt";

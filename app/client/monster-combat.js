@@ -33,6 +33,22 @@ let mcAbilityKey="";
 // awaited). It is chosen once per turn, so a DM's own pick stands until the turn moves on; on a hero's turn, or with no
 // fight, the list keeps its pick as before. The key names the room, round, turn and creature, so any of them changing counts.
 let mcTurnKey="";
+// The other actions in combat, for the monster whose turn it is (server: monsterAct). One that is on can be pressed again to take it back.
+const MC_ACTS=[["dash","Dash","twice its speed"],["disengage","Disengage","walks away unharmed"],["dodge","Dodge","harder to hit"],["help","Help","the next monster has advantage"],["hide","Hide","Stealth, out of sight"],["ready","Ready","strikes who comes near"],["search","Search","looks for hidden heroes"],["object","Use an object","you say what"]];
+const MC_ON={dash:"dash",disengage:"disengaged",dodge:"dodge",ready:"readied"};
+function mcActsHtml(entry,name,quick){
+ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+ if(!entry)return "";
+ const did=entry.did||{};
+ return `<h4>${esc(name)}: other actions</h4><p class="hint">${did.action?"Its action is used.":"One of these instead of an attack."} Then move it, or press its turn button.</p><div class="row">${MC_ACTS.map(([key,label,hint])=>{const on=!!entry[MC_ON[key]];return `<button type="button" class="mini" data-act="${key}" title="${esc(hint)}" aria-pressed="${on}">${label}${on?" ✓":""}</button>`;}).join("")}</div><label><input type="checkbox" id="mcQuick"${quick?" checked":""}> As a bonus action (when its stat block allows it)</label>`;
+}
+function mcActs(it,tokens){
+ const box=$("#mcActs"),o=it&&!it.waiting&&Array.isArray(it.order)?it.order[it.turn]:null,t=o&&tokens.find(k=>k.id===o.tokenId);
+ const key=t?JSON.stringify([it.round,it.turn,t.id,t.name,o.did,o.dash,o.disengaged,o.dodge,o.readied]):"";
+ if(box.dataset.key===key)return;
+ const same=box.dataset.turn===(t?it.round+"|"+t.id:""),quick=same&&!!($("#mcQuick")||{}).checked;
+ box.dataset.key=key;box.dataset.turn=t?it.round+"|"+t.id:"";box.hidden=!t;box.innerHTML=t?mcActsHtml(o,t.name,quick):"";
+}
 function mcTurnPick(it,tokens,room){
  const cur=it&&!it.waiting&&Array.isArray(it.order)?it.order[it.turn]:null;
  const key=cur?[room,it.round,it.turn,cur.tokenId].join("|"):"";
@@ -42,13 +58,14 @@ function renderMonsterCombat(){
  if(!isDM())return;
  const room=viewMap(), L=state.campaign?.L||1;
  const tokens=(state.tokens||[]).filter(t=>t.map===room&&["monster","villain"].includes(t.kind)&&!t.sheetId&&t.hp>0);
- const heroes=SheetRoles.heroes(state.sheets).filter(s=>s.room===room);
+ const heroes=SheetRoles.present(state.sheets).filter(s=>s.room===room);
  const oldHero=$("#mcHero").value;
  encounterOptions($("#mcAttacker"),tokens.map(t=>[t.id,mcAttackerLabel(t,tokens)]));
  const turn=mcTurnPick((state.init||{})[room],tokens,room);
  if(turn.key!==mcTurnKey){mcTurnKey=turn.key;if(turn.tokenId&&$("#mcAttacker").value!==turn.tokenId){$("#mcAttacker").value=turn.tokenId;mcAbilityKey="";}}
  encounterOptions($("#mcHero"),heroes.map(h=>[h.id,h.name]));
  if(oldHero!==$("#mcHero").value)mcHeroAC();
+ mcActs((state.init||{})[room],tokens);
  const t=mcToken(), m=mcProfile(t), p=m&&profCache[m.name];
  const pack=mcPack(t),attack=mcAttackList(pack);
  const stats=pack||(m&&!m.pack&&(m.villain||p)?monsterStats(m,L):null);
@@ -95,4 +112,10 @@ $("#mcHero").onchange=mcHeroAC;
 $("#mcACMode").onchange=mcACMode;mcACMode();
 $("#mcAttacker").onchange=()=>{mcAbilityKey="";renderMonsterCombat();};
 $("#mcRoll").onclick=()=>{if(isDM())encounterSend({type:"monsterCombatRoll",map:viewMap(),tokenId:$("#mcAttacker").value,sheetId:$("#mcHero").value,...mcACRequest($("#mcACMode").value,$("#mcAC").value),adjustment:Number($("#mcAdj").value),adv:$("#mcAdv").value,...(!mcAttackRow().hidden&&$("#mcAttack").value?{attack:$("#mcAttack").value}:{})},$("#mcRoll"));};
+$("#mcActs").onclick=async e=>{
+ const b=e.target.closest("button[data-act]");if(!b||!isDM())return;
+ b.disabled=true;
+ try{const r=await send({type:"monsterAct",map:viewMap(),key:b.dataset.act,quick:!!($("#mcQuick")||{}).checked});if(r.ok&&r.status===200){const said=await r.json();if(said.message)toast(said.message);}}
+ finally{b.disabled=false;}
+};
 $("#mcAttack").onchange=()=>renderMonsterCombat();

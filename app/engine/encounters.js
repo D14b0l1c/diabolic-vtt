@@ -4,6 +4,7 @@
 // map: then its group is a mix of their creatures ("number", generateAll). Nothing is
 // rolled ahead for anyone to read: the server rolls when a group sets out for a map and puts the creatures down as it gets
 // there. Pure: nothing here touches the game or names a campaign; dice come from the caller, roll(n) = 1 to n.
+const Spawn = require("./encounter-spawn.js");
 const FILE = "content/encounters.json";
 const record = v => v !== null && typeof v === "object" && !Array.isArray(v);
 const word = (v, max = 200) => typeof v === "string" && !!v.trim() && v.length <= max && !/[\u0000-\u001f<>]/.test(v);
@@ -16,11 +17,29 @@ const dice = v => { const m = typeof v === "string" && /^([1-9])d([1-9]\d?)$/.ex
 // "area": [first column, first row, last column, last row]: the one part of a map a creature keeps to
 const box = v => Array.isArray(v) && v.length === 4 && v.every(n => whole(n, 1, 400)) && v[0] <= v[2] && v[1] <= v[3] ? [...v] : null;
 
+// "spawn", for the whole file or for one table (which goes first): how many come at some levels, a list of
+// { levels: "1-3", schemaVersion: 1, spawn: { ... } } (engine/encounter-spawn.js). A level in none of them keeps the table's own dice.
+function bands(raw, whose, warn) {
+  if (raw === undefined) return null;
+  const out = [], bad = why => warn(`${whose}: ${why}, so it is not used.`);
+  if (!Array.isArray(raw)) { bad("its spawn is not a list"); return null; }
+  for (const b of raw.slice(0, 20)) {
+    const m = record(b) && /^(\d{1,2})(?:-(\d{1,2}))?$/.exec(String(b.levels)), from = m ? +m[1] : 0, to = m ? +(m[2] || m[1]) : 0;
+    if (!m || from < 1 || to > 20 || from > to) { bad("a spawn rule needs its levels, such as \"1-3\""); continue; }
+    if (out.some(o => from <= o.to && to >= o.from)) { bad(`a second spawn rule for levels ${b.levels}`); continue; }
+    const { spawn, findings } = Spawn.validate({ schemaVersion: b.schemaVersion, spawn: b.spawn });
+    if (!spawn) { bad(`the spawn rule for levels ${b.levels}: ` + findings.find(f => f.severity === "error").message.replace(/\.$/, "")); continue; }
+    out.push({ from, to, rule: spawn });
+  }
+  return out.length ? out : null;
+}
+const ruleAt = (list, level) => { const b = (list || []).find(b => level >= b.from && level <= b.to); return b ? b.rule : null; };
+
 // The file checked against the campaign's maps (mapUrl(name) answers a map's address or ""). A table or map that cannot be
 // used is said and left out; null when nothing usable is left.
 function normalize(raw, mapUrl, warn = () => {}) {
   if (!record(raw) || raw.version !== 1 || !Array.isArray(raw.tables)) { warn("it is not a version 1 list of tables."); return null; }
-  const tables = [];
+  const tables = [], common = bands(raw.spawn, "the file", warn);
   for (const t of raw.tables.slice(0, 20)) {
     const bad = why => warn(`a table was left out (${record(t) ? String(t.name).slice(0, 60) : "not an object"}): ${why}`);
     if (!record(t) || !word(t.name, 80) || !word(t.creature, 80) || !word(t.token, 400)) { bad("it needs a name, a creature and a token picture."); continue; }
@@ -42,7 +61,10 @@ function normalize(raw, mapUrl, warn = () => {}) {
     if (!Object.keys(maps).length) { bad("it covers no map of this campaign."); continue; }
     const element = record(t.element) && whole(t.element.die, 2, 100) && whole(t.element.results, 1, t.element.die) ? { die: t.element.die, results: t.element.results } : null;
     if (t.number !== undefined && !dice(t.number)) warn(`${t.name}: its number is not dice such as "1d4", so 1d4 is used.`);
-    tables.push({ name: t.name.trim(), creature: t.creature.trim(), token: t.token, dice: { ...t.dice }, number: dice(t.number), outcomes: t.outcomes, behaviours: t.behaviours, element, maps });
+    const perHero = t.perHero === undefined ? null : whole(t.perHero, 1, MAX_GROUP) ? t.perHero : (warn(`${t.name}: its perHero is not a whole number from 1 to ${MAX_GROUP}, so it is not used.`), null);
+    const most = t.most === undefined ? null : record(t.most) && whole(t.most.toLevel, 1, 20) && whole(t.most.count, 1, MAX_GROUP) ? { toLevel: t.most.toLevel, count: t.most.count } : (warn(`${t.name}: its most is not { "toLevel": 1 to 20, "count": 1 to ${MAX_GROUP} }, so it is not used.`), null);
+    const spawn = t.spawn === undefined ? common : bands(t.spawn, t.name, warn);
+    tables.push({ ...(perHero ? { perHero } : {}), ...(most ? { most } : {}), ...(spawn ? { spawn } : {}), name: t.name.trim(), creature: t.creature.trim(), token: t.token, dice: { ...t.dice }, number: dice(t.number), outcomes: t.outcomes, behaviours: t.behaviours, element, maps });
   }
   return tables.length ? { level: raw.level === "campaign" ? "campaign" : "map", tables } : null;
 }
@@ -87,7 +109,7 @@ function generateAll(tables, map, opts, roll, only) {
   const roam = tables.filter(t => !t.maps[map].area), parts = [];
   if (roam.length) {
     const base = generate(roam[0], map, opts, roll);
-    if (roam.length === 1) parts.push({ table: roam[0], rolled: base });
+    if (roam.length === 1) { if (base.count) parts.push({ table: roam[0], rolled: base }); }
     else {
       const claims = roam.map(t => { const d = t.number || { n: 1, die: 4 }; let sum = 0; for (let i = 0; i < d.n; i++) sum += roll(d.die); return sum; });
       const shares = mix(base.count, claims, roll);
@@ -104,13 +126,16 @@ function generateAll(tables, map, opts, roll, only) {
   }
   if (only !== "roaming") for (const table of tables.filter(t => t.maps[map].area)) {
     const at = table.maps[map], d = { n: 1, die: 2 };
-    const rolled = generate(table, map, { ...opts, heroes: 1, sure: true, from: null, area: at.area }, roll);
+    const rolled = generate(table, map, { ...opts, heroes: 1, sure: true, from: null, area: at.area, spawn: null }, roll);
     let n = 0; for (let i = 0; i < d.n; i++) n += roll(d.die);
     rolled.number = n; rolled.numberDice = d; rolled.count = (opts.party || opts.heroes || 1) >= 5 ? Math.min(MAX_GROUP, n) : 1;
     rolled.group = "guarding"; rolled.area = at.area; if (at.passive) rolled.passive = true;
     const [cols, rows] = opts.grid || at.grid;
     rolled.box = [(at.area[0] - 1) / cols, (at.area[1] - 1) / rows, at.area[2] / cols, at.area[3] / rows]; // as fractions of the picture
     rolled.squares = squares([cols, rows], null, rolled.count, roll, opts.open, at.area);
+    // for each of them, every square of the chamber it may stand on, nearest first, for when its own is taken (no dice)
+    const inside = squares([cols, rows], null, cols * rows, () => 1, opts.open, at.area), far = (a, b) => Math.round(((a.x - b.x) * cols) ** 2 + ((a.y - b.y) * rows) ** 2);
+    rolled.chamber = rolled.squares.map(spot => [...inside].sort((a, b) => far(a, spot) - far(b, spot)));
     parts.push({ table, rolled });
   }
   return parts;
@@ -119,13 +144,30 @@ function generateAll(tables, map, opts, roll, only) {
 // One encounter for a group of `heroes` heroes. Something always comes: the first die says only how it comes.
 // from: where the group comes in, { x, y } as fractions of the picture, when it is known.
 // sure: it comes in plain sight, never from hiding (a party's first road)
-function generate(table, map, { heroes, from, sure: told, grid, open, area }, roll) {
+// spawn: spawn(table) answers { rule, times, level } when somebody set how many come (engine/encounter-spawn.js), else null: rule takes the place of
+// the table's own dice, times is the difficulty's; the table's own limit holds for it as well.
+// level: for the campaign's own rule at that level (table.spawn). joins: { counted, standing } when the heroes come to a group that is already
+// there: with them it is no more than the rule lets come for everybody counted.
+function generate(table, map, { heroes, level, there, from, sure: told, grid, open, area, spawn, joins }, roll) {
   const at = table.maps[map], sure = told || !!at.once, d = roll(table.dice.encounter), outcome = table.outcomes.find(o => d >= o.from && d <= o.to);
   const out = { kind: outcome ? outcome.kind : "none", encounter: d, count: 0, behaviour: "", group: "", squares: [], sure: !!sure };
   if (!["patrol", "ambush", "enhanced"].includes(out.kind) || (sure && out.kind === "ambush")) out.kind = "patrol";
-  // how many: each hero going rolls a die, halved and rounded to the nearest whole (1d4: 1, 1, 2, 2), and the rolls are added
-  out.countRolls = Array.from({ length: Math.min(MAX_GROUP, Math.max(1, heroes || 1)) }, () => roll(table.dice.count));
-  out.count = Math.min(MAX_GROUP, out.countRolls.reduce((sum, n) => sum + Math.max(1, Math.round(n / 2)), 0));
+  const set = spawn && !at.one ? spawn(table) : null, party = Math.max(1, heroes || 1), own = at.one || at.area || (set && set.rule) ? null : ruleAt(table.spawn, level);
+  if (own) {
+    const by = set || {}, most = Math.min(Spawn.limit(own, { heroes: joins ? joins.counted : party, level }), by.most ? Spawn.forAll(by.most, joins ? joins.counted : party) : MAX_GROUP, table.perHero ? table.perHero * party : MAX_GROUP, table.most && level <= table.most.toLevel ? table.most.count : MAX_GROUP, MAX_GROUP);
+    const r = Spawn.roll(own, { heroes: party, level, times: by.times }, roll), rule = { ...own, spawn: { ...own.spawn, maximum: { type: "fixed", count: most } } };
+    out.count = Math.min(r.count, joins ? Math.max(0, most - joins.standing) : most); out.countRolls = r.rolls; out.rule = Spawn.words(rule);
+  } else {
+    // how many: each hero going rolls a die, halved and rounded to the nearest whole (1d4: 1, 1, 2, 2), and the rolls are added
+    out.countRolls = Array.from({ length: Math.min(MAX_GROUP, Math.max(1, heroes || 1)) }, () => roll(table.dice.count));
+    out.count = Math.min(MAX_GROUP, out.countRolls.reduce((sum, n) => sum + Math.max(1, Math.round(n / 2)), 0));
+    // "perHero": the campaign's own limit, at most so many of it for each hero going
+    if (table.perHero && out.count > table.perHero * Math.max(1, heroes || 1)) { out.count = table.perHero * Math.max(1, heroes || 1); out.capped = true; }
+    if (set && set.rule) { const r = Spawn.roll(set.rule, { heroes: party, level: set.level, times: set.times, most: set.most }, roll); out.count = r.count; out.countRolls = r.rolls; out.rule = Spawn.words(set.rule); delete out.capped; if (set.room !== undefined) out.count = Math.min(out.count, set.room); }
+    else if (set) out.count = Math.max(1, Math.min(MAX_GROUP, table.perHero ? table.perHero * party : set.most ? Spawn.forAll(set.most, party) : MAX_GROUP, Math.round(out.count * set.times)));
+  }
+  // "most": while the heroes are of a low level, never more than so many together (there: those that stand already); a rule somebody set for how many come goes before it
+  if (table.most && !(set && set.rule) && level <= table.most.toLevel && out.count > table.most.count - (there || 0)) { out.count = Math.max(0, table.most.count - (there || 0)); out.capped = "level"; }
   if (at.one) out.count = 1;
   out.behaviourRoll = roll(table.dice.behaviour);
   const act = table.behaviours[(out.behaviourRoll - 1) % table.behaviours.length];
@@ -164,7 +206,8 @@ function squares([cols, rows], from, count, roll, open, area) {
 }
 
 // What the players are told of what came, in plain words with the dice. kept: [{ creature, count, number, dice, chamber,
-// hidden }]; lead: the roll of the group that roams the map { rolls, die, one, whole: a die for each group, counted in full };
+// hidden }]; lead: the roll of the group that roams the map { rolls, die, one, whole: a die for each group, counted in full,
+// capped: the table's "perHero" held it down, "level": its "most" };
 // more: the name of a hero who came later.
 // Creatures lying in ambush are not named. "" when there is nothing to tell.
 const many = name => {
@@ -178,7 +221,8 @@ function words(kept, lead, more) {
   if (seen.length) {
     const total = seen.reduce((sum, k) => sum + k.count, 0);
     out.push(`${more ? more + " arrives: " : ""}${listed(seen.map(n))} ${total === 1 ? "appears" : "appear"}!`);
-    if (lead && !lead.one && lead.rolls) out.push(lead.whole ? `Dice: a d${lead.die} for each group (${lead.rolls.join(", ")}) = ${total} in all.` : `Dice: a d${lead.die} for each hero, halved (${lead.rolls.join(", ")}) = ${total} in all.`);
+    if (lead && lead.rule) out.push(`Dice: ${lead.rule}${lead.rolls.length ? " (" + lead.rolls.join(", ") + ")" : ""} = ${total} in all.`);
+    else if (lead && !lead.one && lead.rolls) out.push(lead.whole ? `Dice: a d${lead.die} for each group (${lead.rolls.join(", ")}) = ${total} in all.` : `Dice: a d${lead.die} for each hero, halved (${lead.rolls.join(", ")}) = ${total} in all${lead.capped === "level" ? ", the most at this level" : lead.capped ? ", the most for this many heroes" : ""}.`);
     const shares = seen.filter(k => k.number);
     if (shares.length) out.push(shares.map(k => `${k.creature} ${k.dice} rolled ${k.number}`).join(", ") + ".");
   }
@@ -186,4 +230,4 @@ function words(kept, lead, more) {
   return out.join(" ");
 }
 
-module.exports = { words, FILE, GROUPS, normalize, tableFor, tablesFor, mix, generate, generateAll, squares };
+module.exports = { words, FILE, GROUPS, normalize, tableFor, tablesFor, mix, generate, generateAll, squares, bands, ruleAt };

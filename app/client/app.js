@@ -11,18 +11,26 @@ let connection = ""; // this screen's connection id from the server's hello: a n
 const send = a => {
   if ((a.type === "chat" || a.type === "roll") && !a.channel) a.channel = $("#chan").value || "public"; // every roll follows the chat channel
   // x-connection: the server takes who is sending (and whether it is the DM) from this screen's connection, not from the body
-  const sent = fetch("/api/action", { method: "POST", headers: { "Content-Type": "application/json", "X-Connection": connection }, body: JSON.stringify({ ...a, who: me.name, role: me.role }) });
+  const body = JSON.stringify({ ...a, who: me.name, role: me.role });
+  // a server that plays from its database: the action gets a name, so it can be sent again when the answer was lost (named-actions.js)
+  const sent = typeof NamedActions === "object" && NamedActions.wants(a.type) ? NamedActions.send(body)
+    : fetch("/api/action", { method: "POST", headers: { "Content-Type": "application/json", "X-Connection": connection }, body });
   // a player never presses something and sees nothing: any refusal pops up in plain words (what asked may say more after it)
   // (one message: whoever asked usually says why in its own words a moment later, and then this plain line is not shown)
   const asked = Date.now(), plain = () => setTimeout(() => { if (typeof toast === "function" && (toast.at || 0) < asked) toast("That did not work. Try again.", "bad"); }, 300);
-  if (me.role !== "dm" && !QUIET_SENDS.includes(a.type)) sent.then(r => { if (!r.ok) plain(); }, plain);
+  if (me.role !== "dm" && !QUIET_SENDS.includes(a.type)) sent.then(r => { if (!r.ok && !r.saveTold) plain(); }, e => { if (!e || !e.saveTold) plain(); });
   return sent;
 };
+if (typeof NamedActions === "object") NamedActions.use({
+  post: (headers, body) => fetch("/api/action", { method: "POST", headers: { "Content-Type": "application/json", ...headers }, body }),
+  connection: () => connection, name: () => me.name + "/" + me.role,
+  tell: text => { if (typeof toast === "function") toast(text, "bad"); alertLog(text); }
+});
 const QUIET_SENDS = ["typing", "storyRead", "playing", "fightSeen"]; // sent by the screen itself, not by a press
 // An action the server may refuse in words (a limit was reached, there is nothing to do it with): the refusal is shown to
 // the person who asked, as a pop-up and in their own log.
 const sendTold = a => send(a).then(async r => {
-  if (!r.ok) { const text = (await refusalText(r)).trim() || "That could not be done."; if (typeof toast === "function") toast(text, "bad"); alertLog(text); }
+  if (!r.ok && !r.saveTold) { const text = (await refusalText(r)).trim() || "That could not be done."; if (typeof toast === "function") toast(text, "bad"); alertLog(text); }
   return r;
 });
 // What a refused request says: the message of a {"error":{"code","message"}} answer, or the plain text of an older one
@@ -54,7 +62,7 @@ const authKnown = fetch("/api/auth/session").then(r => (r.ok ? r.json() : null))
   authMode = "protected";
   $("#secret").hidden = false;
   $("#joinHint").hidden = false;
-  $("#joinHint").textContent = "Players: your name and the join code your DM gave you. DM: the DM passphrase.";
+  $("#joinHint").textContent = "Players: your name and the join code your DM gave you. DM: the DM passphrase, or your name and the sign-in code that was made for you.";
   // Phase 10: the DM's Games button comes back here signed in; the session is the DM of every game, so the dashboard opens
   if (s.signedIn && s.role === "dm" && sessionStorage.getItem("dvtt-games") && typeof Dashboard !== "undefined") { sessionStorage.removeItem("dvtt-games"); Dashboard.open(() => joinAs(s.name, s.role, false), "join"); }
   else if (s.signedIn) joinAs(s.name, s.role, false);
@@ -262,7 +270,7 @@ function connect() {
       if (typed) { sessionStorage.setItem("dvtt-dm-key", typed); return connect(); }
       sessionStorage.removeItem("dvtt-dm-key"); location.href = location.pathname; return;
     }
-    if (m.type === "hello") { toldPlaying = null; connection = (m.you && m.you.connection) || ""; state = m.state; if (typeof followGroup === "function") followGroup(); if (typeof ContentKey === "object") ContentKey.set(m.you && m.you.contentKey); /* the DM's content key: this tab only */ catalog = m.catalog; state = m.state; CampaignTheme.apply(document.body, catalog); $("#gtitle").textContent = catalog.title; document.title = catalog.title; /* the start page keeps the app's own name */ renderCatalog(); renderMap(true); renderSheets(); renderMonster(); $("#log").innerHTML = ""; m.state.chat.forEach(e => addLog(e, true)); renderAll(); }
+    if (m.type === "hello") { toldPlaying = null; connection = (m.you && m.you.connection) || ""; askCapabilities(); if (typeof NamedActions === "object") NamedActions.hello(m.game); state = m.state; if (typeof followGroup === "function") followGroup(); if (typeof ContentKey === "object") ContentKey.set(m.you && m.you.contentKey); /* the DM's content key: this tab only */ catalog = m.catalog; state = m.state; CampaignTheme.apply(document.body, catalog); $("#gtitle").textContent = catalog.title; document.title = catalog.title; /* the start page keeps the app's own name */ renderCatalog(); renderMap(true); renderSheets(); renderMonster(); $("#log").innerHTML = ""; m.state.chat.forEach(e => addLog(e, true)); renderAll(); }
     if (m.type === "state") { const changed = m.state.map !== state.map; state = m.state; renderState(changed); }
     if (m.type === "playerDoorMarkers") {
       delete state.playerDoors;
@@ -283,10 +291,14 @@ function connect() {
     }
     if (m.type === "chat") addLog(m.entry);
     if (m.type === "openGiven" && typeof Given === "object") setTimeout(() => Given.read(m.id), 600);
-    if (m.type === "presence") { const was = awayHeroes.join(); users = m.users; awayHeroes = m.away || []; renderChannels(); renderOnline(); if (was !== awayHeroes.join() && isDM() && typeof renderSheets === "function") renderSheets(); }
+    if (m.type === "presence") { const was = awayHeroes.join(); users = m.users; awayHeroes = m.away || []; renderChannels(); renderOnline(); if (was !== awayHeroes.join() && isDM() && typeof renderSheets === "function") { renderSheets(); renderAll(); } }
     if (m.type === "kicked") { es.close(); goHome(); }
     if (m.type === "signedOut") { es.close(); goHome(); } // protected mode: this session was ended (signed out, revoked or expired)
     if (m.type === "rulesCatalog" && typeof Builder !== "undefined") Builder.catalogChanged(m.kind); // someone added to the option lists
+    if (m.type === "hello" && typeof StorageNotice === "object") StorageNotice.show(isDM() && m.game ? m.game.storageNotice : null);
+    if (m.type === "hello" && isDM() && typeof WorkshopPanel === "object") WorkshopPanel.joined();
+    if (m.type === "hello" && typeof CreatorPanel === "object") CreatorPanel.arrived(m.game); // a campaign being made: its steps open by themselves
+    if ((m.type === "homebrewEffects" || m.type === "hello") && typeof ActiveEffects === "object") ActiveEffects.setHomebrew(m.effects); // a hello has none: the game may be another
     if (m.type === "state" || m.type === "hello") renderChannels();
     // a player's first time here, on a phone: the menu is what they need ("Make a new hero" is in it), not a dark map
     // on any screen a player with no hero is shown My hero, whatever tab was open last: the hero chooser is there
@@ -299,11 +311,14 @@ function connect() {
 // Everything a state update redraws. Also used when this screen changes what it looks at (a player switching hero), so that
 // no part of the page is left showing the previous hero's room.
 function renderState(newMap) { if (typeof followGroup === "function" && followGroup()) newMap = true; renderMap(newMap); renderSheets(); renderMonster(); renderAll(); }
-function renderAll() { renderInit(); renderStory(); renderTokCard(); renderClock(); renderRoomJump(); renderEncounterControls(); renderMonsterCombat(); renderLairGroups(); renderLairCombatGuide(); if (typeof DmModes === "object") DmModes.render(); /* Phase 3 modes: Combat by itself, the workspace follows the room (dm-modes.js) */ if (typeof renderExits === "function") renderExits(); if (typeof renderCombatTab === "function") renderCombatTab(); }
+// The first state may come while the page's later scripts are still being read (a quick reload): it is drawn once they are there.
+let renderWaits = false;
+function renderLater() { if (!renderWaits) document.addEventListener("DOMContentLoaded", () => { renderWaits = false; renderAll(); }, { once: true }); renderWaits = true; }
+function renderAll() { if (document.readyState === "loading") return renderLater(); if (typeof RegionMap === "object") RegionMap.offered(state); renderInit(); renderStory(); renderTokCard(); renderClock(); renderRoomJump(); renderEncounterControls(); renderMonsterCombat(); renderLairGroups(); renderLairCombatGuide(); if (typeof DmModes === "object") DmModes.render(); /* Phase 3 modes: Combat by itself, the workspace follows the room (dm-modes.js) */ if (typeof renderExits === "function") renderExits(); if (typeof renderCombatTab === "function") renderCombatTab(); }
 // DM only, and only when the party has split up: one button per room that has heroes in it
 function renderRoomJump() {
   const box = $("#roomJump"), rooms = new Map();
-  for (const s of SheetRoles.heroes(state.sheets)) { const r = s.room || state.map; if (!rooms.has(r)) rooms.set(r, []); rooms.get(r).push(s.name); }
+  for (const s of SheetRoles.present(state.sheets)) { const r = s.room || state.map; if (!rooms.has(r)) rooms.set(r, []); rooms.get(r).push(s.name); }
   const back = typeof dmBack !== "undefined" && !!dmBack;
   if (!isDM() || (rooms.size < 2 && !back)) { box.hidden = true; return; }
   box.hidden = false;
@@ -311,6 +326,14 @@ function renderRoomJump() {
     const m = catalog.maps.find(m => m.url === url), fight = (state.init || {})[url];
     return `<button type="button" class="${url === viewMap() ? "on" : ""}" aria-pressed="${url === viewMap()}" data-room="${esc(url)}" title="${esc(names.join(", "))}">${fight ? "⚔ " : ""}${esc(m ? m.title || m.name : "?")}<small>${esc(names.join(", "))}</small></button>`;
   }).join("");
+}
+// Before the DM sends heroes to a map where the table would now put monsters down (state.meets): asked once, since a fight may
+// begin there at once. ids: the heroes who go; without it, all of them. Heroes who are there already meet nobody new.
+function mayMeet(url, ids) {
+  if (!(state.meets || []).includes(url)) return true;
+  if (!SheetRoles.present(state.sheets).some(s => (!ids || ids.includes(s.id)) && (s.room || state.map) !== url)) return true;
+  const m = catalog.maps.find(m => m.url === url);
+  return confirm(`Monsters will appear in ${m ? m.title || m.name : "that room"} when the heroes arrive, and a fight may start at once. Send them now?`);
 }
 function jumpTo(url) {
   if (typeof MapEditorPanel === "object" && !MapEditorPanel.mayLeave(url)) { $("#maps").value = viewMap(); return; } // unsaved walls and lights: the DM chose to stay
@@ -397,19 +420,36 @@ const tabNow = () => (document.querySelector("#tabs button.on") || {}).dataset?.
 function renderMap(newMap) {
   const img = $("#map");
   const vm = viewMap();
-  if (newMap || img.getAttribute("src") !== (typeof ContentKey === "object" ? ContentKey.src(vm) : vm)) {
+  if (newMap || img.getAttribute("src") !== mapPicture(vm)) {
     sel = null;
     img.onload = () => { mapShown(true); fit(); renderTokens(); };
     img.onerror = () => { if (!vm) return; mapShown(false); fit(); renderTokens(); }; // the tokens are drawn all the same
-    img.src = vm ? (typeof ContentKey === "object" ? ContentKey.src(vm) : vm) : "";
+    img.src = vm ? mapPicture(vm) : "";
     $("#maps").value = vm;
   } else renderTokens();
   // the room's name follows the catalog: a renamed map shows its new name at once, not at the next room change
   const m = catalog.maps.find(m => m.url === vm); $("#roomName").textContent = m ? m.title || m.name : ""; // title: the name a player is shown (server.js catalogFor)
-  $("#gridCols").value = cols();
+  // squares that were lined up with the picture (a drawn room, a map file) are not a number to type here: it would change nothing on
+  // the map, and the server would forget what the heroes explored
+  const lined = m && m.calibration && m.calibration.squareSizePx > 0 && m.width > 0 ? Math.round(m.width / m.calibration.squareSizePx) : 0;
+  $("#gridCols").value = lined || cols(); $("#gridCols").disabled = !!lined;
+  $("#gridCols").title = lined ? "The squares of this map are lined up with its picture. Change them under \u201cLine the grid up with the map art\u201d." : "";
+  noMapYet(vm);
   if (typeof refreshMapConfiguration === "function") refreshMapConfiguration(vm);
   if (typeof refreshGridAlignment === "function") refreshGridAlignment(vm);
   if (typeof isDM === "function" && $("#mapManage")) $("#mapManage").hidden = !isDM() || !catalog.maps.some(m => m.url === vm && m.custom);
+}
+// where a map's picture is asked for: a picture that was changed at its address (a drawn room that was updated) has a number of its own
+function mapPicture(vm) {
+  const at = typeof ContentKey === "object" ? ContentKey.src(vm) : vm, m = vm && catalog && catalog.maps ? catalog.maps.find(m => m.url === vm) : null;
+  return m && m.pic ? at + (at.includes("?") ? "&" : "?") + "pic=" + m.pic : at;
+}
+// No map on the table: say what to do, instead of an empty board.
+function noMapYet(vm) {
+  const p = $("#mapNone"); if (!p) return;
+  p.hidden = !!vm;
+  if (!vm) p.textContent = !isDM() ? "The DM has not put a map on the table yet." : catalog.maps.length ? "No map is on the table yet. Choose one in the Map tab."
+    : typeof DmModes === "object" && DmModes.canBuild && DmModes.canBuild() ? "This campaign has no map yet. Press Build in the Map tab: draw a room, or bring in a map." : "This campaign has no map yet.";
 }
 // A map image that failed to load: the board becomes a plain rectangle of the map's size (the catalog's, or a square), the
 // tokens are drawn on it and a line says the picture could not be shown.
@@ -444,6 +484,7 @@ function fit() {
 function apply() {
   const b = $("#board").style; b.transform = `translate(${view.x}px,${view.y}px) scale(${view.z})`;
   if (b.setProperty) b.setProperty("--unzoom", String(1 / (view.z || 1))); // a player's map pin keeps a size to tap at any zoom (style.css)
+  if (typeof MapEffects === "object") MapEffects.viewChanged(); // the lighting effects follow zoom and pan (map-effects.js)
 }
 function cols() {
   const vm = viewMap(), m = catalog.maps.find(m => m.url === vm);
@@ -483,6 +524,8 @@ function drawGrid() {
     // A thinner or thicker line keeps the middle of the ordinary one-pixel line. Not while the alignment preview is painted instead.
     if (shift && box.backgroundImage === drawn) { const g = currentMapGrid(); box.backgroundPosition = `${g.offsetXPx + shift}px ${g.offsetYPx + shift}px`; }
   }
+  // A line keeps at least its own width on the screen when a large picture is shown small (--unzoom: apply); it was too thin to see.
+  if (on && box.backgroundImage === drawn) box.backgroundImage = box.backgroundImage.replace(/([\d.]+)px/g, "calc($1px * max(1, var(--unzoom, 1)))");
   $("#gridOn").checked = on;
   // a navigation map (campaign.json "navigationMaps": a travel overview) is drawn with no grid, whatever the Grid box says
   if (typeof catalog === "object" && catalog && (catalog.maps || []).some(m => m.url === viewMap() && m.grid === false)) box.backgroundImage = "none";
@@ -521,15 +564,17 @@ function renderTokens() {
     if (sh && !sh.limited) el.ondblclick = () => openSheet(sh.id);
     if (!sh && t.hpMax) { const b = document.createElement("div"); b.className = "tbar mon"; const i = document.createElement("i"); i.style.width = Math.max(0, Math.min(100, 100 * t.hp / t.hpMax)) + "%"; b.appendChild(i); el.appendChild(b); }
     const badges = tokenBadges(t.conds, down);
-    if (badges.length) { const c = document.createElement("div"); c.className = "conds"; c.textContent = badges.join(" · "); c.title = [...(down ? ["down (0 HP)"] : []), ...(t.conds || [])].join(", "); el.appendChild(c); }
+    if (badges.length) { const c = document.createElement("div"); c.className = "conds"; c.textContent = badges.join(" · "); c.title = [...(down ? ["down (0 HP)"] : []), ...(t.conds || []).map(c => typeof OwnContent === "object" ? OwnContent.title(c) : c)].join(", "); el.appendChild(c); }
     if (typeof Sneak === "object") Sneak.badge(el, t); // a hero out of sight: faded with a badge for its own player and the DM; "someone is here" (sneak.js)
     if (typeof ActiveEffects === "object") ActiveEffects.badge(el, t); // the names of the active effects this screen may know of (active-effects.js)
     const height = typeof tokenHeight === "function" ? tokenHeight(t) : "";
-    if (height) { const h = document.createElement("div"); h.className = "elev" + (Number.isInteger(t.fly) ? " fly" : ""); h.textContent = height; h.title = Number.isInteger(t.fly) ? "Flying at " + t.fly + " ft" : (typeof levelLine === "function" && levelLine(t)) || "Standing on ground " + t.ground + " ft high"; /* levelLine: Phase 16F */ el.appendChild(h); }
+    if (height) { const h = document.createElement("div"); h.className = "elev" + (Number.isInteger(t.fly) ? " fly" : ""); h.textContent = height; h.title = t.afloat ? heightLine(t) : Number.isInteger(t.fly) ? "Flying at " + t.fly + " ft" : (typeof levelLine === "function" && levelLine(t)) || "Standing on ground " + t.ground + " ft high"; /* levelLine: Phase 16F */ el.appendChild(h); }
     el.onpointerdown = e => dragToken(e, t, el);
     el.oncontextmenu = e => { e.preventDefault(); tokenMenu(e, t); };
     box.appendChild(el);
+    if (typeof MapEffects === "object") MapEffects.token(el, t); // its shadow, and its glide when it moved (map-effects.js)
   }
+  if (typeof MapEffects === "object") MapEffects.tokensDrawn();
   renderPlayerDoors(box);
   if(typeof renderPlayerLights==="function")renderPlayerLights(box);
   if (typeof Interact === "object") Interact.render(box); // what lies on the map (interact.js)
@@ -769,17 +814,20 @@ function renderCatalog() {
   $("#maps").innerHTML = catalog.maps.map(m => `<option value="${esc(m.url)}">${esc(m.title || m.name)}${m.navigation ? " (navigation map)" : ""}</option>`).join("");
   $("#maps").value = viewMap();
   $("#maps").onchange = e => jumpTo(e.target.value);
-  $("#allHere").onclick = () => send({ type: "map", url: viewMap() });
+  $("#allHere").onclick = () => { if (mayMeet(viewMap())) sendTold({ type: "map", url: viewMap() }); };
   renderMonsterPick();
   if (isDM()) preloadProfiles();
   renderPalette();
   $("#storyRoom").textContent = "";
 }
 // The DM's lists show the materials of the map on screen (room-materials.js); a player's screen is filtered by nothing.
+// what the collections of this game add to the list: their monsters and their NPCs
+const homebrewOptions = () => ((catalog.homebrew || []).length ? `<optgroup label="Homebrew">${catalog.homebrew.map(m => `<option value="brew:${esc(m.brew)}">${esc(m.name)}</option>`).join("")}</optgroup>` : "") + (typeof OwnContent === "object" ? OwnContent.options() : "");
 function renderMonsterPick() {
   const pick = $("#monsters"), was = pick.value;
   pick.innerHTML = `<option value="">Pick a monster to see its stats...</option>` +
-    catalog.monsters.filter(m => typeof RoomMaterials !== "object" || m.name === was || RoomMaterials.creature(m.name)).map(m => `<option value="${esc(m.name)}">${esc(m.name)}${m.villain ? " (villain)" : ""}</option>`).join("");
+    catalog.monsters.filter(m => typeof RoomMaterials !== "object" || m.name === was || RoomMaterials.creature(m.name)).map(m => `<option value="${esc(m.name)}">${esc(m.name)}${m.villain ? " (villain)" : ""}</option>`).join("") +
+    homebrewOptions();
   pick.value = was;
 }
 function renderPalette() {
@@ -838,7 +886,7 @@ $("#upload").onchange = async e => {
 };
 
 // ---------- dice + chat ----------
-const secret = () => isDM() && $("#secret").checked;
+const secret = () => isDM() && $("#secretRoll").checked;
 function roll(expr, label, adv) { send({ type: "roll", expr, label, adv, secret: secret() }); }
 document.querySelectorAll(".dice button").forEach(b => b.onclick = () => {
   const q = Math.min(Math.max(Number($("#qty").value) || 1, 1), 50), m = Number($("#dmod").value) || 0;
@@ -878,14 +926,28 @@ function renderOnline() {
 // The running game in the menu header: the players' join code for the DM, and Save to library in a Create session.
 function showGame(g) {
   game = g || null;
+  if (typeof MapBuilderLoad === "object") MapBuilderLoad.offered(isDM() ? game : null);
   const code = $("#gameCode"), save = $("#saveLibrary");
   code.hidden = !(isDM() && game && game.joinCode && game.mode !== "authoring");
   code.textContent = code.hidden ? "" : "Code " + game.joinCode;
   $("#games").hidden = authMode === "protected" && !isDM(); // Phase 10: a signed-in DM goes back to the dashboard too
   save.hidden = !(isDM() && game && game.mode === "authoring");
-  $("#openCreator").hidden = save.hidden; // the Campaign Creator (creator.js) belongs to a Create session
-  $("#mapMaterials").hidden = save.hidden;
-  if (typeof DmModes === "object" && DmModes && DmModes.building) DmModes.building(!save.hidden); // building tools belong to a Create session
+  // the Campaign Creator (creator.js): in a Create session, and in a game with a copy of its campaign of its own (all but the server's first)
+  const made = $("#openCreator"); made.hidden = !(isDM() && game && (game.mode === "authoring" || (game.id !== "main" && (typeof Capabilities !== "object" || Capabilities.on("creator")))));
+  made.textContent = game && game.mode !== "authoring" ? "Add or change" : "Creator";
+  $("#mapMaterials").hidden = $("#mapEncounter").hidden = save.hidden;
+  if (typeof DmModes === "object" && DmModes && DmModes.building) {
+    if (isDM() && typeof Capabilities === "object" && Capabilities.mapsInPlay()) DmModes.building(true); // (a server with no Create sessions: capabilities.js)
+    else DmModes.building(!save.hidden); // building tools belong to a Create session, or are asked for in the Map tab (Change this room)
+    $("#mapChangeRow").hidden = !(isDM() && game && save.hidden && !(typeof Capabilities === "object" && (Capabilities.mapsInPlay() || !Capabilities.on("maps"))));
+  }
+  if (typeof Capabilities === "object") $("#mapVisionClear").hidden = !Capabilities.on("maps"); // it takes a saved room setup away
+}
+// what this server offers this screen, asked again now that the server knows who it is; then the header is drawn with the answer
+function askCapabilities() {
+  if (typeof Capabilities !== "object") return;
+  const key = isDM() && sessionStorage.getItem("dvtt-dm-key");
+  Capabilities.load({ "X-Connection": connection, ...(key ? { "x-dm-key": key } : {}) }, () => showGame(game));
 }
 $("#saveLibrary").onclick = async () => {
   if (!game || typeof Dashboard === "undefined") return;
@@ -969,13 +1031,13 @@ const CONDS = ["blinded", "charmed", "deafened", "frightened", "grappled", "inca
   "poisoned", "prone", "restrained", "stunned", "unconscious", "exhaustion 1", "exhaustion 2", "exhaustion 3", "exhaustion 4",
   "exhaustion 5", "exhaustion 6", "concentrating", "bloodied"];
 // short labels for the badge on a token (no icons): "Prone", "Pois", "Exh 2"; "Bloodied" is written out
-const CSHORT = c => c.startsWith("exhaustion") ? "Exh " + c.slice(-1) : c === "bloodied" || c.length <= 5 ? c[0].toUpperCase() + c.slice(1) : c[0].toUpperCase() + c.slice(1, 4);
+const CSHORT = c => typeof OwnContent === "object" && OwnContent.own(c) ? OwnContent.short(c) : c.startsWith("exhaustion") ? "Exh " + c.slice(-1) : c === "bloodied" || c.length <= 5 ? c[0].toUpperCase() + c.slice(1) : c[0].toUpperCase() + c.slice(1, 4);
 // what the badge on a token reads: "Down" at 0 health (it replaces "Bloodied"), then the conditions
 const tokenBadges = (conds, down) => [...(down ? ["Down"] : []), ...(conds || []).filter(c => !(down && c === "bloodied")).map(CSHORT)];
 // A token's height off the map's ground level (Phase 16B): its flying height, which anyone who sees the token is sent, else the
 // ground under it, which the server sends the DM for every token and a player for their own only ("ground", left out at 0).
-const tokenHeight = t => Number.isInteger(t.fly) ? "Fly " + t.fly + " ft" : Number.isFinite(t.ground) && t.ground ? t.ground + " ft" : "";
-const heightLine = t => Number.isInteger(t.fly) ? `Flying at ${t.fly} ft` : levelLine(t) || (Number.isFinite(t.ground) ? `On the ground, ${t.ground} ft` : (isDM() || flyOwner(t) ? "On the ground, 0 ft" : "On the ground"));
+const tokenHeight = t => t.afloat ? t.fly + " ft" : Number.isInteger(t.fly) ? "Fly " + t.fly + " ft" : Number.isFinite(t.ground) && t.ground ? t.ground + " ft" : "";
+const heightLine = t => t.afloat ? `${t.afloat === "swim" ? "Swimming" : "Drifting"} at ${t.fly} ft` : Number.isInteger(t.fly) ? `Flying at ${t.fly} ft` : levelLine(t) || (Number.isFinite(t.ground) ? `On the ground, ${t.ground} ft` : (isDM() || flyOwner(t) ? "On the ground, 0 ft" : "On the ground"));
 // ----- Phase 16F: several levels on one map. The DM is sent the surfaces at a token's place ("levels", whole feet from the
 // lowest up) where there is more than one, and puts the token on another one (server: tokenLevel). -----
 const levelLine = t => Array.isArray(t.levels) && t.levels.length > 1 ? `On level ${Math.max(1, t.levels.indexOf(Number.isFinite(t.ground) ? t.ground : 0) + 1)} of ${t.levels.length} here, ${Number.isFinite(t.ground) ? t.ground : 0} ft` : "";
@@ -989,7 +1051,7 @@ const flyOwner = t => { const sh = cardSheet(t), hero = sh && sh.role ? SheetRol
 // from an earlier update.
 const cardToken = () => { const t = cardAbout(); return t && t.id === $("#tokCard").dataset.id ? t : undefined; };
 const cardSheet = t => (t.sheetId && (state.sheets || []).find(s => s.id === t.sheetId)) || null;
-const cardMonster = t => catalog.monsters.find(m => t.name.startsWith(m.name)) || (typeof CreatureProfileView === "object" && CreatureProfileView.monsterOf(t)) || undefined;
+const cardMonster = t => (!t.brew && catalog.monsters.find(m => t.name.startsWith(m.name))) || (typeof CreatureProfileView === "object" && CreatureProfileView.monsterOf(t)) || undefined;
 const hpPct = t => t.hpMax ? Math.max(0, Math.min(100, 100 * t.hp / t.hpMax)) : 0;
 // The light a hero carries (the server's "carryLight", engine/carried-light.js): the DM chooses for any hero's token, a
 // player for a hero of their own. It lights a dark room for the players where the DM has vision on; nothing is drawn for it.
@@ -1027,9 +1089,9 @@ function renderTokCard() {
     ${!isDM() && !sh && t.hpMax ? `<div class="tc-row"><span class="tc-monhp">HP ${t.hp} / ${t.hpMax}</span></div>` : ""}
     ${sh ? `<div class="tc-row"><span class="tc-hpline">HP ${sh.hp}/${sh.hpMax}${sh.hp <= 0 ? " · down" : ""}</span> <button class="mini" data-a="sheet">Open sheet</button></div>` : ""}
     ${carriesLight(t, sh) ? `<label class="tc-row">Carrying a light: <select data-a="light">${CARRIED_LIGHTS.map(([k, name]) => `<option value="${k}"${k === carriedLight(sh) ? " selected" : ""}>${name}</option>`).join("")}</select></label>` : ""}
-    <div class="tc-row tc-elev"><span class="tc-elevline"></span>${typeof levelButtons === "function" ? levelButtons(t) : "" /* Phase 16F */}${isDM() || (typeof flyOwner === "function" && flyOwner(t)) ? ` <input type="number" min="-500" max="1000" step="5" data-a="flyFt" placeholder="ft" aria-label="Flying height in feet" title="Feet above the map's ground. A flying creature neither climbs nor falls."><button class="mini" data-a="fly" title="Lift the token to this height. A player can lift a creature only when it has a flying speed.">Fly</button>${isDM() ? ` <label class="tc-held" title="Hold up a creature that cannot fly now (magic, a rope, a grab)"><input type="checkbox" data-held${t.flyHeld ? " checked" : ""}> Held aloft</label>` /* Phase 16E */ : ""}${Number.isInteger(t.fly) ? `<button class="mini" data-a="land" title="Put it down on the ground under it.">Land</button>` : ""}` : ""}</div>
-    <details class="tc-fold" ${phone() ? "" : "open"}><summary>Conditions${(t.conds || []).length ? ": " + t.conds.join(", ") : ""}</summary>
-    <div class="tc-conds" role="group" aria-label="Conditions">${CONDS.map(c => `<button type="button" class="chip ${(t.conds || []).includes(c) ? "on" : ""}" aria-pressed="${(t.conds || []).includes(c)}" data-c="${c}">${c}</button>`).join("")}</div></details>
+    <div class="tc-row tc-elev"><span class="tc-elevline"></span>${typeof levelButtons === "function" ? levelButtons(t) : "" /* Phase 16F */}${isDM() || (typeof flyOwner === "function" && flyOwner(t)) ? ` <input type="number" min="-500" max="1000" step="5" data-a="flyFt" placeholder="ft" aria-label="Flying height in feet" title="Feet above the map's ground. A flying creature neither climbs nor falls."><button class="mini" data-a="fly" title="${t.floats ? "Go to this height, as far as the water or the empty space reaches." : "Lift the token to this height. A player can lift a creature only when it has a flying speed."}">${t.floats === "swim" ? "Swim" : t.floats ? "Drift" : "Fly"}</button>${t.floats ? `<button class="mini" data-a="up">Up 5 ft</button><button class="mini" data-a="down">Down 5 ft</button>` : ""}${isDM() ? ` <label class="tc-held" title="Hold up a creature that cannot fly now (magic, a rope, a grab)"><input type="checkbox" data-held${t.flyHeld ? " checked" : ""}> Held aloft</label>` /* Phase 16E */ : ""}${Number.isInteger(t.fly) ? `<button class="mini" data-a="land" title="Put it down on the ground under it.">${t.floats ? "To the bottom" : "Land"}</button>` : ""}` : ""}</div>
+    <details class="tc-fold" ${phone() ? "" : "open"}><summary>Conditions${(t.conds || []).length ? ": " + t.conds.map(c => typeof OwnContent === "object" ? esc(OwnContent.name(c)) : c).join(", ") : ""}</summary>
+    <div class="tc-conds" role="group" aria-label="Conditions">${CONDS.map(c => `<button type="button" class="chip ${(t.conds || []).includes(c) ? "on" : ""}" aria-pressed="${(t.conds || []).includes(c)}" data-c="${c}">${c}</button>`).join("")}</div>${typeof OwnContent === "object" ? OwnContent.chips(t) : ""}</details>
     ${isDM() ? `<div class="tc-row">
       <button class="mini" data-a="hide">${t.hidden ? "Reveal to players" : "Hide"}</button>
       ${it && !inInit ? `<button class="mini" data-a="init">Add to initiative</button>` : ""}
@@ -1124,11 +1186,11 @@ $("#tokCard").onclick = e => {
   const t = cardToken(); if (!t) return;
   if (c) { const set = new Set(t.conds || []); set.has(c) ? set.delete(c) : set.add(c); return send({ type: "update", id: t.id, conds: [...set] }); }
   if (a === "level") return sendTold({ type: "tokenLevel", id: t.id, feet: Number(e.target.dataset.ft) }).then(async r => { if (r.ok && r.status === 200) { const m = (await r.json()).message; if (m && typeof toast === "function") toast(m, "good"); } }); // Phase 16F
-  if (a === "fly" || a === "land") { // the flying height (server: tokenFly); a height at or below the ground lands the token
+  if (a === "fly" || a === "land" || a === "up" || a === "down") { // the flying height (server: tokenFly); a height at or below the ground lands the token
     const v = card.querySelector('[data-a="flyFt"]').value.trim();
     if (a === "fly" && !v) return;
     const held = isDM() && a === "fly" && card.querySelector("[data-held]") && card.querySelector("[data-held]").checked ? true : undefined; // Phase 16E: the DM holds it aloft
-    return sendTold({ type: "tokenFly", id: t.id, feet: a === "land" ? null : Number(v), held }).then(async r => { if (r.ok && r.status === 200) { const m = (await r.json()).message; if (m && typeof toast === "function") toast(m, "good"); } });
+    return sendTold({ type: "tokenFly", id: t.id, feet: a === "land" ? null : a === "up" || a === "down" ? (Number.isInteger(t.fly) ? t.fly : t.ground || 0) + (a === "up" ? 5 : -5) : Number(v), held }).then(async r => { if (r.ok && r.status === 200) { const m = (await r.json()).message; if (m && typeof toast === "function") toast(m, "good"); } });
   }
   if (a === "dmg" || a === "heal") {
     const n = Math.abs(Number(card.querySelector('[data-a="amt"]').value) || 0); if (!n || !t.hpMax) return;
@@ -1142,7 +1204,8 @@ $("#tokCard").onclick = e => {
   if (a === "sheet") { const sh = cardSheet(t); return sh && openSheet(sh.id); }
   if (a === "hide") return send({ type: "update", id: t.id, hidden: !t.hidden });
   if (a === "init") return send({ type: "initAdd", map: viewMap(), tokenId: t.id });
-  if (a === "stats") { const mon = cardMonster(t); if (mon) { $("#monsters").value = mon.name; $("#monsters").onchange({ target: $("#monsters") }); } }
+  if (a === "stats" && t.brew) { $("#monsters").value = "brew:" + t.brew; $("#monsters").onchange({ target: $("#monsters"), creature: cardMonster(t) }); }
+  else if (a === "stats") { const mon = cardMonster(t); if (mon) { $("#monsters").value = mon.name; $("#monsters").onchange({ target: $("#monsters") }); } }
 };
 $("#tokCard").onchange = e => {
   const a = e.target.dataset.a, t = cardToken(); if (!t) return;

@@ -560,7 +560,7 @@ test("starting equipment: the first class's choices as drop-downs, added in one 
 });
 
 test("the three helper files also run as plain browser scripts on top of the engine", () => {
-  const E = { races: require("../engine/races-2014.js"), classes: require("../engine/classes-2014.js"), subclasses: Subclasses, backgrounds: require("../engine/backgrounds-2014.js"),
+  const E = { rulesets: require("../engine/rulesets.js"), races: require("../engine/races-2014.js"), classes: require("../engine/classes-2014.js"), subclasses: Subclasses, backgrounds: require("../engine/backgrounds-2014.js"),
     multiclass: require("../engine/multiclass-2014.js"), build: require("../engine/character-build.js"), options: Options, spellcasting: require("../engine/spellcasting-2014.js"),
     derive: require("../engine/derive-sheet.js"), buildSheet: BuildSheet };
   const page = vm.createContext({ DiabolicEngine: E });
@@ -603,4 +603,28 @@ test("Save with steps left open: the list of what the hero still needs, and Fini
   assert.match(page, /<b>Your hero still needs:<\/b> \$\{esc\(B\.needs\.join\(", "\)\)\}\./);
   assert.match(page, /<button type="button" id="bdFinish" class="go">Finish for me<\/button>\$\{isDM\(\) \? /);
   assert.match(page, /if \(t\.id === "bdFinish"\) B\.build = C\.finishBuild\(B\.build, data\.ctx, finishers\(\)\);/);
+});
+
+test("a tool the table or the campaign made is one to be trained in, and stops no hero from being worked out", () => {
+  const mine = Rules.cleanStored([{ id: "tide-harp-x1y2z3", kind: "item", name: "Tide Harp", tool: true, creator: "DM" }]);
+  const campaign = { version: 1, entries: [{ kind: "item", id: "l".repeat(60), name: "Long Tool", tool: true }] };
+  const cat = Rules.createRulesCatalog({ srd, custom: mine, campaign }), options = Object.fromEntries(KINDS.map(k => [k, cat.list(k)]));
+  const c = { catalogs: BuildSheet.catalogsFor(srd, BuildSheet.EXTRA_KINDS.flatMap(k => options[k].filter(o => o.source !== "srd"))), lists: options, options };
+  assert.deepEqual(cat.warnings, []);
+  assert.deepEqual(derived(C.newBuild(), c).warnings.filter(w => /background/.test(w.code)), []);
+  const tools = ["custom:item:tide-harp-x1y2z3", "campaign:item:" + "l".repeat(60)];
+  const dockhand = { id: "dockhand", name: "Dockhand", skills: ["Athletics", "Perception"], tools: [], toolChoices: 2, languageChoices: 0, feature: { id: "docks", name: "Docks" }, equipment: [], gold: 0 };
+  const b = BuildSheet.cleanBuild({ ...C.newBuild(), custom: { backgrounds: [dockhand] }, backgroundId: "dockhand", background: { tools } });
+  assert.deepEqual(b.background.tools, tools, "a full id is not cut short");
+  assert.ok(C.backgroundOptions(b, c).some(o => o.id === "dockhand"));
+  for (const id of tools) assert.ok(JSON.stringify(derived(b, c).proficiencies.tools).includes(id), id);
+});
+
+test("a subclass or background of the table's own keeps its full id in the build", () => {
+  const lists = { class: [{ id: "custom:class:tide-blade-aaaaaa", kind: "class", source: "custom", name: "Tide Blade", subclassOf: "fighter", featuresByLevel: [{ level: 3, name: "Undertow" }] }],
+    background: [{ id: "custom:background:dockhand-bbbbbb", kind: "background", source: "custom", name: "Dockhand", skills: ["Athletics", "Perception"] }] };
+  const own = { ...ctx, lists: { ...ctx.lists, ...lists } };
+  const b = choose(choose(levels(C.newBuild(), "fighter", 3), "subclass:fighter", ["custom:class:tide-blade-aaaaaa"], own), "background", ["custom:background:dockhand-bbbbbb"], own);
+  assert.deepEqual([b.custom.subclasses[0].ref, b.custom.backgrounds[0].ref], ["custom:class:tide-blade-aaaaaa", "custom:background:dockhand-bbbbbb"]);
+  assert.deepEqual([derived(b).classes[0].subclassName, derived(b).background.name || derived(b).background], ["Tide Blade", "Dockhand"]);
 });

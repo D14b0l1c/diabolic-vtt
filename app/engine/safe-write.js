@@ -9,6 +9,8 @@ const BUSY = ["EPERM", "EBUSY", "EACCES"];
 // What a filesystem that has no flushing answers. A save must still work there.
 const NO_FLUSH = ["EINVAL", "ENOSYS", "ENOTSUP", "EOPNOTSUPP"];
 
+const wait = ms => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+
 // Flushes a folder's list of names where the platform can (Windows cannot). The new file is in place by now, so nothing
 // here fails the save.
 function flushFolder(dir) {
@@ -20,7 +22,7 @@ function flushFolder(dir) {
 }
 
 // data takes the place of file. tmp: the second file; flag and mode: how it is opened; retries: how often a swap refused
-// because the file is busy is tried again, at once. On failure the old file is as it was, the second file is removed and
+// because the file is busy is tried again, at once and then every 10 ms. On failure the old file is as it was, the second file is removed and
 // the error is thrown.
 function replaceFile(file, data, { tmp = file + ".tmp", flag = "w", mode, retries = 0 } = {}) {
   const fd = fs.openSync(tmp, flag, mode); // outside the try: a second file that was never opened is not ours to remove
@@ -31,10 +33,19 @@ function replaceFile(file, data, { tmp = file + ".tmp", flag = "w", mode, retrie
     } finally { fs.closeSync(fd); }
     for (let tries = 0; ; tries++) {
       try { fs.renameSync(tmp, file); break; }
-      catch (e) { if (tries >= retries || !BUSY.includes(e.code)) throw e; }
+      catch (e) { if (tries >= retries || !BUSY.includes(e.code)) throw e; if (tries > 2) wait(10); }
     }
   } catch (e) { try { fs.unlinkSync(tmp); } catch {} throw e; }
   flushFolder(path.dirname(file));
 }
 
-module.exports = { replaceFile };
+// Gives a finished file or folder its name in one step. Windows refuses that too for as long as another program looks at it, and
+// a virus scanner looks at what was just written: tried again for about half a second.
+function move(from, to) {
+  for (let tries = 0; ; tries++) {
+    try { return fs.renameSync(from, to); }
+    catch (e) { if (tries >= 20 || !BUSY.includes(e.code)) throw e; wait(25); }
+  }
+}
+
+module.exports = { replaceFile, flushFolder, move };

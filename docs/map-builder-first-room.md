@@ -8,7 +8,7 @@ The picture is the artwork; the setup is the information you add over it. You wi
 
 ## 1. Choose the cellar
 
-*Click:* Open the **Map** tab and select your practice picture in the list under **Map (what you are viewing)**. If you need to upload it, use **Upload battle map**: enter **Map name**, use **Choose map image** to select a PNG, JPEG or WebP up to 20 MB, then select **Upload map**. Select the uploaded map in the list.
+*Click:* Open the **Map** tab and select your practice picture in the list under **Map (what you are viewing)**. If you need to upload it, use [**Bring in a map**](map-import.md): choose the picture, check its name and squares, then select **Add this map**. Select the uploaded map in the list.
 
 *See:* The picture loads. For a new map, the status reads `Vision: not set up for this map`. The party stays where it was.
 

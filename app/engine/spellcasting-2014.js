@@ -4,6 +4,7 @@
 // Multiclass Spellcaster table is row for row the full-caster table, so the
 // wizard progression stands in for it. The SRD has no third-caster subclass.
 const {getClass,classProgress}=require("./classes-2014");
+const Homebrew=require("./homebrew-class");
 const step=(pairs,otherwise=0)=>level=>{let v=otherwise;for(const [n,x] of pairs)if(level>=n)v=x;return v;};
 // Cantrips known: first value at level 1, then the levels 4 and 10 raises.
 const cantrips={bard:2,cleric:3,druid:2,sorcerer:4,warlock:2,wizard:3};
@@ -18,6 +19,8 @@ const known={
 const prepared={cleric:l=>l,druid:l=>l,wizard:l=>l,paladin:l=>Math.floor(l/2)};
 const rituals={bard:"known",cleric:"prepared",druid:"prepared",wizard:"spellbook"};
 const focuses={bard:"musical-instrument",cleric:"holy-symbol",druid:"druidic-focus",paladin:"holy-symbol",sorcerer:"arcane-focus",warlock:"arcane-focus",wizard:"arcane-focus"};
+// the spellcasting of a homebrew class, or null for one of the twelve
+const ownCasting=id=>{const d=Homebrew.local(id);return d?d.casting||{}:null;};
 function checkLevel(level,what="class level"){if(!Number.isInteger(level)||level<1||level>20)throw new RangeError("Invalid "+what);}
 function checkMod(mod){if(!Number.isInteger(mod)||mod<-5||mod>10)throw new RangeError("Invalid ability modifier");}
 // A class has the Spellcasting feature from level 1 (full) or level 2 (half).
@@ -73,6 +76,9 @@ function knownLimits(classId,level,abilityMod=0){
  const c=getClass(classId);checkLevel(level);checkMod(abilityMod);
  const p=classProgress(classId,level);
  const active=c.casting==="pact"||hasSpellcasting(classId,level);
+ const own=ownCasting(classId),half=c.casting==="half";
+ if(own)return {classId,level,ability:c.spellAbility,mode:own.mode||"none",cantrips:Homebrew.at(own.cantrips,level),spellsKnown:own.mode==="known"?Homebrew.at(own.known,level):null,
+  prepared:active&&own.mode==="prepared"?Math.max(1,abilityMod+(half?Math.floor(level/2):level)):null,spellbook:null,maxSpellLevel:c.casting==="pact"?p.pactSlots.slotLevel:p.spellSlots.length,arcanum:[],swapOnLevelUp:own.mode==="known"};
  const mode=!c.spellAbility?"none":classId==="wizard"?"spellbook":Object.hasOwn(prepared,classId)?"prepared":"known";
  return {
   classId,level,ability:c.spellAbility,mode,
@@ -91,13 +97,15 @@ function ritualCasting(classId){
  return Object.hasOwn(rituals,classId)?{classId,ritual:true,requires:rituals[classId]}:{classId,ritual:false,requires:null};
 }
 function spellcastingFocus(classId){getClass(classId);return focuses[classId]||null;}
+// whether a spell is on the list of a class
+function onList(spell,classId){const own=Homebrew.local(classId);return own?Homebrew.onList(own,spell):Array.isArray(spell.classes)&&spell.classes.includes(classId);}
 // spells: the injected catalog (spells.json). A class picks from the entries
 // whose classes[] names it; extraIds adds an expanded list. Level 0 = cantrips.
 function spellListFor(classId,maxSpellLevel,spells,extraIds=[]){
  getClass(classId);
  if(!Number.isInteger(maxSpellLevel)||maxSpellLevel<0||maxSpellLevel>9)throw new RangeError("Invalid spell level");
  if(!Array.isArray(spells)||!Array.isArray(extraIds))throw new TypeError("Invalid spell catalog");
- return spells.filter(s=>s&&Number.isInteger(s.level)&&s.level<=maxSpellLevel&&((Array.isArray(s.classes)&&s.classes.includes(classId))||extraIds.includes(s.id)))
+ return spells.filter(s=>s&&Number.isInteger(s.level)&&s.level<=maxSpellLevel&&(onList(s,classId)||extraIds.includes(s.id)))
   .sort((a,b)=>a.level-b.level||String(a.name).localeCompare(String(b.name)));
 }
-module.exports={slotsFor,pactSlots,knownLimits,spellListFor,cantripTier,spellcastingAbility,spellSaveDc,spellAttackBonus,proficiencyBonus,ritualCasting,spellcastingFocus};
+module.exports={onList,slotsFor,pactSlots,knownLimits,spellListFor,cantripTier,spellcastingAbility,spellSaveDc,spellAttackBonus,proficiencyBonus,ritualCasting,spellcastingFocus};

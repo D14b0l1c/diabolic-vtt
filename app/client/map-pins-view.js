@@ -25,14 +25,19 @@
 
   // ----- the markers -----
   function marker(p){
-    const el=document.createElement("div"),draft=p.id===undefined,d=Math.max(10,(typeof cell==="function"?cell():30)*.5);
+    const el=document.createElement("div"),draft=p.id===undefined,die=p.mark==="die",d=Math.max(10,(typeof cell==="function"?cell():30)*(die?.9:.5));
     let moved=false;
-    el.className="map-pin"+(draft||p.shown===false?" unshown":"")+(open&&(draft||open.id===p.id)?" open":"");
+    el.className="map-pin"+(draft||p.shown===false?" unshown":"")+(open&&(draft||open.id===p.id)?" open":"")+(die?" die":"");
     el.setAttribute("role","button");el.setAttribute("tabindex","0");
     el.setAttribute("aria-label",draft?"New pin":"Pin: "+p.title+(p.shown===false?" (not shown to players)":""));
     if(!draft)el.title=String(p.title);
     Object.assign(el.style,{left:p.x*100+"%",top:p.y*100+"%",width:d+"px",height:d+"px"});
     if(draft)return el;
+    if(die){ // the campaign's die, seen from across the room: a face of five, with its name under it
+      const part=(cls,text)=>{const s=document.createElement("span");s.className=cls;s.textContent=text;el.appendChild(s);return s;};
+      for(const [x,y] of [[25,25],[75,25],[50,50],[25,75],[75,75]])Object.assign(part("map-pin-pip","").style,{left:x+"%",top:y+"%"});
+      part("map-pin-name",String(p.title));
+    }
     // A press on a marker is the marker's: the map is not dragged and no token is picked up. The DM's press may become a drag.
     el.addEventListener("pointerdown",e=>{
       if(e.pointerType==="mouse"&&e.button!==0)return;

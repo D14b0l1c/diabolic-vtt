@@ -420,3 +420,44 @@ test("Show to everyone: the hero who carries a pictured item, or the DM, opens i
   await f.dm({ type: "itemShow", name: "Brass Lantern" }); await f.all();
   assert.ok(card(f.one) && card(f.two), "the DM shows it to everybody");
 });
+
+test("the box \"Monsters and fights come by themselves\" shows what is set, on every DM's screen, also after a restart", async t => {
+  const f = await table(t), one = f.one;
+  assert.equal(f.watcher.state().autoFight, undefined, "on, as it is when nothing was chosen");
+  await f.dm({ type: "autoFight", on: false }); await f.sync2();
+  assert.equal(f.watcher.state().autoFight, false);
+  assert.ok(!("autoFight" in one.state()), "a player's screen is not told");
+  await f.restart();
+  assert.equal(f.watcher.state().autoFight, false, "a DM who joins later sees it too");
+  await f.dm({ type: "autoFight", on: true }); await f.sync(f.watcher);
+  assert.equal(f.watcher.state().autoFight, undefined);
+  assert.match(client("fight.js"), /auto\.checked = state\.autoFight !== false/);
+});
+
+test("a timed condition loses one round for each turn, also when the DM steps back and forward again", async t => {
+  const f = await table(t);
+  await f.dm({ type: "autoFight", on: false });
+  await f.dm({ type: "add", map: HALL, url: "", name: "Grumble", kind: "monster", x: 0.125, y: 0.875, hpMax: 300 });
+  await f.dm({ type: "initRoll", map: HALL }); await f.sync2();
+  if (f.watcher.state().init[HALL].waiting) await f.send({ type: "initMine", sheetId: "hero-00a" });
+  await f.sync2();
+  const it = () => f.watcher.state().init[HALL];
+  const api = async (path, body) => (await fetchTimed(f.base + "/api/v1/game/backups" + path, { method: body === undefined ? "GET" : "POST", headers: await actionHeaders(f.base, "dm", "Test DM"), body })).json();
+  const saved = async () => api("/" + (await api("", "{}")).id);
+  // ten rounds of "restrained" on the creature whose turn it is, with no saving throw to end it sooner
+  const who = it().order[it().turn].tokenId, game = await saved();
+  game.timed = [{ tokenId: who, map: HALL, cond: "restrained", rounds: 10, keep: true }];
+  game.tokens.find(k => k.id === who).conds = ["restrained"];
+  const { id } = await api("/import", JSON.stringify(game));
+  await api("/" + id + "/restore", "{}"); await f.sync2();
+  const left = async () => (await saved()).timed.map(x => x.rounds);
+  await f.dm({ type: "initNext", map: HALL }); await f.sync2();
+  assert.deepEqual(await left(), [9], "its turn ended once");
+  const at = [it().turn, it().round];
+  for (let i = 0; i < 4; i++) { await f.dm({ type: "initPrev", map: HALL }); await f.dm({ type: "initNext", map: HALL }); await f.sync2(); }
+  assert.deepEqual([it().turn, it().round], at, "the same turn of the same round");
+  assert.deepEqual(await left(), [9], "back and forward took no round off it");
+  for (let i = 0; i < it().order.length; i++) await f.dm({ type: "initNext", map: HALL });
+  await f.sync2();
+  assert.deepEqual(await left(), [8], "the next round's turn takes one more");
+});

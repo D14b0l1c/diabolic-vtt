@@ -1,5 +1,5 @@
 // Run from repository root: node --test app/tests/family-play-fight.test.js
-// What a first family game asked of fights and of the party: a room's creatures, the turn limit and its warning.
+// What a first game at home asked of fights and of the party: a room's creatures, the turn limit and its warning.
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
@@ -236,6 +236,10 @@ test("with a DM at work: the fight the DM ends offers the same rest; Everyone re
   assert.equal((await asDm({ type: "initAsk", map: HALL }))[0], 204);
   await until("the fight is on", () => f.fight());
   assert.equal((await asDm({ type: "sheetRest", id: "party", party: "offer" }))[1].message, "Not in the middle of a fight. They can rest when it is over.");
+  // a hero away from the fight rests, and the DM is told who was left out
+  assert.equal((await asDm({ type: "room", id: B, url: OTHER }))[0], 204);
+  assert.deepEqual(await asDm({ type: "sheetRest", id: "party", party: "rest" }), [200, { message: "Fully rested: Hero B. Not Hero A: in a fight." }]);
+  assert.equal((await asDm({ type: "room", id: B, url: HALL }))[0], 204);
   assert.equal((await asDm({ type: "update", id: dm.state().tokens.find(k => k.name === "Grumble").id, hp: 0 }))[0], 204); // the monster is beaten
   if (f.fight()) await asDm({ type: "initEnd", map: HALL });
   await until("the fight is over", () => !f.fight());
@@ -305,6 +309,7 @@ test("a player who leaves: after a while the hero steps out by itself, is in no 
   assert.equal(saved.away[C].tokens.length, 1, "its token is kept aside with the game");
   assert.ok(!saved.tokens.some(k => k.sheetId === C));
   // the fight is won without it: only the heroes who are there share the experience
+  await sleep(2 * Number(FAST.AUTO_DM_IDLE_MS)); // f.all looked as the DM, and while a DM is there the table gives no experience by itself
   for (const end = Date.now() + 90000; f.fight() && Date.now() < end;) {
     const up = f.up(), m = f.one.state().tokens.find(k => k.name === "Grumble");
     if (up && m) { await f.send(up.screen, { type: "fightDo", targetId: m.id, key: "atk:0" }); await f.send(up.screen, { type: "initDone", map: HALL, sheetId: up.id }); } // (a hero too far away to swing ends its turn)

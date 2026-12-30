@@ -2,7 +2,8 @@
 // Winter Wonderland's creature statistics are frozen (design review, 2026-12-18; evidence in
 // docs/winter-monster-validation-2026-12-18.md and the campaign's Planning note Monster Validation):
 //   1 the 22 validated profiles carry statsFrozen "2026-12-18", or "2026-12-23" where
-//     the balance ruling of that day changed them; the Corrupted Elf (road encounters, not validated) does not
+//     the balance ruling of that day changed them, or "2026-12-28" where levels 8 to 12 were smoothed; the Corrupted Elf
+//     (road encounters, not validated) does not
 //   2 every number the tabletop computes from them, levels 1-20 for three, four and five heroes, matches the pinned digest:
 //     a change to any statistic fails here and needs a documented balance issue and a new approval
 //   3 Astravex counts his legendary actions and Legendary Resistance like the other guardians
@@ -78,18 +79,50 @@ const RULED = {
   "Wraith of Despair": "fc4311bf67769356",
   "Wrath Elemental": "db88d611847a4d49"
 };
-const pinned = name => (raw[name].statsFrozen === "2026-12-23" && RULED[name]) || PINNED[name];
+// levels 8 to 12 smoothed on 2026-12-28 (same Planning note); every other level is the ruling's
+const SMOOTHED = {
+  "Avarice Golem": "554d60857642c934",
+  "Corrupted Nutcracker": "629108aae9ce625d",
+  "Ember Imp": "897388920c7f1246",
+  "Fallen Star Sentinel": "f0b0c9c559549125",
+  "Frostbound Nymph": "017a19da470fe700",
+  "Frostwind Specter": "aea035de421bdb0c",
+  "Frozen Heart Elemental": "304d9b8bc4404569",
+  "Gift Mimic": "8738ce2144eab6b6",
+  "Hollow Spirit": "8352fc637a9f9e78",
+  "Ice Revenant": "aa0eba7cdef6ac1b",
+  "Molten Toy Soldier": "70f9acc3ba437f38",
+  "Screaming Caroller": "1e4c859185eead92",
+  "Weeping Harpy": "5e3f870c78b59c9c",
+  "Wraith of Despair": "e1aad6d13c0ed057",
+  "Wrath Elemental": "105331f75d0be928"
+};
+const pinned = name => (raw[name].statsFrozen === "2026-12-28" && SMOOTHED[name]) || (raw[name].statsFrozen === "2026-12-23" && RULED[name]) || PINNED[name];
 
 test("the 22 validated Winter profiles are marked statistics-frozen; the Corrupted Elf is not", { skip }, () => {
   const frozen = Object.keys(raw).filter(n => raw[n].statsFrozen !== undefined).sort();
   assert.deepEqual(frozen, Object.keys(PINNED).sort());
   assert.equal(frozen.length, 22);
-  for (const n of frozen) assert.ok(raw[n].statsFrozen === FROZEN || (raw[n].statsFrozen === "2026-12-23" && RULED[n]), n);
+  for (const n of frozen) assert.ok(raw[n].statsFrozen === FROZEN || (raw[n].statsFrozen === "2026-12-23" && RULED[n]) || (raw[n].statsFrozen === "2026-12-28" && SMOOTHED[n]), n);
   assert.equal(raw["Corrupted Elf"].statsFrozen, undefined);
 });
 
 test("every frozen statistic, levels 1 to 20 for three, four and five heroes, is the pinned one", { skip }, () => {
   for (const name of Object.keys(PINNED)) assert.equal(statDigest(raw[name]), pinned(name), name + ": its statistics changed after the freeze");
+});
+
+test("levels 8 to 12 climb in even steps from the level 7 row to the level 13 row", { skip }, () => {
+  const mean = expr => expr.split("+").reduce((t, x) => { const m = /^(\d+)d(\d+)$/.exec(x); return t + (m ? m[1] * (Number(m[2]) + 1) / 2 : Number(x)); }, 0);
+  for (const name of [...Object.keys(SMOOTHED), "Corrupted Elf"]) {
+    const p = Profiles.check(raw[name], m => { throw new Error(m); }), at = L => { const s = Profiles.stats(p, L); return { hp: s.hp, atk: s.atk, dc: s.dc, damage: mean(s.attackList[0].expr) }; };
+    const whole = at(13).hp - at(7).hp;
+    for (let L = 8; L <= 13; L++) {
+      const a = at(L - 1), b = at(L);
+      assert.ok(b.hp > a.hp && b.hp - a.hp <= whole / 4, `${name} level ${L}: ${a.hp} to ${b.hp} hit points`);
+      for (const k of ["atk", "dc"]) assert.ok(b[k] >= a[k] && b[k] - a[k] <= 1, `${name} level ${L}: ${k} ${a[k]} to ${b[k]}`);
+      assert.ok(b.damage >= a.damage && b.damage - a.damage <= 2.5, `${name} level ${L}: ${a.damage} to ${b.damage} damage a hit`);
+    }
+  }
 });
 
 test("Astravex counts legendary actions and Legendary Resistance as the other guardians do", { skip }, () => {
@@ -120,4 +153,13 @@ test("the attrition script covers the 23 fight events and is reproducible from i
   assert.deepEqual(a, b, "the same seed gives the same fights");
   assert.deepEqual(W.runCampaign("Standard", 1, 3, "Rules-aligned", 7), W.runCampaign("Standard", 1, 3, "Rules-aligned", 7));
   assert.ok(a.win > 90, "a fresh party at the Claus's first preset level wins");
+});
+
+test("the level sweep plays the groups that wait on arrival and is reproducible from its seed", { skip }, () => {
+  const S = require("../../tools/winter_level_sweep.js"), now = S.load(S.HERE);
+  for (const place of S.PLACES) for (const heroes of [2, 6]) {
+    const a = S.run(now, place, 9, heroes, "tired", 20);
+    assert.deepEqual(a, S.run(now, place, 9, heroes, "tired", 20), "the same seed gives the same fights");
+    assert.ok(place.perHero ? a.foes === heroes : a.foes >= heroes && a.foes <= 2 * heroes, `${place.name}: ${a.foes} creatures for ${heroes} heroes`);
+  }
 });

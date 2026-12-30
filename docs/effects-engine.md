@@ -110,11 +110,21 @@ These parts stay labels only. Each needs something the tabletop does not track, 
 
 Test command: `node --test app/tests/conditions-2014.test.js app/tests/token-conditions.test.js`.
 
+## Candy and Tricks
+
+What a hero of a campaign with a candy table has eaten is on its sheet by itself (`app/engine/candy-effects.js`). The campaign ledger stays the record; what each candy gives is read from the campaign's entry for it in `content/collection.json` (`effects`, kind `add`), else from the roll (`content/candy.json`). After every action the sheets are brought in step with the ledger, so a confirmed death or a campaign reset takes the bonus off again.
+
+- **A hero made with the builder** holds each kind of candy as one effect of its build (`candy:<id>`), and everything is worked out from them. When Constitution changes the maximum hit points, the current ones change by as much; a hero at 0 stays at 0.
+- **A hand-filled sheet** has its ability scores (1 to 30), Armor Class, speed and hit points changed; `state.candySheets` keeps by how much, to take exactly that off again. Its attack rolls get the bonus when they are rolled ("effect Candy"), and its critical range counts in the attacks the table makes for it. Numbers somebody typed from an ability score, such as an attack bonus, stay as typed.
+- **Tricks** that were crushed before a fight began are on its hostile creatures: Armor Class and speed where the table plays them, and the attack roll ("effect Tricks"). What they do to ability scores and critical range stays with the DM.
+- **Older games.** Only candy used since the game does this counts (`onSheet` in the ledger). What was eaten before was written on the sheets by hand, and is left alone.
+- **Other games.** A saved hero goes to other games without the candy.
+
 ## Campaign integration
 
 The proposed Halloween candy modifiers, Essence abilities and companion powers are examples of consumers, not hardcoded definitions. The campaign decides scope, eligibility, timing, stacking and removal. Do not interpret engine defaults as approval of unresolved campaign rulings. Party-wide effects require explicit target applications and unique IDs. Equipment changes, concentration loss and death must be routed by the server.
 
-Triggered actions, extra damage dice, healing, rerolls, conditional checks, daily reset policy, per-turn resources, attunement and full action execution remain future work. Live play keeps active effects with the saved game (see above); the DM puts them on from the token card; there are no campaign definitions yet. Earlier foundation branches are not yet present in the inspected main; reconcile the ability resolver with these summaries during integration.
+Triggered actions, extra damage dice, healing, rerolls, conditional checks, daily reset policy, per-turn resources, attunement and full action execution remain future work. Live play keeps active effects with the saved game (see above); the DM puts them on from the token card; there are no campaign definitions yet.
 
 References for later integration: 2014 Player's Handbook chapters 7–11, Dungeon Master's Guide chapters 7–9 and Monster Manual introduction. Public rules data should use licensed SRD 5.1 content (LICENSE-SRD.md); locally supplied books and private catalogs stay outside public commits.
 

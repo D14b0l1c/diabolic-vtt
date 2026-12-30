@@ -33,8 +33,10 @@
     const name = id => names[id] || (sheets.find(s => s.id === id) || {}).name || "a hero";
     const candy = (dm ? c.candyLog : c.recentCandy) || [], ess = (dm ? c.essenceLedger : c.found) || [];
     const count = dm ? (c.essences || []).length : Number(c.essenceCount) || 0;
+    // no longer with the hero who rolled it: a player's view says so, the DM's ledger has the entry itself
+    const gone = r => !!r.gone || (!!r.state && (r.state !== "held" || r.holder !== r.heroId));
     const out = candy.map(r => ({ kind: "candy", id: r.id, at: Number(r.at) || 0, hero: r.heroId, heroName: name(r.heroId), name: r.name, trick: r.kind === "trick",
-      discovery: r.source === "discovery", held: true, restore: !!r.restore, dice: [r.d4 ? "d4 " + r.d4 : "", "d20 " + r.d20, r.d6 ? "d6 " + r.d6 : ""].filter(Boolean).join(" · "), effect: effect(r) }));
+      discovery: r.source === "discovery", held: !gone(r), restore: !!r.restore, dice: [r.d4 ? "d4 " + r.d4 : "", "d20 " + r.d20, r.d6 ? "d6 " + r.d6 : ""].filter(Boolean).join(" · "), effect: effect(r) }));
     ess.forEach((x, i) => out.push({ kind: "essence", id: x.id, at: Number(x.at) || 0, name: x.type, status: x.status, holderName: x.holder ? name(x.holder) : "",
       first: !ess.slice(0, i).some(y => y.type === x.type), count, dm: !!dm, ...(x.use ? { use: x.use } : {}) }));
     return out.sort((a, b) => a.at - b.at);
@@ -79,7 +81,7 @@
       ${picture(candyPicture(card.name), card.name, "card-pic")}<p class="card-title">${e(card.name)}</p>
       <p class="card-line">Rolled by ${e(card.heroName)}${card.dice ? " · " + e(card.dice) : ""}</p>
       <p class="card-line">${card.trick ? (card.effect ? e(card.effect) + " on every monster of later encounters" : "On every monster of later encounters") : e(card.effect || "")}</p>
-      ${card.held ? `<p class="card-line">${card.trick ? "Held: use it to curse the monsters of every later lair." : card.restore ? "Held: feed it to a hero at 0 hit points." : "Held: eat it, or give it to a hero within 5 ft."}</p>` : ""}</div>`;
+      ${card.held ? `<p class="card-line">${card.trick ? "Held: use it to curse the monsters of every later lair." : card.restore ? "Held: feed it to a hero at 0 hit points." : "Held: eat it, or give it to a hero within 5 ft."}</p>` : card.held === false ? `<p class="card-line">Already used or given away.</p>` : ""}</div>`;
     const status = STATUS[card.status] || card.status;
     const who = card.holderName ? (card.status === "bottled" ? "Carried by " : card.status === "absorbed" ? "Absorbed by " : "") + card.holderName : "";
     return `<div class="card-face essence ${e(card.status)}"><p class="card-head">${card.reveal === false ? "Essence" : card.first ? "Essence Discovered" : "Additional Essence Acquired"}</p>

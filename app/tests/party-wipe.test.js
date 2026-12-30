@@ -9,6 +9,7 @@ const path = require("node:path");
 const Fight = require("../client/fight.js");
 const { HALL, OTHER, serve, fixture, sheet, until } = require("./darkness-kit");
 const { actionHeaders, fetchTimed, forgetDM } = require("./server-test-kit");
+const { diceEnv } = require("./seeded-dice.js");
 
 const FAST = { AUTO_STEP_MS: "100", AUTO_GONE_MS: "300", AUTO_ANSWER_MS: "1200", AUTO_TURN_MS: "1500", AUTO_WIPE_MS: "800" };
 const A = "hero-00a", B = "hero-00b";
@@ -76,7 +77,8 @@ test("a road fight that beats everybody ends by itself and the party is carried 
 });
 
 test("death saves go on by themselves when everybody is down in a fight, until the fight is over", async t => {
-  const f = await road(t, (saved, hero) => { for (const id of [A, B]) Object.assign(hero(id), { hp: 1, ac: 1 }); }, { AUTO_WIPE_MS: "600000" });
+  const f = await road(t, (saved, hero) => { for (const id of [A, B]) Object.assign(hero(id), { hp: 1, ac: 1 }); }, { AUTO_WIPE_MS: "600000",
+    ...diceEnv(1, { 20: 15 }) }); // a 20 gets a hero up, and the monster beats them down again: a run of those lasts longer than the test
   await f.play();
   await until("both are safe or fallen", () => [A, B].every(id => { const h = f.hero(id), d = h.death || {}; return h.hp <= 0 && (d.s >= 3 || d.f >= 3); }) && f.chat().some(x => /The fight is over/.test(x)), 60000);
   assert.ok(f.chat().some(x => x === "Hero A: death save") && f.chat().some(x => x === "Hero B: death save"));

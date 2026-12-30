@@ -126,7 +126,12 @@ async function table(t, { items = RELICS, sheets = {}, env = {} } = {}) {
     const npc = await f.eldrivar(i);
     const option = npc.options.find(o => o.label.startsWith(label));
     assert.ok(option, label + " is offered: " + JSON.stringify(npc.options.map(o => o.label)));
-    return f.send(i, { type: "npcDo", npcId: npc.id, key: option.key });
+    const reply = await f.send(i, { type: "npcDo", npcId: npc.id, key: option.key });
+    // (the campaign warns once before the Rite: the hero who chose it is asked, and goes on)
+    if (!/^A hard fight comes next\./.test(reply.message || "")) return reply;
+    const ask = await until("asked before the hard fight", () => { const x = (f.state(i).fightAsk || {}).exit; return x && x.options.some(o => o.key === "go") && x; });
+    assert.deepEqual(ask.options.map(o => o.label), ["Go on", "Rest first", "Not yet"]);
+    return f.send(i, { type: "exitAnswer", id: ask.id, key: "go" });
   };
   return f;
 }
@@ -185,7 +190,10 @@ test("with no DM the hidden stair opens, the walk back works, and the Rite, the 
   // would keep the fight on, and the ashes are laid out only when it is over)
   for (const k of (await savedNow(f.base, f.file)).tokens.filter(k => k.map === throne && k.kind === "monster")) await dmOnce(f.base, { type: "update", id: k.id, hp: 0 });
   await f.walk(0, f.token(0).x, f.token(0).y);
-  const where = await until("the ashes are there", () => ((f.state(1).playerThings || {}).markers || [])[0]);
+  const where = await until("the ashes are there", () => ((f.state(1).playerThings || {}).markers || [])[0]).catch(async e => {
+    const now = await savedNow(f.base, f.file); // how the server has the room: the next one to read this need not guess
+    throw Error(e.message + " " + JSON.stringify({ tokens: now.tokens.filter(k => k.map === throne).map(k => [k.name, k.kind, k.hp, k.hidden ? "hidden" : "seen", k.x, k.y]), init: now.init[throne], owed: now.winOwed, things: now.things, storyNow: f.state().storyNow, playerThings: IDS.map((_, i) => f.state(i).playerThings), chat: now.chat.slice(-25).map(c => c.text || c.label) }));
+  });
   await f.path(1, where.x, where.y);
   const marker = await until("the ashes are in reach", () => ((f.state(1).playerThings || {}).markers || []).find(m => m.tokenId));
   assert.match((await f.send(1, { type: "thingTake", map: throne, handle: marker.handle, tokenId: marker.tokenId })).message, /Ashes of the First Winter is yours/);

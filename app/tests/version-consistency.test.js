@@ -55,7 +55,7 @@ test("the Compose image tag, build argument and label of every game service are 
       }
     }
     assert.ok(service.includes(`- ${name}-data:/data`), name + ": its own data volume");
-    assert.match(compose, new RegExp("^  " + name + "-data:\\n    name: " + name + "-data$", "m"), name + ": the volume is named, so a rebuilt container finds its game");
+    assert.match(compose, new RegExp("^  " + name + "-data:\\n(?:    #.*\\n)*    name: \\$\\{DVTT_DATA_VOLUME:-" + name + "-data\\}$", "m"), name + ": the volume is named, so a rebuilt container finds its game, unless a restored one is chosen");
     // no other hand-kept number for the app
     assert.deepEqual([...service.matchAll(/\b\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?\b/g)].map(m => m[0]).filter(v => v !== VERSION), [], "another version in the " + name + " service");
   });
@@ -68,7 +68,7 @@ test("the Dockerfile copies package.json, checks the version it is told and labe
   assert.match(docker, /^RUN APP_BUILD="\$GIT_COMMIT" node -e "require\('\.\/version\.js'\)\.checkBuild\(\)"$/m);
   assert.match(docker, /org\.opencontainers\.image\.version="\$APP_VERSION"/);
   assert.match(docker, /org\.opencontainers\.image\.revision="\$GIT_COMMIT"/);
-  assert.match(docker, /org\.opencontainers\.image\.licenses="MIT"/);
+  assert.match(docker, /org\.opencontainers\.image\.licenses="MIT AND CC-BY-4\.0 AND CC-BY-NC-4\.0"/);
   assert.match(docker, /^ENV .*\bAPP_VERSION=\$APP_VERSION APP_BUILD=\$GIT_COMMIT\b/m);
   // the check comes before the image is finished: after the COPY lines, before CMD
   assert.ok(docker.indexOf("checkBuild") > docker.indexOf("COPY catalogs") && docker.indexOf("checkBuild") < docker.indexOf("CMD "));

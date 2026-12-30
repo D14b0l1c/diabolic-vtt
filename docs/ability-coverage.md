@@ -149,7 +149,7 @@ House rule: a falling hero may try to tumble (Acrobatics, 15 or more) to halve t
 | subclass:rogue:thief | Thief's Reflexes | automatic |  |
 | class:sorcerer | Spellcasting | automatic |  |
 | class:sorcerer | Font of Magic | button |  |
-| class:sorcerer | Metamagic | button | quickened, empowered, twinned and heightened; careful, distant, extended and subtle change nothing here |
+| class:sorcerer | Metamagic | button | careful, quickened, empowered, twinned and heightened; distant, extended and subtle change nothing here |
 | class:sorcerer | Sorcerous Restoration | automatic |  |
 | subclass:sorcerer:draconic-bloodline | Dragon Ancestor | automatic |  |
 | subclass:sorcerer:draconic-bloodline | Draconic Resilience | automatic |  |

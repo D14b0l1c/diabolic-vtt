@@ -23,7 +23,7 @@ const skip = !fs.existsSync(dir) && "the Winter Wonderland creature profiles are
 const files = skip ? [] : fs.readdirSync(dir).filter(f => f.endsWith(".json")).sort();
 const raws = files.map(f => JSON.parse(fs.readFileSync(path.join(dir, f), "utf8")));
 // the balance ruling of 2026-12-23 marks the profiles it changed with its date
-const RULED = raws.some(r => r.name === "Hollow Spirit" && r.statsFrozen === "2026-12-23");
+const RULED = raws.some(r => r.name === "Hollow Spirit" && r.statsFrozen >= "2026-12-23");
 const profiles = raws.map(r => Profiles.check(r, m => { throw Error(m); }));
 const byName = name => profiles.find(p => p.name === name);
 const urlOf = rel => "/content/" + encodeURI(rel);
@@ -103,9 +103,10 @@ test("the Corrupted Elf by level: 7 + 4L hit points, AC 12 + L/5, +2 initiative,
   for (let L = 1; L <= 20; L++) {
     const s = Profiles.stats(elf, L, { form: "fire" });
     const low = L >= 5 && L <= 8; // the balance row of 2026-12-22
-    assert.deepEqual([s.hp, s.ac, s.init], [low ? 24 : 7 + 4 * L, 12 + Math.floor(L / 5), 2], "level " + L);
+    const smoothed = { 8: 28, 9: 33, 10: 39, 11: 46, 12: 53 }; // 2026-12-28
+    assert.deepEqual([s.hp, s.ac, s.init], [smoothed[L] || (low ? 24 : 7 + 4 * L), 12 + Math.floor(L / 5), 2], "level " + L);
     assert.equal(s.pools["Corruption charges"].start, L >= 9 ? 2 : 1, "charges at level " + L);
-    if (low) assert.deepEqual([s.atk, s.dc, s.attacks, s.attackList[0].expr, s.spells.maxSpellLevel], [5, 12, 2, "1d6+1", 0], "level " + L);
+    if (low) assert.deepEqual([s.atk, s.dc, s.attacks, s.attackList[0].expr, s.spells.maxSpellLevel], [5, 12, 2, L === 8 ? "1d6+2" : "1d6+1", 0], "level " + L);
     assert.equal(s.pools["Spell points"].start, points(L), "spell points at level " + L);
     assert.equal(s.spells.dc, 8 + s.pb + s.spells.modifier, "spell save DC at level " + L);
     assert.equal(s.spells.attack, s.pb + s.spells.modifier, "spell attack at level " + L);
@@ -303,7 +304,7 @@ test("the Corrupted Elf's charges, spell points, used powers and temporary hit p
   await g.ok({ type: "update", id, hidden: false }); await settle();
   await g.ok({ type: "initRoll", map: map.url }); await settle();
   let tok = g.token(id);
-  assert.deepEqual([tok.stat.L, tok.hpMax, tok.ac, tok.stat.pools], [9, 43, 13, { "Spell points": 7, "Corruption charges": 2 }].map((v, i) => i === 3 ? { ...tok.stat.pools, ...v } : v));
+  assert.deepEqual([tok.stat.L, tok.hpMax, tok.ac, tok.stat.pools], [9, 33, 13, { "Spell points": 7, "Corruption charges": 2 }].map((v, i) => i === 3 ? { ...tok.stat.pools, ...v } : v));
   assert.equal(g.dm.state().init[map.url].order.find(e => e.tokenId === id).mod, 2);
 
   // a power of this form, a spell of this form, temporary hit points
@@ -321,7 +322,7 @@ test("the Corrupted Elf's charges, spell points, used powers and temporary hit p
   await g.ok({ type: "update", id, hp: tok.hp - 6 }); await g.ok({ type: "move", id, ...mid(b) }); await settle(250);
   tok = g.token(id);
   assert.equal(tok.form.tag, b.tag, "the elf changed form");
-  assert.deepEqual([tok.stat.L, tok.hp, tok.hpMax, tok.stat.pools["Corruption charges"], tok.stat.pools["Spell points"], tok.stat.used, tok.temp], [9, 37, 43, 1, 5, { [first.name]: 1 }, 5]);
+  assert.deepEqual([tok.stat.L, tok.hp, tok.hpMax, tok.stat.pools["Corruption charges"], tok.stat.pools["Spell points"], tok.stat.used, tok.temp], [9, 27, 33, 1, 5, { [first.name]: 1 }, 5]);
   const there = Profiles.tokenStats(tok, elf), next = there.powers.find(w => w.level === 5 && w.cost);
   assert.notEqual(there.attackList[0].name, here.attackList[0].name, "the new form's attack");
   await g.ok({ type: "monsterPower", tokenId: id, power: next.name }); await settle(60);
@@ -335,7 +336,7 @@ test("the Corrupted Elf's charges, spell points, used powers and temporary hit p
   assert.deepEqual(Object.keys(tok.stat.used).sort(), [first.name, next.name].sort());
   // temporary hit points take damage first
   await g.ok({ type: "encounterHP", map: map.url, tokenId: id, mode: "damage", amount: 7 }); await settle(60);
-  assert.deepEqual([g.token(id).hp, g.token(id).temp], [35, undefined]);
+  assert.deepEqual([g.token(id).hp, g.token(id).temp], [25, undefined]);
   // the attack carries the form's name and type
   const rec = await g.attack(map.url, id, "hero-test01");
   assert.deepEqual([rec.L, rec.attackName, rec.damageType], [9, here.attackList[0].name, here.attackList[0].damageType]);

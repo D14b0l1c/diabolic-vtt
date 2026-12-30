@@ -1,6 +1,6 @@
 # Contributing to Diabolic VTT
 
-By contributing original material you agree that software changes are licensed under MIT (`LICENSE`) and original campaign content under CC BY-NC 4.0 (`LICENSE-CONTENT`). SRD-derived material stays under CC BY 4.0 and keeps the attribution in `LICENSE-SRD.md`, also when it is embedded in software. Contribute only material you have the right to share under these terms. Every new image is original artwork created for this project and gets a row in `ASSET-LICENSES.md` (folder, count, subject, how it was made, license); a new third-party component is listed in `THIRD-PARTY-NOTICES.md`. Use only rules material from the official System Reference Document 5.1 (`LICENSE-SRD.md` names the source).
+By contributing original material you agree that software changes are licensed under MIT (`LICENSE`) and original campaign content, the monsters in `app/monster-profiles/` too, under CC BY-NC 4.0 (`LICENSE-CONTENT`). SRD-derived material stays under CC BY 4.0 and keeps the attribution in `LICENSE-SRD.md`, also when it is embedded in software. Contribute only material you have the right to share under these terms. Every new image is original artwork created for this project and gets a row in `ASSET-LICENSES.md` (folder, count, subject, how it was made, license); a new third-party component is listed in `THIRD-PARTY-NOTICES.md`. Use only rules material from the official System Reference Document 5.1 (`LICENSE-SRD.md` names the source).
 
 Contributions are welcome to both campaign content and the tabletop application. Begin with the [campaign authoring guide](docs/campaign-authoring.md) and [architecture guide](docs/architecture.md).
 
@@ -53,12 +53,14 @@ While working, run the tests for the area you changed (for example `node --test 
 
 Every pull request and every push to main runs `.github/workflows/ci.yml`, and it also runs every night. A pull request is ready to merge only when every required job is green:
 
-- Node 22, 24 and 26: the regression suite, then the startup smoke test.
+- Node 22, 24 and 26: the regression suite, the storage suite, then the startup smoke test.
+- Node 24, in three parts: every test that starts a server, with the server [playing from the database](docs/engineering/sqlite-foundation.md#playing-from-the-database).
 - Python 3.11, 3.12, 3.13 and 3.14 on Linux, and 3.14 on Windows: the publication tool tests.
+- The database on Windows (Node 24): the storage suite, then the [way to the database and back](docs/engineering/switching-to-the-database.md) in PowerShell.
 - The security suite and the performance suite, each one file at a time ([system acceptance plan](docs/system-acceptance-plan.md)).
 - The assurance gate: no test in those suites is skipped, and every `todo` test names an open finding of the plan.
 - Campaign integrity: the Halloween campaign's Devil's Die doors, room setups and pictures, candy and Essence cards and links all resolve, and a repeat publication keeps the whole structure ([Halloween test plan](docs/halloween-test-plan.md)).
-- The container build and smoke test (on Node 26, the image's runtime): the image is built with the commit, started on a throwaway volume, `GET /api/health` must answer and `GET /api/version` must report the version and the commit, and the image's own health check must turn healthy.
+- The container build and smoke test (on Node 26, the image's runtime): the image is built with the commit, started on a throwaway volume, `GET /api/health` must answer and `GET /api/version` must report the version and the commit, and the image's own health check must turn healthy. The [release files](docs/release-downloads.md) are made as a draft and checked, and the same image is started with one of their campaign ZIPs, with none, and with the full download's. The [installer](docs/installer.md) in the image changes the campaigns of a temporary folder and goes back. Then the Docker part of [Switching to the database](docs/engineering/switching-to-the-database.md) is done from start to finish with the commands of that page.
 
 The endurance job (a 15 000-action session, the performance suite three times in a row, and the Halloween play-through five times side by side) runs only on the nightly schedule or when started by hand. It is not a merge check; a failure is investigated and recorded as a finding in the system acceptance plan.
 
@@ -67,13 +69,16 @@ Python 3.15 also runs, marked "allowed to fail": its result is shown but does no
 | CI job | Local command |
 |---|---|
 | Node 22, 24 and 26 tests | `node --test app/tests/*.test.js` |
+| Tests on the database | `node app/tests/on-database/run.js`, or a part of them with `--part 1/3` |
 | Startup smoke test (no container) | `node tools/ci/smoke-health.js --server` |
 | Publication tool tests (Python 3.11 to 3.14 on Linux and 3.14 on Windows; 3.15 runs too, allowed to fail) | `python -I -m unittest discover -s tools/tests -v` |
+| Database on Windows | `node --test --test-concurrency=4 app/tests/storage/*.test.js`, and `./tools/ci/database-switch.ps1` in a throwaway checkout |
 | Security suite | `node --test --test-concurrency=1 app/tests/security/*.test.js` |
 | Performance suite | `node --test --test-concurrency=1 app/tests/performance/*.test.js` (on a quiet machine: the targets are timings) |
 | Assurance gate | `node tools/ci/assurance-gate.js` |
 | Campaign integrity | `node --test app/tests/campaign-integrity.test.js app/tests/die-numbered-lairs.test.js app/tests/shipped-room-setups.test.js app/tests/halloween-maps.test.js app/tests/halloween-game-concepts.test.js`, `python -I tools/validate_public.py campaigns/halloween-haunted-mansion` and `python -I -m unittest discover -s tools/tests -p test_export_public.py -v` |
 | Container build and smoke test | `docker build --build-arg GIT_COMMIT=<first 12 characters of the commit> --build-context licenses=. -t diabolic-vtt:local-check app` from the repository root, run it on a spare port with a throwaway volume, then `node tools/ci/smoke-health.js --url http://127.0.0.1:<port> --expect-build <the same 12 characters>` |
+| The way to the database and back, with Docker | `node tools/ci/docker-switch.js` (about two minutes, port 30000; it does nothing when an installation is there, and removes what it made) |
 | Endurance (nightly, not a merge check) | `ENDURANCE_ACTIONS=15000 node --test --test-concurrency=1 app/tests/security/long-session.test.js`, then the performance suite three times |
 
 A failing test fails its job. Jobs marked "allowed to fail" show their result without blocking a merge; each becomes required once its toolchain upgrade lands. Each job's summary names the commit it tested. `tools/ci/smoke-health.js` waits for `GET /api/health` to answer 200 with `"ok": true` and checks `GET /api/version` (with `--expect-build`, that it reports that commit); it exits 1 if the server is not healthy in time.

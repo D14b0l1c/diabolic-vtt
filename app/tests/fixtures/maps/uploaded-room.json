@@ -1,0 +1,80 @@
+{
+  "version": 1,
+  "map": "/map-uploads/fixture-Cellar.png",
+  "vision": {
+    "ambient": "bright",
+    "walls": [
+      {
+        "a": {
+          "x": 0.5125,
+          "y": 0
+        },
+        "b": {
+          "x": 0.5125,
+          "y": 0.6125
+        }
+      },
+      {
+        "a": {
+          "x": 0.5125,
+          "y": 0.7125
+        },
+        "b": {
+          "x": 0.5125,
+          "y": 1
+        }
+      }
+    ],
+    "doors": [
+      {
+        "a": {
+          "x": 0.5125,
+          "y": 0.6125
+        },
+        "b": {
+          "x": 0.5125,
+          "y": 0.7125
+        },
+        "state": "open"
+      }
+    ],
+    "windows": [],
+    "lights": []
+  },
+  "doorIds": [
+    "cellar-door"
+  ],
+  "lightIds": [],
+  "grid": {
+    "squareSizePx": 40,
+    "offsetXPx": 10,
+    "offsetYPx": 5
+  },
+  "terrain": [
+    {
+      "points": [
+        {
+          "x": 0.1125,
+          "y": 0.1125
+        },
+        {
+          "x": 0.3125,
+          "y": 0.1125
+        },
+        {
+          "x": 0.3125,
+          "y": 0.3125
+        },
+        {
+          "x": 0.1125,
+          "y": 0.3125
+        }
+      ],
+      "label": "Loading platform",
+      "difficultTerrain": false,
+      "obscured": false,
+      "hazard": false,
+      "elevation": 5
+    }
+  ]
+}

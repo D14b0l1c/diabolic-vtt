@@ -207,3 +207,23 @@ test("exploration and the movement ledger survive a backup and a restore", async
   // the reset's own backup is listed as one
   assert.ok((await f.list()).some(x => x.kind === "before-reset" && /^state-before-reset-/.test(x.id)));
 });
+
+test("a saved game with a damaged Devil's Die roll or list entry is restored without it, and players can still join", async t => {
+  const f = await game(t);
+  const whole = JSON.parse(await savedNow(f));
+  for (const [what, damage] of [["the Devil's Die roll", { expedition: {} }], ["the Devil's Die roll", { expedition: { round: 2, dest: [{ n: 4 }] } }], ["a chat line", { chat: [...whole.chat, null] }],
+    ["a group sent out", { sent: [null] }], ["a roll asked for", { encounterRolls: [null] }]]) {
+    const r = await f.post("/api/v1/game/backups/import", JSON.stringify({ ...whole, ...damage }), f.dm);
+    assert.equal(r.status, 201, await r.clone().text());
+    const { id, warnings } = await r.json();
+    assert.ok(warnings.some(w => /could not be used and was left out/.test(w)), what + " is said to be left out: " + JSON.stringify(warnings));
+    assert.equal((await f.restore(id)).status, 200);
+    const player = await f.screen("player", "Player One"); // without the repair the join fails here
+    assert.equal(player.hello.type, "hello", what);
+    player.res.destroy();
+    const now = JSON.parse(saved(f));
+    assert.equal(now.expedition, null);
+    assert.ok([...now.chat, ...now.sent, ...now.encounterRolls].every(x => x && typeof x === "object"));
+    assert.ok(now.chat.some(m => m.text === "before the backup"), "the rest of the game is kept");
+  }
+});

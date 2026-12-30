@@ -1,6 +1,8 @@
 "use strict";
 // SRD 5.1 class mechanics, represented as original structured data.
 // Attribution: LICENSE-SRD.md. Feature labels are not executable effects.
+// A class made at home is known here only inside within(build, ...): homebrew-class.js.
+const Homebrew=require("./homebrew-class");
 const asi=[4,8,12,16,19];
 const allSkills=["Acrobatics","Animal Handling","Arcana","Athletics","Deception","History","Insight","Intimidation","Investigation","Medicine","Nature","Perception","Performance","Persuasion","Religion","Sleight of Hand","Stealth","Survival"];
 // Entries: hit die, saves, armor, weapons, skill count/options, subclass
@@ -36,6 +38,7 @@ const features={
 const fullSlots=[[],[2],[3],[4,2],[4,3],[4,3,2],[4,3,3],[4,3,3,1],[4,3,3,2],[4,3,3,3,1],[4,3,3,3,2],[4,3,3,3,2,1],[4,3,3,3,2,1],[4,3,3,3,2,1,1],[4,3,3,3,2,1,1],[4,3,3,3,2,1,1,1],[4,3,3,3,2,1,1,1],[4,3,3,3,2,1,1,1,1],[4,3,3,3,3,1,1,1,1],[4,3,3,3,3,2,1,1,1],[4,3,3,3,3,2,2,1,1]];
 const halfSlots=[[],[],[2],[3],[3],[4,2],[4,2],[4,3],[4,3],[4,3,2],[4,3,2],[4,3,3],[4,3,3],[4,3,3,1],[4,3,3,1],[4,3,3,2],[4,3,3,2],[4,3,3,3,1],[4,3,3,3,1],[4,3,3,3,2],[4,3,3,3,2]];
 function getClass(id){
+ const own=Homebrew.local(id);if(own)return Homebrew.record(own);
  if(!Object.hasOwn(specs,id))throw new RangeError("Unknown class");
  const [hitDie,saves,armor,weapons,skillCount,skills,subclassLevels,casting,spellAbility,asiLevels]=specs[id];
  const words=s=>s?s.split(" "):[];
@@ -46,13 +49,14 @@ function getClass(id){
 }
 function classProgress(id,level){
  if(!Number.isInteger(level)||level<1||level>20)throw new RangeError("Invalid class level");
- const c=getClass(id);
+ const c=getClass(id),own=Homebrew.local(id),names=own?Homebrew.byLevel(own.featuresByLevel):null;
  const progression=Array.from({length:level},(_,i)=>{
- const n=i+1;return {level:n,features:(features[id][n]||"").split("|").filter(Boolean),asi:c.asiLevels.includes(n),subclassFeature:c.subclassLevels.includes(n),subclassChoice:n===c.subclassLevels[0]};
+ const n=i+1;return {level:n,features:names?names[n]||[]:(features[id][n]||"").split("|").filter(Boolean),asi:c.asiLevels.includes(n),subclassFeature:c.subclassLevels.includes(n),subclassChoice:n===c.subclassLevels[0]};
  });
  const slots=c.casting==="full"?fullSlots[level]:c.casting==="half"?halfSlots[level]:[];
  const pact=c.casting==="pact"?{count:level===1?1:level<11?2:level<17?3:4,slotLevel:Math.min(5,Math.ceil(level/2)),recovery:"short-or-long-rest"}:null;
  return {...c,level,progression,spellSlots:[...slots],pactSlots:pact};
 }
 function listClasses(){return Object.keys(specs).map(getClass);}
-module.exports={getClass,listClasses,classProgress};
+const isClass=id=>typeof id==="string"&&(Object.hasOwn(specs,id)||!!Homebrew.local(id));
+module.exports={getClass,listClasses,classProgress,isClass,within:Homebrew.within,local:Homebrew.local,fromEntry:Homebrew.fromEntry};

@@ -1,6 +1,8 @@
 "use strict";
 const fs = require("node:fs");
 const path = require("node:path");
+const Rulesets = require("./rulesets.js");
+const Contract = require("./content-contract.js");
 const FEATURES = Object.freeze(["dynamicLighting","individualFog","interactiveDoors","dynamicScaling","splitParty","campaignClock","devilsDie","tricksOrTreats","essence","finalProgression"]);
 const slug = /^[a-z0-9][a-z0-9-]{0,79}$/;
 const AUDIENCES = Object.freeze(["dm","players"]);
@@ -130,9 +132,25 @@ function visionAtStart(v, warn) {
   if (v === undefined || typeof v === "boolean") return v === true;
   warn("visionAtStart is neither true nor false; vision starts switched off."); return false;
 }
-// warn(message): told of each extra note, navigation map or library entry left out (the rest of the manifest is all or nothing).
+// campaign.json "collections": [{ source, versions?, required? }]: the content collections the campaign needs or suggests. It owns
+// none of them. The content contract has the rules; a row it refuses is left out with one warning. Whether they are there is
+// for engine/campaign-collections.js to say.
+function collections(list, warn) {
+  const { collections: rows, findings } = Contract.checkCollections(list), told = new Set();
+  for (const f of findings) {
+    const [, i] = f.path.match(/^\/collections\/(\d+)/) || [];
+    if (i === undefined) { warn(`collections: ${f.message}${f.severity === "error" ? " No collection was read from it." : ""}`); continue; }
+    if (told.has(i)) continue;
+    const refused = findings.find(x => x.severity === "error" && (x.path + "/").startsWith(`/collections/${i}/`));
+    if (refused) told.add(i);
+    const source = record(list[i]) && typeof list[i].source === "string" ? ` ("${list[i].source.slice(0, 80)}")` : "";
+    warn(`collections entry ${Number(i) + 1}${source}${refused ? " was left out" : ""}: ${(refused || f).message}`);
+  }
+  return rows;
+}
+// warn(message): told of each extra note, navigation map, library entry or collection left out (the rest of the manifest is all or nothing).
 function normalizeManifest(v, warn = () => {}) {
-  if (!record(v) || v.version !== 1 || v.ruleset !== "5e-2014") throw new TypeError("Unsupported campaign manifest");
+  if (!record(v) || v.version !== 1 || !Rulesets.isSupported(v.ruleset)) throw new TypeError("Unsupported campaign manifest");
   if (typeof v.id !== "string" || !slug.test(v.id)) throw new TypeError("Invalid campaign id");
   if (typeof v.title !== "string" || !v.title.trim() || v.title.length > 120) throw new TypeError("Invalid campaign title");
   if (!record(v.features)) throw new TypeError("Expected feature configuration");
@@ -141,6 +159,7 @@ function normalizeManifest(v, warn = () => {}) {
     extraNotes:extraNotes(v.extraNotes, warn), navigationMaps:navigationMaps(v.navigationMaps, warn), library:library(v.library, warn),
     creatureForms:require("./creature-forms.js").normalize(v.creatureForms, warn), // creatures with forms (engine/creature-forms.js)
     visionAtStart:visionAtStart(v.visionAtStart, warn),
+    ...(v.collections === undefined || v.collections === null ? {} : {collections:collections(v.collections, warn)}), // only when the campaign has the field
     ...(v.hideMapNumbers === true ? {hideMapNumbers:true} : {})}; // players see a map's name without its file number
 }
 function loadManifest(root, warn) {
@@ -174,4 +193,9 @@ function switchedOff(manifest, action) {
   const feature = featuresOf(action).find(f => manifest.features[f] !== true);
   return feature ? { feature, label: FEATURE_LABELS[feature] } : null;
 }
-module.exports = {FEATURES, featuresOf, switchedOff, FEATURE_ACTIONS, AUDIENCES, DEFAULT_NOTE_GROUP, notePathProblem, picturePathProblem, normalizeManifest, loadManifest};
+// The campaign.json of a pack that has none (the Halloween campaign), for a copy or a ZIP of it, which need one. It says how such
+// a pack plays: every feature on, and a new game starts with vision on (server.js visionAtStart).
+function unwritten({ id, title, description = "", schemaVersion = 1 }) {
+  return { version: 1, ruleset: Rulesets.DEFAULT, id, title, ...(description ? { description } : {}), schemaVersion, status: "published", visionAtStart: true, features: Object.fromEntries(FEATURES.map(k => [k, true])) };
+}
+module.exports = {FEATURES, unwritten, featuresOf, switchedOff, FEATURE_ACTIONS, AUDIENCES, DEFAULT_NOTE_GROUP, notePathProblem, picturePathProblem, normalizeManifest, loadManifest};

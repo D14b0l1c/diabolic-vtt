@@ -12,8 +12,13 @@ const Builder = (() => {
   let B = null;                    // the open draft: { sheet, build, derived, step, steps, ui, ... }
   const engine = () => (typeof DiabolicEngine === "undefined" ? null : DiabolicEngine);
   const STORY_KEYS = Object.keys(SheetSync.STORY).filter(k => k !== "background" && k !== "profs"); // the story boxes somebody types; those two come from the build
-  const json = async url => { const r = await fetch(url); if (!r.ok) throw new Error(url + " answered " + r.status); return r.json(); };
-  const listUrl = kind => `/api/rules-catalog?kind=${kind}${isDM() ? "&role=dm" : ""}`;
+  // the screen's connection goes with it: on a table with a DM passphrase, only the DM's screen is given the DM's own entries
+  const json = async url => { const r = await fetch(url, { headers: typeof connection === "string" && connection ? { "X-Connection": connection } : {} }); if (!r.ok) throw new Error(url + " answered " + r.status); return r.json(); };
+  const listUrl = kind => `/api/rules-catalog?kind=${kind}&replaced=1${isDM() ? "&role=dm" : ""}`;
+  // The option lists and entries: the server's, or on a page with no game the page's own (characters-host.js BuilderLists).
+  const lists = typeof BuilderLists === "undefined" ? null : BuilderLists;
+  const optionsOf = async kind => (lists ? lists.options(kind) : (await json(listUrl(kind))).options);
+  const entryOf = id => (lists ? lists.entry(id) : json(`/api/rules-catalog/entry?id=${encodeURIComponent(id)}${isDM() ? "&role=dm" : ""}`));
   function recontext() {
     const extras = engine().buildSheet.EXTRA_KINDS.flatMap(k => data.options[k].filter(o => o.source !== "srd"));
     data.ctx = { catalogs: engine().buildSheet.catalogsFor(data.srd, extras), lists: data.options, options: data.options };
@@ -22,7 +27,7 @@ const Builder = (() => {
     if (data) return Promise.resolve(data);
     if (!loading) loading = (async () => {
       if (!engine()) throw new Error("The rules engine did not load.");
-      const [files, lists] = await Promise.all([Promise.all(SRD_FILES.map(f => json("/srd/" + f + ".json"))), Promise.all(LIST_KINDS.map(k => json(listUrl(k)).then(x => x.options)))]);
+      const [files, lists] = await Promise.all([Promise.all(SRD_FILES.map(f => json("/srd/" + f + ".json"))), Promise.all(LIST_KINDS.map(optionsOf))]);
       data = { srd: Object.fromEntries(SRD_FILES.map((f, i) => [f, files[i]])), options: Object.fromEntries(LIST_KINDS.map((k, i) => [k, lists[i]])) };
       recontext();
       return data;
@@ -32,7 +37,7 @@ const Builder = (() => {
   // somebody added, changed or removed a custom entry: fetch that list again, here and on every other screen
   async function catalogChanged(kind) {
     if (!data || !LIST_KINDS.includes(kind)) return;
-    try { data.options[kind] = (await json(listUrl(kind))).options; recontext(); } catch { return; }
+    try { data.options[kind] = await optionsOf(kind); recontext(); } catch { return; }
     if (B && !document.querySelector("#bdForm")) render();
   }
   let lastDerived = { key: "", ctx: null, derived: null }; // the sheet asks for the same build many times while it draws
@@ -62,7 +67,10 @@ const Builder = (() => {
 
   // ---------- opening ----------
   // Quick or guided: asked whenever a new character is started. `quick` runs the flow that was there before, unchanged.
+  // A server that offers no guided builder (capabilities.js) goes straight to the quick way, so nobody is left without a hero.
+  const offered = () => typeof Capabilities !== "object" || Capabilities.on("characters");
   function choose(quick, guided) {
+    if (!offered()) return quick();
     const box = document.createElement("div"); box.id = "wiz";
     box.innerHTML = `<div class="tm-card"><h2>New character</h2>
       <button type="button" class="mh-big go" data-how="quick">Quick<small>Pick a class and play in a minute. The numbers are filled in for a level 1 hero.</small></button>
@@ -134,11 +142,12 @@ const Builder = (() => {
     const s = { ...B.sheet, ...B.story, ...legacy, name: (typed || "").trim() || B.sheet.name || "", hp: legacy.hpMax, temp: 0, death: { s: 0, f: 0 },
       classes: d.classes.map(c => ({ classId: c.id, level: c.level })), build: B.build };
     const pages = StandardSheet.pages(s, d.spells.length > 0);
-    return StandardSheet.html(s, { esc, preview: true, storyKeys: STORY_KEYS, page: B.ui.page, pageList: pages, prof: d.proficiencyBonus,
+    return StandardSheet.html(s, { esc, preview: true, storyKeys: storyKeys(), page: B.ui.page, pageList: pages, prof: d.proficiencyBonus,
       bonus: key => { const [kind, arg] = key.split(":"); return HeroCues.derivedBonus(s, kind, arg); },
       slots: { player: B.sheet.owner || (isDM() ? "" : me.name), picture: typeof heroPic === "function" ? heroPic(s, "ss-pic") : "",
         castClass: Object.keys(d.spellcasting.classes).map(C.title).join(" / "), spellBook: StandardSheet.spellBook(S.book(d, {}), esc, false) } });
   }
+  const storyKeys = () => (B.rebuild ? STORY_KEYS : [...STORY_KEYS, "notes"]); // a rebuild copies the old sheet into the notes itself
   const groupsOf = step => C.groups(B.build, B.derived, data.ctx).filter(g => g.step === step);
   const drawGroups = step => groupsOf(step).map(C.groupHtml).join("");
   const select = (attrs, options, value) => `<select ${attrs} class="bd-select">${options.map(([v, label]) => `<option value="${esc(v)}"${String(v) === String(value) ? " selected" : ""}>${esc(label)}</option>`).join("")}</select>`;
@@ -151,15 +160,15 @@ const Builder = (() => {
   const DRAW = {
     race: () => drawGroups("race"),
     class() {
-      const rows = C.classRows(B.build, B.derived), all = C.classOptions(B.build, B.derived), single = rows.length === 1, total = B.build.advancement.length;
+      const rows = C.classRows(B.build, B.derived), all = C.classOptions(B.build, B.derived, data.ctx), single = rows.length === 1, total = B.build.advancement.length;
       return `<div class="bd-group"><h4>${single ? "Your class" : "Your classes"}</h4><p class="hint">Your class is what your hero does: it sets hit points, what you are trained with and the features you gain at each level.</p>
-        ${single ? select(`data-first-class="${esc(rows[0].classId)}"`, all.map(c => [c.id, c.name]), rows[0].classId) + `<p class="bd-gives"><b>${esc(rows[0].name)} gives:</b> ${esc(C.classHint(rows[0].classId))}</p>` : ""}
+        ${single ? select(`data-first-class="${esc(rows[0].classId)}"`, all.map(c => [c.id, c.name]), rows[0].classId) + `<p class="bd-gives"><b>${esc(rows[0].name)} gives:</b> ${esc(C.classHint(rows[0].classId, B.build))}</p>` : ""}
         ${rows.map(r => `<div class="bd-level"><span><b>${esc(r.name)}</b> level ${esc(r.level)}${r.subclassName ? ` <small>${esc(r.subclassName)}</small>` : r.level < r.subclassAt ? ` <small>subclass at level ${esc(r.subclassAt)}</small>` : ""}<small>${esc(nextLevel(r.classId))}</small></span>
           <button type="button" data-level-down="${esc(r.classId)}"${total <= 1 ? " disabled" : ""} aria-label="One level less">−</button><button type="button" data-level-up="${esc(r.classId)}"${total >= 20 ? " disabled" : ""} aria-label="One level more">+</button></div>`).join("")}
         <p class="hint">Character level ${total}. Use + and − to set the level.</p></div>
         ${drawGroups("class")}
-        <div class="bd-group"><h4>Another class (multiclass)</h4><p class="hint">Optional, and best left until you know the game. A new class starts at level 1 and adds to your total level.</p>
-        ${select(`data-add-class="1"`, [["", "Add a class..."], ...all.filter(c => !c.taken).map(c => [c.id, c.name + (c.warning ? " (check with your DM)" : "")])], "")}</div>`;
+        ${all.some(c => c.alone && c.taken) ? `<p class="hint">This class is homebrew. The game works out its numbers; what its features do, you play out with your DM. It cannot be combined with another class yet.</p>` : `<div class="bd-group"><h4>Another class (multiclass)</h4><p class="hint">Optional, and best left until you know the game. A new class starts at level 1 and adds to your total level.</p>
+        ${select(`data-add-class="1"`, [["", "Add a class..."], ...all.filter(c => !c.taken && !c.alone).map(c => [c.id, c.name + (c.warning ? " (check with your DM)" : "")])], "")}</div>`}`;
     },
     background: () => drawGroups("background"),
     abilities() {
@@ -182,7 +191,7 @@ const Builder = (() => {
         const picks = s.asi ? Object.entries(s.asi).flatMap(([k, n]) => (n === 1 || n === 2 ? Array(n).fill(k) : [])).slice(0, 2) : [], feat = typeof s.feat === "string" ? s.feat : "";
         return `<div class="bd-group" data-imp="${esc(s.index)}"><h4>${esc(C.title(s.classId))} level ${esc(s.classLevel)} ${s.done ? "" : `<span class="bd-count todo">${s.asi ? "one more point to place" : "not chosen"}</span>`}</h4>
           <label>+1 to ${select(`data-imp-a="${s.index}"`, abil, picks[0] || "")}</label><label>and +1 to ${select(`data-imp-b="${s.index}"`, abil, picks[1] || "")}</label>
-          <label>or a feat ${select(`data-imp-feat="${s.index}"`, [["", "No feat"], ...feats.map(f => [f.id, f.name + (f.source === "custom" ? " (your table)" : "")]), [C.CUSTOM, "Add your own..."]], feat)}</label>
+          <label>or a feat ${select(`data-imp-feat="${s.index}"`, [["", "No feat"], ...feats.map(f => [f.id, f.name + (f.source === "custom" ? " (your table)" : f.source === "homebrew" ? " (homebrew)" : "")]), [C.CUSTOM, "Add your own..."]], feat)}</label>
           ${feat && feats.find(f => f.id === feat) ? `<p class="bd-gives"><b>${esc(feats.find(f => f.id === feat).name)}:</b> ${esc(feats.find(f => f.id === feat).hint)}</p>` : ""}</div>`; }).join("");
     },
     hp() {
@@ -193,7 +202,7 @@ const Builder = (() => {
         `<div class="bd-gives"><b>Hit points: ${esc(d.hp.max)}</b> ${esc(d.hp.sources.map(s => s.source + " " + s.value).join(" + "))} · hit dice ${esc(d.hp.hitDiceText)}</div>`;
     },
     equipment() {
-      const first = B.build.advancement[0].classId, kit = Q.starting(first, data.ctx);
+      const first = B.build.advancement[0].classId, kit = Q.starting(first, data.ctx, B.build);
       return Q.summaryHtml(B.derived) + `<div class="bd-group"><h4>What you carry</h4>${Q.rowsHtml(Q.rows(B.build, B.derived, data.ctx))}</div>
         <details class="bd-start"${(B.build.equipment || []).length ? "" : " open"}><summary>Starting equipment</summary>${Q.startingHtml(kit, B.ui.start)}</details>
         ${Q.pickersHtml(Q.pickers(data.ctx))}
@@ -247,7 +256,7 @@ const Builder = (() => {
       try {
         const r = await send({ type: "customAdd", entry });
         if (!r.ok) { b.disabled = false; return fail(await (typeof refusalText==="function"?refusalText:x=>x.text())(r)); }
-        data.options[kind] = (await json(listUrl(kind))).options; recontext();
+        data.options[kind] = await optionsOf(kind); recontext();
         const made = data.options[kind].filter(o => o.source === "custom" && o.name.toLowerCase() === entry.name.toLowerCase().trim()).pop();
         box.remove();
         if (made) done(made); else render();
@@ -263,7 +272,7 @@ const Builder = (() => {
   async function lookup(id) { // read a spell: its text from the rules catalog
     const full = /:/.test(id) ? id : "srd-5-1:spell:" + id;
     try {
-      const e = await json(`/api/rules-catalog/entry?id=${encodeURIComponent(full)}${isDM() ? "&role=dm" : ""}`), box = document.createElement("div"); box.id = "bdForm";
+      const e = await entryOf(full), box = document.createElement("div"); box.id = "bdForm";
       box.innerHTML = `<div class="tm-card"><h2>${esc(e.name)}</h2><p class="hint">${esc([S.levelName(e.level || 0), e.school, e.castingTime, e.range, e.duration, (e.components || []).join(" ")].filter(Boolean).join(" · "))}</p>
         ${esc(e.text || "No description.").split("\n\n").map(p => `<p>${p}</p>`).join("")}<button type="button" class="go">Close</button></div>`;
       box.onclick = ev => { ev.stopPropagation(); if (ev.target.tagName === "BUTTON" || ev.target === box) box.remove(); };
@@ -280,7 +289,7 @@ const Builder = (() => {
       if (t.tagName === "SELECT") return t.value === C.CUSTOM ? customForGroup(g) : change(b => C.setChoice(b, g.key, t.value ? [t.value] : [], data.ctx));
       return change(b => C.toggle(b, g, t.value, t.checked, data.ctx));
     }
-    if (d.firstClass) return change(b => C.changeClass(b, d.firstClass, t.value));
+    if (d.firstClass) return change(b => C.changeClass(b, d.firstClass, t.value, data.ctx));
     if (d.addClass) { const o = C.classOptions(B.build, B.derived).find(c => c.id === t.value); if (!o) return;
       return change(b => ({ build: C.addLevel(b, o.id), warning: o.warning })); }
     if (t.id === "bdMethod") return change(b => C.setAbilityMethod(b, t.value));
@@ -302,7 +311,7 @@ const Builder = (() => {
     for (const [key, field] of [["eqEquipped", "equipped"], ["eqAttuned", "attuned"], ["eqOffhand", "offHand"], ["eqBonus", "bonus"], ["eqBase", "baseItemId"], ["eqQty", "quantity"]])
       if (d[key] !== undefined) return change(b => Q.setItem(b, Number(d[key]), { [field]: t.type === "checkbox" ? t.checked : field === "bonus" ? Number(t.value) : t.value }, data.ctx));
     if (d.start !== undefined) { B.ui.start[Number(d.start)] = { key: t.value, picks: [] }; return render(); }
-    if (d.startPick !== undefined) { const i = Number(d.startPick), kit = Q.starting(B.build.advancement[0].classId, data.ctx), sel = B.ui.start[i] = B.ui.start[i] || { key: kit.choices[i].options[0].key, picks: [] }; sel.picks[Number(d.n)] = t.value; return; }
+    if (d.startPick !== undefined) { const i = Number(d.startPick), kit = Q.starting(B.build.advancement[0].classId, data.ctx, B.build), sel = B.ui.start[i] = B.ui.start[i] || { key: kit.choices[i].options[0].key, picks: [] }; sel.picks[Number(d.n)] = t.value; return; }
     // spells
     if (d.spell) return change(b => S.toggleSpell(b, B.derived, data.ctx, d.class, d.spell));
     if (d.ready) return change(b => S.toggleSpell(b, B.derived, data.ctx, d.class, d.ready, { prepare: true }));
@@ -311,7 +320,7 @@ const Builder = (() => {
   }
   function onInput(e) {
     const d = e.target.dataset;
-    if (B && d.k && STORY_KEYS.includes(d.k)) { B.story[d.k] = e.target.value; return; }
+    if (B && d.k && storyKeys().includes(d.k)) { B.story[d.k] = e.target.value; return; }
     if (B && d.filter) { (B.ui.spells[d.filter] = B.ui.spells[d.filter] || {}).filter = e.target.value; render(); }
   }
   function onClick(e) {
@@ -331,7 +340,7 @@ const Builder = (() => {
     if (d.levelUp) return change(b => C.addLevel(b, d.levelUp));
     if (d.levelDown) return change(b => C.removeLevel(b, d.levelDown));
     if (d.pb) return change(b => C.setAbility(b, d.pb, b.baseAbilities[d.pb] + Number(d.d)));
-    if (d.suggest) return change(b => ({ ...b, baseAbilities: C.suggestAbilities(b.advancement[0].classId) }));
+    if (d.suggest) return change(b => ({ ...b, baseAbilities: C.suggestAbilities(b.advancement[0].classId, b) }));
     if (d.custom && d.for) { const g = groupByKey(d.for); return g ? customForGroup(g) : null; }
     if (d.custom === "spell") return customForm("spell", { classes: [d.class] }, made => change(b => S.toggleSpell(b, B.derived, data.ctx, d.class, C.refOf(made), { anyList: true })));
     if (d.any) { const u = B.ui.spells[d.any] = B.ui.spells[d.any] || {}; u.any = !u.any; return render(); }
@@ -380,13 +389,13 @@ const Builder = (() => {
   function decorateSheet(s) {
     const body = document.querySelector("#sheetBody"), tools = body && body.querySelector(".sh-tools");
     if (!tools || !engine()) return;
-    tools.insertAdjacentHTML("afterbegin", s.build ? `<button type="button" id="bdOpen" class="edit" title="Change race, class, level, skills, equipment and spells">Guided builder</button>`
+    if (offered()) tools.insertAdjacentHTML("afterbegin", s.build ? `<button type="button" id="bdOpen" class="edit" title="Change race, class, level, skills, equipment and spells">Guided builder</button>`
       : `<button type="button" id="bdRebuild" class="edit" title="Choose everything from lists and have the numbers worked out. Nothing changes until you save there.">Rebuild with the guided builder</button>`);
     if (!s.build) return drawQuick(s);
     body.querySelectorAll("[data-k]").forEach(el => { if (!FREE.has(el.dataset.k)) { el.disabled = true; el.classList.add("ro"); } });
-    body.querySelectorAll("#addAtk, [data-del], #addCasting").forEach(el => el.remove()); // "Edit classes" stays: here it opens the builder's class step
+    body.querySelectorAll("#addAtk, [data-del], #addCasting" + (offered() ? "" : ", #editClasses")).forEach(el => el.remove()); // "Edit classes" stays: here it opens the builder's class step
     const head = body.querySelector(".sh-head");
-    head.insertAdjacentHTML("afterend", `<p class="hint bd-note">This sheet is filled in by the guided builder. To change a choice, tap Guided builder. A number you type into Armor Class, Max HP, Speed or an ability score is kept as your own; empty the box to get the worked-out number back.</p>`);
+    head.insertAdjacentHTML("afterend", `<p class="hint bd-note">This sheet is filled in by the guided builder. ${offered() ? "To change a choice, tap Guided builder." : "The builder is switched off on this server, so its choices stay as they are; the hero plays and gains levels as ever."} A number you type into Armor Class, Max HP, Speed or an ability score is kept as your own; empty the box to get the worked-out number back.</p>`);
     drawCounters(s);
     if (!data) load().then(() => { if (typeof cur !== "undefined" && cur && cur.id === s.id) { drawCounters(cur); computed(); } }).catch(() => {});
   }
@@ -478,6 +487,7 @@ const Builder = (() => {
     // A long rest is the hero panel's long rest: full hit points, no temporary ones, death saves cleared and every counter
     // back. Sent as the rest itself, and worked out by the server on the sheet as it is at that moment.
     if (d.trkRest === "long") {
+      if (typeof isDM === "function" && !isDM() && typeof state === "object" && state && state.restOff && state.restOff.long) { if (typeof toast === "function") toast(state.restOff.long, "bad"); return; }
       if (typeof isDM === "function" && !isDM() && typeof state === "object" && state && (state.tokens || []).some(t => t.sheetId === s.id && (state.init || {})[t.map])) { if (typeof toast === "function") toast("You can rest when the fight is over.", "bad"); return; }
       if (typeof flush === "function") flush();
       SheetSync.longRest(s); send({ type: "sheetRest", id: s.id });
@@ -494,10 +504,13 @@ const Builder = (() => {
   }
 
   // ---------- "New character": Quick or Guided ----------
-  const quickNew = document.querySelector("#newChar").onclick;
-  document.querySelector("#newChar").onclick = () => choose(quickNew, {});
-  const quickWizard = heroWizard;
-  heroWizard = function (opts) { choose(() => quickWizard(opts), {}); }; // "Make a new hero" and the DM's "Build a character"
+  // (the Character Builder page has neither: it opens the builder itself)
+  if (typeof heroWizard === "function") {
+    const quickNew = document.querySelector("#newChar").onclick;
+    document.querySelector("#newChar").onclick = () => choose(quickNew, {});
+    const quickWizard = heroWizard;
+    heroWizard = function (opts) { choose(() => quickWizard(opts), {}); }; // "Make a new hero" and the DM's "Build a character"
+  }
 
   const canCast = s => !!engine() && !!s && !s.build && engine().heroSpells.canCast(s); // a quick-made hero whose classes cast spells
   return { load, open, create, choose, close, catalogChanged, decorateSheet, canCast, sheetInput, sheetClick, derivedOf, spellsOf, spellText, bonus, refreshCounters: drawCounters };

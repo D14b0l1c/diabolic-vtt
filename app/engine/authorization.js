@@ -19,17 +19,19 @@ const PICTURE = /\.(png|jpe?g|webp|gif)$/i; // the pictures a player's page show
 
 // The table. Each row: a path (exact) or prefix (ends with "/"), the methods it covers (none: all), and the need.
 // The first row that matches wins, so narrower rows come before wider ones. Paths are as the server sees them after the
-// /api/v1/ alias is taken off (/api/v1/x is /api/x), except /api/v1/game/..., which keep their names.
+// /api/v1/ alias is taken off (/api/v1/x is /api/x), except /api/v1/game/... and /api/v1/workshop/..., which keep their names.
 const ROUTES = Object.freeze([
   // signing in
   { path: "/api/auth/session", need: "public" },
   { path: "/api/auth/login", need: "public" },
   { path: "/api/auth/logout", need: "public" },
   { prefix: "/api/auth/players", need: "dm" },
+  { prefix: "/api/auth/dms", need: "dm" }, // and of the DMs only the server's own: authRoute asks
   { prefix: "/api/auth/sessions", need: "dm" },
   // about the server, no game data
   { path: "/api/health", need: "public" },
   { path: "/api/version", need: "public" },
+  { path: "/api/capabilities", need: "public" }, // the answer is cut down to who asks (server-tools.js capabilities)
   { path: "/api/openapi.json", need: "public" },
   { path: "/api/docs", need: "public" },
   { path: "/favicon.ico", need: "public" },
@@ -41,7 +43,9 @@ const ROUTES = Object.freeze([
   { path: "/api/rules-catalog", need: "player" },
   { path: "/api/rules-catalog/entry", need: "player" },
   { path: "/api/upload", need: "player" },
+  { path: "/api/play/atlas", need: "player" },   // the region maps, as far as the asking screen may know them
   { path: "/api/saved-heroes", need: "player" },  // which of them a player is offered is decided by the server (savedHeroList)
+  { prefix: "/api/saved-heroes/", need: "player" }, // hero files: only of a hero on that list; an imported one is the importer's own
   // the DM's own routes
   { prefix: "/api/local-ai/", need: "dm" },
   { path: "/api/hero-preview", need: "dm" },
@@ -55,14 +59,42 @@ const ROUTES = Object.freeze([
   { prefix: "/api/map-setups/", need: "dm" },
   { path: "/api/map-manage", need: "dm" },
   { path: "/api/map-upload", need: "dm" },
+  { path: "/api/map-projects", need: "dm" },       // rooms being drawn (docs/map-drafts.md)
+  { prefix: "/api/map-projects/", need: "dm" },
+  { path: "/api/builder/map", need: "dm" },        // the Map Builder's own page (docs/map-library.md)
+  { prefix: "/api/builder/map/", need: "dm" },
   // the campaign library and the Campaign Creator (docs/campaign-creator.md): making, saving, uploading, exporting and importing
+  { path: "/api/improvised", need: "dm" },         // improvised actions: settings, rulings, things on a map, the DM's log
   { prefix: "/api/creator", need: "dm" },
   { prefix: "/api/library/", need: "dm" },
+  { path: "/api/builder", need: "dm" },            // what is made with the builders (docs/builder-library.md)
+  { prefix: "/api/builder/", need: "dm" },
+  { prefix: "/api/homebrew-builder/", need: "dm" }, // what the Homebrew Builder needs beside that library (docs/homebrew-builder.md)
   // the DM dashboard's games (Start, Resume, rename, duplicate, delete, DM key, save to library) and the trusted table's join
   // code routes: the DM's in protected mode, where everybody signs in instead (they were the DM's by the default row before)
   { path: "/api/games", need: "dm" },
   { prefix: "/api/games/", need: "dm" },
   { path: "/api/join", need: "dm" },
+  // the Workshop (docs/workshop.md, off unless WORKSHOP=1): what it can do is told to anybody in the game; the rest of it is the DM's
+  { path: "/api/v1/workshop/capabilities", need: "player" },
+  // (an invited creator is nobody of the game: the key they send is asked for by the route itself)
+  { path: "/api/v1/workshop/inbox", need: "public" },
+  { prefix: "/api/v1/workshop/inbox/", need: "public" },
+  { path: "/api/v1/workshop/creators", need: "dm" },
+  { prefix: "/api/v1/workshop/creators/", need: "dm" },
+  { prefix: "/api/v1/workshop/submissions/", need: "dm" },
+  { path: "/api/v1/workshop/imports", need: "dm" },
+  { prefix: "/api/v1/workshop/imports/", need: "dm" },
+  { path: "/api/v1/workshop/export", need: "dm" },
+  { path: "/api/v1/workshop/rooms", need: "dm" },
+  { path: "/api/v1/workshop/rooms/export", need: "dm" },
+  { path: "/api/v1/workshop/sources", need: "dm" },
+  { prefix: "/api/v1/workshop/sources/", need: "dm" }, // and only of what that DM keeps: workshop-library.js asks
+  { prefix: "/api/v1/workshop/games/", need: "dm" },
+  { prefix: "/api/v1/workshop/creatures/", need: "dm" },
+  { path: "/api/scaling", need: "dm" },          // monster scaling: the DM's settings, previews and kept numbers
+  { path: "/api/scaling/preview", need: "dm" },
+  { prefix: "/api/scaling/kept/", need: "dm" },
   { path: "/api/v1/game/state", need: "dm" },
   { path: "/api/v1/game/backups", need: "dm" },
   { prefix: "/api/v1/game/backups/", need: "dm" },
@@ -96,7 +128,7 @@ function requirement(method, p, options = {}) {
 // The /api/v1/ alias, as the server applies it, so a caller may pass the path as it came in.
 function routePath(p) {
   const path = String(p || "/");
-  return path.startsWith("/api/v1/") && !/^\/api\/v1\/(game|v1)(\/|$)/.test(path) ? "/api/" + path.slice(8) : path;
+  return path.startsWith("/api/v1/") && !/^\/api\/v1\/(game|v1|workshop)(\/|$)/.test(path) ? "/api/" + path.slice(8) : path;
 }
 
 // principal: null (nobody signed in) or { role: "dm" | "player", name }.

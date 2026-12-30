@@ -27,6 +27,8 @@ Diabolic VTT is a virtual tabletop — a game board on your screen. The Dungeon 
 | 🏠 Play at home or with distant friends | 📖 Run ready-made or custom adventures |
 | 🪜 Climb stairs, cross bridges and fly | 🏰 Add ledges, stairs, balconies and bridges |
 | 🏆 Know what wins each fight | 🎯 Write goals that open and finish by themselves |
+| 🧾 Bring in a hero from a character sheet PDF | 🐉 Build whole monsters or paste their stat blocks |
+| 📜 Carry your hero to another table in a file | 🧪 Add homebrew spells, items, classes and maps |
 
 ## Getting started
 
@@ -100,22 +102,58 @@ Santa is missing, the village is losing its magic, and Christmas needs saving. E
 
 ## Create your own adventure
 
-Have a story of your own? Choose **Create** in the DM dashboard. Upload maps, build rooms, make characters and monsters, write handouts, events, goals and house rules, and choose **Save to library** to keep your adventure.
+Have a story of your own? Choose **Create or import** in the DM dashboard. Upload maps, build rooms, make characters and monsters, write handouts, events, goals and house rules, and choose **Save to library** to keep your adventure.
 
 [DM dashboard](docs/dm-dashboard.md) · [Campaign Creator](docs/campaign-creator.md) · [Map Builder](docs/map-builder-guide.md) · [Campaign authoring and sharing](docs/campaign-authoring.md)
 
 The Map Builder draws walls, doors, lights and heights: ledges, pits, stairs, balconies and bridges. [Your first room](docs/map-builder-first-room.md) walks through one.
+
+### Bring in what you already have
+
+| You have | Where it goes |
+| :--- | :--- |
+| A character sheet PDF, or a hero file | [Load a saved hero](docs/sheet-pdf.md) in a game, or the [Character Builder](docs/character-builder.md) page, which needs no game |
+| A monster's stat block, as text, a PDF or a filled in sheet | [Build or bring it in](docs/monster-builder.md) in the Campaign Creator |
+| A map as a picture, a PDF or a Universal VTT file | [Bring in a map](docs/map-import.md) on the Map tab |
+| Homebrew as a PDF, text or a table | [The Workshop](docs/workshop.md), after you switch it on. Each kind has [one standard format](docs/import-formats.md) and a blank sheet to fill in |
+
+Nothing is saved before you have seen what was read and filled in what was missing.
+
+### Build without a game
+
+The builders are tools of their own. Make something, keep it on your server, save it as a file, or add a copy to a campaign or a game when you like.
+
+| Builder | What it makes |
+| :--- | :--- |
+| [Character Builder](docs/character-builder.md) | Heroes. Always on |
+| [Monster Builder](docs/monster-builder.md#the-monster-builder-page) | Whole stat blocks |
+| [Homebrew Builder](docs/homebrew-builder.md) | Spells, items, races, classes, feats, NPCs, conditions, traps, poisons and more |
+| [Map Builder](docs/map-library.md) | Maps with walls, doors and lights, and region maps |
+
+`DVTT_BUILDERS=1` in `.env` switches on the last three, and keeps what you make in the server's SQLite database. When [several DMs](docs/shared-homebrew.md) sign in on one server, what each makes is private until they share it.
+
+`DVTT_GAME_STORAGE=auto` keeps the games in SQLite too ([how](docs/engineering/switching-to-the-database.md)). The free rules (SRD 5.1), Halloween Haunted Mansion, Winter Wonderland and
+the campaigns made on your server are then in the database as well, sorted by the categories of the 5e rules. It is off by default and still being tried out.
+
+### Still being tried out
+
+These work, and are off until you switch them on in `.env`: [the Workshop](docs/workshop.md) for homebrew, [drawing rooms](docs/map-builder-draw.md) from nothing with [region maps](docs/region-maps.md) and [maps the computer makes](docs/map-generators.md), and, for test installations only, [saving in a database](docs/engineering/switching-to-the-database.md), which the server can move your games into and out of by itself.
 
 ## Need help?
 
 | Guide | What it covers |
 | :--- | :--- |
 | [Getting started](docs/getting-started.md) | Install, update, stop or fix the game |
+| [Back up everything](docs/backup-and-restore.md) | Copy every game to a safe place, try the copy out, get it back |
 | [Player's Guide](campaigns/halloween-haunted-mansion/Player%20Guide/Player%27s%20Guide.md) | Learn to play the Halloween adventure |
 | [Dungeon Master's Guide (spoilers)](campaigns/halloween-haunted-mansion/DM%20Secrets/Dungeon%20Master%27s%20Guide.md) | Run the Halloween adventure |
 | [DM's modes and map cards](docs/dm-ui-modes.md) | Play, Build and Combat, and the cards for doors, lights and areas |
 | [Map Builder](docs/map-builder-guide.md) | Build maps and rooms, with heights |
+| [Lighting and surfaces](docs/map-effects.md) | Shadows, fog, water and glow over the map, chosen for each screen |
 | [Campaign Creator](docs/campaign-creator.md) | Make your own campaign in the app |
+| [Character Builder](docs/character-builder.md) | Make a hero without a game, and take it along |
+| [Monster builder](docs/monster-builder.md) | Whole stat blocks, built or brought in |
+| [Homebrew guide](docs/homebrew-guide.md) | Write homebrew others can use, with samples |
 | [Networking](docs/networking.md) | Connect with friends |
 | [Protected mode](docs/security-model.md) | Sign-in for a game others could reach |
 | [Tabletop reference](docs/tabletop-reference.md) | All gameplay tools and technical guides |
@@ -128,6 +166,6 @@ The Map Builder draws walls, doors, lights and heights: ledges, pits, stairs, ba
 
 ## Free and open source
 
-Software: [MIT](LICENSE). Original campaign writing, maps and art: [CC BY-NC 4.0](LICENSE-CONTENT) (noncommercial). D&D SRD 5.1 material: [CC BY 4.0](LICENSE-SRD.md). Rulebook PDFs are not included. Third-party notices are in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) and the source and license of every image in [ASSET-LICENSES.md](ASSET-LICENSES.md). Not affiliated with or endorsed by Wizards of the Coast.
+Software: [MIT](LICENSE). Original campaign writing, maps, art and monsters: [CC BY-NC 4.0](LICENSE-CONTENT) (noncommercial). D&D SRD 5.1 material: [CC BY 4.0](LICENSE-SRD.md). Rulebook PDFs are not included. Third-party notices are in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) and the source and license of every image in [ASSET-LICENSES.md](ASSET-LICENSES.md). Not affiliated with or endorsed by Wizards of the Coast.
 
 *Built for adventurers, storytellers and world builders.*

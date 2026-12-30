@@ -56,6 +56,25 @@ test("a game in the Join list, in words", () => {
   assert.match(Dashboard.gameLine({ id: "g-2", name: "Create session", mode: "authoring", campaign: {} }, "main"), /Create session · Create session/);
 });
 
+test("the open game is closed for another only after a question that says who is in it", () => {
+  const friday = { id: "g-1", name: "Friday", mode: "play", lastPlayedAt: "2026-12-01T10:00:00Z", campaign: { title: "Crypt" } }, to = "The Create session of Bog", ask = (open, screens, players) => Dashboard.leaveQuestion(open, { screens, players }, to);
+  const two = ask(friday, 3, 2); assert.equal(two.title, "Close Friday?"); assert.equal(two.intro, "Only one game can be open. The Create session of Bog opens in place of Friday.");
+  assert.deepEqual(two.goes, ["Friday is saved as it is now, then closed.", "2 players are in it now and go back to the join screen."]); assert.match(two.stays, /find it again under Join/); assert.equal(two.cancel, "Not now");
+  assert.match(ask(friday, 1, 1).goes[1], /^1 player is in it now and goes back/); assert.match(ask(friday, 1, 0).goes[1], /DM's screen/); assert.equal(ask(friday, 0, 0).goes.length, 1, "asked with nobody in it too");
+  const session = { id: "g-2", name: "Create session", mode: "authoring", lastPlayedAt: "2026-12-01T10:00:00Z", campaign: { title: "Mire" } };
+  assert.equal(ask(session, 1, 0).title, "Close the Create session of Mire?"); assert.equal(ask(session, 0, 0), null); assert.equal(ask({ ...friday, lastPlayedAt: null }, 0, 0), null, "the server's own first game that nobody played"); assert.ok(ask({ ...friday, lastPlayedAt: null }, 1, 1)); assert.equal(ask(undefined, 0, 0), null);
+  // every way of the dashboard that closes it asks first
+  const src = fs.readFileSync(path.join(__dirname, "..", "client", "dashboard.js"), "utf8"), body = name => src.slice(src.indexOf("async function " + name + "("), src.indexOf("\n  }", src.indexOf("async function " + name + "(")));
+  for (const [name, asks] of [["resume", "mayClose("], ["edit", "mayClose("], ["startOf", "startQuestion("]]) { const b = body(name); assert.ok(b.indexOf(asks) > 0 && b.indexOf(asks) < b.indexOf('call("POST"'), name); }
+});
+
+test("the list of games says how many screens and players are in the open one", async t => {
+  const f = await apiFixture(t), here = async () => { const { screens, players } = await (await f.get("/api/games")).json(); return [screens, players]; };
+  assert.deepEqual(await here(), [0, 0]);
+  await f.screen("dm", "Dana"); assert.deepEqual(await here(), [1, 0]);
+  await f.screen("player", "Pat"); await f.screen("player", "Kim"); assert.deepEqual(await here(), [3, 2]);
+});
+
 test("the join screen has the code box and the dashboard's Start, Join and Create; the menu has the code and Save to library", () => {
   for (const id of ["joinCode", "joinMsg", "dashboard", "dashCampaign", "dashGameName", "dashStart", "dashGames", "dashGameId", "dashJoin", "dashTitle", "dashDesc", "dashCreate", "dashDrafts", "dashKey", "dashMsg", "dashTrusted", "dashBack", "gameCode", "saveLibrary"])
     assert.match(html, new RegExp(`id="${id}"`), id);

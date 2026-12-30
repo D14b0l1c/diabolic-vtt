@@ -1,6 +1,6 @@
 # Map configuration: room setups
 
-A room setup is one JSON file per map: its grid, walls, doors, windows and lights (the vision setup), its terrain areas and their heights, and the DM's regions. The Map Builder writes it; the server checks it on every save and on every read, and uses it for sight, fog of war, movement, heights and doors in play. This page is the technical reference: the file, the routes and the engine modules behind them. For building rooms in the page, see the [Map Builder guide](map-builder-guide.md); for every content field a campaign can carry, with examples, see [campaign authoring](campaign-authoring.md#content-field-reference).
+A room setup is one JSON file per map: its grid, walls, doors, windows and lights (the vision setup), its terrain areas and their heights, and the DM's regions. The Map Builder writes it; the server checks it on every save and on every read, and uses it for sight, fog of war, movement, heights and doors in play. This page is the technical reference: the file, the routes and the engine modules behind them. For building rooms in the page, see the [Map Builder guide](map-builder-guide.md); for every content field a campaign can carry, with examples, see [campaign authoring](campaign-authoring.md#content-field-reference); for everything that changes a room today, and what a new builder must keep, see the [map builder baseline](map-builder-baseline.md).
 
 ## Fields of a room setup
 
@@ -17,6 +17,7 @@ A room setup is one JSON file per map: its grid, walls, doors, windows and light
 | `doorIds`, `lightIds` | yes | One id per door and per light, in the same order (lower-case letters, digits and hyphens, up to 60 characters) |
 | `terrain` | no | At most 64 areas: `points` (3 to 32), the flags `difficultTerrain`, `obscured`, `hazard`, an optional `label`, and a height: `elevation` (flat, -500 to 500 feet) or `slope` (`toward`, `fromFt`, `toFt`); a flat area may add `underFt` and `levelId` to be a level surface (a bridge or a balcony) |
 | `regions` | no | At most 64 named rectangles with a tag, for creatures with forms (the DM's alone) |
+| `usable` | no | At most 60 drawn things heroes can use for [Try Something Cool](improvised-actions.md#things-drawn-in-a-room): `{ id, kind, name, x, y }`; written when a drawn room is published |
 
 A setup without any of the optional fields reads, validates and is written back exactly as before: no height means 0 ft, a wall without a height is full height, and a room without a level surface works as it always did. The sections below give each part in detail.
 

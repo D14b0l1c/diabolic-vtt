@@ -158,7 +158,6 @@ async function until(what, check) {
 test("Winter Wonderland elevation in play: the DM is sent the ground, a player no area height, and the balcony stair is walked", { skip }, async t => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "vtt-winter-elev-")), data = path.join(root, "data");
   fs.mkdirSync(data);
-  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const s = server(t, { root, data, content: pack, books: path.join(data, "no-books"), env: diceEnv(1612) });
   await s.start();
   const [campaign] = await (await fetch(s.base + "/api/library/campaigns")).json();

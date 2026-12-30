@@ -1,0 +1,16 @@
+/* The page of invited creators (send-homebrew.html). It loads nothing of the game. */
+body { font: 16px/1.5 system-ui, sans-serif; margin: 0; background: #16121a; color: #e8e2ea; }
+main { max-width: 42rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+h1 { margin: 0 0 .25rem; font-size: 1.7rem; }
+h2 { margin: 2rem 0 .5rem; font-size: 1.2rem; }
+label { display: block; margin: .8rem 0; }
+input, textarea, select, button { font: inherit; color: inherit; background: #221b28; border: 1px solid #6b5a75; border-radius: 6px; padding: .5rem .6rem; box-sizing: border-box; max-width: 100%; }
+input[type="password"], textarea, select { display: block; width: 100%; margin-top: .25rem; }
+button { cursor: pointer; background: #4c2a63; }
+button:disabled { opacity: .5; cursor: default; }
+:focus-visible { outline: 3px solid #d8b4fe; outline-offset: 2px; }
+ul { list-style: none; padding: 0; }
+li.file { border: 1px solid #4a3d52; border-radius: 8px; padding: .6rem .8rem; margin: .6rem 0; }
+.muted { color: #b3a5bc; }
+.bad { color: #fca5a5; }
+.answer { white-space: pre-wrap; overflow-wrap: anywhere; border-left: 3px solid #d8b4fe; padding-left: .7rem; margin: .5rem 0; }

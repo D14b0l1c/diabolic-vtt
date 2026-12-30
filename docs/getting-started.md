@@ -162,11 +162,15 @@ Both work only while nobody else is connected to the game being played; otherwis
 
 ### Making your own campaign
 
-Under **Create**, the wizard asks for a title, the look and the features, then opens the Campaign Creator. See [the Campaign Creator guide](campaign-creator.md).
+Under **Create or import**, **Create a campaign** asks for a title, the look and the features, then goes step by step through maps, monsters and the story to a running game. **Import a campaign** brings in a campaign file. See [the Campaign Creator guide](campaign-creator.md).
 
 ### Protecting the DM dashboard
 
 Anyone on your network who opens the address can choose **Join as DM**. To ask for a passphrase first, create a file named `.env` next to `docker-compose.yml` containing `DVTT_PASSPHRASE=` followed by a passphrase of 8 or more characters, then run `docker compose up -d` again. See the [security model](security-model.md).
+
+### Only the table, without the building tools
+
+A server can offer only what a game needs: add `DVTT_TOOLS=play` to `.env` and run `docker compose up -d` again. The Campaign Creator, map editing and the guided character builder are then switched off; players still make quick heroes, and everything already made stays and plays. Leave it out for the complete application. See [Choosing the tools](dm-dashboard.md#choosing-the-tools).
 
 ### One code for everybody
 
@@ -194,6 +198,7 @@ You don't need this. The Compose file runs everything in one container. To run a
 | Update after downloading a new version | `docker compose up -d --build` |
 | See whether it is running | `docker ps` |
 | See its log | `docker logs diabolic-vtt` |
+| Back up every game, hero and campaign, or get them back | [Back up everything, and get it back](backup-and-restore.md) |
 | Erase every saved game and every campaign you made, and start fresh | `docker compose down -v` (this cannot be undone) |
 
 Optional extras (rulebook PDFs, protected mode for games others can reach, local AI, playing over the internet) are in the [README](../README.md), the [security model](security-model.md), the [local AI walkthrough](local-ai-walkthrough.md) and [networking](networking.md).
@@ -220,6 +225,8 @@ node app/server.js
 ```
 
 Then open [http://localhost:3000](http://localhost:3000) (players use `http://<your IP>:3000`). Press **Ctrl+C** in that window to stop. Games are saved in the `vtt-data` folder; keep it when you update. To use another port, set `PORT` the same way (for example `PORT=30000`).
+
+Without Docker the settings have the server's own names: `WORKSHOP`, `WORKSHOP_STORE`, `MAP_BUILDER`, `SERVER_TOOLS`, `ONE_CODE` and `DM_PASSPHRASE` instead of `DVTT_WORKSHOP` and so on, and `BOOKS_DIR` names a folder with your own rulebook PDFs.
 
 ## Troubleshooting
 

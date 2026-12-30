@@ -1,0 +1,435 @@
+{
+  "formatVersion": 1,
+  "id": "expedition-kit",
+  "version": "1.0.0",
+  "name": "Expedition kit",
+  "creator": "Diabolic VTT",
+  "license": {
+    "id": "MIT",
+    "url": "https://github.com/D14b0l1c/diabolic-vtt/blob/main/LICENSE",
+    "attribution": "Diabolic VTT expedition kit",
+    "redistribution": "with-attribution"
+  },
+  "assets": [
+    {
+      "id": "stars",
+      "name": "Starry space",
+      "kind": "ground",
+      "file": "stars.png",
+      "digest": "sha256:dab4ec9a11142b965213ea0a0af562109efd1fca174d49e8836df516080ce61a",
+      "mime": "image/png",
+      "bytes": 10169,
+      "width": 192,
+      "height": 192,
+      "squares": [
+        2,
+        2
+      ]
+    },
+    {
+      "id": "clouds",
+      "name": "Clouds",
+      "kind": "ground",
+      "file": "clouds.png",
+      "digest": "sha256:e46af154656d95f26b8987895287b392bb31f6e18e9af5a6832652940730d495",
+      "mime": "image/png",
+      "bytes": 12267,
+      "width": 192,
+      "height": 192,
+      "squares": [
+        2,
+        2
+      ]
+    },
+    {
+      "id": "snow",
+      "name": "Snow",
+      "kind": "ground",
+      "file": "snow.png",
+      "digest": "sha256:2dd08cf696de642ea8724733b26af15bc8d250c751b7df3c1d0fbdb413f48ea4",
+      "mime": "image/png",
+      "bytes": 13562,
+      "width": 192,
+      "height": 192,
+      "squares": [
+        2,
+        2
+      ]
+    },
+    {
+      "id": "ice",
+      "name": "Ice",
+      "kind": "ground",
+      "file": "ice.png",
+      "digest": "sha256:2859ac69a0201339cdd618320323f5535eddb7146bbafe5df0c2a1d34ab48489",
+      "mime": "image/png",
+      "bytes": 7915,
+      "width": 192,
+      "height": 192,
+      "squares": [
+        2,
+        2
+      ]
+    },
+    {
+      "id": "sea-bed",
+      "name": "Sea bed",
+      "kind": "ground",
+      "file": "sea-bed.png",
+      "digest": "sha256:1a00e4deddfb9273d65057d46b5c4638844fbd2e70dbee7cc0509f9c88c977b0",
+      "mime": "image/png",
+      "bytes": 12957,
+      "width": 192,
+      "height": 192,
+      "squares": [
+        2,
+        2
+      ]
+    },
+    {
+      "id": "deep-bed",
+      "name": "Deep sea bed",
+      "kind": "ground",
+      "file": "deep-bed.png",
+      "digest": "sha256:ca90499dc6db3aa6e838cb4770cc1ab1048ce993f89f9420d72949270384d05a",
+      "mime": "image/png",
+      "bytes": 10893,
+      "width": 192,
+      "height": 192,
+      "squares": [
+        2,
+        2
+      ]
+    },
+    {
+      "id": "cave-rock",
+      "name": "Cave floor",
+      "kind": "ground",
+      "file": "cave-rock.png",
+      "digest": "sha256:337c3ffd517ee3b8619f963cd446d8f1fc61a7ee59b7e420bba0dfacdebc1b47",
+      "mime": "image/png",
+      "bytes": 14253,
+      "width": 192,
+      "height": 192,
+      "squares": [
+        2,
+        2
+      ]
+    },
+    {
+      "id": "embers",
+      "name": "Glowing rock",
+      "kind": "ground",
+      "file": "embers.png",
+      "digest": "sha256:f7abd40f40aa2eeee4d2781d11910deacc2da92d2c8023010df88de657f36bd2",
+      "mime": "image/png",
+      "bytes": 15776,
+      "width": 192,
+      "height": 192,
+      "squares": [
+        2,
+        2
+      ]
+    },
+    {
+      "id": "glowmoss",
+      "name": "Glowing moss",
+      "kind": "ground",
+      "file": "glowmoss.png",
+      "digest": "sha256:20f97c0ecf637d6b687204529898fcdbc1745a9f4f11280dd03391d8b910a149",
+      "mime": "image/png",
+      "bytes": 11633,
+      "width": 192,
+      "height": 192,
+      "squares": [
+        2,
+        2
+      ]
+    },
+    {
+      "id": "deck-plates",
+      "name": "Metal deck",
+      "kind": "floor",
+      "file": "deck-plates.png",
+      "digest": "sha256:1196e5044460f9ac14271d1b0aa06ce957869995ab32b3b3aec3ba78b33a0e07",
+      "mime": "image/png",
+      "bytes": 13624,
+      "width": 192,
+      "height": 192,
+      "squares": [
+        2,
+        2
+      ]
+    },
+    {
+      "id": "rock-wall",
+      "name": "Rock wall",
+      "kind": "wall",
+      "file": "rock-wall.png",
+      "digest": "sha256:59a3c5f398bd5989826dd0ad99f6861d42dc29b4b200eca4bb1541063addf046",
+      "mime": "image/png",
+      "bytes": 2748,
+      "width": 192,
+      "height": 24,
+      "squares": [
+        2,
+        0.25
+      ]
+    },
+    {
+      "id": "hull-wall",
+      "name": "Ship's hull",
+      "kind": "wall",
+      "file": "hull-wall.png",
+      "digest": "sha256:b3cf3281bfcb98f2c10ebb131b9bc7b418dbf658ae1d8491b4c61dac417f962f",
+      "mime": "image/png",
+      "bytes": 367,
+      "width": 192,
+      "height": 24,
+      "squares": [
+        2,
+        0.25
+      ]
+    },
+    {
+      "id": "hatch",
+      "name": "Pressure hatch",
+      "kind": "door",
+      "file": "hatch.png",
+      "digest": "sha256:01fa1edc8f2dae1ac1c6017a1787c0ef38043ebd63cf734006da599afb0c60fe",
+      "mime": "image/png",
+      "bytes": 662,
+      "width": 96,
+      "height": 24,
+      "squares": [
+        1,
+        0.25
+      ]
+    },
+    {
+      "id": "porthole",
+      "name": "Porthole",
+      "kind": "window",
+      "file": "porthole.png",
+      "digest": "sha256:cfbd8f0d0096d97c12d1bf9990d1090911b3e46270590582c81e4724bb0206fe",
+      "mime": "image/png",
+      "bytes": 536,
+      "width": 96,
+      "height": 24,
+      "squares": [
+        1,
+        0.25
+      ]
+    },
+    {
+      "id": "coral",
+      "name": "Coral",
+      "kind": "prop",
+      "file": "coral.png",
+      "digest": "sha256:5d46e12ed7a0e5602b5b516e14d51b87236c6196414fa7e7ece2c445a7e43746",
+      "mime": "image/png",
+      "bytes": 4866,
+      "width": 96,
+      "height": 96,
+      "squares": [
+        1,
+        1
+      ]
+    },
+    {
+      "id": "kelp",
+      "name": "Kelp",
+      "kind": "prop",
+      "file": "kelp.png",
+      "digest": "sha256:71061831d3932a9fceba371d61d5dc85ab3d615f23b7a57f304c6c6692737bed",
+      "mime": "image/png",
+      "bytes": 3334,
+      "width": 96,
+      "height": 96,
+      "squares": [
+        1,
+        1
+      ]
+    },
+    {
+      "id": "pine",
+      "name": "Pine tree",
+      "kind": "prop",
+      "file": "pine.png",
+      "digest": "sha256:b94d1096b78eb6ed12f37275470f5b192827b91804be19794a1de82768270de7",
+      "mime": "image/png",
+      "bytes": 17274,
+      "width": 192,
+      "height": 192,
+      "squares": [
+        2,
+        2
+      ]
+    },
+    {
+      "id": "asteroid",
+      "name": "Asteroid",
+      "kind": "prop",
+      "file": "asteroid.png",
+      "digest": "sha256:f0f18ad1f0fbc45facf3c666d471b4221b8d46e363d8d895a6d17449168e2e55",
+      "mime": "image/png",
+      "bytes": 11180,
+      "width": 192,
+      "height": 192,
+      "squares": [
+        2,
+        2
+      ]
+    },
+    {
+      "id": "crystal",
+      "name": "Crystals",
+      "kind": "prop",
+      "file": "crystal.png",
+      "digest": "sha256:e652a8bd298cccfca2d18470581e43e73926fd006661c7fce6c87a1efdb89670",
+      "mime": "image/png",
+      "bytes": 3328,
+      "width": 96,
+      "height": 96,
+      "squares": [
+        1,
+        1
+      ]
+    },
+    {
+      "id": "stalagmite",
+      "name": "Stone spikes",
+      "kind": "prop",
+      "file": "stalagmite.png",
+      "digest": "sha256:54c3d95f083175e6c1682e2c1bb5ce1950b2ee4994dc0b3ef4a6c02612056abb",
+      "mime": "image/png",
+      "bytes": 4313,
+      "width": 96,
+      "height": 96,
+      "squares": [
+        1,
+        1
+      ]
+    },
+    {
+      "id": "mushrooms",
+      "name": "Giant mushrooms",
+      "kind": "prop",
+      "file": "mushrooms.png",
+      "digest": "sha256:03b93bb8a5e8c74fa38638f59c8367b50c1627c45c2c13c2a8351cb36c34de7e",
+      "mime": "image/png",
+      "bytes": 4823,
+      "width": 96,
+      "height": 96,
+      "squares": [
+        1,
+        1
+      ]
+    },
+    {
+      "id": "vent",
+      "name": "Steam vent",
+      "kind": "prop",
+      "file": "vent.png",
+      "digest": "sha256:e02e7da14a6ee9dec3781df0982f401a776da332ccb933c3a0ef09e083050728",
+      "mime": "image/png",
+      "bytes": 4802,
+      "width": 96,
+      "height": 96,
+      "squares": [
+        1,
+        1
+      ]
+    },
+    {
+      "id": "ladder",
+      "name": "Ladder",
+      "kind": "prop",
+      "file": "ladder.png",
+      "digest": "sha256:6f8328a38abcae855acc20bd4863caa6f77f0db8a614537afcd6c0608ad89861",
+      "mime": "image/png",
+      "bytes": 1050,
+      "width": 96,
+      "height": 96,
+      "squares": [
+        1,
+        1
+      ]
+    },
+    {
+      "id": "mast",
+      "name": "Mast",
+      "kind": "prop",
+      "file": "mast.png",
+      "digest": "sha256:d9ef9f0a0b87218443415be93316881df7bb4801dffae046876353c8a3f8b3f1",
+      "mime": "image/png",
+      "bytes": 3693,
+      "width": 96,
+      "height": 96,
+      "squares": [
+        1,
+        1
+      ]
+    },
+    {
+      "id": "wheel",
+      "name": "Ship's wheel",
+      "kind": "prop",
+      "file": "wheel.png",
+      "digest": "sha256:04516bfca01501b818b59d6ef4dd533621cab5cf9ce10d29d66d5f0192225c8b",
+      "mime": "image/png",
+      "bytes": 4581,
+      "width": 96,
+      "height": 96,
+      "squares": [
+        1,
+        1
+      ]
+    },
+    {
+      "id": "console",
+      "name": "Ship's controls",
+      "kind": "prop",
+      "file": "console.png",
+      "digest": "sha256:e863edb174002090a328f586aedbc201458fc7e113faecc012268b8128a44538",
+      "mime": "image/png",
+      "bytes": 2916,
+      "width": 192,
+      "height": 96,
+      "squares": [
+        2,
+        1
+      ]
+    },
+    {
+      "id": "shuttle",
+      "name": "Small shuttle",
+      "kind": "prop",
+      "file": "shuttle.png",
+      "digest": "sha256:d6dfe3a2a648102b2224db42d265e728cbf45d614cdaece578c9a0dce4ade0bb",
+      "mime": "image/png",
+      "bytes": 5350,
+      "width": 192,
+      "height": 288,
+      "squares": [
+        2,
+        3
+      ]
+    },
+    {
+      "id": "mine-cart",
+      "name": "Mine cart",
+      "kind": "prop",
+      "file": "mine-cart.png",
+      "digest": "sha256:088387f47fa1b10b8681f3b6cf9136c969d0392ed883daff07b19f711f888108",
+      "mime": "image/png",
+      "bytes": 3053,
+      "width": 96,
+      "height": 96,
+      "squares": [
+        1,
+        1
+      ]
+    }
+  ]
+}

@@ -8,4 +8,4 @@ Summaries provide total character level, starting class, per-class levels, profi
 
 History validation is structural and checks supplied snapshots, not proof of a legal character build. The future advancement engine must derive snapshots from approved race, ability and feature choices, and preserve them. Do not trust arbitrary client-supplied scores. Shared Channel Divinity, Unarmored Defense, combined Spellcasting and separate Pact Magic need further integration.
 
-Earlier foundation branches are not yet present in the inspected main. This module is standalone, with no server, Docker, UI or campaign changes. Nine tests authored, not executed here. Run node --test app/tests/multiclass-2014.test.js after checkout.
+The hero builder and [the derived sheet](derive-sheet.md) use this module. Tests: `node --test app/tests/multiclass-2014.test.js`.

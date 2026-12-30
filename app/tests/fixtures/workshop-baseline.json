@@ -1,0 +1,35 @@
+{
+  "kinds": [
+    {"kind":"race","label":"Race","count":0,"custom":true},
+    {"kind":"class","label":"Class","count":0,"custom":true},
+    {"kind":"background","label":"Background","count":0,"custom":true},
+    {"kind":"feat","label":"Feat","count":1,"custom":true},
+    {"kind":"spell","label":"Spell","count":320,"custom":true},
+    {"kind":"weapon","label":"Weapon","count":37,"custom":true},
+    {"kind":"armor","label":"Armor","count":13,"custom":true},
+    {"kind":"item","label":"Item","count":180,"custom":true},
+    {"kind":"magic-item","label":"Magic item","count":238,"custom":true},
+    {"kind":"ability","label":"Ability or feature","count":0,"custom":true},
+    {"kind":"condition","label":"Condition","count":15,"custom":false}
+  ],
+  "fields": {
+    "race": [],
+    "class": [],
+    "background": [],
+    "feat": ["benefits","id","kind","name","page","prerequisite","source"],
+    "spell": ["castingTime","classes","components","concentration","duration","id","kind","level","material","name","page","range","ritual","school","source"],
+    "weapon": ["category","cost","damage","damageType","id","kind","name","properties","range","source","versatile","weaponKind","weight"],
+    "armor": ["ac","baseAc","category","cost","dex","id","kind","name","source","stealthDisadvantage","strength","weight"],
+    "item": ["capacity","contents","cost","costMultiplier","group","id","kind","mountOrVehicle","name","pack","page","source","speed","tool","weight","weightMultiplier"],
+    "magic-item": ["abilityCheckBonus","acBonus","attackBonus","attunement","attunementBy","baseItem","bonusChoices","bonusRarity","bonusTo","category","charges","consumable","damageBonus","id","kind","name","page","rarity","saveBonus","source","spellAttackBonus","spellDcBonus","type"],
+    "ability": [],
+    "condition": ["id","kind","name","source"]
+  },
+  "entries": [
+    {"id":"campaign:item:signal-lens","kind":"item","name":"Signal Lens","source":"campaign","weight":1,"text":"Flash a signal across the harbor."},
+    {"id":"campaign:spell:harbor-glow","kind":"spell","name":"Harbor Glow","source":"campaign","level":1,"school":"evocation","castingTime":"1 action","range":"60 feet","components":["V","S"],"duration":"1 hour","classes":["wizard"],"text":"A buoy shines."},
+    {"id":"srd-5-1:weapon:longsword","kind":"weapon","name":"Longsword","source":"srd","category":"martial","weaponKind":"melee","damage":"1d8","damageType":"slashing","properties":["versatile"],"versatile":"1d10","cost":{"amount":15,"unit":"gp"},"weight":3,"text":""},
+    {"id":"srd-5-1:spell:fire-bolt","kind":"spell","name":"Fire Bolt","source":"srd","level":0,"school":"evocation","ritual":false,"concentration":false,"castingTime":"1 action","range":"120 feet","components":["V","S"],"duration":"Instantaneous","classes":["sorcerer","wizard"],"page":144,"text":"You hurl a mote of fire at a creature or object within range. Make a ranged spell attack against the target. On a hit, the target takes 1d10 fire damage. A flammable object hit by this spell ignites if it isn't being worn or carried.\n\nThis spell's damage increases by 1d10 when you reach 5th level (2d10), 11th level (3d10), and 17th level (4d10)."},
+    {"id":"srd-5-1:magic-item:bag-of-holding","kind":"magic-item","name":"Bag of Holding","source":"srd","category":"wondrous item","type":"Wondrous item, uncommon","rarity":["uncommon"],"attunement":false,"page":210,"text":"This bag has an interior space considerably larger than its outside dimensions, roughly 2 feet in diameter at the mouth and 4 feet deep. The bag can hold up to 500 pounds, not exceeding a volume of 64 cubic feet. The bag weighs 15 pounds, regardless of its contents. Retrieving an item from the bag requires an action.\n\nIf the bag is overloaded, pierced, or torn, it ruptures and is destroyed, and its contents are scattered in the Astral Plane. If the bag is turned inside out, its contents spill forth, unharmed, but the bag must be put right before it can be used again. Breathing creatures inside the bag can survive up to a number of minutes equal to 10 divided by the number of creatures (minimum 1 minute), after which time they begin to suffocate.\n\nPlacing a bag of holding inside an extradimensional space created by a handy haversack, portable hole, or similar item instantly destroys both items and opens a gate to the Astral Plane. The gate originates where the one item was placed inside the other. Any creature within 10 feet of the gate is sucked through it to a random location on the Astral Plane. The gate then closes. The gate is one-way only and can't be reopened."}
+  ]
+}

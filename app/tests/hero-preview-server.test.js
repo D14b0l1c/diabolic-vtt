@@ -32,6 +32,7 @@ const frames = list => list.map(m => "data: " + JSON.stringify(m) + "\n\n").join
 
 async function hall(t, options = {}) {
   const f = await fixture(t, { names: NAMES, ...options });
+  await f.dm({ type: "autoFight", on: false }); // the creatures in view would start a fight, which goes on by itself and changes the saved game between two looks at it
   await f.dm({ type: "add", name: "Ghoul Left", kind: "monster", map: HALL, x: 0.125, y: 0.225, hpMax: 10, url: "" });
   await f.dm({ type: "add", name: "Ghoul Right", kind: "monster", map: HALL, x: 0.875, y: 0.225, hpMax: 10, url: "" });
   await f.dm({ type: "add", name: "Lurker", kind: "monster", map: HALL, x: 0.175, y: 0.725, hidden: true, url: "" });

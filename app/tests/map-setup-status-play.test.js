@@ -39,6 +39,15 @@ function files(dir, out = {}, under = "") {
   return out;
 }
 const pause = ms => new Promise(r => setTimeout(r, ms));
+// The same once nothing is written any more: the server saves up to a second after a change, later on a busy machine, through a
+// temporary file that can be gone between the listing and the reading.
+async function settled(dir) {
+  for (let last = "", end = Date.now() + 30000; Date.now() < end; await pause(1200)) {
+    let now; try { now = files(dir); } catch (e) { if (e.code !== "ENOENT") throw e; last = ""; continue; }
+    const text = JSON.stringify(now); if (text === last) return now; last = text;
+  }
+  throw Error("The data folder was still being written after 30 s.");
+}
 // The hall set up by hand: the setup saved, vision switched on, two pins and a hand-made area.
 async function setUp(f) {
   await f.config({ type: "save", url: HALL, configuration: hall() });
@@ -114,7 +123,7 @@ test("asking writes nothing: the saved game and every other file are byte for by
   await setUp(f);
   await f.saved();
   await pause(500); // the save that was still waiting is written
-  const before = files(f.data), count = f.watcher.messages.length;
+  const before = await settled(f.data), count = f.watcher.messages.length;
   assert.ok(before["state.json"] && Object.keys(before).some(n => n.startsWith("map-configs/")));
   const first = await told(f), second = await told(f);
   assert.deepEqual(second, first);
@@ -182,7 +191,7 @@ test("the words: the columns, a cell, a row's last cell and the line under the t
 test("the block has the button, the table in a box that scrolls sideways and the line, and nothing is put on the page as markup", () => {
   const block = html.indexOf('<div id="mapSetups"><b>Room setups</b>'), button = html.indexOf('<button id="mapSetupsCheck" class="mini" type="button">Check room setups</button>');
   const table = html.indexOf('<div id="mapSetupsCheckBox"><table id="mapSetupsTable"></table></div>'), line = html.indexOf('<small id="mapSetupsTotal" role="status"></small></div>');
-  assert.ok(block > 0 && button > html.indexOf('id="mapSetupsStatus"') && table > button && line > table && html.indexOf("<h3>Upload battle map</h3>") > line);
+  assert.ok(block > 0 && button > html.indexOf('id="mapSetupsStatus"') && table > button && line > table && html.indexOf("<h3>Bring in a map</h3>") > line);
   assert.equal(html.slice(block, line).includes("</section>"), false, "inside the Room setups block");
   for (const id of ["mapSetupsCheck", "mapSetupsCheckBox", "mapSetupsTable", "mapSetupsTotal"]) assert.equal(html.split('id="' + id + '"').length, 2, id);
   assert.match(css, /#mapSetupsCheckBox \{ width: 0; min-width: 100%; overflow-x: auto; \}/);
@@ -340,8 +349,7 @@ test("saved setup findings reach only the DM without changing completion or file
   await f.config({type:"save",url:HALL,configuration});
   await f.saved();
   await f.players();
-  await pause(500);
-  const before=files(f.data), count=f.watcher.messages.length;
+  const before=await settled(f.data), count=f.watcher.messages.length;
   const answer=await told(f), state=f.watcher.state(), g={width:1000,height:1000,squaresAcross:20};
   const expected=Lint.lint({configuration,grid:g});
   assert.equal(expected.length,1);

@@ -31,6 +31,9 @@ const ActiveEffects = (() => {
       operations: [{ kind: "bonus-die", die: "d6", rolls: ["attack", "check", "save"] }],
       hint: "One d6 (d8 from bard level 5, d10 at 10, d12 at 15: change \"die\") for one attack roll, ability check or saving throw; it ends once used. One at a time per creature. The 10 minutes are the DM's to keep: take it off when they pass. Choose the bard as the source. Its player adds it to their newest roll after seeing the d20, before the DM says the outcome." }
   ];
+  let homebrew = []; // the effects of the collections this game uses, as the server sent them to the DM's screen
+  const setHomebrew = list => { const had = homebrew.length; homebrew = Array.isArray(list) ? list : []; if (!had && !homebrew.length) return; if (dm() && typeof renderTokCard === "function") renderTokCard(); };
+  const presetOf = id => [...PRESETS, ...homebrew].find(p => p.id === id);
   const definition = p => { const { hint, ...d } = p; return d; };
   const EVENTS = [["short-rest", "Short rest"], ["long-rest", "Long rest"], ["death", "Death"], ["encounter-end", "End of the fight"]];
   const EVENT_WORDS = { "short-rest": "a short rest", "long-rest": "a long rest", "encounter-end": "the end of the fight", death: "death",
@@ -95,8 +98,8 @@ const ActiveEffects = (() => {
         <button class="mini danger" type="button" data-fx="remove">Remove</button></span>
         ${draft.inspect.has(e.instanceId) ? inspect(e) : ""}</li>`).join("")}</ul>` : `<p class="hint">No active effects.</p>`}
       <div class="fx-apply">
-        <label class="tc-row">Effect <select data-fx="preset"><option value="">Custom (JSON below)</option>${PRESETS.map(p => `<option value="${h(p.id)}"${draft.preset === p.id ? " selected" : ""}>${h(p.name)}</option>`).join("")}</select></label>
-        <p class="hint" data-fx="hint">${h((PRESETS.find(p => p.id === draft.preset) || {}).hint || "Any effect definition: id, name, operations, duration, stack, removeOn.")}</p>
+        <label class="tc-row">Effect <select data-fx="preset"><option value="">Custom (JSON below)</option>${PRESETS.map(p => `<option value="${h(p.id)}"${draft.preset === p.id ? " selected" : ""}>${h(p.name)}</option>`).join("")}${homebrew.length ? `<optgroup label="Homebrew">${homebrew.map(p => `<option value="${h(p.id)}"${draft.preset === p.id ? " selected" : ""}>${h(p.name)}</option>`).join("")}</optgroup>` : ""}</select></label>
+        <p class="hint" data-fx="hint">${h((presetOf(draft.preset) || {}).hint || "Any effect definition: id, name, operations, duration, stack, removeOn.")}</p>
         <textarea data-fx="json" rows="4" spellcheck="false" aria-label="Effect definition as JSON" placeholder='{"id":"bless-ish","name":"Blessed","operations":[{"kind":"add","stat":"saves","value":1}],"duration":{"kind":"rounds","rounds":10}}'>${h(draft.text)}</textarea>
         <label class="tc-row">From <select data-fx="source"><option value="">the DM</option>${sources.map(x => `<option value="${h(x.id)}"${draft.source === x.id ? " selected" : ""}>${h(x.name)}</option>`).join("")}</select></label>
         <label class="tc-row">Held by <select data-fx="held">${heldOptions()}</select></label>
@@ -151,7 +154,7 @@ const ActiveEffects = (() => {
     box.addEventListener("change", e => {
       const k = e.target && e.target.dataset && e.target.dataset.fx;
       if (k === "preset") {
-        const p = PRESETS.find(p => p.id === e.target.value); draft.preset = e.target.value;
+        const p = presetOf(e.target.value); draft.preset = e.target.value;
         if (p) { draft.text = JSON.stringify(definition(p), null, 1); field("json").value = draft.text; }
         field("hint").textContent = p ? p.hint : "Any effect definition: id, name, operations, duration, stack, removeOn.";
       }
@@ -223,6 +226,6 @@ const ActiveEffects = (() => {
       ${conc.length ? `<ul class="fx-room">${conc.map(c => `<li>${h(c.target)} concentrates on <b>${h(c.name)}</b>${c.visibility === "secret" ? ` <small class="fx-secret">secret</small>` : ""}${c.saves.length ? ` <small>${c.saves.length} save${c.saves.length === 1 ? "" : "s"} to answer</small>` : ""}</li>`).join("")}</ul>` : ""}
       <p class="hint">Select a token to inspect, remove or end its effects and concentration.</p>` : "";
   }
-  return { PRESETS, namesOn, badge, decorate, heroPanel, heroClick, renderRoom, parse };
+  return { PRESETS, setHomebrew, namesOn, badge, decorate, heroPanel, heroClick, renderRoom, parse };
 })();
 if (typeof module === "object" && module.exports) module.exports = ActiveEffects;

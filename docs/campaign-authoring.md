@@ -99,7 +99,7 @@ Open the repository root as a vault in a Markdown notes app (the Diabolic VTT ma
 
 ## Build and run your own campaign
 
-The easiest way is the [Campaign Creator](campaign-creator.md), in the running Diabolic VTT: **Join as DM**, then **Create**. It saves the campaign in the library (the data volume), where it appears under **Start**, and exports it as a ZIP you can load into another Diabolic VTT.
+The easiest way is the [Campaign Creator](campaign-creator.md), in the running Diabolic VTT: **Join as DM**, then **Create or import**. It saves the campaign in the library (the data volume), where it appears under **Start**, and exports it as a ZIP you can load into another Diabolic VTT.
 
 A campaign written by hand, as a folder (a pack) of notes and pictures in the layout described below, can be added to the library without touching the program: put the folder in a new subfolder of `campaigns/` and add one line under `volumes:` of the `diabolic-vtt` service in `docker-compose.yml`, next to the shipped campaigns (every folder mounted under `/packs` is a campaign in the library, read only):
 
@@ -107,7 +107,7 @@ A campaign written by hand, as a folder (a pack) of notes and pictures in the la
       - ./campaigns/your-campaign-name:/packs/your-campaign-name:ro
 ```
 
-Then run `docker compose up -d` again. Its title comes from its `campaign.json`, or from the folder's name when it has none. Or zip the folder (with a `campaign.json`) and import it under **Create**.
+Then run `docker compose up -d` again. Its title comes from its `campaign.json`, or from the folder's name when it has none. Or zip the folder (with a `campaign.json`) and import it under **Create or import**.
 
 What the tabletop reads from a campaign pack today: lair notes and their map images under `Lairs/` (a lair note's front matter may hold `victory: "..."`, one quoted line saying what counts as winning the fight there when not every monster is down; the DM sees it as "Won when" while the lair's fight runs and in step 1 of After the fight, and players are sent none of it), monster notes under `Monsters/`, the door table in `Handouts/Monster-List.md` (one row per door, linking a lair), the villain under `Villain/`, and the guides and `Story & Rules` notes for the DM's reference list. A monster's level 1-20 numbers come from a profile file named after it in `app/monster-profiles`; a monster without one gets baseline numbers.
 
@@ -152,6 +152,11 @@ Some folder names are read by the tabletop and are fixed; everything else is up 
   - A name the campaign does not have is reported once in the server's log and passed over. The file may be 512 KB at most.
 - **Map numbers:** `campaign.json` `"hideMapNumbers": true` shows players each map's name without the two-digit number its file name starts with. The DM still sees the numbers.
 - **Vision on from the start:** <a id="vision-at-start"></a>`campaign.json` `"visionAtStart": true` starts every new game of the campaign with vision switched on for each map whose shipped room setup (`content/map-configs/`) has a vision setup: walls, doors, windows, lights, an ambient light other than bright, or obscured terrain. A map without one (a travel overview, a navigation map) starts with vision off. Only a new game is touched: a game that is already saved keeps what it has, and the DM still switches each map under **Switch vision on for this map**. Without the line, or in a campaign with no `campaign.json`, every map starts with vision off.
+- **Content collections:** <a id="collections"></a>`campaign.json` `collections` (optional) names the collections of monsters, spells or items the campaign needs or suggests. The campaign does not own them, and a campaign needs none. For example `[{ "source": "srd-5-1" }, { "source": "pier-nights", "versions": ["1.0.0", "1.1.0"], "required": false }]`:
+  - `source` (required) is the collection's id: lower-case letters, digits and hyphens. `srd-5-1`, `halloween-haunted-mansion` and `winter-wonderland` come with the application.
+  - `versions` (optional) is one exact version label or a list of them; ranges such as `^1.0` are not read. Without it any version will do.
+  - `required` (optional) is `true` (the default) for a collection the campaign needs, `false` for one it only suggests.
+  The check of the campaign says in a warning when a required collection is not there, and the library tells the DM's side the state of each; players are not told. A campaign always starts, also when one is missing: it brings its own monsters and rules options in its folder. A row that cannot be read is left out with a warning. At most 200 rows. The rules are in the [content contract](engineering/content-contract.md#the-collections-a-campaign-names).
 - **Navigation maps:** `campaign.json` `navigationMaps` lists maps by the name the map list gives them (the file name before ` map.`), for example `["01 Village Overview"]`. Such a map is a travel or navigation overview: the board draws no grid on it (whatever its room note's size line says) and the map list shows it as "(navigation map)". Everything else about the map is unchanged.
 - **Creatures with forms:** <a id="creatures-with-forms"></a>`campaign.json` `creatureForms` names a creature that is one creature in several forms (the Corrupted Elf of Winter Wonderland is one in six), and the tabletop changes its form when it crosses into a region of the map that the DM has tagged in the Map Builder (see [Regions for creature forms](map-builder-guide.md#regions-for-creature-forms)). Each entry is `{ "creature": "Corrupted Elf", "forms": [ ... ] }`, and each form is `{ "tag", "name", "token", "powers", "entryRoll" }`:
   - `tag` (required) is the region tag that calls the form: a short lower-case word such as `fire` (letters, digits and `-`).
@@ -185,7 +190,7 @@ Some folder names are read by the tabletop and are fixed; everything else is up 
   - `statLines` is the table of stat lines by level band. `levels` is one level (`"3"`) or a band (`"1-4"`); **every line that covers a level is merged, in the order written**, so a table can be split the way the notes split it (hit points per level, armor class by one set of bands, dice by another). A line may give `pb`, `hp`, `ac`, `attack` (the attack bonus), `dc`, `attacksPerAction`, `saves` (`{ "wis": 4 }`), `damage` (named dice: `{ "Bite": "1d8+2" }`), `pools` (named pools and how much they start with: `{ "Spell points": 5 }`), `maxSpellLevel`, `legendaryActions`, `legendaryResistance` and `values` (anything else worth showing, by label). Hit points and armor class must be given for every level 1 to 20, or the file is left out.
   - A number that depends on how many heroes are in the fight is written by heroes: `"hp": { "3": 90, "4": 110, "5": 130 }`. The column for the heroes in the room is used; with fewer or more heroes than the table has, the nearest column, and the DM's log says so.
   - `attacks`: `name`, `kind` (`melee` or `ranged`), `reach` or `range` in feet, `damageType`, and its dice: `damage` names a column of the stat lines' `damage`, or `fixedDamage` gives dice that never change. `extraDamage` or `extraFixed` with `extraType` adds a second part of another type. The first attack is the one the attack button rolls unless the DM picks another.
-  - `powers`: `name`, `level` (the level it unlocks at), `kind` (`action`, `bonus action`, `reaction`, `legendary` or `passive`), `text`, and where the notes give them `uses` with `per` (`encounter`, `round`, `turn`), `cost` (`{ "Corruption charges": 1 }`: taken from the token's pool), `save` with `onSave` (`half` or `none`), `attack: true`, `range`, `damage` or `fixedDamage`, `damageType` and `counter` (what the heroes can do about it).
+  - `powers`: `name`, `level` (the level it unlocks at), `kind` (`action`, `bonus action`, `reaction`, `legendary` or `passive`), `text`, and where the notes give them `uses` with `per` (`encounter`, `round`, `turn`), `cost` (`{ "Corruption charges": 1 }`: taken from the token's pool), `save` with `onSave` (`half` or `none`), `attack: true`, `range`, `damage` or `fixedDamage`, `damageType` and `counter` (what the heroes can do about it). `dc` (1 to 40) is the power's own saving throw DC, instead of the stat line's; `recharge` (2 to 6) is the lowest d6 roll that gives a used power back: the DM rolls it and presses **Take back**.
   - `pools`: `[ { "name": "Fury charges", "start": 0, "max": 3 } ]` for a pool that does not depend on level.
   - `initiative` is a fixed initiative bonus; without it the creature rolls with its Dexterity modifier from `abilities`.
   - A creature with forms ([`creatureForms`](#creatures-with-forms)) writes what each form changes under `forms`, by form tag: `attack` (`{ "name", "damageType" }` for its first attack), `resistance` (`{ "type", "level" }`), `casting` (`{ "ability", "modifier", "maxSpellLevel" }`), the form's own `powers` and its `spells` (`{ "name", "level", "spellLevel" }`: the creature level it unlocks at and the spell's own level). `spellcasting` is `{ "pool": "Spell points", "costs": [0, 2, 3, 5, 6, 7, 9] }`: the pool spells are paid from and the cost of a spell of each level from cantrip up. A form that takes on another form's nature by its entry roll lists `influences`: one form tag per face of the die, `null` where the DM chooses.
@@ -193,6 +198,8 @@ Some folder names are read by the tabletop and are fixed; everything else is up 
   A power may carry `targets` (1 to 12): the most heroes one use of it catches; without it, everyone in its range. A profile with `"powersWithAttacks": true` uses one power and then makes its attacks in the same turn, when the tabletop plays its turn by itself; without it the power takes the place of the attacks.
 
   **Level and lock.** A creature has no level until its fight starts: when initiative is rolled in its room (or it joins the initiative, or its first attack or power is used), it takes the campaign's locked level if the DM set one, else the average level of the heroes in that room, and keeps it. Its token then takes the profile's hit points and armor class for that level (a token the game start seeded with other values is told so in the DM's log; damage already taken stays taken). A hero's level-up in the middle of the fight changes nothing for it. The DM can choose again for a token or a room, by the room's level or by a level typed on the token card; what the creature spent stays spent. Its pools, used powers and temporary hit points stay on the token through a change of form.
+
+  A monster made with the Creator's [monster builder](monster-builder.md) also keeps its whole stat block here, as `statBlock`. Change such a monster in the builder: the numbers and the note are written from the stat block again.
 
   A bad file is left out with one line in the server log that says why (a wrong `version`, a level without hit points, an attack with no dice, a damage column no stat line has), and the creature is then rolled by hand like one without a profile. At most 200 files.
 - **Image sizes:** keep a picture the tabletop sends (maps, cards, monster, NPC and villain art) to about 500 KB, and never over 1.5 MB. A 1024 px map or card as WebP or JPEG fits easily; tokens are 256 px PNGs with transparent corners. Concept or reference art kept only in an authoring folder such as `Artwork/` may be larger, as an exception noted in the campaign.
@@ -389,6 +396,28 @@ Otherwise a search also rolls each of the room's `check` entries once for that h
 
 House rules: a falling hero may try an Acrobatics check (15 or more) to halve the damage, and a plain locked door gives way to 15 or more when picked or forced.
 
+### Resting and hard fights
+
+`content/rest-rules.json` (optional) says where the heroes may rest and which fights the players are warned of. It works with a DM and without one. A campaign without the file lets heroes rest anywhere outside a fight.
+
+```json
+{ "version": 1, "cleared": "stay",
+  "places": [
+    { "maps": ["00 Hall"], "short": true, "long": true },
+    { "maps": ["03 Study"], "short": true, "long": { "cleared": ["02 Corridor"] } },
+    { "maps": ["09 Crypt"], "short": false, "long": false, "say": "Nobody sleeps here. Go back to the Hall." } ],
+  "elsewhere": { "short": false, "long": false, "say": "The road is no place to rest." },
+  "major": [
+    { "map": "05 Great Forge", "say": "A hard fight waits in the Forge." },
+    { "guardian": "07 Bell Tower" },
+    { "ending": "call" } ] }
+```
+
+- **Places.** `short` and `long` are `true`, `false`, or `{ "cleared": [maps] }` for a place that is safe only once those maps are cleared too. A place can be used once nothing hostile is left on its map; a guardian that still sleeps does not count. `elsewhere` is for every map that is in no place. `say` tells the players why not, and is best used to name where they can go.
+- **Players choose.** Nothing heals a hero by itself. **Long rest** and **Short rest** are on My hero, and the question after a fight offers the rests that can be had there. The DM's **Everyone rests** and **Offer a long rest** keep to the same places and tell the DM who was left out and why. A DM can still rest one hero on its own sheet.
+- **Hard fights.** The hero who leads the way is asked **Go on**, **Rest first** (where that can be done) or **Not yet**, with who is hurt: before a `map` whose fight is still to come, before the last job that wakes a map's sleeping `guardian` (`guardians` in `content/map-things.json`), and before a step of the `ending`. After **Go on** the same warning does not come again, unless the party is beaten.
+- **Cleared stays cleared.** With `"cleared": "stay"` a map whose monsters were beaten is not filled again by the table's dice when a DM is there. With no DM that is always so.
+
 ### An ending that plays itself
 
 `ending` in `content/map-things.json` carries a campaign to its last page when no DM is there. With a DM nothing in it happens.
@@ -403,3 +432,74 @@ House rules: a falling hero may try an Acrobatics check (15 or more) to halve th
 ```
 
 Steps play in order. Each waits for what it names: `items` the heroes hold, a creature `defeated`, everybody `here` on `map`, or a player choosing `press` on the card of `npc` (who also answers "What do we do now?"). A step with `"optional": true` is passed over while a later one is ready. When it plays, `events` (their read-aloud) and `tell` (the words of `npc`) are given to every hero, `pin` puts a shown note (`x`, `y`, `title`, `note`) on `map`, and `next` is shown to the players as what to do. `summon` brings `boss` out at `spot`, moves heroes standing there to `stand`, and starts the fight; if the party is beaten, the boss leaves and the choice is offered again with the words of `again`. `becomes` (`name`, `art`) turns the boss token into a friendly character. A [map exit](map-exits.md) with `after` opens with its step.
+
+## Encounters, books, villains and nights
+
+Four more optional files in `content/`, each with `"version": 1`. A campaign without the file has nothing of it. Players are never sent the files. A file that cannot be used is left out, and the server's log says why.
+
+The two campaigns that come with the application also have a `collection.json`: people and relics for their [collection in the database](engineering/sqlite-foundation.md#the-applications-own-collections). It is read for those two only, and a campaign of your own does not need it.
+
+### Random encounters: `encounters.json`
+
+The server rolls when a group sets out for a map and puts the creatures down as it arrives.
+
+```json
+{ "version": 1, "level": "campaign",
+  "tables": [ {
+    "name": "Forest roads", "creature": "Goblin", "token": "/content/Monsters/images/Goblin.webp",
+    "dice": { "encounter": 20, "count": 4, "behaviour": 2 },
+    "outcomes": [ { "from": 1, "to": 15, "kind": "patrol" }, { "from": 16, "to": 20, "kind": "ambush" } ],
+    "behaviours": [ { "text": "Wandering", "group": "moving" }, { "text": "Keeping watch", "group": "guarding" } ],
+    "maps": {
+      "01 Forest Road": { "grid": [20, 15], "guarding": [[10, 5]], "moving": [[8, 7]], "ambush": [[4, 3]] },
+      "02 Old Hall": { "once": true, "grid": [16, 16] } } } ] }
+```
+
+Something always comes; the first die says only how: a `patrol` in sight or an `ambush` in hiding. Every hero of the group rolls the `count` die for how many. Squares count from 1. A map with `once` is a room, rolled the first time the group comes in; with `one` as well it holds exactly one creature, and `area` (`[first column, first row, last column, last row]`) keeps a creature to one part of it. When several tables name one map, its group is a mix. `level` `campaign` takes the monsters' level from all the campaign's heroes, `map` from those on the map.
+
+### What books teach: `lore-boosts.json`
+
+A hero who studies a Library book gains something from it.
+
+```json
+{ "version": 1, "title": "Lore",
+  "ready": { "books": 2, "more": [ { "level": 9, "books": 3 } ] }, "practice": { "dc": 12 }, "mastery": { "dc": 15 },
+  "limits": { "abilityPoints": 4, "abilityScore": 20, "skills": 2 },
+  "books": [ { "book": "The Old Songs", "boost": "Singer of the Deep", "study": { "skills": ["History", "Performance"], "dc": 14 },
+    "stages": [
+      { "stage": "understood", "name": "Listener", "words": "You know the old songs.", "gives": [ { "kind": "skill", "skill": "History" } ] },
+      { "stage": "practiced", "name": "Singer", "words": "Your voice carries.", "gives": [ { "kind": "ability", "choose": ["int", "cha"] } ] },
+      { "stage": "mastered", "name": "Keeper", "words": "The deep answers.", "gives": [ { "kind": "advantage", "on": "one Performance check", "uses": 1 } ] } ] } ] }
+```
+
+The stages are earned in this order: the first by the book's own study roll, the next two against `practice` and `mastery`, each after another long rest. A failed roll succeeds without a roll after the next long rest. A book with the single stage `read` needs no roll. A boost is a `skill`, an `ability` point, a `spell`, an `attack`, a `power` or an `advantage`; the first two are kept for good, and `ready` says how many books a hero may have the others of at a time. The head of `app/engine/lore-boosts.js` lists every field.
+
+### A villain made of Essences: `villain-powers.json`
+
+For a campaign whose villain is called up with [Essences](#essence-powers): what each one gives in a fight the table runs by itself.
+
+```json
+{ "version": 1, "shape": "{name} takes shape from the Essences:",
+  "powers": { "Essence of Dread": { "power": "Aura of Dread", "form": "a cloak of mist",
+    "move": { "save": "wis", "cond": "frightened", "feet": [10, 20, 30], "area": true } } } }
+```
+
+A number may be one value or three, for levels 1 to 4, 5 to 10 and 11 to 20. In dice, `H` is half the villain's level and `L` the level. What an entry does not say, the table does not play. The head of `app/engine/villain-powers.js` lists every power.
+
+### A night that plays itself: `no-dm-night.json`
+
+For a campaign with a Devil's Die, when no DM is there: who speaks, where the heroes gather, and the words for each hour and ending.
+
+```json
+{ "version": 1, "host": "The Keeper", "hall": "00 Hall",
+  "die": { "x": 0.5, "y": 0.5, "title": "The die", "note": "Gather here to roll." },
+  "bottle": { "ability": "wis", "dc": 15 },
+  "opening": "Welcome.", "clues": ["The first clue."], "hours": { "2": "The candles burn low." },
+  "endings": { "victory": "You are free.", "midnight": "It is too late.", "dawn": "The sun is up.", "defeat": "Rest now." } }
+```
+
+`x` and `y` are fractions of the hall's picture. Without `bottle` an Essence is bottled without a save. Words left out are the table's own.
+
+### Levels for what the party achieves
+
+There is no file for this. With no DM, everything a quest in `map-things.json` counts gives each hero one level when the party holds it, and so does every creature a step of the `ending` waits to see `defeated`. Each is given once.

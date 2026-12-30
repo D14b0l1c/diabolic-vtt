@@ -23,6 +23,8 @@ The path to Diabolic VTT 1.0, in fifteen phases, followed by engine additions th
 
 **Status, 2026-12-18.** Done: Phases 4, 5, 6, 7, 15 and 16, and Phase 10 except more than one game at once (decided: after 1.0). Nearly done: Phase 1 (full engine regression), Phase 3 (every DM category), Phase 11 (everything but the assistants), Phase 12 (browser and mobile compatibility, the assistants' security scopes) and Phase 13 (done). Phase 14: Diabolic VTT 1.0.0 with API v1 was released on 2026-12-18 (see [CHANGELOG.md](../CHANGELOG.md)); the Halloween showcase item stays open until its table playtest. Open: Phase 2's shared design items and Phases 8 and 9 (the local assistants, not started, planned after 1.0).
 
+**Since 1.0.0.** Work the owner asked for after the release, listed under [After 1.0](#after-10). Every line there is built and tested by the suites; none is in a release yet.
+
 An item is ticked only when its acceptance criteria are verified: the regression suite passes and the behaviour has been checked in a browser with a DM and players. Many items are already implemented on main; they stay unticked until that check. This list is the agreed design and its acceptance requirements, not a statement that every item still needs building.
 
 API work continues alongside each phase: every new control goes through server-authoritative actions and documented routes as it is built. Phase 7 finalizes the API rather than starting it. The Map Builder's feature scope is frozen at the end of Phase 1; after that, engine features are added only when a campaign or a failing check needs them.
@@ -655,3 +657,42 @@ The engine is built first, in the stages below, each on its own branch and merge
 - [x] Halloween: elevation on the rooms that have stairs, balconies and raised platforms, with a play-through test.
 - [x] Winter Wonderland: the Sanctum of the First Star balcony, raised platforms, staircases, underground passages and palace terrain, with a play-through test.
 - [x] The Campaign Creator and the Map Builder walkthrough explain elevation to a new DM.
+
+## After 1.0
+
+Built after the release of 1.0.0. The suites cover every line here. A table has not played all of it yet, which is why the larger parts are off until switched on. [CHANGELOG.md](../CHANGELOG.md) says it in full, under Unreleased.
+
+| What | Guide | On or off |
+| --- | --- | --- |
+| Playing with no DM: fights, exploration, story, level-ups and travel run by the table | [Without a DM](getting-started.md#playing-with-no-dm) | on |
+| Character Builder without a game, and as one file that needs no server | [Character Builder](character-builder.md), [one file](character-builder-file.md) | on |
+| Hero files, and heroes from a character sheet PDF | [Hero files](hero-files.md), [sheet PDF](sheet-pdf.md) | on |
+| The builders as tools of their own: heroes, monsters, homebrew and maps made, kept and saved as files with no game, and added to a campaign or a game | [Library of the builders](builder-library.md), [Homebrew Builder](homebrew-builder.md), [map library](map-library.md) | heroes on; the others off: `BUILDERS` |
+| Every action in combat, surprise and shared initiative, for heroes and monsters | [Tabletop reference](tabletop-reference.md) | on, for campaigns of the fifth edition rules |
+| Things nobody wrote a rule for: "Try Something Cool" | [Improvised actions](improvised-actions.md) | on |
+| Monster scaling, and encounters of any mix of monsters | [Monster scaling](monster-scaling.md) | off: the DM turns it on |
+| A fight simulator for campaign makers | [Fight simulator](fight-simulator.md) | a tool beside the server |
+| Whole monsters, built, pasted, or read from a PDF or a filled in sheet | [Monster builder](monster-builder.md) | on |
+| Maps from a picture, a PDF or a Universal VTT file | [Bring in a map](map-import.md) | on |
+| Lighting and surface effects over the map; speed on real tablets and phones is not measured yet | [Lighting and surfaces](map-effects.md) | off: each screen chooses in Settings |
+| Backup of the whole installation, checked and tried out | [Back up everything](backup-and-restore.md) | on |
+| A server that offers only some tools, or no campaign | [DM dashboard](dm-dashboard.md#choosing-the-tools) | as set |
+| Homebrew: checked, installed, chosen for each game, passed on; from a PDF, text or a table | [Workshop](workshop.md), [standard formats](import-formats.md), [acceptance](engineering/homebrew-acceptance.md) | off: `WORKSHOP`, `WORKSHOP_STORE`, `WORKSHOP_CREATORS` |
+| Drawn rooms, art kits, region maps, water and empty space, maps made by number | [Drawing a room](map-builder-draw.md), [switching it on](map-builder-release.md) | off: `MAP_BUILDER` or `BUILDERS` |
+| Playing from a SQLite database, together with homebrew and drawings; the server can move its games there and back by itself, can keep them in tables, and puts the SRD 5.1, both shipped campaigns and the campaigns made on it there by their 5e categories | [Switching to the database](engineering/switching-to-the-database.md), [the game in rows](engineering/sqlite-foundation.md#the-game-in-rows) | off: `GAME_STORAGE`; for test installations `EXPERIMENTAL_DATABASE`, `EXPERIMENTAL_DATABASE_TABLES` |
+| A ready-made image, campaign ZIPs and an installer | [Selected campaigns](selected-campaigns.md), [release downloads](release-downloads.md) | built, not published |
+
+Not built: the local assistants (Phases 8 and 9), and more than one game at once.
+
+## Improvised actions
+
+"Try Something Cool" ([guide](improvised-actions.md)). Improvising an action is an official rule of the SRD 5.1; the button and the suggestions from things on a map are Diabolic VTT's own.
+
+- [x] The player's button, the DM's ruling (approve, change, refuse) and the log.
+- [x] Suggestions from things on a map, and play without a DM by rulings that exist.
+- [x] Settings, rulings and things in the saved game and in a campaign.
+- [x] Things found by themselves in a drawn room (a brazier drawn on the map is offered without the DM placing it).
+- [x] Rulings in the Homebrew Builder's library, to share between campaigns.
+- [x] How strong a ruling is, beside the hero's own attack, while the DM chooses its numbers.
+- [ ] The fight simulator chooses improvised actions in a whole fight.
+- [ ] Monsters that use things on the map.

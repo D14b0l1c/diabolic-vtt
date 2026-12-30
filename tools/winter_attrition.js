@@ -106,9 +106,10 @@ function monster(name, L, heroes) {
   const t = MONSTER_CACHE.get(k);
   return { ...t, used: new Set(), pending: [], fury: 0, target: null };
 }
-function makeMonster(name, L, heroes) {
-  const p = profiles().get(name); if (!p) throw new Error("No profile for " + name);
-  const s = Profiles.stats(p, L, { heroes });
+// from: another set of checked profiles by name (the level sweep compares two); form: a creature form tag
+function makeMonster(name, L, heroes, { from = profiles(), form } = {}) {
+  const p = from.get(name); if (!p) throw new Error("No profile for " + name);
+  const s = Profiles.stats(p, L, { heroes, form });
   const main = s.attackList.find(a => a.multiattack) || s.attackList[0];
   const values = s.values || {};
   const la = s.legendaryActions ?? values["Legendary actions (" + heroes + " heroes)"] ?? 0;
@@ -571,5 +572,5 @@ function main() {
   process.stdout.write(report(fightRows, campRows, opts));
   if (jsonAt >= 0) fs.writeFileSync(args[jsonAt + 1], JSON.stringify({ seed: BASE_SEED, ...opts, fights: fightRows, campaigns: campRows }, null, 1));
 }
-module.exports = { rng, parseExpr, roll, hero, monster, fight, events, compositions, route, levelFor, runScenario, band, fightTable, runCampaign, campaignTable, report, PRESETS, ROUTES, PARTY, newStats, foesOf };
+module.exports = { rng, hashSeed, parseExpr, roll, hero, monster, makeMonster, fight, events, compositions, route, levelFor, runScenario, band, fightTable, runCampaign, campaignTable, report, PRESETS, ROUTES, PARTY, newStats, foesOf };
 if (require.main === module) main();

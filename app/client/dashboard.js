@@ -3,9 +3,9 @@
 // dashboard request that may leave or open a game. The deployment's passphrase, when there is one, is the one the page already
 // keeps for the tab (sessionStorage "dvtt-dm-key"). The pure helpers at the top are shared with the tests; the rest is the page.
 (function (root, factory) {
-  if (typeof module === "object" && module.exports) module.exports = factory();
-  else root.Dashboard = factory();
-})(typeof globalThis === "object" ? globalThis : this, function () {
+  if (typeof module === "object" && module.exports) module.exports = factory(require("../engine/rulesets.js"), require("./campaign-flow.js"));
+  else root.Dashboard = factory(root.Rulesets, root.CampaignFlow); // /engine/rulesets.js and campaign-flow.js, loaded before this file
+})(typeof globalThis === "object" ? globalThis : this, function (Rulesets, CampaignFlow) {
   const KEYS = "dvtt-game-keys";
   const CODE = /^[A-HJ-NP-Z2-9]{6}$/;
   const GAME_ID = /^(main|g-[a-z0-9]{10})$/;
@@ -29,7 +29,7 @@
   }
   // a game in the Join list, in words
   function gameLine(g, running) {
-    const what = g.mode === "authoring" ? "Create session" : g.campaign && g.campaign.title ? g.campaign.title : "Game";
+    const title = g.campaign && g.campaign.title, what = g.mode === "authoring" && !(title && g.name === "Create session") ? "Create session" : title || "Game"; // a Create session keeps its name: the campaign tells it from the next one
     return g.name + " · " + what + (g.id === running ? " · open now" : g.lastPlayedAt ? " · saved, last played " + g.lastPlayedAt.slice(0, 10) : " · new, not played yet");
   }
   // what the dashboard says on top: the open game, or that none is (the server's own first game, when the list does not have it)
@@ -41,6 +41,16 @@
   // the question before a new game is started, so that a press by mistake makes nothing
   function startQuestion(campaign, name, open) {
     return { title: "Start a new game?", intro: "A new game of " + campaign + (name && name !== campaign ? ", called " + name : "") + ".", stays: open ? open.name + " is open now. It is saved and closed first. You find it again under Join." : "", ok: "Start new game", cancel: "Not yet" };
+  }
+  // The question before the open game is closed for something else. open: that game, as the list has it; here: { screens, players } in it now;
+  // goes: what comes instead. null: nothing to ask, since nobody is in it and it was never played, or it is a Create session.
+  function leaveQuestion(open, here, goes) {
+    const { screens = 0, players = 0 } = here || {};
+    if (!open || (!screens && (open.mode === "authoring" || !open.lastPlayedAt))) return null;
+    const session = open.mode === "authoring", name = session ? "the Create session of " + ((open.campaign && open.campaign.title) || open.name) : open.name;
+    return { title: "Close " + name + "?", intro: "Only one game can be open. " + goes + " opens in place of " + name + ".",
+      goes: [(session ? "It" : name) + " is saved as it is now, then closed.", ...(players ? [(players === 1 ? "1 player is in it now and goes" : players + " players are in it now and go") + " back to the join screen."] : screens ? ["It is open on a DM's screen now, which goes back to the join screen."] : [])],
+      stays: "You find it again under Join and can go on where you left off.", ok: "Save and close it", cancel: "Not now" };
   }
   // the keys a request needs first (the game opened and the game left), then the others this browser holds; 10 at most
   function keysFor(all, ids) {
@@ -54,7 +64,7 @@
     ["devilsDie", "The Devil's Die lair table", false], ["tricksOrTreats", "Tricks and treats (candy)", false], ["essence", "Essences and clues", false], ["finalProgression", "A final progression (toll and dawn)", false]];
   function wizardRequest({ title, description, ruleset, theme, features, vision }) {
     const t = THEMES.find(x => x[0] === theme);
-    return { title: String(title || "").trim(), description: String(description || "").trim(), ruleset: ruleset || "5e-2014", features: Object.fromEntries(FEATURES.map(([k]) => [k, !!(features || {})[k]])),
+    return { title: String(title || "").trim(), description: String(description || "").trim(), ruleset: ruleset || Rulesets.DEFAULT, features: Object.fromEntries(FEATURES.map(([k]) => [k, !!(features || {})[k]])),
       ...(t && t[2] ? { theme: { name: t[1], colors: { ...t[2] } } } : {}), ...(vision ? { visionAtStart: true } : {}) };
   }
   // ---------- managing saved games and campaigns: what the DM is told before anything goes ----------
@@ -90,7 +100,7 @@
     if (summary) goes.push(some(summary.maps, "map") + ", " + some(summary.monsters, "monster") + ", " + some(summary.npcs, "NPC"));
     return { title: "Delete " + c.title + "?", intro: "This goes for good:", goes, stays: "No saved game uses it. To keep a copy on your computer, close this and choose Export first.", warn: "This cannot be undone.", ok: "Delete campaign", cancel: "Keep it", danger: true };
   }
-  const pure = { lookup, normalCode, startGroups, gameLine, openLine, startQuestion, keysFor, wizardRequest, deleteGameQuestion, deleteCampaignQuestion, gameCodes, usedBy, THEMES, FEATURES, CODE, GAME_ID };
+  const pure = { lookup, normalCode, startGroups, gameLine, openLine, startQuestion, leaveQuestion, keysFor, wizardRequest, deleteGameQuestion, deleteCampaignQuestion, gameCodes, usedBy, THEMES, FEATURES, CODE, GAME_ID };
   if (typeof document === "undefined") return pure;
 
   // ---------- the page ----------
@@ -100,6 +110,7 @@
   function forget(id) { const k = allKeys(); delete k[id]; localStorage.setItem(KEYS, JSON.stringify(k)); }
   function remember(id, key) { const k = allKeys(); k[id] = key; localStorage.setItem(KEYS, JSON.stringify(k)); }
   const oneCode = () => !!(running && running.oneCode); // the server's ONE_CODE: the join code is the DM's code too
+  const titleOf = game => (game && game.campaign && game.campaign.title) || ""; // the campaign of the game just opened, not of the one before it
   let running = null, onEnter = null, saved = [], camps = []; // the saved games and the campaigns as last listed
   function headers(ids = []) {
     const h = { "Content-Type": "application/json" }, pass = sessionStorage.getItem("dvtt-dm-key") || "", ks = keysFor(allKeys(), ids);
@@ -133,6 +144,8 @@
   // The running game, for the join screen: whether a player needs a code. Asked once when the page loads.
   async function loadRunning() {
     try { running = await (await fetch("/api/games/running")).json(); } catch { running = null; }
+    for (const id of ["#toMonsters", "#toHomebrew"]) if ($(id)) $(id).hidden = !(running && running.builders); // the server's BUILDERS switch
+    if ($("#toMaps")) $("#toMaps").hidden = !(running && running.mapBuilder);
     // the code box is never on the first screen: it shows under Join as Player, Join a game. The DM's button opens the DM's games.
     if (oneCode()) {
       $("#joinCode").placeholder = "Game code"; $("#joinCode").setAttribute("aria-label", "Game code");
@@ -179,33 +192,53 @@
     document.querySelectorAll("#dashboard [data-dash-panel]").forEach(p => { p.hidden = p.dataset.dashPanel !== tab; });
     say("");
   }
+  // The Campaign Creator switched off on this server (capabilities.js): the wizard, Edit and the changes to a campaign go; the
+  // list, Check, Export and Import stay, under a tab named for them.
+  const canCreate = () => typeof Capabilities !== "object" || Capabilities.on("creator");
+  async function drawTools() {
+    if (typeof Capabilities !== "object") return;
+    await Capabilities.load(headers()); // asked again: a passphrase just given makes this the DM
+    const on = canCreate();
+    document.querySelectorAll('#dashboard [data-tool="creator"]').forEach(el => { el.hidden = !on; });
+    document.querySelectorAll('#dashboard [data-no-tool="creator"]').forEach(el => { el.hidden = on; });
+    $("#dashCreateTab").textContent = on ? "Create or import" : "Campaigns";
+  }
   async function refresh() {
     await loadRunning();
     $("#dashTrusted").hidden = !!(running && running.dmProtected);
     const lib = await withPassphrase(() => call("GET", "/api/library/campaigns"));
     if (!lib.ok) return say(lib.message, true);
-    $("#dashCampaign").innerHTML = startGroups(lib.out).map(g => `<optgroup label="${esc(g.label)}">${g.campaigns.map(c => `<option value="${esc(c.ref)}">${esc(c.title)}</option>`).join("")}</optgroup>`).join("") || `<option value="">No campaign yet: use Create</option>`;
+    await drawTools();
+    const make = canCreate();
+    $("#dashCampaign").innerHTML = startGroups(lib.out).map(g => `<optgroup label="${esc(g.label)}">${g.campaigns.map(c => `<option value="${esc(c.ref)}">${esc(c.title)}</option>`).join("")}</optgroup>`).join("") || `<option value="">No campaign yet${make ? ": use Create" : ""}</option>`;
+    const none = !startGroups(lib.out).length; // nothing to start: the ways to get a campaign stand in place of the list
+    $("#dashNone").hidden = !none; $("#dashNew").hidden = none;
     const more = (name, kind, key, acts, note = "", codes = "") => `<details class="dash-more"><summary aria-label="More for ${esc(name)}">More</summary><div>${codes}${acts.map(([a, label]) => `<button class="mini${a === "delete" ? " danger" : ""}" data-${kind}="${a}" data-key="${esc(key)}">${label}</button>`).join(" ")}${note ? `<small class="hint">${esc(note)}</small>` : ""}</div></details>`;
     camps = lib.out;
-    $("#dashDrafts").innerHTML = lib.out.map(c => `<li><span>${esc(c.title)}${c.kind !== "custom" ? " (read only)" : c.status === "draft" ? " (draft)" : ""}</span> ${c.kind === "custom" ? `<button class="mini" data-edit="${esc(c.ref)}">Edit</button> ` : ""}<button class="mini" data-check="${esc(c.ref)}">Check</button> <button class="mini" data-export="${esc(c.ref)}">Export</button> ${c.kind === "custom" ? more(c.title, "camp", c.ref, [["rename", "Rename"], ["duplicate", "Duplicate"], ["delete", "Delete"]]) : `<button class="mini" data-camp="duplicate" data-key="${esc(c.ref)}">Duplicate</button>`}</li>`).join("");
+    $("#dashDrafts").innerHTML = lib.out.map(c => `<li><span>${esc(c.title)}${c.kind !== "custom" ? " (read only)" : c.status === "draft" ? " (draft)" : ""}</span> ${make && c.kind === "custom" ? `<button class="mini" data-edit="${esc(c.ref)}">${c.status === "draft" ? "Go on" : "Edit"}</button> ` : ""}<button class="mini" data-check="${esc(c.ref)}">Check</button> <button class="mini" data-export="${esc(c.ref)}">Export</button> ${!make ? "" : c.kind === "custom" ? more(c.title, "camp", c.ref, [["rename", "Rename"], ["duplicate", "Duplicate"], ["delete", "Delete"]]) : `<button class="mini" data-camp="duplicate" data-key="${esc(c.ref)}">Duplicate</button>`}</li>`).join("");
+    const from = $("#wizFrom").value;
+    $("#wizFrom").innerHTML = `<option value="">An empty campaign</option>` + camps.map(c => `<option value="${esc(c.ref)}">A copy of ${esc(c.title)}</option>`).join("");
+    $("#wizFrom").value = camps.some(c => c.ref === from) ? from : "";
     const games = await call("GET", "/api/games");
     if (!games.ok) return say(games.message, true);
     saved = games.out.games;
+    $("#dashNoneResume").hidden = !saved.length;
     $("#dashRunning").textContent = openLine(running, saved);
     if (running && running.session && $("#dashOneGame")) $("#dashOneGame").textContent = "One game is played at a time. Starting or resuming another saves the game that is running and sends its players back to the join screen. Your signed-in session is the DM of every game. You can resume any of them from Join whenever you like."; // Phase 10: protected mode has no per-game DM key
-    $("#dashGames").innerHTML = games.out.games.map(g => `<li><span>${esc(gameLine(g, games.out.running))}</span> <button class="mini" data-resume="${esc(g.id)}">${g.id === games.out.running ? "Continue" : "Resume"}</button> ${more(g.name, "game", g.id, [["rename", "Rename"], ["duplicate", "Duplicate"], ...(g.id === "main" ? [] : [["delete", "Delete"]])], g.id === "main" ? "The server's first game is always kept." : "", gameCodes(g, keyOf(g.id), oneCode(), !!(running && running.session)))}</li>`).join("") || `<li class="hint">No saved games yet.</li>`;
+    $("#dashGames").innerHTML = games.out.games.map(g => `<li><span>${esc(gameLine(g, games.out.running))}</span> ${!make && g.mode === "authoring" ? `<small class="hint">Needs the Campaign Creator, which is switched off on this server.</small>` : `<button class="mini" data-resume="${esc(g.id)}">${g.id === games.out.running ? "Continue" : "Resume"}</button>`} ${more(g.name, "game", g.id, [["rename", "Rename"], ["duplicate", "Duplicate"], ...(g.id === "main" ? [] : [["delete", "Delete"]])], g.id === "main" ? "The server's first game is always kept." : "", gameCodes(g, keyOf(g.id), oneCode(), !!(running && running.session)))}</li>`).join("") || `<li class="hint">No saved games yet.</li>`;
   }
   // a game is running for this DM now: keep its key, show its key and code once when it is new, then enter
-  function entered(game, dmKey) {
-    running = { ...(running || {}), ...game }; // the game the page joins now, whose key goes with the DM's screen
+  function entered(game, dmKey, part = "campaign") {
+    if (game.mode === "authoring") sessionStorage.setItem("dvtt-creator", part); // the Creator opens by itself, at this part, or at the next step with nothing in it ("next")
+    running = { ...(running || {}), ...game, title: titleOf(game) }; // the game the page joins now, whose key goes with the DM's screen
     if (dmKey) {
       $("#dashRunning").textContent = openLine(running, [game]);
       remember(game.id, dmKey);
       const box = $("#dashKey");
       if (oneCode() && game.mode !== "authoring") box.innerHTML = `<p><b>${esc(game.name)}</b> is running.</p><p>The game's code: <b class="code">${esc(game.joinCode)}</b><br><span class="hint">Players and the DM use the same code. You find it again under Join, More.</span></p><button id="dashEnter">Open the game</button>`;
-      else box.innerHTML = `<p><b>${esc(game.name)}</b> is running.</p>${game.mode === "authoring" ? `<p class="hint">A Create session is yours alone: players join the games started from the campaign once it is saved.</p>` : `<p>Players' join code: <b class="code">${esc(game.joinCode)}</b></p>`}` +
+      else box.innerHTML = `<p><b>${esc(game.mode === "authoring" ? titleOf(game) || game.name : game.name)}</b> is ${game.mode === "authoring" ? "ready to be filled" : "running"}.</p>${game.mode === "authoring" ? `<p class="hint">You make it in a Create session, which is yours alone. Players join the games you start from it.</p>` : `<p>Players' join code: <b class="code">${esc(game.joinCode)}</b></p>`}` +
         `<p>Your DM key for this game: <code>${esc(dmKey)}</code><br><span class="hint">This browser keeps it. Write it down too: it is shown only now, and it is what lets you resume this game as its DM from another device.</span></p>` +
-        `<button id="dashEnter">Open the game</button>`;
+        `<button id="dashEnter">${game.mode === "authoring" ? "Go on" : "Open the game"}</button>`;
       box.hidden = false; box.scrollIntoView({ block: "center" }); // below a long library list it would be out of sight, and Create would seem to do nothing
       $("#dashEnter").onclick = () => onEnter(game);
       return;
@@ -221,23 +254,36 @@
     const went = await withPassphrase(into);
     if (went.code === "GAME_IN_PROGRESS") return "Another game is being played now. Ask its DM to leave it first, or open it with its own code.";
     if (!went.ok) return went.message;
-    running = { ...(running || {}), ...went.out.game };
+    running = { ...(running || {}), ...went.out.game, title: titleOf(went.out.game) };
     enter();
     return "";
   }
   async function start() {
     const ref = $("#dashCampaign").value;
-    if (!ref) return say("Pick a campaign first, or make one with Create.", true);
-    const name = $("#dashGameName").value.trim(), of = camps.find(c => c.ref === ref);
+    if (!ref) return say(canCreate() ? "Pick a campaign first, or make one with Create." : "Pick a campaign first.", true);
+    return startOf(ref, $("#dashGameName").value.trim());
+  }
+  async function startOf(ref, name) {
+    const of = camps.find(c => c.ref === ref);
     if (!await ask(startQuestion(of ? of.title : "this campaign", name, running && saved.find(g => g.id === running.id)))) return;
     const r = await withGameKey(null, () => call("POST", "/api/games", { campaign: ref, name }, [running && running.id]));
     if (!r.ok) return say(r.message, true);
     entered(r.out.game, r.out.dmKey);
   }
-  async function resume(id) {
+  // Before the open game is closed for another one (to: its id, or none for a new one): true when it may be. Who is in it is asked anew.
+  async function mayClose(to, goes) {
+    const r = await withPassphrase(() => call("GET", "/api/games")); if (!r.ok) { say(r.message, true); return false; }
+    saved = r.out.games; const open = saved.find(g => g.id === r.out.running);
+    if (open && open.id !== (running && running.id)) await loadRunning(); // another one was opened meanwhile
+    const q = open && open.id !== to && leaveQuestion(open, r.out, goes);
+    return !q || !!await ask(q);
+  }
+  async function resume(id, part) {
+    const g = saved.find(x => x.id === id);
+    if (!await mayClose(id, !g ? "The other game" : g.mode === "authoring" ? "The Create session of " + titleOf(g) : g.name)) return false;
     const r = await withGameKey(id, () => call("POST", "/api/games/" + encodeURIComponent(id) + "/resume", undefined, [id, running && running.id]));
     if (!r.ok) return say(r.message, true);
-    entered(r.out.game, null);
+    entered(r.out.game, null, part);
   }
   async function joinTyped() {
     const l = lookup($("#dashGameId").value);
@@ -320,66 +366,126 @@
     return r.ok ? listAgain("Deleted " + r.out.deleted.title + ".") : say(r.message, true);
   }
 
-  // the wizard: four steps, then the campaign is made and the Campaign Creator opens in a Create session
+  // ---------- Create or import: one question, then the steps of the way that was chosen (docs/campaign-creator.md) ----------
+  function way(to) {
+    for (const [id, k] of [["#flowPick", ""], ["#flowMake", "create"], ["#flowBring", "import"]]) $(id).hidden = k !== to;
+    say(""); $("#dashKey").hidden = true;
+    if (to === "create") { wizShow(1); $("#dashTitle").focus(); }
+    if (to === "import") { bringStep(1); $("#dashImportFile").focus(); }
+  }
+  const begin = to => { show("create"); way(to); $(to === "create" ? "#flowMake" : "#flowBring").scrollIntoView({ block: "nearest" }); };
+  // the wizard: four steps, then the campaign is made and the Campaign Creator opens in a Create session. A copy of another
+  // campaign has its look and features already, so it needs the name only.
   let step = 1;
   const wizAnswers = () => ({ title: $("#dashTitle").value, description: $("#dashDesc").value, ruleset: ($("#wizRuleset") || {}).value, theme: $("#wizTheme").value, vision: $("#wizVision").checked,
     features: Object.fromEntries([...document.querySelectorAll("#wizFeatures input")].map(i => [i.name, i.checked])) });
+  const copyOf = () => camps.find(c => c.ref === $("#wizFrom").value) || null;
   function wizShow(n) {
-    if (n === 2 && !$("#dashTitle").value.trim()) return say("Give the campaign a title first.", true);
+    if (n === 2 && !$("#dashTitle").value.trim()) { say("Give the campaign a title first.", true); return $("#dashTitle").focus(); }
+    const copy = copyOf();
+    if (copy && (n === 2 || n === 3)) n = n > step ? 4 : 1;
     step = n; say("");
     document.querySelectorAll("#dashboard [data-wiz]").forEach(d => { d.hidden = Number(d.dataset.wiz) !== n; });
-    document.querySelectorAll("#wizSteps li").forEach((li, i) => li.classList.toggle("on", i + 1 === n));
-    $("#wizBack").hidden = n === 1; $("#wizNext").hidden = n === 4; $("#dashCreate").hidden = n !== 4;
-    if (n === 4) { const a = wizAnswers(), on = FEATURES.filter(([k]) => a.features[k]).map(f => f[1]); $("#wizReview").textContent = a.title.trim() + ". Rules: fifth edition (2014). Colours: " + (THEMES.find(t => t[0] === a.theme) || THEMES[0])[1] + ". Features: " + (on.join(", ") || "none") + "."; }
+    document.querySelectorAll("#wizSteps li").forEach((li, i) => { li.classList.toggle("on", i + 1 === n); li.hidden = !!copy && (i === 1 || i === 2); });
+    $("#dashDesc").hidden = !!copy;
+    $("#wizNext").hidden = n === 4; $("#dashCreate").hidden = n !== 4;
+    if (n === 4 && copy) $("#wizReview").textContent = wizAnswers().title.trim() + ". A copy of " + copy.title + " with everything in it. " + copy.title + " stays as it is.";
+    else if (n === 4) { const a = wizAnswers(), on = FEATURES.filter(([k]) => a.features[k]).map(f => f[1]); $("#wizReview").textContent = a.title.trim() + ". Rules: fifth edition (2014). Colours: " + (THEMES.find(t => t[0] === a.theme) || THEMES[0])[1] + ". Features: " + (on.join(", ") || "none") + "."; }
   }
   async function create() {
-    const req = wizardRequest(wizAnswers());
+    const req = wizardRequest(wizAnswers()), copy = copyOf();
     if (!req.title) { wizShow(1); return say("Give the campaign a title.", true); }
-    const c = await withPassphrase(() => call("POST", "/api/library/campaigns", req));
+    if (copy) say("Copying " + copy.title + ". A big campaign can take a minute...");
+    const c = await withPassphrase(() => copy ? withGameKey(null, () => call("POST", "/api/library/campaigns/duplicate", { ref: copy.ref, title: req.title }, [running && running.id])) : call("POST", "/api/library/campaigns", req));
     if (!c.ok) return say(c.message, true);
-    return edit(c.out.ref);
+    const made = copy ? c.out.campaign : c.out;
+    camps = [...camps, made]; $("#dashTitle").value = $("#dashDesc").value = $("#wizFrom").value = ""; // it is made: pressed again, the button must not make a second one
+    way(""); await refresh();
+    if (await edit(made.ref, copy ? "campaign" : "maps") === false) say(made.title + " is made and in the list below. Press " + (copy ? "Edit" : "Go on") + " beside it when you want to fill it.");
   }
   async function download(ref) {
     const r = await withPassphrase(async () => { const x = await fetch("/api/library/export?ref=" + encodeURIComponent(ref), { headers: headers() }); return { ok: x.ok, code: null, res: x, message: "That could not be exported." }; });
     if (!r.ok) { let m = r.message; try { m = (await r.res.json()).error.message; } catch {} return say(m, true); }
     const url = URL.createObjectURL(await r.res.blob()), a = document.createElement("a");
     a.href = url; a.download = ref.split("/").pop() + ".zip"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 5000);
-    say("Exported " + ref.split("/").pop() + ".zip. Import it in another Diabolic VTT under Create.");
+    say("Exported " + ref.split("/").pop() + ".zip. Import it in another Diabolic VTT under Create or import.");
   }
   async function check(ref) {
     const r = await withPassphrase(() => call("GET", "/api/library/validate?ref=" + encodeURIComponent(ref)));
     if (!r.ok) return say(r.message, true);
     const v = r.out; say((v.ok ? "Passes. " : "Does not pass. ") + v.errors.concat(v.warnings).slice(0, 6).join(" ") + " (" + v.summary.maps + " maps, " + v.summary.monsters + " monsters, " + v.summary.npcs + " NPCs.)", !v.ok);
   }
-  async function importFile() {
-    const f = $("#dashImportFile").files[0];
-    if (!f) return say("Choose a campaign ZIP first.", true);
-    const r = await withPassphrase(async () => { const x = await fetch("/api/library/import", { method: "POST", headers: { ...headers(), "Content-Type": "application/zip" }, body: f }); let out = null; try { out = await x.json(); } catch {} return { ok: x.ok, status: x.status, out, code: out && out.error && out.error.code, message: (out && out.error && out.error.message) || "That could not be imported." }; });
-    if (!r.ok) return say(r.message + (r.out && r.out.error && r.out.error.details && r.out.error.details.length ? " " + r.out.error.details.slice(0, 4).join(" ") : ""), true);
-    say("Imported " + r.out.title + ". It is under Start."); $("#dashImportFile").value = ""; refresh().catch(() => {});
+  // Import: choose a file, look at what is in it, add it, play. Nothing is added before "Add this campaign".
+  let bring = null; // { file, title, out }: the file being looked at
+  function bringStep(n, html) {
+    document.querySelectorAll("#flowSteps li").forEach((li, i) => li.classList.toggle("on", i + 1 === n));
+    $("#flowChoose").hidden = n !== 1; $("#flowFound").hidden = n === 1; $("#flowFound").innerHTML = html || "";
+    if (n === 1) { bring = null; $("#dashImportFile").value = ""; return; }
+    const at = $("#flowFound").querySelector("input, button"); if (at) at.focus();
   }
-  // Create (or Edit): a Create session on a custom campaign, in the tabletop's own builders
-  async function edit(ref) {
+  async function send(b, step) {
+    const q = "?step=" + step + "&leave=1" + (b.title ? "&title=" + encodeURIComponent(b.title) : "");
+    return withPassphrase(async () => { const x = await fetch("/api/library/import" + q, { method: "POST", headers: { ...headers(), "Content-Type": "application/zip" }, body: b.file }); let out = null; try { out = await x.json(); } catch {} const e = out && out.error; return { ok: x.ok, status: x.status, out, code: e && e.code, details: e && e.details, message: (e && e.message) || "That could not be imported." }; });
+  }
+  async function look(file, title = "") {
+    const b = bring = { file, title };
+    say("Looking at " + file.name + ". A big campaign can take a minute...");
+    const r = await send(b, "check").catch(() => ({ ok: false, message: "The server could not be reached, or it refused a file this large." }));
+    if (bring !== b) return; // another file was chosen meanwhile
+    say("");
+    if (r.ok) { b.out = r.out; return bringStep(2, CampaignFlow.checkHtml(r.out, file.name, canCreate())); }
+    if (r.code === "DM_REQUIRED") { bringStep(1); return say(r.message, true); } // no passphrase was given
+    bringStep(2, r.code === "NEEDS_TITLE" ? CampaignFlow.checkHtml(null, file.name) : CampaignFlow.refusedHtml(r.message, r.details, file.name));
+  }
+  async function addBrought() {
+    const b = bring, title = $("#flowTitle").value.trim();
+    if (!title) { say("Give the campaign a title.", true); return $("#flowTitle").focus(); }
+    b.title = title; say("Adding " + title + "...");
+    const r = await send(b, "apply");
+    if (!r.ok) { say(""); return bringStep(2, CampaignFlow.refusedHtml(r.message, r.details, b.file.name)); }
+    b.out = r.out; await refresh(); say("");
+    bringStep(3, CampaignFlow.addedHtml(r.out, canCreate()));
+  }
+  async function bringClick(b) {
+    if (b.id === "flowNamed") { const t = $("#flowTitle").value.trim(); if (!t) { say("Give the campaign a title.", true); return $("#flowTitle").focus(); } return look(bring.file, t); }
+    if (b.id === "flowAdd") return addBrought();
+    const what = b.dataset.flow, out = bring && bring.out;
+    if (what === "other") return bringStep(1);
+    if (what === "done") return way("");
+    if (what === "play") return startOf("custom/" + out.id, "");
+    if (what === "change") return edit("custom/" + out.id, out.summary.maps ? "campaign" : "maps");
+  }
+  // Create, Go on or Edit: a Create session on a custom campaign, in the tabletop's own builders. The session left before is
+  // opened again, with all that was made in it, as long as it can still be saved to the campaign.
+  async function edit(ref, part) {
+    const of = camps.find(c => c.ref === ref), left = of && CampaignFlow.sessionFor(of, saved, g => !g.protected || !!keyOf(g.id) || oneCode() || !!(running && running.session));
+    if (left) return resume(left.id, of.status === "draft" ? "next" : "campaign");
+    if (!await mayClose(null, "The Create session of " + (of ? of.title : "this campaign"))) return false;
     const r = await withGameKey(null, () => call("POST", "/api/games", { campaign: ref, mode: "authoring", name: "Create session" }, [running && running.id]));
     if (!r.ok) return say(r.message, true);
-    entered(r.out.game, r.out.dmKey);
+    entered(r.out.game, r.out.dmKey, part);
   }
   function open(enter, tab = "start") {
     onEnter = enter;
     $("#dashboard").hidden = false; $("#join .row").hidden = true; $("#dashKey").hidden = true;
-    show(tab); wizShow(1);
+    show(tab); way("");
     refresh().catch(e => say(e.message, true));
   }
   function close() { $("#dashboard").hidden = true; $("#join .row").hidden = false; }
   function wire() {
     document.querySelectorAll("#dashboard [data-dash]").forEach(b => b.onclick = () => show(b.dataset.dash));
+    $("#dashNoneImport").onclick = $("#dashNewImport").onclick = $("#flowImport").onclick = () => begin("import");
+    $("#dashNoneCreate").onclick = $("#dashNewCreate").onclick = $("#flowCreate").onclick = () => begin("create");
+    $("#flowLeave").onclick = () => way("");
+    $("#dashNoneResume").onclick = () => show("join");
     $("#dashStart").onclick = () => start().catch(e => say(e.message, true));
     $("#dashJoin").onclick = () => joinTyped().catch(e => say(e.message, true));
-    $("#dashCreate").onclick = () => create().catch(e => say(e.message, true));
-    $("#wizNext").onclick = () => wizShow(step + 1); $("#wizBack").onclick = () => wizShow(step - 1);
+    $("#dashCreate").onclick = () => once(create).catch(e => say(e.message, true));
+    $("#wizNext").onclick = () => wizShow(step + 1); $("#wizBack").onclick = () => step === 1 ? way("") : wizShow(step - 1); $("#wizFrom").onchange = () => wizShow(1);
     $("#wizTheme").innerHTML = THEMES.map(t => `<option value="${esc(t[0])}">${esc(t[1])}</option>`).join("");
     $("#wizFeatures").innerHTML = FEATURES.map(([k, label, on]) => `<label><input type="checkbox" name="${k}"${on ? " checked" : ""}> ${esc(label)}</label>`).join("");
-    $("#dashImport").onclick = () => importFile().catch(e => say(e.message, true));
+    $("#dashImportFile").onchange = e => { const f = e.target.files[0]; if (f) look(f).catch(x => say(x.message, true)); };
+    $("#flowFound").onclick = e => { const b = e.target.closest("button"); if (b) once(() => bringClick(b)).catch(x => say(x.message, true)); };
     $("#dashBack").onclick = close;
     $("#dashGames").onclick = e => {
       const k = e.target.closest("[data-showkey]"); if (k) { k.hidden = true; k.nextElementSibling.hidden = false; k.nextElementSibling.querySelector("button").focus(); return; }
@@ -408,7 +514,7 @@
     if (r.code === "GAME_IN_PROGRESS" || r.code === "DM_SEATED") return { message: "Another game is being played now. Join it with its code, or wait until it is over." };
     if (!r.ok) return { message: r.message };
     if (r.out.dmKey) remember(r.out.game.id, r.out.dmKey);
-    running = { ...(running || {}), ...r.out.game, needsCode: true };
+    running = { ...(running || {}), ...r.out.game, title: titleOf(r.out.game), needsCode: true };
     return { game: r.out.game };
   }
   // A player's code: the game is opened if it is not the one running. Answers what went wrong, or "".
@@ -417,10 +523,25 @@
     if (r.ok) running = { ...(running || {}), id: r.out.id, name: r.out.name, needsCode: true };
     return r.ok ? "" : r.message;
   }
+  // Vision switched on here is not what a new game starts with, unless the campaign says so: else its players would see whole rooms.
+  async function visionNote() {
+    if (typeof state !== "object" || !state || !Object.keys(state.visionOn || {}).length) return "";
+    const r = await fetch("/api/creator", { headers: { ...headers([running && running.id]), "X-Connection": connection } }).then(async a => ({ ok: a.ok, out: await a.json() }), () => ({ ok: false }));
+    return r.ok && r.out.campaign && r.out.campaign.visionAtStart === false ? " New games of it start with vision off, so players see whole maps: to change that, open the Creator, tick \u201cStart every map with vision on\u201d and save again." : "";
+  }
+  // In the tabletop: a new game of the campaign a Create session has just saved. The session is left, so this screen's own
+  // connection is closed first (leave): else the server's news of the change would take the page away before the key is kept.
+  async function playSaved(ref, name, leave) {
+    await loadRunning(); leave();
+    const r = await call("POST", "/api/games", { campaign: ref, name }, [running && running.id]);
+    if (!r.ok) return { message: r.message };
+    if (r.out.dmKey) remember(r.out.game.id, r.out.dmKey);
+    return { game: r.out.game, dmKey: r.out.dmKey || "", oneCode: oneCode(), session: !!(running && running.session) };
+  }
   // In the tabletop: Save to library, for the DM of a Create session
   async function saveToLibrary(game) {
     const r = await call("POST", "/api/games/" + encodeURIComponent(game.id) + "/save-to-library", undefined, [game.id]);
-    return r.ok ? { ok: true, text: "Saved to the library as version " + r.out.templateVersion + ": " + r.out.maps + " uploaded map(s), " + r.out.sheets + " monster and NPC sheet(s), " + r.out.tokens + " placed token(s). It is now under Start." } : { ok: false, text: r.message };
+    return r.ok ? { ok: true, text: "Saved to the library as version " + r.out.templateVersion + ": " + r.out.maps + " uploaded map(s), " + r.out.sheets + " monster and NPC sheet(s), " + r.out.tokens + " placed token(s). It is now under Start." + await visionNote() } : { ok: false, text: r.message };
   }
-  return { ...pure, open, close, wire, loadRunning, keyOf, remember, forget, enterByCode, playCampaigns, playStart, playOpen, running: () => running, saveToLibrary };
+  return { ...pure, open, close, wire, loadRunning, keyOf, remember, forget, enterByCode, playCampaigns, playStart, playOpen, running: () => running, saveToLibrary, playSaved, headers, withPassphrase };
 });

@@ -4,7 +4,7 @@ Diabolic VTT runs in one of two modes, chosen when the server starts with the `A
 
 | Mode | `AUTH_MODE` | For | Who is who |
 |---|---|---|---|
-| **Trusted table** | unset, empty or `trusted` (the default) | a home game on a private network, everybody at the table known | the honor system: a screen joins under the name it types, as the DM or a player (`DM_PASSPHRASE`, when set, guards joining as the DM) |
+| **Trusted table** | unset, empty or `trusted` (the default) | a home game on a private network, everybody at the table known | the honor system: a screen joins under the name it types, as the DM or a player (`DM_PASSPHRASE`, when set, guards joining as the DM and the DM's own routes) |
 | **Protected** | `protected` | any network where somebody you did not invite could reach the server | everybody signs in; every request is checked on the server |
 
 Trusted-table mode is exactly how the game has always worked. Existing games, saves, links and screens are unchanged by
@@ -55,9 +55,11 @@ To go back to the trusted table, remove `AUTH_MODE` (or set it to `trusted`) and
 | Hero ownership | the honor system: any player may change any hero | a player changes only their own heroes and their heroes' companions |
 | Campaign files | the same rule as protected mode, file by file ([player information](#player-information)); the DM is the tab holding the DM's content key (told to the DM's screen only) | the same rule, file by file ([player information](#player-information)); the DM is the DM's session; the monster profiles: the DM only |
 | Rulebooks (`/books/`) | anybody who can reach the server | the DM only, unless `AUTH_PLAYER_BOOKS=1` |
-| Saved game, backups, room setups, local AI | the DM's screen (connection) | the DM's session |
-| DM dashboard: the campaign library, the list of games, Start, Create, Resume, Save to library | `DM_PASSPHRASE` when set, otherwise anybody; resuming a game or saving from it needs that game's DM key or the passphrase ([permissions](dm-dashboard.md#permissions)); the browser keeps each game's DM key | the DM's session (the dashboard routes are not in the authorization table, so they are the DM's), which is the DM of every game; no DM key is given to the browser or kept there |
+| Saved game, backups, room setups and the other map tools, local AI, the Campaign Creator | the DM's screen (connection); with `DM_PASSPHRASE` set, that or the passphrase (`x-dm-key`) and nothing else. A game with its own DM key asks the same: its DM's screen, that key (`x-game-key`) or the passphrase. Without either the old headers that only name the DM still count, for one release: that table trusts everybody | the DM's session |
+| Rules catalog entries marked for the DM only | whoever asks as the DM; with `DM_PASSPHRASE` set or a DM key on the game, the DM's screen or that key (anybody else gets the players' list and counts) | the DM's session |
+| DM dashboard: the campaign library, the builders and what is made with them, the list of games, Start, Create, Resume, Save to library | `DM_PASSPHRASE` when set, otherwise anybody; resuming a game or saving from it needs that game's DM key or the passphrase ([permissions](dm-dashboard.md#permissions)); the browser keeps each game's DM key | the DM's session (the dashboard routes are the DM's in the authorization table), which is the DM of every game; no DM key is given to the browser or kept there |
 | The page itself, health, version, API description | open | open (so the sign-in screen can load) |
+| Sending homebrew as an [invited creator](workshop.md#invited-creators) (`/api/v1/workshop/inbox`, off unless switched on) | not there | the key of an open invitation, which opens nothing else |
 
 ## Threat model
 
@@ -71,10 +73,12 @@ What protected mode is built to stop, and how:
 | A player changes, damages, deletes or moves another player's hero or companion | `NOT_YOUR_CHARACTER` (403), decided on the server for every sheet and token action |
 | A player reads the DM's notes, the saved game or backups | a player may fetch only what the game has revealed from the campaign pack ([player information](#player-information)); notes anywhere in it answer 404, DM-only routes and rulebooks 403 |
 | Guessing join codes or the passphrase | 5 failures per account or 20 per address in 15 minutes, then 429 with `Retry-After`; codes are about 59 random bits |
-| Guessing `DM_PASSPHRASE` in trusted-table mode | 20 wrong passphrases from one address in 15 minutes and that address is connected as a player, without checking, until the window passes; its screen is told to wait and the server logs it once |
+| A player on a trusted table with `DM_PASSPHRASE` set, or in a game with a DM key, names the DM in a request | a name or a role is not a key there: the DM's routes need the DM's connection, the game's DM key or the passphrase |
+| Guessing `DM_PASSPHRASE` in trusted-table mode | one count for joining, the dashboard and the DM's routes: 20 wrong passphrases from one address in 15 minutes and that address is connected as a player, without checking, until the window passes; its screen is told to wait and the server logs it once |
 | A stolen saved game or data folder | only hashes are kept: scrypt for join codes, SHA-256 for session tokens; the passphrase is never written anywhere |
 | Another web site making the browser act (CSRF) | the cookie is `SameSite=Strict`, and a changing request whose `Origin` or `Sec-Fetch-Site` names another site is refused (`CROSS_SITE`) |
 | A page script reading the session (XSS) | the cookie is `HttpOnly`; the token is never in a page's reach |
+| An invited creator reads or does more than send files | their key is no session: it is asked for by the inbox routes alone, which answer with that person's own files and say nothing of games, players or what is installed. Only its SHA-256 is kept; 20 wrong keys from one address in 15 minutes, then 429; it ends by itself and stops at once when the DM takes it back |
 | A departed player | the DM resets or removes their code, or ends their sessions; their open screens are closed at once |
 | A mistyped setting | the server will not start |
 | A page or script stored as a "picture" and sent back from the game's own address (both modes) | a token picture (`/api/upload`) is taken only when its `Content-Type` is exactly `image/png`, `image/jpeg`, `image/webp` or `image/gif` and its bytes are a whole picture of that same type (signature and structure checked, as for uploaded maps); anything else is refused with 400 and not stored. `/uploads/` and `/map-uploads/` send a file as the picture type its extension names (the extension comes from the checked format), with `X-Content-Type-Options: nosniff`, and never look at the bytes; any other file in `/uploads/` answers 404 |
@@ -163,7 +167,9 @@ per-tab key over a browser cookie, since the DM and the players share one browse
 
 ## Chosen mechanism
 
-- **Identities.** One DM, signed in with `DM_PASSPHRASE` under `DM_NAME`. Players are made by the DM, one join code each,
+- **Identities.** One DM who runs the server, signed in with `DM_PASSPHRASE` under `DM_NAME`. That DM can make sign-in codes for
+  other DMs, who are DM of every game too; only the homebrew each keeps is [their own](shared-homebrew.md), and only the first adds or removes
+  DMs or ends a DM's session. Their codes are made, kept and limited like join codes, and the wrong tries of all DMs are one count. Players are made by the DM, one join code each,
   in the game itself. No email, no passwords to remember, no outside service: a family or club DM hands each player a code
   at the table or in a message.
 - **Join codes.** 12 characters from an alphabet without look-alikes (no 0/O, 1/I/L), shown as `ABCD-EFGH-JKMN`; case, spaces
@@ -204,7 +210,7 @@ Sent with every answer by `securityHeaders()` in `app/server.js`, before any rou
 
 | Header | Value | Why |
 |---|---|---|
-| `Content-Security-Policy` | `default-src 'self'; script-src 'self'; style-src 'self' 'sha256-...'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; media-src 'self'; object-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'` | a script injected into a page does not run; the pages load nothing from another site |
+| `Content-Security-Policy` | `default-src 'self'; script-src 'self'; style-src 'self' 'sha256-...'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; media-src 'self'; object-src 'none'; worker-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'` | a script injected into a page does not run; the pages load nothing from another site |
 | `X-Frame-Options` | `DENY` | older browsers: no other page may frame the game |
 | `X-Content-Type-Options` | `nosniff` | a file is only ever the type it is sent as |
 | `Referrer-Policy` | `same-origin` | addresses (join codes, `?ck=`) never go to another site as a referrer. Not `no-referrer`: with it a browser may send `Origin: null` on some of the page's own changing requests (form posts and other non-CORS requests), which the protected-mode same-site check refuses |
@@ -215,17 +221,18 @@ The client is written for the policy: every script is a file (`<script src>`), h
 
 The Creator and the campaign packages write files, so they are for the DM only, in trusted mode and in protected mode:
 
-- **`/api/creator/...`** needs the DM's own connection of the running Create session (`mapDM`): a player, an unknown connection, a request without a connection, and, in protected mode, a request without a signed-in DM session are refused 403 `DM_REQUIRED`. A game that is not a Create session answers 409 `NOT_AUTHORING`, so a played game's campaign can't be changed. The authorization table lists `/api/creator` and `/api/library/` as DM routes, and an unlisted `/api/` path defaults to DM.
+- **`/api/creator/...`** needs the DM's own connection of the running game (`mapDM`): a player, an unknown connection, a request without a connection, and, in protected mode, a request without a signed-in DM session are refused 403 `DM_REQUIRED`. It changes the running game's own copy of its campaign, never the campaign in the library, with one exception: `POST /api/creator/library` puts things the DM ticked into that campaign, or into a new one. It also needs the dashboard's authority (the deployment's passphrase when it sets one), takes nothing out, and sends no part of the live game. Save to library, which writes the whole campaign, is refused in a played game (409 `NOT_AUTHORING`). The server's first game has no copy of its own and answers 409 `NOT_AUTHORING`, so the server's own campaign can't be changed. The authorization table lists `/api/creator` and `/api/library/` as DM routes, and an unlisted `/api/` path defaults to DM.
 - **`/api/library/validate`, `export`, `import`** need the dashboard's authority: the deployment's passphrase when it sets one, and a signed-in DM in protected mode. Without a passphrase in trusted mode anyone who reaches the dashboard can use them, which is the honor system of trusted mode; set `DVTT_PASSPHRASE` (or protected mode) when others can reach the server.
 - **Uploads** are limited and path-safe: a picture is 5 MB at most and must be PNG, JPEG, WebP or GIF with bytes that match; a handout note 20000 characters; a Creator JSON body 200 kB; a campaign 300 MB, 200 creatures, 100 handouts, 400 pictures, 60 areas. File names are made safe (no path separators, no dots at the start, no reserved names) and every write is checked to stay inside the campaign's folder. The campaign never holds a script: files are notes, pictures and JSON only.
 - **A ZIP import** is read by our own code and never extracted blindly: names with `..`, a drive, a leading slash, backslashes, links, encrypted or duplicate entries, more than 5000 entries, a size or checksum that doesn't match, a ZIP over 200 MB or one that expands past 300 MB are refused (400 or 413); only notes, JSON, text and pictures are kept; the pack is staged in a temporary folder, must pass the same checks as Save to library (422 `INVALID_CAMPAIGN` otherwise), and lands under a new id so it can't replace a campaign that exists.
+- **Tools** a server is started without ([choosing the tools](dm-dashboard.md#choosing-the-tools)) are refused by the server (409 `TOOL_DISABLED`), by one table (`app/engine/server-tools.js`). It is no permission: every check of who may do what stays as it is.
 - **Feature switches** a campaign turns off are refused by the server (409 `FEATURE_OFF`), not only hidden by the client.
 
 Tests: `app/tests/campaign-creator.test.js` (players, an unknown connection and no connection refused in both modes; limits; hostile ZIPs) and the authorization matrix.
 
 ## Request bodies
 
-Every route that reads a body (actions, sign-in, the DM dashboard, local AI, backups, map and room setup routes, map and token picture uploads) reads it through `body()` in `app/server.js`, with the route's own limit: 100 kB for an action, 4 kB for sign-in, 10 kB for the dashboard and local AI, 10 MB for a saved game, 128 KiB for a map configuration, 5 MiB for a room setup file, 20 MB for a map picture and 5 MB for a token picture.
+Every route that reads a body (actions, sign-in, the DM dashboard, local AI, backups, map and room setup routes, map and token picture uploads) reads it through `body()` in `app/server.js`, with the route's own limit: 100 kB for an action, 4 kB for sign-in, 10 kB for the dashboard and local AI, 10 MB for a saved game, 128 KiB for a map configuration, 5 MiB for a room setup file, 8 MB for a hero file, 20 MB for a map picture and 5 MB for a token picture.
 
 - A body whose `Content-Length` is over the limit is answered 413 before a byte of it is read; a sender that asked for `100 Continue` is never told to go on. A body sent without a length is answered 413 the moment it passes the limit.
 - Nothing past the limit is kept, and the route never runs: an oversized action changes nothing.

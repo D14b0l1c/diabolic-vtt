@@ -1,0 +1,56 @@
+# Diabolic VTT from a ready-made image, with only the campaigns you choose. No source code is needed.
+#   1. copy .env.example to .env and set DVTT_IMAGE
+#   2. unpack the campaign ZIPs you want into packs/ (none is fine), or let the installer do it: docs/installer.md
+#   3. docker compose up -d        then open http://localhost:30000
+#      docker compose down         stops it; your games are kept in the data volume
+# docs/selected-campaigns.md in the repository explains each step. The docker-compose.yml there builds the image from source
+# and mounts every shipped campaign; this file must keep the same settings, port and data volume (app/tests/release-compose.test.js).
+name: ${DVTT_NAME:-diabolic-vtt}
+services:
+  diabolic-vtt:
+    image: ${DVTT_IMAGE:?Set DVTT_IMAGE in .env to the application image to run}
+    container_name: ${DVTT_NAME:-diabolic-vtt}
+    restart: unless-stopped
+    ports: ["${DVTT_PORT:-30000}:3000"]
+    environment:
+      GAME_TITLE: "Diabolic VTT"
+      CONTENT_PACKS_DIR: /packs
+      DM_PASSPHRASE: ${DVTT_PASSPHRASE:-}
+      ONE_CODE: ${DVTT_ONE_CODE:-}
+      WORKSHOP: ${DVTT_WORKSHOP:-}
+      WORKSHOP_STORE: ${DVTT_WORKSHOP_STORE:-}
+      WORKSHOP_CREATORS: ${DVTT_WORKSHOP_CREATORS:-}
+      SERVER_TOOLS: ${DVTT_TOOLS:-}
+      MAP_BUILDER: ${DVTT_MAP_BUILDER:-}
+      BUILDERS: ${DVTT_BUILDERS:-}
+      GAME_STORAGE: ${DVTT_GAME_STORAGE:-}
+      EXPERIMENTAL_DATABASE: ${EXPERIMENTAL_DATABASE:-}
+      EXPERIMENTAL_DATABASE_TABLES: ${EXPERIMENTAL_DATABASE_TABLES:-}
+      OLLAMA_URL: ${OLLAMA_URL:-}
+    volumes:
+      # every folder in packs/ is a campaign, read only; a missing packs folder stops the start instead of hiding every campaign
+      - type: bind
+        source: ./packs
+        target: /packs
+        read_only: true
+        bind:
+          create_host_path: false
+      - diabolic-vtt-data:/data
+      - ${DVTT_BOOKS:-./books}:/books:ro
+
+  # Optional local AI, as in docker-compose.yml. Reachable only inside the compose network.
+  ollama:
+    profiles: ["local-ai"]
+    image: ollama/ollama:0.40.21@sha256:8079c3b9ed3c128e1eb2f5f59157f5ad895b7050eb8a9fcd4c06f496b282c3fd
+    restart: unless-stopped
+    environment:
+      OLLAMA_HOST: "0.0.0.0:11434"
+      OLLAMA_NO_CLOUD: "1"
+    volumes:
+      - diabolic-ollama-models:/root/.ollama
+    expose: ["11434"]
+
+volumes:
+  diabolic-ollama-models:
+  diabolic-vtt-data:
+    name: ${DVTT_DATA_VOLUME:-diabolic-vtt-data}

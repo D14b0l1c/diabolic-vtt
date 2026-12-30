@@ -1,0 +1,6 @@
+/* "Add to a campaign or game" (add-to.js), on every builder page */
+#addTo { position: fixed; inset: 0; background: #000c; display: grid; place-items: center; z-index: 40; overflow: auto; padding: 10px; }
+#addTo .tm-card { text-align: left; } #addTo h2, #addTo p { overflow-wrap: anywhere; } #addTo h3 { margin: 10px 0 6px; }
+#addTo ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+#addTo li button { width: 100%; min-height: 44px; text-align: left; } #addTo li b, #addTo li small { display: block; overflow-wrap: anywhere; }
+#addTo label { display: flex; align-items: stretch; } #addTo .ask-row button { min-height: 44px; width: 100%; } #addToMsg:empty { display: none; }

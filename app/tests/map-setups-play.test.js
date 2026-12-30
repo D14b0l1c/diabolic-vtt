@@ -67,7 +67,8 @@ test("only the connected DM may save the file, check one or load one; anybody el
   const f = await fixture(t);
   const { one } = await f.players();
   const text = Bundle.pack([entry(room("open")), entry(other())]);
-  const files = setups(f), state = await game(f), sight = one.state().sight, count = news(f);
+  const files = setups(f), state = await game(f); await f.sync(f.watcher); // reading the saved game tells the screens as well
+  const sight = one.state().sight, count = news(f);
   for (const [who, headers] of NOBODY) {
     const answers = [await exported(f, headers), await sent(f, "check", text, headers), await sent(f, "apply", text, headers)];
     assert.deepEqual(answers.map(r => r.status), [403, 403, 403], who);
@@ -187,7 +188,8 @@ test("when one setup cannot be written, those written before it are put back as 
   const block = f.configFile(own) + ".tmp";
   fs.mkdirSync(block);
   await f.sync(f.watcher, one);
-  const hall = fs.readFileSync(f.configFile(HALL)), state = await game(f), sight = one.state().sight, count = news(f);
+  const hall = fs.readFileSync(f.configFile(HALL)), state = await game(f); await f.sync(f.watcher); // reading the saved game tells the screens as well
+  const sight = one.state().sight, count = news(f);
   const r = await sent(f, "apply", text);
   assert.equal(r.status, 500);
   assert.equal((await r.json()).error.message, "Nothing was loaded: a room setup could not be written. The setups written before it were put back as they were.");
@@ -235,7 +237,7 @@ test("the words: what a file would do, the question, the result and the reasons 
 });
 
 test("the Map tab has the block below the wall editor, and the page file is loaded once after the editor's", () => {
-  const editor = html.indexOf('<button id="mapEditorOpen"'), block = html.indexOf('<div id="mapSetups"><b>Room setups</b>'), uploads = html.indexOf("<h3>Upload battle map</h3>");
+  const editor = html.indexOf('<button id="mapEditorOpen"'), block = html.indexOf('<div id="mapSetups"><b>Room setups</b>'), uploads = html.indexOf("<h3>Bring in a map</h3>");
   assert.ok(editor > 0 && block > editor && uploads > block);
   assert.ok(html.lastIndexOf('<div class="tab dm-only" data-tab="map">', block) > 0, "in the DM's Map tab");
   assert.match(html, /<button id="mapSetupsSave" class="mini" type="button">Save all room setups to a file<\/button>/);
