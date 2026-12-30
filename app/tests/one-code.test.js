@@ -55,6 +55,17 @@ test("one DM at a time: another browser is told who it is and changes nothing; i
   assert.equal((await tries(f, "dm", "Mia", dmWith(game.joinCode, "browser-b"))).you.dm, true);
 });
 
+test("the server's first game has one DM at a time too: a request that only names the DM is not the DM's", async t => {
+  const f = await apiFixture(t, { env: { ONE_CODE: "1" } });
+  const dm = await tries(f, "dm", "Ben", "&device=browser-a");
+  assert.equal(dm.you.dm, true);
+  assert.equal((await tries(f, "dm", "Mia", "&device=browser-b")).code, "DM_SEATED");
+  const named = { "x-role": "dm", "x-name": "Ben" };
+  assert.deepEqual(code([0, await (await f.get("/api/scaling", named)).json()]), [0, "DM_REQUIRED"]);
+  assert.equal((await f.post("/api/action", { type: "campaignReset", role: "dm", who: "Ben" }, { ...J, ...named })).status, 403);
+  assert.equal((await f.get("/api/scaling", { "x-connection": dm.you.connection })).status, 200, "the DM's own screen still is");
+});
+
 test("a DM screen that is silent gives its place up; one that says it is there keeps it", async t => {
   const { f, game } = await fixture(t, { ONE_CODE: "1", DM_SEAT_MS: "700" });
   const dm = await tries(f, "dm", "Ben", dmWith(game.joinCode, "browser-a")), here = () => f.get("/api/health", { "x-connection": dm.you.connection });

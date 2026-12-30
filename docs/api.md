@@ -11,7 +11,7 @@ fails when a route or an action type is missing here, so a new one is documented
   its `hello` (`hello.you.connection`), and that screen is still connected (`mapDM(req)` in server.js). Anything else is
   refused with **403**. On a trusted table with `DM_PASSPHRASE` set, the passphrase in the `x-dm-key` header is accepted
   too (a program needs no screen of its own), under the limit on wrong ones below: while an address waits, the passphrase is
-  refused as well (the same 403), but the DM's connection is not. A game started from the DM dashboard asks the same, and takes its own DM key in `x-game-key` as well. Only on a trusted table without a passphrase, in a game without a DM key, and for one
+  refused as well (the same 403), but the DM's connection is not. A game started from the DM dashboard asks the same, and takes its own DM key in `x-game-key` as well. Only on a trusted table without a passphrase and without `ONE_CODE=1`, in a game without a DM key, and for one
   release, a request with no `x-connection` is still accepted with the old headers `x-role: dm`
   and `x-name: <name>` when a DM screen is connected under that name; the server logs that once as deprecated and answers
   with `Deprecation: true` (see [Deprecated](#deprecated)). The refusal is `{"error":{"code":"DM_REQUIRED","message":"DM connection required"}}`.
@@ -66,7 +66,7 @@ instead ([the policy](versioning.md#the-http-api-v1-and-its-deprecation-policy))
 
 | What | Instead | Since |
 |---|---|---|
-| A DM request named by `x-role: dm` and `x-name` without `x-connection` (trusted mode without `DM_PASSPHRASE` or a game's DM key; refused with one) | `x-connection: <hello.you.connection>` | the `x-connection` header |
+| A DM request named by `x-role: dm` and `x-name` without `x-connection` (trusted mode without `DM_PASSPHRASE`, `ONE_CODE=1` or a game's DM key; refused with one) | `x-connection: <hello.you.connection>` | the `x-connection` header |
 | `key=<DM passphrase>` in the address of `/api/events` | the `x-dm-key` header | the `x-dm-key` header |
 | `role` and `who` in an action's body | nothing: the sender is the connection's (they are ignored for authority already) | `x-connection` |
 

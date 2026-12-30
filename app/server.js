@@ -13239,7 +13239,7 @@ function actionSender(req, a) {
 // A request from the DM's screen. With an x-connection header that connection must be a DM's. With DM_PASSPHRASE set, the
 // passphrase in x-dm-key does as well, and nothing else: a name is not a key. Without either, a request with no
 // x-connection may still use the old x-role and x-name headers for one release (a page loaded before the update); that is
-// logged once as deprecated.
+// logged once as deprecated. With ONE_CODE=1 they are not taken: the DM is the one screen that holds the DM's place.
 // Protected mode: the DM's signed-in session, and nothing else.
 // The same goes for a game with a DM key of its own (the DM dashboard's): that key in x-game-key, or the passphrase.
 let mapDMNameWarned = false;
@@ -13250,7 +13250,7 @@ function mapDM(req) {
   if (c && c.dm) return true;
   if (GAME_RECORD && GAME_RECORD.dmKeyHash && gameKeysOf(req).some(k => library.dmKeyMatches(GAME_RECORD, k))) return true;
   if (process.env.DM_PASSPHRASE) return dmKeyAccepted(req, new URL("http://x/")); // the header only, never key= in the address
-  if (dmIsGuarded() || req.headers["x-connection"]) return false;
+  if (dmIsGuarded() || ONE_CODE || req.headers["x-connection"]) return false; // one code for everybody: one DM at a time, the seated one
   const ok = req.headers["x-role"] === "dm" && [...clients].some(c => c.dm && c.name === clean(req.headers["x-name"]));
   if (ok && !mapDMNameWarned) { mapDMNameWarned = true; console.warn("Deprecated: a DM request named the DM by x-role and x-name without x-connection. Reload the DM's page."); }
   if (ok) deprecated(req, "x-role and x-name name the DM: send x-connection");
