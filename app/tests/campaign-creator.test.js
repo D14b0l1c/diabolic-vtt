@@ -560,6 +560,29 @@ test("a removed creature's token picture stays while a token still uses it, and 
   }
 });
 
+test("Save to library keeps a thing put on a map by hand, and leaves out one of the campaign's that was taken away", async t => {
+  const f = await builder(t), J = { "content-type": "application/json" };
+  const copy = (await json(await jpost(f, "/api/library/campaigns/duplicate", { ref: "mounted/starter-campaign", title: "Cottage Tale" }))).campaign;
+  const file = path.join(f.data, "campaigns", "custom", copy.id, "content", "map-things.json");
+  // a Create session: answers the DM's screen, what it does and the things it sees on the maps
+  const create = async key => {
+    const g = await json(await jpost(f, "/api/games", { campaign: copy.ref, mode: "authoring" }, key ? { "x-game-key": key } : {}));
+    const dm = await f.screen("dm", "Builder", "&gamekey=" + encodeURIComponent(g.dmKey)), as = { ...J, "x-connection": dm.id, "x-game-key": g.dmKey };
+    const act = async a => { const n = dm.messages.length; assert.equal((await f.post("/api/action", a, as)).status, 204); await until("the DM's screen has it", () => dm.messages.slice(n).some(m => m.type === "state")); };
+    return { g, as, act, things: () => dm.messages.findLast(m => m.state).state.things || [], save: async () => assert.equal((await f.post("/api/games/" + g.game.id + "/save-to-library", {}, as)).status, 200) };
+  };
+  const one = await create(), map = (await json(await f.get("/api/catalog", one.as))).maps[0];
+  await one.act({ type: "thingAdd", map: map.url, x: 0.25, y: 0.75, kind: "item", ref: "Rusty Key" });
+  await one.save();
+  assert.deepEqual(JSON.parse(fs.readFileSync(file, "utf8")).maps[map.name].map(e => e.item), ["Rusty Key"]);
+  // the next session of the campaign has it on the same square, as a thing of the campaign's own; taken away there, it is gone
+  const two = await create(one.g.dmKey), there = two.things().find(x => x.name === "Rusty Key");
+  assert.ok(there, "the thing lies on the map again"); assert.ok(Math.abs(there.x - 0.25) < 0.05 && Math.abs(there.y - 0.75) < 0.05, JSON.stringify(there));
+  await two.act({ type: "thingUpdate", id: there.id, op: "remove" });
+  await two.save();
+  assert.deepEqual(JSON.parse(fs.readFileSync(file, "utf8")).maps || {}, {});
+});
+
 test("an export download cancelled halfway leaves no temporary file behind", async t => {
   const f = await apiFixture(t, { env: {} });
   const made = await json(await jpost(f, "/api/library/campaigns", { title: "Big Bog" }));

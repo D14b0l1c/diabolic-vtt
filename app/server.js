@@ -2862,6 +2862,20 @@ function thingList() {
   // a holder that is no longer a hero of the game holds nothing: the thing lies there again
   return out.filter(t => !t.gone).map(t => t.holder && !state.sheets.some(s => s.id === t.holder && !s.role) ? { ...t, holder: undefined } : t);
 }
+// What the DM did by hand with the things on the maps, for Save to library (engine/campaign-export.js): the things put down, by
+// the square they lie on as content/map-things.json places them, and the campaign's own that were taken away.
+function thingsByHand() {
+  const kept = state.things && typeof state.things === "object" ? state.things : {}, added = [];
+  for (const t of thingList()) {
+    if (!t.id.startsWith("d-")) continue;
+    const room = catalog().maps.find(m => m.url === t.map), cols = room && (state.grid[room.url] || room.cols || 30), g = room && placementGrid(room, cols);
+    let ref = t.ref; if (t.kind === "handout" || t.kind === "picture") try { ref = ref.startsWith("/content/") ? decodeURI(ref.slice(9).replace(/[?#].*$/, "")) : ""; } catch { ref = ""; }
+    if (!g || !ref) continue;
+    const size = g.calibrated ? g.squareSizePx : g.width / cols, square = (at, off) => Math.min(200, Math.max(1, Math.floor((at - (g.calibrated ? off : 0)) / size) + 1));
+    added.push({ map: t.map, kind: t.kind, ref, col: square(t.x * g.width, g.offsetXPx), row: square(t.y * g.height, g.offsetYPx), hidden: !!t.hidden });
+  }
+  return { added, removed: MapThings.load(CONTENT).things.filter(d => (kept[thingId(d)] || {}).gone) };
+}
 function thingSet(id, change) {
   const all = { ...(state.things || {}) }, next = { ...(all[id] || {}), ...change };
   for (const k of Object.keys(next)) if (next[k] === undefined) delete next[k];
@@ -15314,7 +15328,7 @@ function dashboardRoute(req, res, url, p) {
     const c = library.campaign(g.campaign.ref);
     if (!c || c.kind !== "custom") return refuse(409, "READ_ONLY_CAMPAIGN", "Only a custom campaign can be saved to the library.");
     let out;
-    try { out = CampaignExport.exportCampaign({ base: CONTENT, gameDir: GAME_DIR, target: c.dir, state, expectVersion: g.campaign.templateVersion ?? 0, startedAs: g.campaign.title, drawings: drawingsToLibrary(), ...(PLAY && publishTurn(g.id, c.id)) }); }
+    try { out = CampaignExport.exportCampaign({ base: CONTENT, gameDir: GAME_DIR, target: c.dir, state, expectVersion: g.campaign.templateVersion ?? 0, startedAs: g.campaign.title, drawings: drawingsToLibrary(), things: thingsByHand(), ...(PLAY && publishTurn(g.id, c.id)) }); }
     catch (e) {
       if (e.code === "TEMPLATE_CHANGED") return refuse(409, "TEMPLATE_CHANGED", e.message);
       console.error("Save to library failed", e); return refuse(500, "SAVE_FAILED", "The campaign could not be saved (" + e.message + "). The library is as it was.");
