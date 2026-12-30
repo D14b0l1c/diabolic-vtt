@@ -6,6 +6,10 @@ Campaign packs have their own versions and notes in their folders under `campaig
 
 ## [Unreleased]
 
+### Added
+
+- **Community homebrew** ([collections](homebrew/README.md)): magic items, spells, creatures and more by Icearrow Games, Dungeon Masters Lair and The Forgotten Guild, included with their permission, as files for the Homebrew panel. The work belongs to its creators.
+
 ### Fixed
 
 - **The region map on the Map Builder's own page** stopped working as soon as it had a place: no map, no outlines, and a way could not be set up.
