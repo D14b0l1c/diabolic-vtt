@@ -209,3 +209,16 @@ test("a swing at a hero who walks away is halved by what the hero resists, like 
   assert.ok(f.said(/^The Fire Elemental hits Hero A on the way out for 4 damage\./), f.lines().slice(-3).map(e => e.text).join(" | "));
   assert.equal(had - hp(), 4, "and the touch as the hero leaves is halved too");
 });
+
+test("what a creature has done on its turn stays done when the DM steps back and forward again", ALL, async t => {
+  const f = await table(t, { auto: false });
+  await f.monster("Ghoul", 0.275, 0.525); await f.as({ type: "initRoll" }); await f.turn("Hero A");
+  await f.do("trick:dodge"); await f.turn("Ghoul"); await f.monsterDoes("dodge");
+  const hero = JSON.stringify(f.entry("Hero A").did), ghoul = JSON.stringify(f.entry("Ghoul").did); assert.ok(f.entry("Ghoul").dodge);
+  await f.as({ type: "initPrev" }); await f.as({ type: "initNext" });
+  assert.equal(JSON.stringify(f.entry("Ghoul").did), ghoul, "the Ghoul's action is still used"); assert.ok(f.entry("Ghoul").dodge, "and it still dodges");
+  assert.equal(JSON.stringify(f.entry("Hero A").did), hero); assert.ok(f.entry("Hero A").dodge);
+  // a new round is a new turn
+  await f.as({ type: "initNext" }); await f.turn("Ghoul");
+  assert.equal(f.entry("Ghoul").did, undefined); assert.equal(f.entry("Ghoul").dodge, undefined);
+});

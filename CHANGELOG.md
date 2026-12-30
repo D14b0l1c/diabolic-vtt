@@ -104,6 +104,7 @@ Campaign packs have their own versions and notes in their folders under `campaig
 
 ### Fixed
 
+- When the DM presses Previous and then Next in a fight, what the creature has already done on its turn stays done: its action, bonus action and reaction stay used, and its Dodge, Help and readied action go on until its next turn.
 - An NPC's or monster's sheet is the DM's at a trusted table too: a player's request to change, damage, rest or replace one is refused, as deleting one already was. A hero's companion stays its player's.
 - Protected mode: a player's roll is for their own hero. A roll that names another player's hero no longer uses up that hero's action on its turn.
 - When the creature whose turn it is leaves the turn order (it falls to a reaction, or the DM removes it), the next creature's turn starts as any turn does: a scaled monster regenerates and a hero's start-of-turn healing comes, once.

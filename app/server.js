@@ -4092,16 +4092,27 @@ function newTurn(o, it) {
   if (it) for (const x of it.order) if (x.helped === o.tokenId) delete x.helped;
   for (const [id, list] of Object.entries(state.boons || {})) if (list.some(b => b.helper === o.tokenId)) state.boons[id] = list.filter(b => b.helper !== o.tokenId);
 }
+// The turn of the creature at it.turn starts: it has its action, bonus action and reaction again (engine/turn-guide.js), its Dodge,
+// Help and readied action end, and what comes at the start of a turn comes. Once for each turn of each round (o.began, the last
+// round in which its turn began; like o.regained, only the DM's screen is sent it): when the DM steps back and forward again, what
+// the creature has done this turn stays done and nothing comes twice. The same when the turn passes because somebody left the order.
+function turnBegins(it) {
+  const o = it.order[it.turn]; if (!o) return;
+  const room = typeof Powers !== "undefined" && !it.waiting ? Object.keys(state.init).find(m => state.init[m] === it) : null;
+  if (!room) return newTurn(o, it);
+  if (o.began >= it.round) return;
+  o.began = it.round; newTurn(o, it);
+  if (typeof scaledRegain === "function") scaledRegain(o, it.round);
+  Powers.turnStart(room, o);
+}
 // one step through the order, forward or back: the DM's Next and Previous, and a player's "End my turn"
 function initStep(it, dir) {
-  // what ends with this creature's turn ends; what starts with the next one's starts
+  // what ends with this creature's turn ends, once for each turn of each round (o.ended, as o.began): no condition loses a second
+  // round and no creature saves against it a second time when the DM steps back and forward again
   const room = dir > 0 && typeof Powers !== "undefined" && !it.waiting ? Object.keys(state.init).find(m => state.init[m] === it) : null;
-  // Once for each turn of each round: the DM may step back and forward again, and then no condition loses a second round, no
-  // creature saves against it a second time and nothing that comes at the start of a turn comes twice (o.ended and o.began are
-  // the last round in which this creature's turn ended and began; like o.regained, only the DM's screen is sent them).
   const once = (o, key) => !!o && !(o[key] >= it.round) && ((o[key] = it.round), true);
   if (room && once(it.order[it.turn], "ended")) Powers.turnEnd(room, it.order[it.turn]);
-  if (dir > 0) { it.turn++; if (it.turn >= it.order.length) { it.turn = 0; it.round++; } if (it.order[it.turn]) newTurn(it.order[it.turn], it); if (room) { if (typeof scaledRegain === "function") scaledRegain(it.order[it.turn], it.round); if (once(it.order[it.turn], "began")) Powers.turnStart(room, it.order[it.turn]); } } // whose turn starts has its action, bonus action and reaction again (engine/turn-guide.js)
+  if (dir > 0) { it.turn++; if (it.turn >= it.order.length) { it.turn = 0; it.round++; } turnBegins(it); }
   else if (it.turn <= 0 && it.round <= 1) return; // the first turn of round 1: there is nothing before it
   else { it.turn--; if (it.turn < 0) { it.turn = it.order.length - 1; it.round = Math.max(1, it.round - 1); } }
 }
@@ -4119,10 +4130,7 @@ function initDrop(it, gone) {
   const next = after.find(o => kept.includes(o));
   if (next) it.turn = kept.indexOf(next);
   else { it.turn = 0; it.round = (Number(it.round) || 1) + 1; }
-  newTurn(kept[it.turn], it); // its turn starts now, as in initStep
-  // and what comes at the start of a turn comes, once for that turn of that round (o.began, as in initStep)
-  const room = typeof Powers !== "undefined" ? Object.keys(state.init).find(m => state.init[m] === it) : null, o = kept[it.turn];
-  if (room) { if (typeof scaledRegain === "function") scaledRegain(o, it.round); if (!(o.began >= it.round)) { o.began = it.round; Powers.turnStart(room, o); } }
+  turnBegins(it); // its turn starts now, as in initStep
 }
 // Ends the fight of one room: what lasts until the end of a fight ends for every token there.
 function endFight(map) {
