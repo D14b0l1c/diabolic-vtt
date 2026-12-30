@@ -1635,7 +1635,8 @@ function heroesThatWaited() {
     } catch (e) { console.warn("A saved hero did not go into this game: " + e.message); chat({ sys: true, text: `${w.entry.sheet.name} could not be brought up to date from the Character Builder: ${e.message}` }); }
     savedHeroes.settle(id, GAME_ID);
   }
-  if (any) save(true);
+  // (a save that fails is tried again shortly, like any other: the game is open by now, and its screens must still be told)
+  if (any) try { save(true); } catch (e) { console.error("THE GAME WAS NOT SAVED (" + e.message + "). Trying again shortly."); save(); }
 }
 
 // A save waits for a quiet moment, but never longer than SAVE_MAX_WAIT_MS after the first change it holds: during steady play
