@@ -41,6 +41,20 @@ test("a walk goes round what stands in the way and no further than the movement"
   assert.equal(walled.found, false);
 });
 
+test("a creature standing between two squares steps onto one and gets to its hero", () => {
+  const hero = { x: 0.525, y: 0.525, size: 1 }, done = s => Play.feet({ ...s, size: 1 }, hero, GRID) <= 5;
+  const free = s => Math.max(Math.abs(s.x - hero.x), Math.abs(s.y - hero.y)) * 20 >= 0.75; // not on top of the hero
+  for (const from of [at(0.6, 0.45), at(0.25, 0.3), at(0.61, 0.6)]) {
+    const way = Play.walk({ from, grid: GRID, squares: 6, near: hero, done, free, blocked: () => false }), end = way.path.at(-1);
+    assert.equal(way.found, true, JSON.stringify(from));
+    assert.ok(done(end)); assert.ok(Math.abs(((end.x * 20) % 1) - 0.5) < 1e-6 && Math.abs(((end.y * 20) % 1) - 0.5) < 1e-6, "in the middle of a square");
+    let was = from; for (const s of way.path) { assert.ok(Math.max(Math.abs(s.x - was.x), Math.abs(s.y - was.y)) * 20 < 1.02, "one square at a time"); was = s; }
+  }
+  // a Large one stands with its middle on a corner: in line already
+  const large = Play.walk({ from: { ...at(0.3, 0.55), size: 2 }, grid: GRID, squares: 6, near: hero, done: s => Play.feet({ ...s, size: 2 }, hero, GRID) <= 5, free: () => true, blocked: () => false });
+  assert.equal(large.found, true); assert.ok(Math.abs(large.path.at(-1).x * 20 - Math.round(large.path.at(-1).x * 20)) < 1e-6);
+});
+
 test("defenses, health words and the sneak dice", () => {
   assert.deepEqual(Play.harm(9, "fire", { resistances: ["fire"] }), { amount: 4, word: "resists" });
   assert.deepEqual(Play.harm(9, "fire", { vulnerabilities: ["Fire"] }), { amount: 18, word: "weak" });

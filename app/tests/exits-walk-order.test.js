@@ -31,6 +31,33 @@ test("an exit's area drawn off the grid is entered by the square that overlaps i
   assert.deepEqual([0.925, 0.975].map(x => MapExits.over({ area: [0.945, 0.4, 0.975, 0.6] }, { x, y: 0.525 }, h)), [false, true]);
 });
 
+test("a hero who walks up to a monster beside or in a way out stays in the room and in the fight", async t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "vtt-exits-")), data = path.join(root, "data");
+  fs.mkdirSync(data);
+  const f = await serve(t, { root, data, content: path.join(__dirname, "..", "..", "campaigns", "winter-wonderland") });
+  const dm = await f.screen("dm", "Test DM"), map = dm.hello.catalog.maps.find(m => m.name === "02 Entrance Courtyard").url;
+  await f.dm({ type: "autoFight", on: false });
+  await f.dm({ type: "sheet", owner: "Player One", sheet: { ...sheet("hero-00a", "Hero A"), hp: 200, hpMax: 200, speed: 60, attacks: [{ name: "Longsword", hit: 9, dmg: "1d8+3 slashing" }] } });
+  await f.dm({ type: "room", id: "hero-00a", url: map });
+  const one = await f.screen("player", "Player One", "hero-00a"), at = (c, r) => ({ x: (c + 0.5) / 16, y: (r + 0.5) / 16 }); // the bottom row, columns 6 to 9, is the Village gate
+  const as = async a => { const r = await fetchTimed(f.base + "/api/action", { method: "POST", headers: await actionHeaders(f.base, "player", "Player One"), body: JSON.stringify({ who: "Player One", role: "player", connection: one.id, ...a }) }); assert.equal(r.status, 200); await f.sync(dm); };
+  const token = name => dm.state().tokens.find(k => k.name === name);
+  // hero, target, others in the way: the shortest walk to the first target ends in the gate, the second target stands in it
+  for (const [hero, foe, others] of [[at(7, 14), at(5, 14), [at(6, 14), at(6, 13), at(7, 13)]], [at(7, 11), at(7, 15), []]]) {
+    for (const k of dm.state().tokens.filter(k => k.kind === "monster")) await f.dm({ type: "remove", id: k.id });
+    await f.dm({ type: "move", id: token("Hero A").id, ...hero });
+    await f.dm({ type: "add", map, url: "", name: "Target", kind: "monster", hpMax: 900, ...foe });
+    for (const [i, p] of others.entries()) await f.dm({ type: "add", map, url: "", name: "Other " + i, kind: "monster", hpMax: 900, ...p });
+    await f.dm({ type: "initRoll", map }); await f.sync(dm);
+    for (let i = 0; i < 8; i++) { const it = dm.state().init[map]; if (it.order[it.turn].tokenId === token("Hero A").id) break; await f.dm({ type: "initNext", map }); await f.sync(dm); }
+    await as({ type: "fightDo", key: "atk:0", targetId: token("Target").id });
+    const h = token("Hero A");
+    assert.equal(h.map, map, "still in the courtyard"); assert.ok(h.y < 15 / 16, "not in the gate: " + h.y);
+    assert.ok(h.x !== hero.x || h.y !== hero.y, "walked up"); assert.ok(Math.max(Math.abs(h.x - foe.x), Math.abs(h.y - foe.y)) < 1.1 / 16, "beside it");
+    await f.dm({ type: "initEnd", map });
+  }
+});
+
 test("Winter Wonderland: the square beside a way out is not the way out, and a way out narrower than a square is still walked into", async t => {
   const pack = path.join(__dirname, "..", "..", "campaigns", "winter-wonderland"), exits = JSON.parse(fs.readFileSync(path.join(pack, "content", "map-exits.json"), "utf8")).exits;
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "vtt-exits-")), data = path.join(root, "data");

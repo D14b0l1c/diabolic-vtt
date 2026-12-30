@@ -65,20 +65,27 @@ function feet(a, b, grid) {
 }
 // The nearest square a token can walk to from which done(spot) is true, going no more than `squares` squares.
 // free(spot): may a token stand there at the end; blocked(from, to): is a wall in the way of one step.
+// One that stands between two squares (dragged there, or put there by an old save) steps onto the squares that near stands on
+// with its first step: from half a square off, no square of its own would ever be next to anybody.
 // Answers { path: [spot...] (empty: already there), found }. When nothing satisfies done, the path goes as close to `near` as
 // the squares allow.
 function walk({ from, grid, squares, done, free, blocked, near }) {
   const sq = grid.squareSizePx ?? grid.width / grid.squaresAcross, sx = sq / grid.width, sy = sq / grid.height;
   const start = { x: from.x, y: from.y };
   if (done(start)) return { path: [], found: true };
-  const seen = new Set(["0,0"]), back = p => { const out = []; for (; p.prev; p = p.prev) out.unshift(p.at); return out; };
+  // how far the middle of this square is from the nearest one in line with near (a big creature's middle lies on a corner)
+  const across = t => Math.max(1, Math.round(Number(t.size) || 1)), half = near ? (across(from) + across(near)) / 2 : 0;
+  const off = (a, b, s) => { if (!near) return 0; const d = (b - a) / s - half, o = d - Math.round(d); return Math.abs(o) < 0.01 ? 0 : o; };
+  const ox = off(start.x, near && near.x, sx), oy = off(start.y, near && near.y, sy), between = !!(ox || oy), first = { x: start.x + ox * sx, y: start.y + oy * sy };
+  const seen = new Set(between ? [] : ["0,0"]), back = p => { const out = []; for (; p.prev; p = p.prev) out.unshift(p.at); return out; };
   let layer = [{ at: start, i: 0, j: 0, prev: null }], best = null, bestFar = near ? Math.hypot((near.x - start.x) / sx, (near.y - start.y) / sy) : 0;
   for (let step = 0; step < Math.min(squares, 40) && layer.length; step++) {
     const next = [];
-    for (const node of layer) for (const [di, dj] of [[0, -1], [-1, 0], [1, 0], [0, 1], [-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+    for (const node of layer) for (const [di, dj] of [[0, -1], [-1, 0], [1, 0], [0, 1], [-1, -1], [1, -1], [-1, 1], [1, 1], ...(between && !node.prev ? [[0, 0]] : [])]) {
+      if (between && !node.prev && Math.max(Math.abs(ox + di), Math.abs(oy + dj)) > 1.01) continue; // its first step is one square at most
       const i = node.i + di, j = node.j + dj, key = i + "," + j;
       if (seen.has(key)) continue;
-      const at = { x: start.x + i * sx, y: start.y + j * sy };
+      const at = { x: first.x + i * sx, y: first.y + j * sy };
       if (at.x < 0 || at.x > 1 || at.y < 0 || at.y > 1 || blocked(node.at, at)) continue;
       seen.add(key);
       const here = { at, i, j, prev: node };
