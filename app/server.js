@@ -12877,7 +12877,10 @@ function nightLairs(N, n, hall, heroes, { press, say, tell, types, up }) {
     // a hero, it began at once in one game and only after a search of the lair in the next.)
     if (o.placed && !o.won && !o.begun && !it && foes().some(standing) && group.some(sh => up(sh) && mapOfHero(sh) === o.map)) {
       o.begun = true;
-      startFight(o.map, foes().filter(standing), "The lair's creatures heard the door open.");
+      // (creatures at the far end come first, and the fight starts when they are near: one started at once would be over with
+      // the first initiative roll, for want of a monster near the heroes, and everybody would roll again)
+      if (!foesNearOn(o.map, true).length && followAfter(o.map, foes().filter(standing).map(t => t.id)).length) fightSay("The creatures of this lair heard the door open. They are coming!", o.map);
+      else startFight(o.map, foes().filter(standing), "The lair's creatures heard the door open.");
       changed = true; continue;
     }
     if (it && !it.waiting && !o.won && nightHazards(N, o, it, group)) changed = true;
