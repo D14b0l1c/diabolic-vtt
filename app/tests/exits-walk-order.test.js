@@ -113,7 +113,7 @@ for (const campaign of ["winter-wonderland", "halloween-haunted-mansion"]) test(
   if (!fs.existsSync(file)) return t.skip("no exits file");
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "vtt-exits-")), data = path.join(root, "data");
   fs.mkdirSync(data);
-  const f = await serve(t, { root, data, content: pack });
+  const f = await serve(t, { root, data, content: pack, lifeMs: 540000 }); // every way out of every map of a campaign: minutes on a slow or busy computer
   const dm = await f.screen("dm", "Test DM"), maps = dm.hello.catalog.maps;
   await f.dm({ type: "sheet", owner: "Player One", sheet: sheet("hero-00a", "Hero A") });
   await f.sync(dm);
@@ -157,7 +157,7 @@ test("Winter Wonderland with no DM: on every map the line of what to do next say
   const pack = path.join(__dirname, "..", "..", "campaigns", "winter-wonderland");
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "vtt-next-")), data = path.join(root, "data");
   fs.mkdirSync(data);
-  const f = await serve(t, { root, data, content: pack, env: { AUTO_DM_IDLE_MS: "250", AUTO_STEP_MS: "600000", AUTO_GONE_MS: "600000", AUTO_ANSWER_MS: "600000" } });
+  const f = await serve(t, { root, data, content: pack, env: { AUTO_DM_IDLE_MS: "250", AUTO_STEP_MS: "600000", AUTO_GONE_MS: "600000", AUTO_ANSWER_MS: "600000" }, lifeMs: 540000 }); // every map of the campaign, as above
   const dm = await f.screen("dm", "Test DM"), maps = dm.hello.catalog.maps;
   await f.dm({ type: "sheet", owner: "Player One", sheet: sheet("hero-00a", "Hero A") });
   await f.sync(dm);

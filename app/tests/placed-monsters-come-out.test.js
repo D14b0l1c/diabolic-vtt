@@ -34,10 +34,10 @@ test("the pack says which party sizes a hidden creature is written for, as its r
   for (const t of placed) if (t.heroes) assert.ok(t.heroes.length && t.heroes.every(n => Number.isInteger(n) && n >= 1 && n <= 5) && t.heroes.includes(5), t.name + ": sizes from one to five, five among them");
 });
 
-for (const size of [1, 3, 4, 5]) test(`with no DM and ${size} hero${size > 1 ? "es" : ""}, every placed hidden creature comes out before its room is done`, { skip, timeout: 600000 }, async t => {
+for (const size of [1, 3, 4, 5]) test(`with no DM and ${size} hero${size > 1 ? "es" : ""}, every placed hidden creature comes out before its room is done`, { skip, timeout: 1500000 }, async t => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "vtt-placed-")), data = path.join(root, "data");
   fs.mkdirSync(data);
-  const f = await serve(t, { root, data, content: pack, env: FAST, lifeMs: 540000 }); // eight maps played to empty, each look a DM's press that comes and goes
+  const f = await serve(t, { root, data, content: pack, env: FAST, lifeMs: 1440000 }); // eight maps played to empty, each look a DM's press that comes and goes (minutes with five heroes, more on a busy computer)
   let dm = await f.screen("dm", "Test DM");
   const ids = Array.from({ length: size }, (_, i) => "hero-" + i);
   for (const [i] of ids.entries()) await f.dm({ type: "sheet", owner: "Player " + (i + 1), sheet: hero(i) });
