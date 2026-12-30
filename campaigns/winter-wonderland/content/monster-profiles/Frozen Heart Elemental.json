@@ -1,6 +1,6 @@
 {
  "version": 1,
- "statsFrozen": "2026-12-23",
+ "statsFrozen": "2026-12-28",
  "name": "Frozen Heart Elemental",
  "note": "Monsters/Frozen Heart Elemental.md",
  "powersNote": "Monsters/Signature Powers/Frozen Heart Elemental - Powers.md",
@@ -125,6 +125,11 @@
   {"levels": "5-8", "hp": 24},
   {"levels": "5-8", "ac": 13},
   {"levels": "5-8", "attack": 5, "dc": 12},
-  {"levels": "5-8", "damage": {"Crystalline Slam": "1d6+1", "Crystalline Heart Pulse": "1d6"}}
+  {"levels": "5-8", "damage": {"Crystalline Slam": "1d6+1", "Crystalline Heart Pulse": "1d6"}},
+  {"levels": "8", "hp": 33, "attack": 5, "dc": 12, "damage": {"Crystalline Slam": "1d6+2"}},
+  {"levels": "9", "hp": 42, "attack": 6, "dc": 13, "damage": {"Crystalline Slam": "1d8+2"}},
+  {"levels": "10", "hp": 52, "attack": 6, "dc": 14, "damage": {"Crystalline Slam": "1d8+2"}},
+  {"levels": "11", "hp": 61, "attack": 7, "dc": 14, "damage": {"Crystalline Slam": "2d6+2"}},
+  {"levels": "12", "hp": 70, "attack": 7, "dc": 15, "damage": {"Crystalline Slam": "2d6+3"}}
  ]
 }

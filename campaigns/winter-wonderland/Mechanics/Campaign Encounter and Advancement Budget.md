@@ -106,7 +106,7 @@ No district approaches a full day (Standard 9–35%, Completionist 12–53%), co
 
 ## Recovery checkpoints
 
-Existing rules in [[Rest, Death and Defeat]]: short rest 1 hour, long rest 8 hours once per 24; rests in the Sanctum before the final summoning, a secured district or palace chamber, a secure Library reading area, Morvanna's resolved throne room, or a safe place after retreating from Santa; never in an unresolved hostile area.
+Existing rules in [[Rest, Death and Defeat]]: short rest 1 hour, long rest 8 hours once per 24; rests in the Sanctum before the final summoning, a secured district chamber, a secure Library reading area, or a safe place after retreating from Santa; never in the palace (the Sanctum only, owner decision 2026-12-29) or in an unresolved hostile area.
 
 | Checkpoint | Calculated here | Measured in combat tests |
 |---|---|---|

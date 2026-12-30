@@ -1,0 +1,23 @@
+{
+ "version": 1,
+ "cleared": "stay",
+ "places": [
+  {"maps": ["00 Sanctum of the First Star"], "short": true, "long": true},
+  {"maps": ["03 Grand Reception"], "short": true, "long": true},
+  {"maps": ["08 Eldrivar's Study"], "short": true, "long": {"cleared": ["03 Grand Reception"]}},
+  {"maps": ["11 Hall of Silent Bells", "12 House of the Hearth", "13 Grand Workshop", "14 Starlit Reindeer Barn"], "short": true, "long": true},
+  {"maps": ["15 Underground Passage", "16 Crown of Eternal Frost - Entrance", "17 Crown of Eternal Frost - Interior", "18 Throne of the First Winter"], "short": false, "long": false, "say": "This palace is no place to rest. Go back to the Sanctum of the First Star."}
+ ],
+ "elsewhere": {"short": false, "long": false, "say": "This is no place to rest. Go to the Sanctum of the First Star, the Library's Grand Reception, or a building you have cleared."},
+ "major": [
+  {"map": "11 Hall of Silent Bells", "say": "A hard fight waits in the Hall of Silent Bells."},
+  {"map": "13 Grand Workshop", "say": "A hard fight waits in the Grand Workshop."},
+  {"guardian": "10 Celestial Vault", "say": "When the Seal opens, the guardian of the Vault wakes. That is a hard fight."},
+  {"guardian": "11 Hall of Silent Bells", "say": "When the bells ring true, the guardian of the Hall wakes. That is a hard fight."},
+  {"guardian": "12 House of the Hearth", "say": "When the hearths are set, the guardian of the House wakes. That is a hard fight."},
+  {"guardian": "13 Grand Workshop", "say": "When the machine is set, the guardian of the Workshop wakes. That is a hard fight."},
+  {"guardian": "14 Starlit Reindeer Barn", "say": "When the reindeer are cared for, the guardian of the Barn wakes. That is a hard fight."},
+  {"map": "18 Throne of the First Winter", "say": "Behind this door waits the hardest fight of the palace."},
+  {"ending": "rite", "say": "The Rite is the biggest moment of the story. Be rested before you begin."}
+ ]
+}

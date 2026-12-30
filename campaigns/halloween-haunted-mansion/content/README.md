@@ -12,6 +12,7 @@ These files give the tabletop its Halloween colors and help the DM run lairs. Us
 | [Trick-or-Treat tables](candy.json) | Looks up candy outcomes and tracks heroes' Treats and the party's Tricks |
 | [Counterplay](counterplay.json) | Gives the DM step-by-step checklists for eight lairs |
 | [Rules catalog](rules-catalog.json) | The campaign's own items for the character builder: the Treats and Tricks of the candy tables |
+| [Collection](collection.json) | What the notes have, for the content collection in the database, by the categories of the 5e rules. See [the collection](#the-collection) |
 | [Game start](game-start.json) | What a new game starts with: the DM's sheets for Alistair Drevan and Shadeclaw, and their tokens in the hall |
 | [The night with no DM](no-dm-night.json) | What the table says and does by itself when nobody is the DM: the welcome, the die, the Essences, the clues, the clock and the endings |
 | [Villain powers](villain-powers.json) | What each Essence used for the summoning gives Umbraeth in a final fight the table runs by itself |
@@ -71,3 +72,19 @@ The powers and their tiers follow [Umbraeth Essence Powers](../Villain/Umbraeth%
 ## Things on the maps
 
 `map-things.json` places the lair objects on the squares their room notes give, for a hero next to one to read and take. Objects found by a search, a trap or a puzzle check start hidden until the DM shows them; each has a `find` number (10), so with no DM a hero's search beside it turns it up. It also holds the player-safe line of Alistair's and Shadeclaw's cards and the questions a hero can ask them in the hall: three for Alistair, two for Shadeclaw, each answered in one short line. `game-start.json` stands the two of them beside the grandfather clock, so a new game has them to click. Alistair's pocket watch is a gift, so it is not placed.
+
+## The collection
+
+`collection.json` is what the database has of this campaign beside its monsters. Each entry names the file it comes from in `from`, and says in `effects` what it gives or takes. The tabletop does not read it: it plays from the other files here. After changing a number in one of them, change it here too; `app/tests/campaign-categories.test.js` says where they differ. Then raise the campaign's version in `app/engine/built-in-packs.js`.
+
+| In the rules | Kind | What |
+|---|---|---|
+| Magic items | `magic-item` | The 11 Treats, which are used up; the 20 Essences, for the DM only |
+| Features | `ability` | Umbraeth's 20 powers; three aids and the Sacrifice of Shadeclaw; three things Alistair does in the final battle |
+| Traps | `trap` | Every trap and hazard of the lairs that rolls damage, a condition or a loss, from `room-checks.json` |
+| NPCs, equipment | `npc`, `item` | Umbraeth and Mara; the vial, the keepsakes and the props (from the other files) |
+| Not in the rules | `mechanic` | The 11 Tricks, corruption stages, bottling and spending Essences, milestones, trust, the clocks, and what counterplay and twists change in a lair |
+
+- Treats, Tricks and Essences were of the kind `item` in version 1.1.0. Those entries are still made from `rules-catalog.json`, so a game or a file that names `halloween-haunted-mansion:item:candy-of-strength` finds it. The entry of the right kind names it in `replaces`, and lists have only that one.
+- The notes give no rarity for candy and Essences, so none is written.
+- Every entry of `collection.json` but the Treats and Tricks is `dmOnly`.

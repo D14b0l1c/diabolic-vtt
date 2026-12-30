@@ -1,6 +1,6 @@
 {
  "version": 1,
- "statsFrozen": "2026-12-23",
+ "statsFrozen": "2026-12-28",
  "name": "Wrath Elemental",
  "note": "Monsters/Wrath Elemental.md",
  "powersNote": "Monsters/Signature Powers/Wrath Elemental - Powers.md",
@@ -126,6 +126,11 @@
   {"levels": "5-8", "hp": 24},
   {"levels": "5-8", "ac": 13},
   {"levels": "5-8", "attack": 5, "dc": 12},
-  {"levels": "5-8", "damage": {"Molten Slam": "1d6+1", "Hearthburst": "1d6"}}
+  {"levels": "5-8", "damage": {"Molten Slam": "1d6+1", "Hearthburst": "1d6"}},
+  {"levels": "8", "hp": 33, "attack": 5, "dc": 12, "damage": {"Molten Slam": "1d6+2"}},
+  {"levels": "9", "hp": 42, "attack": 6, "dc": 13, "damage": {"Molten Slam": "1d8+2"}},
+  {"levels": "10", "hp": 52, "attack": 6, "dc": 14, "damage": {"Molten Slam": "1d8+2"}},
+  {"levels": "11", "hp": 61, "attack": 7, "dc": 14, "damage": {"Molten Slam": "2d6+2"}},
+  {"levels": "12", "hp": 70, "attack": 7, "dc": 15, "damage": {"Molten Slam": "2d6+3"}}
  ]
 }

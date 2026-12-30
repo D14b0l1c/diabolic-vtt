@@ -55,7 +55,7 @@ A change of form is visible: appearance and token change at once when the elf cr
 |---|---|---|---|---|---|
 | 10 (+0) | 14 (+2) | 12 (+1) | 10 (+0) | 10 (+0) | 12 (+1) |
 
-- **Levels 5 to 8** (balance, 2026-12-22): 24 HP, AC 13, two strikes at +5 for 1d6 + 1, signature DC 12 with 2d6, one corruption charge, cantrips only, and one signature power per form used once per elf ([[Corrupted Elf Scaling]]). The formulas below are for the other levels.
+- **Levels 5 to 8** (balance, 2026-12-22): 24 HP, AC 13, two strikes at +5 for 1d6 + 1, signature DC 12 with 2d6, one corruption charge, cantrips only, and one signature power per form used once per elf ([[Corrupted Elf Scaling]]). Levels 8 to 12 climb in even steps from there to level 13 (2026-12-28, same note). The formulas below are for the other levels.
 - **Armor Class** 12 + floor(L/5). **Hit points** 7 + 4L (level 1: 11, 2d8 + 2). **Initiative** +2.
 - **Speed** 30 ft.
 - **Saving throws** Dex PB+2, Wis PB (level 1: +4, +2). **Skills** Perception PB, Stealth PB+2 (level 1: +2, +4).
