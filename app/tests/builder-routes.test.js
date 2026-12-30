@@ -76,6 +76,14 @@ test("a pack added to a closed game arrives with what it holds, though that was 
   await until("the waiting pack arrives", () => (saved().builderEntries || []).length === 2); assert.deepEqual(saved().builderEntries.map(e => e.name), ["Lamp kit", "Wick"]);
 });
 
+test("sharing a pack that misses one of its things is refused in words", async t => {
+  const f = await apiFixture(t, { env: { BUILDERS: "1" } }), ask = caller(f), [, wick] = await ask("POST", "/api/builder/item", { name: "Wick", data: { text: "Burns." } });
+  const [, kit] = await ask("POST", "/api/builder/item", { name: "Lamp kit", data: { pack: true, text: "A kit.", contents: [{ id: "hb-homebrew-builder:item:" + wick.id, quantity: 2 }] } });
+  assert.equal((await ask("DELETE", "/api/builder/item/" + wick.id + "?rev=1"))[0], 200);
+  assert.deepEqual(code(await ask("POST", "/api/builder/sharing", { things: [{ kind: "item", id: kit.id }], shared: true })), [409, "MISSING_PART"]);
+  assert.equal((await ask("GET", "/api/builder/item/" + kit.id))[1].shared, undefined);
+});
+
 test("the Monster Builder page is served with every file it names, and its import never offers to replace", async t => {
   const f = await apiFixture(t, { env: { BUILDERS: "1" } }), page = await (await f.get("/monsters.html")).text(), files = [...page.matchAll(/(?:src|href)="([\w./-]+\.(?:js|css))"/g)].map(m => m[1]);
   assert.ok(files.length > 10); for (const file of files) assert.equal((await f.get("/" + file.replace(/^\//, ""))).status, 200, file);

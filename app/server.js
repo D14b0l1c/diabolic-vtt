@@ -15414,7 +15414,7 @@ function builderRoute(req, res, url, p) {
   if (from && !from.dm) return v1Error(res, 403, "DM_REQUIRED", "Only the DM can use the library of the builders.");
   const failed = e => {
     if (res.headersSent || res.destroyed) return;
-    if (e instanceof BuilderLibrary.BuilderError) return json(e.status, { error: { code: e.code, message: e.message, ...(e.findings ? { findings: e.findings } : {}) } });
+    if (e instanceof BuilderLibrary.BuilderError || e instanceof HomebrewBuilder.BuilderError) return json(e.status, { error: { code: e.code, message: e.message, ...(e.findings ? { findings: e.findings } : {}) } });
     console.error("The library of the builders failed (" + p + ")", e);
     return v1Error(res, 503, "LIBRARY_FAILED", "The library could not do that. Nothing was changed. The server's log says why.");
   };
