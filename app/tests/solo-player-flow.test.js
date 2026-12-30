@@ -577,6 +577,18 @@ test("with the DM's screen open but quiet a fight with nothing left to see and f
   assert.ok(f.said().includes("Nothing is left to fight here. The fight is over."));
 });
 
+test("a DM at work in the Creator or a map editor is at work: the fight stays the DM's; a player's page cannot say so", async t => {
+  const f = await fightKit(t, { AUTO_ANSWER_MS: "600000" }), works = c => fetch(f.base + "/api/health", { headers: { "x-connection": c.id, "x-at-work": "1" } });
+  await f.dm({ type: "add", kind: "monster", name: "Road Wolf", map: HALL, x: 0.5, y: 0.5, hpMax: 20 });
+  await f.dm({ type: "initAsk", map: HALL });
+  await f.sync(f.watcher);
+  await f.dm({ type: "update", id: f.token("Road Wolf").id, hidden: true });
+  for (let i = 0; i < 15; i++) { assert.ok((await works(f.watcher)).ok); await new Promise(r => setTimeout(r, 100)); }
+  assert.ok(f.one.state().init[HALL], "the DM's fight is still on");
+  for (let i = 0; i < 100 && f.one.state().init[HALL]; i++) { await works(f.one); await new Promise(r => setTimeout(r, 50)); }
+  assert.ok(!f.one.state().init[HALL], "the DM has stopped: the table runs itself, whatever a player's page says");
+});
+
 test("in a fight a DM started the table moves and sends away nothing while that DM is connected and quiet; a fight with nothing left to see ends", async t => {
   // the DM's fight: a monster that cannot act stands far from the hero, round after round. Nothing brings it over, nothing
   // sends it away, and the fight does not end.

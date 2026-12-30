@@ -1,0 +1,168 @@
+/* The new interface's own styles (docs/new-interface.md): the shared parts of client/shell/parts.js. Loaded only in a browser
+   that chose the new screens; every rule begins with body.ui-new and uses the tokens of style.css. */
+/* links are gold: the accent of the first screen is a dark red that is hard to read on the dark page */
+body.ui-new :is(.ui-page, .ui-table, .ui-ask) a { color: var(--gold); }
+body.ui-new :is(.ui-page, .ui-table, .ui-ask) textarea { padding: 6px 10px; font: inherit; color: var(--ink); background: var(--control); border: 1px solid var(--control-edge); border-radius: var(--radius); }
+body.ui-new .ui-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+body.ui-new .ui-row > button { flex: none; }
+body.ui-new .ui-message { margin: 8px 0; padding: 8px 12px; border: 1px solid var(--control-edge); border-radius: var(--radius); background: var(--control); overflow-wrap: anywhere; }
+body.ui-new .ui-message[data-kind=ok] { border-color: var(--ok); color: var(--ok); }
+body.ui-new .ui-message[data-kind=warn] { border-color: var(--warn); color: var(--warn); }
+body.ui-new .ui-message[data-kind=bad] { border-color: var(--bad); color: var(--bad); }
+body.ui-new .ui-ask { max-width: min(440px, calc(100vw - 24px)); padding: 16px; color: var(--ink); background: var(--panel); border: 1px solid var(--control-edge); border-radius: var(--radius-card); }
+body.ui-new .ui-ask::backdrop { background: var(--scrim); }
+body.ui-new .ui-ask h2 { margin: 0 0 8px; font-size: var(--fs-title); overflow-wrap: anywhere; }
+body.ui-new .ui-ask .ui-row { justify-content: flex-end; }
+body.ui-new .ui-ask button { min-height: var(--target-player); }
+
+/* a page: the sections at the left, a row at the bottom on a phone */
+body.ui-new .ui-page { display: flex; min-height: 100%; }
+body.ui-new .ui-page .ui-skip { position: absolute; left: 8px; top: -60px; z-index: 5; padding: 8px 12px; background: var(--panel); color: var(--ink); }
+body.ui-new .ui-page .ui-skip:focus { top: 8px; }
+body.ui-new .ui-sections { position: sticky; top: 0; flex: none; display: flex; flex-direction: column; gap: 4px; width: 176px; height: 100vh; height: 100dvh; padding: 16px 8px; background: var(--panel); border-right: 1px solid var(--line); overflow-y: auto; }
+body.ui-new .ui-page .ui-sections a { display: flex; align-items: center; min-height: var(--target-player); padding: 6px 12px; color: var(--ink); font-size: var(--fs-field); text-decoration: none; border-left: 3px solid transparent; border-radius: var(--radius); }
+body.ui-new .ui-page .ui-sections a:hover { background: var(--tint); }
+body.ui-new .ui-page .ui-sections a[aria-current] { border-left-color: var(--accent); background: var(--accent-soft); font-weight: 600; }
+body.ui-new .ui-body { flex: 1; min-width: 0; max-width: 1200px; padding: 16px 24px 32px; }
+body.ui-new .ui-head { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; }
+body.ui-new .ui-head h1 { margin: 0; font: 600 var(--fs-display)/1.3 var(--font-book); overflow-wrap: anywhere; }
+body.ui-new .ui-back { flex: 1 0 100%; color: var(--gold); }
+body.ui-new .ui-main:focus { outline: none; box-shadow: none; }
+body.ui-new .ui-main:focus-visible { box-shadow: inset 0 2px 0 var(--focus, var(--accent)); }
+
+/* a list of things */
+body.ui-new .ui-search { margin: 12px 0 4px; }
+body.ui-new .ui-search input { flex: 1 1 220px; min-width: 0; }
+body.ui-new .ui-search select { flex: 0 1 auto; min-width: 0; max-width: 100%; }
+body.ui-new .ui-items { margin: 0; padding: 0; list-style: none; }
+body.ui-new .ui-items li { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+body.ui-new .ui-name { flex: 0 1 auto; min-width: 0; font-weight: 600; text-align: left; overflow-wrap: anywhere; }
+body.ui-new button.ui-name { background: none; border-color: transparent; }
+body.ui-new button.ui-name:hover { border-color: var(--accent); }
+body.ui-new .ui-note { flex: 1 1 90px; min-width: 0; overflow-wrap: anywhere; }
+body.ui-new .ui-more { margin-left: auto; }
+body.ui-new .ui-menu { position: absolute; right: 0; top: calc(100% - 4px); z-index: 3; display: flex; flex-direction: column; min-width: 220px; max-width: 100%; padding: 4px; background: var(--panel); border: 1px solid var(--control-edge); border-radius: var(--radius); box-shadow: 0 8px 24px var(--shadow); }
+body.ui-new .ui-menu button { text-align: left; border-color: transparent; }
+
+/* the frame round an editor */
+body.ui-new .ui-editor > header { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; padding: 8px 0; background: var(--bg); border-bottom: 1px solid var(--line); }
+body.ui-new .ui-editor > header > input { flex: 1 1 220px; min-width: 0; font-size: var(--fs-large); font-weight: 600; }
+body.ui-new .ui-problems { margin: 8px 0; padding: 8px 8px 8px 28px; color: var(--warn); border: 1px solid var(--warn-edge); border-radius: var(--radius); background: var(--warn-soft); }
+body.ui-new .ui-edit { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 16px; margin-top: 12px; }
+body.ui-new .ui-form:last-child { grid-column: 1 / -1; }
+body.ui-new .ui-form label { display: block; margin-bottom: 8px; }
+body.ui-new .ui-form :is(input:not([type=checkbox], [type=radio]), select, textarea) { display: block; width: 100%; margin-top: 4px; }
+body.ui-new .ui-preview { padding: 12px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius-card); overflow-wrap: anywhere; }
+
+/* the table: the map takes what the bars and the panel leave */
+body.ui-new .ui-table { display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; }
+body.ui-new .ui-top { flex: none; display: flex; align-items: center; gap: 8px; padding: 4px 8px; background: var(--panel); border-bottom: 1px solid var(--line); overflow-x: auto; }
+body.ui-new .ui-top > * { flex: none; }
+body.ui-new .ui-toggle { position: sticky; right: 0; margin-left: auto; box-shadow: -8px 0 8px var(--panel); }
+body.ui-new .ui-middle { position: relative; flex: 1; min-height: 0; display: flex; }
+body.ui-new .ui-tools { flex: none; display: flex; flex-direction: column; gap: 4px; padding: 6px; background: var(--panel); border-right: 1px solid var(--line); overflow-y: auto; }
+body.ui-new .ui-stage { position: relative; flex: 1; min-width: 0; display: flex; flex-direction: column; }
+body.ui-new .ui-strip { flex: none; padding: 6px 12px; background: var(--panel); border-bottom: 1px solid var(--line); }
+body.ui-new .ui-map { position: relative; flex: 1; min-height: 0; overflow: hidden; }
+body.ui-new .ui-panel { flex: none; display: flex; flex-direction: column; width: 340px; min-height: 0; background: var(--panel); }
+body.ui-new .ui-half { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
+body.ui-new .ui-half + .ui-half { border-top: 2px solid var(--control-edge); }
+body.ui-new .ui-tabrow { flex: none; display: flex; align-items: center; gap: 4px; padding: 4px 8px 0; border-bottom: 1px solid var(--line); }
+body.ui-new .ui-tabs { flex: 1; min-width: 0; display: flex; overflow-x: auto; }
+body.ui-new .ui-tabs button { flex: 1 0 auto; padding: 6px 8px; background: none; border: 0; border-bottom: 3px solid transparent; border-radius: 0; }
+body.ui-new .ui-tabs button[aria-selected=true] { border-bottom-color: var(--accent); font-weight: 600; }
+body.ui-new .ui-tabs button:focus-visible { outline-offset: -2px; }
+body.ui-new .ui-split.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+body.ui-new .ui-panel-body { flex: 1; min-height: 0; padding: 8px 12px; overflow-y: auto; overflow-wrap: anywhere; }
+body.ui-new .ui-panel-body:focus-visible { outline-offset: -2px; }
+body.ui-new .ui-grip { flex: none; width: 8px; background: var(--line); cursor: ew-resize; touch-action: none; }
+body.ui-new .ui-grip:hover { background: var(--accent); }
+body.ui-new .ui-bottom { flex: none; display: flex; justify-content: safe center; gap: 8px; padding: 6px 8px; padding-bottom: max(6px, env(safe-area-inset-bottom)); background: var(--panel); border-top: 1px solid var(--line); overflow-x: auto; }
+body.ui-new .ui-bottom > button { flex: 0 0 auto; min-width: 88px; min-height: var(--target-player); font-size: var(--fs-player); }
+
+/* a card on a thing: at the edge of the map */
+body.ui-new .ui-card { position: absolute; left: 8px; bottom: 8px; z-index: 2; width: min(320px, calc(100% - 16px)); max-height: calc(100% - 16px); padding: 8px 12px 12px; background: var(--panel); border: 1px solid var(--control-edge); border-radius: var(--radius-card); box-shadow: 0 8px 24px var(--shadow); overflow-y: auto; }
+body.ui-new .ui-card > header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+body.ui-new .ui-card h2 { margin: 0; font-size: var(--fs-field); overflow-wrap: anywhere; }
+
+/* the first screen: the join card, the dashboard and the builders' links inside the page frame (shell/sections.js) */
+body.ui-new #join { display: block; padding: 0; }
+body.ui-new #join::before { display: none; }
+body.ui-new #join .card { width: auto; max-width: 720px; margin: 16px 0; text-align: left; }
+body.ui-new #join[data-ui-view=play] .card:has(> #dashboard:not([hidden])), body.ui-new #join[data-ui-view=create] .card { max-width: 960px; }
+body.ui-new #join .card .join-banner { height: clamp(90px, 22vh, 220px); object-fit: cover; object-position: center 40%; }
+body.ui-new #join:not([data-ui-view=home]) .card .join-banner { display: none; }
+body.ui-new #join .ui-part { max-width: 720px; }
+body.ui-new #join .ui-part h2 { margin: 20px 0 6px; font-size: var(--fs-title); }
+body.ui-new #join .ui-part .ui-row > p { margin: 0; }
+body.ui-new #join .ui-part .hint { margin: 6px 0; font-size: var(--fs-field); text-align: left; }
+body.ui-new #join .ui-part a { display: inline-flex; align-items: center; min-height: var(--target-player); }
+body.ui-new #join .ui-part .ui-items li > .ui-name { font-weight: 600; }
+/* Create: one entry for each kind of thing; a builder's page inside the frame */
+body.ui-new #join .ui-entries { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; max-width: none; margin-top: 12px; }
+body.ui-new #join .ui-part:has(> .ui-entries) { max-width: 960px; }
+body.ui-new #join .ui-entry { padding: 12px 16px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius-card); }
+body.ui-new #join .ui-entry h2 { margin: 0 0 4px; }
+body.ui-new #join .ui-entry > p { margin: 6px 0; font-size: var(--fs-field); text-align: left; }
+body.ui-new #join .ui-entry a { display: inline-flex; align-items: center; min-height: var(--target-player); color: var(--gold); }
+body.ui-new #join .ui-entry .ui-off { display: none; }
+body.ui-new #join .ui-entry:has(> p[hidden]) .ui-off { display: block; }
+body.ui-new .ui-main > .ui-moved { margin: 12px 0 0 !important; padding: 0 !important; }
+/* the lists of the builders: rows of one look, as the shared list has them; the buttons of a row at its right */
+body.ui-new .ui-moved .ui-list-search { margin: 0 0 8px; }
+body.ui-new .ui-moved .ui-list-search input { flex: 1 1 220px; min-width: 0; max-width: 420px; }
+body.ui-new main.ui-moved:is(#characters, #mapsPage, #monsterPage, #homebrew) .ch-row { margin: 0; padding: 8px 0; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; }
+body.ui-new main.ui-moved:is(#characters, #mapsPage, #monsterPage, #homebrew) .ch-row.ui-out { display: none; }
+body.ui-new main.ui-moved:is(#characters, #mapsPage, #monsterPage, #homebrew) .ch-row > .ch-who { flex: 1 1 200px; min-width: 0; overflow-wrap: anywhere; }
+body.ui-new main.ui-moved:is(#characters, #mapsPage, #monsterPage, #homebrew) .ch-row > .ch-do { margin-left: auto; }
+/* the editors of the builders: the buttons that save or leave stay in reach at the foot of the screen while the form scrolls */
+body.ui-new main.ui-moved#monsterPage #mlWork .monster-form > button { position: sticky; bottom: 12px; z-index: 2; min-height: var(--target-player); box-shadow: 0 0 0 6px var(--panel), 0 -10px 16px 6px var(--panel); }
+body.ui-new main.ui-moved#monsterPage #mlWork .monster-form > button:not(.ghost) { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
+body.ui-new main.ui-moved#monsterPage #mlWork .monster-form > button.ghost { background: var(--panel); }
+body.ui-new main.ui-moved#homebrew #hbForm .hb-save { position: sticky; bottom: 0; z-index: 2; margin: 12px 0 0; padding: 10px 0 12px; background: var(--bg); border-top: 1px solid var(--line); }
+body.ui-new main.ui-moved#homebrew #hbForm .hb-save > button { min-height: var(--target-player); min-width: 96px; }
+body.ui-new .ui-main > .ui-moved > p:first-child, body.ui-new .ui-main > .ui-moved > h1 { display: none; }
+/* the dashboard: Start and Your games together in Play, the campaigns alone in Create; the section menu stands for its tabs */
+body.ui-new #join #dashboard > h2, body.ui-new #join #dashboard .dash-tabs { display: none; }
+body.ui-new #join #dashboard .ui-added { margin: 16px 0 6px; font-size: var(--fs-title); }
+body.ui-new #join[data-ui-view=play] #dashboard > :is([data-dash-panel=start], [data-dash-panel=join]) { display: block !important; }
+body.ui-new #join[data-ui-view=play] #dashboard > [data-dash-panel=create] { display: none; }
+body.ui-new #join[data-ui-view=create] :is(.join-strip, #playChoice, #joinMsg, #dashRunning) { display: none; }
+/* the name box is for joining: while the DM's games are open it is not shown a second time above them */
+body.ui-new #join[data-ui-view=play] .card:has(> #dashboard:not([hidden])) .join-strip { display: none; }
+/* the saved games: the open one stands out, and each shows its code */
+body.ui-new #join #dashGames > li.ui-open { border-left: 3px solid var(--gold); padding-left: 10px; }
+body.ui-new #join #dashGames > li > span:first-child { font-weight: 600; }
+body.ui-new #join #dashGames .ui-code { color: var(--dim); font-size: var(--fs-compact); white-space: nowrap; }
+/* buttons of one kind: every button of the first screen has one height and one shape; the one main step of a part is filled */
+body.ui-new #join :is(#dashboard, #playChoice, .ui-part) button { min-height: 40px; padding: 6px 14px; font-size: var(--fs-field); font-weight: 500; border-radius: var(--radius); }
+body.ui-new #join :is(#dashStart, #dashEnter, #dashCreate, #wizNext, #flowAdd, #playJoinGo, #playEnter, #uiContinue, #uiCampaigns) { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
+body.ui-new #join #dashGames > li.ui-open [data-resume] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
+body.ui-new #join #dashboard .dash-more > summary { min-height: 40px; padding: 6px 14px; font-size: var(--fs-field); border-radius: var(--radius); }
+
+/* by touch every control of the first screen is a full target, the small ones of the dashboard too */
+@media (pointer: coarse), (max-width: 900px) {
+  body.ui-new #join :is(button, summary, select, input) { min-height: var(--target-player); }
+  body.ui-new #join input:is([type=checkbox], [type=radio]) { min-height: 0; }
+  body.ui-new #join #dashboard .dash-list :is(button, summary) { display: inline-flex; align-items: center; }
+}
+@media (max-width: 900px) {
+  body.ui-new main.ui-moved#monsterPage #mlWork .monster-form > button { bottom: calc(64px + env(safe-area-inset-bottom)); }
+  body.ui-new main.ui-moved#homebrew #hbForm .hb-save { bottom: calc(52px + env(safe-area-inset-bottom)); }
+  body.ui-new .ui-page { flex-direction: column; }
+  body.ui-new .ui-sections { position: fixed; inset: auto 0 0; z-index: 4; flex-direction: row; gap: 0; width: auto; height: auto; padding: 0 0 env(safe-area-inset-bottom); border-right: 0; border-top: 1px solid var(--line); }
+  body.ui-new .ui-page .ui-sections a { flex: 1; justify-content: center; min-height: 52px; padding: 4px 2px; font-size: var(--fs-compact); border-left: 0; border-top: 3px solid transparent; border-radius: 0; }
+  body.ui-new .ui-page .ui-sections a[aria-current] { border-top-color: var(--accent); }
+  body.ui-new .ui-body { width: 100%; padding: 12px 12px 84px; }
+  body.ui-new .ui-edit { grid-template-columns: minmax(0, 1fr); }
+  body.ui-new .ui-menu button { min-height: var(--target-player); }
+  body.ui-new .ui-panel { position: absolute; inset: auto 0 0; z-index: 3; width: auto; height: min(60%, 460px); border-top: 2px solid var(--accent); box-shadow: 0 -8px 24px var(--shadow); }
+  body.ui-new .ui-tabs button { min-height: var(--target-player); }
+  body.ui-new .ui-grip { display: none; }
+  body.ui-new .ui-middle { flex-direction: column-reverse; }
+  body.ui-new .ui-stage { min-height: 0; }
+  body.ui-new .ui-tools { flex-direction: row; padding: 4px; border-right: 0; border-top: 1px solid var(--line); overflow-x: auto; }
+  body.ui-new .ui-tools > button { flex: 1 0 auto; min-height: var(--target-player); padding: 4px 8px; }
+  body.ui-new .ui-bottom { gap: 4px; padding-inline: 4px; }
+  body.ui-new .ui-bottom > button { flex: 1 0 auto; min-width: 56px; padding: 4px 6px; font-size: var(--fs-compact); }
+}
