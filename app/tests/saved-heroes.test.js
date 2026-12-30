@@ -146,6 +146,25 @@ test("saved heroes: saved by itself, loaded into a new game with the picture, pr
   assert.ok(now.sheets.some(s => s.id === "hero-two-01"), "the hero in the game stays");
 });
 
+test("a saved hero changed right after it is loaded into a game is saved with that change", { timeout: 240000 }, async t => {
+  const f = await apiFixture(t);
+  const one = await f.screen("player", "Player One");
+  const act = (screen, a) => f.post("/api/action", a, { "x-connection": screen.id });
+  const ardent = { id: "hero-one-01", name: "Ardent", cls: "Fighter", level: 3, hp: 30, hpMax: 30, inventory: "a locket" };
+  const saved = () => { const dir = path.join(f.data, "saved-heroes"); return files(dir).map(n => JSON.parse(fs.readFileSync(path.join(dir, n), "utf8")))[0]; };
+  assert.equal((await act(one, { type: "sheet", sheet: ardent })).status, 204);
+  await until("the hero is saved", () => saved());
+  const campaigns = await (await f.get("/api/library/campaigns")).json();
+  const started = await fetchTimed(f.base + "/api/games", { method: "POST", headers: await actionHeaders(f.base, "dm"), timeoutMs: START_GAME_MS, body: JSON.stringify({ campaign: campaigns[0].ref, name: "Second night", mode: "play" }) });
+  assert.equal(started.status, 201, await started.clone().text());
+  const one2 = await f.screen("player", "Player One", "&code=" + (await started.json()).game.joinCode);
+  // loaded and changed at once, before the game is next saved
+  assert.equal((await act(one2, { type: "heroLoad", id: ardent.id })).status, 200);
+  assert.equal((await act(one2, { type: "sheetPatch", id: ardent.id, patch: { notes: "Afraid of owls" } })).status, 204);
+  await new Promise(r => setTimeout(r, 2500)); // the game has been saved by now (after 1 s at most)
+  assert.equal(saved().sheet.notes, "Afraid of owls", "the change made in play is in the saved hero");
+});
+
 test("a saved hero never goes into a campaign, Save to library or a ZIP, and git leaves it out", t => {
   const dir = tmp(t), data = path.join(dir, "data"), base = path.join(dir, "base"), target = path.join(dir, "target");
   fs.cpSync(path.join(repo, "VTT Engine", "Starter Campaign"), base, { recursive: true });

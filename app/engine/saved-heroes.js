@@ -162,7 +162,7 @@ function create({ dir, warn = () => {}, keptIn = null, alsoIn = null }) {
     if (gone.picture) sweep(gone.picture);
   }
   function forget(id, gameId) {
-    const e = get(id); if (!e || !(gameId in e.seen)) return;
+    const e = typeof id === "string" ? all().get(id) : null; if (!e || !(gameId in e.seen)) return; // a removed hero too: it stays removed
     const { [gameId]: _hash, ...seen } = e.seen; keep({ ...e, seen });
   }
 

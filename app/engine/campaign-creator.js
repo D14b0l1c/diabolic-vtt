@@ -445,6 +445,9 @@ function noteFacts(text) {
   while (/^- \*\*/.test(lines[0] || "")) lines.shift();
   return { ...out, description: lines.join("\n").trim() };
 }
+// a profile's attacks or powers as the Creator lists them: a campaign may come from anywhere, so what is not a list of records is
+// passed over here; the check of the profile itself (validatePack) says what is wrong with it
+const listOf = v => (Array.isArray(v) ? v : []).filter(record);
 function creatureOf(dir, role, name) {
   const folder = ROLES[role].folder;
   let profile = null; try { profile = JSON.parse(fs.readFileSync(path.join(dir, ...PROFILES.split("/"), name + ".json"), "utf8")); } catch {}
@@ -455,8 +458,8 @@ function creatureOf(dir, role, name) {
   const statBlock = profile && profile.statBlock ? MonsterStatblock.check(profile.statBlock).data : null;
   if (statBlock) note.description = ownText(text);
   const pic = listFiles(path.join(dir, folder, "images"), PICTURE).find(f => f.replace(PICTURE, "").toLowerCase() === (name + " token").toLowerCase());
-  return { role, name, path: folder + "/" + name + ".md", ac: line.ac ?? note.ac, hp: line.hp ?? note.hp, description: note.description, attacks: profile ? (profile.attacks || []).map(a => ({ name: a.name, kind: a.kind, damage: a.fixedDamage, damageType: a.damageType || "", reach: a.reach, range: a.range, bonus: a.bonus })) : [],
-    powers: profile ? (profile.powers || []).map(p => ({ name: p.name, text: p.text || "" })) : [], type: profile && profile.type || note.type, speed: profile && profile.speed || note.speed, senses: profile && profile.senses || note.senses, abilities: profile && profile.abilities || null,
+  return { role, name, path: folder + "/" + name + ".md", ac: line.ac ?? note.ac, hp: line.hp ?? note.hp, description: note.description, attacks: profile ? listOf(profile.attacks).map(a => ({ name: a.name, kind: a.kind, damage: a.fixedDamage, damageType: a.damageType || "", reach: a.reach, range: a.range, bonus: a.bonus })) : [],
+    powers: profile ? listOf(profile.powers).map(p => ({ name: p.name, text: p.text || "" })) : [], type: profile && profile.type || note.type, speed: profile && profile.speed || note.speed, senses: profile && profile.senses || note.senses, abilities: profile && profile.abilities || null,
     attackBonus: line.attack ?? null, saveDc: line.dc ?? null, profile: !!profile, scales: !oneLine(profile), ...(statBlock ? { statBlock } : {}), token: pic ? "/content/" + encodeURI(folder + "/images/" + pic) : null };
 }
 function listCreatures(dir) {
@@ -468,14 +471,19 @@ function listCreatures(dir) {
   }
   return out;
 }
-function removeCreature(dir, { role, name }) {
+// The note and the profile go. The token picture stays while a token still uses it: one of the campaign's starting tokens
+// (content/game-start.json) or one of usedByTokens, the picture addresses of the running game's tokens.
+function removeCreature(dir, { role, name }, usedByTokens = []) {
   if (!ROLES[role]) bad("A creature is a monster or an NPC.");
   const base = nameOn(inside(dir, ROLES[role].folder), name, /\.md$/i), note = inside(dir, ROLES[role].folder, base + ".md");
   if (!base || !fs.existsSync(note)) bad("There is no such creature.", "NOT_FOUND", 404);
   fs.unlinkSync(note);
   try { fs.unlinkSync(inside(dir, ...PROFILES.split("/"), base + ".json")); } catch (e) { if (e.code !== "ENOENT") throw e; }
   const images = inside(dir, ROLES[role].folder, "images");
-  for (const f of listFiles(images, PICTURE)) if (f.replace(PICTURE, "").toLowerCase() === (base + " token").toLowerCase()) fs.unlinkSync(path.join(images, f));
+  let start = null; try { start = JSON.parse(fs.readFileSync(path.join(dir, "content", "game-start.json"), "utf8")); } catch {}
+  const plain = u => { try { return decodeURIComponent(u); } catch { return u; } };
+  const used = new Set([...usedByTokens, ...(start && Array.isArray(start.tokens) ? start.tokens : []).map(t => t && t.url)].filter(u => typeof u === "string").map(plain));
+  for (const f of listFiles(images, PICTURE)) if (f.replace(PICTURE, "").toLowerCase() === (base + " token").toLowerCase() && !used.has("/content/" + ROLES[role].folder + "/images/" + f)) fs.unlinkSync(path.join(images, f));
   return { removed: 1 };
 }
 
