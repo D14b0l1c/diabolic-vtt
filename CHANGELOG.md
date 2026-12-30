@@ -104,6 +104,7 @@ Campaign packs have their own versions and notes in their folders under `campaig
 
 ### Fixed
 
+- A hero killed by damage is said to have fallen: when one blow leaves as much damage over as the hero's hit point maximum, or damage to a hero at 0 hit points is the third failed death save, the table reads "has fallen" and no longer "is knocked down" or nothing. A hero who only drops to 0 is still knocked down, and a game without a DM, where a fallen hero is helped up again, reads as before.
 - The summoned villain takes fire, acid and radiant damage by his own rules whoever deals it: an improvised action (**Try Something Cool**) and a helper a hero called (a guardian, an elemental) now keep his wounds open with fire or acid and do double radiant damage in the light, as attacks and area spells did.
 - When the DM presses Previous and then Next in a fight, what the creature has already done on its turn stays done: its action, bonus action and reaction stay used, and its Dodge, Help and readied action go on until its next turn.
 - An NPC's or monster's sheet is the DM's at a trusted table too: a player's request to change, damage, rest or replace one is refused, as deleting one already was. A hero's companion stays its player's.

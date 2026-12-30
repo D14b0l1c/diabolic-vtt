@@ -5306,7 +5306,7 @@ function luckyRoll(derived, expr, mode) {
 function hurtHero(sh, amount, critical) {
   let shaped = "";
   if (typeof Powers !== "undefined") { const s = Powers.soak(sh, amount); amount = s.amount; shaped = s.text; }
-  const before = sh.hp, absorbed = Math.min(sh.temp || 0, amount);
+  const before = sh.hp, absorbed = Math.min(sh.temp || 0, amount), gone = dead(sh);
   // damage while down is a failed death save (two for a critical hit); as much as all its health again kills outright
   if (before <= 0 && amount > 0) sh.death = { s: 0, f: Math.min(3, ((sh.death || {}).f || 0) + (critical ? 2 : 1)) };
   if (amount - absorbed - Math.max(0, before) >= sh.hpMax) sh.death = { s: 0, f: 3 };
@@ -5323,7 +5323,9 @@ function hurtHero(sh, amount, critical) {
   sh.rev = (sh.rev || 0) + 1;
   tellOwner(sh, "damage", amount);
   if (amount && typeof concentrationDamage === "function") concentrationDamage("sheet:" + sh.id, amount);
-  return shaped + (held || (before > 0 && sh.hp <= 0 ? ` ${sh.name} is knocked down!` : ""));
+  // killed by this damage: said as after a third failed death save; where a fallen hero is helped up again the words stay as they were
+  const killed = !gone && dead(sh) && !(typeof neverOut === "function" && neverOut());
+  return shaped + (held || (killed ? " " + HeroOptions.fallenLine(sh.name, false) : before > 0 && sh.hp <= 0 ? ` ${sh.name} is knocked down!` : ""));
 }
 function healHero(sh, amount) {
   const before = Math.max(0, sh.hp); // health below 0 counts as 0: what is reported is what was really given back
