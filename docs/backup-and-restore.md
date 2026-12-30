@@ -10,7 +10,7 @@ This is not the **Saved-game backups** block on the DM's screen. That one keeps 
 
 ## With Docker
 
-These are for the installation of [Getting started](getting-started.md), on Windows (in PowerShell), macOS and Linux. Run them in the project folder, the one with `docker-compose.yml`.
+These are for the installation of [Getting started](getting-started.md), on Windows (in PowerShell), macOS and Linux. Run them in the project folder, the one with `docker-compose.yml`. If you run the ready-made image without the source, the commands are in [Back up, update and go back with the ready-made image](ready-made-backup.md).
 
 ### Make a backup
 

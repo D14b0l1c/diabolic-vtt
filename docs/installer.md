@@ -57,11 +57,11 @@ If the computer stops in the middle, run the same command again. It first undoes
 Campaigns and application are changed together. The installer never changes the image and never backs up your games:
 
 1. Run `update --plan` with the new release files. It shows the campaigns that change and the line for `.env`.
-2. Make a backup, as the [upgrade guide](upgrade-guide.md) says, between sessions.
+2. Make a backup and try it out, between sessions: [Back up, update and go back](ready-made-backup.md).
 3. Set `DVTT_IMAGE` in `.env` to the new image.
 4. Run `update --backup-made`. The option says that step 2 is done; without it a command that would start another image is refused.
 
-If the new version does not start, the earlier campaigns come back but the image does not. Set `DVTT_IMAGE` back, and restore the backup if the new version had opened your games.
+If the new version does not start, the earlier campaigns come back but the image does not. Set `DVTT_IMAGE` back, and restore the backup if the new version had opened your games ([how](ready-made-backup.md#go-back-to-the-version-before)).
 
 A campaign the new release no longer has stays as it is. New ones are named, not added.
 

@@ -19,7 +19,7 @@ By hand, as here, or with the [installer](installer.md).
    docker compose up -d
    ```
 
-`docker compose down` stops it. Your games stay in the Docker volume `diabolic-vtt-data`. Never use `docker compose down -v`: it deletes them.
+`docker compose down` stops it. Your games stay in the Docker volume `diabolic-vtt-data`. Never use `docker compose down -v`: it deletes them. To keep them safe, and before every update: [Back up, update and go back](ready-made-backup.md).
 
 ## Change the campaigns
 
