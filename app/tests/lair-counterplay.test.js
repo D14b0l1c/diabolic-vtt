@@ -9,6 +9,8 @@ const fs = require("node:fs");
 const path = require("node:path");
 const C = require("../engine/lair-counterplay.js");
 const Panel = require("../client/counterplay-panel.js");
+const { apiFixture } = require("./api-test-kit.js");
+const { fetchTimed, START_GAME_MS } = require("./server-test-kit.js");
 
 const RAW = { version: 1, lairs: {
   "14 Stew Cave": { title: "Sour Stew", noun: "jars added", counted: ["a", "b", "c"], complete: [["a", "b", "c", "tip"]], done: "The Troll saves or takes acid.",
@@ -72,4 +74,23 @@ test("the campaign's own counterplay.json, when it has one: every lair is a room
   const raw = JSON.parse(fs.readFileSync(path.join(dir, "content", "counterplay.json"), "utf8")), defs = C.definitions(raw);
   assert.deepEqual(Object.keys(defs).sort(), Object.keys(raw.lairs).sort(), "no lair is left out");
   for (const room of Object.keys(defs)) assert.ok(fs.existsSync(path.join(dir, "Lairs", room + ".md")), room);
+});
+
+test("each game shows the counterplay of its own campaign, also when another game's file was written at the same moment", { timeout: START_GAME_MS + 60000 }, async t => {
+  const plan = title => JSON.stringify({ version: 1, lairs: { "00 Start": { title, noun: "jars added", complete: [], steps: [{ id: "a", label: "Jar A" }] } } });
+  const when = new Date("2026-12-01T10:00:00Z"), write = (file, title) => { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, plan(title)); fs.utimesSync(file, when, when); };
+  const f = await apiFixture(t, { setup: content => write(path.join(content, "content", "counterplay.json"), "The first game's plan") });
+  const titles = screen => Object.values(screen.hello.state.counterplay).map(c => c.title);
+  const first = await f.screen("dm", "Test DM");
+  assert.deepEqual(titles(first), ["The first game's plan"]);
+  const [campaign] = await (await f.get("/api/library/campaigns")).json();
+  const started = await fetchTimed(f.base + "/api/games", { method: "POST", headers: { "x-connection": first.id }, timeoutMs: START_GAME_MS, body: JSON.stringify({ campaign: campaign.ref, name: "Second night", mode: "play" }) });
+  assert.equal(started.status, 201, await started.clone().text());
+  const { game, dmKey } = await started.json(), keys = { "x-game-key": dmKey };
+  assert.equal((await f.post("/api/games/main/resume", undefined, keys)).status, 200);
+  assert.deepEqual(titles(await f.screen("dm", "Test DM")), ["The first game's plan"]);
+  // the second game's own copy of the campaign gets another plan, with the very same file time
+  write(path.join(f.data, "games", game.id, "campaign", "content", "counterplay.json"), "The second game's plan");
+  assert.equal((await f.post("/api/games/" + game.id + "/resume", undefined, keys)).status, 200);
+  assert.deepEqual(titles(await f.screen("dm", "Test DM", "&gamekey=" + encodeURIComponent(dmKey))), ["The second game's plan"]);
 });

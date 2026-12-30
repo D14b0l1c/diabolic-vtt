@@ -1296,12 +1296,12 @@ function essencePowerView(sh, type, power) {
 }
 // ----- lair counterplay (engine/lair-counterplay.js): the campaign's content/counterplay.json, read again when it changes;
 // state.counterplay[room name] keeps the current visit's ticks. DM only.
-let counterplayFile = { at: -2, defs: {} };
+let counterplayFile = { of: "", at: -2, defs: {} }; // of: the campaign it was read from (another game's file may bear the same time)
 function counterplayDefs() {
   let at = -1; try { at = fs.statSync(path.join(CONTENT, "content", "counterplay.json")).mtimeMs; } catch {}
-  if (at !== counterplayFile.at) {
+  if (at !== counterplayFile.at || CONTENT !== counterplayFile.of) {
     let raw = null; try { raw = at < 0 ? null : JSON.parse(read("content/counterplay.json")); } catch (e) { console.error("content/counterplay.json cannot be read: " + e.message); }
-    counterplayFile = { at, defs: LairCounterplay.definitions(raw) };
+    counterplayFile = { of: CONTENT, at, defs: LairCounterplay.definitions(raw) };
   }
   return counterplayFile.defs;
 }
