@@ -39,7 +39,7 @@ The others are for programs and for checking: \`${n.catalog}\` (the installer re
 
 ## Install
 
-You need Docker with Compose: [Docker Desktop](https://docs.docker.com/desktop/) on Windows and macOS. It runs on Intel, AMD and 64-bit ARM processors, Apple's too.
+You need Docker with Compose: [Docker Desktop](https://docs.docker.com/desktop/) on Windows and macOS. It runs on 64-bit PC processors (x86-64) and on 64-bit ARM: most home computers are x86-64; newer thin laptops and small single-board computers are often 64-bit ARM.
 
 1. Download \`${n.full}\` and unpack it.
 2. Open a terminal in the folder \`diabolic-vtt\` and run

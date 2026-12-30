@@ -20,7 +20,7 @@ These are settings of the repository, which no workflow can make:
 1. **Prepare the commit** and merge it into `main`, then push the tag, as [CONTRIBUTING](../CONTRIBUTING.md#releases) says. The release check runs every test on that commit.
 2. When all has passed, the publishing starts. It refuses a development version, a commit that is not on `main`, and a version that is published already. Then it waits. On the run's page press **Review deployments**, tick `release` and choose **Approve and deploy**. To stop here, choose **Reject**: nothing was uploaded.
 3. The rest takes a while and needs nobody:
-   - the image is built on an Intel/AMD and on an ARM machine, and each is started, played and backed up there;
+   - the image is built on a machine with a 64-bit PC processor (x86-64) and on one with 64-bit ARM, and each is started, played and backed up there;
    - both are uploaded to `ghcr.io/d14b0l1c/diabolic-vtt` under one name;
    - the [release files](release-downloads.md) are made around the image's digest and checked, with [what is in the image](image-contents.md);
    - files and image are signed: the signature says that this workflow made them from this commit;
