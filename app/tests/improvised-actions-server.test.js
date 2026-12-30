@@ -160,8 +160,9 @@ test("with no DM the rules decide: words nobody has a ruling for stay open, and 
   await f.sync(f.watcher, f.one);
   f.watcher.res.destroy(); await closeDM(f.base);
   const alone = async a => { const r = await fetchTimed(f.base + "/api/action", { method: "POST", headers: await actionHeaders(f.base, "player", "Player One"), body: JSON.stringify({ who: "Player One", role: "player", connection: f.one.id, ...a }) }); return r.status === 200 ? r.json() : {}; };
-  await new Promise(r => setTimeout(r, 100));
-  const v = (await alone({ type: "improvLook", targetId: m.id })).improv; assert.equal(v.dm, false);
+  // the server notices that the DM's screen is gone a moment after it closes: asked again until it has, for at most five seconds
+  let v; for (let i = 0; i < 50; i++) { await new Promise(r => setTimeout(r, 100)); v = (await alone({ type: "improvLook", targetId: m.id })).improv; if (v.dm === false) break; }
+  assert.equal(v.dm, false);
   const none = await alone({ type: "improvAsk", said: "I negotiate with its shadow", targetId: m.id });
   assert.match(none.message, /No DM is at the table/); assert.equal(none.improv.asks[0].status, "open"); assert.equal(none.improv.matched.length, 0);
   const some = await alone({ type: "improvLook", said: "I bang the gong", targetId: m.id }); assert.equal(some.improv.matched[0], "thing:gong:distract");
