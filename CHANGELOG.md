@@ -13,6 +13,7 @@ Campaign packs have their own versions and notes in their folders under `campaig
 - **Save settings** with nothing changed no longer gives an error in a game of the Halloween campaign, and a description written there is offered under **See what is different**.
 - **Resume** with the DM key typed on another device works while a game is open that players started without a DM.
 - **Back to the guide** no longer lies over the Campaign Creator.
+- **The installer's `rollback` after an update:** when campaigns had been put back with `rollback` and an update then changed none of them, the next `rollback` took out the campaigns that the first one had put back. It now says that the earlier selection is already back.
 
 ## [1.1.0] - 2026-12-30
 

@@ -63,6 +63,15 @@ test("add, disable, update and rollback; the second time nothing changes and no 
   assert.doesNotMatch(fs.readFileSync(path.join(install, "install.lock.json"), "utf8"), /passphrase|joinCode|my own|installer /i);
 });
 
+test("after going back, an update that changes no campaign does not make the undone selection a way back", async t => {
+  const { base, install } = place(t), one = release(path.join(base, "one"), THREE), same = release(path.join(base, "same"), THREE, { change: c => ({ ...c, commit: "1".repeat(40) }) });
+  ok(await change(install, one, ["setup", "--full"])); ok(await change(install, "", ["packs", "disable", "beta"])); ok(await change(install, "", ["rollback"]));
+  ok(await change(install, same, ["update"])); assert.equal(lockOf(install).rolledBack, true);
+  assert.match(ok(await step(install, "", ["preview", "status"]), 0), /There is no earlier selection to go back to/);
+  assert.match(ok(await change(install, "", ["rollback"]), 0), /already back/); assert.deepEqual(packsOf(install), ["alpha", "beta", "gamma"]);
+  ok(await change(install, "", ["packs", "disable", "gamma"])); assert.equal(lockOf(install).rolledBack, undefined); ok(await change(install, "", ["rollback"])); assert.deepEqual(packsOf(install), ["alpha", "beta", "gamma"]);
+});
+
 test("local changes stop a change of that campaign, by name, and no other", async t => {
   const { base, install } = place(t), one = release(path.join(base, "one"), THREE), two = release(path.join(base, "two"), { alpha: "two", beta: "one", gamma: "one" });
   ok(await change(install, one, ["setup", "--packs", "alpha,beta"]));
