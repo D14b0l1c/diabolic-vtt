@@ -5278,11 +5278,7 @@ function monsterNumbers(t) {
   const n = monsterOwn(t), less = typeof tricksOn === "function" ? tricksOn(t) : null; // the Tricks crushed before this fight (engine/candy-effects.js)
   return less ? { ...n, ac: Math.max(0, n.ac + less.ac), speed: n.speed > 0 ? Math.max(0, n.speed + less.speed) : n.speed } : n;
 }
-// Feet a round from a stat block's speed line: how it walks, or how it flies when it does not walk ("0 ft., fly 40 ft."). null: no number.
-function speedOf(text) {
-  const walk = /^\s*(\d{1,3})\b/.exec(String(text || "")), fly = /\bfly (\d{1,3})\b/i.exec(String(text || ""));
-  return walk && Number(walk[1]) > 0 ? Number(walk[1]) : fly ? Number(fly[1]) : walk ? 0 : null;
-}
+function speedOf(text) { return CreatureProfiles.speedOf(text); }
 // what the campaign's note of this creature says ("speed" in its front matter; catalog()); 30 without one
 const noteSpeed = t => { if (typeof noteSpeeds === "undefined") return 30; catalog(); return noteSpeeds.get(Scaling.key(t.name)) || 30; };
 function monsterOwn(t) {

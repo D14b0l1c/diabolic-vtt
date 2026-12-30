@@ -1,7 +1,7 @@
 "use strict";
 // Fights played out with dice, to see how hard a group of creatures is before anybody meets it (docs/fight-simulator.md).
 //   party(size, L, { mix, state, potions })      the heroes of the model (MODEL below), one to six
-//   creature(source, L, { heroes, form })        a creature of any origin: a creature profile, a stat block of the free rules or of
+//   creature(source, L, { heroes, form, speed }) a creature of any origin: a creature profile, a stat block of the free rules or of
 //                                                homebrew, or a scaling profile (scaling.js); { name, make(), notes: what is not played }
 //   lairGroup(profile, L, heroes, N)             a lair's whole group under the fair-fight ruling (scaling.js group)
 //   population(R, heroes, rule)                  how many come: spawn rules, kept apart from the creatures' numbers
@@ -142,7 +142,7 @@ function fromProfile(p, L, { heroes = 4, form } = {}) {
   if (la > 0) notes.push("Legendary actions: " + (legend ? "only when played by the rules, as " + (legend.times > 1 ? legend.times + " attacks" : "one attack") + " a round" : "not played"));
   if (!attacks.length) notes.push("It has no attack that could be read");
   const plan = count > 1 && attacks.length > 1 ? planOf(multi, attacks, count) : null;
-  return { name: s.name, L, hp: s.hp, max: s.hp, ac: s.ac, init: s.init || 0, speed: squares(parseInt(s.speed, 10) || 30, 0), count, attacks, plan, save, moves, struck, regen, magicResistance, lr, legend, boss: !!s.hpByHeroes || la > 0, legendary: own || la > 0,
+  return { name: s.name, L, hp: s.hp, max: s.hp, ac: s.ac, init: s.init || 0, speed: squares(Profiles.speedOf(s.speed) || 30), count, attacks, plan, save, moves, struck, regen, magicResistance, lr, legend, boss: !!s.hpByHeroes || la > 0, legendary: own || la > 0,
     also: !!s.powersWithAttacks, res: types((s.defenses || {}).resistances), imm: types((s.defenses || {}).damageImmunities), weak: types((s.defenses || {}).vulnerabilities), furies: moves.some(m => m.fury), notes };
 }
 // A stat block (one entry of catalogs/srd-5.1/monsters.json, or the data of a homebrew monster). One of form "levels" follows L.
@@ -157,17 +157,18 @@ const plain = (name, L, x) => ({ name, L, max: x.hp, init: 0, speed: 6, count: 1
   res: new Set(), imm: new Set(), weak: new Set(), furies: false, notes: [], ...x });
 const claw = x => [{ name: "attack", terms: parseExpr(x.dmg), atk: x.atk, ranged: false, reach: 1 }];
 // A scaling profile (app/monster-profiles) at level L, alone and at full strength, as a DM sets it down (scaling.js build).
-function fromScaling(p, L) {
+// speed: the speed line of its campaign's note ("20 ft."); the profile has none, and without a line it walks 30 feet.
+function fromScaling(p, L, { speed } = {}) {
   const b = Scaling.build(p, L), all = b.abilities.map(a => [a, Moves.fromDescription(a, L, b.dc)]), d = b.defenses || {};
-  return plain(p.name, L, { hp: b.hp, ac: b.ac, init: b.init, count: b.attacks, attacks: claw(b), save: b.saves, moves: all.filter(x => x[1]).map(x => moveOf(x[1])), res: types(d.resistances || d.resistance), imm: types(d.immunities || d.damageImmunities), weak: types(d.vulnerabilities),
+  return plain(p.name, L, { hp: b.hp, ac: b.ac, init: b.init, speed: squares(Profiles.speedOf(speed) || 30), count: b.attacks, attacks: claw(b), save: b.saves, moves: all.filter(x => x[1]).map(x => moveOf(x[1])), res: types(d.resistances || d.resistance), imm: types(d.immunities || d.damageImmunities), weak: types(d.vulnerabilities),
     notes: [...all.filter(x => !x[1]).map(x => x[0].name + ": not played"), ...(b.spells ? ["Its spells are not played, so it is weaker here than at the table"] : [])] });
 }
 // A lair's whole group under the fair-fight ruling: N creatures share out one attack for each hero and round, one power for
 // the whole fight, and the health of the group.
-function lairGroup(p, L, heroes, N) {
+function lairGroup(p, L, heroes, N, { speed } = {}) {
   const b = Scaling.build(p, L), g = Scaling.group(L, heroes, N), pack = { P: g.P, struck: new Set(), round: 0, power: false };
   const moves = Scaling.fit(b.abilities.map(a => Moves.fromDescription(a, L, b.dc)).filter(Boolean), g).map(moveOf);
-  return Array.from({ length: N }, () => fresh(plain(p.name, L, { hp: g.hp, ac: g.ac, init: b.init, attacks: claw(g), save: b.saves, moves, pack })));
+  return Array.from({ length: N }, () => fresh(plain(p.name, L, { hp: g.hp, ac: g.ac, init: b.init, speed: squares(Profiles.speedOf(speed) || 30), attacks: claw(g), save: b.saves, moves, pack })));
 }
 // One or two heroes at a table with no DM meet a third, or two thirds, of a fight written for three (server.js packEase).
 const eased = (t, heroes) => { const share = heroes / 3, hp = Math.max(1, Math.round(t.max * share)); return heroes < 3 ? { ...t, hp, max: hp, ease: share } : t; };
@@ -177,7 +178,7 @@ const fresh = t => ({ ...t, used: new Set(), fury: 0 });
 function creature(source, L = 1, opts = {}) {
   if (!source || typeof source !== "object") throw new Error("There is no creature to play.");
   const data = source.data && typeof source.data === "object" ? { ...source.data, name: source.data.name || source.name } : source;
-  let t = Array.isArray(data.statLines) ? fromProfile(Profiles.check(data, m => { throw new Error(m); }), L, opts) : data.baseAttributes ? fromScaling(data, L) : fromStatblock(data, L, opts);
+  let t = Array.isArray(data.statLines) ? fromProfile(Profiles.check(data, m => { throw new Error(m); }), L, opts) : data.baseAttributes ? fromScaling(data, L, opts) : fromStatblock(data, L, opts);
   if (opts.noDM && opts.heroes) t = eased(t, opts.heroes);
   return { name: t.name, notes: t.notes, template: t, make: () => fresh(t) };
 }

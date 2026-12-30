@@ -13,6 +13,7 @@ Campaign packs have their own versions and notes in their folders under `campaig
 ### Fixed
 
 - **Monsters move at their own speed:** a monster that plays its own turn walks as far as its stat block says. In the Halloween campaign every monster walked 30 feet; now a Zombie walks 20 and a Black Cat 40.
+- **The fight simulator** ([guide](docs/fight-simulator.md)) counts with the own speed of a Halloween creature, and of a creature that only flies, instead of 30 feet.
 - **Monsters stand on whole squares** when a lair's group is placed, and one that stands between two squares steps onto one. Before, such a monster could stand beside a hero and "cannot reach anyone".
 - **Walk up and hit** no longer takes a hero through a gate or a door beside the monster and out of the fight.
 - **Without a DM** a lair's fight starts when its creatures are near the heroes. In a large dark lair it was over after the first initiative roll, and everybody had to roll again.
