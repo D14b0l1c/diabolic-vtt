@@ -127,6 +127,8 @@ test("from the pier to the reef and back with no DM, through a restart", { timeo
   dm = await f.screen("dm", "Test DM"); await stand("Brin", 9, 5); dm.res.destroy();
   const same = await until("Brin sees the ladder", () => view("Brin").find(x => x.travel)); assert.deepEqual([same.to, (await travel("Brin", same.travel.id, "b")).body], ["Coral Reef", { went: hero.Brin }]); assert.deepEqual(square("Brin"), [2, 1]);
   const up = await until("the way back", () => view("Ada").find(x => x.name === "Climb the ladder")); assert.deepEqual([up.to, up.travel.together, up.travel.ready], ["Old Pier", true, []]);
+  // with no DM the next step does not name the ways: they come and go with what the hero sees, and its words open as a card at every change
+  const words = await until("the next step", () => players.Ada.messages.filter(m => m.type === "state").map(m => m.state.storyNow).filter(Boolean).at(-1)); assert.equal(words, "Look around. Tap anything on the map to see what it is.");
   assert.deepEqual((await travel("Ada", up.travel.id, "u1")).body, { waiting: true, message: "Waiting for Brin the Brave." });
   await until("Brin is told", () => view("Brin").some(x => x.travel && x.travel.ready.includes("Ada the Brave"))); assert.equal((await travel("Ada", up.travel.id, "u2", { key: "stay" })).body.message, "You stay here.");
   await travel("Ada", up.travel.id, "u3"); assert.deepEqual((await travel("Brin", up.travel.id, "u4")).body, { went: hero.Brin });

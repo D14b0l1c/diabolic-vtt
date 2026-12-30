@@ -691,7 +691,7 @@ function catalog() {
     const nav = typeof NAVIGATION_MAPS !== "undefined" && NAVIGATION_MAPS.has(name.toLowerCase());
     return { name, url: i.url, cols: g && !nav ? Number(g[1]) : null, ...(nav ? { navigation: true, grid: false } : {}), ...mapDimensions(path.join(CONTENT, "Lairs/images", i.file)), note: note ? enc(`Lairs/${name}.md`) : null };
   });
-  const monsters = [];
+  const monsters = []; // one without a picture goes down as its letter: without any address the DM could not place it
   for (const [dir, villain] of [["Monsters", false], ["Villain", true]]) {
     for (const f of listMd(dir)) {
       const text = read(`${dir}/${f}`);
@@ -702,7 +702,7 @@ function catalog() {
       const pic = listImages(`${dir}/images`).find(i => i.file.replace(/\.\w+$/, "").toLowerCase() === (name + " token").toLowerCase());
       const pr = profileOf(name), pack = typeof packProfiles === "function" ? packProfiles().by[Scaling.key(name)] : null; // the pack's own profile comes first
       monsters.push({ name, villain, essence, ...(victory ? { victory } : {}), note: enc(`${dir}/${f}`), lair: lair ? enc(`Lairs/${lair}.md`) : null,
-        token: pic ? pic.url : null, profile: pack ? pack.url : pr ? "/monster-profiles/" + pr.file : null, ...(pack ? { pack: true, ...packSize(pack.data) } : {}) });
+        token: pic ? pic.url : require("./engine/picture-url.js").letterUrl(name), profile: pack ? pack.url : pr ? "/monster-profiles/" + pr.file : null, ...(pack ? { pack: true, ...packSize(pack.data) } : {}) });
     }
   }
   const notes = guideNotes(listMd, enc);
@@ -1602,7 +1602,8 @@ function heroChangedHere(id, { sheet, token }) {
   else if (raw.build && !old.build) raw = PartyLedger.mergeSave(raw, old, null, PARTY_TOOLS).raw; // things a hand-filled hero carried
   if (full) raw.hp = 9999;
   const s = cleanSheet(raw);
-  s.hp = full ? s.hpMax : Math.min(old.hp, s.hpMax);
+  // more hit points in all are more now too, as with a level gained at the table; a hero who is down stays down
+  s.hp = full ? s.hpMax : old.hp > 0 && s.hpMax > old.hpMax ? s.hpMax - (old.hpMax - old.hp) : Math.min(old.hp, s.hpMax);
   s.token = token === undefined ? old.token || "" : token;
   putSheet(s, false, "", s.owner || old.owner || "");
   if (Number.isInteger(raw.xp)) s.xp = raw.xp;
@@ -7624,8 +7625,10 @@ function nextStepOf(sh, only, bare) {
   // never empty: with nothing else to say, the ways on from here are named (the rooms nobody has to visit among them);
   // bare: not for the room's first words, which then say nothing of it
   if (bare) return "";
+  // (not the ways of a region map: those are there only while the hero sees them, so these words, which open as a card whenever they
+  // change, would come up again at every corner; their markers bear their names)
   let ways = [];
-  try { ways = (typeof playerExitsFor === "function" ? playerExitsFor({ url: map, hero: sh }) : []).map(e => e.name).filter((n, i, all) => n && n !== "Exit" && all.indexOf(n) === i); } catch { ways = []; }
+  try { ways = (typeof playerExitsFor === "function" ? playerExitsFor({ url: map, hero: sh }) : []).filter(e => !e.travel).map(e => e.name).filter((n, i, all) => n && n !== "Exit" && all.indexOf(n) === i); } catch { ways = []; }
   if (ways.length === 1) return `Look around, then go on through the ${ways[0]}.`;
   if (ways.length) return `Look around, then pick a way to go: ${ways.slice(0, 5).join(", ")}${ways.length > 5 ? " and more" : ""}.`;
   return "Look around. Tap anything on the map to see what it is.";
@@ -11961,7 +11964,7 @@ function packSize(p) {
 function packListed(monsters) {
   for (const e of packProfiles().list) {
     const p = e.data; if (monsters.some(m => Scaling.key(m.name) === Scaling.key(p.name))) continue;
-    monsters.push({ name: p.name, villain: false, essence: null, note: p.note ? enc(p.note) : null, lair: null, token: p.token ? enc(p.token) : null, profile: e.url, pack: true, ...packSize(p),
+    monsters.push({ name: p.name, villain: false, essence: null, note: p.note ? enc(p.note) : null, lair: null, token: p.token ? enc(p.token) : require("./engine/picture-url.js").letterUrl(p.name), profile: e.url, pack: true, ...packSize(p),
       ...(p.tokenNames[0] ? { tokenName: p.tokenNames[0] } : {}) });
   }
 }
@@ -12935,11 +12938,12 @@ function tellOwner(sh, mode, amount) {
 }
 
 // ---------- http ----------
+const ENGINE_FILES = path.join(__dirname, "engine") + path.sep;
 function sendFile(res, file, extra = {}) {
   fs.stat(file, (err, st) => {
     if (err || !st.isFile()) { res.writeHead(404); return res.end("not found"); }
     res.writeHead(200, { "Content-Type": TYPES[path.extname(file).toLowerCase()] || "application/octet-stream",
-      ...extra, "Content-Length": st.size, "Cache-Control": extra["Cache-Control"] || (file.startsWith(CLIENT) ? "no-cache" : "max-age=300") }); // app files: always check for a new version
+      ...extra, "Content-Length": st.size, "Cache-Control": extra["Cache-Control"] || (file.startsWith(CLIENT) || file.startsWith(ENGINE_FILES) ? "no-cache" : "max-age=300") }); // app files: always check for a new version, or a page works with its old rules for five minutes after an update
     fs.createReadStream(file).on("error", () => res.destroy()).pipe(res); // a file that vanished or cannot be read ends that one answer
   });
 }

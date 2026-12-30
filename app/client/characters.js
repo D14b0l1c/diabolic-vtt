@@ -18,7 +18,7 @@ const Characters = (() => {
     if (!r.row) return "";
     const g = r.row.games || [], open = g.filter(x => x.open), closed = g.filter(x => !x.open), wait = r.row.waiting || [], of = what => wait.filter(w => w.what === what).map(w => w.name);
     return [r.row.player ? "Played by " + r.row.player : "", open.length ? "In " + list(open.map(x => x.name)) + ", open now" : "", closed.length ? "In " + list(closed.map(x => x.name)) : "",
-      of("add").length ? "Goes into " + list(of("add")) + " when it is opened" : "", of("change").length ? "Your change goes into " + list(of("change")) + " when it is opened" : ""].filter(Boolean).join(" · ");
+      of("add").length ? "Goes into " + list(of("add")) + " when " + AddTo.opened(of("add")) : "", of("change").length ? "Your change goes into " + list(of("change")) + " when " + AddTo.opened(of("change")) : ""].filter(Boolean).join(" · ");
   }
   function row(r) {
     const s = r.sheet, name = esc(s.name), b = (what, label, cls = "ghost", aria = label + " " + s.name) => `<button type="button" class="${cls}" data-do="${what}" aria-label="${esc(aria)}">${label}</button>`, at = where(r);
@@ -105,7 +105,7 @@ const Characters = (() => {
     }
     if (!got.ok) throw new Error(got.message);
     const { changed, later, left } = got.out;
-    return [changed.length ? `Changed in ${list(changed)} too.` : "", later.length ? `It changes in ${list(later)} when that game is opened.` : "", left.length ? `It stays as it is in ${list(left)}: that needs the game's join code.` : ""].filter(Boolean).join(" ");
+    return [changed.length ? `Changed in ${list(changed)} too.` : "", later.length ? `It changes in ${list(later)} when ${AddTo.opened(later)}.` : "", left.length ? `It stays as it is in ${list(left)}: that needs the game's join code.` : ""].filter(Boolean).join(" ");
   }
   // What the builder and the editor save, a new picture and a new name: { id, updatedAt, sheet, picture }.
   async function keep(r) {
@@ -186,7 +186,8 @@ const Characters = (() => {
       if (warn) say(warn);
     },
     add: async r => {
-      const done = await AddTo.open({ name: r.sheet.name, player: (r.row && r.row.player) || HeroServer.player(), note: "The whole sheet goes along, notes included.", onPick: async place => {
+      const done = await AddTo.open({ name: r.sheet.name, player: asked.out.player && !asked.out.dm ? undefined : (r.row && r.row.player) || HeroServer.player(), // a signed-in player adds a hero of their own
+        note: "The whole sheet goes along, notes included.", onPick: async place => {
         if (r.place === "browser") { const got = await toServer(await full(r)); r = { ...r, id: got.id, place: "server", was: r }; } // a game takes heroes the server has
         const got = await HeroServer.place(r.id, place); if (!got.ok) throw new Error(got.message);
         return got.out.message;

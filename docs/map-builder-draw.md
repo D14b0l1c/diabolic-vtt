@@ -6,7 +6,7 @@ It is off unless the server is started with `MAP_BUILDER=1` (`DVTT_MAP_BUILDER=1
 
 You can draw in a game, as below, or without one on [the Map Builder's own page](map-library.md). The tools are the same.
 
-1. In a Create session, open the **Map** tab, press **Build**, and press **Open the drawing page**.
+1. In a Create session, open the **Map** tab, press **Build**, and press **Open the drawing page**. If the room on your screen was drawn there, the page opens on it.
 2. Name the room. Choose **An empty board** and its size (a square is 5 feet), or **A picture of mine** and how many squares it is across. **Surroundings** says what the place is like, from a forest to the floor of the sea, and lays the ground for it. [More](map-surroundings.md).
 3. On a picture, check that the squares line up and change the numbers under **Line up the squares** if they do not. Do this first: the squares are fixed once something is drawn.
 4. **Floor or path:** pick one, and how to draw it: drag over squares, press its corners (a pond, a coast), paint with a brush (a river), or press along a path (a road). Rounded corners make it look less square. **Cover the whole board** lays it everywhere.

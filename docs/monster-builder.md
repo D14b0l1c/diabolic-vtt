@@ -10,7 +10,7 @@ The same form also has a page of its own, `/monsters.html`, linked from the firs
 2. **Your monsters** lists what you made. Each one can be opened and changed, renamed, copied, saved as a file and deleted. A monster of the free rules is only ever copied: the original stays as it is.
 3. **Add to a campaign or game** puts a copy where you choose. From then on the two are separate. Built-in campaigns are not offered, because they are read-only; duplicate one to get your own.
    - In a campaign it joins **Monsters and NPCs**, also in a Create session of it.
-   - In a game it stands under **Homebrew** in the DM's monster list, ready to place or to build an encounter with. When the open game's campaign has a monster of that name too, the page says so; neither is replaced. A game that is not open gets it when it is opened next.
+   - In a game it stands under **Homebrew** in the DM's monster list (**Characters**, **Monsters**), ready to place or to build an encounter with. When the open game's campaign has a monster of that name too, the page says so; neither is replaced. A game that is not open gets it when it is opened next.
    - A name that is taken there is said, and replaced only when you choose the same place again. Monsters already on a map stay as they are.
 
 If the same monster was changed on another screen meanwhile, your save is refused and can be kept as a copy. A monster whose numbers grow with the party's level has no form; everything else works for it.
@@ -25,7 +25,7 @@ The page is the DM's: it asks for the DM passphrase when the server has one. The
    - an attack gets a button that rolls to hit and for damage;
    - an action with a saving throw gets a button that names the ability and DC and rolls its damage;
    - everything else is text the DM reads and applies. Riders after a hit, spells, and resistances that depend on the attack ("from nonmagical attacks") are listed there too.
-4. **Add monster** saves it. It joins the monster list at once, with its token picture and encounters as for any other creature. **Edit** opens the same form again.
+4. **Add monster** saves it. It joins the monster list at once, with its token picture and encounters as for any other creature. Without a picture it goes down as its first letter. **Edit** opens the same form again.
 
 A monster has one set of numbers for every level. A creature whose profile scales with the party, or has forms or pools, is changed in [its profile file](campaign-authoring.md#creature-profiles) and is never replaced by a stat block. A token already on a map keeps its hit points when its monster is changed.
 
@@ -36,7 +36,7 @@ A power that recharges ("Recharge 5-6") can be used once; the DM rolls the d6 at
 **Import monsters** reads:
 
 - a **monster file** (`.json`): what **Export** writes, one monster's fields, a list of them, or one [profile file](campaign-authoring.md#creature-profiles) of a campaign;
-- **pasted stat blocks** in the layout of the SRD 5.1, one or many, or a text file of them: the name, a line like "Small humanoid (goblinoid), neutral evil", then Armor Class and the rest. Text copied from a PDF may have its lines broken anywhere;
+- **pasted stat blocks** in the layout of the SRD 5.1, one or many, or a text file of them: the name, a line like "Small humanoid (goblinoid), neutral evil", then Armor Class and the rest. Text copied from a PDF may have its lines broken anywhere. Text copied from a website, out of a homebrew editor with its marks, and the newer layout ("AC 15", "CR 3") are read too. A bonus action is kept among the actions with "(Bonus Action)" behind its name; lair actions, regional effects and mythic actions are named and passed over;
 - a **PDF** with text in it: the monsters in it are found, up to 500, and everything else is named and passed over. It is read in your browser and sent nowhere. A scan is only pictures and cannot be read;
 - a **filled in sheet** ([standard formats](import-formats.md)), as text or a PDF. **Save a blank sheet to fill in** gives you one.
 

@@ -12,6 +12,8 @@ const SavedHeroes = require("../engine/saved-heroes.js");
 const CampaignHeroes = require("../engine/campaign-heroes.js");
 const PartyLedger = require("../engine/party-ledger.js");
 const { apiFixture, until } = require("./api-test-kit.js");
+const { game } = require("./auth-kit.js");
+const AddTo = require("../client/add-to.js");
 const { fetchTimed } = require("./server-test-kit.js");
 
 const PAGE = { "x-builder": "characters" };
@@ -57,7 +59,7 @@ test("into the open game and changed there from the page: damage, coins and the 
   const dm = await f.screen("dm", "Test DM"), sheet = () => dm.last("state").state.sheets.find(s => s.id === id);
   await f.action({ type: "sheetHp", id, mode: "damage", amount: 5 });
   await until("the damage", () => dm.last("state") && sheet().hp === sheet().hpMax - 5);
-  const hurt = sheet().hp, row = await p.one(id);
+  const row = await p.one(id);
   assert.deepEqual([row.inGame, row.games.map(g => g.open)], [true, [true]]);
   const file = await p.file(id); file.hero.name = "Odo Fenn"; file.hero.build.advancement.push({ classId: "rogue" }); file.hero.build.equipment.push({ id: "leather", equipped: true });
   const at = `/api/saved-heroes/${id}?base=${encodeURIComponent(row.updatedAt)}`;
@@ -65,7 +67,7 @@ test("into the open game and changed there from the page: damage, coins and the 
   const put = await p.ask("PUT", at + "&games=change", file);
   assert.equal(put.out.changed.length, 1, JSON.stringify(put.out));
   await until("the change", () => sheet().name === "Odo Fenn");
-  assert.deepEqual([sheet().level, sheet().hp, sheet().owner, sheet().build.equipment.length], [3, hurt, "Player One", 2]);
+  assert.deepEqual([sheet().level, sheet().hp, sheet().owner, sheet().build.equipment.length], [3, sheet().hpMax - 5, "Player One", 2]);
   assert.equal(dm.last("state").state.tokens.find(x => x.sheetId === id).name, "Odo Fenn");
   // played on: the page sees the newer hero, and its older copy is refused
   await f.action({ type: "sheetPatch", id, patch: { notes: "met the king" } });
@@ -108,6 +110,21 @@ test("a passphrase keeps the page to players of the open game: its code, its own
   assert.equal((await anna.ask("POST", "/api/saved-heroes/hero-odo-01/add", { campaign: camps[0].ref })).code, "DM_REQUIRED");
   assert.equal((await anna.ask("POST", "/api/saved-heroes/hero-odo-01/add", { game: game.id })).out.state, "added");
   assert.equal((await anna.ask("DELETE", "/api/saved-heroes/hero-odo-01")).status, 204);
+});
+
+test("in protected mode a signed-in player finds the open game and puts a hero of their own in it", { timeout: 120000 }, async t => {
+  const s = await game(t), dm = await s.dmLogin(), anna = await s.player(dm, "Anna");
+  const ask = (cookie, method, p, body) => s.req(p, { cookie, method, body, headers: PAGE });
+  assert.equal((await ask(anna.cookie, "POST", "/api/saved-heroes/import?step=apply", fileOf({ id: "hero-odo-01", name: "Odo", build: build() })))[0], 200);
+  assert.equal((await ask(anna.cookie, "GET", "/api/games"))[0], 403, "the list of games stays the DM's");
+  const [status, running] = await ask(anna.cookie, "GET", "/api/games/running"); assert.equal(status, 200, JSON.stringify(running));
+  const [place] = AddTo.places({ games: null, running, campaigns: null });
+  assert.deepEqual([place.running, place.asksCode], [true, false]);
+  const [, added] = await ask(anna.cookie, "POST", "/api/saved-heroes/hero-odo-01/add", { game: place.id, player: "" });
+  assert.equal(added.state, "added", JSON.stringify(added));
+  const screen = await s.screen(anna.cookie), odo = screen.state().sheets.find(x => x.id === "hero-odo-01");
+  assert.equal(odo && odo.owner, "Anna");
+  assert.equal((await ask(undefined, "GET", "/api/games/running"))[0], 401);
 });
 
 test("a hero in a campaign of one's own: offered in its games, each time a new hero; built-in campaigns refuse", { timeout: 240000 }, async t => {
