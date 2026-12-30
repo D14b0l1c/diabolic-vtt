@@ -15366,7 +15366,8 @@ const inBuilders = who => (kind, id) => builderLibrary.get(kind, id, who).catch(
 const wholeThing = (copy, who) => HomebrewBuilder.whole([copy], inBuilders(who)).then(r => r.things);
 async function placeThing(copy, how, who) {
   if (copy.kind === "monster") return changeRunningGame(() => placeInGame(copy, how));
-  const things = await wholeThing(copy, who).catch(e => { throw e.status ? builderRefusal(e.status, e.code, e.message) : e; }); return changeRunningGame(() => placeEntries(things, how));
+  // what waited for a closed game brings its parts as they were when it was added
+  const { parts, ...thing } = copy, things = Array.isArray(parts) ? [thing, ...parts] : await wholeThing(copy, who).catch(e => { throw e.status ? builderRefusal(e.status, e.code, e.message) : e; }); return changeRunningGame(() => placeEntries(things, how));
 }
 // What was added to a game while it was closed goes in when it is opened. One of a name that is taken comes in as a copy.
 async function builderDeliveries() {
@@ -15393,7 +15394,8 @@ function builderTarget(req, url, kind, { game, campaign, replace }) {
     const at = { type: "game", id: g.id, name: g.name };
     if (g.mode === "authoring") { if (!does.toCampaign) throw builderRefusal(409, "NOT_THERE", "This cannot be added there."); return { ...at, place: intoFolders(() => [library.contentDir(g)]) }; }
     if (!does.toGame) throw builderRefusal(409, "NOT_THERE", "This cannot be added to a game.");
-    return { ...at, later: g.id !== GAME_ID, place: copy => placeThing(copy, { gameId: g.id, replace: again }, who) };
+    const parts = copy => (copy.kind === "monster" ? [] : wholeThing(copy, who).then(all => all.slice(1), e => { throw e.status ? builderRefusal(e.status, e.code, e.message) : e; }));
+    return { ...at, later: g.id !== GAME_ID, parts, place: copy => placeThing(copy, { gameId: g.id, replace: again }, who) };
   }
   if (!mayLeaveRunningGame(req, url)) throw builderRefusal(403, "DM_KEY_REQUIRED", "Changing the campaign library needs the DM key of the game being played.");
   const c = library.campaign(campaign);
