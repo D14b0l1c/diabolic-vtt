@@ -1024,6 +1024,7 @@ body.reduce-motion *, body.reduce-motion *::before, body.reduce-motion *::after 
 .guide-say { margin: 0; padding: 8px 10px; border-left: 3px solid var(--gold); white-space: pre-line; max-height: 30vh; overflow: auto; }
 .guide-fight { border: 1px solid var(--accent); border-radius: 8px; padding: 8px; display: flex; flex-direction: column; gap: 6px; }
 .guide-row { display: flex; gap: 6px; align-items: center; justify-content: space-between; flex-wrap: wrap; } .guide-row .on { outline: 2px solid var(--accent); }
+body:has(#creatorPanel:not([hidden])) #guideBack { display: none; }
 #guideBack { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 60; min-height: 44px; }
 .guide-mark { outline: 3px solid var(--gold) !important; outline-offset: 2px; }
 /* the DM's travel map (village-travel.js): the campaign's picture with its stops, and the next steps beside it */

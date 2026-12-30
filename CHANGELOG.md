@@ -13,6 +13,11 @@ Campaign packs have their own versions and notes in their folders under `campaig
 - **A locked door offers what the hero can try** (force it, pick the lock, cast Knock). The buttons had stopped appearing.
 - **The drawing page opens on the room you are looking at**, when that room was drawn there, and not on the last one of the list.
 - **The next step no longer opens a card each time a way of a region map comes into sight** or goes out of it.
+- **Add or change while you play:** the game no longer takes a DM who works in the Campaign Creator or a map editor for one who has gone. After a minute it went on by itself and could end the DM's fight.
+- **Open in the Map Builder** in a Create session shows the building tools at once, not Play.
+- **Save settings** with nothing changed no longer gives an error in a game of the Halloween campaign, and a description written there is offered under **See what is different**.
+- **Resume** with the DM key typed on another device works while a game is open that players started without a DM.
+- **Back to the guide** no longer lies over the Campaign Creator.
 
 ## [1.1.0] - 2026-12-30
 

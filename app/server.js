@@ -15055,7 +15055,11 @@ function codeOfGame(req, url, rec) {
 // looks connected for a long time, so a DM's page says every 20 seconds that it is there (x-connection on any request), and a
 // place not heard from for SEAT_MS is free for the next DM. (A browser may slow a hidden page to one call a minute.)
 const SEAT_MS = Number(process.env.DM_SEAT_MS) || 150000;
-function heardFrom(req) { const id = req.headers["x-connection"]; if (ONE_CODE && id) for (const c of clients) if (c.id === id) c.seen = Date.now(); }
+// x-at-work: the DM typed or pressed something in the Campaign Creator or a map editor. Nothing of that is an action of the game, but it is a DM at work, whose game must not play itself meanwhile.
+function heardFrom(req) {
+  const id = req.headers["x-connection"]; if (!id) return;
+  for (const c of clients) if (c.id === id) { if (ONE_CODE) c.seen = Date.now(); if (c.dm && req.headers["x-at-work"] === "1") dmActed = Date.now(); }
+}
 function seatedDM(req, url) {
   if (!ONE_CODE) return null;
   const device = clean(req.headers["x-device"] || (url && url.searchParams.get("device")) || "", 40);

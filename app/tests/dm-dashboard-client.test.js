@@ -68,6 +68,20 @@ test("the open game is closed for another only after a question that says who is
   for (const [name, asks] of [["resume", "mayClose("], ["edit", "mayClose("], ["startOf", "startQuestion("]]) { const b = body(name); assert.ok(b.indexOf(asks) > 0 && b.indexOf(asks) < b.indexOf('call("POST"'), name); }
 });
 
+test("a saved game opens with its DM key from another device, also while a game is open that players started without a DM", async () => {
+  const src = fs.readFileSync(path.join(__dirname, "..", "client", "dashboard.js"), "utf8"), from = src.indexOf("  async function withGameKey("), code = src.slice(from, src.indexOf("\n  }", from) + 4);
+  const table = (open, answers) => {
+    const keys = {}, asked = [], saved = [{ id: "g-mine", joinCode: "AAAAAA" }, { id: "g-open", joinCode: "BBBBBB", ...(open ? { openDm: true } : {}) }];
+    const go = new Function("saved", "running", "oneCode", "needsKey", "keyOf", "remember", "ask", "normalCode", code + "\nreturn withGameKey;")(saved, { id: "g-open" }, () => false, r => ["DM_KEY_REQUIRED", "GAME_IN_PROGRESS"].includes(r.code), id => keys[id] || "", (id, k) => { keys[id] = k; }, async q => { asked.push(q.intro); return answers.shift() || null; }, x => x);
+    const server = async () => keys["g-mine"] !== "mine" ? { code: "DM_KEY_REQUIRED" } : keys["g-open"] !== (open ? "BBBBBB" : "theirs") ? { code: "GAME_IN_PROGRESS" } : { ok: true };
+    return { asked, run: () => go("g-mine", server) };
+  };
+  const players = table(true, ["mine"]); assert.deepEqual(await players.run(), { ok: true }); assert.equal(players.asked.length, 1, "the open game's code is known, so it is not asked for");
+  const other = table(false, ["mine", "theirs"]); assert.deepEqual(await other.run(), { ok: true }); assert.match(other.asked[1], /A game is being played/);
+  const wrong = table(false, ["no", "never used"]); assert.equal((await wrong.run()).code, "DM_KEY_REQUIRED"); assert.equal(wrong.asked.length, 1, "a wrong key is said, not asked for again and again");
+  const cancel = table(false, []); assert.equal((await cancel.run()).code, "DM_KEY_REQUIRED");
+});
+
 test("the list of games says how many screens and players are in the open one", async t => {
   const f = await apiFixture(t), here = async () => { const { screens, players } = await (await f.get("/api/games")).json(); return [screens, players]; };
   assert.deepEqual(await here(), [0, 0]);
