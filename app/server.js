@@ -7624,8 +7624,10 @@ function nextStepOf(sh, only, bare) {
   // never empty: with nothing else to say, the ways on from here are named (the rooms nobody has to visit among them);
   // bare: not for the room's first words, which then say nothing of it
   if (bare) return "";
+  // (not the ways of a region map: those are there only while the hero sees them, so these words, which open as a card whenever they
+  // change, would come up again at every corner; their markers bear their names)
   let ways = [];
-  try { ways = (typeof playerExitsFor === "function" ? playerExitsFor({ url: map, hero: sh }) : []).map(e => e.name).filter((n, i, all) => n && n !== "Exit" && all.indexOf(n) === i); } catch { ways = []; }
+  try { ways = (typeof playerExitsFor === "function" ? playerExitsFor({ url: map, hero: sh }) : []).filter(e => !e.travel).map(e => e.name).filter((n, i, all) => n && n !== "Exit" && all.indexOf(n) === i); } catch { ways = []; }
   if (ways.length === 1) return `Look around, then go on through the ${ways[0]}.`;
   if (ways.length) return `Look around, then pick a way to go: ${ways.slice(0, 5).join(", ")}${ways.length > 5 ? " and more" : ""}.`;
   return "Look around. Tap anything on the map to see what it is.";

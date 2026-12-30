@@ -3864,6 +3864,10 @@
                                 },
                                 "name": {
                                   "type": "string"
+                                },
+                                "map": {
+                                  "type": "string",
+                                  "description": "The address of the game's map this room was last put in the game as."
                                 }
                               }
                             }
@@ -4186,6 +4190,10 @@
                           },
                           "name": {
                             "type": "string"
+                          },
+                          "map": {
+                            "type": "string",
+                            "description": "The address of the game's map this room was last put in the game as."
                           }
                         }
                       }
@@ -21943,6 +21951,10 @@
                           },
                           "name": {
                             "type": "string"
+                          },
+                          "map": {
+                            "type": "string",
+                            "description": "The address of the game's map this room was last put in the game as."
                           }
                         }
                       }
@@ -22219,6 +22231,10 @@
                           },
                           "name": {
                             "type": "string"
+                          },
+                          "map": {
+                            "type": "string",
+                            "description": "The address of the game's map this room was last put in the game as."
                           }
                         }
                       }
@@ -22592,6 +22608,10 @@
                           },
                           "name": {
                             "type": "string"
+                          },
+                          "map": {
+                            "type": "string",
+                            "description": "The address of the game's map this room was last put in the game as."
                           }
                         }
                       }
@@ -23032,6 +23052,10 @@
                                 },
                                 "name": {
                                   "type": "string"
+                                },
+                                "map": {
+                                  "type": "string",
+                                  "description": "The address of the game's map this room was last put in the game as."
                                 }
                               }
                             }
@@ -23389,6 +23413,10 @@
                           },
                           "name": {
                             "type": "string"
+                          },
+                          "map": {
+                            "type": "string",
+                            "description": "The address of the game's map this room was last put in the game as."
                           }
                         }
                       }
@@ -26462,6 +26490,10 @@
                           },
                           "name": {
                             "type": "string"
+                          },
+                          "map": {
+                            "type": "string",
+                            "description": "The address of the game's map this room was last put in the game as."
                           }
                         }
                       }
@@ -26760,6 +26792,10 @@
                           },
                           "name": {
                             "type": "string"
+                          },
+                          "map": {
+                            "type": "string",
+                            "description": "The address of the game's map this room was last put in the game as."
                           }
                         }
                       }
@@ -27187,6 +27223,10 @@
                           },
                           "name": {
                             "type": "string"
+                          },
+                          "map": {
+                            "type": "string",
+                            "description": "The address of the game's map this room was last put in the game as."
                           }
                         }
                       }
@@ -27731,6 +27771,10 @@
                           },
                           "name": {
                             "type": "string"
+                          },
+                          "map": {
+                            "type": "string",
+                            "description": "The address of the game's map this room was last put in the game as."
                           }
                         }
                       }
@@ -28277,6 +28321,10 @@
                           },
                           "name": {
                             "type": "string"
+                          },
+                          "map": {
+                            "type": "string",
+                            "description": "The address of the game's map this room was last put in the game as."
                           }
                         }
                       }
