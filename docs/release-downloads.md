@@ -41,15 +41,20 @@ A campaign's `revision` is the fingerprint of its content. It changes when the c
 
 ## Sizes
 
-Measured on 28 December 2026 with a draft of 1.1.0, in bytes:
+Measured on 30 December 2026 with a draft of 1.1.0, in bytes:
 
 | Download | Size |
 |---|---:|
-| Starter Campaign | 36 369 |
-| Halloween Haunted Mansion | 37 796 676 |
-| Winter Wonderland | 199 000 302 |
-| Halloween's monsters alone | 125 155 |
-| Winter's monsters alone | 228 441 |
-| All campaigns | 236 842 721 |
-| Setup, no campaign | 22 998 |
-| Full, without the image | 236 897 319 |
+| Starter Campaign | 37 020 |
+| Halloween Haunted Mansion | 37 814 791 |
+| Winter Wonderland | 199 029 825 |
+| Halloween's monsters alone (`--monsters`) | 125 155 |
+| Winter's monsters alone (`--monsters`) | 240 874 |
+| All campaigns | 236 891 311 |
+| Setup, no campaign | 26 158 |
+| Full, without the image | 236 948 882 |
+| Character Builder as one file | 1 496 112 |
+| What the image is built on | 131 820 |
+| The source code that goes with the image | 106 301 440 |
+
+The image for 64-bit PC processors (x86-64) is 273 MB on the disk and about 75 MB to download.

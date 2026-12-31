@@ -7,7 +7,7 @@ For a tabletop that runs the ready-made image, set up from the setup or the full
 - **A backup is private.** It holds your players' data, their private chat and the sign-in records. Do not send it to anybody or put it in a public place.
 - `.env` and the campaigns in `packs/` are not in it. Keep a copy of both yourself.
 
-Run the commands in the folder with `compose.yaml`: on Windows in PowerShell, on macOS and Linux in a terminal.
+Run the commands in the folder with `compose.yaml`: on Windows in PowerShell, on macOS and Linux in a terminal. On Windows, PowerShell shows Docker's progress lines in red, as if they were errors; what counts is the line that begins with `DONE` or `FAIL`.
 
 ## Make a backup
 
@@ -85,6 +85,6 @@ Between sessions:
 2. Put the old `DVTT_IMAGE=` line back into `.env`.
 3. If the new version had opened your games, restore the backup from before the update into a new volume, as above. An older version may not be able to read games a newer one has saved.
 4. `docker compose up -d`. This starts the old image, which Docker still has unless you removed it.
-5. `sh dvtt rollback` (on Windows: `powershell -ExecutionPolicy Bypass -File .\dvtt.ps1 rollback`) puts the earlier campaigns back.
+5. If the update changed campaigns, `sh dvtt rollback` (on Windows: `powershell -ExecutionPolicy Bypass -File .\dvtt.ps1 rollback`) puts the earlier ones back. If it changed none, leave this step out: `rollback` would undo your last change of campaigns before the update.
 
 What was played on the new version is not in the backup from before it. It stays in the old volume.

@@ -107,7 +107,9 @@ function makePlan({ command, ids = null, store, catalog = null, source = null, a
     if (free < need) blocks.push("There is not enough room on the disk: " + Math.ceil(need / 1e6) + " MB are needed and " + Math.floor(free / 1e6) + " MB are free.");
     plan.freeBytes = free;
   }
-  plan.next = { format: LOCK_FORMAT, generation: (lock ? lock.generation : 0) + 1, release, catalog: digest, image, ...(imageId ? { imageId } : {}), ...(command === "rollback" ? { rolledBack: true } : {}), packs: next };
+  // what was kept is the selection that a rollback undid, until a change of campaigns puts another in its place
+  const back = command === "rollback" || Boolean(lock && lock.rolledBack && !plan.rotate);
+  plan.next = { format: LOCK_FORMAT, generation: (lock ? lock.generation : 0) + 1, release, catalog: digest, image, ...(imageId ? { imageId } : {}), ...(back ? { rolledBack: true } : {}), packs: next };
   return plan;
 }
 
