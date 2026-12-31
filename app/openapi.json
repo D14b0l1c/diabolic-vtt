@@ -15535,7 +15535,7 @@
             }
           },
           "409": {
-            "description": "NEEDS_TABLE (the session has a saved game: its tokens are placed at the table), PLACED_CHANGED (the list changed meanwhile), BAD_START or GAME_CHANGED.",
+            "description": "NEEDS_TABLE (the session has a saved game: its tokens are placed at the table), PLACED_CHANGED (the list changed meanwhile), BAD_START or GAME_CHANGED, or `TOOL_DISABLED`: that tool is switched off on this server.",
             "content": {
               "application/json": {
                 "schema": {

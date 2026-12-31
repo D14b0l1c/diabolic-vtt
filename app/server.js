@@ -16111,6 +16111,7 @@ function creatorAway(req, res, url, p, rec) {
     guard(() => { still(); return json(200, fn(input)); });
   });
   const get = fn => req.method === "GET" ? guard(() => json(200, fn())) : refuse(405, "METHOD_NOT_ALLOWED", "Use GET.");
+  const beenAtTable = () => gameStates.exists(rec.id); // then it has a saved game, which holds what stands on its maps
   const saved = () => gameStates.peek(rec.id) || {}, tokens = () => (Array.isArray(saved().tokens) ? saved().tokens : []).filter(t => t && typeof t === "object");
   // a map the session's saved game knows in any way (where it is, what stands there, its grid or its fog) is taken away at the table
   const usedMaps = address => (address && JSON.stringify(saved()).includes(JSON.stringify(address).slice(1, -1)) ? [address] : []);
@@ -16118,7 +16119,7 @@ function creatorAway(req, res, url, p, rec) {
     campaign: Creator.getSettings(dir, unwritten), creatures: Creator.listCreatures(dir), pictures: Creator.listPictures(dir), handouts: Creator.listHandouts(dir), events: Creator.listEvents(dir),
     goals: Creator.listGoals(dir), rules: Creator.listRules(dir), ruleForm: Creator.RULE_FORM, maps: awayMaps(dir, library.gameDir(rec)), away: true, placed: tokens().filter(t => t.kind === "monster" || t.kind === "npc").length,
     // what stands on the maps when a game starts: placed here while the session has no saved game, at the table once it has one
-    ...(gameStates.exists(rec.id) ? {} : { start: Creator.listPlaced(dir) }),
+    ...(beenAtTable() ? {} : { start: Creator.listPlaced(dir) }),
     limits: { picture: Creator.LIMITS.tokenBytes, map: 20e6, pack: Creator.LIMITS.packBytes, creatures: Creator.LIMITS.creatures, handouts: Creator.LIMITS.handouts }, packBytes: Creator.folderBytes(dir),
   }));
   // a file of the session's campaign, for its pictures on the page: the address is the one a game of it would use (/content/...)
@@ -16133,7 +16134,7 @@ function creatorAway(req, res, url, p, rec) {
   // what stands on the maps at the start (content/game-start.json), for a session that was never at the table: a session with a saved game has
   // its start written from that game when it is saved, so what is placed here would be lost
   if (p === "/api/creator/placed") return post(input => {
-    if (gameStates.exists(rec.id)) throw awayRefusal(409, "NEEDS_TABLE", "This session has been at the table: what stands on its maps is in its saved game. Open it at the table to place more.");
+    if (beenAtTable()) throw awayRefusal(409, "NEEDS_TABLE", "This session has been at the table: what stands on its maps is in its saved game. Open it at the table to place more.");
     return Creator.place(dir, input, { maps: awayMaps(dir, library.gameDir(rec)).map(m => m.url), letter: PictureUrl.letterUrl });
   });
   // the session's maps: one of the Map Builder's own page with its rooms and setups, a picture as a map with no setup yet, and one taken away

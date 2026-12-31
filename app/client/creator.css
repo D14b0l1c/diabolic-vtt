@@ -51,9 +51,9 @@
 /* the placing board of the Creator's own page (campaign-board.js): a map with its start tokens */
 .cboard { position: relative; display: block; max-width: 100%; margin: 8px 0; border: 1px solid var(--line); line-height: 0; touch-action: none; user-select: none; }
 .cboard-map { display: block; width: 100%; height: auto; }
-.cboard-token { position: absolute; width: 34px; height: 34px; margin: -17px 0 0 -17px; padding: 0; border: 2px solid #fff; border-radius: 50%; background: #222; overflow: hidden; cursor: grab; box-shadow: 0 1px 4px rgba(0, 0, 0, .6); min-height: 0; }
+.cboard-token { position: absolute; width: 34px; height: 34px; margin: -17px 0 0 -17px; padding: 0; border: 2px solid var(--ink); border-radius: 50%; background: var(--panel); overflow: hidden; cursor: grab; box-shadow: 0 1px 4px var(--scrim); min-height: 0; }
 .cboard-token.is-large { width: 52px; height: 52px; margin: -26px 0 0 -26px; }
 .cboard-token.is-hidden { border-style: dashed; opacity: .8; }
 .cboard-token.is-moving { cursor: grabbing; z-index: 2; }
-.cboard-token:focus-visible { outline: 3px solid var(--accent, #e25); outline-offset: 2px; }
+.cboard-token:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .cboard-token img { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }

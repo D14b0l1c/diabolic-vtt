@@ -162,7 +162,7 @@
   function board() {
     const box = $("#creatorBoard"), map = data && data.start && data.maps.find(m => m.url === boardMap);
     if (!box || !map || typeof CampaignBoard !== "object") return;
-    CampaignBoard.draw(box, { map, tokens: data.start.filter(t => t.map === boardMap), src: u => ContentKey.src(u),
+    CampaignBoard.draw(box, { map, tokens: data.start.filter(t => t.map === boardMap),
       moved: (t, x, y) => run(() => api("POST", "/api/creator/placed", { move: { index: t.index, name: t.name, x, y } })) });
   }
   function handoutsTab() {

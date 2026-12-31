@@ -7,15 +7,15 @@
 const CampaignBoard = (() => {
   const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   const within = v => Math.min(1, Math.max(0, v));
-  // box: the element to fill. map: { name, url }. tokens: [{ index, name, url, x, y, size, hidden }]. src(address): where a picture is
-  // fetched from. moved(token, x, y): a token was put down at that place, both from 0 to 1.
-  function draw(box, { map, tokens, src, moved }) {
-    box.innerHTML = `<div class="cboard"><img class="cboard-map" alt="${esc("Map: " + map.name)}" draggable="false">${tokens.map((t, i) =>
-      `<button type="button" class="cboard-token${t.hidden ? " is-hidden" : ""}" data-i="${i}" title="${esc(t.name + (t.hidden ? " (hidden at the start)" : ""))}" aria-label="${esc(t.name + ", drag or use the arrow keys to move")}"><img alt="" draggable="false"></button>`).join("")}</div>`;
-    const board = box.firstElementChild, picture = board.querySelector(".cboard-map"); picture.src = src(map.url);
+  // box: the element to fill. map: { name, url }. tokens: [{ index, name, url, x, y, size, hidden }]. Pictures come through ContentKey,
+  // which on this page asks the session's folder for them. moved(token, x, y): a token was put down at that place, both from 0 to 1.
+  function draw(box, { map, tokens, moved }) {
+    box.innerHTML = `<div class="cboard">${tokens.map((t, i) => `<button type="button" class="cboard-token${t.hidden ? " is-hidden" : ""}" data-i="${i}" title="${esc(t.name + (t.hidden ? " (hidden at the start)" : ""))}" aria-label="${esc(t.name + ", drag or use the arrow keys to move")}"></button>`).join("")}</div>`;
+    const board = box.firstElementChild, picture = new Image(); picture.className = "cboard-map"; picture.alt = "Map: " + map.name; picture.draggable = false; picture.src = ContentKey.src(map.url);
+    board.prepend(picture);
     const put = (el, t) => { el.style.left = within(t.x) * 100 + "%"; el.style.top = within(t.y) * 100 + "%"; };
     board.querySelectorAll(".cboard-token").forEach(el => {
-      const t = tokens[Number(el.dataset.i)]; el.firstElementChild.src = src(t.url); if (t.size > 1) el.classList.add("is-large"); put(el, t);
+      const t = tokens[Number(el.dataset.i)], face = new Image(); face.alt = ""; face.draggable = false; face.src = ContentKey.src(t.url); el.append(face); if (t.size > 1) el.classList.add("is-large"); put(el, t);
       let drag = null;
       el.addEventListener("pointerdown", e => { if (e.button) return; drag = { x: t.x, y: t.y }; el.setPointerCapture(e.pointerId); el.classList.add("is-moving"); e.preventDefault(); });
       el.addEventListener("pointermove", e => { if (!drag) return; const r = picture.getBoundingClientRect(); if (!r.width || !r.height) return; drag.x = within((e.clientX - r.left) / r.width); drag.y = within((e.clientY - r.top) / r.height); put(el, drag); drag.went = true; });
