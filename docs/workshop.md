@@ -300,7 +300,7 @@ Every collection has a name space of its own in the keys, so a thing never takes
 
 ### The creators' pictures
 
-The [community homebrew](../homebrew/README.md) comes with its creators' own cards and art. The game shows them where the thing itself is read, always with who made them and a link to the original post: under an entry in **Find**, on the DM's monster card, and under an item a hero carries. Press a picture to see it large. There the DM has **Show to players...**: it opens on the screens the DM chooses, with the creator's name under it.
+The [community homebrew](../homebrew/README.md) comes with its creators' own cards and art. The game shows them where the thing itself is read, always with who made them and a link to the original post: under an entry in **Find** and in **Browse by creator**, on the DM's monster card, and under an item a hero carries. Press a picture to see it large. There the DM has **Show to players...**: it opens on the screens the DM chooses, with the creator's name under it.
 
 A copy that was brought into the Homebrew Builder has the pictures too, as long as its text still ends with the original post. Pictures are not used as tokens, since a token has no room for the creator's name.
 
