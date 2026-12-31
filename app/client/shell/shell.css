@@ -207,7 +207,7 @@ body.ui-new.ui-desk #uiTokens { margin: 12px 0 0; } body.ui-new.ui-desk #uiToken
 }
 body.ui-new.ui-desk #dock .ui-added[aria-pressed=true] { border-color: var(--accent); }
 /* ---------- a player's seat: the bar under the map (shell/table.js) ---------- */
-body.ui-new #uiActions { flex: none; display: flex; gap: 6px; padding: 6px 8px; overflow-x: auto; overscroll-behavior-x: contain; background: var(--panel); border-top: 1px solid var(--line); }
+body.ui-new #uiActions { flex: none; display: flex; gap: 6px; padding: 6px 8px; overflow-x: auto; overscroll-behavior-x: contain; background: var(--panel); border-top: 1px solid var(--line); scrollbar-width: thin; scrollbar-color: var(--line) var(--panel); }
 body.ui-new #uiActions[hidden], body.ui-new #uiActions button[hidden] { display: none !important; }
 body.ui-new #uiActions button { flex: 0 0 auto; min-height: var(--target-player); padding: 6px 14px; font-size: var(--fs-player); white-space: nowrap; }
 body.ui-new #uiActions button[data-act=fight] { border-color: var(--accent); }
@@ -216,8 +216,9 @@ body.ui-new.ui-seat:not(.drawer-open) #drawerBtn { bottom: calc(66px + env(safe-
 /* With the menu drawn up on a phone or a tablet held upright, the bar stays in reach under it: the drawer and its button stand on the bar. */
 @media (max-width: 900px) {
   body.ui-new.ui-seat #uiActions { position: relative; z-index: 13; }
-  body.ui-new.ui-seat aside#sidePanel { bottom: calc(var(--target-player) + 13px); padding-bottom: 10px; }
-  body.ui-new.ui-seat.drawer-open #drawerBtn { bottom: calc(62dvh + var(--target-player) + 21px); }
+  body.ui-new.ui-seat { --ui-bar: calc(var(--target-player) + 13px); } /* how tall the bar is; table.js measures it, scrollbar and all */
+  body.ui-new.ui-seat aside#sidePanel { bottom: var(--ui-bar); padding-bottom: 10px; }
+  body.ui-new.ui-seat.drawer-open #drawerBtn { bottom: calc(62dvh + var(--ui-bar) + 8px); }
 }
 /* ---------- the TV: a screen that only watches (shell/table.js) ---------- */
 body.ui-new.ui-tv #sidePanel, body.ui-new.ui-tv .panel-grip, body.ui-new.ui-tv #drawerBtn, body.ui-new.ui-tv #menuShow, body.ui-new.ui-tv #heroAsk,

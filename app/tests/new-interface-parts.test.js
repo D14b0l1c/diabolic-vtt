@@ -47,7 +47,7 @@ test("the styles use the tokens only: no colour, text size or focus ring of thei
   const css = read("shell/shell.css").replace(/\/\*[\s\S]*?\*\//g, ""), root = read("style.css");
   assert.deepEqual(css.match(/#[0-9a-f]{3,8}\b|\brgba?\(|\bhsla?\(/gi) || [], []);
   for (const m of css.matchAll(/font(?:-size)?:([^;}]*)/g)) assert.doesNotMatch(m[1], /\d(px|rem|em)/, m[0]);
-  for (const m of css.matchAll(/var\(--([a-z-]+)/g)) assert.ok(m[1] === "focus" || root.includes("--" + m[1] + ":"), "--" + m[1] + " is a token");
+  for (const m of css.matchAll(/var\(--([a-z-]+)/g)) assert.ok(m[1] === "focus" || root.includes("--" + m[1] + ":") || css.includes("--" + m[1] + ": calc("), "--" + m[1] + " is a token, or a measure the shell works out from tokens");
   for (const m of css.matchAll(/([^{}]+)\{[^}]*outline: ?none/g)) assert.match(m[1], /\.ui-main:focus $/, "only the page itself, which has a line of its own");
   assert.match(css, /\.ui-main:focus-visible \{ box-shadow: [^}]*var\(--focus/);
 });

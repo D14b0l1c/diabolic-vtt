@@ -106,6 +106,9 @@
     }
     new win.MutationObserver(look).observe(hero, { childList: true });
     new win.MutationObserver(look).observe(doc.body, { attributes: true, attributeFilter: ["class"] });
+    // The drawer stands on the bar, however tall the bar is: a browser that draws its scrollbars takes room for one in it.
+    const tall = () => { const h = nav.offsetHeight; if (h) doc.body.style.setProperty("--ui-bar", h + "px"); else doc.body.style.removeProperty("--ui-bar"); };
+    if (typeof win.ResizeObserver === "function") new win.ResizeObserver(tall).observe(nav);
     look();
     return nav;
   }
