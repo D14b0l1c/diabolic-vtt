@@ -22,6 +22,7 @@ Campaign packs have their own versions and notes in their folders under `campaig
 
 ### Fixed
 
+- **The TV button asks for the join code** (new screens, Play): for a game with a join code, **Open the game on this screen as a TV** now has a box for the code beside it and says so when it is empty. Before, the TV was only told that the code was wrong, and the box for it was under joining as a player.
 - **Three small things on the screens:** the tick boxes in **Create a campaign** (Look, Features) stand before their words at their own size; an entry opened in **Find** is as long as it is, in one scroll box, so its last picture and the credit line are reached; and Home's **Played lately** shows the day by this screen's clock, not the day in UTC.
 - **A player's action bar stays in reach on a phone** (new screens): with the menu drawn up, the bar under the map was covered by it, so going from Fight to Items took closing the menu first. The menu now stands on the bar.
 - **Walls of ice, stone and force** now stop walks, blows, shots and spells. The heroes and monsters could walk and strike through them.
