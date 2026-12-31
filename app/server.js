@@ -8726,6 +8726,15 @@ function reactionChoices(r, sh, sender) {
   if (r.why === "ready" && (!readied || (readied === "spell" && !holdsReadied(sh)))) return null; // let go, or the concentration was broken
   return token && target && !target.hidden && !sightFor(sender.connection)?.unseen.has(target.id) && standing(target) ? { target, choices: fightChoices(sh, token, target, sender, { reaction: true, ...(readied ? { readied } : {}) }).filter(c => !c.off) } : null;
 }
+// A hero who took the Ready action is being asked about this monster's walk (a question in state.reactions that the hero's
+// screen can answer): the monster's turn waits before its attacks until the answer, or until the question's own wait runs out.
+function readiedAsk(t) {
+  return (state.reactions || []).some(r => {
+    const sh = r.why === "ready" && r.targetId === t.id && r.map === t.map ? state.sheets.find(s => s.id === r.sheetId) : null, c = sh && screenOf(sh.id);
+    const can = c && reactionChoices(r, sh, { who: c.name, dm: false, connection: c });
+    return !!can && can.choices.length > 0;
+  });
+}
 // What a screen is asked right now: initiative, a hit coming in, or a creature walking away.
 function fightAskFor(c) {
   const sh = doorHero(c);
@@ -8868,7 +8877,7 @@ function landHit(turn, sh, token, t, hit) {
 function monsterDone(map, it, o, text) {
   delete state.monsterTurn; delete state.monsterMove;
   if (text) fightSay(text, map);
-  if (it.order.includes(o)) { delete o.shaken; delete o.stopped; delete o.powered; initStep(it, 1); formTurn(map); if (typeof dawnTick === "function") dawnTick(map); skipSurprised(map); }
+  if (it.order.includes(o)) { delete o.shaken; delete o.stopped; delete o.powered; delete o.waited; initStep(it, 1); formTurn(map); if (typeof dawnTick === "function") dawnTick(map); skipSurprised(map); }
   return { message: text ? EncounterPlay.capital(text) : "" };
 }
 // the monster's swings, one by one; stops to ask a hero who can do something about a hit
@@ -9032,7 +9041,9 @@ function monsterGo(a) {
   const acted = !!(o.did && o.did.action) || !!o.retch; // (one that coughs in a cloud only walks)
   if (acted && !o.dash && !o.retch) return next("");
   if (!acted && hidingFoe(t)) { reveal(t); delete t.stealth; o.sprung = true; fightSay(`${spoken(t)} comes out of hiding!`, a.map); }
-  const special = acted ? null : Powers.monsterSpecial(a.map, it, t);
+  // (it has walked this turn and waited for a hero's readied answer, o.waited: now it strikes from where it stands)
+  const waited = o.waited === it.round;
+  const special = acted || waited ? null : Powers.monsterSpecial(a.map, it, t);
   if (special) return special;
   // a ward may turn an attacker aside: it picks somebody else
   // a fight the table sized for the heroes: each hero takes at most one of the group's attacks in a round
@@ -9046,11 +9057,12 @@ function monsterGo(a) {
   const sh = heroSheetOf(target);
   let speed = typeof Conditions === "undefined" ? n.speed : Conditions.speed(t.conds, n.speed).speed;
   if ((t.conds || []).includes("prone") && speed) { t.conds = t.conds.filter(c => c !== "prone"); speed = Math.floor(speed / 2); fightSay(`${spoken(t)} gets up.`, a.map); }
-  const swum = o.stopped || typeof swimToward !== "function" ? 0 : swimToward(t, target, speed);
-  let squares = o.stopped ? 0 : Math.floor((speed * (o.dash ? 2 : 1) - swum) / 5);
+  const swum = o.stopped || waited || typeof swimToward !== "function" ? 0 : swimToward(t, target, speed);
+  let squares = o.stopped || waited ? 0 : Math.floor((speed * (o.dash ? 2 : 1) - swum) / 5), asked = false;
   // its walk, square by square through what lies on the map: true when that was the end of it. Held fast, it walks no further.
-  const step = (to, path) => { act({ type: "move", id: t.id, x: to.x, y: to.y, steps: path }, { dm: true, who: "DM", own: true }); if (Zones.stuck(t)) squares = 0; return !standing(t) || state.init[a.map] !== it || it.order[it.turn] !== o; };
-  const fell = () => { delete state.monsterTurn; delete state.monsterMove; formTurn(a.map); return { message: "" }; };
+  const step = (to, path) => { act({ type: "move", id: t.id, x: to.x, y: to.y, steps: path }, { dm: true, who: "DM", own: true }); if (Zones.stuck(t)) squares = 0; if (!standing(t) || state.init[a.map] !== it || it.order[it.turn] !== o) return true; if (readiedAsk(t)) { o.waited = it.round; asked = true; } return asked; };
+  // (a hero was waiting for it to come: its walk is done, and the rest of its turn waits for that hero's answer)
+  const fell = () => { if (asked) return { message: "Waiting for a hero to choose." }; delete state.monsterTurn; delete state.monsterMove; formTurn(a.map); return { message: "" }; };
   const melee = n.attacks.filter(x => x.kind !== "ranged"), ranged = n.attacks.filter(x => x.kind === "ranged");
   let dist = EncounterPlay.feet(t, target, grid), use = null, walked = false, shut = false, stepped = 0;
   const inReach = list => list.find(x => dist <= (x.kind === "ranged" ? x.range : x.reach) && overLine(t, target));
@@ -16942,6 +16954,7 @@ function autoTick() {
     if (!o) continue;
     const key = turnWaitKey(map, it, o), next = () => press({ type: "initNext", map });
     if (!token) { after(key, AUTO.step, next); continue; }
+    if (isFoeToken(token) && readiedAsk(token)) continue; // a hero's readied answer first (the question's own wait, above, ends it)
     if (isFoeToken(token)) { after(key, AUTO.step, () => press({ type: "monsterGo", map })); continue; }
     const sh = token.sheetId && state.sheets.find(s => s.id === token.sheetId);
     if (!sh) { after(key, AUTO.step, next); continue; }
