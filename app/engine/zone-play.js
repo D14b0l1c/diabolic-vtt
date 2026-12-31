@@ -313,13 +313,14 @@ function create(api) {
     if (b.air) {
       const old = all().find(x => x.of === z.id), dice = `${5 + Math.max(0, (z.level || 6) - 6)}d6`;
       if (old) old.area = { ...old.area, only: [...old.area.only, k] };
-      else { const { gone, ...rest } = area; S().zones = [...all(), { id: api.id(), of: z.id, map: z.map, spell: b.air, name: "Frigid Air", tokenId: z.tokenId, by: z.by, conc: z.conc, foe: z.foe, dc: z.dc, abil: "con", dice, type: "cold", half: true, level: z.level, rounds: z.rounds, area: { ...rest, only: [k] }, at: z.at, ...(z.floor ? { floor: z.floor } : {}), hit: {} }]; }
+      else { const { gone, ...rest } = area; S().zones = [...all(), { id: api.id(), of: z.id, map: z.map, spell: b.air, name: "Frigid Air", tokenId: z.tokenId, by: z.by, conc: z.conc, foe: z.foe, dc: z.dc, abil: "con", dice, type: "cold", half: true, level: z.level, rounds: z.rounds, area: { ...rest, only: [k] }, at: z.at, ...(z.floor ? { floor: z.floor } : {}), ...(z.bound ? { bound: true } : {}), hit: {} }]; }
     } else if (!left) { end(z, "it was broken"); return " The last of it falls apart!"; }
     return ` A piece of ${the(z)} breaks${b.air ? " and leaves freezing air behind" : ""}!`;
   }
   // Disintegrate: a wall of force is gone at once, and 10 feet of any other
   function unmake(z, k) { if (rule(z).force) { end(z, "it was disintegrated"); return ""; } return breach(z, k); }
-  const reaches = (z, t, feet) => { const g = api.scale(z.map), p = nearest(z, t); return Math.hypot((p.x - t.x) * g.fx, (p.y - t.y) * g.fy) <= feet + 2.5; };
+  // whether a piece of it is this near, with no wall of the room in between
+  const reaches = (z, t, feet) => { const g = api.scale(z.map), shut = api.walls(z.map, z.floor, true); return Array.from({ length: Areas.sections(z.area) }, (_, k) => k).some(k => { if (!Areas.stands(z.area, k)) return false; const p = nearest(z, t, { ...z.area, only: [k] }); return Math.hypot((p.x - t.x) * g.fx, (p.y - t.y) * g.fy) <= feet + 2.5 && !shut({ x: t.x, y: t.y }, p); }); };
   const unmakeable = t => on(t.map).filter(z => rule(z).force);
 
   // ----- webs that burn: each square of 5 feet that fire touches is on fire for a round, then it is gone -----

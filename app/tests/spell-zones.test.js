@@ -269,6 +269,14 @@ test("Wall of Stone takes 180 damage a section; Disintegrate ends a Wall of Forc
   assert.match((await f.cast("Disintegrate the Wall of Force", "Hero A")).message, /thin green ray/); assert.equal(zones(f).length, 0);
 });
 
+test("Disintegrate does not reach a Wall of Force through a wall of the room", ALL, async t => {
+  const f = await table(t, { walls: room("closed"), hero: { ...MAGE, ...HUGE } }); // (a wall at 0.5 with a closed door)
+  await f.monster("Ogre", 0.725, 0.525); await f.fight();
+  await f.cast("Cast Wall of Force", "Hero A", { at: { x: 0.4, y: 0.525 }, how: { form: "line", turn: 90, side: 1, long: 20 } }); await f.again();
+  const offered = async () => (await f.card("Hero A")).choices.some(c => c.label === "Disintegrate the Wall of Force");
+  assert.equal(await offered(), true, "on this side"); await f.put("Hero A", 0.625, 0.525); assert.equal(zones(f).length, 1); assert.equal(await offered(), false, "from the next room");
+});
+
 test("webs burn where fire touches them: a round of fire, then they are gone and hold nobody", ALL, async t => {
   const f = await table(t, { hero: { ...MAGE, ...HUGE }, dice: { 4: 2 } });
   await f.monster("Ogre", 0.525, 0.525); await f.fight(); await f.cast("Cast Web", "Ogre", { at: { id: f.id("Ogre") } });
@@ -299,9 +307,11 @@ test("a pit fiend raises a Wall of Fire on the heroes, an archmage parts them wi
 });
 
 test("an ice devil's own wall has armor class 5 and falls with it; a monster shut in hacks its way out", ALL, async t => {
-  const f = await table(t, { hero: { ...MAGE, ...HUGE }, other: { ...HUGE } });
+  const f = await table(t, { hero: { ...MAGE, ...HUGE }, other: { ...HUGE }, dice: { 10: 10 } });
   await summon(f, "ice-devil", "Ice Devil", 0.725, 0.525); await f.put("Hero B", 0.225, 0.625); await f.fight(); await until(f, "Ice Devil");
-  assert.deepEqual(zones(f).map(z => z.name), ["Wall of Ice"]); await f.as({ type: "remove", id: f.id("Ice Devil") }); assert.equal(zones(f).length, 0);
+  assert.deepEqual(zones(f).map(z => z.name), ["Wall of Ice"]); await f.turn();
+  await f.cast((await f.card("Hero A")).choices.find(c => /^Break the Wall of Ice with Fire Bolt/.test(c.label)).label, "Hero A"); assert.deepEqual(zones(f).map(z => z.name), ["Wall of Ice", "Frigid Air"]);
+  await f.as({ type: "remove", id: f.id("Ice Devil") }); assert.equal(zones(f).length, 0, "the freezing air goes too");
   const g = await table(t, { hero: { ...MAGE, ...HUGE }, d20: 18 });
   await summon(g, "ogre", "Ogre", 0.525, 0.525); await g.fight(); await g.cast("Cast Wall of Ice", "Ogre", { at: { id: g.id("Ogre") }, how: { form: "ring", turn: 0, side: 1, long: 20 } });
   await play(g, "Ogre"); assert.ok(g.lines().some(e => /The ogre hacks at the Wall of Ice for \d+ damage/i.test(e.text || "")), g.lines().slice(-4).map(e => e.text).join(" | "));
