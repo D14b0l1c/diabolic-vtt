@@ -40,7 +40,8 @@ page frame with their ids. `app.js` and `dashboard.js` still do everything; `she
 | **Home** | The banner, the name box and **Join as Player** and **Join as DM** as today, so joining takes no more presses. Under them the game that is open, with **Continue**, and the games played last. On the screen of the open game's DM (the browser that holds its DM key, or was its DM's screen last) **Continue** goes straight into the game; on any other screen it leads to Play. |
 | **Play** | The same join card. **Join as DM** opens the dashboard's **Start a game** and **Your games** together: start, resume, rename, duplicate and delete a game, its codes under More. A link opens a screen that only watches, for a TV. |
 | **Create** | Six entries: Campaigns (the dashboard's create and import part), Maps, Characters, Monsters, Encounters and Homebrew. Each builder's entry holds the present link to its page, and says so when the server has that builder switched off. Encounters says where they are made today. |
-| **Library**, **Settings** | Say where their things still are. Settings has **Back to the old screens**. |
+| **Library** | Three lists, each with a search and the filters its data allows. **Rules**: the free rules by kind (spells, weapons, armor, items, magic items, conditions, feats), with the homebrew of the open game, each row with its source; the link to the SRD 5.1 PDF and its license. **Campaigns**: every campaign of the server, ready-made or one's own, draft or published; opening one leads to Create. **Made here**: the monsters, homebrew and maps of the builders' library, each with its source and license where the data has them; opening one leads to its builder. It reads only (`shell/library.js`). |
+| **Settings** | **This screen**: text size, reduce motion and **Back to the old screens**, kept in this browser. **People and access**: whether people sign in, who may open the DM's dashboard, one code for everybody. **The server**: version, how long it runs, saving, tools, builders, the API description. What is about the server is shown only, with the name of the `.env` line that changes it (`shell/about.js`). |
 
 The four builder pages get the same section menu round them, with Create marked and **Back to Create**; the page itself is
 moved whole and works as before. Their lists get one look, a row for each thing with its buttons at
@@ -52,8 +53,13 @@ In the saved games the open one is marked and every game shows its join code bes
 can be told apart. While the DM's games are open the name box is not shown again above them. Links are gold, and every
 button of the first screen has one height, with the one main step of each part filled.
 
+In a game the DM's menu gets two more tabs (`shell/table.js`). **Library** takes the rulebooks and the Workshop's homebrew
+files and collections; **Settings** takes the settings of this screen, the game's backups, the sign-ins and the local AI. The
+panels are moved whole, with their ids, so nothing about the library or the server is left under Characters. A player's
+screen is as before.
+
 Starting another game asks first, as before. Who is in a game and a game's backups need the DM's connection to that game, so
-they stay in the game's menu until the new table is built. The address names the section (`#play`), so a section can be linked.
+they are in the game: who is online under Characters, the backups under Settings. The address names the section (`#play`), so a section can be linked.
 
 ## When you add a panel or a control
 

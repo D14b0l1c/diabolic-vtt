@@ -6,7 +6,7 @@
   if (typeof module === "object" && module.exports) module.exports = factory();
   else { root.UiChoice = factory(); root.UiChoice.start(document, window); }
 })(typeof globalThis === "object" ? globalThis : this, function () {
-  const KEY = "dvtt-ui", SCRIPTS = Object.freeze(["shell/places.js", "shell/parts.js", "shell/sections.js", "shell/shell.js"]), STYLE = "shell/shell.css";
+  const KEY = "dvtt-ui", SCRIPTS = Object.freeze(["shell/places.js", "shell/parts.js", "shell/sections.js", "shell/library.js", "shell/about.js", "shell/table.js", "shell/shell.js"]), STYLE = "shell/shell.css";
   const read = store => { try { return store.getItem(KEY) === "old" ? "old" : "new"; } catch { return "new"; } };
   // the new screens are no entry at all, so only a browser that went back keeps something; false: this browser keeps nothing
   const write = (store, choice) => { try { if (choice === "old") store.setItem(KEY, "old"); else store.removeItem(KEY); return true; } catch { return false; } };

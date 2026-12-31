@@ -5,7 +5,7 @@
 //
 //   node tools/ci/docker-backup.js --image <image that is on this computer>
 //
-// It needs Docker with the Compose plugin and port 38090. The tabletop has names of its own and a temporary folder, and the script
+// It needs Docker with the Compose plugin and one free port, which it asks of the system. The tabletop has names of its own and a temporary folder, and the script
 // removes what it made, also after a failure. The page's name for the short-lived backup container is that of a real installation,
 // so it does nothing when one is there. Node built-ins only.
 "use strict";
@@ -16,7 +16,13 @@ const path = require("node:path");
 const { spawnSync } = require("node:child_process");
 const { waitHealthy } = require("./smoke-health.js");
 
-const REPO = path.resolve(__dirname, "..", ".."), PORT = 38090, BASE = "http://127.0.0.1:" + PORT;
+const net = require("node:net");
+
+const REPO = path.resolve(__dirname, "..", "..");
+// The port is asked of the system each time. A fixed one in the range the system hands out (38090 was) can be held by another
+// program of the computer at that moment, and then the container does not start: "address already in use".
+let PORT = 0, BASE = "";
+const freePort = () => new Promise((yes, no) => { const s = net.createServer(); s.once("error", no); s.listen(0, "0.0.0.0", () => { const { port } = s.address(); s.close(() => yes(port)); }); });
 const EXAMPLE = "diabolic-vtt-backup-20260102T183000Z", RESTORED = "diabolic-vtt-restored";
 
 // The lines a person types or puts into .env, in the page's order, up to the part about updates. A line of another kind stops this,
@@ -31,6 +37,7 @@ function steps(page) {
 }
 
 async function run(image) {
+  PORT = await freePort(); BASE = "http://127.0.0.1:" + PORT;
   const id = "dvtt-backup-check-" + process.pid, root = fs.mkdtempSync(path.join(os.tmpdir(), "dvtt-backup-check-")), home = path.join(root, "table"), restored = id + "-restored";
   const sh = (cmd, args, { ok = true } = {}) => { const r = spawnSync(cmd, args, { cwd: fs.existsSync(home) ? home : root, encoding: "utf8", maxBuffer: 1 << 26 }), out = r.error ? r.error.message : r.stdout + r.stderr; if (ok && r.status !== 0) throw new Error([cmd, ...args].join(" ") + "\n" + out); return { status: r.status, out }; };
   const env = (name, value) => { const f = path.join(home, ".env"); fs.writeFileSync(f, fs.readFileSync(f, "utf8").replace(new RegExp("^#?" + name + "=.*$", "m"), () => name + "=" + value)); };
