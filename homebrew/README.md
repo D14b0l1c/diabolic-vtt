@@ -44,7 +44,7 @@ A Dungeon Master of 25 years who shares epic builds, magic gear and wild lore, w
 | Dungeon Masters Lair | 158 magic items, 79 spells, 99 creatures | 1.0.0 | [collection.json](dungeonmasterslair/collection.json) | `3377449ede14397588e82dcc61d42dc4f25c6df8a27ae057c82bca8a8177ea0e` |
 | The Forgotten Guild | 7 magic items, 4 spells, 20 creatures, 2 species, 2 subclasses, 1 encounter hook | 1.0.0 | [collection.json](theforgottenguild/collection.json) | `aa835c30ae0046fbe8fb97bcdd9993e118e235636bf73426130bdcd08efdc462` |
 
-They are written for the 2014 rules of the fifth edition. Some newer posts use words of the 2024 rules; those are left as the creator wrote them. The original cards and art are in each creator's folder as smaller web copies ([Icearrow Games](icearrowgames/original-cards/README.md), [Dungeon Masters Lair](dungeonmasterslair/original-cards/README.md), [The Forgotten Guild](theforgottenguild/original-cards/README.md)), with the creator and the original post beside each. The game itself doesn't show them yet.
+They are written for the 2014 rules of the fifth edition. Some newer posts use words of the 2024 rules; those are left as the creator wrote them. The original cards and art are in each creator's folder as smaller web copies ([Icearrow Games](icearrowgames/original-cards/README.md), [Dungeon Masters Lair](dungeonmasterslair/original-cards/README.md), [The Forgotten Guild](theforgottenguild/original-cards/README.md)), with the creator and the original post beside each. The game shows them under each entry, with the creator's name and the post ([how](../docs/workshop.md#the-creators-pictures)).
 
 ## Add homebrew to your game
 

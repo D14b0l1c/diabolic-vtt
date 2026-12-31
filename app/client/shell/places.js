@@ -94,7 +94,7 @@
     ["table.top", "lookup"], ["table.strip", "initiative"], ["table.tools", "dm-dice"],
     ["table.actions", "fight hero-editor heal-ask improvised lore-boosts player sheet spell-buttons standard-sheet turn-helper"],
     ["table.card", "active-effects app creature-profile-view interact map-cards monsters token-quick-actions"],
-    ["table.window", "level-up tokenmaker"],
+    ["table.window", "homebrew-pictures level-up tokenmaker"],
     ["panel.scene", "area-events-panel campaign-ledger-panel counterplay-panel dm-guide library-panel notes story"],
     ["panel.party", "lair-groups party-ledger"], ["panel.fight", "combat-tab encounter-controls lair-combat-guide monster-combat"],
     ["panel.map", "map-exits region-map room-light-controls village-travel"], ["panel.build", "creature-forms map-editor map-setups"],

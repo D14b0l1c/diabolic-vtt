@@ -30,6 +30,7 @@ const CampaignHeroes = require("./engine/campaign-heroes.js"); // the ready-made
 const HeroFile = require("./engine/hero-file.js"); // a hero as a file for another server (docs/hero-files.md)
 const Workshop = require("./engine/workshop.js");
 const WorkshopLibrary = require("./engine/workshop-library.js");
+const HomebrewPictures = require("./engine/homebrew-pictures.js");
 const HomebrewKinds = require("./engine/homebrew-kinds.js");
 const HomebrewFields = require("./engine/homebrew-fields.js");
 const ImportStaging = require("./engine/import-staging.js");
@@ -120,6 +121,8 @@ const UPLOAD_BYTES_LIMIT = positiveLimit(process.env.UPLOAD_BYTES_LIMIT, 250e6);
 const PROFILES = path.join(__dirname, "monster-profiles");
 const SRD = path.join(__dirname, "catalogs", "srd-5.1"); // System Reference Document 5.1 (CC BY 4.0): the free rules and catalogs
 const BOOKS = path.resolve(process.env.BOOKS_DIR || "/books"); // optional read-only rulebook PDFs (never in the repo)
+// the community homebrew's folder (homebrew/ of the repository; /homebrew in the container): its creators' pictures, when it is there
+const homebrewPictures = HomebrewPictures.create({ dir: path.resolve(process.env.HOMEBREW_DIR || path.join(__dirname, "..", "homebrew")), warn: m => console.warn(m) });
 // Optional DM-only local AI (Ollama). Off unless OLLAMA_URL is set; see docs/local-ai-walkthrough.md.
 const localAi = LocalAi.create({ env: process.env });
 // ---------- playing from the database (docs/engineering/sqlite-foundation.md) ----------
@@ -1765,6 +1768,20 @@ function rulesCatalogRoute(p, query) {
   if (!RulesCatalog.KINDS.includes(kind)) return [400, { error: { code: "UNKNOWN_KIND", message: "Unknown kind" } }];
   return [200, { kind, options: cat.list(kind, { role, text: query.get("text") === "own" ? "own" : query.get("text") === "1", replaced: query.get("replaced") === "1" }) }];
 }
+// GET /api/homebrew-pictures: the pictures of an entry of the community homebrew, or of a copy of one, and whose they are (engine/homebrew-pictures.js).
+//   id     a key of the rules lists, or of the DM's monster list (the DM's only)
+//   item   the name of a thing a hero carries: what the game's homebrew says about it, too
+//   post   a text that names its original post, with name
+function homebrewPicturesRoute(query, dm) {
+  const role = dm ? "dm" : "player", id = String(query.get("id") || "").slice(0, 200), item = clean(query.get("item"), 120).toLowerCase(), set = e => homebrewPictures.of(e.key || e.id) || homebrewPictures.byPost(e.text ?? e.note, e.name);
+  if (query.get("post")) return { set: homebrewPictures.byPost(query.get("post").slice(0, 20000), clean(query.get("name"), 120)) };
+  if (item) {
+    const e = ["magic-item", "weapon", "armor", "item"].flatMap(k => rulesCatalog().list(k, { role, text: true })).find(o => o.source === "homebrew" && o.name.toLowerCase() === item);
+    return e ? { set: set(e), text: e.text || "" } : { set: null };
+  }
+  if (/^[0-9a-f]{32}$/.test(id)) { const c = dm ? homebrewKept(id) || gameCreatures().find(c => c.id === id) : null; return { set: c ? set(c) : null }; }
+  return { set: homebrewPictures.of(id) || set(rulesCatalog().get(id, { role }) || {}) };
+}
 try { rulesCatalog(); } catch (e) { console.error("rules catalog unavailable", e.message); } // report a bad campaign pack at start
 // What the derived-sheet engine reads for a sheet with a build: the SRD files as they are, plus the campaign's and the table's
 // own entries (DM-only ones too: an item the DM handed out still counts). Rebuilt when the rules catalog is.
@@ -2027,6 +2044,8 @@ function grantFiles(g) {
     const text = b.manuscript ? enc(b.manuscript) : null;
     return { name: b.title, cover: enc(b.cover), ...(text ? { text, ...embedded(text) } : {}) };
   }
+  const made = g.kind === "picture" && typeof homebrewPictures !== "undefined" ? homebrewPictures.at(g.ref) : null; // a creator's: never without whose it is
+  if (made) return { name: made.name, pictures: [g.ref], words: made.credit };
   if (g.kind === "picture") { const p = campaignPicture(g.ref); return p ? { name: pictureName(p), pictures: [p.url] } : null; }
   // a story told at the table (ref "<npc>|<event id>"), a line the DM answered with (ref "<npc>\n<words>") and a pinned
   // note a player opened (ref "<title>\n<note>")
@@ -2107,10 +2126,10 @@ function grantedRoute(res, p) {
   const item = p.match(/^\/granted\/([a-f0-9]{48})\/item\.[a-z]+$/), held = item && heldCards().find(x => x.token === item[1] && x.card.art);
   if (held) return sendFile(res, safeJoin(CONTENT, held.card.art), { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" });
   const thing = p.match(/^\/granted\/([a-f0-9]{48})\/t(\d{1,2})\.[a-z]+$/), shown = thing && typeof thingPicture === "function" ? thingPicture(thing[1], Number(thing[2])) : null;
-  if (shown) return sendFile(res, safeJoin(CONTENT, shown.slice(9).split("/").map(decodeURIComponent).join("/")), { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" });
+  if (shown) return sendFile(res, (homebrewPictures.at(shown) || {}).file || safeJoin(CONTENT, shown.slice(9).split("/").map(decodeURIComponent).join("/")), { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" });
   const m = p.match(/^\/granted\/([a-f0-9]{48})\/(cover|text|p\d{1,2})\.[a-z]+$/), g = m && grantsList().find(x => x.token === m[1]), f = g && grantFiles(g);
   const url = f && (m[2] === "cover" ? f.cover : m[2] === "text" ? f.text : (f.pictures || [])[Number(m[2].slice(1))]);
-  let file = null; try { file = url ? safeJoin(CONTENT, url.slice(9).split("/").map(decodeURIComponent).join("/")) : null; } catch {}
+  let file = null; try { file = url ? (homebrewPictures.at(url) || {}).file || safeJoin(CONTENT, url.slice(9).split("/").map(decodeURIComponent).join("/")) : null; } catch {}
   if (!file) { res.writeHead(404); return res.end("not found"); }
   return sendFile(res, file, { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" });
 }
@@ -13920,6 +13939,11 @@ function route(req, res, url, p) {
     try { [status, out] = rulesCatalogRoute(p, url.searchParams); } catch (e) { console.error(e); [status, out] = [500, { error: { code: "RULES_UNAVAILABLE", message: "Rules catalog unavailable" } }]; }
     res.writeHead(status, { "Content-Type": "application/json", "Cache-Control": "no-store" }); return res.end(JSON.stringify(out));
   }
+  if (p === "/api/homebrew-pictures") {
+    if (req.method !== "GET") { res.setHeader("Allow", "GET"); return v1Error(res, 405, "METHOD_NOT_ALLOWED", "Use GET."); }
+    try { return v1Json(res, 200, homebrewPicturesRoute(url.searchParams, mapDM(req))); } catch (e) { console.error(e); return v1Error(res, 500, "SERVER", "The pictures could not be looked up."); }
+  }
+  if (p.startsWith(HomebrewPictures.BASE)) { const made = homebrewPictures.at(p); if (!made) { res.writeHead(404); return res.end("not found"); } return sendFile(res, made.file, { "X-Content-Type-Options": "nosniff", "Cache-Control": "private, max-age=86400" }); }
   if (p.startsWith("/granted/")) return grantedRoute(res, p);
   if (p === "/engine/map-grid.js") return sendFile(res,path.join(__dirname,"engine","map-grid.js"));
   if (p === "/engine/monster-statblock.js") return sendFile(res,path.join(__dirname,"engine","monster-statblock.js")); // the Creator's page reads and previews a stat block with the server's own engine

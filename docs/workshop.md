@@ -287,6 +287,20 @@ The order is always the same, and nothing depends on when a thing was installed:
 
 Every collection has a name space of its own in the keys, so a thing never takes the place of another by its name alone. A saved hero keeps the numbers of a homebrew thing, and where it is from, also while its collection is switched off or gone.
 
+### The creators' pictures
+
+The [community homebrew](../homebrew/README.md) comes with its creators' own cards and art. The game shows them where the thing itself is read, always with who made them and a link to the original post: under an entry in **Find**, on the DM's monster card, and under an item a hero carries. Press a picture to see it large. There the DM has **Show to players...**: it opens on the screens the DM chooses, with the creator's name under it.
+
+A copy that was brought into the Homebrew Builder has the pictures too, as long as its text still ends with the original post. Pictures are not used as tokens, since a token has no room for the creator's name.
+
+The pictures (82 MB) are not in the application's image. The server reads them from the `homebrew` folder:
+
+- **Built from the repository** (`docker-compose.yml`): the folder is there already. After an update run `docker compose up -d`.
+- **From the ready-made image**: take the `homebrew` folder out of the repository's source ZIP on GitHub and put it beside `compose.yaml`, then run `docker compose up -d`. Without it everything works, only without these pictures.
+- **Somewhere else**: name the folder in `.env` as `DVTT_HOMEBREW`. A server without Docker takes `HOMEBREW_DIR`.
+
+The server reads the folder once, so restart it after changing something there. If a creator's folder is taken out, their pictures are gone from every game.
+
 ### Adding to a game that is being played
 
 The DM can add to any running game, also one of a campaign such as Halloween Haunted Mansion or Winter Wonderland, and also in the middle of a fight. Nobody has to stop or

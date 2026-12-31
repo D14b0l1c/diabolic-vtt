@@ -109,6 +109,8 @@ const ROUTES = Object.freeze([
   { prefix: "/saved-heroes/", need: "player" },
   { prefix: "/books/", need: (p, o) => (o.playerBooks ? "player" : "dm") },
   { prefix: "/monster-profiles/", need: "dm" },
+  { path: "/api/homebrew-pictures", need: "player" }, // the community homebrew's pictures; what is the DM's to know the route asks itself
+  { prefix: "/homebrew-pictures/", need: "player" },
   { prefix: "/srd/", need: "public" },      // the free rules (CC BY 4.0)
   { prefix: "/engine/", need: "public" },   // program code the page loads
   { prefix: "/letter/", need: "public" },   // a drawn letter, no game data

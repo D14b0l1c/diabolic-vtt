@@ -26,7 +26,7 @@ test("the port, the container name and the data volume are the same unless .env 
     for (const line of lines) assert.ok(defaults.includes(line), line);
   }
   for (const line of lines.slice(0, 2)) assert.ok(plain(source).split("\n").includes(line), line);
-  for (const mount of ["diabolic-vtt-data:/data", "${DVTT_BOOKS:-./books}:/books:ro"]) for (const f of [source, release]) assert.ok(plain(f).includes("      - " + mount), mount);
+  for (const mount of ["diabolic-vtt-data:/data", "${DVTT_BOOKS:-./books}:/books:ro", "${DVTT_HOMEBREW:-./homebrew}:/homebrew:ro"]) for (const f of [source, release]) assert.ok(plain(f).includes("      - " + mount), mount);
 });
 
 test("it builds nothing, names no campaign, needs an image and a packs folder", () => {

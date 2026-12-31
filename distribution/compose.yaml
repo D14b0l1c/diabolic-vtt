@@ -38,6 +38,8 @@ services:
           create_host_path: false
       - diabolic-vtt-data:/data
       - ${DVTT_BOOKS:-./books}:/books:ro
+      # optional: the community homebrew's folder, for its creators' pictures; they are not in the image
+      - ${DVTT_HOMEBREW:-./homebrew}:/homebrew:ro
 
   # Optional local AI, as in docker-compose.yml. Reachable only inside the compose network.
   ollama:
