@@ -36,7 +36,9 @@ const yaml = v => JSON.stringify(String(v)); // a double-quoted scalar is valid 
 // earlier version is put while it is not sure that this one stays; whoever gives it takes it away.
 // things: what the DM did by hand with the things on the maps (content/map-things.json): { added: [{ map: its address in the game,
 // kind, ref, col, row, hidden }], removed: [{ map: its name, kind, ref, col, row }] of the campaign's own }.
-function exportCampaign({ base, gameDir, target, state, expectVersion, startedAs, drawings, names: given, setup, aside, things }) {
+function exportCampaign({ base, gameDir, target, state: game, expectVersion, startedAs, drawings, names: given, setup, aside, things }) {
+  // state null: a session that was never at the table has no game. What its campaign starts a game with stays as the base has it.
+  const state = game || {};
   const current = readManifest(target);
   if (current.templateVersion !== expectVersion)
     throw Object.assign(new Error("The campaign was saved from another session since this one started (version " + current.templateVersion + "). Start a new Create session from it to edit it again."), { code: "TEMPLATE_CHANGED" });
@@ -140,8 +142,10 @@ function exportCampaign({ base, gameDir, target, state, expectVersion, startedAs
     const custom = Array.isArray(state.customContent) && !state.customContent.length && baseStart.customContent === undefined ? null : state.customContent;
     const start = { ...baseStart, version: 1, sheets, tokens, ...(pins.length || baseStart.pins !== undefined ? { pins } : {}), ...(custom ? { customContent: custom } : {}) };
     if (!custom) delete start.customContent;
-    fs.mkdirSync(path.join(staging, "content"), { recursive: true });
-    fs.writeFileSync(path.join(staging, "content", "game-start.json"), JSON.stringify(start, null, 2) + "\n");
+    if (game) {
+      fs.mkdirSync(path.join(staging, "content"), { recursive: true });
+      fs.writeFileSync(path.join(staging, "content", "game-start.json"), JSON.stringify(start, null, 2) + "\n");
+    }
     // the things the DM put on the maps by hand, and without those of the campaign the DM took away; the rest of the file is kept
     if (things && (things.added.length || things.removed.length)) {
       const file = path.join(staging, "content", "map-things.json");
@@ -172,7 +176,8 @@ function exportCampaign({ base, gameDir, target, state, expectVersion, startedAs
     fs.renameSync(target, old);
     try { fs.renameSync(staging, target); } catch (e) { fs.renameSync(old, target); throw e; }
     if (!aside) fs.rmSync(old, { recursive: true, force: true });
-    return { templateVersion: manifest.templateVersion, maps, sheets: sheets.length, tokens: tokens.length };
+    const count = v => (Array.isArray(v) ? v.length : 0);
+    return { templateVersion: manifest.templateVersion, maps, sheets: game ? sheets.length : count(baseStart.sheets), tokens: game ? tokens.length : count(baseStart.tokens) };
   } catch (e) { fs.rmSync(staging, { recursive: true, force: true }); throw e; }
 }
 const record = v => v !== null && typeof v === "object" && !Array.isArray(v);
