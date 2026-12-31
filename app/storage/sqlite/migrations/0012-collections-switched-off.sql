@@ -6,3 +6,4 @@ CREATE TABLE game_collections_off (
   source_key TEXT NOT NULL REFERENCES content_sources (source_key),
   PRIMARY KEY (game_id, source_key)
 ) STRICT, WITHOUT ROWID;
+CREATE INDEX game_collections_off_source ON game_collections_off (source_key);

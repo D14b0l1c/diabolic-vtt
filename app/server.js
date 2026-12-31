@@ -1690,7 +1690,7 @@ function flushSave() {
 // ---------- the Workshop's switches ----------
 const WORKSHOP = process.env.WORKSHOP === "1"; // the Workshop for homebrew files (docs/workshop.md); its routes are further down
 // What is installed, in the server's database. Off unless WORKSHOP_STORE=1 as well: without it no database is loaded or made.
-const homebrewLibrary = WORKSHOP && process.env.WORKSHOP_STORE === "1" ? WorkshopLibrary.create({ dataDir: DATA, keeperName, warn: m => console.warn(m), games: () => [...new Set([GAME_ID, ...library.games().map(g => g.id)])], layoutOf: id => id === GameLibrary.ROOT_ID ? "root" : "folder",
+const homebrewLibrary = WORKSHOP && process.env.WORKSHOP_STORE === "1" ? WorkshopLibrary.create({ dataDir: DATA, keeperName, onlyDm: () => !auth || !auth.listDms().length, warn: m => console.warn(m), games: () => [...new Set([GAME_ID, ...library.games().map(g => g.id)])], layoutOf: id => id === GameLibrary.ROOT_ID ? "root" : "folder",
   shipped: () => require("./storage/built-in.js").load(process.env.CONTENT_PACKS_DIR ? { campaigns: process.env.CONTENT_PACKS_DIR } : {}),
   // played from the database it is the same one, opened and locked once, and stocked by the server
   ...(PLAY ? { open: PLAY.store, ownGames: false, stocking: PLAY.stocked } : {}),

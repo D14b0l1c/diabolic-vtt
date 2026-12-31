@@ -251,7 +251,7 @@ Every installed collection is in every game, without anybody pressing a button: 
 
 - A game gets the newest version of a collection it does not have. One that it has stays at its version.
 - A copy of a game has the same collections switched off. A [restored backup](game-backups.md) brings back the versions it used; what is installed and not switched off is in the game beside them.
-- Where several DMs sign in, a collection that another DM keeps private goes into no game by itself. The server's own DM's collections and the shared ones do.
+- Where [more than one DM signs in](shared-homebrew.md), only collections shared with the other DMs go into a game by themselves, so that nothing private is shown. A private one goes in when its keeper chooses it for the game, or when they share it.
 - One that cannot be used with the others, such as one that needs a collection switched off, is left out, and the server's log says why.
 - Choices made before this: a collection that was simply never chosen for a game counts as not switched off, and is in that game after the update.
 

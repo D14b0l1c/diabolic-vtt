@@ -31,6 +31,8 @@ test(`${title}, played from ${from}: an NPC and conditions of a collection at th
   const roll = async (label, a = {}, as) => { const before = said(); await h.act({ type: "roll", expr: "1d20", label, ...a }, as); return until("the roll", () => said() > before && h.dm.messages.filter(m => m.type === "chat" || m.chat).map(m => m.entry || m.chat).at(-1)); };
   await h.act({ type: "sheet", sheet: { id: HERO, name: "Ann the Brave", owner: "Ann", hp: 20, hpMax: 20, speed: 30, level: 5, classes: [{ classId: "wizard", level: 5 }] } }, ann); await h.act({ type: "playing", id: HERO }, ann); await h.act({ type: "place", id: HERO });
   const foe = "Odd Foe"; await h.act({ type: "add", name: foe, kind: "monster", map, x: 0.3, y: 0.3, hpMax: 30, url: "" }); await until("both", () => token(foe) && token("Ann the Brave"));
+  // a new game has what is installed, in the newest version; the DM switches it off to choose a version by hand
+  await until("the game has it", async () => (await h.uses(game)).body.releases.length); await use([]); await until("switched off", () => !lists().homebrewPeople && !lists().homebrewConditions);
   assert.equal(lists().homebrewPeople, undefined); await refused({ type: "add", map, person: NS + "npc:mira-tallow" }, /does not use that NPC/); await refused({ type: "update", id: token(foe).id, conds: [TAR] }, /does not use that condition/);
 
   // the collection is chosen, and somebody of it is placed, once

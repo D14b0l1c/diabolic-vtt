@@ -20,7 +20,10 @@ test(`${title}, played from ${from}: the DM adds free rules, homebrew and own th
   const h = await host(t, { packs: PACKS }); await h.install(sample("lamp-keepers.json"));
   if (from === "database") { await h.stop(); await h.start({ data: imported(h).target, env: { ...ALL, EXPERIMENTAL_DATABASE: "1" } }); }
   const { ref } = (await h.good("/api/library/campaigns")).find(c => c.id === id), make = name => h.good("/api/games", { campaign: ref, name });
-  const other = await make("The other table"); h.key = other.dmKey; const mine = await make("This table"); h.key = mine.dmKey; await h.join();
+  const other = await make("The other table"); h.key = other.dmKey; await h.join();
+  // a new game has what is installed; both DMs switch it off, to take it in later for one of them
+  const off = async g => { await until("the game has it", async () => (await h.uses(g.game.id)).body.releases.length); assert.equal((await h.use([], { game: g.game.id })).status, 200); };
+  await off(other); const mine = await make("This table"); h.key = mine.dmKey; await h.join(); await off(mine);
   const book = files(PACKS, id), pinned = g => files(path.join(h.data, "games", g.game.id, "campaign"), "."), had = pinned(mine), known = releases(h.data), pid = h.s.child.pid; assert.ok(Object.keys(had).length > 100);
 
   // a hero, a monster of the campaign, and a fight between them

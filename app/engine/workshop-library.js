@@ -46,7 +46,7 @@ function explain(e, warn) {
 // its homebrew needs without anybody being asked. ownGames: false when open() gives the database the server plays from: its games are there already.
 // stocking: a promise, when that database is stocked by the server itself (storage/shipped.js); its games then use the free rules and their campaign whatever a person gives them.
 // layoutOf(gameId): "root" for the game that lives in the data folder itself, else "folder". open(): an open database. Replaced by tests.
-function create({ dataDir, games = () => [], layoutOf = () => "folder", changed = () => {}, open = () => require("../storage/beside-files.js").store(dataDir), keeperName = () => "Another DM", shipped = () => [], stocking = null, ownGames = true, warn = () => {} }) {
+function create({ dataDir, games = () => [], layoutOf = () => "folder", changed = () => {}, open = () => require("../storage/beside-files.js").store(dataDir), keeperName = () => "Another DM", shipped = () => [], stocking = null, ownGames = true, onlyDm = () => true, warn = () => {} }) {
   let storage = null, repo = null, rows = null, last = Promise.resolve();
   const creatures = new Map(); // game id -> [monsters for the DM's list, by name]
   const people = new Map(); // game id -> [NPCs for the DM's list, by name], as npc.js personOf gives them
@@ -177,7 +177,8 @@ function create({ dataDir, games = () => [], layoutOf = () => "folder", changed 
     return out;
   }
   // ---------- every installed collection is in every game ----------
-  // Gives a game the collections it does not have and nobody switched off for it: this server's DM's own and the shared ones, each in its
+  // Gives a game the collections it does not have and nobody switched off for it: the shared ones, and, while this server's DM is the only one
+  // who signs in as DM (onlyDm), that DM's own, so that nothing private is shown to another DM. Each in its
   // newest version (a game that has one keeps the version it has). One at a time, so that one that cannot be used holds up nothing, and a
   // key that two have stays with the one that was there first. true: the game has more now.
   async function fill(gameId) {
@@ -186,7 +187,7 @@ function create({ dataDir, games = () => [], layoutOf = () => "folder", changed 
     const off = new Set((await repo.readGameContent(gameId)).off), have = new Set((await usedBy(gameId)).releases.map(r => r.sourceKey));
     const since = c => c.releases[c.releases.length - 1].publishedAt;
     let left = (await collections(repo, { ruleset: Rulesets.DEFAULT, gameId, who: KEEPER, shared: true }))
-      .filter(c => !own(c) && (c.keeper === KEEPER || c.sharing === "shared") && !have.has(c.sourceKey) && !off.has(c.sourceKey))
+      .filter(c => !own(c) && (c.sharing === "shared" || c.keeper === KEEPER && onlyDm()) && !have.has(c.sourceKey) && !off.has(c.sourceKey))
       .sort((a, b) => String(since(a)).localeCompare(String(since(b))));
     if (!left.length) return false;
     const epoch = await known(gameId), why = new Map(); let more = true, added = false;

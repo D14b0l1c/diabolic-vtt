@@ -86,7 +86,7 @@ const PLAY_ROUTES = [
   // the Workshop has a switch of its own (WORKSHOP), and is off without it
   "GET /api/v1/workshop/capabilities", "POST /api/v1/workshop/imports", "GET+DELETE /api/v1/workshop/imports/{id}",
   "PUT /api/v1/workshop/imports/{id}/file", "PUT /api/v1/workshop/imports/{id}/mapping", "GET /api/v1/workshop/imports/{id}/entries",
-  "POST /api/v1/workshop/imports/{id}/install", "GET /api/v1/workshop/sources", "PUT /api/v1/workshop/sources/{sourceKey}/sharing", "GET+PUT /api/v1/workshop/games/{game}/sources",
+  "POST /api/v1/workshop/imports/{id}/install", "GET /api/v1/workshop/sources", "GET /api/v1/workshop/browse", "GET /api/v1/workshop/browse/entry", "PUT /api/v1/workshop/sources/{sourceKey}/sharing", "GET+PUT /api/v1/workshop/games/{game}/sources",
   "POST /api/v1/workshop/imports/{id}/parts", "GET /api/v1/workshop/creatures/{id}", "GET /api/scaling", "POST /api/scaling/preview", "GET /api/scaling/kept/{key}", "GET+POST /api/v1/workshop/export", "GET /api/v1/workshop/rooms",
   "POST /api/v1/workshop/rooms/export", "GET+POST /api/v1/workshop/creators", "DELETE /api/v1/workshop/creators/{id}",
   "POST /api/v1/workshop/submissions/{id}/import", "POST /api/v1/workshop/submissions/{id}/answer", "GET+POST /api/v1/workshop/inbox",
