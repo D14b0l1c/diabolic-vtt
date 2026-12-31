@@ -111,7 +111,12 @@ function joinButton(role, direct) {
   if (typed) return go(typed, typed === localStorage.getItem("dvtt-guest"));
   fetch("/api/guest-name").then(r => (r.ok ? r.text() : "")).catch(() => "").then(n => go(n.trim() || "Adventurer", true));
 }
-document.querySelectorAll("#join .row button[data-role]").forEach(b => b.onclick = () => (b.dataset.role === "player" && typeof Play === "object" ? Play.open() : joinButton(b.dataset.role, false)));
+// Join as DM puts the player's choice away first (Start a campaign, Join a game): it would stay above the DM's dashboard.
+document.querySelectorAll("#join .row button[data-role]").forEach(b => b.onclick = () => {
+  if (b.dataset.role === "player" && typeof Play === "object") return Play.open();
+  if (b.dataset.role === "dm" && typeof Play === "object" && !Play.close()) return; // a campaign is being started for a player: wait for it
+  joinButton(b.dataset.role, false);
+});
 // Enter in the name or join code field joins as a player, as Join as Player does (not in the protected game's code or
 // passphrase field, which is the DM's too)
 for (const f of ["#name", "#joinCode"]) $(f).addEventListener("keydown", e => {
@@ -188,7 +193,9 @@ const Play = (() => {
   $("#playEnter").onclick = enter;
   $("#playCampaigns").onclick = e => { const b = e.target.closest("button[data-ref]"); if (b && !b.disabled) start(b.dataset.ref, b.textContent); };
   box.querySelectorAll("[data-play-back]").forEach(b => { b.onclick = () => { say(""); show("pick"); }; });
-  return { open, join, order, joining: () => !box.hidden && !box.querySelector('[data-play="join"]').hidden };
+  // the choice is put away, with what it said; false while a game is being made, which is not broken off
+  function close() { if (busy) return false; if (!box.hidden) { say(""); show(""); } return true; }
+  return { open, close, join, order, joining: () => !box.hidden && !box.querySelector('[data-play="join"]').hidden };
 })();
 // this browser, so the server can tell a guest's own screens (a reconnect, a second tab) from somebody else's
 function deviceId() {

@@ -49,6 +49,11 @@ test("Continue on Home goes straight into the open game only on its DM's own scr
   assert.match(page, /dvtt-game-keys/);
 });
 
+test("going to another section puts the player's choice away", () => {
+  const page = fs.readFileSync(path.join(__dirname, "..", "client", "shell", "sections.js"), "utf8");
+  assert.match(page, /if \(by && next !== view && typeof Play === "object" && Play && Play\.close\) Play\.close\(\);/);
+});
+
 test("Home lists the games played last, three at most, and never changes the list it was given", () => {
   const games = [{ id: "a", name: "A", lastPlayedAt: "2026-01-02T10:00:00Z" }, { id: "b", name: "B" }, { id: "c", name: "C", lastPlayedAt: "2026-03-01T10:00:00Z", campaign: { title: "Halloween" } }, { id: "d", name: "D", lastPlayedAt: "2026-02-01T10:00:00Z" }];
   const was = JSON.stringify(games), out = Sections.lately(games);

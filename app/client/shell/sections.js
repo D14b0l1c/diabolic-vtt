@@ -139,6 +139,8 @@
       const next = ids.includes(to) ? to : "home";
       // Home has the join card as it is on arriving: an open dashboard is shut, as its Back does
       if (by && next === "home" && !dash.hidden) $("#dashBack").click();
+      // a person who goes to another section leaves the player's choice (Start a campaign, Join a game) behind: it is put away
+      if (by && next !== view && typeof Play === "object" && Play && Play.close) Play.close();
       if (by) { wantCreate = false; if (!dash.hidden && next === "create" && createPanel.hidden) tab("create").click(); else if (!dash.hidden && next === "play" && !createPanel.hidden) tab("start").click(); }
       view = next; paint();
       if (win.location.hash !== "#" + view && (view !== "home" || win.location.hash)) win.history.replaceState(null, "", "#" + view);
