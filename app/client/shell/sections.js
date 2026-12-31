@@ -31,14 +31,14 @@
   }
   // The saved games for Home, the last played first, three at most. One never played comes after those that were.
   function lately(games, n = 3) {
-    return [...(games || [])].sort((a, b) => String(b.lastPlayedAt || "").localeCompare(String(a.lastPlayedAt || ""))).slice(0, n)
+    return (games || []).filter(g => g.mode !== "authoring").sort((a, b) => String(b.lastPlayedAt || "").localeCompare(String(a.lastPlayedAt || ""))).slice(0, n)
       .map(g => ({ id: g.id, name: g.name, note: [(g.campaign && g.campaign.title) || "", g.lastPlayedAt ? "last played " + g.lastPlayedAt.slice(0, 10) : "not played yet"].filter(Boolean).join(", ") }));
   }
   // The address that opens this page as a screen that only watches: a player called TV, with no hero. A game that asks for a
   // code gets it from the link.
   function tvLink(pathname, code) {
     const c = String(code || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8);
-    return pathname + "?join=player&name=TV" + (c ? "&code=" + c : "");
+    return pathname + "?join=player&name=TV&screen=tv" + (c ? "&code=" + c : "");
   }
   // What Create offers, in the order of the approved plan: [title, what it is for, the present link that opens it]. Encounters
   // have no page of their own yet; items, spells, classes and races are made in the one Homebrew Builder.
@@ -103,15 +103,19 @@
       el("h2", { text: "Make something" }), el("p", { class: "hint", text: "Campaigns, maps, heroes, monsters and homebrew are made in Create, with or without a game." }), el("p", {}, el("a", { href: "#create", text: "Go to Create" })));
     // ----- Play -----
     const tv = el("a", { id: "uiTv", href: tvLink(win.location.pathname, ""), target: "_blank", rel: "noopener", text: "Open the game on this screen as a TV" });
+    // the open game's backups, one press away on its DM's screen: the game opens at its Settings tab with the backups in view
+    const backupsLine = el("p", { id: "uiBackupsLine", hidden: true }, button("Back up or restore the open game", () => goOn({ tab: "settings", show: "#gameBackups" }), { id: "uiBackups" }));
     const play = el("section", { class: "ui-part", "data-ui-view": "play" }, el("h2", { text: "A screen that only watches" }),
       el("p", { class: "hint", text: "For a TV or a second screen at the table: it shows the map and the story, and has no hero. It opens in a new tab." }), el("p", {}, tv),
-      el("h2", { text: "Players and backups" }), el("p", { class: "hint", id: "uiInGame", text: "Who is in a game is shown in the game itself: Menu, then Characters. A game's backups (back up now, restore, save as a file) are in the game too, for its DM: Menu, then Settings." }));
+      el("h2", { text: "Players and backups" }), el("p", { class: "hint", id: "uiInGame", text: "Who is in a game is shown in the game itself: Menu, then Characters. A game's backups (back up now, restore, save as a file) are kept with the game, for its DM: Menu, then Settings. On the screen of the open game's DM a button here leads straight to them." }), backupsLine);
     // ----- Create -----
+    // the campaigns' own page, beside a running game, where the server has it (it says so with the open game)
+    const campaignPage = el("p", { id: "uiCampaignPage", hidden: true }, el("a", { href: "/campaign.html", text: "Make or change a campaign on its own page" }), el("span", { class: "hint", text: " The open game goes on meanwhile." }));
     const campaigns = button("Open campaigns", () => { if (dash.hidden) { wantCreate = true; dmButton.click(); } else tab("create").click(); }, { id: "uiCampaigns", class: "go" });
     const off = () => el("p", { class: "hint ui-off", text: "Not switched on on this server." });
     const entry = (title, line, thing, more) => el("div", { class: "ui-entry" }, el("h2", { text: title }), el("p", { class: "hint", text: line }), thing, more);
     const create = el("section", { class: "ui-part", "data-ui-view": "create" }, el("div", { id: "uiCreateWays", class: "ui-entries" }, CREATE.map(([title, line, what]) =>
-      what === "campaigns" ? entry(title, line, el("p", {}, campaigns)) : what ? entry(title, line, $(what), off()) : entry(title, line))));
+      what === "campaigns" ? entry(title, line, el("p", {}, campaigns), campaignPage) : what ? entry(title, line, $(what), off()) : entry(title, line))));
     // ----- Library and Settings: filled by shell/library.js and shell/about.js, each read when it is shown -----
     const library = el("section", { class: "ui-part", "data-ui-view": "library" }), settings = el("section", { class: "ui-part", "data-ui-view": "settings" }, $("#uiChoice"));
     const filled = {
@@ -179,7 +183,13 @@
       const now = doc.body.classList.contains("dm") && win.Dashboard && win.Dashboard.running && win.Dashboard.running();
       if (now && now.id) try { win.localStorage.setItem(DM_OF, now.id); } catch {}
     }).observe(doc.body, { attributes: true, attributeFilter: ["class"] });
-    function goOn() {
+    const mineId = () => {
+      let keys = null; try { keys = JSON.parse(win.localStorage.getItem("dvtt-game-keys") || "{}"); } catch {}
+      let was = ""; try { was = win.localStorage.getItem(DM_OF) || ""; } catch {}
+      return straightIn(openGame, keys, was);
+    };
+    function goOn(at) {
+      if (at && win.UiTable && win.UiTable.open) win.UiTable.open(at.tab, at.show);
       let keys = null; try { keys = JSON.parse(win.localStorage.getItem("dvtt-game-keys") || "{}"); } catch {}
       let was = ""; try { was = win.localStorage.getItem(DM_OF) || ""; } catch {}
       const id = straightIn(openGame, keys, was), mine = () => [...gamesList.querySelectorAll("[data-resume]")].find(b => b.dataset.resume === id);
@@ -196,7 +206,7 @@
       const ask = async (url, headers) => { try { const r = await win.fetch(url, { headers }); return r.ok ? await r.json() : null; } catch { return null; } };
       const h = {}; try { const pass = win.sessionStorage.getItem("dvtt-dm-key"); if (pass) h["x-dm-key"] = pass; } catch {}
       const [running, list] = await Promise.all([ask("/api/games/running"), ask("/api/games", h)]), games = (list && list.games) || [];
-      openGame = running; const line = continueLine(running, games); cont.textContent = line.text; contGo.textContent = line.button;
+      openGame = running; const line = continueLine(running, games); cont.textContent = line.text; contGo.textContent = line.button; backupsLine.hidden = !mineId(); campaignPage.hidden = !(running && running.campaignPage);
       const some = lately(games);
       latelyList.replaceChildren(...some.map(g => el("li", {}, el("span", { class: "ui-name", text: g.name }), el("span", { class: "hint ui-note", text: g.note }))));
       latelyBox.hidden = !some.length;
