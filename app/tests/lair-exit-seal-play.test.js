@@ -54,6 +54,9 @@ test("in a fight the way to the exit costs movement, and a foe left behind strik
  // 16 of the 30 feet are spent: 25 more are refused, 10 are not
  assert.match((await f.send({type:"move",id,x:.225,y:.525})).message,/^You can only move 10 more feet/);
  await f.send({type:"move",id,x:.475,y:.375});assert.ok(Math.abs(f.token("Hero A").y-.375)<1e-6);
+ // with 5 feet left the square inside the exit is out of reach: the hero stays where it stands
+ await f.put("Hero A",.475,.575);const last=await f.send({type:"move",id,x:.525,y:.575});assert.equal(last.message,MESSAGE);
+ assert.ok(Math.abs(f.token("Hero A").x-.475)<1e-6&&Math.abs(f.token("Hero A").y-.575)<1e-6,"not farther than it may go: "+f.token("Hero A").y);
 });
 test("unknown HP remains uncleared, removal clears it, and an ordinary door is not sealed",async t=>{
  const f=await fixture(t,{configuration:setup()});

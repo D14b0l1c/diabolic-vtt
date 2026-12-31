@@ -9358,7 +9358,8 @@ function act(a) {
         else {
           const sealed=!dm&&typeof sealedMove==="function"?sealedMove(t,to):null;
           // the hero walked there: the pull back leaves it beside the exit, and that walk costs movement and may be struck at like any other
-          if(sealed)Object.assign(to,sealed);
+          // (with too little movement left for that square, it stays where it stands)
+          if(sealed)Object.assign(to,typeof moveRefused==="function"&&moveRefused(t,sealed,who)?{x:t.x,y:t.y}:sealed);
           // what the move does in height (Phase 16B); a fall request goes to the DM's chat. The DM's drag sends the token along
           // as it goes (drag: true) and then where it is let go (dragged: true): the height is worked out once, from where it started.
           let start=null;
