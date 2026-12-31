@@ -37,9 +37,9 @@ page frame with their ids. `app.js` and `dashboard.js` still do everything; `she
 
 | Section | What it shows |
 |---|---|
-| **Home** | The banner, the name box and **Join as Player** and **Join as DM** as today, so joining takes no more presses. Under them the game that is open, with **Continue**, and the games played last. On the screen of the open game's DM (the browser that holds its DM key, or was its DM's screen last) **Continue** goes straight into the game; on any other screen it leads to Play. |
+| **Home** | The banner, the name box and **Join as Player** and **Join as DM** as today, so joining takes no more presses. Under them the game that is open, with **Continue**, and the games played last (sessions in which a campaign is made are left out). On the screen of the open game's DM (the browser that holds its DM key, or was its DM's screen last) **Continue** goes straight into the game; on any other screen it leads to Play. |
 | **Play** | The same join card. **Join as DM** opens the dashboard's **Start a game** and **Your games** together: start, resume, rename, duplicate and delete a game, its codes under More. A link opens a screen that only watches, for a TV. |
-| **Create** | Six entries: Campaigns (the dashboard's create and import part), Maps, Characters, Monsters, Encounters and Homebrew. Each builder's entry holds the present link to its page, and says so when the server has that builder switched off. Encounters says where they are made today. |
+| **Create** | Six entries: Campaigns (the dashboard's create and import part, and where the server has it the link to the campaigns' own page `/campaign.html`, beside the open game), Maps, Characters, Monsters, Encounters and Homebrew. Each builder's entry holds the present link to its page, and says so when the server has that builder switched off. Encounters says where they are made today. |
 | **Library** | Three lists, each with a search and the filters its data allows. **Rules**: the free rules by kind (spells, weapons, armor, items, magic items, conditions, feats), with the homebrew of the open game, each row with its source; the link to the SRD 5.1 PDF and its license. **Campaigns**: every campaign of the server, ready-made or one's own, draft or published; opening one leads to Create. **Made here**: the monsters, homebrew and maps of the builders' library, each with its source and license where the data has them; opening one leads to its builder. It reads only (`shell/library.js`). |
 | **Settings** | **This screen**: text size, reduce motion and **Back to the old screens**, kept in this browser. **People and access**: whether people sign in, who may open the DM's dashboard, one code for everybody. **The server**: version, how long it runs, saving, tools, builders, the API description. What is about the server is shown only, with the name of the `.env` line that changes it (`shell/about.js`). |
 
@@ -58,8 +58,15 @@ files and collections; **Settings** takes the settings of this screen, the game'
 panels are moved whole, with their ids, so nothing about the library or the server is left under Characters. A player's
 screen is as before.
 
+The link for a TV on Play opens the game with `screen=tv` in the address, and that screen only watches (`shell/table.js`):
+the map takes the whole screen; in a fight the turn strip stands above it, large, with whose turn it is; a story card that a
+hero's player is being told opens large, without its OK, and goes away by itself after the time it takes to read it aloud
+(between 10 and 90 seconds), which changes nothing for the players. Nothing to press shows. A move of the mouse, a touch or a
+key shows **Leave** for four seconds. The page's own parts do the work: its **Just watch on this screen** is pressed for it,
+and the DM's screen is never a TV. The old screens ignore `screen=tv`.
+
 Starting another game asks first, as before. Who is in a game and a game's backups need the DM's connection to that game, so
-they are in the game: who is online under Characters, the backups under Settings. The address names the section (`#play`), so a section can be linked.
+they are in the game: who is online under Characters, the backups under Settings. On the screen of the open game's DM, Play has **Back up or restore the open game**: it goes into the game as Continue does and opens the Settings tab at the backups (the server gives them only to the DM's connection, so they cannot be listed on the first screen itself). The address names the section (`#play`), so a section can be linked.
 
 ## When you add a panel or a control
 
