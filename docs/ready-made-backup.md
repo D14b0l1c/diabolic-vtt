@@ -85,6 +85,6 @@ Between sessions:
 2. Put the old `DVTT_IMAGE=` line back into `.env`.
 3. If the new version had opened your games, restore the backup from before the update into a new volume, as above. An older version may not be able to read games a newer one has saved.
 4. `docker compose up -d`. This starts the old image, which Docker still has unless you removed it.
-5. If the update changed campaigns, `sh dvtt rollback` (on Windows: `powershell -ExecutionPolicy Bypass -File .\dvtt.ps1 rollback`) puts the earlier ones back. If it changed none, it says that there is nothing to go back to, and that is all right.
+5. If the update changed campaigns, `sh dvtt rollback` (on Windows: `powershell -ExecutionPolicy Bypass -File .\dvtt.ps1 rollback`) puts the earlier ones back. If it changed none, leave this step out: `rollback` would undo your last change of campaigns before the update.
 
 What was played on the new version is not in the backup from before it. It stays in the old volume.
