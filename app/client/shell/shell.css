@@ -213,6 +213,12 @@ body.ui-new #uiActions button { flex: 0 0 auto; min-height: var(--target-player)
 body.ui-new #uiActions button[data-act=fight] { border-color: var(--accent); }
 /* where the menu is a drawer, its button stands above the bar while the drawer is shut; open, the drawer lies over the bar */
 body.ui-new.ui-seat:not(.drawer-open) #drawerBtn { bottom: calc(66px + env(safe-area-inset-bottom)); }
+/* With the menu drawn up on a phone or a tablet held upright, the bar stays in reach under it: the drawer and its button stand on the bar. */
+@media (max-width: 900px) {
+  body.ui-new.ui-seat #uiActions { position: relative; z-index: 13; }
+  body.ui-new.ui-seat aside#sidePanel { bottom: calc(var(--target-player) + 13px); padding-bottom: 10px; }
+  body.ui-new.ui-seat.drawer-open #drawerBtn { bottom: calc(62dvh + var(--target-player) + 21px); }
+}
 /* ---------- the TV: a screen that only watches (shell/table.js) ---------- */
 body.ui-new.ui-tv #sidePanel, body.ui-new.ui-tv .panel-grip, body.ui-new.ui-tv #drawerBtn, body.ui-new.ui-tv #menuShow, body.ui-new.ui-tv #heroAsk,
 body.ui-new.ui-tv #dock button, body.ui-new.ui-tv #whereNow, body.ui-new.ui-tv #selInfo, body.ui-new.ui-tv #roomJump, body.ui-new.ui-tv #tellCard button, body.ui-new.ui-tv #initBar button, body.ui-new.ui-tv #initBar input { display: none !important; }
