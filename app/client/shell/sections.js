@@ -105,18 +105,19 @@
     const tv = el("a", { id: "uiTv", href: tvLink(win.location.pathname, ""), target: "_blank", rel: "noopener", text: "Open the game on this screen as a TV" });
     const play = el("section", { class: "ui-part", "data-ui-view": "play" }, el("h2", { text: "A screen that only watches" }),
       el("p", { class: "hint", text: "For a TV or a second screen at the table: it shows the map and the story, and has no hero. It opens in a new tab." }), el("p", {}, tv),
-      el("h2", { text: "Players and backups" }), el("p", { class: "hint", id: "uiInGame", text: "Who is in a game, and a game's backups (back up now, restore, save as a file), belong to the game that is open. For now they are in the game itself: Menu, then Characters. They come here with the new table." }));
+      el("h2", { text: "Players and backups" }), el("p", { class: "hint", id: "uiInGame", text: "Who is in a game is shown in the game itself: Menu, then Characters. A game's backups (back up now, restore, save as a file) are in the game too, for its DM: Menu, then Settings." }));
     // ----- Create -----
     const campaigns = button("Open campaigns", () => { if (dash.hidden) { wantCreate = true; dmButton.click(); } else tab("create").click(); }, { id: "uiCampaigns", class: "go" });
     const off = () => el("p", { class: "hint ui-off", text: "Not switched on on this server." });
     const entry = (title, line, thing, more) => el("div", { class: "ui-entry" }, el("h2", { text: title }), el("p", { class: "hint", text: line }), thing, more);
     const create = el("section", { class: "ui-part", "data-ui-view": "create" }, el("div", { id: "uiCreateWays", class: "ui-entries" }, CREATE.map(([title, line, what]) =>
       what === "campaigns" ? entry(title, line, el("p", {}, campaigns)) : what ? entry(title, line, $(what), off()) : entry(title, line))));
-    // ----- Library and Settings: still where they were -----
-    const library = el("section", { class: "ui-part", "data-ui-view": "library" }, el("p", { text: "The Library is being built." }),
-      el("p", { class: "hint", text: "Until then: rulebooks, your homebrew and packages are in a game, under Menu, Characters. Campaigns are under Create." }), el("p", {}, el("a", { href: "#create", text: "Go to Create" })));
-    const settings = el("section", { class: "ui-part", "data-ui-view": "settings" }, el("h2", { text: "This screen" }), $("#uiChoice"),
-      el("h2", { text: "People, access and the server" }), el("p", { class: "hint", text: "Being built. Until then: sign-ins and the settings of this screen are in a game, under Menu. The server's own settings are in its .env file." }));
+    // ----- Library and Settings: filled by shell/library.js and shell/about.js, each read when it is shown -----
+    const library = el("section", { class: "ui-part", "data-ui-view": "library" }), settings = el("section", { class: "ui-part", "data-ui-view": "settings" }, $("#uiChoice"));
+    const filled = {
+      library: win.UiLibrary ? win.UiLibrary.mount(library, doc, win, Parts, () => { go("create", true); campaigns.click(); }) : null,
+      settings: win.UiAbout ? win.UiAbout.mount(settings, doc, win, Parts) : null
+    };
     const parts = [home, play, create, library, settings];
 
     frame.main.append(card, home, play, create, library, settings);
@@ -143,6 +144,7 @@
       if (by && next !== view && typeof Play === "object" && Play && Play.close) Play.close();
       if (by) { wantCreate = false; if (!dash.hidden && next === "create" && createPanel.hidden) tab("create").click(); else if (!dash.hidden && next === "play" && !createPanel.hidden) tab("start").click(); }
       view = next; paint();
+      if (filled[view]) filled[view].show();
       if (win.location.hash !== "#" + view && (view !== "home" || win.location.hash)) win.history.replaceState(null, "", "#" + view);
     }
     // the dashboard opened, shut or changed its tab: the section follows it

@@ -30,6 +30,7 @@ const CampaignHeroes = require("./engine/campaign-heroes.js"); // the ready-made
 const HeroFile = require("./engine/hero-file.js"); // a hero as a file for another server (docs/hero-files.md)
 const Workshop = require("./engine/workshop.js");
 const WorkshopLibrary = require("./engine/workshop-library.js");
+const HomebrewPictures = require("./engine/homebrew-pictures.js");
 const HomebrewKinds = require("./engine/homebrew-kinds.js");
 const HomebrewFields = require("./engine/homebrew-fields.js");
 const ImportStaging = require("./engine/import-staging.js");
@@ -120,6 +121,8 @@ const UPLOAD_BYTES_LIMIT = positiveLimit(process.env.UPLOAD_BYTES_LIMIT, 250e6);
 const PROFILES = path.join(__dirname, "monster-profiles");
 const SRD = path.join(__dirname, "catalogs", "srd-5.1"); // System Reference Document 5.1 (CC BY 4.0): the free rules and catalogs
 const BOOKS = path.resolve(process.env.BOOKS_DIR || "/books"); // optional read-only rulebook PDFs (never in the repo)
+// the community homebrew's folder (homebrew/ of the repository; /homebrew in the container): its creators' pictures, when it is there
+const homebrewPictures = HomebrewPictures.create({ dir: path.resolve(process.env.HOMEBREW_DIR || path.join(__dirname, "..", "homebrew")), warn: m => console.warn(m) });
 // Optional DM-only local AI (Ollama). Off unless OLLAMA_URL is set; see docs/local-ai-walkthrough.md.
 const localAi = LocalAi.create({ env: process.env });
 // ---------- playing from the database (docs/engineering/sqlite-foundation.md) ----------
@@ -178,6 +181,7 @@ function inTurn(req, res, p, sent, work) {
   const other = () => {
     let id = (p.match(/^\/api\/games\/([^/]+)/) || [])[1];
     if (p === "/api/join" && sent) try { id = (library.byCode(JSON.parse(sent).code) || {}).id; } catch {}
+    if (/^\/api\/creator(\/|$)/.test(p)) try { id = new URL(req.url, "http://x").searchParams.get("session") || id; } catch {} // a Create session that is not open (Beside a game)
     if (id === GAME_ID && /\/delete$/.test(p)) id = library.ROOT_ID; // the open game is closed first, and the first one opens
     if (p === "/api/games" && req.method === "GET" && !fs.existsSync(CONTENT_DIR)) id = library.ROOT_ID; // the list asks whether the first game holds heroes
     return id && id !== GAME_ID && GameLibrary.GAME_ID.test(id) ? id : "";
@@ -1765,6 +1769,20 @@ function rulesCatalogRoute(p, query) {
   if (!RulesCatalog.KINDS.includes(kind)) return [400, { error: { code: "UNKNOWN_KIND", message: "Unknown kind" } }];
   return [200, { kind, options: cat.list(kind, { role, text: query.get("text") === "own" ? "own" : query.get("text") === "1", replaced: query.get("replaced") === "1" }) }];
 }
+// GET /api/homebrew-pictures: the pictures of an entry of the community homebrew, or of a copy of one, and whose they are (engine/homebrew-pictures.js).
+//   id     a key of the rules lists, or of the DM's monster list (the DM's only)
+//   item   the name of a thing a hero carries: what the game's homebrew says about it, too
+//   post   a text that names its original post, with name
+function homebrewPicturesRoute(query, dm) {
+  const role = dm ? "dm" : "player", id = String(query.get("id") || "").slice(0, 200), item = clean(query.get("item"), 120).toLowerCase(), set = e => homebrewPictures.of(e.key || e.id) || homebrewPictures.byPost(e.text ?? e.note, e.name);
+  if (query.get("post")) return { set: homebrewPictures.byPost(query.get("post").slice(0, 20000), clean(query.get("name"), 120)) };
+  if (item) {
+    const e = ["magic-item", "weapon", "armor", "item"].flatMap(k => rulesCatalog().list(k, { role, text: true })).find(o => o.source === "homebrew" && o.name.toLowerCase() === item);
+    return e ? { set: set(e), text: e.text || "" } : { set: null };
+  }
+  if (/^[0-9a-f]{32}$/.test(id)) { const c = dm ? homebrewKept(id) || gameCreatures().find(c => c.id === id) : null; return { set: c ? set(c) : null }; }
+  return { set: homebrewPictures.of(id) || set(rulesCatalog().get(id, { role }) || {}) };
+}
 try { rulesCatalog(); } catch (e) { console.error("rules catalog unavailable", e.message); } // report a bad campaign pack at start
 // What the derived-sheet engine reads for a sheet with a build: the SRD files as they are, plus the campaign's and the table's
 // own entries (DM-only ones too: an item the DM handed out still counts). Rebuilt when the rules catalog is.
@@ -2027,6 +2045,8 @@ function grantFiles(g) {
     const text = b.manuscript ? enc(b.manuscript) : null;
     return { name: b.title, cover: enc(b.cover), ...(text ? { text, ...embedded(text) } : {}) };
   }
+  const made = g.kind === "picture" && typeof homebrewPictures !== "undefined" ? homebrewPictures.at(g.ref) : null; // a creator's: never without whose it is
+  if (made) return { name: made.name, pictures: [g.ref], words: made.credit };
   if (g.kind === "picture") { const p = campaignPicture(g.ref); return p ? { name: pictureName(p), pictures: [p.url] } : null; }
   // a story told at the table (ref "<npc>|<event id>"), a line the DM answered with (ref "<npc>\n<words>") and a pinned
   // note a player opened (ref "<title>\n<note>")
@@ -2107,10 +2127,10 @@ function grantedRoute(res, p) {
   const item = p.match(/^\/granted\/([a-f0-9]{48})\/item\.[a-z]+$/), held = item && heldCards().find(x => x.token === item[1] && x.card.art);
   if (held) return sendFile(res, safeJoin(CONTENT, held.card.art), { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" });
   const thing = p.match(/^\/granted\/([a-f0-9]{48})\/t(\d{1,2})\.[a-z]+$/), shown = thing && typeof thingPicture === "function" ? thingPicture(thing[1], Number(thing[2])) : null;
-  if (shown) return sendFile(res, safeJoin(CONTENT, shown.slice(9).split("/").map(decodeURIComponent).join("/")), { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" });
+  if (shown) return sendFile(res, (homebrewPictures.at(shown) || {}).file || safeJoin(CONTENT, shown.slice(9).split("/").map(decodeURIComponent).join("/")), { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" });
   const m = p.match(/^\/granted\/([a-f0-9]{48})\/(cover|text|p\d{1,2})\.[a-z]+$/), g = m && grantsList().find(x => x.token === m[1]), f = g && grantFiles(g);
   const url = f && (m[2] === "cover" ? f.cover : m[2] === "text" ? f.text : (f.pictures || [])[Number(m[2].slice(1))]);
-  let file = null; try { file = url ? safeJoin(CONTENT, url.slice(9).split("/").map(decodeURIComponent).join("/")) : null; } catch {}
+  let file = null; try { file = url ? (homebrewPictures.at(url) || {}).file || safeJoin(CONTENT, url.slice(9).split("/").map(decodeURIComponent).join("/")) : null; } catch {}
   if (!file) { res.writeHead(404); return res.end("not found"); }
   return sendFile(res, file, { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" });
 }
@@ -14124,6 +14144,11 @@ function route(req, res, url, p) {
     try { [status, out] = rulesCatalogRoute(p, url.searchParams); } catch (e) { console.error(e); [status, out] = [500, { error: { code: "RULES_UNAVAILABLE", message: "Rules catalog unavailable" } }]; }
     res.writeHead(status, { "Content-Type": "application/json", "Cache-Control": "no-store" }); return res.end(JSON.stringify(out));
   }
+  if (p === "/api/homebrew-pictures") {
+    if (req.method !== "GET") { res.setHeader("Allow", "GET"); return v1Error(res, 405, "METHOD_NOT_ALLOWED", "Use GET."); }
+    try { return v1Json(res, 200, homebrewPicturesRoute(url.searchParams, mapDM(req))); } catch (e) { console.error(e); return v1Error(res, 500, "SERVER", "The pictures could not be looked up."); }
+  }
+  if (p.startsWith(HomebrewPictures.BASE)) { const made = homebrewPictures.at(p); if (!made) { res.writeHead(404); return res.end("not found"); } return sendFile(res, made.file, { "X-Content-Type-Options": "nosniff", "Cache-Control": "private, max-age=86400" }); }
   if (p.startsWith("/granted/")) return grantedRoute(res, p);
   if (p === "/engine/map-grid.js") return sendFile(res,path.join(__dirname,"engine","map-grid.js"));
   if (p === "/engine/monster-statblock.js") return sendFile(res,path.join(__dirname,"engine","monster-statblock.js")); // the Creator's page reads and previews a stat block with the server's own engine
@@ -15519,7 +15544,7 @@ function dashboardRoute(req, res, url, p) {
   if (p === "/api/games/running") {
     if (req.method !== "GET") return refuse(405, "METHOD_NOT_ALLOWED", "Use GET.");
     const g = runningGame();
-    return json(200, { id: g.id, name: g.name, title: TITLE, mode: g.mode, needsCode: g.layout !== "root", dmProtected: !!g.dmKeyHash || !!process.env.DM_PASSPHRASE, oneCode: ONE_CODE, ...(BUILDERS ? { builders: true } : {}), ...(MAP_BUILDER && TOOLS_ON.has("maps") ? { mapBuilder: true } : {}), ...(PROTECTED ? { session: true } : {}) }); // Phase 10: session: the DM's signed-in session is the DM's authority (protected mode)
+    return json(200, { id: g.id, name: g.name, title: TITLE, mode: g.mode, needsCode: g.layout !== "root", dmProtected: !!g.dmKeyHash || !!process.env.DM_PASSPHRASE, oneCode: ONE_CODE, ...(BUILDERS && TOOLS_ON.has("creator") ? { campaignPage: true } : {}), ...(BUILDERS ? { builders: true } : {}), ...(MAP_BUILDER && TOOLS_ON.has("maps") ? { mapBuilder: true } : {}), ...(PROTECTED ? { session: true } : {}) }); // Phase 10: session: the DM's signed-in session is the DM's authority (protected mode)
   }
   // A player's code: which game it is and whether that game is the one running now.
   if (p === "/api/join") {
@@ -15565,12 +15590,22 @@ function dashboardRoute(req, res, url, p) {
       const c = typeof input.campaign === "string" ? library.campaign(input.campaign) : null;
       if (!c) return refuse(404, "NO_CAMPAIGN", "There is no campaign " + clean(input.campaign, 100) + " in the library.");
       const mode = input.mode === "authoring" ? "authoring" : "play";
+      if (input.open === false && mode !== "authoring") return refuse(400, "BAD_REQUEST", "Only a Create session can be made without opening it.");
       if (mode === "authoring" && c.kind !== "custom") return refuse(409, "READ_ONLY_CAMPAIGN", "Only a custom campaign can be edited. A prebuilt or mounted campaign is read-only.");
       if (mode === "play" && c.status === "draft") return refuse(409, "DRAFT_CAMPAIGN", "This campaign has not been saved to the library yet. Open it in Create and use Save to library first.");
-      if (!mayLeaveRunningGame(req, url) && !(mode === "play" && tableIdle(req, url))) return refuse(409, "GAME_IN_PROGRESS", "A game is being played. Only its DM can leave it for another.");
-      const seated = seatedDM(req, url); if (seated) return refuse(409, "DM_SEATED", seatTaken(seated));
+      // open: false: a Create session that is made and not opened (docs/campaign-creator.md, Beside a game). The game that is open stays
+      // open and nobody is sent away, so nothing of it is asked for: only the dashboard's authority, and never a player's screen.
+      const beside = input.open === false;
+      if (beside) {
+        if (!BUILDERS) return refuse(404, "BUILDERS_OFF", "The builders are switched off on this server. BUILDERS=1 turns them on.");
+        const from = senderConnection(req); if (from && !from.dm) return refuse(403, "DM_REQUIRED", "Only the DM can make a campaign.");
+      } else {
+        if (!mayLeaveRunningGame(req, url) && !(mode === "play" && tableIdle(req, url))) return refuse(409, "GAME_IN_PROGRESS", "A game is being played. Only its DM can leave it for another.");
+        const seated = seatedDM(req, url); if (seated) return refuse(409, "DM_SEATED", seatTaken(seated));
+      }
       const off = mode === "authoring" && toolOff(p); if (off) return refuse(off.status, off.code, off.message);
       const { game, dmKey } = library.createGame({ campaignRef: c.ref, name: input.name, mode, openDm: input.by === "player" });
+      if (beside) return json(201, { game: GameLibrary.publicGame(library.game(game.id), { withCode: true }), open: false, ...(PROTECTED ? {} : { dmKey }) });
       try { useGame(game); }
       catch (e) {
         // nobody has been given this game's DM key, so it is not kept: starting again makes a new one
@@ -15602,16 +15637,22 @@ function dashboardRoute(req, res, url, p) {
     if (!dmOfGame(req, url, g)) return refuse(403, "DM_KEY_REQUIRED", "Saving to the library needs this game's DM key.");
     const off = toolOff("/api/games/{id}/save-to-library"); if (off) return refuse(off.status, off.code, off.message);
     if (g.mode !== "authoring") return refuse(409, "NOT_AUTHORING", "Only a Create session can save to the library. A played game never changes its campaign.");
-    if (g.id !== GAME_ID) return refuse(409, "NOT_RUNNING", "Resume this Create session first.");
+    const away = g.id !== GAME_ID; // not the open game: saved from its folder, and the open game is neither read nor told (Beside a game)
+    if (away && !BUILDERS) return refuse(409, "NOT_RUNNING", "Resume this Create session first.");
     const c = library.campaign(g.campaign.ref);
     if (!c || c.kind !== "custom") return refuse(409, "READ_ONLY_CAMPAIGN", "Only a custom campaign can be saved to the library.");
+    let from = null;
+    if (away) { try { from = sessionAway(g); } catch (e) { if (e.refused) return refuse(e.status, e.code, e.message); throw e; } }
     let out;
-    try { out = CampaignExport.exportCampaign({ base: CONTENT, gameDir: GAME_DIR, target: c.dir, state, expectVersion: g.campaign.templateVersion ?? 0, startedAs: g.campaign.title, drawings: drawingsToLibrary(), things: thingsByHand(), ...(PLAY && publishTurn(g.id, c.id)) }); }
+    try {
+      out = CampaignExport.exportCampaign(away ? { base: from.dir, gameDir: library.gameDir(g), target: c.dir, state: from.state, expectVersion: g.campaign.templateVersion ?? 0, startedAs: g.campaign.title, ...(PLAY && publishTurn(g.id, c.id)) }
+        : { base: CONTENT, gameDir: GAME_DIR, target: c.dir, state, expectVersion: g.campaign.templateVersion ?? 0, startedAs: g.campaign.title, drawings: drawingsToLibrary(), things: thingsByHand(), ...(PLAY && publishTurn(g.id, c.id)) });
+    }
     catch (e) {
       if (e.code === "TEMPLATE_CHANGED") return refuse(409, "TEMPLATE_CHANGED", e.message);
       console.error("Save to library failed", e); return refuse(500, "SAVE_FAILED", "The campaign could not be saved (" + e.message + "). The library is as it was.");
     }
-    library.repin(g.id, out.templateVersion, MANIFEST && MANIFEST.title);
+    library.repin(g.id, out.templateVersion, away ? from.title : MANIFEST && MANIFEST.title);
     console.log("Campaign " + c.ref + " saved to the library as version " + out.templateVersion + ".");
     return json(200, { campaign: GameLibrary.publicCampaign(library.campaign(c.ref)), ...out });
   }
@@ -15945,8 +15986,51 @@ function creatorChanged() {
   if (campaignHomebrew() !== brew) tellHomebrew();
   try { broadcastCatalog(); } catch (e) { console.error("Catalog broadcast failed", e); }
 }
+// ----- beside a game (docs/campaign-creator.md, Beside a game) -----
+// A Create session that is not the open game is worked on in its own folder: ?session=<game id> on the Creator's routes, and Save to
+// library. Nothing of it is kept in memory, the open game is neither read nor changed, and none of its screens is told. Only with
+// BUILDERS=1; without it, and for the open game, every route is as it always was.
+const awayRefusal = (status, code, message) => Object.assign(new Error(message), { refused: true, status, code });
+const NEEDS_TABLE = "This part needs the map on the screen. Open the session at the table for it.";
+// Who may: whoever may use the dashboard and is the DM of that session; never a player's screen. Answers its record, or throws a refusal.
+function awaySession(req, url, id) {
+  if (!BUILDERS) throw awayRefusal(404, "BUILDERS_OFF", "The builders are switched off on this server. BUILDERS=1 turns them on.");
+  const from = senderConnection(req); if (from && !from.dm) throw awayRefusal(403, "DM_REQUIRED", "Only the DM can use the Campaign Creator.");
+  if (!dashboardAllowed(req)) throw awayRefusal(...dashboardRefusal(req));
+  const rec = typeof id === "string" && /^g-[a-z0-9]{10}$/.test(id) ? library.game(id) : null;
+  if (!rec) throw awayRefusal(404, "NO_GAME", "There is no such Create session.");
+  if (rec.mode !== "authoring") throw awayRefusal(409, "NOT_AUTHORING", "Only a Create session can be worked on while it is not open. A game is changed while it is played.");
+  if (!dmOfGame(req, url, rec)) throw awayRefusal(403, "DM_KEY_REQUIRED", "This needs the Create session's DM key.");
+  return rec;
+}
+// What Save to library needs of a session that is not open: its folder, its title, and its saved game. One that was never at the table
+// has none (state null): what its campaign starts a game with then stays as it is. What only the table can write down is not left out
+// without a word: such a session is saved at the table.
+function sessionAway(rec) {
+  const dir = library.contentDir(rec);
+  let title = ""; try { title = (CampaignManifest.loadManifest(dir, () => {}) || {}).title || ""; } catch {}
+  if (!gameStates.exists(rec.id)) return { dir, title, state: null };
+  const saved = gameStates.peek(rec.id);
+  if (!saved || typeof saved !== "object") throw awayRefusal(409, "NEEDS_TABLE", "This session's saved game cannot be read here. Open the session at the table and save it there.");
+  const byHand = saved.things && typeof saved.things === "object" && Object.keys(saved.things).length > 0;
+  if (byHand || (mapDrafts && mapDrafts.adopted(rec.id).length)) throw awayRefusal(409, "NEEDS_TABLE", "This session has " + (byHand ? "things put on its maps by hand" : "rooms being drawn") + ", which are written down at the table. Open the session at the table and save it there.");
+  return { dir, title, state: saved };
+}
+// The maps a campaign's folder has, by name: enough for the Creator's list and its check. Their setups are in content/map-configs.
+function awayMaps(dir, gameDir) {
+  let own = []; try { own = fs.readdirSync(path.join(gameDir, "map-uploads")).filter(f => /^[a-f0-9]{24}-.+\.(png|jpg|webp)$/.test(f)).sort(); } catch {}
+  let files = []; try { files = fs.readdirSync(path.join(dir, "Lairs", "images")).filter(f => / map\.(png|jpe?g|webp|gif)$/i.test(f)).sort(); } catch {}
+  return files.map(f => { const url = "/content/" + encodeURI("Lairs/images/" + f); let setup = false; try { setup = fs.existsSync(path.join(dir, "content", "map-configs", MapConfiguration.campaignFilename(url))); } catch {}
+    return { name: f.replace(/ map\.\w+$/i, ""), url, uploaded: false, setup }; })
+    .concat(own.map(f => ({ name: f.replace(/^[a-f0-9]{24}-/, "").replace(/\.\w+$/, ""), url: "/map-uploads/" + encodeURIComponent(f), uploaded: true, setup: false }))); // those it got at the table
+}
 function creatorRoute(req, res, url, p) {
   const json = (status, out) => v1Json(res, status, out), refuse = (status, code, message) => v1Error(res, status, code, message);
+  const named = url.searchParams.get("session");
+  if (named !== null && named !== GAME_ID) {
+    let rec; try { rec = awaySession(req, url, named); } catch (e) { if (e.refused) return refuse(e.status, e.code, e.message); throw e; }
+    return creatorAway(req, res, url, p, rec);
+  }
   if (!mapDM(req)) return refuse(403, "DM_REQUIRED", "Only the DM can use the Campaign Creator.");
   // A game being played has its own copy of its campaign (library.contentDir), so the DM can add to it and change it there too: the
   // campaign in the library and its other games stay as they are. The server's first game reads the mounted campaign itself.
@@ -15999,6 +16083,59 @@ function creatorRoute(req, res, url, p) {
     }, r => fail(r, 413, "TOO_LARGE", "A picture may be at most " + mb(Creator.LIMITS.tokenBytes) + " MB."));
   }
   if (p === "/api/creator/library") return intoLibrary(req, res, url, { json, refuse, guard });
+  return refuse(404, "NOT_FOUND", "Not found.");
+}
+// The Creator's routes for a session that is not open: the same file work, in that session's folder. What reads the open game's maps or
+// what stands on them (the maps' own step, placing, the things of Try Something Cool) answers NEEDS_TABLE.
+function creatorAway(req, res, url, p, rec) {
+  const json = (status, out) => v1Json(res, status, out), refuse = (status, code, message) => v1Error(res, status, code, message);
+  const dir = library.contentDir(rec);
+  const unwritten = CampaignManifest.unwritten({ id: rec.campaign.ref.split("/").pop(), title: rec.campaign.title || "Campaign", schemaVersion: GameLibrary.SCHEMA_VERSION });
+  const guard = fn => { try { return fn(); } catch (e) { if (e instanceof Creator.CreatorError) return refuse(e.status, e.code, e.message); if (e.refused) return refuse(e.status, e.code, e.message); console.error("Creator request failed", e); return refuse(500, "SERVER", "The server could not do that. Its log says why."); } };
+  // the session may have been opened at the table, or deleted, while the request's body arrived: then nothing is written
+  const still = () => { const now = library.game(rec.id); if (!now || now.mode !== "authoring") throw awayRefusal(404, "NO_GAME", "There is no such Create session any more."); if (rec.id === GAME_ID) throw awayRefusal(409, "GAME_CHANGED", "This session was opened at the table meanwhile. Nothing was changed: try again."); };
+  const post = (fn, bytes = CREATOR_JSON_BYTES) => req.method !== "POST" ? refuse(405, "METHOD_NOT_ALLOWED", "Use POST.") : body(req, res, bytes, b => {
+    let input; try { input = JSON.parse(b.toString("utf8") || "{}"); if (!input || typeof input !== "object" || Array.isArray(input)) throw 0; } catch { return refuse(400, "BAD_REQUEST", "The request could not be read."); }
+    guard(() => { still(); return json(200, fn(input)); });
+  });
+  const get = fn => req.method === "GET" ? guard(() => json(200, fn())) : refuse(405, "METHOD_NOT_ALLOWED", "Use GET.");
+  const saved = () => gameStates.peek(rec.id) || {}, tokens = () => (Array.isArray(saved().tokens) ? saved().tokens : []).filter(t => t && typeof t === "object");
+  if (p === "/api/creator") return get(() => ({
+    campaign: Creator.getSettings(dir, unwritten), creatures: Creator.listCreatures(dir), pictures: Creator.listPictures(dir), handouts: Creator.listHandouts(dir), events: Creator.listEvents(dir),
+    goals: Creator.listGoals(dir), rules: Creator.listRules(dir), ruleForm: Creator.RULE_FORM, maps: awayMaps(dir, library.gameDir(rec)), away: true, placed: tokens().filter(t => t.kind === "monster" || t.kind === "npc").length,
+    limits: { picture: Creator.LIMITS.tokenBytes, map: 20e6, pack: Creator.LIMITS.packBytes, creatures: Creator.LIMITS.creatures, handouts: Creator.LIMITS.handouts }, packBytes: Creator.folderBytes(dir),
+  }));
+  // a file of the session's campaign, for its pictures on the page: the address is the one a game of it would use (/content/...)
+  if (p === "/api/creator/file") {
+    if (req.method !== "GET") return refuse(405, "METHOD_NOT_ALLOWED", "Use GET.");
+    const at = url.searchParams.get("at") || ""; let file = null;
+    try { file = at.startsWith("/content/") ? safeJoin(dir, decodeURIComponent(at.slice(9).replace(/[?#].*$/, ""))) : null; } catch {}
+    if (!file || !fs.existsSync(file) || !fs.statSync(file).isFile()) return refuse(404, "NOT_FOUND", "The campaign has no such file.");
+    return sendFile(res, file, { "X-Content-Type-Options": "nosniff", "Cache-Control": "no-store" });
+  }
+  if (p === "/api/creator/materials" || p === "/api/creator/improvised" || p === "/api/creator/library") return refuse(409, "NEEDS_TABLE", NEEDS_TABLE);
+  if (p === "/api/creator/validate") return get(() => Creator.validatePack(dir, { available: library.collections(), unwritten }));
+  if (p === "/api/creator/settings") return post(input => { Creator.putSettings(dir, input, unwritten); return { campaign: Creator.getSettings(dir, unwritten) }; });
+  if (p === "/api/creator/scaling") return post(input => Creator.putScaling(dir, input));
+  if (p === "/api/creator/creature") return post(input => ({ creature: Creator.putCreature(dir, input) }));
+  if (p === "/api/creator/monsters") return post(input => ({ creatures: Creator.putMonsters(dir, input) }), CREATOR_MONSTERS_BYTES);
+  if (p === "/api/creator/creature/remove") return post(input => Creator.removeCreature(dir, input, tokens().map(t => t.url))); // a picture a token still uses stays
+  if (p === "/api/creator/handout") return post(input => Creator.putHandout(dir, input, unwritten));
+  if (p === "/api/creator/handout/remove") return post(input => Creator.removeHandout(dir, input.name, unwritten));
+  if (p === "/api/creator/event") return post(input => ({ events: Creator.putEvent(dir, input) }));
+  if (p === "/api/creator/event/remove") return post(input => ({ events: Creator.removeEvent(dir, input) }));
+  if (p === "/api/creator/goal") return post(input => ({ goals: Creator.putGoal(dir, input) }));
+  if (p === "/api/creator/rule") return post(input => ({ rules: Creator.putRule(dir, input) }));
+  if (p === "/api/creator/rule/remove") return post(input => ({ rules: Creator.removeRule(dir, input) }));
+  if (p === "/api/creator/picture/remove") return post(input => Creator.removePicture(dir, input));
+  if (p === "/api/creator/picture") {
+    if (req.method !== "POST") return refuse(405, "METHOD_NOT_ALLOWED", "Use POST.");
+    return body(req, res, Creator.LIMITS.tokenBytes, b => {
+      const checked = checkTokenUpload(req.headers["content-type"], b);
+      if (!checked.ext) return refuse(checked.status, "BAD_PICTURE", checked.text);
+      guard(() => { still(); return json(200, Creator.putPicture(dir, { kind: url.searchParams.get("kind"), name: url.searchParams.get("name"), ext: checked.ext, bytes: b })); });
+    }, r => fail(r, 413, "TOO_LARGE", "A picture may be at most " + mb(Creator.LIMITS.tokenBytes) + " MB."));
+  }
   return refuse(404, "NOT_FOUND", "Not found.");
 }
 // What the DM made or changed in the game being played, for the campaign in the library (engine/campaign-send.js): GET says what differs,

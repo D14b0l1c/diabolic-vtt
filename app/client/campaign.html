@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Campaign Creator - Diabolic VTT</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="creator.css">
+<link rel="stylesheet" href="import-gaps.css">
+<link rel="stylesheet" href="monster-library.css">
+<link rel="stylesheet" href="scaling.css">
+</head>
+<body class="builder-page">
+<main id="campaignPage">
+  <p><a href="/">Back to the table</a></p>
+  <h1>Campaign Creator</h1>
+  <p id="cpIntro">Make a campaign here, or change one of yours. A game that is open stays open: nobody is sent away.</p>
+  <p id="cpMsg" role="status" tabindex="-1"></p>
+  <form id="cpKey" hidden><label>The DM passphrase <input id="cpPass" type="password" autocomplete="current-password"></label> <button>Open</button></form>
+  <section id="cpList" hidden>
+    <form id="cpNew" class="ch-top"><label>A new campaign, called <input id="cpTitle" maxlength="120" autocomplete="off" required></label> <button class="go">Make it</button></form>
+    <h2>Your campaigns</h2>
+    <p id="cpNone" class="hint" hidden>No campaign of your own yet. Give one a name above, or bring one in from a file on the first screen, under Create.</p>
+    <ul id="cpRows" class="ch-list"></ul>
+    <p class="hint">A campaign is worked on in a session of its own, which only you see. Save to library, in the last step, puts it where games are started from. Maps and placing monsters on them are done at the table.</p>
+  </section>
+  <button type="button" id="openCreator" hidden>Creator</button>
+  <button type="button" id="mapMaterials" hidden>Materials</button>
+  <button type="button" id="saveLibrary" hidden>Save to library</button>
+  <div id="creatorPanel" hidden></div>
+</main>
+<script src="/engine/rulesets.js"></script>
+<script src="/engine/creature-profiles.js"></script>
+<script src="/engine/monster-scaling.js"></script>
+<script src="/engine/encounter-spawn.js"></script>
+<script src="/engine/monster-statblock.js"></script>
+<script src="scaling-form.js"></script>
+<script src="import-gaps.js"></script>
+<script src="monster-builder.js"></script>
+<script src="monster-files.js"></script>
+<script src="campaign-flow.js"></script>
+<script src="campaign-host.js"></script>
+<script src="creator.js"></script>
+<script src="campaign-page.js"></script>
+</body>
+</html>

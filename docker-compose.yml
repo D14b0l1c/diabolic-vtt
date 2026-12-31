@@ -68,6 +68,8 @@ services:
       - diabolic-vtt-data:/data
       # optional: your own rulebook PDFs, shown in Party > Rulebooks (set DVTT_BOOKS in a local .env; never commit books)
       - ${DVTT_BOOKS:-./books}:/books:ro
+      # the community homebrew, for its creators' pictures; they are not in the image
+      - ${DVTT_HOMEBREW:-./homebrew}:/homebrew:ro
     labels:
       diabolic.game: "all"
       diabolic.title: "Diabolic VTT"

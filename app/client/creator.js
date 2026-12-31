@@ -62,7 +62,15 @@
   }
   const say = (t, isBad) => { note = t; bad = !!isBad; const n = $("#creatorNote"); if (n) { n.textContent = t; n.classList.toggle("bad", bad); } };
   // the panel can be opened in the moment before the server has greeted this screen: wait for the connection the routes ask for
-  async function load() { for (let i = 0; i < 100 && !connection; i++) await new Promise(r => setTimeout(r, 100)); data = await api("GET", "/api/creator"); materials = await api("GET", "/api/creator/materials"); }
+  // On the Creator's own page (campaign.html, campaign-host.js: CampaignHost) the campaign is that of a Create session that is not the open
+  // game (docs/campaign-creator.md, Beside a game): no screen of a game is behind it, and what needs the map on the screen is done at the table.
+  const away = () => typeof CampaignHost === "object";
+  async function load() {
+    if (away()) { data = await api("GET", "/api/creator"); materials = { maps: [], choices: {}, file: null }; return; }
+    for (let i = 0; i < 100 && !connection; i++) await new Promise(r => setTimeout(r, 100)); data = await api("GET", "/api/creator"); materials = await api("GET", "/api/creator/materials");
+  }
+  // a part that needs the map: what it is for, the maps there are, and the way to the table
+  const atTable = (what, list = "") => `<p>${esc(what)}</p>${list}<p class="hint">This part needs the map on the screen, so it is done at the table. Opening this campaign there closes the game that is open now. You are asked first, and that game is saved.</p><p><button type="button" data-act="toTable">Open it at the table</button></p>`;
   const input = (name, label, v = "", extra = "") => `<label>${esc(label)} <input name="${name}" value="${esc(v)}" ${extra}></label>`;
 
   function campaignTab() {
@@ -78,6 +86,7 @@
       <button>Save settings</button></form>`;
   }
   function mapsTab() {
+    if (away()) return atTable("Maps are where the heroes play: a picture with its grid, walls, doors and lights.", data.maps.length ? `<ul class="creator-list">${data.maps.map(m => `<li><span>${esc(m.name)} <small>${m.setup ? "set up" : "no setup yet"}</small></span></li>`).join("")}</ul>` : `<p class="hint">This campaign has no map yet. A game needs at least one.</p>`);
     return `<p class="hint">Upload a map picture (PNG, JPG or WebP, 20 MB at most), then set it up in the Map Builder: grid, walls, doors, lights and vision. The setup is saved with the campaign.</p>
       <details class="creator-help"><summary>Heights, stairs and flying</summary><p class="hint">A map picture is flat. For a ledge, a pit, stairs, a balcony or a bridge, open the map in the Map Builder and draw a terrain area with a height: Raised or sunken ground for solid higher or lower ground, Stairs or ramp for ground creatures walk up, an Underside for a balcony or bridge with room beneath it, and a Wall height for crates or a parapet that a creature up high looks over. Walking up stairs is ordinary movement; climbing a sheer edge costs one extra foot per foot; a drop of 10 ft or more asks you about fall damage. Flying heights are set on a token card in play. Players see only the ground under their own tokens. A flat map needs none of it.</p></details>
       ${has("mapBuilder") ? `<p class="hint">No picture? Draw or make a map on the <a href="/maps.html" target="_blank" rel="noopener">Map Builder's own page</a>, then add it here.</p>${libraryHtml("maps")}` : ""}
@@ -85,6 +94,7 @@
       <ul class="creator-list">${data.maps.map(m => `<li><span>${esc(m.name)} <small>${m.setup ? "set up in the Map Builder" : "no setup yet"}${m.uploaded ? "" : ", part of the campaign"}</small></span> <button class="mini" data-act="mapMaterials" data-name="${esc(m.name)}">Materials</button> <button class="mini" data-act="mapBuilder" data-url="${esc(m.url)}">Open in the Map Builder</button>${m.uploaded ? ` <button class="mini danger" data-act="mapDelete" data-url="${esc(m.url)}" data-name="${esc(m.name)}">Remove</button>` : ""}</li>`).join("") || "<li class=\"hint\">No map yet.</li>"}</ul>`;
   }
   function materialsTab() {
+    if (away()) return atTable("What belongs to each map: which monsters, events, books and items the DM's screen shows there.");
     if (!materials.maps.length) return `<p class="hint">Add a map first.</p>`;
     if (!materials.maps.includes(matMap)) matMap = materials.maps[0];
     const listed = !!(materials.file && materials.file.rooms[matMap]);
@@ -120,6 +130,7 @@
       <button class="mini danger" data-act="creatureDelete" data-role="${c.role}" data-name="${esc(c.name)}">Remove</button></li>`).join("") || `<li class="hint">None yet.</li>`}</ul>`;
   }
   function encounterTab() {
+    if (away()) return atTable("Put the monsters and people on a map, so that they wait there when a game starts." + (data.placed ? " " + data.placed + (data.placed === 1 ? " stands" : " stand") + " on the maps now." : ""));
     const scaling = `<h4>Monster scaling</h4><p class="hint">How strong monsters are and how many come, ${playing() ? "in this game" : "as every new game of this campaign starts with it"}. An encounter can also be rolled when the heroes get to a map: open the map, then Map encounter.</p><p><button type="button" data-scaling="settings">Monster scaling</button> <button type="button" data-scaling="encounter">Map encounter</button></p>`;
     if (!data.creatures.length || !data.maps.length) return `<p class="hint">An encounter puts creatures you made on a map. Add a map and at least one creature first.</p>${scaling}`;
     return `<form data-form="encounter"><p class="hint">Put a group of one creature on a map. It starts hidden${playing() ? "" : ", and a new game of the campaign starts with it there"}. Move the tokens on the map afterwards if you like.</p>
@@ -201,6 +212,7 @@
   async function playNow() {
     const c = data.campaign, ref = "custom/" + c.id, title = c.title;
     say("Saving " + title + "...");
+    if (away() && !await CampaignHost.mayStart(title)) return say("");
     const kept = await Dashboard.saveToLibrary(game); if (!kept.ok) return say(kept.text, true);
     const r = await fetch("/api/library/validate?ref=" + encodeURIComponent(ref), { headers: Dashboard.headers() }); // the saved campaign, with its maps and placed tokens
     const checked = r.ok ? await r.json() : null;
@@ -246,7 +258,7 @@
   const asDM = fn => Dashboard.withPassphrase(async () => { try { return { out: await fn() }; } catch (e) { return { code: e.code, error: e }; } }).then(r => { if (r.error) throw r.error; return r.out; });
   const playing = () => typeof game === "object" && !!game && game.mode !== "authoring"; // a game being played: its own copy is changed
   const RENDER = { campaign: campaignTab, maps: mapsTab, materials: materialsTab, creatures: creaturesTab, encounter: encounterTab, handouts: handoutsTab, events: eventsTab, goals: goalsTab, rules: rulesTab, check: checkTab };
-  const facts = () => CampaignFlow.done(data, typeof state === "object" && state && Array.isArray(state.tokens) ? state.tokens.filter(t => t && (t.kind === "monster" || t.kind === "npc")).length : 0);
+  const facts = () => CampaignFlow.done(data, data && data.away ? data.placed || 0 : typeof state === "object" && state && Array.isArray(state.tokens) ? state.tokens.filter(t => t && (t.kind === "monster" || t.kind === "npc")).length : 0);
   function render() {
     const p = $("#creatorPanel"), have = facts();
     unsaved = leaving = "";
@@ -330,7 +342,8 @@
     const act = b.dataset.act, d = b.dataset;
     if (act === "close") return close();
     if (act === "play") { b.disabled = true; try { await playNow(); } finally { b.disabled = false; } return; }
-    if (act === "enter") { location.href = location.pathname + (started.session ? "" : "?join=dm"); return; }
+    if (act === "enter") { location.href = (away() ? "/" : location.pathname) + (started.session ? "" : "?join=dm"); return; }
+    if (act === "toTable") { b.disabled = true; try { const said = await CampaignHost.toTable(tab); if (said) say(said, true); } finally { b.disabled = false; } return; }
     if (act === "shelf" && d.of === "maps") { shelf = { tab: "maps", things: (await asDM(() => mapCall("GET", ""))).things }; return render(); }
     if (act === "shelfAdd" && shelf.tab === "maps") { b.disabled = true; try { await addMap(shelf.things[Number(d.index)]); } finally { b.disabled = false; } return refresh(); }
     if (act === "sendLook") { const at = $("#creatorPanel").scrollTop; sending = await asDM(() => shelfCall("GET", "/api/creator/library")); render(); $("#creatorPanel").scrollTop = at; const first = $("#creatorSend input"); if (first) first.focus({ preventScroll: true }); return; }
@@ -418,7 +431,7 @@
   const start = () => refresh().catch(e => { say(e.message, true); if (!data) render(); });
   // the Creator opens where it was left, so that the way goes on after the Map Builder
   function open(to, map) { if (typeof to === "string" && RENDER[to]) tab = to; shelf = sending = null; matMap = map || matMap; report = editing = goal = house = rule = build = bring = null; note = ""; bad = false; $("#creatorPanel").hidden = false; render(); return start(); }
-  function close() { if (!started) $("#creatorPanel").hidden = true; } // the game this page was in is not open any more
+  function close() { if (!started) { $("#creatorPanel").hidden = true; if (away()) CampaignHost.closed(); } } // the game this page was in is not open any more
   // This screen has joined a game. The dashboard leaves word when it opens a Create session (dashboard.js: entered).
   function arrived(g) {
     const part = sessionStorage.getItem("dvtt-creator"); sessionStorage.removeItem("dvtt-creator");

@@ -93,7 +93,7 @@ test("only files named as setups are listed, whatever is in them", t => {
 test("the server reaches a game's room setups and map names only through the interface", () => {
   const server = read(path.join(__dirname, "..", "server.js"), "utf8");
   assert.doesNotMatch(server, /map-names\.json/);
-  for (const m of server.matchAll(/^.*["']map-configs["'].*$/gm)) assert.match(m[0], /path\.join\(CONTENT, ?"content", ?"map-configs"/, "only the setups the campaign ships: " + m[0].trim());
+  for (const m of server.matchAll(/^.*["']map-configs["'].*$/gm)) assert.match(m[0], /path\.join\((?:CONTENT|dir), ?"content", ?"map-configs"/, "only the setups the campaign ships (dir: a Create session's campaign that is not open, looked at only): " + m[0].trim());
   assert.deepEqual([...new Set([...server.matchAll(/\broomSetups\.(\w+)\(/g)].map(m => m[1]))].sort(), ["exists", "list", "load", "loadNames", "move", "prepare", "remove", "save", "saveNames", "stamp", "together"]);
 });
 
