@@ -64,6 +64,7 @@ Campaign packs have their own versions and notes in their folders under `campaig
 - **After an update** a page no longer works with the rules of the version before for up to five minutes.
 - **A monster's turn uses the attacks its Multiattack names:** one bite and two claws, where it used to bite three times. It comes near enough for the shortest of them when it can.
 - **Deleting a Create session says what is lost.** The question no longer says the campaign "stays in the library" when it was never saved there: it says that everything made in the session goes, or which saved version the library keeps. The Campaign Creator's own page has a Delete for a campaign, which asks first.
+- **Delete on the Campaign Creator's page works for the DM of the open game.** With one code for everybody, the page did not say which browser it was, so the DM's own browser was taken for somebody else's and told that the DM's place was taken. The page's opening line no longer says that maps and placing are done at the table.
 
 ## [1.1.0] - 2026-12-30
 

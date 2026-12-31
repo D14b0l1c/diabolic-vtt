@@ -14,10 +14,13 @@ const CampaignHost = (() => {
   const keyOf = id => allKeys()[id] || "";
   const remember = (id, key) => { try { const k = allKeys(); k[id] = key; localStorage.setItem(KEYS, JSON.stringify(k)); } catch {} };
   const pass = () => { try { return sessionStorage.getItem("dvtt-dm-key") || ""; } catch { return ""; } };
+  // this browser, as the table's page names it (app.js deviceId): where one code lets the DM in, the DM's place belongs to one browser
+  const device = () => { try { let id = localStorage.getItem("dvtt-device"); if (!id) { id = "d" + Date.now().toString(36) + Math.random().toString(36).slice(2, 12); localStorage.setItem("dvtt-device", id); } return id; } catch { return ""; } };
   let running = null, onClosed = () => {};
   // the headers of a request: the passphrase when one was typed, and the keys of the games named (the session; the open game to leave it)
   function headers(ids = []) {
     const h = { "Content-Type": "application/json" }, ks = [...new Set(ids.filter(Boolean).map(keyOf).filter(Boolean))];
+    h["x-device"] = device(); // which browser asks, so the DM's own browser is not taken for somebody else's (dashboard.js sends the same)
     if (pass()) h["x-dm-key"] = pass();
     if (ks.length) h["x-game-key"] = ks.join(",");
     return h;
