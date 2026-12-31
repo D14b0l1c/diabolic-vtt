@@ -75,8 +75,12 @@
     const g = c.game, also = [c.pictures && some(c.pictures, "uploaded picture"), c.maps && some(c.maps, "uploaded map"), c.backups && some(c.backups, "backup")].filter(Boolean);
     const goes = [c.heroes.length ? some(c.heroes.length, "hero", "heroes") + ": " + listed(c.heroes) : "No heroes: nobody has made one in this game", "Its maps as they were left, its chat and its progress"];
     if (also.length) goes.push("Its " + also.join(", "));
-    goes.push(g.mode === "authoring" ? "Any work in it that was not saved to the library" : "Its join code and DM key, which stop working");
-    return { title: "Delete " + g.name + "?", intro: (c.open ? "This game is open. It is closed first, then deleted. " : "") + "This goes for good:", goes, stays: g.campaign && g.campaign.title ? "The campaign " + g.campaign.title + " stays in the library." : "", warn: "This cannot be undone.", ok: "Delete game", cancel: "Keep it", danger: true };
+    goes.push(g.mode === "authoring" ? "Everything made in it that was not saved to the library" : "Its join code and DM key, which stop working");
+    // a Create session holds the campaign as it is being made: the library has only what Save to library put there
+    const k = g.campaign || {}, stays = !k.title ? "" : g.mode !== "authoring" ? "The campaign " + k.title + " stays in the library."
+      : k.status === "draft" ? k.title + " was never saved to the library. Only its name stays there, with nothing in it."
+      : "The library keeps " + k.title + " as it was last saved there" + (k.templateVersion ? ", version " + k.templateVersion : "") + ". Nothing newer is kept.";
+    return { title: "Delete " + g.name + "?", intro: (c.open ? "This game is open. It is closed first, then deleted. " : "") + "This goes for good:", goes, stays, warn: "This cannot be undone.", ok: g.mode === "authoring" ? "Delete session" : "Delete game", cancel: "Keep it", danger: true };
   }
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   // the codes of a saved game under More (with one code for everybody, the join code is the only one): the players' join code (a Create session has no players), and the DM key only where

@@ -86,7 +86,11 @@
       <button>Save settings</button></form>`;
   }
   function mapsTab() {
-    if (away()) return atTable("Maps are where the heroes play: a picture with its grid, walls, doors and lights.", data.maps.length ? `<ul class="creator-list">${data.maps.map(m => `<li><span>${esc(m.name)} <small>${m.setup ? "set up" : "no setup yet"}</small></span></li>`).join("")}</ul>` : `<p class="hint">This campaign has no map yet. A game needs at least one.</p>`);
+    if (away()) return `<p class="hint">Maps are where the heroes play. Add one you made on the <a href="/maps.html" target="_blank" rel="noopener">Map Builder's own page</a>: it comes with its grid, walls, doors and lights. Or upload a picture (PNG, JPG or WebP, 20 MB at most) and set it up later.</p>
+      ${has("mapBuilder") ? libraryHtml("maps") : ""}
+      <p><input type="file" id="creatorMapFile" accept="image/png,image/jpeg,image/webp" aria-label="Map picture"> <input id="creatorMapName" placeholder="Map name" maxlength="80" aria-label="Map name"> <button data-act="mapUpload">Upload map</button></p>
+      <ul class="creator-list">${data.maps.map(m => `<li><span>${esc(m.name)} <small>${m.setup ? "set up" : "no setup yet"}</small></span>${m.uploaded ? "" : ` <button class="mini danger" data-act="mapDelete" data-url="${esc(m.url)}" data-name="${esc(m.name)}">Remove</button>`}</li>`).join("") || "<li class=\"hint\">No map yet. A game needs at least one.</li>"}</ul>
+      <p class="hint">Grid, walls and lights of a map that is here already are changed at the table. <button type="button" class="ghost" data-act="toTable">Open it at the table</button></p>`;
     return `<p class="hint">Upload a map picture (PNG, JPG or WebP, 20 MB at most), then set it up in the Map Builder: grid, walls, doors, lights and vision. The setup is saved with the campaign.</p>
       <details class="creator-help"><summary>Heights, stairs and flying</summary><p class="hint">A map picture is flat. For a ledge, a pit, stairs, a balcony or a bridge, open the map in the Map Builder and draw a terrain area with a height: Raised or sunken ground for solid higher or lower ground, Stairs or ramp for ground creatures walk up, an Underside for a balcony or bridge with room beneath it, and a Wall height for crates or a parapet that a creature up high looks over. Walking up stairs is ordinary movement; climbing a sheer edge costs one extra foot per foot; a drop of 10 ft or more asks you about fall damage. Flying heights are set on a token card in play. Players see only the ground under their own tokens. A flat map needs none of it.</p></details>
       ${has("mapBuilder") ? `<p class="hint">No picture? Draw or make a map on the <a href="/maps.html" target="_blank" rel="noopener">Map Builder's own page</a>, then add it here.</p>${libraryHtml("maps")}` : ""}
@@ -251,7 +255,7 @@
     say("Drawing " + t.name + "..."); await MapBuilderLoad.load();
     const pictures = {}; for (const [room, blob] of await MapBuilder.pictures(t.id, mapHost)) pictures[room] = await base64(blob);
     t.operation = t.operation || newId().slice(0, 56); // asked again after a lost answer, it is the same request
-    const out = await mapCall("POST", "/" + t.id + "/add", { game: game.id, operationId: t.operation, pictures }); delete t.operation;
+    const out = away() ? await api("POST", "/api/creator/map", { project: t.id, operationId: t.operation, pictures }) : await mapCall("POST", "/" + t.id + "/add", { game: game.id, operationId: t.operation, pictures }); delete t.operation;
     note = t.name + " added: " + out.maps.join(", ") + "."; bad = false;
   }
   // DM_REQUIRED: this server keeps its library behind the DM passphrase, which the DM of one game need not have typed yet
@@ -363,10 +367,12 @@
     if (act === "mapUpload") {
       const f = $("#creatorMapFile").files[0], name = $("#creatorMapName").value.trim() || (f ? f.name.replace(/\.\w+$/, "") : "");
       if (!f) return say("Choose a map picture first.", true);
+      if (away()) return run(() => api("POST", "/api/creator/map/picture?name=" + encodeURIComponent(name), f, f.type || "application/octet-stream"), "Map added. Its grid and walls are set up at the table.");
       return run(async () => { const r = await fetch("/api/map-upload", { method: "POST", headers: headers({ "Content-Type": f.type || "application/octet-stream", "X-Map-Name": name }), body: f }); if (!r.ok) throw new Error((await (typeof refusalText==="function"?refusalText:x=>x.text())(r)) || "The map could not be uploaded."); }, "Map uploaded. Open it in the Map Builder to set it up.");
     }
     if (act === "mapBuilder") { close(); if (typeof DmModes === "object") { if (playing()) DmModes.change(true); else DmModes.set("build", "click"); } // asked for here, the building tools show in a game being played until the DM goes back to playing
       if (typeof jumpTo === "function") jumpTo(d.url); const t = document.querySelector('button[data-tab="map"]'); if (t) t.click(); return; }
+    if (act === "mapDelete" && away()) { if (!confirm("Remove the map " + d.name + " from this campaign?")) return; return run(() => api("POST", "/api/creator/map/remove", { url: d.url }), "Map removed."); }
     if (act === "mapDelete") { if (!confirm("Remove the map " + d.name + "? Tokens on it go with it.")) return; return run(async () => { const r = await fetch("/api/map-manage", { method: "POST", headers: headers({ "Content-Type": "application/json" }), body: JSON.stringify({ type: "delete", url: d.url }) }); if (!r.ok) throw new Error((await (typeof refusalText==="function"?refusalText:x=>x.text())(r)) || "The map could not be removed."); }, "Map removed."); }
     if (act === "creatureEdit") {
       const c = data.creatures.find(c => c.role === d.role && c.name === d.name) || null;

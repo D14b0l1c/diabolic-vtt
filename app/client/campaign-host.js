@@ -63,7 +63,7 @@ const CampaignHost = (() => {
   }
   // What the Creator asks the dashboard for at the table (dashboard.js), as far as this page has it.
   const Dashboard = {
-    headers, running: () => ({}), // no library of the builders here yet: what is added from it goes into a game when that game is opened
+    headers, running: () => (running && running.mapBuilder ? { mapBuilder: true } : {}), // the Map Builder's library is here; the other builders' things go into a game when that game is opened
     async withPassphrase(fn) { return fn(); },
     async saveToLibrary(session) {
       const r = await call("POST", "/api/games/" + encodeURIComponent(session.id) + "/save-to-library", undefined, [session.id]);

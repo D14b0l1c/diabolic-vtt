@@ -16,7 +16,7 @@
     $("#cpRows").innerHTML = own.map(c => {
       const s = sessionOf(c), at = s && s.id === open;
       return `<li class="ch-row"><span class="ch-who"><b>${esc(c.title)}</b> <small>${c.status === "draft" ? "not in the library yet" : "in the library, version " + (c.templateVersion || 1)}${at ? ", open at the table now" : s ? ", work in progress" : ""}</small></span>
-        ${at ? `<a class="mini" href="/?join=dm">Go to the table</a>` : `<button type="button" class="mini" data-ref="${esc(c.ref)}">${s ? "Go on" : c.status === "draft" ? "Fill it" : "Change it"}</button>`}</li>`;
+        ${at ? `<a class="mini" href="/?join=dm">Go to the table</a>` : `<button type="button" class="mini" data-ref="${esc(c.ref)}">${s ? "Go on" : c.status === "draft" ? "Fill it" : "Change it"}</button> <button type="button" class="mini danger" data-delete="${esc(c.ref)}">Delete</button>`}</li>`;
     }).join("");
   }
   // The lists, or the passphrase asked for. Answers whether they are there.
@@ -49,9 +49,24 @@
     say(""); H.use(s); $("#cpList").hidden = true;
     await CreatorPanel.open(part === "next" ? "campaign" : part);
   }
+  // A campaign goes for good, with its work in progress: asked first, in the words of what really goes. Games played from it keep it.
+  async function remove(ref) {
+    const c = camps.find(x => x.ref === ref); if (!c) return;
+    const s = sessionOf(c), others = games.filter(g => g.campaign && g.campaign.ref === ref && !(s && g.id === s.id));
+    if (s && s.id === open) return say(c.title + " is open at the table now. Close it there first.", true);
+    if (others.length) return say((others.length === 1 ? "A saved game uses " : others.length + " saved games use ") + c.title + " (" + others.slice(0, 5).map(g => g.name).join(", ") + "). Delete " + (others.length === 1 ? "it" : "them") + " first, from the first screen under Join.", true);
+    const saved = c.status !== "draft";
+    const goes = saved ? "The campaign goes from the library (version " + (c.templateVersion || 1) + ")" + (s ? ", and with it the work in progress that was not saved there" : "") + "."
+      : "It was never saved to the library, so everything made in it goes.";
+    if (!window.confirm("Delete " + c.title + "?\n\n" + goes + "\n\nThis cannot be undone. To keep a copy on your computer, choose Cancel, open the campaign and export it as a ZIP first.")) return;
+    if (s) { const r = await H.call("POST", "/api/games/" + encodeURIComponent(s.id) + "/delete", {}, [s.id, open]); if (!r.ok) return say(r.message, true); }
+    const r = await H.call("POST", "/api/library/campaigns/delete", { ref }, [open]);
+    await refresh();
+    say(r.ok ? c.title + " is deleted." : r.message, !r.ok);
+  }
   H.whenClosed(() => { H.use(null); refresh().catch(e => say(e.message, true)); });
 
-  $("#cpRows").addEventListener("click", e => { const b = e.target.closest("button[data-ref]"); if (b) work(b.dataset.ref, "").catch(x => say(x.message, true)); });
+  $("#cpRows").addEventListener("click", e => { const b = e.target.closest("button[data-ref]"), d = e.target.closest("button[data-delete]"); if (b) work(b.dataset.ref, "").catch(x => say(x.message, true)); if (d) remove(d.dataset.delete).catch(x => say(x.message, true)); });
   $("#cpKey").addEventListener("submit", e => { e.preventDefault(); try { sessionStorage.setItem("dvtt-dm-key", $("#cpPass").value); } catch {} $("#cpPass").value = ""; begin(); });
   $("#cpNew").addEventListener("submit", async e => {
     e.preventDefault();
