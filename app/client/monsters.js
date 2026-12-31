@@ -96,6 +96,7 @@ function renderMonster() {
       `Groups entering: <select id="mGroups">${[1, 2, 3, 4].map(n => `<option ${n === groupsIn ? "selected" : ""}>${n}</option>`).join("")}</select>
        <button id="mEnc" class="enc">Build encounter here (${groupsIn}d4)</button>`}
   </div>`;
+  if (m.brew && typeof HomebrewPictures === "object") html += HomebrewPictures.html({ id: m.brew });
   if (typeof CreatureProfileView === "object") html += CreatureProfileView.scaledHere(m, r);
   if (s.pack) html += CreatureProfileView.panel(s, r);
   else if (u) html += `
