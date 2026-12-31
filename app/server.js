@@ -15188,7 +15188,8 @@ function mapLibraryRoute(req, res, url, p, { answer, post, wrongMethod, asker })
   }
   return fail(res, 404, "NOT_FOUND", "There is no such API address.");
 }
-function addMapTo(req, url, { game, campaign }, id, { operationId, pictures = {}, sight = true, there = "copy", overwrite }) {
+// A map of the library as it is asked to be added somewhere: found, playable, and with a checked picture for each of its rooms.
+function mapToAdd(id, { operationId, pictures = {}, sight = true, there = "copy", overwrite }) {
   const L = MapDrafts.LIBRARY, map = mapDrafts.projects(L).find(x => x.id === id) || noMap(404, "NO_PROJECT", "There is no such map any more.");
   if (typeof operationId !== "string" || !/^[A-Za-z0-9_-]{1,56}$/.test(operationId) || !pictures || typeof pictures !== "object" || Array.isArray(pictures) || typeof sight !== "boolean" || !["copy", "ask", "update"].includes(there) || (overwrite !== undefined && !(typeof overwrite === "string" && MapUpdate.SEEN.test(overwrite)))) noMap(400, "BAD_REQUEST", "operationId is 1 to 56 letters, digits, hyphens or underscores; pictures has one for each room; sight is true or false.");
   if (!map.boards.length) noMap(422, "NO_ROOMS", "This map has no room yet. Open it and make one first.");
@@ -15198,6 +15199,18 @@ function addMapTo(req, url, { game, campaign }, id, { operationId, pictures = {}
     const text = Object.hasOwn(pictures, b.id) ? pictures[b.id] : null; if (typeof text !== "string" || !/^[A-Za-z0-9+/]+={0,2}$/.test(text)) noMap(400, "NO_PICTURE", "The picture of “" + b.name + "” is missing.");
     const bytes = Buffer.from(text, "base64"); if (bytes.length > MapDrafts.LIMITS.assetBytes) noMap(413, "TOO_LARGE", "The picture of “" + b.name + "” is larger than 20 MB."); drawn.set(b.id, drawnPicture(bytes));
   }
+  return { L, map, drawn };
+}
+// Into a Create session's own copy of its campaign, while the session is not open (Beside a game): the rooms become its maps at once, with
+// their setups, and the drawing goes with them, as into a campaign of the library. Save to library decides about the version.
+function addMapToSession(rec, id, input) {
+  if (!mapDrafts) noMap(409, "TOOL_DISABLED", "The Map Builder is switched off on this server.");
+  const { L, drawn } = mapToAdd(id, { operationId: input.operationId, pictures: input.pictures, ...(input.sight === undefined ? {} : { sight: input.sight }) });
+  const out = CampaignMap.addMap({ target: library.contentDir(rec), own: true, map: mapDrafts.forCampaign(L, id, "map-" + crypto.createHash("sha256").update(input.operationId + "\n" + id).digest("hex").slice(0, 32), drawn) });
+  return { maps: out.maps };
+}
+function addMapTo(req, url, { game, campaign }, id, input) {
+  const { operationId, sight = true, there = "copy", overwrite } = input, { L, map, drawn } = mapToAdd(id, input);
   // This map was added there before: ask says so, update takes the rooms that are there up to the drawing, copy adds another.
   const had = game && there !== "copy" ? mapDrafts.cameFrom(game.id, id, operationId) : null;
   if (had && there === "ask") noMap(409, "ALREADY_THERE", "“" + had.name + "” is in this game already.", { open: game.id === GAME_ID });
@@ -16148,8 +16161,7 @@ function sessionAway(rec) {
 // The maps a campaign's folder has, by name: enough for the Creator's list and its check. Their setups are in content/map-configs.
 function awayMaps(dir, gameDir) {
   let own = []; try { own = fs.readdirSync(path.join(gameDir, "map-uploads")).filter(f => /^[a-f0-9]{24}-.+\.(png|jpg|webp)$/.test(f)).sort(); } catch {}
-  let files = []; try { files = fs.readdirSync(path.join(dir, "Lairs", "images")).filter(f => / map\.(png|jpe?g|webp|gif)$/i.test(f)).sort(); } catch {}
-  return files.map(f => { const url = "/content/" + encodeURI("Lairs/images/" + f); let setup = false; try { setup = fs.existsSync(path.join(dir, "content", "map-configs", MapConfiguration.campaignFilename(url))); } catch {}
+  return CampaignMap.mapFiles(dir).map(f => { const url = CampaignMap.addressOf(f); let setup = false; try { setup = fs.existsSync(path.join(dir, "content", "map-configs", MapConfiguration.campaignFilename(url))); } catch {}
     return { name: f.replace(/ map\.\w+$/i, ""), url, uploaded: false, setup }; })
     .concat(own.map(f => ({ name: f.replace(/^[a-f0-9]{24}-/, "").replace(/\.\w+$/, ""), url: "/map-uploads/" + encodeURIComponent(f), uploaded: true, setup: false }))); // those it got at the table
 }
@@ -16220,7 +16232,7 @@ function creatorAway(req, res, url, p, rec) {
   const json = (status, out) => v1Json(res, status, out), refuse = (status, code, message) => v1Error(res, status, code, message);
   const dir = library.contentDir(rec);
   const unwritten = CampaignManifest.unwritten({ id: rec.campaign.ref.split("/").pop(), title: rec.campaign.title || "Campaign", schemaVersion: GameLibrary.SCHEMA_VERSION });
-  const guard = fn => { try { return fn(); } catch (e) { if (e instanceof Creator.CreatorError) return refuse(e.status, e.code, e.message); if (e.refused) return refuse(e.status, e.code, e.message); console.error("Creator request failed", e); return refuse(500, "SERVER", "The server could not do that. Its log says why."); } };
+  const guard = fn => { try { return fn(); } catch (e) { if (e instanceof Creator.CreatorError || e instanceof MapDrafts.DraftError) return refuse(e.status, e.code, e.message); if (e.refused) return refuse(e.status, e.code, e.message); console.error("Creator request failed", e); return refuse(500, "SERVER", "The server could not do that. Its log says why."); } };
   // the session may have been opened at the table, or deleted, while the request's body arrived: then nothing is written
   const still = () => { const now = library.game(rec.id); if (!now || now.mode !== "authoring") throw awayRefusal(404, "NO_GAME", "There is no such Create session any more."); if (rec.id === GAME_ID) throw awayRefusal(409, "GAME_CHANGED", "This session was opened at the table meanwhile. Nothing was changed: try again."); };
   const post = (fn, bytes = CREATOR_JSON_BYTES) => req.method !== "POST" ? refuse(405, "METHOD_NOT_ALLOWED", "Use POST.") : body(req, res, bytes, b => {
@@ -16228,10 +16240,15 @@ function creatorAway(req, res, url, p, rec) {
     guard(() => { still(); return json(200, fn(input)); });
   });
   const get = fn => req.method === "GET" ? guard(() => json(200, fn())) : refuse(405, "METHOD_NOT_ALLOWED", "Use GET.");
+  const beenAtTable = () => gameStates.exists(rec.id); // then it has a saved game, which holds what stands on its maps
   const saved = () => gameStates.peek(rec.id) || {}, tokens = () => (Array.isArray(saved().tokens) ? saved().tokens : []).filter(t => t && typeof t === "object");
+  // a map the session's saved game knows in any way (where it is, what stands there, its grid or its fog) is taken away at the table
+  const usedMaps = address => (address && JSON.stringify(saved()).includes(JSON.stringify(address).slice(1, -1)) ? [address] : []);
   if (p === "/api/creator") return get(() => ({
     campaign: Creator.getSettings(dir, unwritten), creatures: Creator.listCreatures(dir), pictures: Creator.listPictures(dir), handouts: Creator.listHandouts(dir), events: Creator.listEvents(dir),
     goals: Creator.listGoals(dir), rules: Creator.listRules(dir), ruleForm: Creator.RULE_FORM, maps: awayMaps(dir, library.gameDir(rec)), away: true, placed: tokens().filter(t => t.kind === "monster" || t.kind === "npc").length,
+    // what stands on the maps when a game starts: placed here while the session has no saved game, at the table once it has one
+    ...(beenAtTable() ? {} : { start: Creator.listPlaced(dir) }),
     limits: { picture: Creator.LIMITS.tokenBytes, map: 20e6, pack: Creator.LIMITS.packBytes, creatures: Creator.LIMITS.creatures, handouts: Creator.LIMITS.handouts }, packBytes: Creator.folderBytes(dir),
   }));
   // a file of the session's campaign, for its pictures on the page: the address is the one a game of it would use (/content/...)
@@ -16243,6 +16260,20 @@ function creatorAway(req, res, url, p, rec) {
     return sendFile(res, file, { "X-Content-Type-Options": "nosniff", "Cache-Control": "no-store" });
   }
   if (p === "/api/creator/materials" || p === "/api/creator/improvised" || p === "/api/creator/library") return refuse(409, "NEEDS_TABLE", NEEDS_TABLE);
+  // what stands on the maps at the start (content/game-start.json), for a session that was never at the table: a session with a saved game has
+  // its start written from that game when it is saved, so what is placed here would be lost
+  if (p === "/api/creator/placed") return post(input => {
+    if (beenAtTable()) throw awayRefusal(409, "NEEDS_TABLE", "This session has been at the table: what stands on its maps is in its saved game. Open it at the table to place more.");
+    return Creator.place(dir, input, { maps: awayMaps(dir, library.gameDir(rec)).map(m => m.url), letter: PictureUrl.letterUrl });
+  });
+  // the session's maps: one of the Map Builder's own page with its rooms and setups, a picture as a map with no setup yet, and one taken away
+  if (p === "/api/creator/map") return post(input => addMapToSession(rec, typeof input.project === "string" ? input.project : "", input), MapFile.LIMITS.bytes);
+  if (p === "/api/creator/map/remove") return post(input => CampaignMap.removeMap({ target: dir, url: typeof input.url === "string" ? input.url : "", used: usedMaps(input.url) }));
+  if (p === "/api/creator/map/picture") {
+    if (req.method !== "POST") return refuse(405, "METHOD_NOT_ALLOWED", "Use POST.");
+    return body(req, res, 20e6, b => guard(() => { still(); return json(200, CampaignMap.addPicture({ target: dir, name: mapName(url.searchParams.get("name")), picture: drawnPicture(b), limit: MAP_COUNT_LIMIT })); }),
+      r => fail(r, 413, "TOO_LARGE", "A map picture may be at most 20 MB."));
+  }
   if (p === "/api/creator/validate") return get(() => Creator.validatePack(dir, { available: library.collections(), unwritten }));
   if (p === "/api/creator/settings") return post(input => { Creator.putSettings(dir, input, unwritten); return { campaign: Creator.getSettings(dir, unwritten) }; });
   if (p === "/api/creator/scaling") return post(input => Creator.putScaling(dir, input));

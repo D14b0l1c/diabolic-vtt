@@ -361,6 +361,10 @@ test("the question before a delete names what goes and says it cannot be undone;
   assert.deepEqual(q.goes, ["2 heroes: Test Hero A, Test Hero B", "Its maps as they were left, its chat and its progress", "Its 1 uploaded picture, 2 uploaded maps", "Its join code and DM key, which stop working"]);
   assert.equal(q.stays, "The campaign Crypt stays in the library."); assert.equal(q.intro, "This goes for good:");
   assert.match(Dashboard.deleteGameQuestion({ open: true, game: { name: "Friday group", mode: "play" }, heroes: [] }).intro, /^This game is open\. It is closed first/);
+  // a Create session: the library has only what was saved there, and a campaign never saved has nothing
+  const making = status => Dashboard.deleteGameQuestion({ game: { name: "Create session", mode: "authoring", campaign: { title: "Crypt", status, templateVersion: status === "draft" ? 0 : 3 } }, heroes: [] });
+  assert.equal(making("draft").stays, "Crypt was never saved to the library. Only its name stays there, with nothing in it."); assert.equal(making("draft").ok, "Delete session");
+  assert.equal(making("published").stays, "The library keeps Crypt as it was last saved there, version 3. Nothing newer is kept."); assert.ok(making("draft").goes.includes("Everything made in it that was not saved to the library"));
   const c = { ref: "custom/crypt", title: "Crypt" }, games = [{ name: "A", campaign: { ref: "custom/crypt" } }, { name: "B", campaign: { ref: "custom/crypt" } }, { name: "C", campaign: { ref: "custom/other" } }];
   const used = Dashboard.deleteCampaignQuestion(c, games, null);
   assert.equal(used.ok, "", "no Delete button"); assert.equal(used.intro, "2 saved games use it:"); assert.deepEqual(used.goes, ["A", "B"]);

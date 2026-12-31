@@ -914,6 +914,45 @@ function putImprovised(dir, file) {
   room(dir, 60000); writeJson(out, data); return { file: data };
 }
 
+// ----- what stands on the maps when a game starts (content/game-start.json "tokens") -----
+// At the table the DM places creatures in the open game, and Save to library writes them down. For a Create session that has never been
+// at the table (docs/campaign-creator.md, "Beside a game") they are written here directly: the same entries, which a new game reads.
+const START_FILE = "content/game-start.json", START_TOKENS = 500;
+const SQUARES = { large: 2, huge: 3, gargantuan: 4 };
+const fraction = v => (Number.isFinite(v) ? Math.round(Math.min(1, Math.max(0, v)) * 10000) / 10000 : bad("A place on the map is two numbers from 0 to 1.", "BAD_PLACE"));
+function readStart(dir) {
+  let start = null; try { start = JSON.parse(fs.readFileSync(inside(dir, ...START_FILE.split("/")), "utf8")); } catch (e) { if (e.code !== "ENOENT") bad("content/game-start.json cannot be read, so nothing can be placed.", "BAD_START", 409); }
+  if (start === null) return { version: 1, sheets: [], tokens: [] };
+  if (!record(start) || start.version !== 1) bad("content/game-start.json is of a kind this version cannot change.", "BAD_START", 409);
+  return { ...start, tokens: Array.isArray(start.tokens) ? start.tokens : [] };
+}
+// The start tokens as the placing board shows them: index is the token's place in the file, which move and remove name.
+function listPlaced(dir) {
+  let start; try { start = readStart(dir); } catch { return []; }
+  return start.tokens.map((t, index) => (record(t) ? { index, name: short(t.name, 80), kind: t.kind === "npc" ? "npc" : t.kind === "villain" ? "villain" : "monster", url: typeof t.url === "string" ? t.url : "", map: typeof t.map === "string" ? t.map : "", x: Number.isFinite(t.x) ? t.x : 0.5, y: Number.isFinite(t.y) ? t.y : 0.5, size: Number.isInteger(t.size) ? t.size : 1, hidden: t.hidden !== false } : null)).filter(Boolean);
+}
+// input: { add: { role, name, map, count, hidden } }, { move: { index, name, x, y } } or { remove: { index, name } }. maps: the addresses of
+// the campaign's maps. letter(name): the address of a lettered token for a creature without a picture. name guards a list that changed
+// meanwhile. Answers { placed: listPlaced() }.
+function place(dir, input, { maps = [], letter } = {}) {
+  const start = readStart(dir), tokens = [...start.tokens];
+  const at = v => { const t = record(v) && Number.isInteger(v.index) ? tokens[v.index] : null; if (!record(t) || t.name !== v.name) bad("The tokens changed meanwhile. Look again.", "PLACED_CHANGED", 409); return v.index; };
+  if (record(input.add)) {
+    const a = input.add, c = listCreatures(dir).find(x => x.role === a.role && x.name === a.name) || bad("This campaign has no such creature.", "NO_CREATURE", 404);
+    if (!maps.includes(a.map)) bad("This campaign has no such map.", "NO_MAP", 404);
+    const n = Number.isInteger(a.count) && a.count >= 1 && a.count <= 20 ? a.count : bad("Put 1 to 20 at a time.", "BAD_COUNT");
+    if (tokens.length + n > START_TOKENS) bad("A campaign starts with " + START_TOKENS + " tokens at most.", "TOO_MANY", 507);
+    const size = SQUARES[(/^\s*(large|huge|gargantuan)\b/i.exec(String(c.type || "")) || ["", ""])[1].toLowerCase()] || 1, on = tokens.filter(t => record(t) && t.map === a.map).length;
+    for (let i = on; i < on + n; i++) tokens.push({ name: c.name, kind: c.role === "npc" ? "npc" : "monster", url: c.token || letter(c.name), map: a.map, x: fraction(Math.min(0.9, 0.2 + (i % 8) * 0.08)), y: fraction(Math.min(0.9, 0.3 + (Math.floor(i / 8) % 6) * 0.1)), size, hidden: a.hidden !== false,
+      ...(Number.isFinite(c.hp) ? { hp: c.hp, hpMax: c.hp } : {}), ...(Number.isFinite(c.ac) ? { ac: c.ac } : {}) });
+  } else if (record(input.move)) { const i = at(input.move); tokens[i] = { ...tokens[i], x: fraction(input.move.x), y: fraction(input.move.y) }; }
+  else if (record(input.remove)) tokens.splice(at(input.remove), 1);
+  else bad("Say what to add, move or remove.");
+  writeJson(inside(dir, ...START_FILE.split("/")), { ...start, tokens });
+  return { placed: listPlaced(dir) };
+}
+
 module.exports = { LIMITS, PROFILES, FEATURE_LABELS, SKILL_NAMES, CLASS_IDS, CreatorError, fileName, getSettings, putSettings, putPicture, removePicture, listPictures, putHandout, removeHandout, listHandouts,
   putCreature, putMonsters, listCreatures, removeCreature, listEvents, putEvent, removeEvent, RULE_FORM, listGoals, putGoal, listRules, putRule, addRule, removeRule, putScaling, SCALING_FILE, putImprovised, IMPROVISED_FILE, hasHomebrew, addHomebrew, validatePack, folderBytes,
+  listPlaced, place,
   readEvents, writeEvents, readRules, writeRules, readHomebrew, together, writeAtomic, writeJson }; // for campaign-send.js, which writes the same files

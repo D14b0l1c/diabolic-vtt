@@ -86,7 +86,11 @@
       <button>Save settings</button></form>`;
   }
   function mapsTab() {
-    if (away()) return atTable("Maps are where the heroes play: a picture with its grid, walls, doors and lights.", data.maps.length ? `<ul class="creator-list">${data.maps.map(m => `<li><span>${esc(m.name)} <small>${m.setup ? "set up" : "no setup yet"}</small></span></li>`).join("")}</ul>` : `<p class="hint">This campaign has no map yet. A game needs at least one.</p>`);
+    if (away()) return `<p class="hint">Maps are where the heroes play. Add one you made on the <a href="/maps.html" target="_blank" rel="noopener">Map Builder's own page</a>: it comes with its grid, walls, doors and lights. Or upload a picture (PNG, JPG or WebP, 20 MB at most) and set it up later.</p>
+      ${has("mapBuilder") ? libraryHtml("maps") : ""}
+      <p><input type="file" id="creatorMapFile" accept="image/png,image/jpeg,image/webp" aria-label="Map picture"> <input id="creatorMapName" placeholder="Map name" maxlength="80" aria-label="Map name"> <button data-act="mapUpload">Upload map</button></p>
+      <ul class="creator-list">${data.maps.map(m => `<li><span>${esc(m.name)} <small>${m.setup ? "set up" : "no setup yet"}</small></span>${m.uploaded ? "" : ` <button class="mini danger" data-act="mapDelete" data-url="${esc(m.url)}" data-name="${esc(m.name)}">Remove</button>`}</li>`).join("") || "<li class=\"hint\">No map yet. A game needs at least one.</li>"}</ul>
+      <p class="hint">Grid, walls and lights of a map that is here already are changed at the table. <button type="button" class="ghost" data-act="toTable">Open it at the table</button></p>`;
     return `<p class="hint">Upload a map picture (PNG, JPG or WebP, 20 MB at most), then set it up in the Map Builder: grid, walls, doors, lights and vision. The setup is saved with the campaign.</p>
       <details class="creator-help"><summary>Heights, stairs and flying</summary><p class="hint">A map picture is flat. For a ledge, a pit, stairs, a balcony or a bridge, open the map in the Map Builder and draw a terrain area with a height: Raised or sunken ground for solid higher or lower ground, Stairs or ramp for ground creatures walk up, an Underside for a balcony or bridge with room beneath it, and a Wall height for crates or a parapet that a creature up high looks over. Walking up stairs is ordinary movement; climbing a sheer edge costs one extra foot per foot; a drop of 10 ft or more asks you about fall damage. Flying heights are set on a token card in play. Players see only the ground under their own tokens. A flat map needs none of it.</p></details>
       ${has("mapBuilder") ? `<p class="hint">No picture? Draw or make a map on the <a href="/maps.html" target="_blank" rel="noopener">Map Builder's own page</a>, then add it here.</p>${libraryHtml("maps")}` : ""}
@@ -130,13 +134,36 @@
       <button class="mini danger" data-act="creatureDelete" data-role="${c.role}" data-name="${esc(c.name)}">Remove</button></li>`).join("") || `<li class="hint">None yet.</li>`}</ul>`;
   }
   function encounterTab() {
-    if (away()) return atTable("Put the monsters and people on a map, so that they wait there when a game starts." + (data.placed ? " " + data.placed + (data.placed === 1 ? " stands" : " stand") + " on the maps now." : ""));
+    if (away()) return placeTab();
     const scaling = `<h4>Monster scaling</h4><p class="hint">How strong monsters are and how many come, ${playing() ? "in this game" : "as every new game of this campaign starts with it"}. An encounter can also be rolled when the heroes get to a map: open the map, then Map encounter.</p><p><button type="button" data-scaling="settings">Monster scaling</button> <button type="button" data-scaling="encounter">Map encounter</button></p>`;
     if (!data.creatures.length || !data.maps.length) return `<p class="hint">An encounter puts creatures you made on a map. Add a map and at least one creature first.</p>${scaling}`;
     return `<form data-form="encounter"><p class="hint">Put a group of one creature on a map. It starts hidden${playing() ? "" : ", and a new game of the campaign starts with it there"}. Move the tokens on the map afterwards if you like.</p>
       <label>Creature <select name="creature">${data.creatures.map(c => `<option value="${esc(c.role + "/" + c.name)}">${esc(c.name)}</option>`).join("")}</select></label>
       <label>Map <select name="map">${data.maps.map(m => `<option value="${esc(m.url)}">${esc(m.name)}</option>`).join("")}</select></label>
       <label>How many <input name="count" value="1" inputmode="numeric" size="3"></label><label><input type="checkbox" name="hidden" checked> Hidden until the DM shows them</label><button>Put on the map</button></form>${scaling}`;
+  }
+  // Beside a game: what stands on the maps when a game starts, written into the campaign itself and dragged on a board of this page
+  // (campaign-board.js). A session that has been at the table keeps its tokens in its saved game, and places at the table.
+  let boardMap = "";
+  function placeTab() {
+    const told = "Put the monsters and people on a map, so that they wait there when a game starts.";
+    if (!data.start) return atTable(told + (data.placed ? " " + data.placed + (data.placed === 1 ? " stands" : " stand") + " on the maps now." : ""));
+    if (!data.creatures.length || !data.maps.length) return `<p class="hint">${told} Add a map and at least one creature first.</p>`;
+    if (!data.maps.some(m => m.url === boardMap)) boardMap = (data.maps.find(m => data.start.some(t => t.map === m.url)) || data.maps[0]).url;
+    const here = data.start.filter(t => t.map === boardMap), elsewhere = data.start.length - here.length;
+    return `<form data-form="place"><p class="hint">Put a group on the map, then drag each token where it belongs, or move it with the arrow keys.</p>
+      <label>Map <select name="map" data-change="boardMap">${data.maps.map(m => `<option value="${esc(m.url)}"${m.url === boardMap ? " selected" : ""}>${esc(m.name)}</option>`).join("")}</select></label>
+      <label>Creature <select name="creature">${data.creatures.map(c => `<option value="${esc(c.role + "/" + c.name)}">${esc(c.name)}</option>`).join("")}</select></label>
+      <label>How many <input name="count" value="1" inputmode="numeric" size="3"></label><label><input type="checkbox" name="hidden" checked> Hidden until the DM shows them</label><button>Put on the map</button></form>
+      <div id="creatorBoard"></div>
+      <ul class="creator-list">${here.map(t => `<li><span>${esc(t.name)} <small>${t.hidden ? "hidden at the start" : "in view at the start"}</small></span> <button class="mini danger" data-act="placedRemove" data-index="${t.index}" data-name="${esc(t.name)}">Remove</button></li>`).join("") || "<li class=\"hint\">Nothing stands on this map yet.</li>"}</ul>
+      ${elsewhere ? `<p class="hint">${elsewhere} more ${elsewhere === 1 ? "stands" : "stand"} on other maps.</p>` : ""}`;
+  }
+  function board() {
+    const box = $("#creatorBoard"), map = data && data.start && data.maps.find(m => m.url === boardMap);
+    if (!box || !map || typeof CampaignBoard !== "object") return;
+    CampaignBoard.draw(box, { map, tokens: data.start.filter(t => t.map === boardMap),
+      moved: (t, x, y) => run(() => api("POST", "/api/creator/placed", { move: { index: t.index, name: t.name, x, y } })) });
   }
   function handoutsTab() {
     return `<form data-form="handout"><p class="hint">A text handout stays with you until you show it to the players, from Reference.</p>${input("name", "Name", "", 'maxlength="60" required')}<label>Text <textarea name="text" rows="6" maxlength="20000"></textarea></label><button>Save handout</button></form>
@@ -251,7 +278,7 @@
     say("Drawing " + t.name + "..."); await MapBuilderLoad.load();
     const pictures = {}; for (const [room, blob] of await MapBuilder.pictures(t.id, mapHost)) pictures[room] = await base64(blob);
     t.operation = t.operation || newId().slice(0, 56); // asked again after a lost answer, it is the same request
-    const out = await mapCall("POST", "/" + t.id + "/add", { game: game.id, operationId: t.operation, pictures }); delete t.operation;
+    const out = away() ? await api("POST", "/api/creator/map", { project: t.id, operationId: t.operation, pictures }) : await mapCall("POST", "/" + t.id + "/add", { game: game.id, operationId: t.operation, pictures }); delete t.operation;
     note = t.name + " added: " + out.maps.join(", ") + "."; bad = false;
   }
   // DM_REQUIRED: this server keeps its library behind the DM passphrase, which the DM of one game need not have typed yet
@@ -267,7 +294,7 @@
       ${playing() ? `<p class="hint">What you add or change here is in this game at once. The campaign in your library and its other games stay as they are, until you put a change there yourself in the last step.</p>` : ""}
       ${CampaignFlow.stepsHtml(tab, have, Object.fromEntries(TABS), playing())}
       <p id="creatorNote" class="${bad ? "bad" : ""}" role="status">${esc(note)}</p><section>${data ? RENDER[tab]() : bad ? `<button data-act="retry">Try again</button>` : "Loading..."}</section>${data && !build && !bring ? CampaignFlow.nextHtml(tab, have) : ""}</div>`;
-    if (build && typeof MonsterBuilder.scalingTab === "function") MonsterBuilder.scalingTab(p, { get: () => build, set: b => { build = b; }, values: formValues, keep: keepForm, draw: render });
+    if (build && typeof MonsterBuilder.scalingTab === "function") MonsterBuilder.scalingTab(p, { get: () => build, set: b => { build = b; }, values: formValues, keep: keepForm, draw: render });    if (data && away() && tab === "encounter" && !build && !bring) board();
   }
   const refresh = async () => { await load(); render(); };
   const formValues = form => Object.fromEntries([...new FormData(form).entries()].map(([k, v]) => [k, typeof v === "string" ? v : ""]));
@@ -332,6 +359,10 @@
       if (v.checkLabel.trim()) body.check = { label: v.checkLabel, kind: "check", ability: v.checkAbility, dc: /^\d+$/.test(v.checkDc.trim()) ? Number(v.checkDc) : v.checkDc.trim().toLowerCase() };
       return run(() => api("POST", "/api/creator/event", body), "Event saved.");
     }
+    if (kind === "place") {
+      const [role, name] = v.creature.split("/"), n = Math.max(1, Math.min(20, num(v.count) || 1));
+      return run(() => api("POST", "/api/creator/placed", { add: { role, name, map: v.map, count: n, hidden: !!form.elements.hidden.checked } }), n + " x " + name + " put on the map. Drag them where they belong.");
+    }
     if (kind === "encounter") {
       const [role, name] = v.creature.split("/"), c = data.creatures.find(x => x.role === role && x.name === name), n = Math.max(1, Math.min(20, num(v.count) || 1));
       for (const at of spread(n)) await sendTold({ type: "add", name: c.name, kind: role === "npc" ? "npc" : "monster", map: v.map, x: at.x, y: at.y, hidden: !!form.elements.hidden.checked, ...(c.hp ? { hpMax: c.hp } : {}), ...(squares(c.type) > 1 ? { size: squares(c.type) } : {}), url: c.token || "" });
@@ -363,10 +394,13 @@
     if (act === "mapUpload") {
       const f = $("#creatorMapFile").files[0], name = $("#creatorMapName").value.trim() || (f ? f.name.replace(/\.\w+$/, "") : "");
       if (!f) return say("Choose a map picture first.", true);
+      if (away()) return run(() => api("POST", "/api/creator/map/picture?name=" + encodeURIComponent(name), f, f.type || "application/octet-stream"), "Map added. Its grid and walls are set up at the table.");
       return run(async () => { const r = await fetch("/api/map-upload", { method: "POST", headers: headers({ "Content-Type": f.type || "application/octet-stream", "X-Map-Name": name }), body: f }); if (!r.ok) throw new Error((await (typeof refusalText==="function"?refusalText:x=>x.text())(r)) || "The map could not be uploaded."); }, "Map uploaded. Open it in the Map Builder to set it up.");
     }
     if (act === "mapBuilder") { close(); if (typeof DmModes === "object") { if (playing()) DmModes.change(true); else DmModes.set("build", "click"); } // asked for here, the building tools show in a game being played until the DM goes back to playing
       if (typeof jumpTo === "function") jumpTo(d.url); const t = document.querySelector('button[data-tab="map"]'); if (t) t.click(); return; }
+    if (act === "placedRemove") return run(() => api("POST", "/api/creator/placed", { remove: { index: Number(d.index), name: d.name } }), d.name + " taken off the map.");
+    if (act === "mapDelete" && away()) { if (!confirm("Remove the map " + d.name + " from this campaign?")) return; return run(() => api("POST", "/api/creator/map/remove", { url: d.url }), "Map removed."); }
     if (act === "mapDelete") { if (!confirm("Remove the map " + d.name + "? Tokens on it go with it.")) return; return run(async () => { const r = await fetch("/api/map-manage", { method: "POST", headers: headers({ "Content-Type": "application/json" }), body: JSON.stringify({ type: "delete", url: d.url }) }); if (!r.ok) throw new Error((await (typeof refusalText==="function"?refusalText:x=>x.text())(r)) || "The map could not be removed."); }, "Map removed."); }
     if (act === "creatureEdit") {
       const c = data.creatures.find(c => c.role === d.role && c.name === d.name) || null;
@@ -450,7 +484,8 @@
       const t = e.target.closest("[data-tab-to]"); if (t) return go(t.dataset.tabTo);
       const b = e.target.closest("button[data-act]"); if (b) click(b).catch(x => say(x.message, true));
     });
-    p.addEventListener("change", e => { if (e.target.matches('input[data-act="tokenFile"]')) upload(e.target).catch(x => say(x.message, true));
+    p.addEventListener("change", e => { if (e.target.matches('select[data-change="boardMap"]')) { boardMap = e.target.value; return render(); }
+      if (e.target.matches('input[data-act="tokenFile"]')) upload(e.target).catch(x => say(x.message, true));
       else if (e.target.matches('input[data-act="monsterFile"]')) { const f = e.target.files[0]; if (f) { say("Reading " + f.name + "..."); found(MonsterFiles.read(f, { progress: t => say(t) })); } }
       else if (e.target.matches('select[data-act="mbKind"]')) { const at = e.target.name; keepForm(e.target.form); render(); const again = $(`#creatorPanel [name="${at}"]`); if (again) again.focus(); }
       else if (e.target.matches('select[data-act="matMap"]')) { matMap = e.target.value; render(); }
