@@ -8,10 +8,9 @@ const assert = require("node:assert/strict");
 const Areas = require("../engine/spell-areas.js");
 const { harm, spellReach } = require("../engine/encounter-play.js");
 const Moves = require("../engine/monster-moves.js");
-const Options = require("../engine/class-options-2014.js");
 const SPELLS = require("../catalogs/srd-5.1/spells.json");
 const { HALL, room, sheet } = require("./darkness-kit.js");
-const { table, WIZARD } = require("./spell-table-kit.js");
+const { table, WIZARD, make } = require("./spell-table-kit.js");
 
 const ALL = { concurrency: 2 };
 const spell = id => SPELLS.find(s => s.id === id);
@@ -177,8 +176,6 @@ test("a healing for six is rolled once and given to each; the player may choose 
 });
 
 // ----- heroes made by the app's own builder -----
-const make = (cls, level, spells, more = {}) => ({ version: 1, ruleset: "5e-2014", race: { id: "human", choices: { language: ["Elvish"] } }, backgroundId: "acolyte", background: { languages: ["Giant", "Dwarvish"] },
-  baseAbilities: { str: 14, dex: 14, con: 14, int: 16, wis: 16, cha: 16 }, advancement: Array.from({ length: level }, (_, i) => ({ classId: cls, level: i + 1 })), subclasses: { [cls]: Options.srdSubclasses[cls] }, equipment: [], spells: spells.map(id => ({ id, classId: cls, prepared: true })), ...more });
 test("an evoker shapes Fireball around friends; a sorcerer's Careful Spell makes them save", ALL, async t => {
   const f = await table(t, { hero: { cls: "Wizard", level: 5, hp: 30, hpMax: 30 }, build: make("wizard", 5, ["fireball", "fire-bolt"]) });
   await f.monster("Goblin", 0.675, 0.525); await f.put("Hero B", 0.675, 0.475); await f.fight();

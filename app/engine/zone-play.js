@@ -92,7 +92,8 @@ function create(api) {
     if (lines.length) api.say(lines.map(l => l.trim()).join(" "), z.map);
     if (heroes.length) {
       api.say(`${upper(the(z))}: ${heroes.map(t => t.name).join(", ").replace(/, ([^,]*)$/, " and $1")} ${heroes.length > 1 ? "are" : "is"} in it!`, z.map);
-      const caught = { name: z.name, abil: z.abil, dc: z.dc, half: z.half, magic: true, dice: parts.length > 0, type: (parts[0] || {}).type, ...(more.cond ? { cond: more.cond, keep: true, rounds: 600, ...(more.cond === "restrained" ? { zone: z.id } : {}) } : {}), ...(more.push ? { push: more.push, from: z.tokenId } : {}), ...(more.retch ? { retch: true, type: "poison", cond: "", source: "poison" } : {}) };
+      // (harm that comes without a saving throw leaves nothing to dodge: Evasion does not help against it)
+      const caught = { name: z.name, abil: sure ? "" : z.abil, dc: z.dc, half: !sure && z.half, magic: true, dice: parts.length > 0, type: (parts[0] || {}).type, ...(more.cond ? { cond: more.cond, keep: true, rounds: 600, ...(more.cond === "restrained" ? { zone: z.id } : {}) } : {}), ...(more.push ? { push: more.push, from: z.tokenId } : {}), ...(more.retch ? { retch: true, type: "poison", cond: "", source: "poison" } : {}) };
       lines.push(sure ? told(heroes.map(t => api.suffer(t, caught, parts)).join(" "), z.map) : api.blast(z.map, caught, heroes.map(t => t.id), parts));
       if (more.shakes) for (const t of heroes) shake(z, t);
     }
@@ -256,13 +257,22 @@ function create(api) {
   function veils(map) {
     const list = on(map).filter(z => rule(z).thick || rule(z).opaque); if (!list.length) return null;
     const clouds = list.filter(z => rule(z).thick).map(z => { const g = api.scale(map); return clip(Zones.outlines(z.area, origin(z, g), null).rings[0].map(p => ({ x: p.x / g.fx, y: p.y / g.fy }))); }).filter(Boolean).map(points => ({ points, obscured: true }));
-    return { walls: list.filter(z => rule(z).opaque).flatMap(z => lines(z, Zones.screen(z.area, origin(z)))), clouds };
+    return { walls: list.filter(z => rule(z).opaque).flatMap(z => { const height = Math.max(1, Math.min(500, Math.round(z.at.z + z.area.height - api.ground(z.map, z.at)))); return lines(z, Zones.screen(z.area, origin(z))).map(w => ({ ...w, height })); }), clouds };
   }
-  // whether two creatures cannot see each other because of a cloud or a wall of flames between them (neither has the better of it then)
+  // whether two creatures cannot see each other because of a cloud or a wall of flames between them (neither has the better of it
+  // then). Asked along the line between their eyes, so one who flies above it looks over it.
   function between(a, b, kind) {
     const list = on(a.map).filter(z => (kind ? rule(z)[kind] : rule(z).thick || rule(z).opaque)); if (!list.length) return false;
-    const g = api.scale(a.map), n = Math.max(1, Math.ceil(Math.hypot((a.x - b.x) * g.fx, (a.y - b.y) * g.fy))), eye = { size: 0.1, id: "", map: a.map };
-    return Array.from({ length: n + 1 }, (_, i) => ({ x: a.x + (b.x - a.x) * i / n, y: a.y + (b.y - a.y) * i / n })).some(p => list.some(z => (z.area.kind === "wall" ? Areas.caught({ ...z.area, width: 2, height: 100 }, { origin: origin(z, g), creatures: [{ id: 1, x: p.x * g.fx, y: p.y * g.fy, z: origin(z, g).z, size: 0.1, tall: 1 }] }).length > 0 : covers(z, { ...eye, fly: (origin(z, g).z || 0) }, p))));
+    const g = api.scale(a.map), n = Math.max(1, Math.ceil(Math.hypot((a.x - b.x) * g.fx, (a.y - b.y) * g.fy, api.height(a) - api.height(b))));
+    const hides = z => {
+      const wall = z.area.kind === "wall", eye = t => api.height(t) + (wall ? api.tall(t) : Math.min(5, api.tall(t))), from = eye(a), to = eye(b), o = origin(z, g); // (a giant is in a cloud with its body, whatever its head does)
+      for (let i = 0; i <= n; i++) {
+        const p = { x: a.x + (b.x - a.x) * i / n, y: a.y + (b.y - a.y) * i / n }, up = from + (to - from) * i / n;
+        if (wall ? Areas.inWall({ ...z.area, width: 2 }, o, { x: p.x * g.fx, y: p.y * g.fy, z: up, tall: 0.1 }) : covers(z, { size: 0.1, id: "", map: a.map, fly: Math.round(up) }, p)) return true;
+      }
+      return false;
+    };
+    return list.some(hides);
   }
 
   // ----- the caster's later turns -----

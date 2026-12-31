@@ -4,6 +4,7 @@ const assert = require("node:assert/strict");
 const { HALL, fixture, sheet } = require("./darkness-kit.js");
 const { actionHeaders, fetchTimed } = require("./server-test-kit.js");
 const { diceEnv } = require("./seeded-dice.js");
+const Options = require("../engine/class-options-2014.js");
 
 // A square is 0.05 wide. Hero A, the caster, stands at (0.225, 0.525); Hero B is put where a test wants it. Every d20 shows 3 (a
 // saving throw that fails), every d6 a 3, every d8 a 5.
@@ -42,4 +43,8 @@ async function table(t, { hero = WIZARD, other = {}, d20 = 3, walls = null, figh
   return f;
 }
 
-module.exports = { table, WIZARD };
+// a hero made with the builder, for what only its class features show
+const make = (cls, level, spells, more = {}) => ({ version: 1, ruleset: "5e-2014", race: { id: "human", choices: { language: ["Elvish"] } }, backgroundId: "acolyte", background: { languages: ["Giant", "Dwarvish"] },
+  baseAbilities: { str: 14, dex: 14, con: 14, int: 16, wis: 16, cha: 16 }, advancement: Array.from({ length: level }, (_, i) => ({ classId: cls, level: i + 1 })), subclasses: { [cls]: Options.srdSubclasses[cls] }, equipment: [], spells: spells.map(id => ({ id, classId: cls, prepared: true })), ...more });
+
+module.exports = { table, WIZARD, make };

@@ -7356,7 +7356,7 @@ function spreads(map, from, to, area) {
 }
 const entryUp = map => { const it = (state.init || {})[map]; return it && !it.waiting ? it.order[it.turn] : null; };
 var Zones = require("./engine/zone-play.js").create({
-  state: () => state, id: () => "zone-" + crypto.randomUUID(), height: t => tokenHeight(t), tall: t => VisionElevation.eyeFt(t.size), scale: mapFeet, open: spreads, walls: (map, floor, over) => wallBlocker({ map, x: 0, y: 0, size: 1, ...(floor || {}) }, over), bodies: map => areaBodies(map),
+  state: () => state, id: () => "zone-" + crypto.randomUUID(), height: t => tokenHeight(t), ground: (map, p) => tokenGround({ map, x: p.x, y: p.y }), tall: t => VisionElevation.eyeFt(t.size), scale: mapFeet, open: spreads, walls: (map, floor, over) => wallBlocker({ map, x: 0, y: 0, size: 1, ...(floor || {}) }, over), bodies: map => areaBodies(map),
   isFoe: t => isFoeToken(t), standing, sheetOf: t => sheetOfToken(t), dead: sh => dead(sh), dice: (expr, label) => { const r = roll(expr); fightNote(`${label}: ${r.total} (${expr})`); return r.total; }, save: (m, abil) => monsterSave(m, abil, { magic: true }),
   harm: (m, amount, type) => EncounterPlay.harm(villainTaken(m, amount, type, {}), type, monsterNumbers(m).defenses).amount, hurtMonster, spoken, capital: EncounterPlay.capital, say: fightSay, note: fightNote, table: tableRoll, ready: monsterReady, shrugs: (m, cond) => shrugsOff(m, cond),
   immune: (m, type) => EncounterPlay.harm(10, type, monsterNumbers(m).defenses).amount === 0, condition: (t, cond, o) => Powers.condition(t, cond, o), lift: (t, cond) => Powers.lift(t, cond), blast: (...a) => Powers.blast(...a), suffer: (t, move, parts) => Powers.suffer(sheetOfToken(t), t, move, { made: false }, parts),

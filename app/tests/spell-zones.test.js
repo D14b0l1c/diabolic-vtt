@@ -4,8 +4,8 @@
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { HALL } = require("./darkness-kit.js");
-const { table } = require("./spell-table-kit.js");
+const { HALL, room } = require("./darkness-kit.js");
+const { table, make } = require("./spell-table-kit.js");
 
 const ALL = { concurrency: 2 };
 const SLOTS = "Spell slots: four level 1, three level 2, three level 3, three level 4, three level 5, two level 6, one level 7, one level 8. ";
@@ -156,6 +156,26 @@ test("Wall of Fire: burns where it rises and on its hot side, is turned and ring
   assert.equal(await f.aim("Cast Wall of Force", "Hero A").then(a => a.off), "Choose a place on the map.");
   await f.cast("Cast Wall of Fire", "Hero A", { at: { x: 0.375, y: 0.525 }, how: { form: "line", turn: 90, side: 1, long: 60 } });
   assert.ok(!f.one.state().tokens.some(t => t.name === "Goblin" || t.name === "Ogre"), "behind the flames");
+});
+
+test("a wall's later burns leave nothing to dodge, not even for a hero with Evasion", ALL, async t => {
+  const f = await table(t, { hero: MAGE, other: { build: make("rogue", 9, []) } }), had = f.hero("Hero B").hp;
+  await f.monster("Ogre", 0.525, 0.525); await f.put("Hero B", 0.525, 0.425); await f.fight();
+  await f.cast("Cast Wall of Fire", "Ogre", { at: { x: 0.525, y: 0.525 }, how: { form: "line", turn: 0, side: -1, long: 30 } });
+  assert.equal(f.hero("Hero B").hp, had);
+  await f.turn("Hero B"); await f.as({ type: "initNext" }); assert.equal(f.hero("Hero B").hp, had - 25);
+});
+
+test("who flies above a wall of flames looks over it, on a plain map and on one with walls and light", ALL, async t => {
+  for (const walls of [null, room("open")]) {
+    const f = await table(t, { hero: MAGE, walls }), sees = () => f.one.state().tokens.some(t => t.name === "Ogre");
+    const fly = async (name, feet) => { await f.as({ type: "tokenFly", id: f.id(name), feet }); assert.equal(f.token(name).fly, feet); };
+    await f.monster("Ogre", 0.625, 0.525); await f.fight(); assert.ok(sees());
+    await f.cast("Cast Wall of Fire", "Hero A", { at: { x: 0.375, y: 0.525 }, how: { form: "line", turn: 90, side: 1, long: 60 } });
+    assert.ok(!sees(), "behind the flames");
+    await fly("Hero A", 20); assert.ok(!sees(), "the line down to it still passes through the flames");
+    await fly("Ogre", 30); assert.ok(sees(), "both are above the wall");
+  }
 });
 
 test("Wall of Force stops a walk and a shot, Wall of Ice pushes aside and cuts, a wall ends at the walls of the room", ALL, async t => {
