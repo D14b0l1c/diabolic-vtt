@@ -59,6 +59,11 @@ test("Home lists the games played last, three at most, and never changes the lis
   const was = JSON.stringify(games), out = Sections.lately(games);
   assert.deepEqual(out.map(g => g.id), ["c", "d", "a"]); assert.equal(out[0].note, "Halloween, last played 2026-03-01");
   assert.equal(Sections.lately([{ id: "b", name: "B" }])[0].note, "not played yet");
+  // the day is this screen's own: 06:40 UTC on the 31st is still the 30th in the evening west of it
+  const late = "2026-12-31T06:40:00Z", d = new Date(late), two = n => String(n).padStart(2, "0");
+  assert.equal(Sections.localDay(late), d.getFullYear() + "-" + two(d.getMonth() + 1) + "-" + two(d.getDate()));
+  assert.equal(Sections.localDay("not a time"), "not a time"); assert.equal(Sections.localDay(""), "");
+  assert.doesNotMatch(file("shell/sections.js"), /lastPlayedAt\.slice\(0, 10\)/, "never the UTC day cut from the text");
   assert.equal(JSON.stringify(games), was); assert.deepEqual(Sections.lately(null), []);
 });
 

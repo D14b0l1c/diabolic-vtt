@@ -16,6 +16,7 @@ Campaign packs have their own versions and notes in their folders under `campaig
 
 ### Fixed
 
+- **Three small things on the screens:** the tick boxes in **Create a campaign** (Look, Features) stand before their words at their own size; an entry opened in **Find** is as long as it is, in one scroll box, so its last picture and the credit line are reached; and Home's **Played lately** shows the day by this screen's clock, not the day in UTC.
 - **Monsters move at their own speed:** a monster that plays its own turn walks as far as its stat block says. In the Halloween campaign every monster walked 30 feet; now a Zombie walks 20 and a Black Cat 40.
 - **The fight simulator** ([guide](docs/fight-simulator.md)) counts with the own speed of a Halloween creature, and of a creature that only flies, instead of 30 feet.
 - **Monsters stand on whole squares** when a lair's group is placed, and one that stands between two squares steps onto one. Before, such a monster could stand beside a hero and "cannot reach anyone".
