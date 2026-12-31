@@ -27,7 +27,7 @@ If you have used it and want to return to 1.0.0 or an older version: first `DVTT
 
 ## Node 22 to Node 26 LTS (image base, 0.5.0)
 
-The image moves from `node:22-alpine` to Node 26 LTS, pinned exactly: `node:26.15.0-alpine3.25@sha256:86e5f875d14818ce8131f24a3e8936c20694140045b8f03b645e60534852424e` in `app/Dockerfile`. Nothing else changes: the app still has no npm dependencies, and running from source still works on Node 22, 24 or 26 (`engines` in `app/package.json`; CI requires all three).
+The image moves from `node:22-alpine` to Node 26 LTS, pinned exactly, by version and digest, in the `FROM` line of `app/Dockerfile`. Nothing else changes: the app still has no npm dependencies, and running from source still works on Node 22, 24 or 26 (`engines` in `app/package.json`; CI requires all three).
 
 What stays the same:
 
@@ -46,7 +46,7 @@ What stays the same:
 
    Use your own container name if it is not `diabolic-vtt`. Also keep the backup from step 3.
 3. Rebuild and start: `docker compose up -d --build`.
-4. Check it: `/api/health` answers `"ok":true`; `/api/version` names the expected version and build; `docker exec diabolic-vtt node --version` prints `v26.15.0`; the saved game, maps and uploaded pictures load; in protected mode the DM and a player can sign in with their existing codes; and a change made on one screen (a token move or a dice roll) appears on another without reloading (the event stream).
+4. Check it: `/api/health` answers `"ok":true`; `/api/version` names the expected version and build; `docker exec diabolic-vtt node --version` prints the version in the `FROM` line of `app/Dockerfile` (now `v26.15.1`); the saved game, maps and uploaded pictures load; in protected mode the DM and a player can sign in with their existing codes; and a change made on one screen (a token move or a dice roll) appears on another without reloading (the event stream).
 5. Keep `diabolic-vtt:pre-node26` and the backup until the new image has run at least one full session. Then remove the old image with `docker image rm diabolic-vtt:pre-node26`.
 
 ### Rollback

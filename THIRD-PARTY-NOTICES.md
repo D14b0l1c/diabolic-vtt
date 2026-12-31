@@ -14,7 +14,7 @@ None. `app/package.json` declares no dependencies of any kind, and there is no `
 
 ## Container base image
 
-`app/Dockerfile` builds on the official Node.js image `node:26.15.0-alpine3.25`, pinned by digest. The application files and an empty data folder are added on top of it. Its components keep their own licenses, which the project's own licenses do not replace:
+`app/Dockerfile` builds on the official Node.js image `node:26.15.1-alpine3.25`, pinned by digest. The application files and an empty data folder are added on top of it. Its components keep their own licenses, which the project's own licenses do not replace:
 
 - Node.js: MIT, with the third-party components Node.js bundles (for example V8, libuv, OpenSSL, ICU and npm) under the licenses listed in Node.js's own `LICENSE` file: https://github.com/nodejs/node/blob/main/LICENSE
 - The official image's build files: MIT, https://github.com/nodejs/docker-node
