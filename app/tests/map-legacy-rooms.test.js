@@ -80,7 +80,13 @@ async function table(t) {
     }
     return out;
   };
-  s.explored = () => until("the exploration is saved", () => { const e = JSON.parse(fs.readFileSync(s.file, "utf8")).exploration; return e && e.maps[HALL]?.["hero-00a"] && e.maps[HALL]?.["hero-00b"] && e.maps[s.cellar]?.["hero-00c"] && e.maps; });
+  // What the saved game holds of it. The server saves a moment after a change, so the file can still be the one from before: `since` is
+  // what was read then, and the answer is the save in which Hero A and Hero B, who see through the door, have both moved on from it.
+  s.saved = () => { try { return JSON.parse(fs.readFileSync(s.file, "utf8")).exploration?.maps; } catch { return undefined; } };
+  s.explored = since => until("the exploration is saved", () => {
+    const maps = s.saved(), moved = id => !since || JSON.stringify(maps[HALL][id]) !== JSON.stringify(since[HALL]?.[id]);
+    return maps && maps[HALL]?.["hero-00a"] && maps[HALL]?.["hero-00b"] && maps[s.cellar]?.["hero-00c"] && moved("hero-00a") && moved("hero-00b") && maps;
+  });
   return s;
 }
 // Player One's hero works the one door it can see
@@ -123,12 +129,12 @@ test("a door opened in play, the heights, the grid, the heroes and what they exp
   assert.equal(one.state().tokens.some(k => k.name === "Hero B"), false, "the closed door hides Hero B");
 
   const squares = screen => Exploration.count(Exploration.decode(screen.state().explored, { squaresAcross: 20, width: 1000, height: 1000 }));
-  const closed = squares(one);
+  const closed = squares(one), behindTheDoor = await s.explored();
   await workDoor(s, one, "open");
   await until("Hero B is seen through the door", () => one.state().tokens.some(k => k.name === "Hero B"));
   assert.ok(squares(one) > closed, "and more of the room is explored");
   await s.sync(one, two, three, s.watcher);
-  const after = await s.kept(), explored = await s.explored();
+  const after = await s.kept(), explored = await s.explored(behindTheDoor);
   assert.deepEqual(after.hall.configuration.doorIds, CAMPAIGN.doorIds);
   assert.deepEqual(after.hall.configuration.lightIds, CAMPAIGN.lightIds);
   assert.deepEqual(after.hall.configuration.vision.doors.map(d => [d.state, d.secret === true]), [["open", false], ["closed", true]]);
