@@ -55,8 +55,15 @@ button of the first screen has one height, with the one main step of each part f
 
 In a game the DM's menu gets two more tabs (`shell/table.js`). **Library** takes the rulebooks and the Workshop's homebrew
 files and collections; **Settings** takes the settings of this screen, the game's backups, the sign-ins and the local AI. The
-panels are moved whole, with their ids, so nothing about the library or the server is left under Characters. A player's
-screen is as before.
+panels are moved whole, with their ids, so nothing about the library or the server is left under Characters.
+
+A player's screen (`shell/table.js`): the side panel gets two more tabs. **Journal** takes the journal, the guide, the
+first steps and the rulebooks; **Party** takes the party's things; **My hero** keeps the hero alone. While the screen plays a
+hero, a bar stands under the map: **My hero**, **Fight**, **Spells** (where the hero has them), **Roll**, **Try something**,
+**Items**, **Journal**, **Party** and **Chat**. A press brings the menu out (the drawer on a phone), opens the tab and the
+part, and puts the keyboard there; the parts themselves are the page's own. On a phone the bar scrolls sideways and the
+**Menu** button stands above it; an open drawer lies over the bar. A game without a DM has the same screen. A screen that
+only watches has no bar.
 
 The link for a TV on Play opens the game with `screen=tv` in the address, and that screen only watches (`shell/table.js`):
 the map takes the whole screen; in a fight the turn strip stands above it, large, with whose turn it is; a story card that a

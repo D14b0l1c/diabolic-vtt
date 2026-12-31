@@ -191,6 +191,13 @@ body.ui-new aside .ui-tab > h3.ui-added:has(+ [hidden]) { display: none; }
 body.ui-new.dm #tabs button { padding: 6px 2px; }
 body.ui-new aside .ui-tab > #settingsBox > summary { display: none; }
 
+/* ---------- a player's seat: the bar under the map (shell/table.js) ---------- */
+body.ui-new #uiActions { flex: none; display: flex; gap: 6px; padding: 6px 8px; overflow-x: auto; overscroll-behavior-x: contain; background: var(--panel); border-top: 1px solid var(--line); }
+body.ui-new #uiActions[hidden], body.ui-new #uiActions button[hidden] { display: none !important; }
+body.ui-new #uiActions button { flex: 0 0 auto; min-height: var(--target-player); padding: 6px 14px; font-size: var(--fs-player); white-space: nowrap; }
+body.ui-new #uiActions button[data-act=fight] { border-color: var(--accent); }
+/* where the menu is a drawer, its button stands above the bar while the drawer is shut; open, the drawer lies over the bar */
+body.ui-new.ui-seat:not(.drawer-open) #drawerBtn { bottom: calc(66px + env(safe-area-inset-bottom)); }
 /* ---------- the TV: a screen that only watches (shell/table.js) ---------- */
 body.ui-new.ui-tv #sidePanel, body.ui-new.ui-tv .panel-grip, body.ui-new.ui-tv #drawerBtn, body.ui-new.ui-tv #menuShow, body.ui-new.ui-tv #heroAsk,
 body.ui-new.ui-tv #dock button, body.ui-new.ui-tv #whereNow, body.ui-new.ui-tv #selInfo, body.ui-new.ui-tv #roomJump, body.ui-new.ui-tv #tellCard button, body.ui-new.ui-tv #initBar button, body.ui-new.ui-tv #initBar input { display: none !important; }

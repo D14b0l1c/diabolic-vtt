@@ -55,3 +55,28 @@ test("Play can ask for the open game's backups: a tab of the DM's and a panel th
   assert.match(sections, /goOn\(\{ tab: "settings", show: "#gameBackups" \}\)/, "Play's button goes into the game by Continue's own way");
   assert.match(sections, /backupsLine\.hidden = !mineId\(\)/, "shown only on the screen of the open game's DM");
 });
+
+test("a player's seat: two tabs of the player's own, and a bar that leads to parts the page has", () => {
+  const html = file("index.html"), code = file("shell/table.js"), css = file("shell/shell.css"), player = file("player.js");
+  assert.deepEqual(Table.SEAT.map(t => t.id), ["journal", "group"]);
+  const dm = new Set(Table.TABS.map(t => t.id)), present = new Set([...html.matchAll(/data-tab="([a-z]+)"/g)].map(m => m[1]));
+  for (const t of Table.SEAT) {
+    assert.ok(!dm.has(t.id) && !present.has(t.id), t.id + " is a new tab");
+    for (const [selector] of t.panels) { assert.match(selector, /^#[A-Za-z]+$/); assert.ok(html.includes(`id="${selector.slice(1)}"`), selector + " is in the page"); }
+  }
+  // the rulebooks go to the DM's Library or to a player's Journal, never both: one screen is one or the other
+  assert.match(code, /fill\(dm \? TABS : SEAT\)/);
+  const tabs = new Set(["party", "chat", ...Table.SEAT.map(t => t.id)]), ids = Table.ACTIONS.map(a => a.id);
+  assert.equal(new Set(ids).size, ids.length);
+  for (const a of Table.ACTIONS) {
+    assert.ok(tabs.has(a.tab), a.id + " opens a tab a player has");
+    assert.ok(!!a.sec !== !!a.show, a.id + " names one part");
+    if (a.show) assert.ok((html + player).includes(`id="${a.show.slice(1)}"`), a.show + " is in the page, or drawn by it");
+  }
+  // the folded parts of My hero are found by the heading the page gives them
+  assert.match(player, /d\.className = "mh-sec"; d\.dataset\.sec = name;/);
+  for (const sec of ["Roll a die", "Try something", "Fight"]) assert.ok(player.includes("<h3>" + sec), sec + " is a heading of My hero");
+  assert.match(code, /nav\.className = "player-only"/, "the DM never sees the bar");
+  assert.match(code, /!doc\.body\.classList\.contains\("ui-tv"\)/, "nor a TV");
+  assert.match(css, /body\.ui-new #uiActions\[hidden\][^{]*\{ display: none !important; \}/);
+});
