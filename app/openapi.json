@@ -8832,6 +8832,10 @@
                       "type": "boolean",
                       "description": "ONE_CODE is on: the game's join code is its DM's code too, and one DM is in the game at a time."
                     },
+                    "campaignPage": {
+                      "type": "boolean",
+                      "description": "True when a campaign can be made beside the game (BUILDERS=1 and the Creator is on)."
+                    },
                     "mapBuilder": {
                       "type": "boolean",
                       "description": "True when the map builder is switched on (MAP_BUILDER=1 or BUILDERS=1)."

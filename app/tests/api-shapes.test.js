@@ -63,6 +63,7 @@ test("the answers have the fields openapi.json names, and no others", async t =>
   const code = (await (await f.get("/api/games", head)).json()).games.find(g => g.id === running.id).joinCode;
   await answer("GET", "/api/join", "/api/join?code=" + code);
   await answer("POST", "/api/join", "/api/join", { code });
+  await answer("GET", "/api/homebrew-pictures", "/api/homebrew-pictures?post=none");
   await answer("GET", "/api/catalog", "/api/catalog");
   await answer("GET", "/api/scaling", "/api/scaling");
   await answer("GET", "/api/improvised", "/api/improvised");
