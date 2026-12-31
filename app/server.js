@@ -221,7 +221,7 @@ function databaseHealth(res) {
   try { fs.accessSync(DATA, fs.constants.W_OK); } catch { writable = false; }
   const h = PLAY.health(), ok = h.state === "open" && h.database === "open" && writable;
   res.writeHead(ok ? 200 : 503, { "Content-Type": "application/json", "Cache-Control": "no-store" });
-  res.end(JSON.stringify({ ok, uptimeS: Math.round(process.uptime()), clients: clients.size, dmConnected: [...clients].some(c => c.dm), lastSaveOk: h.state === "open", lastSaveAt: h.lastCommitAt, ...(writable ? {} : { dataWritable: false }), database: h }));
+  res.end(JSON.stringify({ ok, ready: true, uptimeS: Math.round(process.uptime()), clients: clients.size, dmConnected: [...clients].some(c => c.dm), lastSaveOk: h.state === "open", lastSaveAt: h.lastCommitAt, ...(writable ? {} : { dataWritable: false }), database: h }));
 }
 // what of a moment is not in the saved game: which screens there are, and what each is
 function turnMark() { return { clients: [...clients].map(c => [c, { ...c }]), key: dmContentKey, due: [...appearedTell.due || []] }; }
