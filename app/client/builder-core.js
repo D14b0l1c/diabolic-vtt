@@ -40,6 +40,7 @@
   const uniq = list => [...new Set(list)];
   const clone = v => JSON.parse(JSON.stringify(v));
   const title = id => String(id).split("-").map(w => (w ? w[0].toUpperCase() + w.slice(1) : w)).join(" ");
+  const className = id => (E().classes.local(id) || { name: title(id) }).name; // (the id of a homebrew class is no name; it is known within its build)
   const slug = s => String(s).toLowerCase().replace(/['’`]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60) || "entry";
   // a bonus with its sign, for a page: always a number, whatever was handed in
   const signed = n => { const v = typeof n === "number" && Number.isFinite(n) ? n : 0; return (v >= 0 ? "+" : "") + v; };
@@ -192,6 +193,8 @@
 
   // ---------- subclass and background ----------
   const featureHint = features => Object.entries(obj(features)).map(([level, names]) => "level " + level + ": " + names.join(", ")).join(" · ");
+  // where a thing the build brought along is from: its ref says so (a choice in the list is told as "homebrew" before it is taken, so after it too)
+  const ownSource = d => (/^hb-/.test(String((d && d.ref) || "")) ? "homebrew" : /^campaign:/.test(String((d && d.ref) || "")) ? "campaign" : "custom");
   function subclassDef(entry, classId) { // a rules-catalog "class" entry with subclassOf, in the shape subclasses-2014.js accepts
     const unlock = E().subclasses.unlockOf(classId), features = {};
     for (const f of arr(entry.featuresByLevel)) if (f && Number.isInteger(f.level) && f.level >= unlock && f.level <= 20 && f.name) (features[f.level] = features[f.level] || []).push(String(f.name).slice(0, 120));
@@ -202,7 +205,7 @@
     const own = arr(obj(build.custom).subclasses).filter(d => d && d.classId === classId);
     let list;
     try { list = E().subclasses.createCatalog(own).list(classId); } catch { list = E().subclasses.createCatalog().list(classId); }
-    const out = list.map(s => ({ id: s.id, name: s.name, source: s.source === "srd-5.1" ? "srd" : E().classes.local(classId) && !own.some(d => d.id === s.id) ? "homebrew" : "custom", hint: featureHint(s.features) }));
+    const out = list.map(s => ({ id: s.id, name: s.name, source: s.source === "srd-5.1" ? "srd" : E().classes.local(classId) && !own.some(d => d.id === s.id) ? "homebrew" : ownSource(own.find(d => d.id === s.id)), hint: featureHint(s.features) }));
     for (const o of arr(obj(ctx.lists).class)) if (o.source !== "srd" && o.subclassOf === classId && !out.some(x => x.id === localId(o.id)))
       out.push({ id: o.id, name: o.name, source: o.source, hint: withManual(featureHint(subclassDef(o, classId).features), o), entry: o });
     return out;
@@ -235,7 +238,7 @@
   }
   const LANGUAGES = () => ["Common", "Dwarvish", "Elvish", "Giant", "Gnomish", "Goblin", "Halfling", "Orc", "Abyssal", "Celestial", "Draconic", "Deep Speech", "Infernal", "Primordial", "Sylvan", "Undercommon"];
   function backgroundOptions(build, ctx) {
-    const out = backgroundList(build, ctx).map(d => ({ id: d.id, name: d.name, source: d.id === "acolyte" ? "srd" : "custom", hint: backgroundHint(d) }));
+    const out = backgroundList(build, ctx).map(d => ({ id: d.id, name: d.name, source: d.id === "acolyte" ? "srd" : ownSource(arr(obj(build.custom).backgrounds).find(x => x && x.id === d.id)), hint: backgroundHint(d) }));
     for (const o of arr(obj(ctx.lists).background)) {
       if (o.source === "srd" || out.some(x => x.id === localId(o.id))) continue;
       const def = backgroundDef(o);
@@ -291,9 +294,9 @@
 
     // class: one subclass per class, once its level allows
     const unlockOf = E().subclasses.unlockOf, summary = E().build.summarizeBuild(b);
-    for (const c of summary.classes) if (c.level >= unlockOf(c.id)) add({ key: "subclass:" + c.id, step: "class", label: title(c.id) + " subclass", count: 1,
+    for (const c of summary.classes) if (c.level >= unlockOf(c.id)) add({ key: "subclass:" + c.id, step: "class", label: className(c.id) + " subclass", count: 1,
       chosen: c.subclassId ? [c.subclassId] : [], options: subclassOptions(b, c.id, ctx), ...(E().classes.local(c.id) ? {} : { custom: "class", preset: { subclassOf: c.id } }),
-      help: "Your " + title(c.id) + "'s specialty. It adds features as you gain levels." });
+      help: "Your " + className(c.id) + "'s specialty. It adds features as you gain levels." });
 
     // background
     const bg = obj(b.background), bgDef = b.backgroundId ? backgroundList(b, ctx).find(d => d.id === b.backgroundId) : null;
@@ -312,12 +315,12 @@
       const def = E().classes.getClass(c.id), grant = i === 0 ? null : E().multiclass.multiclassGrant(c.id);
       const count = i === 0 ? def.skillCount : grant.skillChoices || 0, pool = i === 0 || grant.skillPool !== "any" ? def.skills : skillNames;
       const chosen = arr(obj(obj(b.choices).skills)[c.id]).slice(0, count);
-      if (count) add({ key: "skills:" + c.id, step: "skills", label: title(c.id) + " skills", count, chosen, options: skillPool(pool, chosen),
+      if (count) add({ key: "skills:" + c.id, step: "skills", label: className(c.id) + " skills", count, chosen, options: skillPool(pool, chosen),
         help: "Skills you are trained in: you add your proficiency bonus (" + signed(derived.proficiencyBonus) + ") when you roll them." });
       const toolCount = i === 0 ? (def.toolChoice ? def.toolChoice.count : 0) : grant.instrumentChoices || 0;
       const instrumentsOnly = i > 0 || !def.toolChoice || def.toolChoice.category === "musical-instrument";
       const picked = arr(obj(obj(b.choices).tools)[c.id]).slice(0, toolCount);
-      if (toolCount) add({ key: "tools:" + c.id, step: "skills", label: title(c.id) + (instrumentsOnly ? " musical instruments" : " tool or instrument"), count: toolCount, chosen: picked,
+      if (toolCount) add({ key: "tools:" + c.id, step: "skills", label: className(c.id) + (instrumentsOnly ? " musical instruments" : " tool or instrument"), count: toolCount, chosen: picked,
         options: toolPool(t => t.group === "Musical instrument" || (!instrumentsOnly && t.group === "Artisan's tools"), picked) });
     });
     const extra = arr(obj(b.choices).languages);
@@ -421,7 +424,7 @@
     const counts = {}, out = [];
     build.advancement.forEach((e, index) => {
       const classLevel = counts[e.classId] = (counts[e.classId] || 0) + 1;
-      if (E().classes.getClass(e.classId).asiLevels.includes(classLevel)) out.push({ index, classId: e.classId, classLevel, characterLevel: index + 1, asi: e.asi || null, feat: e.feat == null ? null : e.feat,
+      if (E().classes.getClass(e.classId).asiLevels.includes(classLevel)) out.push({ index, classId: e.classId, className: className(e.classId), classLevel, characterLevel: index + 1, asi: e.asi || null, feat: e.feat == null ? null : e.feat,
         done: e.feat != null || Object.values(obj(e.asi)).reduce((n, x) => n + x, 0) === 2 });
     });
     return out;
@@ -650,7 +653,7 @@
     return sheet;
   }
 
-  const api = { unfinished: scoped(unfinished), finishBuild: scoped(finishBuild), saveSheet, within, scoped, ABILS, KEYS, STANDARD, POINTS, POINT_COST, STEPS, CUSTOM, LANGUAGES: LANGUAGES(), newBuild, suggestAbilities, derive, refOf, localId, withManual, title, esc, mod, signed,
+  const api = { unfinished: scoped(unfinished), finishBuild: scoped(finishBuild), saveSheet, within, scoped, ABILS, KEYS, STANDARD, POINTS, POINT_COST, STEPS, CUSTOM, LANGUAGES: LANGUAGES(), newBuild, suggestAbilities, derive, refOf, localId, withManual, title, className, esc, mod, signed,
     raceOptions, raceHint, raceCustomFrom, classOptions: scoped(classOptions), classRows: scoped(classRows), classHint, multiclassNeeds, addLevel: scoped(addLevel), removeLevel, changeClass: scoped(changeClass), subclassOptions: scoped(subclassOptions), subclassDef, backgroundOptions, backgroundDef,
     groups: scoped(groups), setChoice: scoped(setChoice), toggle: scoped(toggle), pointCost, abilityIssues, abilityRows, setAbilityMethod, setAbility, improvementSlots: scoped(improvementSlots), setImprovement, featOptions, hpRows: scoped(hpRows), setHpRoll: scoped(setHpRoll), setOverride,
     rebuildNotes, steps: scoped(steps), formFields, customEntry, groupHtml };

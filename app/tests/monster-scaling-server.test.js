@@ -99,9 +99,20 @@ test("only the DM may, bad input changes nothing, and an encounter is placed who
   await bad({ type: "scalingSet", scope: "game", settings: custom({ monsters: { [GOBLIN]: { scaling: { ...table({}), levels: { 25: { maxHp: 5 } } } } } }) }, /level/i);
   await bad({ type: "encounterBuild", map: HALL, entries: [{ monster: GOBLIN, spawn: spawn({ mode: "fixed", count: 3 }) }, { monster: "srd-5-1:monster:nobody" }] }, /no such monster/);
   await bad({ type: "encounterBuild", map: HALL, entries: Array.from({ length: 3 }, () => ({ monster: GOBLIN, spawn: spawn({ mode: "fixed", count: 20 }) })) }, /40 at most/);
+  // what is wrong is said as a DM would write it, with no place in a file
+  const words = async a => (await f.action(a))[1];
+  for (const text of [await words({ type: "encounterBuild", map: HALL, entries: [{ monster: GOBLIN, spawn: { schemaVersion: 1, spawn: { mode: "dice", dice: {} } } }] }),
+    await words({ type: "scalingSet", scope: "game", settings: custom({ monsters: { [GOBLIN]: { spawn: { schemaVersion: 1, spawn: { mode: "dice", dice: {} } } } } }) })]) { assert.match(text, /like 1d4: 1 to 20 dice with 2, .* 20 or 100 sides/); assert.doesNotMatch(text, /sides:|\(\//); }
   await bad({ type: "scalingSet", scope: "map", map: "/content/nowhere.png", settings: null }, /map/i);
   assert.equal((await f.foes()).length, 0); assert.equal((await f.view()).game, null);
   const [status] = await f.preview({ monster: "nobody" }); assert.equal(status, 400);
+});
+
+test("the words of a build say what the difficulty did to the dice", async t => {
+  const f = await game(t), four = spawn({ mode: "dice", dice: { count: 4, sides: 2 }, rollPer: "group", minimum: 0, maximum: { type: "none" } });
+  const build = async more => (await f.action({ type: "encounterBuild", map: HALL, entries: [{ monster: GOBLIN, spawn: four }], ...more }))[1];
+  assert.match(await build({ difficulty: "hard" }), /; the difficulty makes it 125%; each /);
+  assert.doesNotMatch(await build({}), /the difficulty makes it/);
 });
 
 test("a shared budget is divided among those who come", async t => {
@@ -128,6 +139,14 @@ test("Halloween: a lair and the villain at Hard have more hit points and nothing
   const hero = dm.state().tokens.find(k => k.sheetId); await s.dm({ type: "monsterCombatRoll", map: hero.map, tokenId: hard.id, sheetId: hero.sheetId, ac: 1 }).catch(e => assert.match(e.message, /room|map|reach/i));
   await s.dm({ type: "scalingToken", tokenId: hard.id, values: { maxHp: 300 } }); await s.sync(dm); assert.equal(dm.state().tokens.find(k => k.id === hard.id).hpMax, 300);
   assert.equal(dm.state().tokens.find(k => k.id === plain.id).hpMax, plain.hpMax);
+});
+test("Halloween: a lair's group stands on whole squares, each creature on one of its own", async t => {
+  const { s, dm, maps } = await campaign(t, "halloween-haunted-mansion", 1), room = maps.find(m => m.name === "05 Zombie Graveyard"), side = room.width / room.cols, had = new Set(dm.state().tokens.map(k => k.id));
+  await s.dm({ type: "encounter", monster: "Zombie", map: room.url, fresh: true, groups: 6 }); await s.sync(dm);
+  const placed = dm.state().tokens.filter(k => !had.has(k.id)), squares = placed.map(k => [k.x * room.width / side, k.y * room.height / side]);
+  assert.ok(placed.length >= 6);
+  for (const q of squares) for (const v of q) assert.ok(Math.abs(v - Math.floor(v) - 0.5) < 1e-6, "in the middle of a square: " + q);
+  assert.equal(new Set(squares.map(q => q.map(Math.floor).join())).size, placed.length, "no two on one square");
 });
 test("Christmas: monsters of the campaign's levels take a difficulty and a DM's numbers, and keep their own without", async t => {
   const { s, dm, maps } = await campaign(t, "winter-wonderland", 4), map = maps.find(m => m.name.startsWith("02 ")).url, id = "campaign:monster:corrupted-elf", place = async () => { const had = new Set(dm.state().tokens.map(k => k.id)); await s.dm({ type: "encounterBuild", map, entries: [{ monster: id, spawn: EACH }] }); await s.sync(dm); return dm.state().tokens.filter(k => !had.has(k.id)); };

@@ -130,3 +130,20 @@ test("a class is known for its own hero only, also after an error", () => {
   assert.throws(() => BuildSheet.cleanBuild({ ...b, custom: {} }), /Unknown/);
   for (const id of ["__proto__", "constructor", "toString"]) assert.equal(Classes.isClass(id), false);
 });
+
+test("a class is called by its name and never by the id it was given, and a class without gear says so", () => {
+  const ctx = game([["lamplighter-q85sdq", tide({ gear: undefined })]]), b = start(ctx, "lamplighter-q85sdq"); b.advancement = Array.from({ length: 4 }, () => ({ classId: "lamplighter-q85sdq" }));
+  const d = derived(b, ctx), name = "Lamplighter-q85sdq"; // (what the helper above calls it)
+  const labels = [...C.groups(b, d, ctx).map(g => g.label), ...C.improvementSlots(b, ctx).map(s => s.className), ...d.warnings.map(w => w.message), ...d.pending.map(w => w.message || "")].join("|");
+  assert.ok(labels.includes(name)); assert.doesNotMatch(labels, /Lamplighter Q85sdq/);
+  const kit = Q.starting("lamplighter-q85sdq", ctx, b); assert.equal(kit.className, name);
+  const html = Q.startingHtml(kit, {}); assert.match(html, /Nothing says what a new Lamplighter-q85sdq sets out with/); assert.doesNotMatch(html, /And always/);
+});
+test("a homebrew path or background is called homebrew in the list also once it is chosen", () => {
+  const ctx = game([["wicks", { subclassOf: "fighter", text: "x", featuresByLevel: [{ level: 3, name: "Wick Strike" }] }, "subclass"], ["harbor-child", { text: "x", skills: ["Athletics", "Perception"], feature: "Docks" }, "background"]]);
+  let b = C.newBuild(); b.advancement = Array.from({ length: 3 }, () => ({ classId: "fighter" }));
+  const from = (key, id) => C.groups(b, derived(b, ctx), ctx).find(g => g.key === key).options.find(o => o.name === id).source;
+  for (const [key, name] of [["subclass:fighter", "Wicks"], ["background", "Harbor-child"]]) {
+    assert.equal(from(key, name), "homebrew"); b = C.setChoice(b, key, C.groups(b, derived(b, ctx), ctx).find(g => g.key === key).options.find(o => o.name === name).id, ctx); assert.equal(from(key, name), "homebrew", name + " when it is chosen");
+  }
+});

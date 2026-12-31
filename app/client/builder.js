@@ -14,7 +14,8 @@ const Builder = (() => {
   const STORY_KEYS = Object.keys(SheetSync.STORY).filter(k => k !== "background" && k !== "profs"); // the story boxes somebody types; those two come from the build
   // the screen's connection goes with it: on a table with a DM passphrase, only the DM's screen is given the DM's own entries
   const json = async url => { const r = await fetch(url, { headers: typeof connection === "string" && connection ? { "X-Connection": connection } : {} }); if (!r.ok) throw new Error(url + " answered " + r.status); return r.json(); };
-  const listUrl = kind => `/api/rules-catalog?kind=${kind}&replaced=1${isDM() ? "&role=dm" : ""}`;
+  // (what a homebrew spell does is read from its text, as with those of the free rules: build-sheet.js spellOf)
+  const listUrl = kind => `/api/rules-catalog?kind=${kind}&replaced=1${kind === "spell" ? "&text=own" : ""}${isDM() ? "&role=dm" : ""}`;
   // The option lists and entries: the server's, or on a page with no game the page's own (characters-host.js BuilderLists).
   const lists = typeof BuilderLists === "undefined" ? null : BuilderLists;
   const optionsOf = async kind => (lists ? lists.options(kind) : (await json(listUrl(kind))).options);
@@ -145,7 +146,7 @@ const Builder = (() => {
     return StandardSheet.html(s, { esc, preview: true, storyKeys: storyKeys(), page: B.ui.page, pageList: pages, prof: d.proficiencyBonus,
       bonus: key => { const [kind, arg] = key.split(":"); return HeroCues.derivedBonus(s, kind, arg); },
       slots: { player: B.sheet.owner || (isDM() ? "" : me.name), picture: typeof heroPic === "function" ? heroPic(s, "ss-pic") : "",
-        castClass: Object.keys(d.spellcasting.classes).map(C.title).join(" / "), spellBook: StandardSheet.spellBook(S.book(d, {}), esc, false) } });
+        castClass: d.classes.filter(c => d.spellcasting.classes[c.id]).map(c => c.name).join(" / "), spellBook: StandardSheet.spellBook(S.book(d, {}), esc, false) } });
   }
   const storyKeys = () => (B.rebuild ? STORY_KEYS : [...STORY_KEYS, "notes"]); // a rebuild copies the old sheet into the notes itself
   const groupsOf = step => C.groups(B.build, B.derived, data.ctx).filter(g => g.step === step);
@@ -189,7 +190,7 @@ const Builder = (() => {
       const feats = C.featOptions(data.ctx), abil = [["", "Choose..."], ...C.ABILS];
       return `<p class="hint">At some levels you make two ability scores one point better (or one score two points better), or take a feat instead. A score cannot go above 20 this way.</p>` + C.improvementSlots(B.build).map(s => {
         const picks = s.asi ? Object.entries(s.asi).flatMap(([k, n]) => (n === 1 || n === 2 ? Array(n).fill(k) : [])).slice(0, 2) : [], feat = typeof s.feat === "string" ? s.feat : "";
-        return `<div class="bd-group" data-imp="${esc(s.index)}"><h4>${esc(C.title(s.classId))} level ${esc(s.classLevel)} ${s.done ? "" : `<span class="bd-count todo">${s.asi ? "one more point to place" : "not chosen"}</span>`}</h4>
+        return `<div class="bd-group" data-imp="${esc(s.index)}"><h4>${esc(s.className)} level ${esc(s.classLevel)} ${s.done ? "" : `<span class="bd-count todo">${s.asi ? "one more point to place" : "not chosen"}</span>`}</h4>
           <label>+1 to ${select(`data-imp-a="${s.index}"`, abil, picks[0] || "")}</label><label>and +1 to ${select(`data-imp-b="${s.index}"`, abil, picks[1] || "")}</label>
           <label>or a feat ${select(`data-imp-feat="${s.index}"`, [["", "No feat"], ...feats.map(f => [f.id, f.name + (f.source === "custom" ? " (your table)" : f.source === "homebrew" ? " (homebrew)" : "")]), [C.CUSTOM, "Add your own..."]], feat)}</label>
           ${feat && feats.find(f => f.id === feat) ? `<p class="bd-gives"><b>${esc(feats.find(f => f.id === feat).name)}:</b> ${esc(feats.find(f => f.id === feat).hint)}</p>` : ""}</div>`; }).join("");
@@ -409,7 +410,7 @@ const Builder = (() => {
     const box = document.querySelector("#sheetBody #shTrack"), book = document.querySelector("#sheetBody #shSpellBook"), cls = document.querySelector('#sheetBody [data-c="castClass"]');
     if (box) box.innerHTML = d ? S.countersHtml(d, s.play, "features") : "";
     if (book) book.innerHTML = d ? StandardSheet.spellBook(S.book(d, s.play), esc, true) + (S.counters(d, s.play).some(t => t.group === "slot" || t.group === "pact") ? S.restHtml() : "") : "";
-    if (cls && d && Object.keys(d.spellcasting.classes).length) cls.textContent = Object.keys(d.spellcasting.classes).map(C.title).join(" / ");
+    if (cls && d && Object.keys(d.spellcasting.classes).length) cls.textContent = d.classes.filter(c => d.spellcasting.classes[c.id]).map(c => c.name).join(" / ");
   }
   // ----- the Spells section of a quick-made hero: slots with Use and Undo, and the spells, chosen with the builder's own picker -----
   let quickPick = "", quickUi = {}, quickSaid = ""; // the sheet whose picker is open, its filters, and the last answer

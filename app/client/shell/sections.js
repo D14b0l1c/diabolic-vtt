@@ -2,7 +2,8 @@
 // The five sections on the first screen of the new interface (docs/new-interface.md): Home, Play, Create, Library, Settings.
 // The join card, the DM dashboard and the links to the builders are moved whole, with their ids, into the page frame; what
 // they do is still done by app.js and dashboard.js. This file only decides what shows in which section. It sends nothing of
-// its own but two questions the dashboard asks too (the open game, the saved games), and keeps nothing.
+// its own but two questions the dashboard asks too (the open game, the saved games), and keeps one
+// thing: which game this browser was last the DM's screen of, so that Home's Continue leads its DM straight back in.
 (function (root, factory) {
   if (typeof module === "object" && module.exports) module.exports = factory(); else root.UiSections = factory();
 })(typeof globalThis === "object" ? globalThis : this, function () {
@@ -19,6 +20,14 @@
     if (running.mode === "authoring") return { text: "A campaign is being made: " + (running.title || name) + ".", button: "Go on with it" };
     if (!g && !running.needsCode) return { text: "No game has been started yet.", button: "Play" }; // the server's own first game, never played
     return { text: name + (running.title && running.title !== name ? " (" + running.title + ")" : "") + " is open.", button: "Continue" };
+  }
+  // Home's Continue goes straight into the open game where this browser is its DM: it holds the game's DM key (the dashboard
+  // keeps them, game id -> key), or it was the DM's screen of that game last time (was: the id kept then). The id of that
+  // game, else "": then Continue leads to Play, where a player joins.
+  function straightIn(running, keys, was) {
+    const id = running && running.id;
+    if (!id || continueLine(running, [{ id }]).button === "Play") return "";
+    return (keys && typeof keys[id] === "string" && keys[id]) || was === id ? id : "";
   }
   // The saved games for Home, the last played first, three at most. One never played comes after those that were.
   function lately(games, n = 3) {
@@ -42,7 +51,7 @@
   const LISTS = ".ch-list, #chList, #mlRows", OWN_SEARCH = "#hbSearch";
   // A row of the saved games, from the words the dashboard writes ("name · campaign · open now"): whether it is the open one.
   const gameMark = line => ({ open: /· open now$/.test(String(line || "").trim()) });
-  const pure = { SECTIONS, CREATE, LISTS, gameMark, fromBuilder, viewOf, dashView, continueLine, lately, tvLink };
+  const pure = { SECTIONS, CREATE, LISTS, gameMark, fromBuilder, viewOf, dashView, continueLine, straightIn, lately, tvLink };
   if (typeof document === "undefined") return Object.freeze(pure);
 
   // A builder's page (characters, maps, monsters, homebrew): the same section menu round it, Create marked, and a way back to
@@ -88,7 +97,7 @@
     let view = "home", wantCreate = false;
 
     // ----- Home -----
-    const cont = el("p", { id: "uiContinueLine" }), contGo = button("Play", () => go("play", true), { class: "go", id: "uiContinue" });
+    const cont = el("p", { id: "uiContinueLine" }), contGo = button("Play", () => goOn(), { class: "go", id: "uiContinue" });
     const latelyList = el("ul", { class: "ui-items", id: "uiLately", "aria-label": "Games played lately" }), latelyBox = el("div", { hidden: true }, el("h2", { text: "Played lately" }), latelyList);
     const home = el("section", { class: "ui-part ui-home", "data-ui-view": "home" }, el("h2", { text: "Continue" }), el("div", { class: "ui-row" }, cont, contGo), latelyBox,
       el("h2", { text: "Make something" }), el("p", { class: "hint", text: "Campaigns, maps, heroes, monsters and homebrew are made in Create, with or without a game." }), el("p", {}, el("a", { href: "#create", text: "Go to Create" })));
@@ -158,12 +167,32 @@
     win.addEventListener("hashchange", () => { if (viewOf(win.location.hash) !== view) go(viewOf(win.location.hash), true); });
     const code = $("#joinCode"); if (code) code.addEventListener("input", paint);
 
+    // Continue on Home. The DM of the open game goes straight in, by the dashboard's own Continue beside that game, which is
+    // pressed for them as soon as the dashboard has listed it. Anybody else comes to Play.
+    let openGame = null;
+    const DM_OF = "dvtt-ui-dm"; // the game this browser was last the DM's screen of
+    new win.MutationObserver(() => {
+      const now = doc.body.classList.contains("dm") && win.Dashboard && win.Dashboard.running && win.Dashboard.running();
+      if (now && now.id) try { win.localStorage.setItem(DM_OF, now.id); } catch {}
+    }).observe(doc.body, { attributes: true, attributeFilter: ["class"] });
+    function goOn() {
+      let keys = null; try { keys = JSON.parse(win.localStorage.getItem("dvtt-game-keys") || "{}"); } catch {}
+      let was = ""; try { was = win.localStorage.getItem(DM_OF) || ""; } catch {}
+      const id = straightIn(openGame, keys, was), mine = () => [...gamesList.querySelectorAll("[data-resume]")].find(b => b.dataset.resume === id);
+      go("play", true);
+      if (!id || !gamesList) return;
+      if (!dash.hidden && mine()) return mine().click();
+      const seen = new win.MutationObserver(() => { const b = mine(); if (b) { done(); b.click(); } }), done = () => { seen.disconnect(); win.clearTimeout(late); };
+      const late = win.setTimeout(done, 8000); // not listed: the dashboard stays open, with its own words
+      seen.observe(gamesList, { childList: true });
+      if (dash.hidden) dmButton.click();
+    }
     // what Home knows: the open game (anybody may ask), and the saved games where the server tells this browser
     async function fill() {
       const ask = async (url, headers) => { try { const r = await win.fetch(url, { headers }); return r.ok ? await r.json() : null; } catch { return null; } };
       const h = {}; try { const pass = win.sessionStorage.getItem("dvtt-dm-key"); if (pass) h["x-dm-key"] = pass; } catch {}
       const [running, list] = await Promise.all([ask("/api/games/running"), ask("/api/games", h)]), games = (list && list.games) || [];
-      const line = continueLine(running, games); cont.textContent = line.text; contGo.textContent = line.button;
+      openGame = running; const line = continueLine(running, games); cont.textContent = line.text; contGo.textContent = line.button;
       const some = lately(games);
       latelyList.replaceChildren(...some.map(g => el("li", {}, el("span", { class: "ui-name", text: g.name }), el("span", { class: "hint ui-note", text: g.note }))));
       latelyBox.hidden = !some.length;

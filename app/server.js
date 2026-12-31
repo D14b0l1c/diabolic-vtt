@@ -682,6 +682,7 @@ function lairVictory(note) {
   const v = m[1].replace(/\\(.)/g, "$1").trim();
   return v && v.length <= 2000 ? v : null;
 }
+const noteSpeeds = new Map(); // creature (Scaling.key) -> feet a round, from the "speed" line of its note's front matter
 function catalog() {
   if (catCache && Date.now() - catTime < 10000) return catCache;
   const maps = listImages("Lairs/images").filter(i => / map\./i.test(i.file)).map(i => {
@@ -691,18 +692,20 @@ function catalog() {
     const nav = typeof NAVIGATION_MAPS !== "undefined" && NAVIGATION_MAPS.has(name.toLowerCase());
     return { name, url: i.url, cols: g && !nav ? Number(g[1]) : null, ...(nav ? { navigation: true, grid: false } : {}), ...mapDimensions(path.join(CONTENT, "Lairs/images", i.file)), note: note ? enc(`Lairs/${name}.md`) : null };
   });
-  const monsters = [];
+  if (typeof noteSpeeds !== "undefined") noteSpeeds.clear(); // (another campaign, or a note that was changed: nothing of the old one stays)
+  const monsters = []; // one without a picture goes down as its letter: without any address the DM could not place it
   for (const [dir, villain] of [["Monsters", false], ["Villain", true]]) {
     for (const f of listMd(dir)) {
       const text = read(`${dir}/${f}`);
       if (!/^type:\s*"?(monster|villain)"?\s*$/m.test(text)) continue;
+      const pace = speedOf((text.match(/^speed:\s*"([^"\r\n]*)"/m) || [])[1]); if (pace) noteSpeeds.set(Scaling.key(f.slice(0, -3)), pace);
       const name = f.slice(0, -3), lair = (text.match(/^lair:\s*"\[\[([^\]|]+)/m) || [])[1];
       const essence = (text.match(/^essence:\s*\n\s*-\s*"([^"]+)"/m) || [])[1] || null;
       const victory = lair ? lairVictory(read(`Lairs/${lair}.md`)) : null; // the DM's alone: a player's catalog has no monsters
       const pic = listImages(`${dir}/images`).find(i => i.file.replace(/\.\w+$/, "").toLowerCase() === (name + " token").toLowerCase());
       const pr = profileOf(name), pack = typeof packProfiles === "function" ? packProfiles().by[Scaling.key(name)] : null; // the pack's own profile comes first
       monsters.push({ name, villain, essence, ...(victory ? { victory } : {}), note: enc(`${dir}/${f}`), lair: lair ? enc(`Lairs/${lair}.md`) : null,
-        token: pic ? pic.url : null, profile: pack ? pack.url : pr ? "/monster-profiles/" + pr.file : null, ...(pack ? { pack: true, ...packSize(pack.data) } : {}) });
+        token: pic ? pic.url : require("./engine/picture-url.js").letterUrl(name), profile: pack ? pack.url : pr ? "/monster-profiles/" + pr.file : null, ...(pack ? { pack: true, ...packSize(pack.data) } : {}) });
     }
   }
   const notes = guideNotes(listMd, enc);
@@ -1602,7 +1605,8 @@ function heroChangedHere(id, { sheet, token }) {
   else if (raw.build && !old.build) raw = PartyLedger.mergeSave(raw, old, null, PARTY_TOOLS).raw; // things a hand-filled hero carried
   if (full) raw.hp = 9999;
   const s = cleanSheet(raw);
-  s.hp = full ? s.hpMax : Math.min(old.hp, s.hpMax);
+  // more hit points in all are more now too, as with a level gained at the table; a hero who is down stays down
+  s.hp = full ? s.hpMax : old.hp > 0 && s.hpMax > old.hpMax ? s.hpMax - (old.hpMax - old.hp) : Math.min(old.hp, s.hpMax);
   s.token = token === undefined ? old.token || "" : token;
   putSheet(s, false, "", s.owner || old.owner || "");
   if (Number.isInteger(raw.xp)) s.xp = raw.xp;
@@ -1744,7 +1748,7 @@ function rulesCatalog() { // rebuilt when a custom entry changes or the campaign
   }
   return rulesCache.cat;
 }
-// GET /api/rules-catalog[?kind=weapon][&text=1][&role=dm] and GET /api/rules-catalog/entry?id=srd-5-1:weapon:longsword[&role=dm].
+// GET /api/rules-catalog[?kind=weapon][&text=1][&role=dm], ?own=1[&role=dm] and GET /api/rules-catalog/entry?id=srd-5-1:weapon:longsword[&role=dm].
 // role=dm asks for the entries marked for the DM only, which are left out without it. route() drops it first when the request
 // is not the DM's: in protected mode, and on a trusted table with a DM passphrase or a game with a DM key. With none it is the honour system.
 function rulesCatalogRoute(p, query) {
@@ -1754,9 +1758,12 @@ function rulesCatalogRoute(p, query) {
     return entry ? [200, entry] : [404, { error: { code: "NO_ENTRY", message: "No such entry" } }];
   }
   const kind = query.get("kind");
+  // What Find adds to the free rules (client/lookup.js). A player's screen does not get what would tell the story: rules to look up hold
+  // traps and poisons too, and the campaign's own things are found by playing.
+  if (query.get("own") === "1") return [200, { options: RulesCatalog.KINDS.flatMap(k => cat.list(k, { role, text: true })).filter(o => o.source !== "srd" && (role === "dm" || (o.source !== "campaign" && o.kind !== "ability"))) }];
   if (!kind) return [200, { kinds: cat.kinds({ role }) }];
   if (!RulesCatalog.KINDS.includes(kind)) return [400, { error: { code: "UNKNOWN_KIND", message: "Unknown kind" } }];
-  return [200, { kind, options: cat.list(kind, { role, text: query.get("text") === "1", replaced: query.get("replaced") === "1" }) }];
+  return [200, { kind, options: cat.list(kind, { role, text: query.get("text") === "own" ? "own" : query.get("text") === "1", replaced: query.get("replaced") === "1" }) }];
 }
 try { rulesCatalog(); } catch (e) { console.error("rules catalog unavailable", e.message); } // report a bad campaign pack at start
 // What the derived-sheet engine reads for a sheet with a build: the SRD files as they are, plus the campaign's and the table's
@@ -1765,7 +1772,7 @@ let deriveCache = { cat: null, out: null };
 function deriveCatalogs() {
   const cat = rulesCatalog();
   if (deriveCache.cat !== cat) {
-    const extras = BuildSheet.EXTRA_KINDS.flatMap(kind => cat.list(kind, { role: "dm", replaced: true }).filter(o => o.source !== "srd"));
+    const extras = BuildSheet.EXTRA_KINDS.flatMap(kind => cat.list(kind, { role: "dm", replaced: true, text: "own" }).filter(o => o.source !== "srd"));
     deriveCache = { cat, out: BuildSheet.catalogsFor(srdFiles, extras) };
   }
   return deriveCache.out;
@@ -1789,7 +1796,7 @@ function contentTold() {
     if (told[sh.id] === key) continue;
     told[sh.id] = key;
     const gone = [...new Set((JSON.stringify(sh.build).match(/"hb-[a-z0-9-]+:[a-z-]+:[a-z0-9-]+"/g) || []).map(x => x.slice(1, -1)))].filter(id => !rulesCatalog().get(id, { role: "dm" }));
-    notes.push({ sheet: sh, text: `The rules or homebrew of this game are not the same as when the sheet of ${sh.name} was last worked out. At its next change: ${changes.slice(0, 12).join(", ")}${changes.length > 12 ? " and " + (changes.length - 12) + " more" : ""}.${gone.length ? " Not in this game any more: " + gone.slice(0, 6).map(id => id.split(":")[2].replace(/-/g, " ")).join(", ") + "." : ""}` });
+    notes.push({ sheet: sh, text: `The rules or homebrew of this game are not the same as when the sheet of ${sh.name} was last worked out. At its next change: ${changes.slice(0, 12).join(", ")}${changes.length > 12 ? " and " + (changes.length - 12) + " more" : ""}.${gone.length ? " Not in this game any more: " + gone.slice(0, 6).map(id => (id.startsWith(HomebrewBuilder.NAMESPACE + ":") ? id.replace(/-[a-z0-9]{6}$/, "") : id).split(":")[2].replace(/-/g, " ")).join(", ") + "." : ""}` });
   }
   for (const id of Object.keys(told)) if (!state.sheets.some(sh => sh.id === id)) delete told[id];
   if (Object.keys(told).length) state.contentTold = told; else delete state.contentTold;
@@ -5271,24 +5278,32 @@ function monsterNumbers(t) {
   const n = monsterOwn(t), less = typeof tricksOn === "function" ? tricksOn(t) : null; // the Tricks crushed before this fight (engine/candy-effects.js)
   return less ? { ...n, ac: Math.max(0, n.ac + less.ac), speed: n.speed > 0 ? Math.max(0, n.speed + less.speed) : n.speed } : n;
 }
+// Feet a round from a stat block's speed line: how it walks, or how it flies when it does not walk ("0 ft., fly 40 ft."). null: no number.
+function speedOf(text) {
+  const walk = /^\s*(\d{1,3})\b/.exec(String(text || "")), fly = /\bfly (\d{1,3})\b/i.exec(String(text || ""));
+  return walk && Number(walk[1]) > 0 ? Number(walk[1]) : fly ? Number(fly[1]) : walk ? 0 : null;
+}
+// what the campaign's note of this creature says ("speed" in its front matter; catalog()); 30 without one
+const noteSpeed = t => { if (typeof noteSpeeds === "undefined") return 30; catalog(); return noteSpeeds.get(Scaling.key(t.name)) || 30; };
 function monsterOwn(t) {
   const p = packProfileFor(t);
   if (p) {
     if (!CreatureProfiles.tracked(t)) { packLock(t, p); return monsterOwn(t); } // (its numbers are kept from here on, perhaps scaled ones)
-    const s = packShown(t, p), walk = parseInt(p.speed, 10);
+    const s = packShown(t, p), walk = speedOf(p.speed);
     return { ac: s.ac, hp: s.hp, saves: s.saves || {}, count: s.attacks || 1, defenses: p.defenses, speed: walk || (walk === 0 && t.scaled ? 0 : 30),
       wis: p.abilities ? Math.floor((p.abilities.wis - 10) / 2) : 0, ...HeroOptions.senses(p),
-      attacks: s.attackList.filter(a => a.expr).map(a => ({ name: a.name, kind: a.kind, reach: a.reach || 5, range: a.range || 60, bonus: a.bonus, expr: a.expr, type: a.damageType || "" })) };
+      attacks: s.attackList.filter(a => a.expr).map(a => ({ name: a.name, kind: a.kind, reach: a.reach || 5, range: a.range || 60, bonus: a.bonus, expr: a.expr, type: a.damageType || "" })),
+      multi: ((s.powers || []).find(w => /^multiattack\b/i.test(w.name)) || {}).text || "" };
   }
   const data = profileOf(t.name)?.data, whole = t.group && data ? Scaling.build(data, t.group.L) : null;
   if (whole && t.kind !== "villain") { // one of a lair's group the table set down: the group is the fight, not each creature
     const g = groupNumbers(t), mates = state.tokens.filter(k => k.map === t.map && k.group && k.kind !== "villain" && standing(k));
     const it = (state.init || {})[t.map], count = Scaling.share(g.P, mates.length, Math.max(0, mates.indexOf(t)), it ? it.round : 0);
-    return { ac: g.ac, hp: g.hp, saves: whole.saves, count, speed: 30, wis: whole.saves.wis || 0, ...HeroOptions.senses(data), attacks: [{ name: "attack", kind: "melee", reach: 5, bonus: g.atk, expr: g.dmg, type: "" }] };
+    return { ac: g.ac, hp: g.hp, saves: whole.saves, count, speed: noteSpeed(t), wis: whole.saves.wis || 0, ...HeroOptions.senses(data), attacks: [{ name: "attack", kind: "melee", reach: 5, bonus: g.atk, expr: g.dmg, type: "" }] };
   }
   const s = data ? Scaling.build(data, monsterL()) : t.kind === "villain" ? villainBase(t) : null;
   const kit = !data && s && typeof villainKit === "function" ? villainKit(t) : null; // the summoning Essences: a longer reach, an attack from afar
-  return s ? { ac: s.ac, hp: s.hp, saves: typeof s.saves === "object" ? s.saves : {}, count: s.attacks || s.claws || 1, defenses: s.defenses, speed: 30, wis: (s.saves && s.saves.wis) || 0, ...HeroOptions.senses(data),
+  return s ? { ac: s.ac, hp: s.hp, saves: typeof s.saves === "object" ? s.saves : {}, count: s.attacks || s.claws || 1, defenses: s.defenses, speed: noteSpeed(t), wis: (s.saves && s.saves.wis) || 0, ...HeroOptions.senses(data),
     attacks: [{ name: "attack", kind: "melee", reach: 5 + (kit ? kit.reach : 0), bonus: s.atk, expr: s.dmg || s.claw, type: "" }, ...(kit && kit.ranged ? [kit.ranged] : [])] }
     : { ac: 12, hp: t.hpMax || 10, saves: {}, count: 1, defenses: {}, speed: 30, wis: 0, ...HeroOptions.senses(null), attacks: [{ name: "attack", kind: "melee", reach: 5, bonus: 3, expr: "1d6+1", type: "" }] };
 }
@@ -5449,13 +5464,21 @@ function canStrike(m, h, grid) {
   return monsterNumbers(m).attacks.some(x => d <= ((x.kind === "ranged" ? x.range : x.reach) || 5)) && overLine(m, h);
 }
 // anyway: as if nobody stood in the way (whether there is a way at all, not whether a square is free now)
+// Whether a step onto this square takes a hero out of the room: a walk up to a monster goes round the ways out, so that nobody
+// leaves the fight by attacking. A monster takes no way out, so it may stand in one.
+function wayOutAt(t, grid) {
+  if (!t.sheetId || typeof exitData !== "function") return () => false;
+  const sq = grid.squareSizePx ?? grid.width / grid.squaresAcross, half = { x: sq / grid.width / 2, y: sq / grid.height / 2 };
+  const exits = (exitData() || { exits: [] }).exits.filter(e => e.map === t.map);
+  return at => exits.some(e => MapExits.over(e, at, half));
+}
 function pathTo(t, target, reach, squares, grid, anyway, lined, clearWay) { // lined: only a square it can strike from will do; clearWay: over free squares only
   const others = anyway ? [] : state.tokens.filter(o => o.map === t.map && o !== t && !o.hidden && standing(o));
-  const wall = moveBlocker(t), onLine = wallLineAt(t, grid);
+  const wall = moveBlocker(t), onLine = wallLineAt(t, grid), leaves = wayOutAt(t, grid);
   return EncounterPlay.walk({ from: t, grid, squares, near: target,
     done: at => EncounterPlay.feet(t.afloat || target.afloat ? { ...t, ...at } : { ...at, size: t.size }, target, grid) <= reach && (!lined || overLine({ ...t, ...at }, target)),
     free: at => !others.some(o => overlaps(at, t.size || 1, o, grid)) && !onLine(at),
-    blocked: (from, to) => wall({ x: from.x, y: from.y }, to) || (!!clearWay && others.some(o => overlaps(to, t.size || 1, o, grid))) });
+    blocked: (from, to) => leaves(to) || wall({ x: from.x, y: from.y }, to) || (!!clearWay && others.some(o => overlaps(to, t.size || 1, o, grid))) });
 }
 // The squares of this turn's walk on the whole way round the walls to the first of these heroes it can get to. That way may
 // lead away from them at first. null: there is no way to any of them; []: there is one, and no square to stop on now.
@@ -7621,8 +7644,10 @@ function nextStepOf(sh, only, bare) {
   // never empty: with nothing else to say, the ways on from here are named (the rooms nobody has to visit among them);
   // bare: not for the room's first words, which then say nothing of it
   if (bare) return "";
+  // (not the ways of a region map: those are there only while the hero sees them, so these words, which open as a card whenever they
+  // change, would come up again at every corner; their markers bear their names)
   let ways = [];
-  try { ways = (typeof playerExitsFor === "function" ? playerExitsFor({ url: map, hero: sh }) : []).map(e => e.name).filter((n, i, all) => n && n !== "Exit" && all.indexOf(n) === i); } catch { ways = []; }
+  try { ways = (typeof playerExitsFor === "function" ? playerExitsFor({ url: map, hero: sh }) : []).filter(e => !e.travel).map(e => e.name).filter((n, i, all) => n && n !== "Exit" && all.indexOf(n) === i); } catch { ways = []; }
   if (ways.length === 1) return `Look around, then go on through the ${ways[0]}.`;
   if (ways.length) return `Look around, then pick a way to go: ${ways.slice(0, 5).join(", ")}${ways.length > 5 ? " and more" : ""}.`;
   return "Look around. Tap anything on the map to see what it is.";
@@ -8517,6 +8542,11 @@ function monsterSwings() {
   const mine = it.order.find(x => x.tokenId === token.id) || {};
   while (turn.left > 0 && sh.hp > 0) {
     turn.left--;
+    if (turn.plan && turn.use.kind !== "ranged") { // the next attack of its Multiattack that reaches the hero; one that does not is lost
+      const far = EncounterPlay.feet(t, token, fightGrid(turn.map)), i = turn.plan.findIndex(x => far <= x.reach);
+      if (i < 0) continue;
+      [turn.use] = turn.plan.splice(i, 1);
+    }
     const crowded = turn.use.kind === "ranged" && state.tokens.some(x => x.map === turn.map && (heroSheetOf(x) || {}).hp > 0 && EncounterPlay.feet(t, x, fightGrid(turn.map)) <= 5);
     // protection: a shield beside the one attacked
     const guard = state.tokens.find(k => k.map === turn.map && k !== token && heroSheetOf(k) && heroSheetOf(k).hp > 0 && EncounterPlay.feet(k, token, fightGrid(turn.map)) <= 5 && canReact(entryOf(it, k.id)) &&
@@ -8683,6 +8713,12 @@ function monsterGo(a) {
   const melee = n.attacks.filter(x => x.kind !== "ranged"), ranged = n.attacks.filter(x => x.kind === "ranged");
   let dist = EncounterPlay.feet(t, target, grid), use = null, walked = false, shut = false, stepped = 0;
   const inReach = list => list.find(x => dist <= (x.kind === "ranged" ? x.range : x.reach) && overLine(t, target));
+  // the attacks its Multiattack names (a bite and two claws): it comes near enough for the shortest of them when it can
+  const named = n.count > 1 && melee.length > 1 ? EncounterPlay.planOf(n.multi, melee, n.count) : null, close = named ? Math.min(...named.map(x => x.reach)) : 0;
+  if (named && !acted && squares && dist > close && melee.some(x => x.reach > close)) {
+    const go = pathTo(t, target, close, squares, grid, false, true), to = go && go.found && go.path[go.path.length - 1];
+    if (to) { act({ type: "move", id: t.id, x: to.x, y: to.y }, { dm: true, who: "DM", own: true }); walked = true; stepped = go.path.length; dist = EncounterPlay.feet(t, target, grid); }
+  }
   use = inReach(melee);
   if (!use && fair && t.kind === "villain") use = inReach(ranged); // nobody beside him: what his Essences let him throw
   if (!use) {
@@ -8756,7 +8792,9 @@ function monsterGo(a) {
   if (!use) return next(walked ? `${spoken(t)} moves closer to ${sh.name}.` : `${spoken(t)} cannot reach anyone.`);
   if (t.group && n.count === 0) return next(`${spoken(t)} circles, waiting for an opening.`); // the group's attacks of this round are with the others
   if (fair) fair.push(target.id);
-  state.monsterTurn = { map: a.map, tokenId: t.id, targetId: target.id, left: t.slow || fair ? 1 : Math.max(1, n.count), ...(fair && !t.slow ? { more: Math.max(0, n.count - 1), walkLeft: Math.max(0, squares - stepped) } : {}), walked, use, hits: 0, total: 0, down: "" };
+  // an attack its Multiattack does not name, the only one that reaches the hero, is made once
+  const plan = named && use.kind !== "ranged" ? (inReach(named) ? [...named] : [use]) : null;
+  state.monsterTurn = { map: a.map, tokenId: t.id, targetId: target.id, left: t.slow || fair ? 1 : plan ? plan.length : Math.max(1, n.count), ...(plan ? { plan } : {}), ...(fair && !t.slow ? { more: Math.max(0, n.count - 1), walkLeft: Math.max(0, squares - stepped) } : {}), walked, use, hits: 0, total: 0, down: "" };
   return monsterSwings();
 }
 // ----- the actions in combat for a monster (SRD 5.1, p. 93 and 94) -----
@@ -8827,7 +8865,7 @@ function groupStruck(it) {
 // in reach, or can still walk to with what is left of its movement. With nobody left, the rest of its attacks are lost.
 function groupNext(turn, it, t) {
   const grid = fightGrid(turn.map), n = monsterNumbers(t), struck = groupStruck(it);
-  const melee = n.attacks.filter(x => x.kind !== "ranged"), ranged = n.attacks.filter(x => x.kind === "ranged");
+  const melee = turn.plan || n.attacks.filter(x => x.kind !== "ranged"), ranged = n.attacks.filter(x => x.kind === "ranged");
   const heroes = state.tokens.filter(k => k.map === turn.map && !k.hidden && (heroSheetOf(k) || {}).hp > 0 && !struck.includes(k.id) && !Powers.warded(t, heroSheetOf(k)))
     .sort((x, y) => EncounterPlay.feet(t, x, grid) - EncounterPlay.feet(t, y, grid));
   let left = turn.walkLeft || 0;
@@ -8841,7 +8879,7 @@ function groupNext(turn, it, t) {
     if (!use) use = reach(ranged);
     if (!use) continue;
     struck.push(k.id);
-    return { map: turn.map, tokenId: t.id, targetId: k.id, left: 1, more: turn.more - 1, walkLeft: Math.max(0, left), walked, use, hits: 0, total: 0, down: "" };
+    return { map: turn.map, tokenId: t.id, targetId: k.id, left: 1, more: turn.more - 1, ...(turn.plan ? { plan: turn.plan } : {}), walkLeft: Math.max(0, left), walked, use, hits: 0, total: 0, down: "" };
   }
   return null;
 }
@@ -9826,7 +9864,7 @@ function act(a) {
       if (state.campaign.lockL == null) state.campaign.lockL = L;
       const encounterRoom=catalog().maps.find(x=>x.url===map)||{};
       const cols=state.grid[map]||encounterRoom.cols||30,cell=1/cols;
-      const encounterGrid=typeof placementGrid==="function"&&encounterRoom.calibration?placementGrid(encounterRoom,cols):null;
+      const encounterGrid=typeof placementGrid==="function"?placementGrid(encounterRoom,cols):null;
       const centre={x:.5,y:.5};
       const encounterPosition=(p,size=1)=>encounterGrid?encounterGrid.snapNormalized({x:p.x*encounterRoom.width,y:p.y*encounterRoom.height},size):p;
       const ring=(i,n,r)=>{
@@ -9880,7 +9918,8 @@ function act(a) {
     // ----- initiative -----
     case "initRoll": {
       if (!dm || !validMap(a.map)) return;
-      const entries = state.tokens.filter(t => t.map === a.map).map(t => initEntry(t));
+      // (a defeated monster still lying on the map rolls nothing and gets no turn)
+      const entries = state.tokens.filter(t => t.map === a.map && !(!t.sheetId && /^(monster|villain)$/.test(t.kind) && Number.isFinite(t.hp) && t.hp <= 0)).map(t => initEntry(t));
       if (!entries.length) return;
       if (typeof initShared === "function") initShared(entries);
       const fresh = !state.init[a.map] && typeof initSurprise === "function"; // rolled again during a fight: nobody is surprised any more
@@ -9896,7 +9935,7 @@ function act(a) {
     case "initAsk": {
       if (!dm || !validMap(a.map)) return;
       if (!sender.auto) for (const t of state.tokens) if (t.map === a.map && isFoeToken(t)) t.woken = true; // a DM's own fight: everything on the map is in it
-      const entries = state.tokens.filter(t => t.map === a.map).map(t => initEntry(t, true));
+      const entries = state.tokens.filter(t => t.map === a.map && !(!t.sheetId && /^(monster|villain)$/.test(t.kind) && Number.isFinite(t.hp) && t.hp <= 0)).map(t => initEntry(t, true));
       if (!entries.length) return;
       if (typeof initShared === "function") initShared(entries);
       const fresh = !state.init[a.map] && typeof initSurprise === "function";
@@ -11207,7 +11246,9 @@ function walkRoute(t, goal, near, every, strict) {
   const taken = new Set(state.tokens.filter(o => o !== t && o.map === t.map && !o.hidden && !(o.hp <= 0 && !o.sheetId) && !friend(o)).map(o => key(cellOf(o))));
   // the squares of the other ways out are walked round: a hero on the way somewhere does not leave by accident
   // (a square is in a way out exactly as a move into it is judged: MapExits.over with half a square)
-  const half = { x: dx / 2, y: dy / 2 }, data = exitData(), others = (data ? data.exits : []).filter(e => e.map === t.map && !MapExits.over(e, goal, half));
+  // (up to a monster standing in a way out too: the hero walks up to it and stays in the fight)
+  const toFoe = near && state.tokens.some(o => o.map === t.map && !o.hidden && isFoeToken(o) && Math.hypot(o.x - goal.x, o.y - goal.y) < 1e-6);
+  const half = { x: dx / 2, y: dy / 2 }, data = exitData(), others = (data ? data.exits : []).filter(e => e.map === t.map && (toFoe || !MapExits.over(e, goal, half)));
   const leaves = cell => { const p = mid(cell); return others.some(e => MapExits.over(e, p, half)); };
   // beside it: first a free square next to it with nothing between (a wall, a rail); where what is asked for stands walled
   // in (a relic on its pedestal), any free square next to it; and where none can be walked to, the nearest within two squares
@@ -11958,7 +11999,7 @@ function packSize(p) {
 function packListed(monsters) {
   for (const e of packProfiles().list) {
     const p = e.data; if (monsters.some(m => Scaling.key(m.name) === Scaling.key(p.name))) continue;
-    monsters.push({ name: p.name, villain: false, essence: null, note: p.note ? enc(p.note) : null, lair: null, token: p.token ? enc(p.token) : null, profile: e.url, pack: true, ...packSize(p),
+    monsters.push({ name: p.name, villain: false, essence: null, note: p.note ? enc(p.note) : null, lair: null, token: p.token ? enc(p.token) : require("./engine/picture-url.js").letterUrl(p.name), profile: e.url, pack: true, ...packSize(p),
       ...(p.tokenNames[0] ? { tokenName: p.tokenNames[0] } : {}) });
   }
 }
@@ -12328,7 +12369,7 @@ function scalingAction(a) {
   if (a.type === "scalingSet") {
     const all = plainRecord(state.scaling) ? state.scaling : {}, maps = plainRecord(all.maps) ? all.maps : {}; let settings = null;
     if (!["game", "map"].includes(a.scope)) throw Error("scope is game or map."); if (a.scope === "map" && !validMap(a.map)) throw Error("Choose a map.");
-    if (a.settings !== null) { const r = MonsterScaling.settings(a.settings, EncounterSpawn.validate); if (!r.settings) { const f = r.findings.find(x => x.severity === "error"); throw Error(f.message + (f.path ? ` (${f.path})` : "")); } settings = r.settings; }
+    if (a.settings !== null) { const r = MonsterScaling.settings(a.settings, EncounterSpawn.validate); if (!r.settings) { const f = r.findings.find(x => x.severity === "error"); throw Error(f.message); } settings = r.settings; }
     if (settings && a.scope === "map" && !Object.hasOwn(maps, a.map) && Object.keys(maps).length >= MonsterScaling.LIMIT.maps) throw Error(`Settings are kept for ${MonsterScaling.LIMIT.maps} maps at most.`);
     const next = { schemaVersion: MonsterScaling.SCHEMA, ...(a.scope === "game" ? (settings ? { game: settings } : {}) : all.game ? { game: all.game } : {}), maps: Object.fromEntries([...Object.entries(maps).filter(([k]) => !(a.scope === "map" && k === a.map)), ...(a.scope === "map" && settings ? [[a.map, settings]] : [])]) };
     if (!Object.keys(next.maps).length) delete next.maps; if (next.game || next.maps) state.scaling = next; else delete state.scaling;
@@ -12389,7 +12430,7 @@ function scaledEncounter(a, who) {
         if (p) CreatureProfiles.lock(t, p, { L, heroes }); else { const s = Scaling.build(profileOf(src.base.name).data, L); t.hpMax = t.hp = s.hp; }
       }
       const t = placed.at(-1), n = t.stat ? CreatureProfiles.stats(packProfileFor(t), L, { heroes }) : null;
-      said.push(`${came.count} × ${first.name} (${EncounterSpawn.words(rule)}${came.rolls.length ? ": " + came.rolls.join(", ") : ""}; each ${t.hpMax} HP${n ? `, AC ${n.ac}, ${CreatureProfiles.sign(n.atk || 0)} to hit, ${n.dmg || "no attack"}` : ""}${use ? ", scaled" : ""})`);
+      said.push(`${came.count} × ${first.name} (${EncounterSpawn.words(rule)}${came.rolls.length ? ": " + came.rolls.join(", ") : ""}${rule.spawn.mode === "dice" && choice.difficulty.count !== 1 ? `; the difficulty makes it ${Math.round(choice.difficulty.count * 100)}%` : ""}; each ${t.hpMax} HP${n ? `, AC ${n.ac}, ${CreatureProfiles.sign(n.atk || 0)} to hit, ${n.dmg || "no attack"}` : ""}${use ? ", scaled" : ""})`);
     }
   } catch (e) { state.homebrewCreatures = before; if (before === undefined) delete state.homebrewCreatures; state.scaledCreatures = scaledBefore; if (scaledBefore === undefined) delete state.scaledCreatures; throw e; }
   state.tokens.push(...placed);
@@ -12860,7 +12901,10 @@ function nightLairs(N, n, hall, heroes, { press, say, tell, types, up }) {
     // a hero, it began at once in one game and only after a search of the lair in the next.)
     if (o.placed && !o.won && !o.begun && !it && foes().some(standing) && group.some(sh => up(sh) && mapOfHero(sh) === o.map)) {
       o.begun = true;
-      startFight(o.map, foes().filter(standing), "The lair's creatures heard the door open.");
+      // (creatures at the far end come first, and the fight starts when they are near: one started at once would be over with
+      // the first initiative roll, for want of a monster near the heroes, and everybody would roll again)
+      if (!foesNearOn(o.map, true).length && followAfter(o.map, foes().filter(standing).map(t => t.id)).length) fightSay("The creatures of this lair heard the door open. They are coming!", o.map);
+      else startFight(o.map, foes().filter(standing), "The lair's creatures heard the door open.");
       changed = true; continue;
     }
     if (it && !it.waiting && !o.won && nightHazards(N, o, it, group)) changed = true;
@@ -12932,11 +12976,12 @@ function tellOwner(sh, mode, amount) {
 }
 
 // ---------- http ----------
+const ENGINE_FILES = path.join(__dirname, "engine") + path.sep;
 function sendFile(res, file, extra = {}) {
   fs.stat(file, (err, st) => {
     if (err || !st.isFile()) { res.writeHead(404); return res.end("not found"); }
     res.writeHead(200, { "Content-Type": TYPES[path.extname(file).toLowerCase()] || "application/octet-stream",
-      ...extra, "Content-Length": st.size, "Cache-Control": extra["Cache-Control"] || (file.startsWith(CLIENT) ? "no-cache" : "max-age=300") }); // app files: always check for a new version
+      ...extra, "Content-Length": st.size, "Cache-Control": extra["Cache-Control"] || (file.startsWith(CLIENT) || file.startsWith(ENGINE_FILES) ? "no-cache" : "max-age=300") }); // app files: always check for a new version, or a page works with its old rules for five minutes after an update
     fs.createReadStream(file).on("error", () => res.destroy()).pipe(res); // a file that vanished or cannot be read ends that one answer
   });
 }
@@ -15566,12 +15611,14 @@ function homebrewBuilderRoute(req, res, url, p) {
     const h = head && typeof head === "object" ? head : {}, source = h.source && typeof h.source === "object" ? h.source : null;
     const seen = HomebrewBuilder.check(entries, { known: await known(), ...(source ? { source } : {}) }), bad = seen.find(e => e.problems.length || e.status === "unchecked");
     if (bad) throw builderRefusal(422, "NOT_USABLE", `"${bad.name || bad.id}" cannot be kept yet: ${bad.problems.length ? bad.problems[0].message : "it was not checked."}`);
+    const arrived = HomebrewBuilder.arrive(entries, { source, license: h.license, author: typeof h.author === "string" ? h.author.trim().slice(0, 120) : "" }, BuilderLibrary.idFor), kept = [];
+    // what the DM has just so already is not kept a second time
+    const { fresh: things, there } = await builderLibrary.sift(arrived, { who, refs: HomebrewBuilder.pointsAt, rekey: HomebrewBuilder.rekeyed });
     // they are kept a part at a time, so whether there is room for all is asked first
-    const there = await builderLibrary.count([...new Set(entries.map(e => e.kind))]), count = kind => entries.filter(e => e.kind === kind).length;
-    if (entries.some(e => there[e.kind] + count(e.kind) > BuilderLibrary.LIMITS.each)) throw builderRefusal(507, "LIBRARY_FULL", "The library holds up to " + BuilderLibrary.LIMITS.each + " things of a kind. Delete some first.");
-    const things = HomebrewBuilder.arrive(entries, { source, license: h.license, author: typeof h.author === "string" ? h.author.trim().slice(0, 120) : "" }, BuilderLibrary.idFor), kept = [];
+    const held = await builderLibrary.count([...new Set(things.map(e => e.kind))]), count = kind => things.filter(e => e.kind === kind).length;
+    if (things.some(e => held[e.kind] + count(e.kind) > BuilderLibrary.LIMITS.each)) throw builderRefusal(507, "LIBRARY_FULL", "The library holds up to " + BuilderLibrary.LIMITS.each + " things of a kind. Delete some first.");
     for (let i = 0; i < things.length; i += BuilderLibrary.LIMITS.atOnce) kept.push(...await builderLibrary.create(things.slice(i, i + BuilderLibrary.LIMITS.atOnce), { withIds: true, who }));
-    return json(201, { things: kept.map(({ kind, id, name }) => ({ kind, id, name })) });
+    const short = ({ kind, id, name }) => ({ kind, id, name }); return json(kept.length ? 201 : 200, { things: kept.map(short), there: there.map(short) });
   });
   // one homebrew file of the things that are named, with what they cannot do without
   if (p === "/api/homebrew-builder/file") return post(async ({ things, title, author, share }) => {
@@ -16085,22 +16132,24 @@ function wakeAnswer(sh, key) {
 function partyRest(how) {
   const heroes = state.sheets.filter(s => !s.role && sheetToken(s) && !(typeof isAway === "function" && isAway(s)));
   if (!heroes.length) return { message: "No hero is on a map yet." };
-  const calm = heroes.filter(s => !state.init[mapOfHero(s)] && !(typeof atlasNoRest === "function" && atlasNoRest(s))), names = list => list.map(s => s.name).join(", ");
-  if (!calm.length) return { message: "Not in the middle of a fight. They can rest when it is over." };
-  const why = s => (typeof campaignRestOff === "function" ? campaignRestOff(s, "long") : ""), barred = calm.filter(why), free = calm.filter(s => !why(s));
-  if (!free.length) return { message: `Nobody can take a long rest where they are. ${why(barred[0])}` };
-  const fighting = heroes.filter(s => !calm.includes(s) && state.init[mapOfHero(s)]);
-  const left = (fighting.length ? ` Not ${names(fighting)}: in a fight.` : "") + (barred.length ? ` Not ${names(barred)}: ${why(barred[0])}` : "");
+  const names = list => list.map(s => s.name).join(", "), FIGHT = "in a fight.";
+  const why = s => state.init[mapOfHero(s)] ? FIGHT : (typeof atlasNoRest === "function" && atlasNoRest(s)) || (typeof campaignRestOff === "function" ? campaignRestOff(s, "long") : "");
+  const off = new Map(), free = []; for (const s of heroes) { const w = why(s); if (w) off.set(w, [...(off.get(w) || []), s]); else free.push(s); } // each reason with those it holds for
+  if (off.size === 1 && off.has(FIGHT) && !free.length) return { message: "Not in the middle of a fight. They can rest when it is over." };
+  const left = [...off].map(([w, list]) => ` Not ${names(list)}: ${w}`).join("");
+  if (!free.length) return { message: `Nobody can take a long rest where they are.${off.size === 1 ? " " + [...off.keys()][0] : left}` };
   if (how === "rest") {
     for (const sh of free) { nightRest(sh); if (state.wakeAsks) delete state.wakeAsks[sh.id]; }
     chat({ sys: true, text: `Everyone rests. Fully rested: ${names(free)}.` });
     return { message: `Fully rested: ${names(free)}.${left}` };
   }
   const asked = free.filter(s => s.hp > 0 && playerHere(s)), asks = state.wakeAsks = state.wakeAsks || {};
-  if (!asked.length) return { message: "No player is at a screen to be asked. Use Everyone rests." };
+  const down = free.filter(s => !(s.hp > 0)), gone = free.filter(s => s.hp > 0 && !playerHere(s));
+  const unasked = (down.length ? ` Not ${names(down)}: down, and cannot choose.` : "") + (gone.length ? ` Not ${names(gone)}: no player at a screen.` : "") + left;
+  if (!asked.length) return { message: down.length ? `Nobody was asked.${unasked} Everyone rests works without asking.` : "No player is at a screen to be asked. Use Everyone rests." };
   for (const sh of asked) asks[sh.id] = { id: crypto.randomUUID(), at: Date.now(), party: true, offered: true };
   fightSay("A long rest is offered. Each player chooses: Rest now, or Keep going.");
-  return { message: `Asked: ${names(asked)}.${left}` };
+  return { message: `Asked: ${names(asked)}.${unasked}` };
 }
 // ----- playing without a DM: nothing waits for a press that nobody is there to make -----
 // While no DM screen is connected (and at least one player's is), monsters take their turns, a question a player does not

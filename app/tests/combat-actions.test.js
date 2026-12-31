@@ -6,6 +6,7 @@
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
+const fs = require("node:fs"), path = require("node:path");
 const { HALL, fixture, room, sheet } = require("./darkness-kit.js");
 const { actionHeaders, fetchTimed } = require("./server-test-kit.js");
 const { diceEnv } = require("./seeded-dice.js");
@@ -15,8 +16,8 @@ const HERO = { level: 5, hp: 90, hpMax: 90, ac: 14, speed: 30, abil: { str: 16, 
 const CLUMSY = { ...HERO, abil: { ...HERO.abil, dex: 1 } }, NIMBLE = { ...HERO, abil: { ...HERO.abil, dex: 30 }, skills: { Stealth: 2 } };
 
 // Hero A stands at the left (0.225, 0.525), Hero B at the right (0.775, 0.525); a square is 0.05 wide.
-async function table(t, { hero = HERO, die, dice, auto = true, walls = null } = {}) {
-  const f = await fixture(t, { configuration: walls, ...(die ? { env: diceEnv(1, { 20: die, ...dice }) } : {}) });
+async function table(t, { hero = HERO, die, dice, auto = true, walls = null, notes } = {}) {
+  const f = await fixture(t, { configuration: walls, notes, ...(die ? { env: diceEnv(1, { 20: die, ...dice }) } : {}) });
   await f.dm({ type: "sheet", owner: "Player One", sheet: sheet("hero-00a", "Hero A", hero) });
   f.one = await f.screen("player", "Player One", "hero-00a");
   f.now = () => f.sync(f.watcher, f.one);
@@ -165,6 +166,13 @@ test("a monster that reaches nobody dashes by itself", ALL, async t => {
 });
 
 for (const button of ["initRoll", "initAsk"]) {
+  test(button + ": a defeated monster on the map rolls nothing and gets no turn", ALL, async t => {
+    const f = await table(t, { auto: false });
+    await f.monster("Ghoul 1", 0.275, 0.525); await f.monster("Ghoul 2", 0.325, 0.525);
+    await f.as({ type: "update", id: f.token("Ghoul 1").id, hp: 0 });
+    await f.as({ type: button });
+    assert.equal(f.entry("Ghoul 1"), undefined); assert.ok(f.entry("Ghoul 2")); assert.ok(f.entry("Hero A"));
+  });
   test(button + ": identical monsters share a roll, others do not", ALL, async t => {
     const f = await table(t, { auto: false }), names = ["Goblin 1", "Goblin 2", "Goblin 3", "Goblin 4", "Goblin 5", "Goblin 6"];
     for (const [i, n] of names.entries()) await f.monster(n, 0.525 + i * 0.05, 0.125);
@@ -196,6 +204,31 @@ for (const button of ["initRoll", "initAsk"]) {
 }
 
 // SRD 5.1, "Damage Resistance and Vulnerability": half of the damage of a type the creature resists, whoever deals it and when.
+const NOTES = ["Zombie", "Ghost", "Black Cat"].map(n => path.join(__dirname, "../../campaigns/halloween-haunted-mansion/Monsters", n + ".md"));
+test("a monster that plays its own turn moves at the speed its stat block gives", ALL, async t => {
+  // dashing is twice the speed: Zombie 20 ft., Black Cat 40 ft., Ghost 0 ft. on foot and 40 ft. in the air, a name without a note 30 ft.
+  for (const [name, feet] of [["Zombie 1", 40], ["Ghost", 80], ["Black Cat", 80], ["Grumble", 60]]) {
+    const f = await table(t, { notes: NOTES });
+    await f.as({ type: "remove", id: f.token("Hero B").id });
+    await f.as({ type: "move", id: f.token("Hero A").id, x: 0.025, y: 0.525 });
+    await f.monster(name, 0.975, 0.525); await f.as({ type: "initRoll" }); await f.turn(name);
+    await f.as({ type: "monsterGo" }); await new Promise(r => setTimeout(r, 300)); await f.now();
+    const walked = Math.round((0.975 - f.token(name).x) / 0.05) * 5;
+    assert.equal(walked, feet, name + " walked " + walked + " feet");
+  }
+});
+
+test("a creature whose note is gone moves at the usual speed again", ALL, async t => {
+  const f = await table(t, { notes: NOTES }), note = path.join(path.dirname(f.data), "content", "Monsters", "Zombie.md");
+  await f.as({ type: "remove", id: f.token("Hero B").id });
+  await f.as({ type: "move", id: f.token("Hero A").id, x: 0.025, y: 0.525 });
+  fs.rmSync(note);
+  await new Promise(r => setTimeout(r, 10100)); // the campaign's folder is read again after ten seconds
+  await f.monster("Zombie", 0.975, 0.525); await f.as({ type: "initRoll" }); await f.turn("Zombie");
+  await f.as({ type: "monsterGo" }); await new Promise(r => setTimeout(r, 300)); await f.now();
+  assert.equal(Math.round((0.975 - f.token("Zombie").x) / 0.05) * 5, 60);
+});
+
 test("a swing at a hero who walks away is halved by what the hero resists, like any other blow", ALL, async t => {
   const build = { version: 1, ruleset: "5e-2014", race: { id: "dragonborn", choices: { ancestry: ["red"] } }, backgroundId: "acolyte", background: { languages: ["Elvish", "Dwarvish"] }, baseAbilities: { str: 14, dex: 14, con: 14, int: 16, wis: 16, cha: 16 },
     advancement: Array.from({ length: 5 }, (_, i) => ({ classId: "fighter", level: i + 1 })), subclasses: { fighter: require("../engine/class-options-2014.js").srdSubclasses.fighter }, equipment: [], spells: [] };
@@ -208,6 +241,23 @@ test("a swing at a hero who walks away is halved by what the hero resists, like 
   await f.turn("Hero A"); had = hp(); await f.send({ type: "move", id: f.token("Hero A").id, x: 0.125, y: 0.525 });
   assert.ok(f.said(/^The Fire Elemental hits Hero A on the way out for 4 damage\./), f.lines().slice(-3).map(e => e.text).join(" | "));
   assert.equal(had - hp(), 4, "and the touch as the hero leaves is halved too");
+});
+
+// SRD 5.1, "Multiattack": an owlbear strikes once with its beak and once with its claws, a young dragon bites once and claws twice.
+test("a monster's turn uses the attacks its Multiattack names, and comes near enough for them", ALL, async t => {
+  const f = await table(t, { die: 15, dice: { 6: 3, 8: 3, 10: 3 } }); // every attack hits
+  const swings = async (id, name, x, turns = 1) => {
+    await f.as({ type: "encounterBuild", hidden: false, entries: [{ monster: "srd-5-1:monster:" + id, count: 1 }] });
+    await f.as({ type: "move", id: f.token(name).id, x, y: 0.525 }); await f.as({ type: "initRoll" });
+    let before = 0; for (let i = 0; i < turns; i++) { await f.turn(name); before = f.lines().length; await f.as({ type: "monsterGo" }); }
+    const dice = f.lines().slice(before).map(e => (/a hit for .*\((\d+d\d+)/.exec(e.text || "") || [])[1]).filter(Boolean);
+    const at = f.token(name).x; await f.as({ type: "remove", id: f.token(name).id }); await f.as({ type: "initEnd" });
+    return { dice, at };
+  };
+  assert.deepEqual((await swings("owlbear", "Owlbear", 0.3)).dice, ["1d10", "2d8"], "beak, then claws");
+  const dragon = await swings("young-red-dragon", "Young Red Dragon", 0.4, 2); // (its first turn is its breath) its bite reaches 10 feet, its claws 5
+  assert.deepEqual(dragon.dice.map(d => d.split("+")[0]), ["2d10", "2d6", "2d6"], "one bite, two claws");
+  assert.ok(dragon.at < 0.4, "it walked up to use its claws too");
 });
 
 test("what a creature has done on its turn stays done when the DM steps back and forward again", ALL, async t => {

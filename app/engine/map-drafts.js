@@ -122,7 +122,7 @@ function create({ store, kits = [], now = Date.now, alive = () => true, warn = (
     return project;
   }
   function boardOf(project, id) { return project.boards.find(b => b.id === id) || refuse(404, "NO_BOARD", "There is no such board in this project."); }
-  const shown = p => ({ id: p.id, name: p.name, revision: p.revision, createdAt: p.createdAt, boards: p.boards.map(b => ({ id: b.id, name: b.name })), assets: assetsOf(p), templates: templatesOf(p).map(t => ({ id: t.id, name: t.name, columns: t.columns, rows: t.rows, things: t.entities.length })) });
+  const shown = p => ({ id: p.id, name: p.name, revision: p.revision, createdAt: p.createdAt, boards: p.boards.map(b => { const r = releasesOf(p, b.id).at(-1); return { id: b.id, name: b.name, ...(r ? { map: r.url } : {}) }; }), assets: assetsOf(p), templates: templatesOf(p).map(t => ({ id: t.id, name: t.name, columns: t.columns, rows: t.rows, things: t.entities.length })) });
   const templatesOf = p => p.templates || [], kitsOf = p => [...kits, MapKits.ownKit(assetsOf(p))]; // the server's art, and the project's own
   const releasesOf = (p, boardId) => (p.releases || []).filter(r => r.boardId === boardId);
   const told = r => ({ releaseId: r.id, revision: r.revision, version: r.version, name: r.name, url: r.url, publishedAt: r.publishedAt });

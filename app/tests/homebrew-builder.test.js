@@ -71,11 +71,24 @@ test("over HTTP: made from an original, brought in from a file, saved as one, al
   assert.equal((await ask("GET", HB + "originals/spell/light"))[1].name, "Light"); assert.deepEqual(code(await ask("GET", HB + "originals/spell/none")), [404, "NOT_FOUND"]);
   const [, opened] = await ask("POST", HB + "open", { file: sample() }), [, seen] = await ask("POST", HB + "check", { entries: opened.entries, source: opened.head.source }); assert.ok(seen.things.every(x => !x.problems.length));
   const [brought, kept] = await ask("POST", HB + "bring", opened); assert.equal(brought, 201, JSON.stringify(kept)); assert.equal(kept.things.length, sample().entries.length);
-  const [again, more] = await ask("POST", HB + "bring", opened); assert.equal(again, 201); assert.notEqual(more.things[0].id, kept.things[0].id, "nothing that is there is replaced");
+  const [again, more] = await ask("POST", HB + "bring", opened); assert.equal(again, 200); assert.deepEqual(more, { things: [], there: kept.things }, "what is there just the same is not added again");
   const satchel = kept.things.find(x => x.name === "Keeper's Satchel"), [, file] = await ask("POST", HB + "file", { things: [satchel], title: "Satchel" }); assert.ok(file.added.length); assert.equal(file.pack.license.redistribution, "allowed");
   assert.deepEqual(code(await ask("POST", HB + "bring", { entries: [{ kind: "spell", id: "x", name: "X", data: { level: 99 } }] })), [422, "NOT_USABLE"]); assert.deepEqual(code(await ask("POST", HB + "file", { things: [] })), [400, "BAD_REQUEST"]);
   assert.deepEqual(code(await ask("GET", HB + "check")), [405, "METHOD_NOT_ALLOWED"]); assert.deepEqual(code(await ask("GET", HB + "none")), [404, "NOT_FOUND"]);
   const player = await f.screen("player", "Player One"); for (const p of ["originals/spell", "check"]) assert.deepEqual(code(await ask(p === "check" ? "POST" : "GET", HB + p, p === "check" ? {} : undefined, [], { "x-connection": player.id })), [403, "DM_REQUIRED"]);
+});
+
+test("what is brought in twice is there once, and what was changed since is kept beside it, whole", async t => {
+  const f = await apiFixture(t, { env: { BUILDERS: "1" } }), ask = caller(f), HB = "/api/homebrew-builder/", all = async () => (await ask("GET", "/api/builder"))[1].things;
+  const [, opened] = await ask("POST", HB + "open", { file: sample() }), [, { things }] = await ask("POST", HB + "bring", opened), n = things.length, named = x => things.find(y => y.name === x);
+  const [, own] = await ask("POST", HB + "file", { things, title: "Mine" }), [, saved] = await ask("POST", HB + "open", { file: own.pack });
+  assert.deepEqual((await ask("POST", HB + "bring", saved))[1].things, [], "a file saved here is known again, under its other name"); assert.equal((await all()).length, n);
+  // the lens in the satchel was changed: the file's lens is another thing, and so is the satchel that holds it
+  const lens = named("Signal Lens"), [, was] = await ask("GET", "/api/builder/item/" + lens.id); assert.equal((await ask("PUT", "/api/builder/item/" + lens.id, { rev: was.rev, data: { ...was.data, text: "Cracked." } }))[0], 200);
+  const [status, more] = await ask("POST", HB + "bring", opened); assert.equal(status, 201); assert.ok(more.things.some(x => x.name === "Signal Lens") && more.things.some(x => x.name === "Keeper's Satchel"), JSON.stringify(more.things)); assert.equal(more.things.length + more.there.length, n); assert.ok(more.there.length > 0);
+  assert.equal((await ask("GET", "/api/builder/item/" + lens.id))[1].data.text, "Cracked.", "nothing that is there is replaced");
+  const satchel = (await ask("GET", "/api/builder/item/" + more.things.find(x => x.name === "Keeper's Satchel").id))[1], text = JSON.stringify(satchel.data); assert.ok(text.includes(more.things.find(x => x.name === "Signal Lens").id) && !text.includes(lens.id), "it holds the lens it came with");
+  assert.deepEqual((await ask("POST", HB + "bring", opened))[1].things, [], "and then it is there as well");
 });
 
 test("a game keeps its copy: in the rules lists at once, with what it needs, hidden things for the DM only, and still there when it is opened again", async t => {
@@ -95,6 +108,11 @@ test("a game keeps its copy: in the rules lists at once, with what it needs, hid
   assert.equal((await add(named("Lantern Call"), { game }, k))[0], 200, "the same thing again changes nothing");
   await ask("PUT", "/api/builder/spell/" + named("Lantern Call").id, { rev: 1, name: "Lamp Call" }); assert.deepEqual(code(await add(named("Lantern Call"), { game }, k)), [409, "NAME_TAKEN"]);
   assert.ok((await rules("spell", player)).includes("Lantern Call"), "a change in the library does not change the game"); assert.equal((await add(named("Lantern Call"), { game, replace: true }, k))[0], 200); assert.ok((await rules("spell", player)).includes("Lamp Call"));
+  // what Find shows beside the free rules, with its text; a player gets no rule to look up, for it may be a trap
+  const found = async who => (await (await f.get("/api/rules-catalog?own=1" + (who === dm ? "&role=dm" : ""), { "x-connection": who.id })).json()).options;
+  await add(named("Oiled Stair"), { game }, k);
+  const forDm = await found(dm), forPlayer = await found(player), hidden = forDm.find(e => e.name === "Oiled Stair"); assert.ok(hidden && hidden.text, JSON.stringify(forDm.map(e => e.name))); assert.ok(forPlayer.some(e => e.name === "Lamplighter" && e.text)); assert.ok(!forPlayer.some(e => ["Oiled Stair", "Secret Key"].includes(e.name)));
+  assert.ok([...forDm, ...forPlayer].every(e => e.source !== "srd" && e.collection === undefined), "it is of no installed collection"); assert.ok((await lists(dm)).homebrewPeople.every(p => p.collection === undefined));
   const [, two] = await ask("POST", "/api/games", { campaign: "mounted/diabolic-vtt", name: "Two" }, k), both = [one.dmKey, two.dmKey];
   assert.equal((await add(named("Night Watch"), { game }, both))[1].status, "waiting"); assert.equal((await ask("POST", "/api/games/" + game + "/resume", {}, both))[0], 200);
   const saved = () => JSON.parse(fs.readFileSync(path.join(f.data, "games", game, "state.json"), "utf8")).builderEntries.map(e => e.name); await until("what waited arrives", () => saved().includes("Night Watch"));
@@ -132,4 +150,22 @@ test("what was made is there after the server was stopped and started; with the 
   process.env.BUILDERS = "1"; try { await f.s.start(); } finally { delete process.env.BUILDERS; }
   const [, list] = await ask("GET", "/api/builder"); assert.deepEqual(list.things.map(x => x.name).sort(), names);
   const off = await apiFixture(t); assert.deepEqual(code(await caller(off)("GET", HB + "originals/spell")), [404, "BUILDERS_OFF"]);
+});
+
+test("a spell made in the form can be read and rolled like one of the free rules, by its text and by the numbers filled in", () => {
+  const Rules = require("../engine/rules-catalog.js"), Build = require("../engine/build-sheet.js"), Spells = require("../engine/hero-spells.js"), srd = Object.fromEntries(["spells", "weapons", "armor", "gear", "tools", "packs", "magic-items", "feats", "conditions", "mounts-vehicles"].map(f => [f, require("../catalogs/srd-5.1/" + f + ".json")]));
+  const made = (name, data) => B.inGame({ kind: "spell", id: name.toLowerCase().replace(/ /g, "-") + "-abc123", name, data: { level: 1, classes: ["wizard"], castingTime: "1 action", range: "60 feet", ...data } }).option;
+  const cat = Rules.createRulesCatalog({ srd, homebrew: { [B.NAMESPACE]: [made("Lantern Burst", { damage: "2d6", damageType: "fire", save: "dex", text: "A lantern bursts.\n\nIt is loud." }), made("Tide Bolt", { text: "Make a ranged spell attack. On a hit it takes 3d8 cold damage." }), made("Spark", { damage: "1d8+2", damageType: "lightning", attack: "ranged", text: "" }), made("Hum", { text: "You hum." })] } });
+  assert.deepEqual(cat.warnings, []); assert.equal(cat.list("spell").find(e => e.name === "Hum").text, undefined, "plain lists stay without texts"); assert.equal(cat.list("spell", { text: "own" }).find(e => e.name === "Magic Missile").text, undefined);
+  const catalogs = Build.catalogsFor(srd, cat.list("spell", { text: "own" })), of = n => catalogs.spells.find(s => s.name === n);
+  assert.deepEqual(of("Lantern Burst").description, ["A lantern bursts.", "It is loud.", "In numbers: Dexterity saving throw, 2d6 fire damage."]); assert.deepEqual(of("Hum").description, ["You hum."]); assert.equal(of("Tide Bolt").description.length, 1, "what the text says is not said twice");
+  const build = { version: 1, ruleset: "5e-2014", race: { id: "human" }, baseAbilities: { str: 8, dex: 14, con: 12, int: 16, wis: 10, cha: 10 }, abilityMethod: "standard", advancement: [{ classId: "wizard" }], subclasses: {}, choices: { skills: {}, tools: {}, options: {} }, equipment: [], spells: ["Lantern Burst", "Tide Bolt", "Spark", "Hum"].map(n => ({ id: of(n).id, classId: "wizard", prepared: true })) };
+  const d = require("../engine/derive-sheet.js").deriveSheet(build, catalogs), list = Spells.list(d, {}, catalogs), at = n => list.find(s => s.name === n), roll = n => at(n).ways[0].roll;
+  assert.deepEqual([roll("Lantern Burst").dice, roll("Lantern Burst").type, at("Lantern Burst").save.abil, at("Lantern Burst").save.dc], ["2d6", "fire", "dex", 13]);
+  assert.deepEqual([roll("Tide Bolt").dice, at("Tide Bolt").attack], ["3d8", 5]); assert.deepEqual([roll("Spark").dice, at("Spark").attack], ["1d8+2", 5]); assert.equal(roll("Hum"), undefined);
+});
+test("ability scores that go up are read with the number first or last, and an NPC's homebrew class is called by its name", () => {
+  const read = v => { const out = Page.filled({ kind: "race", id: "new", name: "Lampkin", data: {} }, [], { "/data/abilityBonus": v }); assert.deepEqual(out.wrong, {}); return out.raw.data.abilityBonus; };
+  for (const v of ["dex +2, wis +1", "+2 Dexterity, +1 Wisdom", "Dexterity +2, 1 wis"]) assert.deepEqual(read(v), { dex: 2, wis: 1 }, v);
+  const who = require("../engine/npc.js").personOf({ name: "Marta", data: { class: "hb-homebrew-builder:class:lamp-keeper-q85sdq", level: 3, ac: 12, hp: 20 } }, "k"); assert.equal(who.sheet.cls, "Lamp keeper 3");
 });

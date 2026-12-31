@@ -19,8 +19,9 @@ lists.
 ## Bring in a file
 
 **Bring in a file** takes a [PDF](homebrew-pdf.md), pasted text, [a filled-in sheet](import-formats.md), a homebrew file (JSON) or a table (CSV).
-You see what was found, fill in or skip what is missing, and add what you ticked to your homebrew. Nothing that is there already is replaced: what
-you bring in twice is there twice.
+You see what was found, fill in or skip what is missing, and add what you ticked to your homebrew. Nothing that is there already is
+replaced. What you have just the same already is not added again, so a file can be brought in twice; what is different, also because you changed it
+since, is added beside the one you have.
 
 Pictures and maps are not for this page ([maps from a file](map-import.md)). A ZIP goes into a game, in [the Homebrew panel](workshop.md).
 
@@ -43,6 +44,15 @@ Monsters that came with a file are in the list too; they have a [builder of thei
 
 In a game they are in the lists of the character builder and the sheets at once, like [installed homebrew](homebrew-guide.md#what-the-table-does-not-work-out),
 and the Workshop does not have to be on. Conditions and NPCs are in the DM's lists, and so are effects. They are part of the saved game, so they are in its backups.
+
+| What | Where it is in the game |
+|---|---|
+| Everything but effects, conditions and NPCs | **Find**, with its text. Rules to look up (traps, poisons, diseases, madness, campaign rules, story texts) are there for the DM only |
+| NPCs | **Characters**, **Monsters**, in the list of monsters |
+| Conditions and effects | On the card of a figure on the map |
+
+A spell is cast like one of the free rules. What it does is read from its text and from **Damage**, **Damage type**, **Spell attack** and **Saving
+throw** under **More fields**. Write "half as much damage" in the text when a creature that makes its save still takes half.
 
 What is in a campaign is in every game started from it, and goes along when the campaign is exported, imported or duplicated. The
 [Campaign Creator](campaign-creator.md) lists it under **Rules**, where it can be removed. To change a class, an effect, a condition, an NPC or such a

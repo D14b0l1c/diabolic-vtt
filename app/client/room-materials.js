@@ -37,9 +37,11 @@ const RoomMaterials = (() => {
   // a tool no entry of the file names is not filtered
   const of = (kind, value) => (kind === "tools" && !(catalog.roomMaterials && catalog.roomMaterials.tools || []).includes(value)) || allows(now(), kind, value);
   const note = url => allowsNote(now(), url);
-  // a creature's token or stats: the map's own, and whatever already stands on this map
+  // named by no map's list: a monster the DM added to the campaign later. It is shown on every map, or it could not be found.
+  const unlisted = (cat, name) => !Object.values((cat && cat.roomMaterials && cat.roomMaterials.rooms) || {}).some(r => (r.creatures || []).includes(name));
+  // a creature's token or stats: the map's own, one no map names, and whatever already stands on this map
   function creature(name, url) {
-    if (allows(now(), "creatures", name)) return true;
+    if (allows(now(), "creatures", name) || unlisted(catalog, name)) return true;
     const vm = viewMap();
     return (state.tokens || []).some(t => t.map === vm && (url ? t.url === url : (String(t.name || "") + " ").startsWith(name + " ")));
   }
@@ -90,7 +92,7 @@ const RoomMaterials = (() => {
   function show(value) { all = !!value; sig = ""; renderAll(); }
   if (page) for (const box of document.querySelectorAll(".rm-switch input")) box.addEventListener("change", e => show(e.target.checked));
   const mapped = () => page && isDM() && !!lists(catalog, viewMap());
-  return { cut, trim, items, reminders, extras, extraNotes, lists, allows, allowsNote, of, note, creature, has, mapped, render, show, active: () => !!now() };
+  return { cut, trim, items, reminders, extras, extraNotes, lists, allows, allowsNote, unlisted, of, note, creature, has, mapped, render, show, active: () => !!now() };
 })();
 if (typeof module === "object" && module.exports) module.exports = RoomMaterials;
 // drawn with everything else a state update redraws (app.js renderAll)

@@ -120,6 +120,7 @@ test("a game saved before milestone levels were kept: what the party already has
   await until("the fourth thing gives one level", () => seats[0].state().sheets.filter(s => !s.role).every(s => s.levelsOwed === 1));
   await wait(600);
   assert.deepEqual(seats[0].state().sheets.filter(s => !s.role).map(s => s.levelsOwed || 0), [1, 1, 1, 1]);
+  await until("the fourth thing is written down", () => { try { return f.saved().milestones.done.length >= 4; } catch { return false; } }); // (a save may wait a second)
   assert.equal(f.saved().milestones.done.length, 4);
 });
 

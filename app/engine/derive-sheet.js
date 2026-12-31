@@ -55,6 +55,7 @@ const mod=score=>Math.floor((score-10)/2);
 const signed=n=>(n>=0?"+":"")+n;
 const slug=s=>String(s).toLowerCase().replace(/['’`]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 const title=id=>String(id).split("-").map(w=>w?w[0].toUpperCase()+w.slice(1):w).join(" ");
+const classTitle=id=>(E.classes.local(id)||{}).name||title(id); // (the id of a class made at home is no name)
 const arr=v=>Array.isArray(v)?v:[];
 const obj=v=>v&&typeof v==="object"&&!Array.isArray(v)?v:{};
 // Every number read from a build or a catalog goes through num: a finite number, kept within a range no real sheet leaves, so
@@ -341,7 +342,7 @@ function derivedSheet(input,catalogs){
  const unlockOf=E.subclasses.unlockOf;
  const classes=summary.classes.map(c=>{
   const early=c.subclassId!=null&&c.level<unlockOf(c.id);
-  if(early)warn("subclass-early",title(c.id)+" subclass is chosen at level "+unlockOf(c.id),{classId:c.id});
+  if(early)warn("subclass-early",classTitle(c.id)+" subclass is chosen at level "+unlockOf(c.id),{classId:c.id});
   return {id:c.id,level:c.level,subclassId:early?null:c.subclassId,def:E.classes.getClass(c.id)};
  });
  const firstClass=classes[0];
@@ -361,14 +362,14 @@ function derivedSheet(input,catalogs){
   for(const [kind,count] of Object.entries(due)){
    if(kind==="spell"||kind==="cantrip")continue;
    const got=picked(c.id,kind);
-   if(got.length>count)warn("too-many-options",title(c.id)+": "+got.length+" "+kind+" chosen, "+count+" allowed",{classId:c.id,kind});
+   if(got.length>count)warn("too-many-options",classTitle(c.id)+": "+got.length+" "+kind+" chosen, "+count+" allowed",{classId:c.id,kind});
    else if(got.length<count)pending.push({source:"class:"+c.id,kind,count:count-got.length});
    if(E.options.optionKinds.includes(kind)){
     const allowed=E.options.optionList(kind,kind==="fighting-style"?{classId:c.id}:{}).map(o=>o.id);
-    for(const x of got)if(!allowed.includes(x))warn("option-unknown",title(c.id)+": "+x+" is not a "+kind+" option",{classId:c.id,kind,id:x});
+    for(const x of got)if(!allowed.includes(x))warn("option-unknown",classTitle(c.id)+": "+x+" is not a "+kind+" option",{classId:c.id,kind,id:x});
    }
   }
-  for(const kind of Object.keys(obj(picks[c.id])))if(!due[kind]&&picked(c.id,kind).length)warn("option-not-due",title(c.id)+": "+kind+" is not available at level "+c.level,{classId:c.id,kind});
+  for(const kind of Object.keys(obj(picks[c.id])))if(!due[kind]&&picked(c.id,kind).length)warn("option-not-due",classTitle(c.id)+": "+kind+" is not available at level "+c.level,{classId:c.id,kind});
  }
  const optionsOf=(classId,kind)=>picked(classId,kind).slice(0,(dueByClass[classId]||{})[kind]||0);
  const styles=new Set();
@@ -460,7 +461,7 @@ function derivedSheet(input,catalogs){
  const improvements=Object.fromEntries(ABIL.map(k=>[k,0]));
  core.advancement.forEach((e,i)=>{
   const rawEntry=obj(build.advancement[i]),def=E.classes.getClass(e.classId),due=def.asiLevels.includes(e.classLevel);
-  const where=title(e.classId)+" "+e.classLevel;
+  const where=classTitle(e.classId)+" "+e.classLevel;
   if(rawEntry.feat!=null)addFeat(rawEntry.feat,"feat:"+e.classId+":"+e.classLevel);
   if(rawEntry.asi!=null){
    const a=obj(rawEntry.asi),keys=Object.keys(a);
@@ -502,7 +503,7 @@ function derivedSheet(input,catalogs){
   const m=/^(Strength|Dexterity|Constitution|Intelligence|Wisdom|Charisma) (\d+) or higher$/.exec(String(f.def.prerequisite||""));
   if(m&&permanent[ABILITY_NAMES[m[1]]]<Number(m[2]))warn("feat-prerequisite",f.name+" needs "+m[1]+" "+m[2],{featId:f.id});
  }
- if(classes.length>1)for(const c of classes)if(!E.multiclass.qualifies(c.id,permanent))warn("multiclass-prerequisite","Multiclass prerequisite not met for "+title(c.id),{classId:c.id});
+ if(classes.length>1)for(const c of classes)if(!E.multiclass.qualifies(c.id,permanent))warn("multiclass-prerequisite","Multiclass prerequisite not met for "+classTitle(c.id),{classId:c.id});
 
  // ---- Proficiencies.
  const armorProf=new Set(firstClass.def.armor),weaponProf=new Set([...firstClass.def.weapons,...race.weapons]),toolProf=new Set([...race.tools,...firstClass.def.tools]),saveProf=new Set(firstClass.def.saves);
@@ -520,15 +521,15 @@ function derivedSheet(input,catalogs){
   const count=i===0?c.def.skillCount:num(grant.skillChoices);
   const pool=i===0||grant.skillPool!=="any"?c.def.skills:SKILL_NAMES;
   const got=arr(obj(choices.skills)[c.id]);
-  if(got.length>count)warn("too-many-skills",title(c.id)+": "+got.length+" skills chosen, "+count+" allowed",{classId:c.id});
+  if(got.length>count)warn("too-many-skills",classTitle(c.id)+": "+got.length+" skills chosen, "+count+" allowed",{classId:c.id});
   else if(got.length<count)pending.push({source:"class:"+c.id,kind:"skill",count:count-got.length});
   for(const s of got.slice(0,count)){
-   if(!pool.includes(s))warn("skill-not-on-list",s+" is not a "+title(c.id)+" skill",{classId:c.id,skill:s});
+   if(!pool.includes(s))warn("skill-not-on-list",s+" is not a "+classTitle(c.id)+" skill",{classId:c.id,skill:s});
    grantSkill(s,"class:"+c.id);
   }
   const toolCount=i===0?(c.def.toolChoice?c.def.toolChoice.count:0):num(grant.instrumentChoices);
   const gotTools=arr(obj(choices.tools)[c.id]);
-  if(gotTools.length>toolCount)warn("too-many-tools",title(c.id)+": "+gotTools.length+" tools chosen, "+toolCount+" allowed",{classId:c.id});
+  if(gotTools.length>toolCount)warn("too-many-tools",classTitle(c.id)+": "+gotTools.length+" tools chosen, "+toolCount+" allowed",{classId:c.id});
   else if(gotTools.length<toolCount)pending.push({source:"class:"+c.id,kind:"tool",count:toolCount-gotTools.length});
   for(const t of gotTools.slice(0,toolCount))toolProf.add(t);
  });
@@ -745,21 +746,21 @@ function derivedSheet(input,catalogs){
   const arcanum=e.arcanum===true||(classId==="warlock"&&c&&spellLevel>c.maxSpellLevel&&c.arcanum.includes(spellLevel));
   const prepared=spellLevel===0||!c||c.mode==="known"||arcanum||e.prepared===true;
   if(source==="class"){
-   if(arr(def.classes).length&&!SC.onList(def,classId)&&!c.listSource.extraIds.includes(def.id)&&e.anyList!==true)warn("spell-not-on-list",(def.name||def.id)+" is not on the "+title(classId)+" list",{spellId:def.id,classId});
+   if(arr(def.classes).length&&!SC.onList(def,classId)&&!c.listSource.extraIds.includes(def.id)&&e.anyList!==true)warn("spell-not-on-list",(def.name||def.id)+" is not on the "+classTitle(classId)+" list",{spellId:def.id,classId});
    if(spellLevel===0)counts[classId].cantrips++;
    else if(!arcanum){
     counts[classId].known++;
     if(prepared)counts[classId].prepared++;
-    if(spellLevel>c.maxSpellLevel)warn("spell-level-too-high",(def.name||def.id)+" is above the "+title(classId)+" spell level available",{spellId:def.id,classId});
+    if(spellLevel>c.maxSpellLevel)warn("spell-level-too-high",(def.name||def.id)+" is above the "+classTitle(classId)+" spell level available",{spellId:def.id,classId});
    }
   }
   spells.push(spellRecord(def,{classId,ability:c?c.ability:e.ability||null,source,prepared,alwaysPrepared:false,...(arcanum?{uses:{max:1,recharge:LONG}}:cleanUses(e.uses)?{uses:cleanUses(e.uses)}:{}),...handNote(e)}));
  }
  for(const id of castingClasses){
   const c=casting[id],n=counts[id];
-  if(n.cantrips>c.cantripsKnown)warn("too-many-cantrips",title(id)+": "+n.cantrips+" cantrips, "+c.cantripsKnown+" allowed",{classId:id});
-  if(c.mode==="known"&&n.known>c.spellsKnown)warn("too-many-spells",title(id)+": "+n.known+" spells known, "+c.spellsKnown+" allowed",{classId:id});
-  if(c.mode!=="known"&&c.prepared!=null&&n.prepared>c.prepared)warn("too-many-spells",title(id)+": "+n.prepared+" spells prepared, "+c.prepared+" allowed",{classId:id});
+  if(n.cantrips>c.cantripsKnown)warn("too-many-cantrips",classTitle(id)+": "+n.cantrips+" cantrips, "+c.cantripsKnown+" allowed",{classId:id});
+  if(c.mode==="known"&&n.known>c.spellsKnown)warn("too-many-spells",classTitle(id)+": "+n.known+" spells known, "+c.spellsKnown+" allowed",{classId:id});
+  if(c.mode!=="known"&&c.prepared!=null&&n.prepared>c.prepared)warn("too-many-spells",classTitle(id)+": "+n.prepared+" spells prepared, "+c.prepared+" allowed",{classId:id});
  }
  for(const [classId,ids] of Object.entries(alwaysPrepared))for(const id of ids){
   const def=cat.spells.get(id)||{id};
@@ -926,7 +927,7 @@ function derivedSheet(input,catalogs){
      seenSub.add(id);
      addFeature({id,name,source:"subclass:"+c.id+":"+c.subclassId,level:group.level},classUses,c.id+":"+c.subclassId+":"+id,r,c.id);
     }
-   }catch(err){warn("subclass-unknown","Unknown "+title(c.id)+" subclass: "+c.subclassId,{classId:c.id,subclassId:c.subclassId});}
+   }catch(err){warn("subclass-unknown","Unknown "+classTitle(c.id)+" subclass: "+c.subclassId,{classId:c.id,subclassId:c.subclassId});}
   }else if(c.level>=unlockOf(c.id))pending.push({source:"class:"+c.id,kind:"subclass",count:1});
   classOut.push({id:c.id,name:c.def.name,level:c.level,subclassId:c.subclassId,subclassName,hitDie:c.def.hitDie});
  }
@@ -1014,7 +1015,7 @@ function levelUpOf(input,classId,catalogs){
  if(newClass){
   const scores=Object.fromEntries(ABIL.map(k=>[k,sheet.abilities[k].permanent]));
   const failing=[...summary.classes.map(c=>c.id),classId].filter(id=>!E.multiclass.qualifies(id,scores));
-  for(const id of failing)warnings.push({code:"multiclass-prerequisite",message:"Multiclass prerequisite not met for "+title(id),classId:id});
+  for(const id of failing)warnings.push({code:"multiclass-prerequisite",message:"Multiclass prerequisite not met for "+classTitle(id),classId:id});
   const grant=E.multiclass.multiclassGrant(classId);
   choicesDue.push({kind:"multiclass",prerequisitesMet:failing.length===0,grant});
   if(grant.skillChoices)choicesDue.push({kind:"skill",count:grant.skillChoices,from:grant.skillPool==="any"?"any":def.skills});
@@ -1077,7 +1078,7 @@ function toLegacySheet(derived,build){
  const uses=u=>u?" ("+u.max+(u.unit?" "+u.unit:"")+" / "+String(u.recharge).replace(/-/g," ")+")":"";
  const spellLines=[];
  const sc=derived.spellcasting;
- for(const [id,c] of Object.entries(sc.classes))spellLines.push(title(id)+": save DC "+c.saveDc+", attack "+signed(c.attackBonus));
+ for(const [id,c] of Object.entries(sc.classes))spellLines.push((arr(derived.classes).find(x=>x.id===id)||{name:title(id)}).name+": save DC "+c.saveDc+", attack "+signed(c.attackBonus));
  if(sc.slots.length)spellLines.push("Slots: "+sc.slots.map((n,i)=>ordinal(i+1)+" "+n).join(", "));
  if(sc.pact)spellLines.push("Pact slots: "+sc.pact.count+" at "+ordinal(sc.pact.slotLevel)+" level");
  for(const lvl of uniq(derived.spells.map(s=>s.level))){

@@ -87,6 +87,9 @@ function rekeyed(kind, was, ids) {
   return data;
 }
 
+// The things of the library ("kind:id") that a thing with this data points at.
+const pointsAt = (kind, data) => Kinds.refsOf(kind, data).map(r => Contract.parseKey(r.ref)).filter(at => at && at.namespace === NAMESPACE).map(at => at.kind + ":" + at.id);
+
 // ---------- the originals of the free rules ----------
 // Only ever copied. Gear, spells and feats are taken as the rules lists have them (files: the tables of catalogs/srd-5.1); races, classes, their
 // paths and the background, which are in no list, from pack, the collection as storage/built-in.js reads it.
@@ -145,14 +148,14 @@ function file(things, { title = "", author = "", share = false, version = "1.0.0
 // { option } for the rules lists, { preset } for the DM's effects, { condition }, { person } (npc.js personOf reads it with the monsters there are) or
 // { block }, a monster whose numbers an NPC uses.
 function inGame(t) {
-  const collection = SOURCE.name, key = keyOf(t);
+  const key = keyOf(t); // (it is of no installed collection, so nothing here names one)
   if (t.kind === "effect") return { preset: Kinds.presetOf(t, key) };
-  if (t.kind === "condition") return { condition: { key, ...Kinds.conditionOf(t), collection } };
-  if (t.kind === "npc") return { person: { entry: entryOf(t), key, collection } };
+  if (t.kind === "condition") return { condition: { key, ...Kinds.conditionOf(t) } };
+  if (t.kind === "npc") return { person: { entry: entryOf(t), key } };
   if (t.kind === "monster") return { block: { key, data: { ...t.data, name: t.name } } };
   // a campaign rule may hold a ruling for an improvised action (improvised-play.js offers it)
   const ruling = t.kind === "mechanic" && t.data.ruling ? ImprovisedActions.readAction({ ...t.data.ruling, id: "hb-" + t.id.slice(0, 50), name: t.name, ...(t.data.ruling.say || !t.data.text ? {} : { say: t.data.text }) }, { ...ImprovisedActions.DEFAULTS, autoSuccess: true }).action : null;
-  return { option: { ...Kinds.optionOf(t), collection }, ...(ruling ? { ruling: { ...ruling, ...(t.dmOnly ? { dmOnly: true } : {}) } } : {}) };
+  return { option: { ...Kinds.optionOf(t) }, ...(ruling ? { ruling: { ...ruling, ...(t.dmOnly ? { dmOnly: true } : {}) } } : {}) };
 }
 // Things put into a list of them, all or none: the new list. The one that was asked for comes first, then what it cannot do without. where: "game" or
 // "campaign", for the words. One that is there in another state, or whose name is taken, is refused unless replace says that it goes in its place
@@ -229,4 +232,4 @@ function forCampaign(t) {
   return told.length ? { ...option, text: [option.text, told.join("\n")].filter(Boolean).join("\n\n") } : option;
 }
 
-module.exports = { SOURCE, NAMESPACE, KINDS, LIMITS, BuilderError, check, open, table, arrive, originals, whole, rekeyed, licenseOf, file, inGame, placed, keptWhole, readCampaign, campaignFile, needing, needs, forCampaign, entryOf, keyOf };
+module.exports = { SOURCE, NAMESPACE, KINDS, LIMITS, BuilderError, check, open, table, arrive, pointsAt, originals, whole, rekeyed, licenseOf, file, inGame, placed, keptWhole, readCampaign, campaignFile, needing, needs, forCampaign, entryOf, keyOf };

@@ -77,12 +77,13 @@ async function serve(t, { root,data,content,env,lifeMs }) {
 
 // The hall is 1000 x 1000 with 20 squares of 5 feet across. Hero A (Player One) stands in the left half, Hero B (Player
 // Two) in the right half. configuration: saved for the hall and switched on, unless enabled is false. names: the heroes' own.
-// env: more environment for the server process (seeded-dice.js diceEnv, for one).
-async function fixture(t, { configuration = room("closed"), enabled = true, state, names = ["Hero A", "Hero B"], env } = {}) {
+// env: more environment for the server process (seeded-dice.js diceEnv, for one). notes: files for the campaign's Monsters folder.
+async function fixture(t, { configuration = room("closed"), enabled = true, state, names = ["Hero A", "Hero B"], env, notes = [] } = {}) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "vtt-dark-")), data = path.join(root, "data"), content = path.join(root, "content");
   fs.mkdirSync(data);
   fs.mkdirSync(path.join(content, "Lairs", "images"), { recursive: true });
   for (const name of ["00 Start", "01 Other"]) fs.writeFileSync(path.join(content, "Lairs", "images", name + " map.png"), picture(1000, 1000));
+  for (const file of notes) { fs.mkdirSync(path.join(content, "Monsters"), { recursive: true }); fs.copyFileSync(file, path.join(content, "Monsters", path.basename(file))); }
   if (state) fs.writeFileSync(path.join(data, "state.json"), typeof state === "string" ? state : JSON.stringify(state));
   const f = await serve(t, { root,data,content,env });
   Object.assign(f, { data, file: path.join(data, "state.json"), configFile: url => path.join(data, "map-configs", crypto.createHash("sha256").update(url).digest("hex") + ".json") });

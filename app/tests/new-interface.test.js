@@ -49,23 +49,28 @@ function page({ stored, search = "", broken = false } = {}) {
   return { choice, kept, went, join, settings, button: join.children[0].children[0], loads: [...head.children.map(x => x.href), ...body.children.map(x => x.src)] };
 }
 
-test("the present screens are the default, and the button changes this browser alone", () => {
+test("with the switch on the new screens come at once, and going back is kept in this browser alone", () => {
   const p = page();
-  assert.equal(p.choice, "old"); assert.deepEqual(p.loads, [], "nothing of the new interface is loaded"); assert.equal(p.button.textContent, "Try the new screens");
+  assert.equal(p.choice, "new"); assert.deepEqual(p.loads, [Choice.STYLE, ...Choice.SCRIPTS]); assert.equal(p.button.textContent, "Back to the old screens");
+  assert.deepEqual(p.kept, {}, "nothing is kept for the screens everybody gets");
   assert.equal(p.settings.children.length, 1, "in a game it is with the settings");
-  p.button.handlers.click(); assert.deepEqual(p.kept, { "dvtt-ui": "new" }); assert.deepEqual(p.went, ["reload"]);
-  const n = page({ stored: "new" });
-  assert.equal(n.choice, "new"); assert.deepEqual(n.loads, [Choice.STYLE, ...Choice.SCRIPTS]); assert.equal(n.button.textContent, "Back to the old screens");
-  n.button.handlers.click(); assert.deepEqual(n.kept, {}, "as before it was tried"); assert.deepEqual(n.went, ["reload"]);
+  p.button.handlers.click(); assert.deepEqual(p.kept, { "dvtt-ui": "old" }); assert.deepEqual(p.went, ["reload"]);
+  const o = page({ stored: "old" });
+  assert.equal(o.choice, "old"); assert.deepEqual(o.loads, [], "nothing of the new interface is loaded"); assert.equal(o.button.textContent, "Try the new screens");
+  o.button.handlers.click(); assert.deepEqual(o.kept, {}, "as before it went back"); assert.deepEqual(o.went, ["reload"]);
+  // what a browser kept while the new screens had to be chosen means the new screens still
+  assert.equal(page({ stored: "new" }).choice, "new");
 });
 
-test("?ui=old leads back always; the button then drops it from the address; a browser that keeps nothing stays on the old screens", () => {
-  const p = page({ stored: "new", search: "?ui=old&code=ABC234" });
-  assert.equal(p.choice, "old"); assert.deepEqual(p.kept, {}); assert.deepEqual(p.loads, []);
-  p.button.handlers.click(); assert.deepEqual(p.went, ["http://table/?code=ABC234"]); assert.equal(p.kept["dvtt-ui"], "new");
-  assert.equal(page({ search: "?ui=new" }).choice, "new"); assert.equal(page({ stored: "new", search: "?ui=other" }).choice, "new");
+test("?ui=old leads back always and is kept; the button then drops it from the address; a browser that keeps nothing uses the address", () => {
+  const p = page({ search: "?ui=old&code=ABC234" });
+  assert.equal(p.choice, "old"); assert.deepEqual(p.kept, { "dvtt-ui": "old" }); assert.deepEqual(p.loads, []);
+  p.button.handlers.click(); assert.deepEqual(p.went, ["http://table/?code=ABC234"]); assert.deepEqual(p.kept, {});
+  assert.equal(page({ stored: "old", search: "?ui=new" }).choice, "new"); assert.equal(page({ stored: "old", search: "?ui=other" }).choice, "old");
   const b = page({ broken: true });
-  assert.equal(b.choice, "old"); b.button.handlers.click(); assert.deepEqual(b.went, [], "no reload into the same page"); assert.match(b.join.children[0].children[1].textContent, /does not keep choices/);
+  assert.equal(b.choice, "new"); b.button.handlers.click(); assert.deepEqual(b.went, ["http://table/?ui=old"], "the address carries what the browser cannot keep");
+  const back = page({ broken: true, search: "?ui=old" });
+  assert.equal(back.choice, "old"); back.button.handlers.click(); assert.deepEqual(back.went, ["http://table/?ui=new"]);
 });
 
 // ---------- the table of places ----------

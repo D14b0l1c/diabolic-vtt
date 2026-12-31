@@ -238,6 +238,7 @@ test("whose turn it is, in every room, for the heroes a player answers for", () 
   assert.equal(Cues.cueText(cue({ name: "Hero B", hp: 5 }), true, "16 Lair"), "Your turn, Hero B! Move, then do one thing.");
   const down = Cues.cueText(cue({ name: "Hero B", hp: 0, death: { s: 1, f: 1 } }), true, "16 Lair");
   assert.equal(down, "Your turn, but Hero B is down. Roll a death save.");
+  assert.equal(Cues.cueText(cue({ name: "Hero B", hp: 0 }), true, "16 Lair", true), "Your turn, but Hero B is down. You have rolled: press End my turn.");
   for (const h of [{ hp: 0 }, { hp: -2 }, { hp: 0, death: { s: 3, f: 0 } }, { hp: 0, death: { s: 0, f: 3 } }])
     assert.doesNotMatch(Cues.cueText(cue({ name: "Hero B", ...h }), true, "16 Lair"), /Move, then do one thing/);
 });
