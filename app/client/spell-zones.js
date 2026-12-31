@@ -29,7 +29,8 @@ const SpellZones = (() => {
     layer.replaceChildren(...(w > 0 && h > 0 ? list : []).flatMap(z => {
       const look = LOOKS.includes(z.look) ? z.look : "light", at = label(z.rings, w, h, size), name = make("text", { x: at.x, y: at.y, "font-size": n(size), "text-anchor": "middle" });
       name.textContent = z.name;
-      return [...(z.hot ? [make("path", { class: `zone-hot zone-${look}`, d: path(z.hot, w, h), "fill-rule": "evenodd" })] : []), make("path", { class: `zone zone-${look}`, d: path(z.rings, w, h), "fill-rule": "evenodd" }), name];
+      const hot = z.hot ? [make("path", { class: z.burning === true ? "zone zone-fire" : `zone-hot zone-${look}`, d: path(z.hot, w, h), "fill-rule": "evenodd" })] : [], area = make("path", { class: `zone zone-${look}`, d: path(z.rings, w, h), "fill-rule": "evenodd" });
+      return z.burning === true ? [area, ...hot, name] : [...hot, area, name]; // (webs on fire: the flames lie on top)
     }));
   }
   return { render };
