@@ -22,6 +22,22 @@ function crossing(config,grid,token,to){
  const hit=Movement.blocked({config:probe,grid,from:token,to,size:Math.max(1,token.size||1)});
  return hit.blocked?doors[hit.by.index]:null;
 }
+// Whether a step takes a walker out through a sealed exit, away from the one it walks to. A monster keeps to the room as the
+// heroes do and does not go out and in again round the end of a wall; one that is outside already may come back in.
+function outward(config,grid,size,from,to,target){
+ const sq=grid.squareSizePx||grid.width/grid.squaresAcross,at=p=>({x:p.x*grid.width/sq,y:p.y*grid.height/sq});
+ const doors=exits(config).filter(d=>d.state==="open"&&!d.secret&&!d.darknessOnly);
+ return doors.some(d=>{
+  const a=at(d.a),b=at(d.b),q=at(to),dx=b.x-a.x,dy=b.y-a.y,long=Math.hypot(dx,dy);
+  const side=p=>(dx*(p.y-a.y)-dy*(p.x-a.x))/long,home=side(at(target)),off=side(q);
+  if(!long||Math.abs(home)<1e-6)return false;
+  // onto the line itself: standing in the opening is already half way round
+  if(Math.abs(off)<1e-6){const u=((q.x-a.x)*dx+(q.y-a.y)*dy)/long;return u>=0&&u<=long&&side(at(from))*home>0;}
+  if(off*home>0)return false;
+  // with the walls beside it, so that nobody slips out at the corner where the opening meets its wall
+  return Movement.blocked({config:{...config,doors:config.doors.map(o=>o===d?{...o,state:"closed"}:o)},grid,from:{x:from.x,y:from.y},to,size,escapeOverlap:true}).blocked;
+ });
+}
 function returnSquare({config,grid,mapGrid,door,token,tokens}){
  // Stay on the side from which the hero approached, and never cross a
  // physical barrier to reach the return square. Search a bounded area
@@ -47,4 +63,4 @@ function returnSquare({config,grid,mapGrid,door,token,tokens}){
  points.sort((a,b)=>Door.distance(door,{...a,size},grid)-Door.distance(door,{...b,size},grid)||Math.hypot((a.x-midpoint.x)*scale.x,(a.y-midpoint.y)*scale.y)-Math.hypot((b.x-midpoint.x)*scale.x,(b.y-midpoint.y)*scale.y));
  return points[0]||{x:token.x,y:token.y};
 }
-module.exports=Object.freeze({MESSAGE,cleared,exits,lifted,crossing,returnSquare});
+module.exports=Object.freeze({MESSAGE,cleared,exits,lifted,crossing,outward,returnSquare});
