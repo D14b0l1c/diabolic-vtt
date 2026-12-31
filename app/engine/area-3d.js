@@ -20,7 +20,7 @@ function check(shape) {
   if (!shape || typeof shape !== "object" || !KINDS.includes(shape.kind)) throw new RangeError("An area is a sphere, cylinder, cone or line.");
   const whole = (n, lo, hi, what) => { if (!Number.isInteger(n) || n < lo || n > hi) throw new RangeError(what + " is a whole number of feet from " + lo + " to " + hi + "."); return n; };
   const out = { kind: shape.kind, size: whole(shape.size, 1, 1000, shape.kind === "sphere" || shape.kind === "cylinder" ? "Its radius" : "Its length") };
-  if (shape.kind === "cylinder") out.height = whole(shape.height, 1, 1000, "Its height");
+  if (shape.kind === "cylinder") out.height = whole(shape.height, 1, 5000, "Its height");
   if (shape.kind === "line") out.width = shape.width === undefined ? SQUARE : whole(shape.width, 1, 100, "Its width");
   return out;
 }

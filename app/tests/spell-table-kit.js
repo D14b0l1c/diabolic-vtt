@@ -29,6 +29,14 @@ async function table(t, { hero = WIZARD, other = {}, d20 = 3, walls = null, figh
   f.key = async (label, name) => { const c = await f.choice(label, name); assert.ok(c && !c.off, `${label} at ${name}: ${c ? c.off : "not offered"}`); return c.key; };
   f.aim = async (label, name, more) => { const r = await f.send({ type: "fightAim", targetId: f.id(name), key: await f.key(label, name), ...more }); assert.ok(r.aim, r.message); return r.aim; };
   f.cast = async (label, name, more) => f.send({ type: "fightDo", targetId: f.id(name), key: await f.key(label, name), ...more });
+  // the same by Player Two's hero
+  f.two = async (label, name, more) => {
+    f.second ||= await f.screen("player", "Player Two", "hero-00b");
+    const send = async a => { const r = await fetchTimed(f.base + "/api/action", { method: "POST", headers: await actionHeaders(f.base, "player", "Player Two"), body: JSON.stringify({ who: "Player Two", role: "player", connection: f.second.id, ...a }) }), out = r.status === 200 ? await r.json() : {}; await f.now(); return out; };
+    const { card } = await send({ type: "fightCard", targetId: f.id(name) }), c = card.choices.find(c => c.label === label); assert.ok(c && !c.off, `${label} at ${name}: ${c ? c.off : "not offered"}`);
+    return send({ type: "fightDo", targetId: f.id(name), key: c.key, ...more });
+  };
+  f.walk = async (name, x, y) => f.as({ type: "move", id: f.id(name), x, y, own: true });
   f.hero = name => f.watcher.state().sheets.find(s => s.name === name);
   f.monster = async (name, x, y, more = {}) => { await f.as({ type: "add", url: "", name, kind: "monster", x, y, hpMax: 900, ...more }); return f.token(name); };
   f.lost = name => 900 - f.token(name).hp;

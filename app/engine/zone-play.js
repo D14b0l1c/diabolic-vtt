@@ -5,6 +5,8 @@
 // state.zones: [{ id, map, spell, name, tokenId (the caster), by (the caster's key in the concentration table), conc (the
 //   concentration it lasts with, or null), foe (cast by a monster), dc, abil, dice, type, half, level, rounds, area, at { x, y
 //   (picture fractions), z (feet) }, aim (degrees, for a line from the caster), floor, ac (a wall whose own words say so), hurt { section: damage }, fire [squares on fire], of (the wall whose broken pieces it is),
+//   phase (another line of the rules it follows by now), layers (what stands of a Prismatic Wall), worn (damage to its outer layer),
+//   bolts { left, hit [token ids] } (lightning still to be called down), glared { token id: turn },
 //   bound (it ends when its caster is down), hit { token id: the turn it was last hurt in } }]
 const Areas = require("./spell-areas.js");
 const Zones = require("./spell-zones.js");
@@ -13,10 +15,10 @@ function create(api) {
   const S = () => api.state();
   const all = () => (Array.isArray(S().zones) ? S().zones : []);
   const on = map => all().filter(z => z.map === map && z.area);
-  const rule = z => Zones.rule(z.spell) || {};
+  const rule = z => Zones.rule(z.phase || z.spell) || {};
   const tokenOf = id => S().tokens.find(t => t.id === id) || null;
   const caster = z => tokenOf(z.tokenId);
-  const the = z => (/^(wall|call|spike growth|insect plague|black tentacles|spirit guardians|entangle|grease|web|sleet|gust|flaming|stinking|incendiary|blade|wind|moonbeam)/i.test(z.name) ? "the " : "") + z.name;
+  const the = z => (/^(wall|call|spike growth|insect plague|black tentacles|spirit guardians|entangle|grease|web|sleet|gust|flaming|stinking|incendiary|blade|wind|moonbeam|fog|storm|prismatic|acid rain|lightning|hail|freezing rain|\w+ layer|sight)/i.test(z.name) ? "the " : "") + z.name;
   const upper = s => api.capital(s);
 
   // ----- where it lies -----
@@ -37,7 +39,7 @@ function create(api) {
   const squares = z => Array.from({ length: Zones.cells(z.area) }, (_, k) => k).filter(k => !(z.area.gone || []).includes(k));
   function inSquare(z, k, c, o) { const m = Zones.cell(z.area, o, k), r = 2.5 * (c.size > 0 ? Math.min(6, c.size) : 1); return Math.abs(c.x - m.x) < 2.5 + r - 1e-6 && Math.abs(c.y - m.y) < 2.5 + r - 1e-6; }
   // whether the creature is in it: covered, and no wall of the room between (unless the spell goes round corners)
-  const touches = (z, t, at = t, area = z.area) => covers(z, t, at, area) && (z.area.kind === "wall" || api.open(z.map, { ...place(z), level: z.floor }, { x: at.x, y: at.y }, z.area));
+  const touches = (z, t, at = t, area = z.area) => covers(z, t, at, area) && (z.area.kind === "wall" || z.area.sky || api.open(z.map, { ...place(z), level: z.floor }, { x: at.x, y: at.y }, z.area));
   const burns = (z, t, at = t) => { const r = rule(z), g = api.scale(z.map); return !!r.hot && Areas.bySide(z.area, origin(z, g), body(t, g, at), r.hot) && api.open(z.map, { x: at.x, y: at.y, level: z.floor }, nearest(z, at), z.area); };
   // the point of a wall's middle line nearest to a place, a little on that place's side
   function nearest(z, at, area = z.area) {
@@ -65,6 +67,7 @@ function create(api) {
   // Everybody in the list meets it at once: one roll of damage, a saving throw for each. why: "cast", "enter", "start", "end",
   // "side" (by the burning side of a wall), "ram". Answers the lines the table was told, as one text.
   function meet(z, tokens, why, o = {}) {
+    if (rule(z).prism) return tokens.filter(t => meant(z, t)).map(t => through(z, t)).join(" ");
     const r = rule(z), key = turnKey(z.map), list = tokens.filter(t => meant(z, t) && (why === "cast" || why === "ram" || !key || (z.hit || {})[t.id] !== key));
     if (!list.length) return "";
     for (const t of list) z.hit = { ...z.hit, [t.id]: key };
@@ -72,7 +75,7 @@ function create(api) {
     const stuck = r.cond === "restrained" ? list.filter(t => fast(z, t)) : [], rest = list.filter(t => !stuck.includes(t));
     const sure = (r.sure && why !== "cast") || o.sure, parts = o.parts || damage(z, why), lines = [];
     if (r.squeeze && stuck.length) lines.push(hurt(z, stuck, parts, true, {}));
-    if (rest.length) lines.push(hurt(z, rest, parts, sure, { cond: sure ? "" : r.cond, retch: r.retch, push: r.push, shakes: r.shakes }));
+    if (rest.length) lines.push(hurt(z, rest, parts, sure, { cond: sure ? "" : r.cond, rounds: r.lasts, retch: r.retch, push: r.push, shakes: r.shakes }));
     return lines.filter(Boolean).join(" ");
   }
   function hurt(z, list, parts, sure, more) {
@@ -86,7 +89,7 @@ function create(api) {
       const took = parts.reduce((n, p) => n + api.harm(m, made ? (z.half ? Math.floor(p.amount / 2) : 0) : p.amount, p.type), 0);
       let text = took ? `${upper(the(z))} ${made ? "clips" : "catches"} ${api.spoken(m)} for ${took} damage!` + api.hurtMonster(m, took) : "";
       if (api.standing(m) && !made) {
-        if (more.cond && !api.shrugs(m, more.cond) && !(m.conds || []).includes(more.cond)) { bind(z, m, more.cond); text += ` ${upper(api.spoken(m))} is ${more.cond === "prone" ? "knocked off its feet" : "held fast"}!`; }
+        if (more.cond && !api.shrugs(m, more.cond) && (more.mark || !(m.conds || []).includes(more.cond))) { bind(z, m, more.cond, more); text += ` ${upper(api.spoken(m))} is ${{ prone: "knocked off its feet", restrained: "held fast" }[more.cond] || more.cond}!`; }
         if (more.retch) { retched(m); text += ` ${upper(api.spoken(m))} can only cough and gasp this turn.`; }
         if (more.push) { api.push(at, m, more.push); text += ` ${upper(api.spoken(m))} is blown back.`; }
       }
@@ -99,14 +102,18 @@ function create(api) {
     if (heroes.length) {
       api.say(`${upper(the(z))}: ${heroes.map(t => t.name).join(", ").replace(/, ([^,]*)$/, " and $1")} ${heroes.length > 1 ? "are" : "is"} in it!`, z.map);
       // (harm that comes without a saving throw leaves nothing to dodge: Evasion does not help against it)
-      const caught = { name: z.name, abil: sure ? "" : z.abil, dc: z.dc, half: !sure && z.half, magic: true, dice: parts.length > 0, type: (parts[0] || {}).type, ...(more.cond ? { cond: more.cond, keep: true, rounds: 600, ...(more.cond === "restrained" ? { zone: z.id } : {}) } : {}), ...(more.push ? { push: more.push, from: z.tokenId } : {}), ...(more.retch ? { retch: true, type: "poison", cond: "", source: "poison" } : {}) };
+      const caught = { name: z.name, abil: sure ? "" : z.abil, dc: z.dc, half: !sure && z.half, magic: true, dice: parts.length > 0, type: (parts[0] || {}).type, ...(more.cond ? { cond: more.cond, keep: true, rounds: more.rounds || 600, ...(more.cond === "restrained" ? { zone: z.id } : {}) } : {}), ...(more.push ? { push: more.push, from: z.tokenId } : {}), ...(more.retch ? { retch: true, type: "poison", cond: "", source: "poison" } : {}) };
       lines.push(sure ? told(heroes.map(t => api.suffer(t, caught, parts)).join(" "), z.map) : api.blast(z.map, caught, heroes.map(t => t.id), parts));
       if (more.shakes) for (const t of heroes) shake(z, t);
     }
     return lines.filter(Boolean).join(" ");
   }
   const told = (text, map) => { if (text) api.say(text, map); return text; };
-  function bind(z, t, cond) { api.condition(t, cond, { rounds: 600, keep: true, abil: z.abil, dc: z.dc, ...(cond === "restrained" ? { zone: z.id } : {}) }); }
+  // mark: what else is kept with the condition (it outlasts the spell then)
+  function bind(z, t, cond, { rounds, mark } = {}) {
+    api.condition(t, cond, { rounds: rounds || 600, keep: true, abil: z.abil, dc: z.dc, ...(cond === "restrained" && !mark ? { zone: z.id } : {}) });
+    if (mark) Object.assign((S().timed || []).find(x => x.tokenId === t.id && x.cond === cond) || {}, mark);
+  }
   // sleet and wind in the eyes of one that concentrates: a Constitution save against the spell
   function shake(z, t) { if (api.concentrates(t) && !api.steady(t, z.dc)) api.unhold(t, `${z.name} broke it`); }
 
@@ -114,7 +121,7 @@ function create(api) {
   // o: { token, def, area, aim { x, y, z }, angle, dc, abil, dice, type, half, level, conc, rounds }. Answers what the table is told.
   function lay(o) {
     const r = Zones.rule(o.def.id), map = o.token.map;
-    const z = { id: api.id(), map, spell: o.def.id, name: o.def.name, tokenId: o.token.id, by: o.by || null, conc: o.conc || null, foe: api.isFoe(o.token), dc: o.dc || 10, abil: o.abil || "", dice: o.dice || "", type: o.type || "", half: !!o.half, level: o.level || 0, rounds: o.rounds || 10, ...(o.bound ? { bound: true } : {}), ...(o.ac ? { ac: o.ac } : {}),
+    const z = { id: api.id(), map, spell: o.def.id, name: o.def.name, tokenId: o.token.id, by: o.by || null, conc: o.conc || null, foe: api.isFoe(o.token), dc: o.dc || 10, abil: o.abil || "", dice: o.dice || "", type: o.type || "", half: !!o.half, level: o.level || 0, rounds: o.rounds || 10, ...(o.bound ? { bound: true } : {}), ...(o.ac ? { ac: o.ac } : {}), ...(r.prism ? { layers: Object.keys(Zones.LAYERS) } : {}),
       area: o.area || null, at: o.aim ? { x: o.aim.x, y: o.aim.y, z: o.aim.z || 0 } : { x: o.token.x, y: o.token.y, z: api.height(o.token) }, ...(o.spare && o.spare.length ? { spare: o.spare } : {}), ...(o.angle !== undefined ? { aim: o.angle } : {}), ...(o.token.levelId || o.token.level ? { floor: { level: o.token.level, levelId: o.token.levelId } } : {}), hit: {} };
     if (z.area && z.area.kind === "wall") z.area = { ...z.area, clip: z.area.form === "ring" ? undefined : ends(z) };
     drop(all().filter(x => x.tokenId === z.tokenId && x.spell === z.spell));
@@ -123,7 +130,7 @@ function create(api) {
     const lines = [], inIt = r.on.includes("cast") || r.solid ? api.bodies(map).filter(t => touches(z, t)) : [];
     if (r.solid) for (const t of inIt) aside(z, t);
     if (r.on.includes("cast") && inIt.length) lines.push(meet(z, inIt, "cast"));
-    lines.push(catchFire(map));
+    lines.push(catchFire(map)); blown();
     return lines.filter(Boolean).join(" ");
   }
   // how far a straight wall gets each way before the room ends
@@ -150,22 +157,116 @@ function create(api) {
   // ----- turns -----
   // A creature's turn starts or ends. At the start of the caster's own turn its spells first run on (a cloud drifts, time passes).
   function turn(map, o, phase) {
-    if (!all().length) return;
     const t = o && S().tokens.find(k => k.id === o.tokenId && k.map === map);
+    if (o && !o.extra) prisms(map, t, o, phase);
+    if (!all().length) return;
     if (phase === "start") burning(map, o, t);
     if (phase === "start" && !(o && o.extra)) for (const z of all().filter(z => o && z.tokenId === o.tokenId)) {
       if (--z.rounds <= 0) { end(z, "its time is up"); continue; }
       if (rule(z).drift && t) drift(z, t);
+      if ((Zones.rule(z.spell) || {}).storm) storm(z);
     }
+    if (phase === "end" && !(o && o.extra)) for (const z of all().filter(z => o && z.tokenId === o.tokenId && z.bolts)) bolt(z);
     if (phase === "start") catchFire(map);
     if (!t || !alive(t)) return;
     for (const z of on(map)) {
       if (!alive(t)) return;
+      if (phase === "start") glare(z, t);
       const r = rule(z), whole = r.retch ? { ...z.area, size: z.area.size - 5 } : z.area; // (that one has to be all the way in the cloud)
       if (r.on.includes(phase) && touches(z, t, t, whole)) meet(z, [t], phase);
       else if (phase === "end" && burns(z, t)) meet(z, [t], "side");
     }
   }
+  // ----- Storm of Vengeance: what it does on each of the caster's turns -----
+  const under = z => api.bodies(z.map).filter(t => touches(z, t)), stands = z => all().includes(z);
+  function storm(z) {
+    const n = Math.min(5, Zones.roundsOf({ duration: "1 minute" }) + 1 - z.rounds), part = Zones.STORM[n]; delete z.bolts;
+    if (!part) return;
+    if (part.bolts) { z.bolts = { left: part.bolts, hit: [] }; api.say("Six bolts of lightning gather in the storm.", z.map); return; }
+    if (part.gale && !z.phase) { z.phase = "storm-gale"; api.say(`${upper(the(z))} turns to wind and freezing rain. Nobody can see or shoot in it.`, z.map); blown(); }
+    const list = under(z); if (list.length) hurt({ ...z, name: part.name }, list, [{ type: part.type, amount: api.dice(part.dice, `${z.name}: ${part.type} damage`) }], true, {});
+    // wind and rain in the face of whoever concentrates (the caster last: with it the storm would end)
+    if (part.gale) for (const t of list.sort((a, b) => (a.id === z.tokenId) - (b.id === z.tokenId))) if (stands(z)) shake({ ...z, dc: 10 }, t);
+  }
+  // One bolt on a creature of the caster's choice; with none named, all that are left strike the caster's enemies, the strongest first.
+  const strikable = (z, t) => !!z.bolts && z.bolts.left > 0 && !z.bolts.hit.includes(t.id) && touches(z, t);
+  function bolt(z, target) {
+    const part = Zones.STORM[3], list = target ? [target] : api.bodies(z.map).filter(t => !t.hidden && enemy(z, t) && strikable(z, t)).sort((a, b) => (b.hp || 0) - (a.hp || 0)).slice(0, z.bolts.left), lines = [];
+    for (const t of list) {
+      z.bolts = { left: z.bolts.left - 1, hit: [...z.bolts.hit, t.id] };
+      lines.push(hurt({ ...z, name: part.name, abil: "dex", half: true }, [t], [{ type: part.type, amount: api.dice(part.dice, `${z.name}: ${part.type} damage`) }], false, {}));
+      if (!stands(z)) break; // (the last enemy fell and the fight is over)
+    }
+    if (!target || z.bolts.left <= 0) delete z.bolts;
+    return lines.filter(Boolean).join(" ");
+  }
+
+  // ----- a strong wind blows fog and gas away -----
+  // the places a wind blows over, close enough together that no cloud slips between: { x, y } as fractions
+  function gusts(w) {
+    const g = api.scale(w.map), o = origin(w, g), out = [], put = (x, y) => out.push({ x: x / g.fx, y: y / g.fy });
+    if (w.area.kind === "line") {
+      const a = (Number(w.aim) || 0) * Math.PI / 180, shut = api.walls(w.map, w.floor, true), at = { x: o.x / g.fx, y: o.y / g.fy }, side = Math.max(0, (w.area.width || 5) / 2 - 1);
+      for (let d = 2.5; d <= w.area.size; d += 2.5) { const x = o.x + Math.cos(a) * d, y = o.y + Math.sin(a) * d; if (shut(at, { x: x / g.fx, y: y / g.fy })) break; for (const s of [-side, 0, side]) put(x - Math.sin(a) * s, y + Math.cos(a) * s); }
+    } else for (const line of Areas.wallLines(w.area, o)) for (let i = 1; i < line.length; i++) { const p = line[i - 1], q = line[i], n = Math.max(1, Math.ceil(Math.hypot(q.x - p.x, q.y - p.y) / 2.5)); for (let k = 0; k <= n; k++) put(p.x + (q.x - p.x) * k / n, p.y + (q.y - p.y) * k / n); }
+    return out;
+  }
+  function blown() {
+    for (const w of all().filter(z => z.area && rule(z).blows)) for (const z of on(w.map).filter(z => (rule(z).gas && !z.thin) || (z.layers || [])[0] === "orange")) {
+      const g = api.scale(z.map), o = origin(z, g), speck = { id: "", map: z.map, size: 0.1, fly: Math.round(o.z) + 1 };
+      const met = w.area.sky ? covers(w, speck, place(z)) : gusts(w).some(p => (z.layers ? Areas.inWall({ ...z.area, width: 4 }, o, { x: p.x * g.fx, y: p.y * g.fy, z: origin(w, g).z, size: 0.1, tall: 5 }) : covers(z, speck, p) && api.open(z.map, { ...place(z), level: z.floor }, p, z.area)));
+      if (!met) continue;
+      if (z.layers) peel(z);
+      else if (rule(z).gas === "now" || !turnKey(z.map)) end(z, "the wind blew it away");
+      else { z.thin = true; z.rounds = Math.min(z.rounds, 1); api.say(`The wind tears ${the(z)} apart. It will soon be gone.`, z.map); }
+    }
+  }
+
+  // ----- Prismatic Wall -----
+  // its layers, one after the other, for a creature that goes through
+  function through(z, t) {
+    const lines = [];
+    for (const color of [...z.layers]) {
+      if (!alive(t)) break;
+      const l = Zones.LAYERS[color], it = { ...z, name: color + " layer", abil: "dex", half: true };
+      lines.push(hurt(it, [t], l.type ? [{ type: l.type, amount: api.dice("10d6", `${z.name}: ${l.type} damage`) }] : [], false, l.cond ? { cond: l.cond, mark: color === "indigo" ? { abil: "con", stone: { won: 0, lost: 0 } } : { abil: "wis", exile: z.tokenId } } : {}));
+    }
+    return lines.filter(Boolean).join(" ");
+  }
+  // the sight of it from nearby, once on a turn
+  function glare(z, t, at = t) {
+    const r = rule(z), key = turnKey(z.map); if (!r.glare || !meant(z, t) || (t.conds || []).includes("blinded") || (key && (z.glared || {})[t.id] === key)) return "";
+    const g = api.scale(z.map), o = origin(z, g), c = body(t, g, at);
+    if (Math.min(...Areas.wallLines(z.area, o).map(line => Areas.farFrom(line, c))) > r.glare || c.z >= o.z + z.area.height + r.glare || api.walls(z.map, z.floor, true)({ x: at.x, y: at.y }, nearest(z, at))) return "";
+    z.glared = { ...z.glared, [t.id]: key };
+    return hurt({ ...z, name: "sight of " + the(z), abil: "con" }, [t], [], false, { cond: "blinded", rounds: 10 });
+  }
+  // what its last two layers leave behind: one held turns to stone or gets free, one blinded is sent away or sees again
+  function prisms(map, t, o, phase) {
+    for (const x of (S().timed || []).filter(x => (phase === "end" ? x.stone && t && x.tokenId === t.id : x.exile && x.exile === o.tokenId && x.map === map))) {
+      const m = tokenOf(x.tokenId), sh = m && api.sheetOf(m); if (!m || !api.isFoe(m) || sh || !api.standing(m)) continue;
+      const save = api.save(m, x.abil), made = save.made(x.dc), name = upper(api.spoken(m));
+      api.table(m, `${api.spoken(m)} rolls a ${x.abil.toUpperCase()} save: ${save.nat} on the die, ${made ? "made" : "failed"}.`);
+      if (x.stone) {
+        x.stone = { won: x.stone.won + (made ? 1 : 0), lost: x.stone.lost + (made ? 0 : 1) };
+        if (x.stone.won >= 3) { api.lift(m, x.cond); api.say(`${name} shakes off the indigo light.`, map); }
+        else if (x.stone.lost >= 3) { api.lift(m, x.cond); if (!api.shrugs(m, "petrified")) { m.conds = [...new Set([...(m.conds || []), "petrified"])]; api.say(`${name} turns to stone!`, map); } }
+      } else {
+        api.lift(m, x.cond);
+        if (made || api.stays(m)) api.say(`${name} can see again.`, map);
+        else { api.say(`${name} is swept away to another world!`, map); api.hurtMonster(m, m.hp); }
+      }
+    }
+  }
+  // Its outer layer falls. Answers what the table is told.
+  function peel(z) {
+    const [color, ...rest] = z.layers; z.layers = rest; delete z.worn;
+    const text = `The ${color} layer of ${the(z)} is gone.`; api.say(text, z.map);
+    if (!rest.length) end(z, "its last layer fell");
+    return text;
+  }
+  // the spell that takes its outer layer down, or ""
+  const undoes = z => ((z.layers && Zones.LAYERS[z.layers[0]]) || { falls: {} }).falls.spell || "";
   // it can do nothing with its action on this turn but cough
   function retched(t) { const o = api.entry(t); if (o) { o.retch = true; o.did = { ...o.did, action: "hand" }; } }
   // the entry of what holds a creature fast: a condition a spell on the map put on it, or null
@@ -198,8 +299,10 @@ function create(api) {
   // every area it came into. One that is held or falls stays where that happened. Answers what the table was told.
   function walked(t, from, path) {
     const list = on(t.map).filter(z => (rule(z).on.includes("enter") || rule(z).step) && meant(z, t));
+    const dazzled = list.filter(z => rule(z).glare);
     if (!list.length || !alive(t) || (from.x === t.x && from.y === t.y)) { freed(t); return ""; }
     const way = track(t.map, from, path && path.length ? path : [{ x: t.x, y: t.y }]), met = [];
+    for (const z of dazzled) for (const p of way.slice(1)) if (glare(z, t, p)) break;
     for (const z of list) {
       const r = rule(z), inside = way.map(p => touches(z, t, p));
       const i = inside.findIndex((v, k) => k && v && !inside[k - 1]);
@@ -210,7 +313,7 @@ function create(api) {
     for (const { z, i, n } of met.sort((a, b) => a.i - b.i)) {
       const [, count, sides] = /^(\d+)d(\d+)/.exec(z.dice) || [];
       lines.push(n ? meetSteps(z, t, n, count, sides) : meet(z, [t], "enter"));
-      if (!alive(t) || (api.sheetOf(t) || { hp: 1 }).hp <= 0 || fast(z, t)) { t.x = way[i].stop.x; t.y = way[i].stop.y; break; }
+      if (!alive(t) || (api.sheetOf(t) || { hp: 1 }).hp <= 0 || fast(z, t) || (rule(z).prism && (t.conds || []).includes("restrained"))) { t.x = way[i].stop.x; t.y = way[i].stop.y; break; }
     }
     freed(t);
     return lines.filter(Boolean).join(" ");
@@ -219,7 +322,7 @@ function create(api) {
   // out of the webs: nothing holds it any more
   function freed(t) { for (const x of (S().timed || []).filter(x => x.tokenId === t.id && x.zone)) { const z = all().find(z => z.id === x.zone); if (!z || (rule(z).inside && !touches(z, t))) api.lift(t, x.cond); } }
   // a place on the map, as a very small creature: whether the area lies over it
-  const over = (z, p, t) => covers(z, { ...t, size: 0.1 }, p) && (z.area.kind === "wall" || api.open(z.map, { ...place(z), level: z.floor }, p, z.area));
+  const over = (z, p, t) => covers(z, { ...t, size: 0.1 }, p) && (z.area.kind === "wall" || z.area.sky || api.open(z.map, { ...place(z), level: z.floor }, p, z.area));
   // feet of movement a step takes besides its own length. rough: the map's own difficult ground is counted already (never twice)
   function slow(t, from, to, rough = 0) {
     const list = on(t.map).filter(z => (rule(z).slow || rule(z).against) && meant(z, t)); if (!list.length) return 0;
@@ -254,7 +357,8 @@ function create(api) {
   const lines = (z, list, solid) => { const g = api.scale(z.map); return list.map(s => ({ a: part(g, s.a), b: part(g, s.b) })).filter(s => Math.hypot(s.a.x - s.b.x, s.a.y - s.b.y) > 1e-6).map(s => (solid ? longer(s) : s)); };
   // the walls nobody walks or shoots through, as pieces of wall of the map
   // (one that flies over the top, or stands far below, is not stopped)
-  const solids = (map, t) => on(map).filter(z => rule(z).solid && !(t && t.id && (api.height(t) >= z.at.z + z.area.height || api.height(t) + api.tall(t) <= z.at.z))).flatMap(z => lines(z, Zones.faces(z.area, origin(z)), true));
+  // over: for a shot or a spell, which the indigo light stops as well
+  const solids = (map, t, over) => on(map).filter(z => (rule(z).solid || (over && (z.layers || []).includes("indigo"))) && !(t && t.id && (api.height(t) >= z.at.z + z.area.height || api.height(t) + api.tall(t) <= z.at.z))).flatMap(z => lines(z, Zones.faces(z.area, origin(z)), true));
   // a cloud cut off at the edges of the picture, as the points of an area of the map
   function clip(ring) {
     let p = ring;
@@ -320,6 +424,22 @@ function create(api) {
       else { const { gone, ...rest } = area; S().zones = [...all(), { id: api.id(), of: z.id, map: z.map, spell: b.air, name: "Frigid Air", tokenId: z.tokenId, by: z.by, conc: z.conc, foe: z.foe, dc: z.dc, abil: "con", dice, type: "cold", half: true, level: z.level, rounds: z.rounds, area: { ...rest, only: [k] }, at: z.at, ...(z.floor ? { floor: z.floor } : {}), ...(z.bound ? { bound: true } : {}), hit: {} }]; }
     } else if (!left) { end(z, "it was broken"); return " The last of it falls apart!"; }
     return ` A piece of ${the(z)} breaks${b.air ? " and leaves freezing air behind" : ""}!`;
+  }
+  // Damage of a spell to the things in its area: every section of a wall that can be broken (things), and the outer layer of a
+  // Prismatic Wall when it is weak to that. caught(bodies): as in scorch(). parts: [{ type, amount }]
+  function burst(map, caught, parts, things) {
+    const lines = [];
+    for (const z of on(map).filter(z => z.area.kind === "wall")) {
+      const b = things && rule(z).breaks, l = z.layers && Zones.LAYERS[z.layers[0]].falls, p = l && l.amount && parts.find(p => p.type === l.type); if (!b && !p) continue;
+      const o = origin(z), n = Areas.sections(z.area), at = [];
+      for (let k = 0; k < n; k++) if (Areas.stands(z.area, k)) { const line = Areas.sectionLine(z.area, o, k), last = line.length - 1; for (let i = 0; i <= 4; i++) { const u = (0.05 + i * 0.225) * last, j = Math.min(last - 1, Math.floor(u)), v = u - j; at.push({ id: k * 5 + i, x: line[j].x + (line[j + 1].x - line[j].x) * v, y: line[j].y + (line[j + 1].y - line[j].y) * v, z: o.z, size: 0.1, tall: z.area.height || 10 }); } }
+      const hit = [...new Set([...caught(at)].map(i => Math.floor(i / 5)))]; if (!hit.length) continue;
+      if (p) { z.worn = (z.worn || 0) + p.amount; if (z.worn >= l.amount) lines.push(peel(z)); continue; }
+      let took = 0; const more = new Set();
+      for (const k of hit) { let now = 0; for (const p of parts) if (Areas.stands(z.area, k)) { const got = batter(z, k, p.amount, p.type); now += got.took; if (got.text) more.add(got.text); } took = Math.max(took, now); }
+      const text = `${upper(the(z))} takes ${took} damage${hit.length > 1 ? ` in ${hit.length} places` : ""}!${[...more].join("")}`; api.say(text, map); lines.push(text);
+    }
+    return lines.join(" ");
   }
   // Disintegrate: a wall of force is gone at once, and 10 feet of any other
   function unmake(z, k) { if (rule(z).force) { end(z, "it was disintegrated"); return ""; } return breach(z, k); }
@@ -391,6 +511,7 @@ function create(api) {
   const fightOver = map => { for (const z of all().filter(z => z.map === map)) end(z, "the fight is over"); };
   // after every action: one whose caster has left the game goes with it, and one that lies around the caster goes along to another map
   function tidy() {
+    blown();
     for (const z of all()) { const t = caster(z); if (z.bound && !(t && api.awake(t))) { end(z, "its caster is down"); continue; } if (!t && z.area && z.area.from === "self") end(z, "its caster is gone"); else if (t && t.map !== z.map && (!z.area || z.area.from === "self")) z.map = t.map; }
   }
 
@@ -406,6 +527,6 @@ function create(api) {
     });
   }
 
-  return { lay, meet, turn, walked, slow, stride, shuns, solids, veils, between, heldBy, held, stuck, retched, shift, end, ended, fightOver, tidy, view, all, on, rule, the, freed, touches, pieces, batter, unmake, unmakeable, reaches, scorch, scorchOn, flammable };
+  return { lay, meet, turn, walked, slow, stride, shuns, solids, veils, between, heldBy, held, stuck, retched, shift, end, ended, fightOver, tidy, view, all, on, rule, the, freed, touches, pieces, batter, burst, bolt, strikable, peel, undoes, nearest, unmake, unmakeable, reaches, scorch, scorchOn, flammable };
 }
 module.exports = Object.freeze({ create });

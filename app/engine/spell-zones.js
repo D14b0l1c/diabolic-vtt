@@ -5,7 +5,8 @@
 //
 //   on      when it takes hold of a creature: "cast" (when it appears), "enter" (for the first time on a turn), "start" and
 //           "end" (of the creature's own turn); once for each creature on one turn
-//   cond    what a failed save puts on it: "restrained" (until it breaks free or the spell ends), "prone"
+//   cond    what a failed save puts on it: "restrained" (until it breaks free or the spell ends), "prone", "deafened"
+//   glare   feet from which the sight of it blinds
 //   dice, up, type  damage the words do not give in one roll, and the dice each higher slot adds; sure: the damage has no save
 //           except when the spell is cast
 //   slow    feet of movement for each foot in it (difficult ground: 2) · low: on the ground, nothing for one that flies over it
@@ -17,16 +18,23 @@
 //   breaks  a wall of sections 10 feet long, each with this armor class and these hit points, and what is weak: types it takes
 //           twice the damage of; air: what a broken section leaves behind (a rule of its own)
 //   burns   made of cubes of 5 feet that fire burns away in a round: the damage to whoever starts a turn in the fire
+//   gas     fog, smoke or vapor a strong wind blows away: "now", or "round" (it lasts until the caster's next turn)
+//   blows   a strong wind: what it reaches of such a cloud, it blows away · windy: ordinary shots do not get through
+//   wider   feet each higher slot adds to its radius · half: whether a save still takes half, when the words are not about this damage · lasts: rounds the condition stays
+//   storm   it does something else on each of the caster's turns (STORM) · prism: a wall of seven layers of light (LAYERS)
 //   forms   a wall: its full length as a straight one, and its width across as a ring
 const Areas = require("./spell-areas.js");
 
 const RULES = Object.freeze({
   "moonbeam": { on: ["enter", "start"], move: { cost: "action", feet: 60 }, look: "light" },
   "spirit-guardians": { on: ["enter", "start"], foes: true, slow: 2, look: "light" },
-  "cloudkill": { on: ["enter", "start"], thick: true, drift: 10, look: "poison" },
-  "incendiary-cloud": { on: ["cast", "enter", "end"], thick: true, drift: 10, look: "fire" },
+  "cloudkill": { on: ["enter", "start"], thick: true, drift: 10, gas: "now", look: "poison" },
+  "incendiary-cloud": { on: ["cast", "enter", "end"], thick: true, drift: 10, gas: "now", look: "fire" },
   "insect-plague": { on: ["cast", "enter", "end"], slow: 2, look: "dark" },
-  "stinking-cloud": { on: ["start"], thick: true, retch: true, look: "poison" },
+  "stinking-cloud": { on: ["start"], thick: true, retch: true, gas: "round", look: "poison" },
+  "fog-cloud": { on: [], thick: true, gas: "now", wider: 20, look: "dust" },
+  "storm-of-vengeance": { on: ["cast"], dice: "2d6", up: 0, type: "thunder", half: false, cond: "deafened", lasts: 50, storm: true, look: "wind" },
+  "storm-gale": { on: [], slow: 2, thick: true, windy: true, blows: true, look: "ice" },
   "sleet-storm": { on: ["enter", "start"], cond: "prone", slow: 2, thick: true, shakes: true, look: "ice" },
   "web": { on: ["enter", "start"], cond: "restrained", slow: 2, inside: true, burns: "2d4", look: "dust" },
   "black-tentacles": { on: ["enter", "start"], cond: "restrained", slow: 2, low: true, squeeze: true, look: "dark" },
@@ -34,17 +42,26 @@ const RULES = Object.freeze({
   "grease": { on: ["cast", "enter", "end"], cond: "prone", slow: 2, low: true, look: "dust" },
   "spike-growth": { on: [], step: true, slow: 2, low: true, look: "plant" },
   "flaming-sphere": { on: ["end"], move: { cost: "bonus", feet: 30, ram: true }, ball: 5, look: "fire" },
-  "gust-of-wind": { on: ["start"], push: 15, against: 2, turn: "bonus", look: "wind" },
+  "gust-of-wind": { on: ["start"], push: 15, against: 2, turn: "bonus", blows: true, look: "wind" },
   "call-lightning": { on: [], again: "action" },
   "sunbeam": { on: [], again: "action" },
   "wall-of-fire": { on: ["cast", "enter", "end"], sure: true, hot: 10, opaque: true, look: "fire", forms: { line: 60, ring: 20 } },
   "blade-barrier": { on: ["enter", "start"], slow: 2, look: "steel", forms: { line: 100, ring: 60 } },
   "wall-of-thorns": { on: ["cast", "enter", "end"], dice: "7d8", up: 1, type: "piercing", later: "slashing", half: true, slow: 4, opaque: true, look: "plant", forms: { line: 60, ring: 20 } },
-  "wind-wall": { on: ["cast"], windy: true, look: "wind", forms: { line: 50, ring: 15 } },
+  "wind-wall": { on: ["cast"], windy: true, blows: true, look: "wind", forms: { line: 50, ring: 15 } },
   "wall-of-ice": { on: ["cast"], dice: "10d6", up: 2, type: "cold", half: true, solid: true, breaks: { ac: 12, hp: 30, weak: ["fire"], air: "frigid-air" }, look: "ice", forms: { line: 100, ring: 20 } },
   "frigid-air": { on: ["enter"], look: "dust" },
   "wall-of-stone": { on: [], solid: true, opaque: true, breaks: { ac: 15, hp: 180 }, look: "stone", forms: { line: 100, ring: 20 } },
-  "wall-of-force": { on: [], solid: true, unseen: true, force: true, look: "force", forms: { line: 100, ring: 20 } }
+  "wall-of-force": { on: [], solid: true, unseen: true, force: true, look: "force", forms: { line: 100, ring: 20 } },
+  "prismatic-wall": { on: ["enter"], foes: true, opaque: true, prism: true, glare: 20, look: "light", forms: { line: 90, ring: 30 } }
+});
+// Storm of Vengeance on the caster's later turns, by the round of the spell (5: the same until its end)
+const STORM = Object.freeze({ 2: { name: "acid rain", dice: "1d6", type: "acid" }, 3: { bolts: 6, name: "lightning", dice: "10d6", type: "lightning" }, 4: { name: "hail", dice: "2d6", type: "bludgeoning" }, 5: { name: "freezing rain", dice: "1d6", type: "cold", gale: true } });
+// The layers of a Prismatic Wall from red to violet, the order in which they fall. type: 10d6 of it, half on a save; falls:
+// what takes it down: so much damage of one type, a strong wind, or a spell.
+const LAYERS = Object.freeze({
+  red: { type: "fire", falls: { type: "cold", amount: 25 } }, orange: { type: "acid", falls: { wind: true } }, yellow: { type: "lightning", falls: { type: "force", amount: 60 } },
+  green: { type: "poison", falls: { spell: "passwall" } }, blue: { type: "cold", falls: { type: "fire", amount: 25 } }, indigo: { cond: "restrained", falls: { spell: "daylight" } }, violet: { cond: "blinded", falls: { spell: "dispel-magic" } }
 });
 const rule = id => (Object.hasOwn(RULES, String(id)) ? RULES[id] : null);
 
@@ -104,4 +121,4 @@ function screen(area, at) {
   return Areas.wallLines(area, at).flatMap(p => p.slice(1).map((b, i) => ({ a: p[i], b })));
 }
 
-module.exports = Object.freeze({ RULES, rule, roundsOf, shaped, outlines, faces, screen, cells, cell });
+module.exports = Object.freeze({ RULES, STORM, LAYERS, rule, roundsOf, shaped, outlines, faces, screen, cells, cell });

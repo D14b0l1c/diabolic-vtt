@@ -244,3 +244,15 @@ test("a condition from a spell loses one round for each turn, also when the DM s
   for (let i = 0; i < 12 && !f.lines().some(e => /no longer paralyzed/.test(e.text || "")); i++) { await f.turn("Ogre"); await f.as({ type: "initNext" }); }
   assert.equal(it().round, 11, "ten turns of its own end it");
 });
+
+test("Meteor Swarm comes down in four places the player chooses, and catches nobody twice", ALL, async t => {
+  const hero = { cls: "Wizard", level: 17, hp: 90, hpMax: 90, ac: 14, speed: 30, abil: { str: 10, dex: 14, con: 14, int: 18, wis: 10, cha: 10 }, attacks: [], spells: "Spell slots: one level 9. Meteor Swarm" };
+  const f = await table(t, { hero });
+  await f.monster("Goblin", 0.225, 0.025); await f.monster("Ogre", 0.725, 0.525); await f.put("Hero B", 0.025, 0.525); await f.fight();
+  const aim = await f.aim("Cast Meteor Swarm", "Goblin"); assert.deepEqual([aim.n, aim.more.length, aim.how.points.length, aim.tune.length], [1, 3, 4, 4]); assert.match(aim.words, /2 monsters/); assert.equal(aim.off, undefined);
+  // a tap puts the first, the next tap the second; a button takes up one again
+  const one = { x: 0.725, y: 0.225 }, next = await f.aim("Cast Meteor Swarm", "Goblin", { at: one, how: aim.how }); assert.equal(next.n, 2); assert.deepEqual(next.how.points[0], one); assert.deepEqual(next.at, next.how.points[1]);
+  const again = await f.aim("Cast Meteor Swarm", "Goblin", { at: next.at, how: next.tune[0].how }); assert.equal(again.n, 1); assert.deepEqual(again.how.points[0], one, "choosing one does not move it");
+  const all = { x: 0.75, y: 0.5 }, how = { points: [all, all, { x: 0.75, y: 0.55 }, { x: 0.7, y: 0.55 }], pick: 0, put: true };
+  await f.cast("Cast Meteor Swarm", "Goblin", { at: all, how }); assert.equal(f.lost("Ogre"), 120, "20d6 and 20d6, once"); assert.equal(f.lost("Goblin"), 0, "out of all four");
+});
