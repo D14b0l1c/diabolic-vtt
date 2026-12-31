@@ -135,7 +135,7 @@ test("a hero's own level-up: the plan first, then the level with the player's pi
 });
 
 test("experience for two levels: one level at a time, the second offered at once; the new feature is on the card in a fight", async t => {
-  const f = await table(t, { heroes: [hand("hero-00a", "Hero A", "fighter", 1, { hp: 12, hpMax: 12, hitDice: "1d10" }), sheet("hero-00b", "Hero B")], xp: { "hero-00a": 900 },
+  const f = await table(t, { heroes: [hand("hero-00a", "Hero A", "fighter", 1, { hp: 60, hpMax: 60, hitDice: "1d10" }), sheet("hero-00b", "Hero B")], xp: { "hero-00a": 900 }, // (hit points enough that the monster cannot knock the hero down first: then the card has nothing but the death save)
     prepare: async f => { await f.dm({ type: "add", map: HALL, url: "", name: "Grumble", kind: "monster", x: 0.275, y: 0.525, hpMax: 5000 }); }, env: { AUTO_TURN_MS: "8000" } });
   await look(f);
   await until("the fight is waiting for a roll", () => f.one.state().init[HALL]);
@@ -156,7 +156,7 @@ test("experience for two levels: one level at a time, the second offered at once
   const now = f.sheetOf("hero-00a");
   assert.equal(now.growth.subclasses.fighter, "champion", "the path was chosen for the player who did not choose");
   assert.match(now.features, /^Typed by the player\.\nFighter 2:\nAction Surge \(1 \/ short or long rest\): [^\n]+\nFighting style: Defense\n[^\n]+\nFighter 3:\nImproved Critical: [^\n]+\nPath: Champion$/, "each level under its own heading, with the fighting style the sheet never had");
-  assert.equal(now.hpMax, 12 + 8 + 8);
+  assert.equal(now.hpMax, 60 + 8 + 8);
   assert.deepEqual(await f.send({ type: "levelMine", sheetId: "hero-00a" }), { message: "You cannot level up yet." });
 });
 
