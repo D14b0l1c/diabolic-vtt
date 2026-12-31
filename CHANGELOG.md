@@ -17,6 +17,7 @@ Campaign packs have their own versions and notes in their folders under `campaig
 
 ### Fixed
 
+- **Three small things on the screens:** the tick boxes in **Create a campaign** (Look, Features) stand before their words at their own size; an entry opened in **Find** is as long as it is, in one scroll box, so its last picture and the credit line are reached; and Home's **Played lately** shows the day by this screen's clock, not the day in UTC.
 - **A player's action bar stays in reach on a phone** (new screens): with the menu drawn up, the bar under the map was covered by it, so going from Fight to Items took closing the menu first. The menu now stands on the bar.
 - **Walls of ice, stone and force** now stop walks, blows, shots and spells. The heroes and monsters could walk and strike through them.
 - **Monsters move at their own speed:** a monster that plays its own turn walks as far as its stat block says. In the Halloween campaign every monster walked 30 feet; now a Zombie walks 20 and a Black Cat 40.

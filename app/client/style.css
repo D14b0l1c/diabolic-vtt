@@ -76,6 +76,8 @@ small { font-size: max(var(--fs-small), .85em); } h5 { font-size: max(var(--fs-s
 #dashboard h2 { margin: 8px 0 4px; font-family: var(--font-book); color: var(--accent); }
 #dashboard label { display: block; margin-bottom: 8px; }
 #dashboard select, #dashboard textarea, #join #dashboard input { display: block; width: 100%; min-height: 40px; margin: 4px 0 10px; font-size: 15px; text-align: left; }
+/* a tick box or a choice keeps its own size and stands before its words */
+#join #dashboard input:is([type=checkbox], [type=radio]) { display: inline-block; width: 24px; height: 24px; min-height: 24px; margin: 0 8px 0 0; vertical-align: middle; } #join #dashboard label:has(> input:is([type=checkbox], [type=radio])) { display: block; min-height: 32px; padding: 4px 0; }
 .dash-tabs { display: flex; gap: 6px; margin: 8px 0; }
 .dash-tabs button { flex: 1; }
 .dash-tabs button.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
@@ -794,6 +796,8 @@ button:disabled { opacity: .4; cursor: default; }
 #srdCredit { margin-top: 4px; font-size: var(--fs-small); color: var(--dim); overflow-wrap: anywhere; } #srdCredit summary { cursor: pointer; } #srdCredit p { margin: 4px 0; } #srdCredit a { color: var(--accent); }
 #findBtn { margin: 4px 8px 4px 0; }
 #lookupQ { width: 100%; font-size: var(--fs-player); padding: 7px; } .lk { border-bottom: 1px solid var(--tint-line); padding: 3px 0; } .lk summary small { color: var(--dim); } .lk .note-body { font-size: var(--fs-compact); max-height: 50vh; overflow: auto; }
+/* one scroll box: an entry that is found is as long as it is, and the list of what was found scrolls */
+#lookupOut .lk .note-body { max-height: none; overflow: visible; }
 .lk-own { border-left: 3px solid var(--acc, var(--accent)); padding-left: 6px; }
 /* Look it up: sheets, maps and tokens found by name (lookup-index.js) */
 .lk-local { display: flex; flex-direction: column; gap: 3px; margin: 4px 0; } .lk-go { text-align: left; overflow-wrap: anywhere; } .lk-go small { color: var(--dim); }

@@ -30,9 +30,15 @@
     return (keys && typeof keys[id] === "string" && keys[id]) || was === id ? id : "";
   }
   // The saved games for Home, the last played first, three at most. One never played comes after those that were.
+  // the day of a saved time as this screen's clock has it (the server keeps the time in UTC, which is a day ahead in the evening west of it)
+  function localDay(iso) {
+    const d = new Date(iso); if (Number.isNaN(d.getTime())) return String(iso || "").slice(0, 10);
+    const two = n => String(n).padStart(2, "0");
+    return d.getFullYear() + "-" + two(d.getMonth() + 1) + "-" + two(d.getDate());
+  }
   function lately(games, n = 3) {
     return (games || []).filter(g => g.mode !== "authoring").sort((a, b) => String(b.lastPlayedAt || "").localeCompare(String(a.lastPlayedAt || ""))).slice(0, n)
-      .map(g => ({ id: g.id, name: g.name, note: [(g.campaign && g.campaign.title) || "", g.lastPlayedAt ? "last played " + g.lastPlayedAt.slice(0, 10) : "not played yet"].filter(Boolean).join(", ") }));
+      .map(g => ({ id: g.id, name: g.name, note: [(g.campaign && g.campaign.title) || "", g.lastPlayedAt ? "last played " + localDay(g.lastPlayedAt) : "not played yet"].filter(Boolean).join(", ") }));
   }
   // The address that opens this page as a screen that only watches: a player called TV, with no hero. A game that asks for a
   // code gets it from the link.
@@ -51,7 +57,7 @@
   const LISTS = ".ch-list, #chList, #mlRows", OWN_SEARCH = "#hbSearch";
   // A row of the saved games, from the words the dashboard writes ("name · campaign · open now"): whether it is the open one.
   const gameMark = line => ({ open: /· open now$/.test(String(line || "").trim()) });
-  const pure = { SECTIONS, CREATE, LISTS, gameMark, fromBuilder, viewOf, dashView, continueLine, straightIn, lately, tvLink };
+  const pure = { SECTIONS, CREATE, LISTS, gameMark, fromBuilder, viewOf, dashView, continueLine, straightIn, lately, localDay, tvLink };
   if (typeof document === "undefined") return Object.freeze(pure);
 
   // A builder's page (characters, maps, monsters, homebrew): the same section menu round it, Create marked, and a way back to
