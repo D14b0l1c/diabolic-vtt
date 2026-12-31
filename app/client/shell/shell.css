@@ -166,3 +166,27 @@ body.ui-new #join #dashboard .dash-more > summary { min-height: 40px; padding: 6
   body.ui-new .ui-bottom { gap: 4px; padding-inline: 4px; }
   body.ui-new .ui-bottom > button { flex: 1 0 auto; min-width: 56px; padding: 4px 6px; font-size: var(--fs-compact); }
 }
+
+/* ---------- Library and Settings (shell/library.js, shell/about.js) ---------- */
+body.ui-new .ui-shelves { margin: 0 0 12px; }
+body.ui-new .ui-shelves button { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+body.ui-new .ui-shelves button[aria-pressed=true] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+body.ui-new #join .ui-part select { min-height: 40px; max-width: 100%; }
+body.ui-new .ui-facts { width: 100%; border-collapse: collapse; margin: 0 0 8px; }
+body.ui-new .ui-facts th, body.ui-new .ui-facts td { text-align: left; vertical-align: top; padding: 8px 12px 8px 0; border-bottom: 1px solid var(--line); font-weight: 400; }
+body.ui-new .ui-facts th { width: 30%; font-weight: 600; }
+body.ui-new .ui-facts td:last-child { width: 1%; white-space: nowrap; color: var(--dim); }
+body.ui-new .ui-facts a { color: var(--gold); }
+body.ui-new #uiScreenSettings { align-items: center; margin: 0 0 8px; }
+body.ui-new #uiScreenSettings label { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; }
+@media (max-width: 600px) {
+  body.ui-new .ui-facts tr { display: block; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  body.ui-new .ui-facts th, body.ui-new .ui-facts td { display: block; width: auto; padding: 0; border: 0; white-space: normal; }
+}
+/* in a game: the DM's Library and Settings tabs (shell/table.js) */
+body.ui-new aside .ui-tab > h3.ui-added { margin: 12px 0 4px; }
+body.ui-new aside .ui-tab > h3.ui-added:first-child { margin-top: 4px; }
+body.ui-new #join .ui-part .ui-search input { min-height: 40px; padding: 6px 12px; font-size: var(--fs-field); text-align: left; }
+body.ui-new aside .ui-tab > h3.ui-added:has(+ [hidden]) { display: none; }
+body.ui-new.dm #tabs button { padding: 6px 2px; }
+body.ui-new aside .ui-tab > #settingsBox > summary { display: none; }
