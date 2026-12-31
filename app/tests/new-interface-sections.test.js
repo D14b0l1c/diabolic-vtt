@@ -74,6 +74,11 @@ test("the TV's link joins as a player called TV and carries only a clean code", 
   assert.equal(Sections.tvLink("/", ""), "/?join=player&name=TV&screen=tv");
   assert.equal(Sections.tvLink("/", "abc234"), "/?join=player&name=TV&screen=tv&code=ABC234");
   assert.equal(Sections.tvLink("/vtt/", "ab c&x=1\"<"), "/vtt/?join=player&name=TV&screen=tv&code=ABCX1");
+  // a game with a join code: the code is asked for at the TV's button, and the link is not followed without one
+  assert.deepEqual([[{ needsCode: true }, ""], [{ needsCode: true }, " - "], [{ needsCode: true }, "abc234"], [{ needsCode: false }, ""], [null, ""]].map(([r, c]) => Sections.tvWants(r, c)), [true, true, false, false, false]);
+  const src = fs.readFileSync(path.join(__dirname, "..", "client", "shell", "sections.js"), "utf8");
+  assert.match(src, /id: "uiTvCode"/); assert.match(src, /label", \{ for: "uiTvCode"/); assert.match(src, /if \(!tvWants\(openGame, typed\(\)\)\) \{[^}]*return; \}\s*e\.preventDefault\(\)/);
+  assert.match(src, /tvAsk\.hidden = !\(running && running\.needsCode\)/);
 });
 
 test("the sections move what the first screen has and name only things that are there", () => {
