@@ -47,7 +47,16 @@
     return pathname + "?join=player&name=TV&screen=tv" + (c ? "&code=" + c : "");
   }
   // true when the open game asks players for a join code and none is typed yet: the TV's link would only be refused
-  const tvWants = (running, code) => !!(running && running.needsCode) && !tvLink("", code).includes("&code=");
+  // Not where everybody signs in (session: the answer of /api/auth/session): a code in the link opens nothing there.
+  const signIns = session => !!session && session.mode === "protected";
+  const tvWants = (running, code, session) => !signIns(session) && !!(running && running.needsCode) && !tvLink("", code).includes("&code=");
+  // What stands at the TV's link where everybody signs in: the TV is a player with a sign-in of its own, and the DM's own
+  // browser stays the DM's whatever the link says.
+  function tvSignIn(session) {
+    if (!signIns(session)) return "";
+    const how = "On this server everybody signs in, the TV too. Its DM makes a join code for a player called TV (in the game: Settings, then Sign-ins); on the TV's screen this link asks for that name and code.";
+    return session.signedIn && session.role === "dm" ? how + " In this browser, which is signed in as the DM, the link opens the DM's screen: use the TV's own browser, or a private window." : how;
+  }
   // What Create offers, in the order of the approved plan: [title, what it is for, the present link that opens it]. Encounters
   // have no page of their own yet; items, spells, classes and races are made in the one Homebrew Builder.
   const CREATE = Object.freeze([["Campaigns", "A whole adventure: make one, bring one in from a file, or change one you have.", "campaigns"],
@@ -59,7 +68,7 @@
   const LISTS = ".ch-list, #chList, #mlRows", OWN_SEARCH = "#hbSearch";
   // A row of the saved games, from the words the dashboard writes ("name · campaign · open now"): whether it is the open one.
   const gameMark = line => ({ open: /· open now$/.test(String(line || "").trim()) });
-  const pure = { SECTIONS, CREATE, LISTS, gameMark, fromBuilder, viewOf, dashView, continueLine, straightIn, lately, localDay, tvLink, tvWants };
+  const pure = { SECTIONS, CREATE, LISTS, gameMark, fromBuilder, viewOf, dashView, continueLine, straightIn, lately, localDay, tvLink, tvWants, tvSignIn };
   if (typeof document === "undefined") return Object.freeze(pure);
 
   // A builder's page (characters, maps, monsters, homebrew): the same section menu round it, Create marked, and a way back to
@@ -114,17 +123,18 @@
     // a game with a join code: the TV is a player's screen, so the code is asked for right here and goes into the link
     const tvCode = el("input", { id: "uiTvCode", maxlength: "8", autocomplete: "off", autocapitalize: "characters", placeholder: "Join code" });
     const tvNote = el("p", { id: "uiTvNote", class: "hint", role: "status" });
+    const tvWay = el("p", { id: "uiTvSignIn", class: "hint", hidden: true });
     const tvAsk = el("p", { id: "uiTvAsk", hidden: true }, el("label", { for: "uiTvCode", text: "This game has a join code. Type it here for the TV: " }), tvCode);
     const kept = () => { try { return win.sessionStorage.getItem("dvtt-join-code") || ""; } catch (e) { return ""; } }; // what this tab joined with
     const typed = () => tvCode.value || (($("#joinCode") || {}).value || "") || kept();
     tv.addEventListener("click", e => {
-      if (!tvWants(openGame, typed())) { tvNote.textContent = ""; return; }
+      if (!tvWants(openGame, typed(), signedAs)) { tvNote.textContent = ""; return; }
       e.preventDefault(); tvNote.textContent = "Type the game's join code first. Its DM sees it at the top of the game's menu, and under More beside the game in Your games."; tvCode.focus();
     });
     // the open game's backups, one press away on its DM's screen: the game opens at its Settings tab with the backups in view
     const backupsLine = el("p", { id: "uiBackupsLine", hidden: true }, button("Back up or restore the open game", () => goOn({ tab: "settings", show: "#gameBackups" }), { id: "uiBackups" }));
     const play = el("section", { class: "ui-part", "data-ui-view": "play" }, el("h2", { text: "A screen that only watches" }),
-      el("p", { class: "hint", text: "For a TV or a second screen at the table: it shows the map and the story, and has no hero. It opens in a new tab." }), tvAsk, el("p", {}, tv), tvNote,
+      el("p", { class: "hint", text: "For a TV or a second screen at the table: it shows the map and the story, and has no hero. It opens in a new tab." }), tvAsk, tvWay, el("p", {}, tv), tvNote,
       el("h2", { text: "Players and backups" }), el("p", { class: "hint", id: "uiInGame", text: "Who is in a game is shown in the game itself: Menu, then Characters. A game's backups (back up now, restore, save as a file) are kept with the game, for its DM: Menu, then Settings. On the screen of the open game's DM a button here leads straight to them." }), backupsLine);
     // ----- Create -----
     // the campaigns' own page, beside a running game, where the server has it (it says so with the open game)
@@ -196,7 +206,7 @@
 
     // Continue on Home. The DM of the open game goes straight in, by the dashboard's own Continue beside that game, which is
     // pressed for them as soon as the dashboard has listed it. Anybody else comes to Play.
-    let openGame = null;
+    let openGame = null, signedAs = null;
     const DM_OF = "dvtt-ui-dm"; // the game this browser was last the DM's screen of
     new win.MutationObserver(() => {
       const now = doc.body.classList.contains("dm") && win.Dashboard && win.Dashboard.running && win.Dashboard.running();
@@ -224,8 +234,9 @@
     async function fill() {
       const ask = async (url, headers) => { try { const r = await win.fetch(url, { headers }); return r.ok ? await r.json() : null; } catch { return null; } };
       const h = {}; try { const pass = win.sessionStorage.getItem("dvtt-dm-key"); if (pass) h["x-dm-key"] = pass; } catch {}
-      const [running, list] = await Promise.all([ask("/api/games/running"), ask("/api/games", h)]), games = (list && list.games) || [];
-      openGame = running; const line = continueLine(running, games); cont.textContent = line.text; contGo.textContent = line.button; backupsLine.hidden = !mineId(); tvAsk.hidden = !(running && running.needsCode); campaignPage.hidden = !(running && running.campaignPage);
+      const [running, list, session] = await Promise.all([ask("/api/games/running"), ask("/api/games", h), ask("/api/auth/session")]), games = (list && list.games) || [];
+      signedAs = session; tvWay.textContent = tvSignIn(session); tvWay.hidden = !tvWay.textContent;
+      openGame = running; const line = continueLine(running, games); cont.textContent = line.text; contGo.textContent = line.button; backupsLine.hidden = !mineId(); tvAsk.hidden = signIns(session) || !(running && running.needsCode); campaignPage.hidden = !(running && running.campaignPage);
       const some = lately(games);
       latelyList.replaceChildren(...some.map(g => el("li", {}, el("span", { class: "ui-name", text: g.name }), el("span", { class: "hint ui-note", text: g.note }))));
       latelyBox.hidden = !some.length;
