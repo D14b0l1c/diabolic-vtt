@@ -55,3 +55,49 @@ test("Play can ask for the open game's backups: a tab of the DM's and a panel th
   assert.match(sections, /goOn\(\{ tab: "settings", show: "#gameBackups" \}\)/, "Play's button goes into the game by Continue's own way");
   assert.match(sections, /backupsLine\.hidden = !mineId\(\)/, "shown only on the screen of the open game's DM");
 });
+
+test("a player's seat: two tabs of the player's own, and a bar that leads to parts the page has", () => {
+  const html = file("index.html"), code = file("shell/table.js"), css = file("shell/shell.css"), player = file("player.js");
+  assert.deepEqual(Table.SEAT.map(t => t.id), ["journal", "group"]);
+  const dm = new Set(Table.TABS.map(t => t.id)), present = new Set([...html.matchAll(/data-tab="([a-z]+)"/g)].map(m => m[1]));
+  for (const t of Table.SEAT) {
+    assert.ok(!dm.has(t.id) && !present.has(t.id), t.id + " is a new tab");
+    for (const [selector] of t.panels) { assert.match(selector, /^#[A-Za-z]+$/); assert.ok(html.includes(`id="${selector.slice(1)}"`), selector + " is in the page"); }
+  }
+  // the rulebooks go to the DM's Library or to a player's Journal, never both: one screen is one or the other
+  assert.match(code, /fill\(dm \? TABS : SEAT\)/);
+  const tabs = new Set(["party", "chat", ...Table.SEAT.map(t => t.id)]), ids = Table.ACTIONS.map(a => a.id);
+  assert.equal(new Set(ids).size, ids.length);
+  for (const a of Table.ACTIONS) {
+    assert.ok(tabs.has(a.tab), a.id + " opens a tab a player has");
+    assert.ok(!!a.sec !== !!a.show, a.id + " names one part");
+    if (a.show) assert.ok((html + player).includes(`id="${a.show.slice(1)}"`), a.show + " is in the page, or drawn by it");
+  }
+  // the folded parts of My hero are found by the heading the page gives them
+  assert.match(player, /d\.className = "mh-sec"; d\.dataset\.sec = name;/);
+  for (const sec of ["Roll a die", "Try something", "Fight"]) assert.ok(player.includes("<h3>" + sec), sec + " is a heading of My hero");
+  assert.match(code, /nav\.className = "player-only"/, "the DM never sees the bar");
+  assert.match(code, /!doc\.body\.classList\.contains\("ui-tv"\)/, "nor a TV");
+  assert.match(css, /body\.ui-new #uiActions\[hidden\][^{]*\{ display: none !important; \}/);
+});
+
+test("the DM's table: Scene is the first tab of the one panel, the tools stand left of the map, and nothing asks for the Scene panel in vain", () => {
+  const html = file("index.html"), code = file("shell/table.js"), css = file("shell/shell.css"), app = file("app.js");
+  assert.deepEqual({ ...Table.DESK }, { id: "scene", label: "Scene", panel: "#scene" });
+  assert.ok(html.includes('<aside id="scene"') && !html.includes('data-tab="scene"'), "the Scene panel is in the page, and Scene is a new tab");
+  for (const id of ["dock", "dmMode", "rulerBtn", "diceBtn", "findBtn", "sceneHide", "sceneShow", "initBar", "tabs"]) assert.ok(html.includes(`id="${id}"`), id + " is in the page");
+  // the page opens the panel through these two, which the table takes over; they are functions of the page itself
+  assert.match(app, /^function sceneOpen\(open\) \{/m); assert.match(app, /^function showTab\(name\) \{/m);
+  assert.match(code, /win\.sceneOpen = open => \{ if \(!open \|\| \(fresh && last === "combat"\)\) return; win\.showTab\(DESK\.id\); out\(\); \};/, "asked for, the Scene tab opens at once; Combat keeps its own tab");
+  assert.match(code, /scene\.hidden = true;/, "the panel keeps saying it is hidden, so that every script asks");
+  assert.match(css, /body\.ui-new\.ui-desk aside#scene \{ display: block !important;/, "and shows all the same, in its tab");
+  // Tokens are in the Map tab, and whatever asks for the Tokens tab finds them there
+  assert.ok(html.includes('data-tab="tokens"') && html.includes('data-tab="map"'));
+  assert.match(code, /if \(name === "tokens" && fold\) \{ name = "map"; fold\.open = true; \}/);
+  // Library and Settings are reached from the tools; their tabs, and the Tokens tab, leave the row
+  for (const s of ["#tabs #tab-library", "#tabs #tab-settings", "#tabs button[data-tab=tokens]", "#sceneHide", "#sceneShow"]) assert.ok(css.includes("body.ui-new.ui-desk " + s), s + " is put away");
+  assert.match(code, /b\.id = "uiRail-" \+ t\.id;/);
+  assert.match(code, /if \(dm\) desk\(doc, win, pages, out\); else seat\(doc, win, out\);/, "only on the DM's screen");
+  // the column of tools is for screens wider than a phone; a phone keeps the row above the map
+  assert.match(css, /@media \(min-width: 901px\) \{\n  body\.ui-new\.ui-desk #stageCol \{ display: grid;/);
+});

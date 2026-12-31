@@ -55,8 +55,31 @@ button of the first screen has one height, with the one main step of each part f
 
 In a game the DM's menu gets two more tabs (`shell/table.js`). **Library** takes the rulebooks and the Workshop's homebrew
 files and collections; **Settings** takes the settings of this screen, the game's backups, the sign-ins and the local AI. The
-panels are moved whole, with their ids, so nothing about the library or the server is left under Characters. A player's
-screen is as before.
+panels are moved whole, with their ids, so nothing about the library or the server is left under Characters.
+
+The DM's table (`shell/table.js`): the map has the tools on its left and one panel on its right. The tools are the
+page's own, in a column (Play, Build and Combat, Measure, Dice, Find), with **Library** and **Settings** at its foot; on a
+phone they stay in a row above the map. The panel's tabs are **Scene**, **Characters**, **Map**, **Combat** and **Chat**.
+Scene is the Scene panel that stood left of the map, moved whole: whatever opened that panel (the guide, a rule that is
+looked up, a room's notes, a key) now opens the Scene tab, with the menu brought out; choosing Combat keeps the Combat tab.
+The tokens are folded into the Map tab, and what asked for the Tokens tab opens them there. In a fight the turn strip stands
+above the map as before. Play, Build and Combat do what they did. The map gets the room the Scene panel took: at 1280×800
+it is 858 pixels wide, against 608 with the Scene panel open before.
+
+A player's screen (`shell/table.js`): the side panel gets two more tabs. **Journal** takes the journal, the guide, the
+first steps and the rulebooks; **Party** takes the party's things; **My hero** keeps the hero alone. While the screen plays a
+hero, a bar stands under the map: **My hero**, **Fight**, **Spells** (where the hero has them), **Roll**, **Try something**,
+**Items**, **Journal**, **Party** and **Chat**. A press brings the menu out (the drawer on a phone), opens the tab and the
+part, and puts the keyboard there; the parts themselves are the page's own. On a phone the bar scrolls sideways and the
+**Menu** button stands above it; an open drawer lies over the bar. A game without a DM has the same screen. A screen that
+only watches has no bar.
+
+The link for a TV on Play opens the game with `screen=tv` in the address, and that screen only watches (`shell/table.js`):
+the map takes the whole screen; in a fight the turn strip stands above it, large, with whose turn it is; a story card that a
+hero's player is being told opens large, without its OK, and goes away by itself after the time it takes to read it aloud
+(between 10 and 90 seconds), which changes nothing for the players. Nothing to press shows. A move of the mouse, a touch or a
+key shows **Leave** for four seconds. The page's own parts do the work: its **Just watch on this screen** is pressed for it,
+and the DM's screen is never a TV. The old screens ignore `screen=tv`.
 
 The link for a TV on Play opens the game with `screen=tv` in the address, and that screen only watches (`shell/table.js`):
 the map takes the whole screen; in a fight the turn strip stands above it, large, with whose turn it is; a story card that a

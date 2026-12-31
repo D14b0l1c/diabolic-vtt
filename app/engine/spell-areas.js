@@ -109,6 +109,25 @@ function wallLine(area, o) {
   const a = (Number(area.turn) || 0) * Math.PI / 180, [back, on] = area.clip || [area.size / 2, area.size / 2];
   return [{ x: o.x - Math.cos(a) * back, y: o.y - Math.sin(a) * back }, { x: o.x + Math.cos(a) * on, y: o.y + Math.sin(a) * on }];
 }
+// A wall that can be breached is made of sections 10 feet long: how many it has. (gone: the numbers of those that are broken;
+// only: those that are meant, and no others)
+const sections = area => Math.max(1, area.form === "ring" ? Math.round(Math.PI * area.size / 10) : Math.ceil(((area.clip || [area.size / 2, area.size / 2]).reduce((a, b) => a + b, 0)) / 10 - 1e-6));
+const whole = area => !area.only && !(area.gone || []).length;
+const stands = (area, k) => !(area.gone || []).includes(k) && (!area.only || area.only.includes(k));
+// the middle line of one section
+function sectionLine(area, o, k) {
+  const n = sections(area);
+  if (area.form === "ring") return Array.from({ length: 5 }, (_, i) => { const a = 2 * Math.PI * (k + i / 4) / n; return { x: o.x + area.size / 2 * Math.cos(a), y: o.y + area.size / 2 * Math.sin(a) }; });
+  const [a, b] = wallLine(area, o), len = Math.hypot(b.x - a.x, b.y - a.y) || 1, at = d => { const u = Math.min(1, d / len); return { x: a.x + (b.x - a.x) * u, y: a.y + (b.y - a.y) * u }; };
+  return [at(k * 10), at((k + 1) * 10)];
+}
+// the middle lines of what stands of a wall: one for a whole wall, else one for each run of sections
+function wallLines(area, o) {
+  if (whole(area)) return [wallLine(area, o)];
+  const out = [];
+  for (let k = 0, last = -2; k < sections(area); k++) if (stands(area, k)) { const line = sectionLine(area, o, k); if (last === k - 1) out[out.length - 1].push(...line.slice(1)); else out.push(line); last = k; }
+  return out;
+}
 // how far a creature's space (a foot in from its edges: a wall along a grid line stands beside it, not in it) is from a line, on the flat
 function farFrom(line, c) {
   const h = Math.max(0.1, (c.size > 0 ? Math.min(6, c.size) : 1) * 2.5 - 1), out = (v, m) => Math.max(0, Math.abs(v - m) - h);
@@ -123,10 +142,11 @@ function farFrom(line, c) {
   return best;
 }
 const beside = (area, o, c) => c.z < o.z + (area.height || 10) - 1e-6 && c.z + (c.tall > 0 ? c.tall : 5) > o.z + 1e-6;
-const inWall = (area, o, c) => beside(area, o, c) && farFrom(wallLine(area, o), c) < Math.max(1, area.width) / 2 - 1e-6;
+const nearestOf = (area, o, c) => Math.min(...wallLines(area, o).map(line => farFrom(line, c)));
+const inWall = (area, o, c) => beside(area, o, c) && nearestOf(area, o, c) < Math.max(1, area.width) / 2 - 1e-6;
 // within so many feet of the side of the wall that harms
 function bySide(area, o, c, feet) {
-  if (!beside(area, o, c) || farFrom(wallLine(area, o), c) >= feet - 1e-6) return false;
+  if (!beside(area, o, c) || nearestOf(area, o, c) >= feet - 1e-6) return false;
   if (area.form === "ring") return (Math.hypot(c.x - o.x, c.y - o.y) - area.size / 2) * area.side > 0;
   const a = (Number(area.turn) || 0) * Math.PI / 180;
   return ((c.y - o.y) * Math.cos(a) - (c.x - o.x) * Math.sin(a)) * area.side > 0;
@@ -148,4 +168,4 @@ function caught(area, { origin, toward, creatures, exclude = [] }) {
   return Area3d.within({ shape, origin, toward, creatures: list });
 }
 
-module.exports = Object.freeze({ areaOf, areaFor, areaOfWords, partsOf, PARTS, RAYS, RIDERS, groupOf, words, aimed, caught, wallLine, inWall, bySide, NAMED });
+module.exports = Object.freeze({ areaOf, areaFor, areaOfWords, partsOf, PARTS, RAYS, RIDERS, groupOf, words, aimed, caught, wallLine, wallLines, sections, stands, sectionLine, farFrom, inWall, bySide, NAMED });
