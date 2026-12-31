@@ -3,7 +3,7 @@
 // byte, and the new interface's own files are not served. Pure: no state, no I/O.
 "use strict";
 const VARIABLE = "NEW_UI", FOLDER = "/shell/", LOADER = `<script src="${FOLDER.slice(1)}choice.js"></script>\n`;
-const PAGES = Object.freeze(["index.html", "characters.html", "maps.html", "monsters.html", "homebrew.html"]);
+const PAGES = Object.freeze(["index.html", "characters.html", "maps.html", "monsters.html", "homebrew.html", "campaign.html"]);
 
 const enabled = env => env[VARIABLE] === "1";
 // rel: a path as asked for, without the first slash

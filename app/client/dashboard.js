@@ -465,6 +465,9 @@
   // opened again, with all that was made in it, as long as it can still be saved to the campaign.
   async function edit(ref, part) {
     const of = camps.find(c => c.ref === ref), left = of && CampaignFlow.sessionFor(of, saved, g => !g.protected || !!keyOf(g.id) || oneCode() || !!(running && running.session));
+    // With the Creator's own page (the server says so: BUILDERS=1) the campaign is made there, beside the open game, which stays open
+    // and is not asked about. A session that is itself the open game goes on at the table, as ever.
+    if (running && running.campaignPage && !(left && left.id === running.id)) { location.href = "/campaign.html?campaign=" + encodeURIComponent(ref) + "&part=" + encodeURIComponent(left ? (of.status === "draft" ? "next" : "campaign") : part || "campaign"); return true; }
     if (left) return resume(left.id, of.status === "draft" ? "next" : "campaign");
     if (!await mayClose(null, "The Create session of " + (of ? of.title : "this campaign"))) return false;
     const r = await withGameKey(null, () => call("POST", "/api/games", { campaign: ref, mode: "authoring", name: "Create session" }, [running && running.id]));
