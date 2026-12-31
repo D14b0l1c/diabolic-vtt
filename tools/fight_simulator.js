@@ -26,6 +26,13 @@ function sources(word) {
   return Array.isArray(data) ? data : Array.isArray(data.entries) ? data.entries.filter(e => e.kind === "monster" || e.kind === "creature") : [data];
 }
 const profilesOf = dir => new Map(fs.readdirSync(dir).filter(f => f.endsWith(".json")).map(f => read(path.join(dir, f))).map(p => [p.name, p]));
+// The speed line in the campaign's note of a creature, for a profile that names no speed (app/monster-profiles); undefined: no such note.
+function speedIn(name) {
+  const all = path.join(ROOT, "campaigns");
+  for (const c of fs.readdirSync(all).sort()) for (const dir of ["Monsters", "Villain"]) {
+    const file = path.join(all, c, dir, name + ".md"), line = fs.existsSync(file) && /^speed:\s*"([^"\r\n]*)"/m.exec(fs.readFileSync(file, "utf8")); if (line) return line[1];
+  }
+}
 // The places of a campaign's encounter tables (content/encounters.json): who waits there, with the die of each one's share.
 // Places with the same creatures and the same limits are one row. one: a guardian or boss, exactly one of it.
 function placesOf(campaign) {
@@ -73,7 +80,7 @@ function main() {
       const profiles = profilesOf(o.profiles || path.join(ROOT, "campaigns", o.campaign, "content/monster-profiles"));
       for (const p of placesOf(o.campaign)) list.push([p.name, groupAt(p, profiles, level, heroes, { rule, noDM })]);
     } else if (o.monster) for (const m of sources(o.monster)) {
-      const c = S.creature(m, level, { heroes, noDM }); for (const n of c.notes) notes.add(c.name + ". " + n);
+      const c = S.creature(m, level, { heroes, noDM, speed: m.baseAttributes && speedIn(m.name) }); for (const n of c.notes) notes.add(c.name + ". " + n);
       list.push([c.name, R => Array.from({ length: count(R) }, () => c.make())]);
     } else throw new Error("Say --monster or --campaign (see the top of this file).");
     const who = { size: heroes, level, mix: o.party || "balanced", state: o.state || "fresh", potions: Number(o.potions) || 0 }, seed = o.seed || "", how = { play: o.play || "app", noDM, surprise: o.surprise || null };
@@ -87,5 +94,5 @@ function main() {
   else { console.log(HEAD); for (const r of out) console.log(row(r.name, r.heroes, r)); }
   if (notes.size) console.log("\nNot in the numbers:\n" + [...notes].map(n => "- " + n.replace(/\.?$/, ".")).join("\n"));
 }
-module.exports = { ruleOf, sources, profilesOf, placesOf, groupAt };
+module.exports = { ruleOf, sources, speedIn, profilesOf, placesOf, groupAt };
 if (require.main === module) { try { main(); } catch (e) { console.error(e.message); process.exitCode = 1; } }

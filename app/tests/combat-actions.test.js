@@ -203,6 +203,25 @@ for (const button of ["initRoll", "initAsk"]) {
   });
 }
 
+test("a monster farther off that comes into a fight at its start is surprised with the others, and acts on their roll", ALL, async t => {
+  const f = await table(t, { hero: NIMBLE, die: 15 });
+  await f.dm({ type: "remove", id: f.token("Hero B").id }); await f.do("trick:hide");
+  await f.monster("Goblin 1", 0.125, 0.525); await f.monster("Goblin 2", 0.825, 0.525); // (70 feet apart: only the first is near the attack)
+  assert.equal(f.it(), undefined, "nobody has noticed the hero");
+  await f.do("atk:0", "Goblin 1");
+  assert.equal(f.it().waiting, true); const [one, two] = ["Goblin 1", "Goblin 2"].map(f.entry);
+  assert.deepEqual([one.surprised, two.surprised], [true, true]); assert.deepEqual([two.die, two.value], [one.die, one.value]);
+  assert.ok(f.said(/^Surprise! Goblin 2 is caught off guard/));
+  await f.send({ type: "initMine", sheetId: "hero-00a" }); await f.turn("Hero A"); await f.as({ type: "initNext" });
+  assert.deepEqual([f.it().order[f.it().turn].name, f.it().round], ["Hero A", 2], "both miss their first turn");
+});
+test("a monster that comes into a fight at its start is not surprised by a hero in plain sight", ALL, async t => {
+  const f = await table(t, { die: 15 }); await f.as({ type: "autoFight", on: false });
+  await f.monster("Goblin 1", 0.125, 0.525); await f.monster("Goblin 2", 0.825, 0.525);
+  await f.as({ type: "autoFight", on: true }); await f.now();
+  assert.ok(f.entry("Goblin 1") && f.entry("Goblin 2")); assert.equal(f.it().order.some(o => o.surprised), false); assert.equal(f.said(/^Surprise!/), false);
+});
+
 // SRD 5.1, "Damage Resistance and Vulnerability": half of the damage of a type the creature resists, whoever deals it and when.
 const NOTES = ["Zombie", "Ghost", "Black Cat"].map(n => path.join(__dirname, "../../campaigns/halloween-haunted-mansion/Monsters", n + ".md"));
 test("a monster that plays its own turn moves at the speed its stat block gives", ALL, async t => {

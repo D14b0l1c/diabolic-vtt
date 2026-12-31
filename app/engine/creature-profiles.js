@@ -72,6 +72,11 @@
     for (const [k, v] of Object.entries(o).slice(0, max)) { const name = text(k, 60), val = check(v); if (name && val !== undefined && val !== null) out[name] = val; }
     return out;
   };
+  // Feet a round from a stat block's speed line: how it walks, or how it flies when it does not walk ("0 ft., fly 40 ft."). null: no number.
+  function speedOf(line) {
+    const walk = /^\s*(\d{1,3})\b/.exec(String(line || "")), fly = /\bfly (\d{1,3})\b/i.exec(String(line || ""));
+    return walk && Number(walk[1]) > 0 ? Number(walk[1]) : fly ? Number(fly[1]) : walk ? 0 : null;
+  }
   // An attack or a power may carry an id of its own, by which a scaling profile knows it whatever it is called (engine/monster-scaling.js).
   const idOf = o => (typeof o.id === "string" && /^[a-z0-9][a-z0-9-]{0,79}$/.test(o.id) ? { id: o.id } : {});
   const scalingModule = () => (typeof module !== "undefined" && module.exports ? require("./monster-scaling.js") : typeof MonsterScaling === "object" ? MonsterScaling : null);
@@ -395,5 +400,5 @@
   }
   // A token as a player's screen is sent it: nothing of its statistics.
   const forPlayer = t => ({ stat: undefined, temp: undefined });
-  return { ABIL, LIMIT, KINDS, key, rollable, forHeroes, check, lineAt, stats, influenceOf, tracked, levelOf, lock, tokenStats, absorb, usePower, castSpell, adjust, forPlayer, sign, mod, clampL };
+  return { ABIL, LIMIT, KINDS, key, rollable, forHeroes, check, speedOf, lineAt, stats, influenceOf, tracked, levelOf, lock, tokenStats, absorb, usePower, castSpell, adjust, forPlayer, sign, mod, clampL };
 });

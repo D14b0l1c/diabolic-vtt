@@ -1,6 +1,6 @@
 # Fight simulator
 
-How hard is a group of creatures? The simulator plays the same fight many times with dice and counts what happened. It takes creatures of any origin: a campaign's creature profiles, the free 5e monsters, homebrew stat blocks and profiles, and the Halloween scaling profiles.
+How hard is a group of creatures? The simulator plays the same fight many times with dice and counts what happened. It takes creatures of any origin: a campaign's creature profiles, the free 5e monsters, homebrew stat blocks and profiles, and the Halloween scaling profiles. Each walks at its own speed; for a Halloween creature that is the `speed` line of its note, such as 20 feet for a Zombie.
 
 It compares numbers. It does not foretell an evening: the heroes are a model with sensible habits and no magic items, on open ground.
 
@@ -64,6 +64,6 @@ Not played in either: walls, cover, light and stealth, flying out of reach, pron
 
 ## In code
 
-`app/engine/fight-simulator.js` reads no file and uses no clock. `creature(source, level, { heroes })` takes any monster, `measure({ party, foes, fights, seed })` answers the counts, `series(...)` plays fights in a row. How many come is the business of `encounter-spawn.js` and what a creature's numbers are is the business of its profile and `monster-scaling.js`; the simulator only measures.
+`app/engine/fight-simulator.js` reads no file and uses no clock. `creature(source, level, { heroes, speed })` takes any monster (`speed`: the speed line, for a profile that names none), `measure({ party, foes, fights, seed })` answers the counts, `series(...)` plays fights in a row. How many come is the business of `encounter-spawn.js` and what a creature's numbers are is the business of its profile and `monster-scaling.js`; the simulator only measures.
 
 `tools/winter_attrition.js` is the older simulation behind the Winter Wonderland planning note. It has no places or initiative order, so its numbers differ.

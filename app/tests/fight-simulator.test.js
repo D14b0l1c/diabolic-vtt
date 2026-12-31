@@ -72,6 +72,14 @@ test("homebrew, campaign and Halloween creatures are read from their own fields"
   const ghoul = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "monster-profiles", "ghoul.json"), "utf8")); assert.equal(S.creature(ghoul, 7).template.hp, require("../client/scaling.js").build(ghoul, 7).hp);
   assert.throws(() => S.creature({ name: "Nothing" }, 1), /cannot be read/); assert.throws(() => S.creature(null), /no creature/);
 });
+test("every creature walks at its own speed: a Halloween creature at the one its note names, and one that only flies at that", () => {
+  const { speedIn } = require("../../tools/fight_simulator.js"), dir = path.join(__dirname, "..", "monster-profiles"), pace = {};
+  for (const f of fs.readdirSync(dir).filter(x => x.endsWith(".json"))) { const p = JSON.parse(fs.readFileSync(path.join(dir, f), "utf8")), line = speedIn(p.name); assert.ok(line, p.name + " has a note with a speed"); pace[p.name] = S.creature(p, 5, { speed: line }).template.speed; }
+  assert.deepEqual([pace.Zombie, pace.Mummy, pace["Haunted Doll"], pace.Ghoul, pace["Black Cat"], pace.Banshee, pace.Ghost], [4, 4, 5, 6, 8, 8, 8]);
+  const zombie = JSON.parse(fs.readFileSync(path.join(dir, "zombie.json"), "utf8"));
+  assert.equal(S.creature(zombie, 5).template.speed, 6, "30 feet when nobody says"); assert.deepEqual(S.lairGroup(zombie, 5, 3, 2, { speed: "20 ft." }).map(m => m.speed), [4, 4]);
+  const ghost = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "catalogs", "srd-5.1", "monsters.json"), "utf8")).find(m => m.id === "ghost"); assert.equal(S.creature(ghost, 5).template.speed, 8);
+});
 test("a lair's group makes at most one attack on each hero in a round, and one power in the whole fight", () => {
   const ghoul = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "monster-profiles", "ghoul.json"), "utf8")), group = S.lairGroup(ghoul, 5, 3, 4), stats = S.newStats();
   for (const m of group) { m.hp = m.max = 1e6; m.speed = 40; m.moves = []; m.attacks = [{ ...m.attacks[0], atk: 99, terms: [{ k: 1 }] }]; }
