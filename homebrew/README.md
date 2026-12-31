@@ -2,39 +2,46 @@
 
 Homebrew for Diabolic VTT by creators who share their work with the 5e community: magic items, spells, creatures and more, ready to add to your game. Each creator has said yes to their work being part of Diabolic VTT. If you like something, follow the person who made it.
 
-## Meet the creators
+## Creators
 
 ### Icearrow Games
 
-D&D 5e homebrew: magic items with a story of their own.
+D&D 5e homebrew: magic items with a story of their own, posted as item cards with art.
 
-**In the collection:** 63 magic items, among them rings, shields, cursed armor, blades and a poison.
+**In the collection:** 63 magic items, among them 11 rings, shields, cursed armor, blades and a poison.
 
 - [Instagram](https://www.instagram.com/icearrowgames/)
+- TikTok: @icearrowgames
 - [Patreon](https://www.patreon.com/Adventurers)
 - [Kickstarter: No More Random Magic Items](https://www.kickstarter.com/projects/maci/no-more-random-magic-items)
 - [Threads](https://www.threads.com/@icearrowgames)
 - [X (Twitter)](https://x.com/foreverDnD)
 - [All their links](https://allmylinks.com/icearrow-games)
 
+If you like their work, support them on [Patreon](https://www.patreon.com/Adventurers).
+
 ### Dungeon Masters Lair
 
 Magic items, spells and monsters for 5e, posted as finished cards and stat blocks, and adventures and supplements on DMs Guild.
 
-**In the collection:** 158 magic items, 79 spells and 99 creatures.
+**In the collection:** 158 magic items, 79 spells from cantrips to 9th level, and 99 creatures up to challenge rating 18.
 
 - [Instagram](https://www.instagram.com/dungeonmasterslair/)
 - [DMs Guild](https://www.dmsguild.com/en/browse?author=%22dungeonmasters%20lair%22)
 - [Threads](https://www.threads.com/@dungeonmasterslair)
 - [All their links](https://linktr.ee/dungeonmasterslair)
 
+If you like their work, support them on [DMs Guild](https://www.dmsguild.com/en/browse?author=%22dungeonmasters%20lair%22).
+
 ### The Forgotten Guild
 
 A Dungeon Master of 25 years who shares epic builds, magic gear and wild lore, with boss fights that come in phases.
 
-**In the collection:** 7 magic items, 4 spells, 20 creatures, 2 species, 2 subclasses and an encounter hook.
+**In the collection:** 7 magic items (potions, a hat and more), 4 spells of 3rd to 6th level, 20 creatures up to challenge rating 17, 2 species (Arcanid and Mothkin), 2 subclasses (Slayer and Oath of the Void) and an encounter hook, The Black Pipes.
 
 - [Instagram](https://www.instagram.com/theforgottenguild/)
+
+If you like their work, support them by following and sharing their posts on [Instagram](https://www.instagram.com/theforgottenguild/).
 
 ## Available collections
 

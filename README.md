@@ -143,9 +143,11 @@ These work, and are off until you switch them on in `.env`: [the Workshop](docs/
 
 Magic items, spells, creatures and more by homebrew creators, included with their permission and ready to add to your game:
 
-- **[Icearrow Games](https://www.instagram.com/icearrowgames/)**: magic items
-- **[Dungeon Masters Lair](https://www.instagram.com/dungeonmasterslair/)**: magic items, spells and creatures
-- **[The Forgotten Guild](https://www.instagram.com/theforgottenguild/)**: items, spells, creatures, species and subclasses
+- **Icearrow Games**: magic items with a story of their own. [Instagram](https://www.instagram.com/icearrowgames/) · TikTok @icearrowgames · [Patreon](https://www.patreon.com/Adventurers)
+- **Dungeon Masters Lair**: magic items, spells and creatures, and adventures and supplements of their own. [Instagram](https://www.instagram.com/dungeonmasterslair/) · [DMs Guild](https://www.dmsguild.com/en/browse?author=%22dungeonmasters%20lair%22)
+- **The Forgotten Guild**: items, spells, creatures, species and subclasses by a Dungeon Master of 25 years. [Instagram](https://www.instagram.com/theforgottenguild/)
+
+If you like their work, support the creators through these links.
 
 [Meet the creators and get their collections](homebrew/README.md)
 

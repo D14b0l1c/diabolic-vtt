@@ -9,7 +9,7 @@ Campaign packs have their own versions and notes in their folders under `campaig
 ### Added
 
 - **A campaign beside a game** ([guide](docs/campaign-creator.md#beside-a-game)): with the builders switched on (`BUILDERS=1`), a campaign is made and changed on a page of its own, `/campaign.html`, while a game is open. The game stays open and nobody is sent away. Name, monsters and people, story, rules, the check, Save to library and the ZIP work there; maps and placing monsters on them are still done at the table, which asks before it closes the open game. Without the switch nothing changes.
-- **Community homebrew** ([collections](homebrew/README.md)): magic items, spells, creatures and more by Icearrow Games, Dungeon Masters Lair and The Forgotten Guild, included with their permission, as files for the Homebrew panel. Smaller copies of their original cards and art lie beside them. The work belongs to its creators.
+- **Community homebrew** ([collections](homebrew/README.md)): magic items, spells, creatures and more by Icearrow Games, Dungeon Masters Lair and The Forgotten Guild, included with their permission, as files for the Homebrew panel. Smaller copies of their original cards and art lie beside them. The work belongs to its creators. The front page, the collections page and the card pages say who each creator is and where to follow and support them.
 
 ### Fixed
 
