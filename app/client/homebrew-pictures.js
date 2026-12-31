@@ -1,5 +1,5 @@
 // Diabolic VTT - the pictures a creator made for their homebrew (engine/homebrew-pictures.js on the server), always with whose they are and the
-// original post. Under an entry in Find, on the DM's monster card and under a carried item. A press opens one large; the DM can show it to the players
+// original post. Under an entry in Find and in Browse by creator, on the DM's monster card and under a carried item. A press opens one large; the DM can show it to the players
 // from there. html(query) answers what belongs to an entry, or a place that is filled when the server has answered. query: { id }, a key of the rules
 // lists or of the DM's monster list, { item }, the name of a thing a hero carries, or { post, name }, a text that names its original post. later(query) is the same
 // inside a <details>, asked for when that is opened.

@@ -66,6 +66,11 @@ test("in a game: Find, the monster's card, a carried item, and shown to the play
   assert.equal((await fetch(s.base + "/homebrew-pictures/miras-shop/nobodys-1.webp", { headers: { cookie } })).status, 404);
   const [worm] = await until("the monster is listed", () => { const l = dm.messages.filter(m => m.catalog).at(-1).catalog.homebrew; return l && l.length && l; });
   assert.equal((await ask({ id: worm.brew })).set.name, "Glow Worm"); assert.deepEqual(await ask({ id: worm.brew }, player, theirs), { set: null }, "a monster's card is the DM's");
+  // Browse by creator: every card asks by the key its list gave it, for each kind and whether or not the game uses the collection
+  const { creators } = (await s.req("/api/v1/workshop/browse", { cookie, headers: { "x-connection": dm.id } }))[1], listed = creators.find(m => m.creator === "Mira's Shop").collections[0].entries;
+  for (const [name, n] of [["Glow Ring", 4], ["Small Glow", 1], ["Glow Worm", 1]]) { const { set } = await ask({ id: listed.find(e => e.name === name).key }); assert.deepEqual([set.name, set.by, set.pictures.length], [name, "Mira's Shop", n]); }
+  globalThis.HomebrewPictures = { html: q => `<i>pictures of ${q.id}</i>` }; t.after(() => delete globalThis.HomebrewPictures);
+  assert.match(UI.cardHtml({ key: listed[0].key, name: listed[0].name, creator: "Mira's Shop", page: "Words." }), new RegExp(`by Mira&#39;s Shop.*Words\\..*<i>pictures of ${listed[0].key}</i>$`)); assert.doesNotMatch(UI.cardHtml(null), /pictures of/);
   const carried = await ask({ item: "glow ring" }, player, theirs); assert.equal(carried.set.name, "Glow Ring"); assert.match(carried.text, /^What it does\./); assert.deepEqual(await ask({ item: "Torch" }, player, theirs), { set: null });
   // shown to everybody: under an address of its own, with whose it is
   const [status, why] = await s.act(cookie, { type: "grant", kind: "picture", ref: set.pictures[0], to: "all", show: true }, dm.id); assert.ok(status < 300, JSON.stringify(why));

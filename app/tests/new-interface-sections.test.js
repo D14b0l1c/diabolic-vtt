@@ -77,8 +77,13 @@ test("the TV's link joins as a player called TV and carries only a clean code", 
   // a game with a join code: the code is asked for at the TV's button, and the link is not followed without one
   assert.deepEqual([[{ needsCode: true }, ""], [{ needsCode: true }, " - "], [{ needsCode: true }, "abc234"], [{ needsCode: false }, ""], [null, ""]].map(([r, c]) => Sections.tvWants(r, c)), [true, true, false, false, false]);
   const src = fs.readFileSync(path.join(__dirname, "..", "client", "shell", "sections.js"), "utf8");
-  assert.match(src, /id: "uiTvCode"/); assert.match(src, /label", \{ for: "uiTvCode"/); assert.match(src, /if \(!tvWants\(openGame, typed\(\)\)\) \{[^}]*return; \}\s*e\.preventDefault\(\)/);
-  assert.match(src, /tvAsk\.hidden = !\(running && running\.needsCode\)/);
+  assert.match(src, /id: "uiTvCode"/); assert.match(src, /label", \{ for: "uiTvCode"/); assert.match(src, /if \(!tvWants\(openGame, typed\(\), signedAs\)\) \{[^}]*return; \}\s*e\.preventDefault\(\)/);
+  assert.match(src, /tvAsk\.hidden = signIns\(session\) \|\| !\(running && running\.needsCode\)/);
+  // where everybody signs in, a code in the link opens nothing: the page says how the TV signs in, and never holds the link back
+  assert.equal(Sections.tvWants({ needsCode: true }, "", { mode: "protected" }), false);
+  assert.equal(Sections.tvSignIn(null), ""); assert.equal(Sections.tvSignIn({ mode: "trusted" }), "");
+  assert.match(Sections.tvSignIn({ mode: "protected", signedIn: false }), /everybody signs in.*Settings, then Sign-ins/); assert.doesNotMatch(Sections.tvSignIn({ mode: "protected", signedIn: true, role: "player" }), /signed in as the DM/);
+  assert.match(Sections.tvSignIn({ mode: "protected", signedIn: true, role: "dm" }), /signed in as the DM, the link opens the DM's screen/);
 });
 
 test("the sections move what the first screen has and name only things that are there", () => {
@@ -95,7 +100,7 @@ test("the sections move what the first screen has and name only things that are 
   // nothing is written as markup, and nothing is kept or sent but the two questions the dashboard asks too
   assert.doesNotMatch(code, /innerHTML|insertAdjacentHTML|document\.write|method:/);
   assert.deepEqual(code.match(/setItem\([^,]+/g), ["setItem(DM_OF"], "it keeps one thing: which game this browser was the DM's screen of");
-  assert.deepEqual([...code.matchAll(/ask\("(\/api\/[^"]*)"/g)].map(m => m[1]), ["/api/games/running", "/api/games"]);
+  assert.deepEqual([...code.matchAll(/ask\("(\/api\/[^"]*)"/g)].map(m => m[1]), ["/api/games/running", "/api/games", "/api/auth/session"]); // the third is what the page itself asks first: whether everybody signs in here
 });
 
 test("Create has the six entries of the plan, and each builder's link is one the first screen has", () => {

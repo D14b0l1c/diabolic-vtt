@@ -60,7 +60,8 @@ test("a player's seat: two tabs of the player's own, and a bar that leads to par
   const html = file("index.html"), code = file("shell/table.js"), css = file("shell/shell.css"), player = file("player.js");
   assert.deepEqual(Table.SEAT.map(t => t.id), ["journal", "group"]);
   // on a small screen the drawn-up menu stands on the bar and does not cover it
-  assert.match(css, /@media \(max-width: 900px\) \{\s*body\.ui-new\.ui-seat #uiActions \{ position: relative; z-index: 13; \}\s*body\.ui-new\.ui-seat aside#sidePanel \{ bottom: calc\(var\(--target-player\) \+ 13px\)/);
+  assert.match(css, /@media \(max-width: 900px\) \{\s*body\.ui-new\.ui-seat #uiActions \{ position: relative; z-index: 13; \}\s*body\.ui-new\.ui-seat \{ --ui-bar: calc\(var\(--target-player\) \+ 13px\); \}[^\n]*\s*body\.ui-new\.ui-seat aside#sidePanel \{ bottom: var\(--ui-bar\)/);
+  assert.match(code, /setProperty\("--ui-bar", h \+ "px"\)/, "the bar tells how tall it is, scrollbar and all");
   const dm = new Set(Table.TABS.map(t => t.id)), present = new Set([...html.matchAll(/data-tab="([a-z]+)"/g)].map(m => m[1]));
   for (const t of Table.SEAT) {
     assert.ok(!dm.has(t.id) && !present.has(t.id), t.id + " is a new tab");
