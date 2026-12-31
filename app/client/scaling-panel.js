@@ -28,7 +28,7 @@
   const nameOf = id => (view.monsters.find(m => m.id === id) || {}).name || id.split(":").pop();
   const FROM = { campaign: "campaign", homebrew: "homebrew", srd: "free rules" };
   // two monsters may share a name (the Halloween goblin and the free rules'): the list says where each is from
-  const label = m => m.name + " (" + FROM[m.from] + ")", find = text => { const t = String(text).trim().toLowerCase(); return view.monsters.find(m => label(m).toLowerCase() === t) || view.monsters.find(m => m.name.toLowerCase() === t); };
+  const label = m => m.name + " (" + (m.by || FROM[m.from]) + ")", find = text => { const t = String(text).trim().toLowerCase(); return view.monsters.find(m => label(m).toLowerCase() === t) || view.monsters.find(m => m.name.toLowerCase() === t); };
   const opts = (list, v) => list.map(([k, t]) => `<option value="${html(k)}"${k === v ? " selected" : ""}>${html(t)}</option>`).join("");
   const times = n => Math.round(n * 100) + "%";
 

@@ -59,7 +59,7 @@ They are written for the 2014 rules of the fifth edition. Some newer posts use w
 2. Open a creator's **collection.json** in the table above and press **Download raw file**. If you downloaded Diabolic VTT as a whole, you already have it in the `homebrew` folder.
 3. In your game, as the DM, open the **Characters** tab, then **Homebrew**, and choose the file.
 4. Look through what is in it, untick what you don't want, and press **Install**.
-5. Under **Installed collections** choose version 1.0.0 and press **Use these in this game**.
+5. It is in every game now, under the creator's name. **Browse by creator** in the same panel shows everything in it.
 
 Bonuses that always count, such as +1 to attack and damage, are filled in for you. Everything else an item, spell or creature does is in its text, for the table to read and play.
 

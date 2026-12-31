@@ -192,7 +192,7 @@ const Builder = (() => {
         const picks = s.asi ? Object.entries(s.asi).flatMap(([k, n]) => (n === 1 || n === 2 ? Array(n).fill(k) : [])).slice(0, 2) : [], feat = typeof s.feat === "string" ? s.feat : "";
         return `<div class="bd-group" data-imp="${esc(s.index)}"><h4>${esc(s.className)} level ${esc(s.classLevel)} ${s.done ? "" : `<span class="bd-count todo">${s.asi ? "one more point to place" : "not chosen"}</span>`}</h4>
           <label>+1 to ${select(`data-imp-a="${s.index}"`, abil, picks[0] || "")}</label><label>and +1 to ${select(`data-imp-b="${s.index}"`, abil, picks[1] || "")}</label>
-          <label>or a feat ${select(`data-imp-feat="${s.index}"`, [["", "No feat"], ...feats.map(f => [f.id, f.name + (f.source === "custom" ? " (your table)" : f.source === "homebrew" ? " (homebrew)" : "")]), [C.CUSTOM, "Add your own..."]], feat)}</label>
+          <label>or a feat ${select(`data-imp-feat="${s.index}"`, [["", "No feat"], ...feats.map(f => [f.id, f.name + (f.source === "custom" ? " (your table)" : f.source === "homebrew" ? " (" + (f.by || "homebrew") + ")" : "")]), [C.CUSTOM, "Add your own..."]], feat)}</label>
           ${feat && feats.find(f => f.id === feat) ? `<p class="bd-gives"><b>${esc(feats.find(f => f.id === feat).name)}:</b> ${esc(feats.find(f => f.id === feat).hint)}</p>` : ""}</div>`; }).join("");
     },
     hp() {

@@ -39,7 +39,7 @@
         if (def && !(def.level > c.maxSpellLevel && arr(c.arcanum).includes(def.level))) offered.push(def);
       }
       const row = (s, more) => ({ id: s.id, name: s.name || title(s.id), level: s.level || 0, school: s.school || "", ritual: s.ritual === true, concentration: s.concentration === true,
-        castingTime: s.castingTime || "", range: s.range || "", duration: s.duration || "", custom: /:/.test(s.id), homebrew: /^hb-/.test(s.id), ...more });
+        castingTime: s.castingTime || "", range: s.range || "", duration: s.duration || "", custom: /:/.test(s.id), homebrew: /^hb-/.test(s.id), by: s.by || "", ...more });
       const list = offered.sort((a, b) => a.level - b.level || String(a.name).localeCompare(String(b.name)))
         .filter(s => !always.some(a => a.id === s.id))
         .map(s => { const e = chosen.get(s.id); return row(s, { chosen: !!e, prepared: !!e && (s.level === 0 || c.mode === "known" || e.prepared === true), offList: !onList.has(s.id) }); });
@@ -180,7 +180,7 @@
       : view.mode === "prepared" ? "You can prepare any spell on your list. Tick the ones you have ready today; you can change them after a long rest."
       : "Tick a spell to write it in your spellbook, then tick Ready for the ones you prepare today."} You can take spells up to ${ordinal(view.maxSpellLevel)} level.</p></div>`;
     const always = view.always.length ? `<div class="sp-level"><h4>Always ready <small>these never use up a pick</small></h4>${view.always.map(s =>
-      `<div class="sp-row on locked"><span><b>${esc(s.name)}</b><small>${esc(levelName(s.level))} · from your ${esc(s.from === "subclass" ? "subclass" : s.from === "invocation" ? "warlock options" : s.from)}</small></span></div>`).join("")}</div>` : "";
+      `<div class="sp-row on locked"><span><b>${esc(s.name)}</b>${s.by ? ` <em>${esc(s.by)}</em>` : ""}<small>${esc(levelName(s.level))} · from your ${esc(s.from === "subclass" ? "subclass" : s.from === "invocation" ? "warlock options" : s.from)}</small></span></div>`).join("")}</div>` : "";
     const levels = [...new Set(view.list.map(s => s.level))];
     const body = levels.map(level => {
       const rows = view.list.filter(s => s.level === level && match(s)), n = level === 0 ? view.cantrips : view.spells;
@@ -188,13 +188,13 @@
       return `<div class="sp-level"><h4>${esc(levelName(level))}</h4>` + rows.map(s => {
         const blocked = !s.chosen && (view.mode === "spellbook" && level > 0 ? false : full(n));
         return `<div class="sp-row${s.chosen ? " on" : ""}${blocked ? " off" : ""}"><label><input type="checkbox" data-spell="${esc(s.id)}" data-class="${esc(view.classId)}"${s.chosen ? " checked" : ""}${blocked ? " disabled" : ""}>
-          <span><b>${esc(s.name)}</b>${s.homebrew ? " <em>homebrew</em>" : s.offList ? ` <em>${s.custom ? "your table's own" : "from another list"}</em>` : ""}<small>${esc(tag(s))}</small></span></label>${
+          <span><b>${esc(s.name)}</b>${s.homebrew ? ` <em>${esc(s.by || "homebrew")}</em>` : s.offList ? ` <em>${s.custom ? "your table's own" : "from another list"}</em>` : ""}<small>${esc(tag(s))}</small></span></label>${
           view.mode === "spellbook" && level > 0 && s.chosen ? `<label class="sp-ready"><input type="checkbox" data-ready="${esc(s.id)}" data-class="${esc(view.classId)}"${s.prepared ? " checked" : ""}${!s.prepared && full(view.spells) ? " disabled" : ""}> Ready</label>` : ""}
           <button type="button" class="mini" data-lookup="${esc(s.id)}" title="Read the spell">?</button></div>`; }).join("") + `</div>`;
     }).join("");
     const bonus = view.bonus.map(g => `<div class="sp-level"><h4>${esc(g.label)} <span class="bd-count${g.chosen.length < g.count ? " todo" : ""}">${esc(g.chosen.length)} of ${esc(g.count)} chosen</span></h4><p class="hint">${esc(g.help)}</p>
-      <select data-bonus="${esc(g.key)}" data-class="${esc(view.classId)}"><option value="">${g.count === 1 && g.chosen.length ? "Change to..." : "Add a spell..."}</option>${g.options.filter(s => !g.chosen.includes(s.id)).map(s => `<option value="${esc(s.id)}">${esc(s.name)} (${esc(levelName(s.level))})</option>`).join("")}</select>
-      ${g.chosen.map(id => { const s = g.options.find(x => x.id === id) || { id, name: title(id) }; return `<div class="sp-row on"><span><b>${esc(s.name)}</b></span><button type="button" class="mini" data-bonus-off="${esc(id)}" data-bonus-key="${esc(g.key)}" data-class="${esc(view.classId)}">Remove</button></div>`; }).join("")}</div>`).join("");
+      <select data-bonus="${esc(g.key)}" data-class="${esc(view.classId)}"><option value="">${g.count === 1 && g.chosen.length ? "Change to..." : "Add a spell..."}</option>${g.options.filter(s => !g.chosen.includes(s.id)).map(s => `<option value="${esc(s.id)}">${esc(s.name)} (${s.by ? esc(s.by) + ", " : ""}${esc(levelName(s.level))})</option>`).join("")}</select>
+      ${g.chosen.map(id => { const s = g.options.find(x => x.id === id) || { id, name: title(id) }; return `<div class="sp-row on"><span><b>${esc(s.name)}</b>${s.by ? ` <em>${esc(s.by)}</em>` : ""}</span><button type="button" class="mini" data-bonus-off="${esc(id)}" data-bonus-key="${esc(g.key)}" data-class="${esc(view.classId)}">Remove</button></div>`; }).join("")}</div>`).join("");
     const others = u.any ? otherSpells(view, context) : [];
     const any = `<div class="sp-level"><h4>Something else</h4>
       <button type="button" class="mini" data-custom="spell" data-class="${esc(view.classId)}">Add your own spell...</button>

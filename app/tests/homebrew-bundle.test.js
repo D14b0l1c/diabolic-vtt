@@ -75,8 +75,8 @@ test("collections with what they need and a room go to a server that has none of
   for (const n of [0, 1, 2]) { await b.did(b.c.part(n)); assert.equal(b.c.file.preview.usable, true, JSON.stringify(b.c.file.findings)); await b.did(b.c.install()); assert.equal(b.c.file, null); }
   assert.equal((UI.HTML(b.c).match(/· (installed|done)</g) || []).length, 3);
   const digests = c => c.sources.flatMap(s => s.releases.map(r => [s.sourceId, r.digest])).filter(([id]) => id !== "quiet").sort(); assert.deepEqual(digests(b.c), digests(a.c));
-  // nobody plays with it until the DM says so; then a player sees all but what is the DM's
-  assert.deepEqual(await b.options("dm"), []); assert.ok(b.c.sources.every(s => b.c.picked[s.sourceKey] === s.releases[0].releaseId), "what was just installed is chosen, all of it"); await b.did(b.c.use());
+  // the game has it at once; a player sees all but what is the DM's
+  assert.ok(b.c.sources.every(s => b.c.picked[s.sourceKey] === s.releases[0].releaseId), "what was just installed is chosen, all of it"); await b.did(b.c.use());
   assert.deepEqual([await b.options("dm"), await b.options("player")], [["Lamp kit", "Signal Lens", "Trap plan"], ["Lamp kit", "Signal Lens"]]);
   await b.did(b.c.readOwn()); assert.deepEqual(b.c.rooms.map(r => r.name), ["Old mill"]);
   // sent on from there it is the same again

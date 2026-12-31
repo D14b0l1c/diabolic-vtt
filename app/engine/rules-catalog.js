@@ -369,6 +369,9 @@
       if (e.data.replaced) out.replaced = true;
       if (e.data.creator) out.creator = e.data.creator;
       if (e.data.collection) out.collection = { ...e.data.collection };
+      // by: whose homebrew it is, as the lists say it. What was made in the builders here has no other name than homebrew.
+      const by = out.source === "homebrew" && e.namespace !== "hb-homebrew-builder" && e.data.collection && e.data.collection.author;
+      if (by && by !== "Unknown author") out.by = by;
       if (text === "own" ? out.source !== "srd" : text) out.text = e.data.text;
       return out;
     }

@@ -12688,9 +12688,9 @@ function mapEncounterParts(tables, map, { level, heroes, party = heroes, at, sta
 }
 // ----- the DM's panel -----
 function scaleMonsters() {
-  const all = catalog().monsters, seen = new Set(), out = [], add = (id, name, from) => { if (!seen.has(id)) { seen.add(id); out.push({ id, name, from }); } };
+  const all = catalog().monsters, seen = new Set(), out = [], add = (id, name, from, by) => { if (!seen.has(id)) { seen.add(id); out.push({ id, name, from, ...(by && by !== "Unknown author" ? { by } : {}) }); } };
   for (const m of all) { const p = packProfiles().by[Scaling.key(m.name)] || profileOf(m.name); if (p || m.villain) add(scaleId(p ? p.data.name : m.name), p ? p.data.name : m.name, "campaign"); }
-  for (const c of gameCreatures()) add(c.key || c.id, c.name, "homebrew");
+  for (const c of gameCreatures()) add(c.key || c.id, c.name, "homebrew", c.collection && c.collection.author);
   try { srdCreature("goblin"); } catch {} for (const [id, m] of srdMonsters || []) add("srd-5-1:monster:" + id, m.name, "srd");
   return out;
 }
@@ -14940,6 +14940,9 @@ function workshopRoute(req, res, p, query) {
       });
     }));
   }
+  // what is installed, by who made it, and one entry's card (read only)
+  if (homebrewLibrary && p === "/api/v1/workshop/browse") return req.method === "GET" ? answer(async () => v1Json(res, 200, { creators: await homebrewLibrary.browse({ ruleset: Rulesets.DEFAULT, gameId: actor.gameId, who: actor.keeper }) })) : only("GET");
+  if (homebrewLibrary && p === "/api/v1/workshop/browse/entry") return req.method === "GET" ? answer(async () => v1Json(res, 200, await homebrewLibrary.card({ release: query.get("release") || "", key: query.get("key") || "", gameId: actor.gameId, who: actor.keeper }))) : only("GET");
   if (homebrewLibrary && p === "/api/v1/workshop/sources") return req.method === "GET" ? answer(async () => v1Json(res, 200, { sources: await homebrewLibrary.sources({ ruleset: Rulesets.DEFAULT, gameId: actor.gameId, who: actor.keeper }) })) : only("GET");
   const shared = homebrewLibrary && p.match(/^\/api\/v1\/workshop\/sources\/([^/]{1,60})\/sharing$/);
   if (shared) return req.method !== "PUT" ? only("PUT") : body(req, res, 4096, b => answer(async () => {
@@ -15760,7 +15763,13 @@ function dashboardRoute(req, res, url, p) {
       // Phase 10: in protected mode the DM's signed-in session is the DM of every game, so no DM key goes to the browser to keep.
       // The game still has one (only its hash is stored), for a deployment that goes back to the trusted table: the passphrase
       // then gives a new one (POST /api/games/{id}/dm-key).
-      return json(201, { game: GameLibrary.publicGame(library.game(game.id), { withCode: true }), ...(PROTECTED ? {} : { dmKey }) });
+      const answer = () => json(201, { game: GameLibrary.publicGame(library.game(game.id), { withCode: true }), ...(PROTECTED ? {} : { dmKey }) });
+      if (!homebrewLibrary) return answer();
+      // the new game gets every installed collection (workshop-library.js): now, or, played from the database, once it is saved there
+      const join = () => homebrewLibrary.join(game.id).catch(e => console.warn("Game " + game.id + " has no homebrew: " + e.message));
+      if (!PLAY) return join().then(answer);
+      PLAY.afterwards(() => void join());
+      return answer();
     });
   }
   const act2 = p.match(/^\/api\/games\/([^/]+)\/(dm-key|save-to-library)$/);

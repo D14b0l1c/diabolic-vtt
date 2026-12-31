@@ -89,6 +89,8 @@ const ROUTES = Object.freeze([
   { path: "/api/v1/workshop/export", need: "dm" },
   { path: "/api/v1/workshop/rooms", need: "dm" },
   { path: "/api/v1/workshop/rooms/export", need: "dm" },
+  { path: "/api/v1/workshop/browse", need: "dm" },
+  { path: "/api/v1/workshop/browse/entry", need: "dm" },
   { path: "/api/v1/workshop/sources", need: "dm" },
   { prefix: "/api/v1/workshop/sources/", need: "dm" }, // and only of what that DM keeps: workshop-library.js asks
   { prefix: "/api/v1/workshop/games/", need: "dm" },

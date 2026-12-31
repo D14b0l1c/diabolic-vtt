@@ -102,7 +102,7 @@
     const srd = E().races.listRaces().map(r => ({ id: r.id, name: r.name, source: "srd", hint: raceHint(r.id, r.subraces[0] && r.subraces[0].id), subraces: r.subraces }));
     const extra = arr(obj(ctx.lists).race).filter(o => o.source !== "srd").map(o => {
       let hint = ""; try { hint = raceFacts({ id: localId(o.id), custom: raceCustomFrom(o) }); } catch {}
-      return { id: o.id, name: o.name, source: o.source, hint: withManual(hint, o), entry: o };
+      return { id: o.id, name: o.name, source: o.source, by: o.by, hint: withManual(hint, o), entry: o };
     });
     return [...srd, ...extra];
   }
@@ -130,11 +130,11 @@
   // The homebrew classes of the game. The one the hero has goes by its own short id, whatever version the game uses now.
   function homebrewClasses(build, ctx) {
     const mine = ownClass(build), out = [];
-    if (mine) out.push({ id: mine.id, name: mine.name, taken: true, copy: mine });
+    if (mine) out.push({ id: mine.id, name: mine.name, taken: true, copy: mine, by: byRef(ctx, "class", mine.ref) });
     for (const o of arr(obj(ctx && ctx.lists).class)) {
       if (o.source !== "homebrew" || o.subclassOf || (mine && mine.ref === o.id)) continue;
       const copy = E().classes.fromEntry(o);
-      if (copy) out.push({ id: o.id, name: o.name, taken: false, copy, entry: o });
+      if (copy) out.push({ id: o.id, name: o.name, taken: false, copy, entry: o, by: o.by });
     }
     return out;
   }
@@ -144,7 +144,7 @@
     const have = E().build.summarizeBuild(build).classes.map(c => c.id);
     const scores = Object.fromEntries(KEYS.map(k => [k, derived.abilities[k].permanent]));
     const beside = !!ownClass(build);
-    const homebrew = homebrewClasses(build, ctx).map(c => ({ id: c.id, name: c.name + " (homebrew)", hint: withManual(classHint(c.copy.id, { custom: { classes: [c.copy] } }), c.entry || {}), taken: c.taken, alone: true, warning: "" }));
+    const homebrew = homebrewClasses(build, ctx).map(c => ({ id: c.id, name: c.name + " (" + (c.by || "homebrew") + ")", hint: withManual(classHint(c.copy.id, { custom: { classes: [c.copy] } }), c.entry || {}), taken: c.taken, alone: true, warning: "" }));
     return [...E().classes.listClasses().map(c => {
       const short = [...have, c.id].filter((id, i, all) => all.indexOf(id) === i && !E().multiclass.qualifies(id, scores));
       return { id: c.id, name: c.name, hint: classHint(c.id), taken: have.includes(c.id), ...(beside ? { alone: true } : {}),
@@ -195,6 +195,8 @@
   const featureHint = features => Object.entries(obj(features)).map(([level, names]) => "level " + level + ": " + names.join(", ")).join(" · ");
   // where a thing the build brought along is from: its ref says so (a choice in the list is told as "homebrew" before it is taken, so after it too)
   const ownSource = d => (/^hb-/.test(String((d && d.ref) || "")) ? "homebrew" : /^campaign:/.test(String((d && d.ref) || "")) ? "campaign" : "custom");
+  // whose homebrew something a build brought along is, when the game still lists it
+  const byRef = (ctx, kind, ref) => (ref ? obj(arr(obj(obj(ctx).lists)[kind]).find(o => o.id === ref)).by : undefined);
   function subclassDef(entry, classId) { // a rules-catalog "class" entry with subclassOf, in the shape subclasses-2014.js accepts
     const unlock = E().subclasses.unlockOf(classId), features = {};
     for (const f of arr(entry.featuresByLevel)) if (f && Number.isInteger(f.level) && f.level >= unlock && f.level <= 20 && f.name) (features[f.level] = features[f.level] || []).push(String(f.name).slice(0, 120));
@@ -205,9 +207,9 @@
     const own = arr(obj(build.custom).subclasses).filter(d => d && d.classId === classId);
     let list;
     try { list = E().subclasses.createCatalog(own).list(classId); } catch { list = E().subclasses.createCatalog().list(classId); }
-    const out = list.map(s => ({ id: s.id, name: s.name, source: s.source === "srd-5.1" ? "srd" : E().classes.local(classId) && !own.some(d => d.id === s.id) ? "homebrew" : ownSource(own.find(d => d.id === s.id)), hint: featureHint(s.features) }));
+    const out = list.map(s => ({ id: s.id, name: s.name, source: s.source === "srd-5.1" ? "srd" : E().classes.local(classId) && !own.some(d => d.id === s.id) ? "homebrew" : ownSource(own.find(d => d.id === s.id)), by: byRef(ctx, "class", obj(own.find(d => d.id === s.id)).ref), hint: featureHint(s.features) }));
     for (const o of arr(obj(ctx.lists).class)) if (o.source !== "srd" && o.subclassOf === classId && !out.some(x => x.id === localId(o.id)))
-      out.push({ id: o.id, name: o.name, source: o.source, hint: withManual(featureHint(subclassDef(o, classId).features), o), entry: o });
+      out.push({ id: o.id, name: o.name, source: o.source, by: o.by, hint: withManual(featureHint(subclassDef(o, classId).features), o), entry: o });
     return out;
   }
   function setSubclass(b, classId, id, ctx) {
@@ -238,11 +240,12 @@
   }
   const LANGUAGES = () => ["Common", "Dwarvish", "Elvish", "Giant", "Gnomish", "Goblin", "Halfling", "Orc", "Abyssal", "Celestial", "Draconic", "Deep Speech", "Infernal", "Primordial", "Sylvan", "Undercommon"];
   function backgroundOptions(build, ctx) {
-    const out = backgroundList(build, ctx).map(d => ({ id: d.id, name: d.name, source: d.id === "acolyte" ? "srd" : ownSource(arr(obj(build.custom).backgrounds).find(x => x && x.id === d.id)), hint: backgroundHint(d) }));
+    const carried = id => arr(obj(build.custom).backgrounds).find(x => x && x.id === id);
+    const out = backgroundList(build, ctx).map(d => ({ id: d.id, name: d.name, source: d.id === "acolyte" ? "srd" : ownSource(carried(d.id)), by: byRef(ctx, "background", obj(carried(d.id)).ref), hint: backgroundHint(d) }));
     for (const o of arr(obj(ctx.lists).background)) {
       if (o.source === "srd" || out.some(x => x.id === localId(o.id))) continue;
       const def = backgroundDef(o);
-      if (def) out.push({ id: o.id, name: o.name, source: o.source, hint: withManual(backgroundHint(def), o), entry: o });
+      if (def) out.push({ id: o.id, name: o.name, source: o.source, by: o.by, hint: withManual(backgroundHint(def), o), entry: o });
     }
     return out;
   }
@@ -444,7 +447,7 @@
     return b;
   }
   function featOptions(ctx) {
-    return arr(obj(ctx.catalogs).feats).map(f => ({ id: f.id, name: f.name, source: /^hb-/.test(f.id) ? "homebrew" : /:/.test(f.id) ? "custom" : "srd",
+    return arr(obj(ctx.catalogs).feats).map(f => ({ id: f.id, name: f.name, source: /^hb-/.test(f.id) ? "homebrew" : /:/.test(f.id) ? "custom" : "srd", by: f.by,
       hint: [f.prerequisite ? "needs " + f.prerequisite : "", ...arr(f.benefits).slice(0, 2), f.abilityBonus ? Object.entries(f.abilityBonus).map(([k, n]) => signed(n) + " " + ABIL_NAME[k]).join(", ") : "", manualHint(f)].filter(Boolean).join(" · ") }));
   }
   function hpRows(build, derived) {
@@ -619,7 +622,7 @@
   const CUSTOM = "__custom__";
   function groupHtml(g) {
     const pick = g.options.find(o => g.chosen.includes(o.id)), counter = g.count == null ? "" : g.count === 1 ? "" : `<span class="bd-count${g.missing ? " todo" : ""}">${esc(g.chosen.length)} of ${esc(g.count)} chosen</span>`;
-    const src = o => (o.source && o.source !== "srd" ? " (" + (o.source === "campaign" ? "campaign" : o.source === "homebrew" ? "homebrew" : "your table") + ")" : "");
+    const src = o => (o.source && o.source !== "srd" ? " (" + (o.source === "campaign" ? "campaign" : o.source === "homebrew" ? o.by || "homebrew" : "your table") + ")" : "");
     let body;
     if (g.count === 1) {
       body = `<select data-group="${esc(g.key)}" class="bd-select">${pick ? "" : `<option value="">Choose...</option>`}` +

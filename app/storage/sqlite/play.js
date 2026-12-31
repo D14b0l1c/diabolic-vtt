@@ -13,7 +13,7 @@ const COMMAND_HOURS = 24, SWEEP_MS = 600000;
 // Whose the row is that says up to which revision receipts were thrown away. Without it a missing receipt would look like a new command.
 const FORGOTTEN = "system:forgotten";
 // The tables with rows of one game, those that point at another one first.
-const OF_A_GAME = [...GameRows.NAMES.toReversed(), "game_rows", "receipts", "game_bindings", "game_releases", "custom_entries", "game_rest", "whole_copies", "snapshots", "map_configs", "game_maps", "backup_manifests", "kept_files", "games"];
+const OF_A_GAME = [...GameRows.NAMES.toReversed(), "game_rows", "receipts", "game_bindings", "game_releases", "game_collections_off", "custom_entries", "game_rest", "whole_copies", "snapshots", "map_configs", "game_maps", "backup_manifests", "kept_files", "games"];
 const now = () => new Date().toISOString();
 const receiptOf = (db, { gameId, epoch, principal, command }) => {
   const r = db.prepare("SELECT epoch, committed_rev AS rev, request_digest AS digest, result_ref AS result FROM receipts WHERE game_id = ? AND epoch = ? AND principal = ? AND command_id = ?").get(gameId, epoch, principal, command);
@@ -45,6 +45,7 @@ function putGame(db, g) {
   if (create && copyOf) {
     db.prepare("INSERT INTO game_releases (game_id, release_id, source_key, ruleset_id) SELECT ?, release_id, source_key, ruleset_id FROM game_releases WHERE game_id = ?").run(gameId, copyOf);
     db.prepare("INSERT INTO game_bindings (game_id, public_id, release_id, kind) SELECT ?, public_id, release_id, kind FROM game_bindings WHERE game_id = ?").run(gameId, copyOf);
+    db.prepare("INSERT INTO game_collections_off (game_id, source_key) SELECT ?, source_key FROM game_collections_off WHERE game_id = ?").run(gameId, copyOf);
   }
   if (create?.shipped && !copyOf) give(db, gameId, create.shipped); // a copy uses the versions of the game it was made from
   const next = db.prepare("UPDATE games SET rev = rev + 1, epoch = epoch + ? WHERE game_id = ? AND epoch = ? AND rev = ? RETURNING epoch, rev").get(Number(replaced), gameId, epoch, rev);

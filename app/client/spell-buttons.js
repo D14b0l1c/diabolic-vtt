@@ -20,7 +20,7 @@ const SpellButtons = (() => {
 
   function row(s, spell) {
     const k = key(s, spell), w = wayOf(s, spell), none = w.left !== null && w.left <= 0, cantripHit = spell.level === 0 && spell.attack !== undefined;
-    const tags = [spell.timeText, spell.range, spell.concentration ? "concentration" : ""].filter(Boolean).join(" · "), id = `data-spell-id="${esc(spell.id)}" data-spell-class="${esc(spell.classId)}"`;
+    const tags = [spell.by ? "by " + spell.by : "", spell.timeText, spell.range, spell.concentration ? "concentration" : ""].filter(Boolean).join(" · "), id = `data-spell-id="${esc(spell.id)}" data-spell-class="${esc(spell.classId)}"`;
     const pay = spell.ways.length > 1 ? `<select ${id} data-spell-way aria-label="Cast ${esc(spell.name)} with">${spell.ways.map(x => `<option value="${esc(x.way)}"${x === w ? " selected" : ""}${x.left !== null && x.left <= 0 ? " disabled" : ""}>${esc(x.label)}${x.left !== null ? ` (${esc(x.left)} left)` : ""}</option>`).join("")}</select>` : "";
     const roll = w.roll ? `${w.roll.heal ? "Heal" : "Roll"} ${w.roll.dice} ${w.roll.heal ? "" : w.roll.type}${w.roll.each ? ` (each of ${w.roll.each})` : ""}`.trim() : "";
     return `<div class="mh-spell"><b>${esc(spell.name)} <small>${esc(tags)}</small></b>${spell.save && w.roll ? `<small>The target rolls a ${esc(save(spell))}.</small>` : ""}${pay}

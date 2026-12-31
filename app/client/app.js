@@ -852,8 +852,13 @@ function renderCatalog() {
   $("#storyRoom").textContent = "";
 }
 // The DM's lists show the materials of the map on screen (room-materials.js); a player's screen is filtered by nothing.
-// what the collections of this game add to the list: their monsters and their NPCs
-const homebrewOptions = () => ((catalog.homebrew || []).length ? `<optgroup label="Homebrew">${catalog.homebrew.map(m => `<option value="brew:${esc(m.brew)}">${esc(m.name)}</option>`).join("")}</optgroup>` : "") + (typeof OwnContent === "object" ? OwnContent.options() : "");
+// what the collections of this game add to the list: their monsters, a group for each creator (what was made at this table, "Homebrew"), and their NPCs
+function homebrewMonsterGroups(list) {
+  const groups = new Map(), who = m => (m.collection && m.collection.author !== "Unknown author" && m.collection.id !== "homebrew-builder" && m.collection.author) || "Homebrew";
+  for (const m of list) (groups.get(who(m)) || groups.set(who(m), []).get(who(m))).push(m);
+  return [...groups].sort(([a], [b]) => (a === "Homebrew") - (b === "Homebrew") || a.localeCompare(b)).map(([name, some]) => `<optgroup label="${esc(name)}">${some.map(m => `<option value="brew:${esc(m.brew)}">${esc(m.name)}</option>`).join("")}</optgroup>`).join("");
+}
+const homebrewOptions = () => homebrewMonsterGroups(catalog.homebrew || []) + (typeof OwnContent === "object" ? OwnContent.options() : "");
 function renderMonsterPick() {
   const pick = $("#monsters"), was = pick.value;
   pick.innerHTML = `<option value="">Pick a monster to see its stats...</option>` +

@@ -19527,6 +19527,277 @@
         "x-auth-need": "dm"
       }
     },
+    "/api/v1/workshop/browse": {
+      "get": {
+        "tags": [
+          "Workshop"
+        ],
+        "summary": "What is installed, by creator",
+        "security": [
+          {
+            "dmConnection": []
+          }
+        ],
+        "description": "Only on a server started with `WORKSHOP=1` and `WORKSHOP_STORE=1`; otherwise 404. The DM's. Every installed collection this DM sees, by who made it, with the names of its entries.",
+        "responses": {
+          "200": {
+            "description": "What is installed, by creator.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "creators"
+                  ],
+                  "properties": {
+                    "creators": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "creator",
+                          "links",
+                          "collections"
+                        ],
+                        "properties": {
+                          "creator": {
+                            "type": "string"
+                          },
+                          "links": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "The addresses the creator's collections give."
+                          },
+                          "collections": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "required": [
+                                "id",
+                                "version",
+                                "release",
+                                "inGame",
+                                "entries"
+                              ],
+                              "properties": {
+                                "id": {
+                                  "type": "string"
+                                },
+                                "version": {
+                                  "type": "string"
+                                },
+                                "release": {
+                                  "type": "string",
+                                  "description": "The version that is listed: the one the running game uses, else the newest."
+                                },
+                                "inGame": {
+                                  "type": "boolean"
+                                },
+                                "entries": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "required": [
+                                      "key",
+                                      "kind",
+                                      "name",
+                                      "dmOnly"
+                                    ],
+                                    "properties": {
+                                      "key": {
+                                        "type": "string"
+                                      },
+                                      "kind": {
+                                        "type": "string"
+                                      },
+                                      "name": {
+                                        "type": "string"
+                                      },
+                                      "dmOnly": {
+                                        "type": "boolean"
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/WorkshopRefused"
+          },
+          "404": {
+            "description": "`NOT_FOUND`: installing is off.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "409": {
+            "description": "`STALE_CONNECTION`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "`STORAGE_BUSY` or `OUTCOME_UNKNOWN`, with `Retry-After`: send the same request again. `STORAGE_UNAVAILABLE`: the database cannot be used.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-auth-need": "dm"
+      }
+    },
+    "/api/v1/workshop/browse/entry": {
+      "get": {
+        "tags": [
+          "Workshop"
+        ],
+        "summary": "One entry of an installed collection",
+        "security": [
+          {
+            "dmConnection": []
+          }
+        ],
+        "description": "Only on a server started with `WORKSHOP=1` and `WORKSHOP_STORE=1`; otherwise 404. The DM's.",
+        "responses": {
+          "200": {
+            "description": "One entry of an installed collection.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "key",
+                    "kind",
+                    "name",
+                    "creator",
+                    "collection",
+                    "version",
+                    "dmOnly"
+                  ],
+                  "properties": {
+                    "key": {
+                      "type": "string"
+                    },
+                    "kind": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "creator": {
+                      "type": "string"
+                    },
+                    "collection": {
+                      "type": "string"
+                    },
+                    "version": {
+                      "type": "string"
+                    },
+                    "dmOnly": {
+                      "type": "boolean"
+                    },
+                    "option": {
+                      "type": "object",
+                      "description": "The entry as the rules lists have it, for a kind that has a place there."
+                    },
+                    "page": {
+                      "type": "string",
+                      "description": "Else its page in Markdown: a monster's stat block, or its words."
+                    },
+                    "credit": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/WorkshopRefused"
+          },
+          "404": {
+            "description": "`NOT_FOUND`: installing is off.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "409": {
+            "description": "`STALE_CONNECTION`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "`STORAGE_BUSY` or `OUTCOME_UNKNOWN`, with `Retry-After`: send the same request again. `STORAGE_UNAVAILABLE`: the database cannot be used.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-auth-need": "dm",
+        "parameters": [
+          {
+            "name": "release",
+            "in": "query",
+            "required": true,
+            "description": "`release` of the collection, from the list by creator.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "key",
+            "in": "query",
+            "required": true,
+            "description": "`key` of the entry.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
     "/api/v1/workshop/sources": {
       "get": {
         "tags": [

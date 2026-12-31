@@ -21,7 +21,7 @@
   // host.library, on the Homebrew Builder page (homebrew-page.js): what is brought in goes to the library there and to no game, and no Workshop is asked.
   // { check(pack), open(value), table(text, answers), bring(entries, head) }: the server's /api/homebrew-builder/
   function controller(host) {
-    const c = { able: null, busy: "", message: "", bad: false, file: null, tag: "", entries: [], total: 0, sources: null, game: null, picked: {}, clash: null, bundle: null, draft: null, done: [], rooms: null, collections: null, people: null, key: null, peopleOpen: false, library: !!host.library, builder: false, asks: null };
+    const c = { able: null, busy: "", message: "", bad: false, file: null, tag: "", entries: [], total: 0, sources: null, game: null, picked: {}, clash: null, bundle: null, draft: null, done: [], rooms: null, collections: null, people: null, key: null, peopleOpen: false, library: !!host.library, builder: false, asks: null, browse: null, find: "", cards: {} };
     const can = op => !!c.able && c.able.operations.includes(op);
     const run = async (doing, work) => {
       if (c.busy) return false;
@@ -42,6 +42,7 @@
     const readPeople = async () => { if (can("creators")) c.people = await (await call("/creators")).json(); };
     async function readGame() {
       await readPeople(); if (!can("sources")) return;
+      c.cards = {}; if (c.browse) c.browse = (await (await call("/browse")).json()).creators;
       const [all, r] = [(await (await call("/sources")).json()).sources, await call("/games/" + encodeURIComponent(c.able.game) + "/sources")];
       c.sources = all; c.game = { ...(await r.json()), tag: r.headers.get("etag") }; c.clash = null;
       c.picked = Object.fromEntries(all.map(s => [s.sourceKey, s.inGame || ""]));
@@ -179,9 +180,17 @@
       const done = await once("POST", `/imports/${c.file.id}/install`, { digest: c.file.preview.digest }, c.tag);
       const picked = c.picked; await finished(); await readGame(); Object.assign(c.picked, picked); // (what was chosen and not used yet stays chosen)
       const mine = c.sources.find(s => s.releases.some(r => r.releaseId === done.releaseId)); if (mine) c.picked[mine.sourceKey] = done.releaseId;
-      c.message = `${name} is installed. Press "Use these in this game" to play with it.`;
+      c.message = `${name} is installed. ` + (mine && mine.inGame === done.releaseId ? "Every game has it now." : `Press "Use these in this game" to play with it.`);
     });
     c.redraw = () => host.render();
+    // ----- browsing by creator, read only -----
+    c.readBrowse = () => run("Reading...", async () => { c.browse = (await (await call("/browse")).json()).creators; c.cards = {}; });
+    // one entry's card, asked for once and kept beside the list
+    c.card = async (release, key) => {
+      const at = release + " " + key;
+      if (!c.cards[at]) c.cards[at] = await (await call("/browse/entry?release=" + encodeURIComponent(release) + "&key=" + encodeURIComponent(key))).json();
+      return c.cards[at];
+    };
     c.pick = (sourceKey, releaseId) => { c.picked[sourceKey] = releaseId; c.clash = null; host.render(); };
     c.changed = () => !!c.sources && c.sources.some(s => (s.inGame || "") !== (c.picked[s.sourceKey] || ""));
     // Whether the other DMs of this server may find and use a collection this DM keeps
@@ -287,7 +296,7 @@
   function installed(c) {
     if (!c.sources) return "";
     const using = c.sources.filter(s => c.picked[s.sourceKey]), named = id => { const s = c.sources.find(s => s.releases.some(r => r.releaseId === id)); return s.sourceId + (s.creator ? ", by " + s.creator : ""); };
-    return `<h4>Installed collections</h4>${!c.sources.length ? `<p class="hint">None yet.</p>` : `<ul class="ws-sources">${c.sources.map(s => `<li><label><b>${esc(s.sourceId)}</b>${s.creator ? " <small>by " + esc(s.creator) + "</small>" : ""}
+    return `<h4>Installed collections</h4>${!c.sources.length ? `<p class="hint">None yet.</p>` : `<p class="hint">Every installed collection is in every game. To switch one off here, choose "not in this game".</p><ul class="ws-sources">${c.sources.map(s => `<li><label><b>${esc(s.sourceId)}</b>${s.creator ? " <small>by " + esc(s.creator) + "</small>" : ""}
         <select data-w="pick" data-source="${esc(s.sourceKey)}">${option("", "not in this game", c.picked[s.sourceKey] || "")}${s.releases.map(r => option(r.releaseId, "version " + r.version, c.picked[s.sourceKey])).join("")}</select></label>${sharing(c, s)}</li>`).join("")}</ul>
       ${c.clash ? `<label class="bad">${count(c.clash.keys.length, "entry is", "entries are")} in two collections. Take them from <select data-w="favour">${using.map(s => option(c.picked[s.sourceKey], named(c.picked[s.sourceKey]), "")).join("")}</select></label>` : ""}
       <button type="button" data-w="use"${c.changed() ? "" : " disabled"}>Use these in this game</button>`}`;
@@ -316,6 +325,29 @@
         <label>For <select name="days">${option("7", "a week", "30")}${option("30", "30 days", "30")}${option("180", "half a year", "30")}${option("365", "a year", "30")}</select></label><button type="submit" class="mini">Make a key</button></form>
       ${log.length ? `<details><summary>What happened</summary><ul>${log.map(e => `<li><small>${esc(at(e.at))}</small> ${esc(e.who)} ${esc(e.what)}${e.name && e.name !== e.who ? " " + esc(e.name) : ""}</li>`).join("")}</ul></details>` : ""}</details>`;
   }
+  // ---------- by creator ----------
+  const GROUPS = [["Items", ["item", "magic-item", "weapon", "armor"]], ["Spells", ["spell"]], ["Creatures", ["monster", "npc"]], ["Species", ["race"]], ["Subclasses", ["subclass"]], ["Other", null]];
+  const groupOf = kind => (GROUPS.find(([, kinds]) => !kinds || kinds.includes(kind)) || [])[0];
+  const found = (find, ...texts) => { const q = String(find).trim().toLowerCase(); return !q || texts.some(t => String(t).toLowerCase().includes(q)); };
+  // md and ownCard are the page's own (notes.js, lookup.js); without them the words stand as they are
+  function cardHtml(e) {
+    if (!e) return `<p class="hint">Reading...</p>`;
+    const words = e.option ? (typeof ownCard === "function" ? ownCard(e.option) : `<p>${esc(e.option.text || "")}</p>`) : typeof md === "function" ? md(e.page || "") : `<p>${esc(e.page || "")}</p>`;
+    return `<p class="hint">by ${esc(e.creator)}</p>${words}${e.credit && !String(e.page || e.option?.text || "").includes(e.credit) ? `<p class="hint">${esc(e.credit)}</p>` : ""}`;
+  }
+  const link = url => /^https:\/\//.test(url) ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(url.replace(/^https:\/\/(www\.)?/, "").replace(/\/$/, ""))}</a>` : "";
+  function browse(c) {
+    if (!c.sources) return "";
+    const list = !c.browse ? "" : !c.browse.length ? `<p class="hint">Nothing is installed yet.</p>` : `<label>Search <input data-w="find" type="search" value="${esc(c.find)}" placeholder="A name, a kind or a creator"></label>` + c.browse.map(maker => {
+      const entries = maker.collections.flatMap(s => s.entries.map(e => ({ ...e, release: s.release })));
+      return `<details data-w="creator" data-name="${esc(maker.creator)}"${c.open === maker.creator ? " open" : ""}><summary><b>${esc(maker.creator)}</b> <small>${count(entries.length, "entry", "entries")}${maker.collections.some(s => s.inGame) ? "" : " · not in this game"}</small></summary>
+        ${maker.links.length ? `<p>${maker.links.map(link).filter(Boolean).join(" · ")}</p>` : ""}${GROUPS.map(([title]) => {
+          const some = entries.filter(e => groupOf(e.kind) === title).sort((a, b) => a.name.localeCompare(b.name));
+          return !some.length ? "" : `<section data-w="kind"><h4>${title} <small>${some.length}</small></h4>${some.map(e => `<details data-w="card" data-release="${esc(e.release)}" data-key="${esc(e.key)}" data-find="${esc([e.name, title, words(e.kind), maker.creator].join(" ").toLowerCase())}"${found(c.find, e.name, title, words(e.kind), maker.creator) ? "" : " hidden"}><summary>${esc(e.name)}${e.dmOnly ? " <small>DM only</small>" : ""}</summary><div class="note-body">${c.cards[e.release + " " + e.key] ? cardHtml(c.cards[e.release + " " + e.key]) : ""}</div></details>`).join("")}</section>`;
+        }).join("")}</details>`;
+    }).join("");
+    return `<details data-w="browse"${c.browse ? " open" : ""}><summary>Browse by creator</summary>${list}</details>`;
+  }
   // a file with several in it: each is looked at and installed by itself, in this order
   function bundle(c) {
     const here = p => c.done.includes(p.n) || (p.digest && (c.sources || []).some(s => s.releases.some(r => r.digest === p.digest)));
@@ -337,7 +369,7 @@
     <p data-w="message" role="status" class="${c.bad ? "bad" : "hint"}">${esc(c.busy || c.message)}</p>${c.mapFile && !c.busy ? `<button type="button" class="mini" data-w="asMap">This is a map</button>` : ""}${c.asks && !c.busy ? asks(c) : ""}
     ${c.bundle && !c.busy ? bundle(c) : ""}${c.draft && c.drawDraft ? c.drawDraft(c.draft, esc) : ""}${c.file && !c.busy && !c.draft ? `<section class="ws-file"><h4>${esc(c.file.fileName)} <button type="button" class="mini" data-w="close">Put it away</button></h4>${c.file.error ? `<p class="bad">${esc(c.file.error.message)}</p>` : ""}${problems(c)}${
       c.file.state === "needs_mapping" ? table(c) : ""}${c.file.state === "ready" ? preview(c) + (c.file.table ? `<details><summary>Change the columns</summary>${table(c)}</details>` : "") : ""}${["queued", "checking"].includes(c.file.state) ? `<button type="button" class="mini" data-w="again">Check again</button>` : ""}</section>` : ""}
-    ${c.library ? "" : people(c) + installed(c) + passOn(c)}`;
+    ${c.library ? "" : people(c) + installed(c) + browse(c) + passOn(c)}`;
   const PASTE = [["spell", "a spell"], ["magic-item", "a magic item"], ["item", "an item"], ["weapon", "a weapon"], ["armor", "armor"], ["monster", "a monster"], ["feat", "a feat"], ["background", "a background"], ["race", "a race"], ["subclass", "a path of a class"], ["class", "a class"], ["ability", "a rule or feature"], ["npc", "an NPC"], ["condition", "a condition"]];
   // a table's form as the mapping the server takes
   function mappingOf(form, headers) {
@@ -381,8 +413,26 @@
         listenForFile(body, c);
         const first = c.draft && !c.busy && lastOpen !== c.draft.open && body.querySelector('form[data-d="answers"]'); if (first && lastOpen !== undefined && first.scrollIntoView) first.closest("li").scrollIntoView({ block: "nearest" }); if (!c.busy) lastOpen = c.draft ? c.draft.open : undefined;
         for (const x of body.querySelectorAll("button, input, select, textarea")) if (c.busy) x.disabled = true;
+        search(); // the groups with nothing that was looked for stay out of the way
       }
     });
+    // what was looked for is shown, without drawing the panel again: the cursor stays in the box
+    function search() {
+      const q = c.find.trim().toLowerCase();
+      for (const x of body.querySelectorAll('[data-w="card"]')) x.hidden = !!q && !x.dataset.find.includes(q);
+      for (const x of body.querySelectorAll('[data-w="kind"]')) x.hidden = !x.querySelector('[data-w="card"]:not([hidden])');
+      for (const x of body.querySelectorAll('[data-w="creator"]')) { x.hidden = !x.querySelector('[data-w="card"]:not([hidden])'); if (q && !x.hidden) x.open = true; }
+    }
+    box.addEventListener("input", e => { if (e.target.dataset && e.target.dataset.w === "find") { c.find = e.target.value; search(); } });
+    box.addEventListener("toggle", e => {
+      const d = e.target.dataset || {};
+      if (d.w === "browse" && e.target.open && !c.browse && !c.busy) c.readBrowse(); if (d.w === "browse" && !e.target.open && !c.busy) c.browse = null; // (read again each time it is opened)
+      if (d.w === "creator" && e.target.open) c.open = d.name;
+      if (d.w !== "card" || !e.target.open) return;
+      const out = e.target.querySelector(".note-body"); if (out.innerHTML) return;
+      out.innerHTML = cardHtml(null);
+      c.card(d.release, d.key).then(card => { out.innerHTML = cardHtml(card); }, x => { out.innerHTML = `<p class="bad">${esc(x.message)}</p>`; });
+    }, true);
     box.addEventListener("toggle", e => { if (e.target.dataset && e.target.dataset.w === "people") c.peopleOpen = e.target.open; if (e.target === box && box.open && !c.busy) c.refresh();
       const list = e.target.dataset && e.target.dataset.w === "mine"; if (list && e.target.open && !c.rooms && !c.busy) c.readOwn(); if (list && !e.target.open && !c.busy) c.rooms = null; }, true); // (read again each time it is opened)
     box.addEventListener("click", e => {
@@ -431,7 +481,7 @@
     if (library) c.look();
     return (api.panel = c);
   }
-  const api = { controller, mount, HTML, listenForFile, panel: null };
+  const api = { controller, mount, HTML, cardHtml, listenForFile, panel: null };
   // the DM's screen joined, or joined again: is there a Workshop here?
   api.joined = () => { if (api.panel) api.panel.look(); };
   return api;
