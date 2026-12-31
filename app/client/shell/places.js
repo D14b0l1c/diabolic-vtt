@@ -85,7 +85,7 @@
     "homebrew.html": "create.homebrew", "send-homebrew.html": "create.homebrew", "api-docs.html": "settings.server" });
   const SCRIPTS = Object.freeze(Object.fromEntries([
     ["play.games", "dashboard"], ["play.backups", "game-backups"],
-    ["create", "add-to import-gaps"], ["create.campaigns", "campaign-flow creator campaign-page"],
+    ["create", "add-to import-gaps"], ["create.campaigns", "campaign-flow creator campaign-page campaign-board"],
     ["create.maps", "map-builder map-import maps region-builder"],
     ["create.characters", "builder builder-core builder-equipment builder-spells characters hero-file-card hero-shelf saved-heroes"],
     ["create.monsters", "monster-builder monster-library"], ["create.encounters", "scaling-form scaling-panel"],

@@ -16117,6 +16117,8 @@ function creatorAway(req, res, url, p, rec) {
   if (p === "/api/creator") return get(() => ({
     campaign: Creator.getSettings(dir, unwritten), creatures: Creator.listCreatures(dir), pictures: Creator.listPictures(dir), handouts: Creator.listHandouts(dir), events: Creator.listEvents(dir),
     goals: Creator.listGoals(dir), rules: Creator.listRules(dir), ruleForm: Creator.RULE_FORM, maps: awayMaps(dir, library.gameDir(rec)), away: true, placed: tokens().filter(t => t.kind === "monster" || t.kind === "npc").length,
+    // what stands on the maps when a game starts: placed here while the session has no saved game, at the table once it has one
+    ...(gameStates.exists(rec.id) ? {} : { start: Creator.listPlaced(dir) }),
     limits: { picture: Creator.LIMITS.tokenBytes, map: 20e6, pack: Creator.LIMITS.packBytes, creatures: Creator.LIMITS.creatures, handouts: Creator.LIMITS.handouts }, packBytes: Creator.folderBytes(dir),
   }));
   // a file of the session's campaign, for its pictures on the page: the address is the one a game of it would use (/content/...)
@@ -16128,6 +16130,12 @@ function creatorAway(req, res, url, p, rec) {
     return sendFile(res, file, { "X-Content-Type-Options": "nosniff", "Cache-Control": "no-store" });
   }
   if (p === "/api/creator/materials" || p === "/api/creator/improvised" || p === "/api/creator/library") return refuse(409, "NEEDS_TABLE", NEEDS_TABLE);
+  // what stands on the maps at the start (content/game-start.json), for a session that was never at the table: a session with a saved game has
+  // its start written from that game when it is saved, so what is placed here would be lost
+  if (p === "/api/creator/placed") return post(input => {
+    if (gameStates.exists(rec.id)) throw awayRefusal(409, "NEEDS_TABLE", "This session has been at the table: what stands on its maps is in its saved game. Open it at the table to place more.");
+    return Creator.place(dir, input, { maps: awayMaps(dir, library.gameDir(rec)).map(m => m.url), letter: PictureUrl.letterUrl });
+  });
   // the session's maps: one of the Map Builder's own page with its rooms and setups, a picture as a map with no setup yet, and one taken away
   if (p === "/api/creator/map") return post(input => addMapToSession(rec, typeof input.project === "string" ? input.project : "", input), MapFile.LIMITS.bytes);
   if (p === "/api/creator/map/remove") return post(input => CampaignMap.removeMap({ target: dir, url: typeof input.url === "string" ? input.url : "", used: usedMaps(input.url) }));

@@ -98,3 +98,41 @@ test("a map the session's saved game stands on is taken away at the table only, 
   const off = await host(t, { BUILDERS: "" });
   assert.equal((await off.ask("POST", "/api/creator/map/picture?session=g-0123456789&name=X", PLAN)).status, 404);
 });
+
+test("creatures are placed on a map of a session that was never at the table: the saved campaign starts a game with them there", async t => {
+  const f = await host(t), s = await f.beside("Frost Keep"), dm = await f.screen("dm", "Test DM");
+  const map = await f.ok("POST", "/api/creator/map/picture" + s.q + "&name=Cellar", PLAN, s.key);
+  await f.ok("POST", "/api/creator/creature" + s.q, { role: "monster", name: "Snow Goblin", type: "small humanoid", ac: 13, hp: 9, attackBonus: 4, attacks: [{ name: "Icicle", kind: "melee", damage: "1d6+2", damageType: "cold" }], powers: [] }, s.key);
+  assert.deepEqual((await f.ok("GET", "/api/creator" + s.q, undefined, s.key)).start, []);
+  const place = body => f.ask("POST", "/api/creator/placed" + s.q, body, s.key);
+
+  let r = await place({ add: { role: "monster", name: "Snow Goblin", map: map.url, count: 3, hidden: true } });
+  assert.equal(r.status, 200, JSON.stringify(r.body)); assert.equal(r.body.placed.length, 3);
+  assert.deepEqual(r.body.placed.map(p => [p.index, p.name, p.kind, p.map, p.hidden]), [0, 1, 2].map(i => [i, "Snow Goblin", "monster", map.url, true]));
+  assert.equal(new Set(r.body.placed.map(p => p.x + "," + p.y)).size, 3, "each stands on a place of its own");
+  assert.match(r.body.placed[0].url, /^\/letter\//, "no picture: a lettered token");
+  // moved, and one taken away; a list that changed meanwhile is not guessed at
+  r = await place({ move: { index: 1, name: "Snow Goblin", x: 0.75, y: 0.25 } }); assert.deepEqual([r.body.placed[1].x, r.body.placed[1].y], [0.75, 0.25]);
+  r = await place({ remove: { index: 2, name: "Snow Goblin" } }); assert.equal(r.body.placed.length, 2);
+  assert.deepEqual([(await place({ remove: { index: 2, name: "Snow Goblin" } })).body.error.code, (await place({ move: { index: 0, name: "Someone else", x: 0, y: 0 } })).body.error.code], ["PLACED_CHANGED", "PLACED_CHANGED"]);
+  assert.deepEqual([(await place({ add: { role: "monster", name: "Nobody", map: map.url, count: 1 } })).body.error.code, (await place({ add: { role: "monster", name: "Snow Goblin", map: "/content/Lairs/images/None%20map.png", count: 1 } })).body.error.code,
+    (await place({ add: { role: "monster", name: "Snow Goblin", map: map.url, count: 21 } })).body.error.code, (await place({ move: { index: 0, name: "Snow Goblin", x: "left", y: 0 } })).body.error.code, (await place({})).body.error.code], ["NO_CREATURE", "NO_MAP", "BAD_COUNT", "BAD_PLACE", "BAD_REQUEST"]);
+  // a map something stands on at the start is not taken away
+  assert.equal((await f.ask("POST", "/api/creator/map/remove" + s.q, { url: map.url }, s.key)).body.error.code, "MAP_IN_USE");
+
+  // saved beside the game, and played: both goblins wait on the map, hidden, where they were put
+  const kept = await f.ok("POST", "/api/games/" + s.id + "/save-to-library", undefined, s.key); assert.equal(kept.tokens, 2);
+  const game = await f.ok("POST", "/api/games", { campaign: s.ref, name: "First night" }, { "x-connection": dm.id });
+  const table = await f.screen("dm", "Table DM", "&gamekey=" + encodeURIComponent(game.dmKey)), hello = table.messages.find(m => m.state) || {};
+  const there = ((hello.state || {}).tokens || []).filter(x => x.name === "Snow Goblin");
+  assert.deepEqual(there.map(x => [x.kind, x.hidden, x.hpMax, x.x, x.y]).sort(), [["monster", true, 9, 0.2, 0.3], ["monster", true, 9, 0.75, 0.25]].sort());
+
+  // once a session has been at the table, its tokens are in its saved game: placing is done there
+  const other = await f.beside("Ash Tower");
+  await f.ok("POST", "/api/games/" + other.id + "/resume", undefined, { ...other.key, "x-game-key": other.key["x-game-key"] + "," + game.dmKey });
+  const at = await f.screen("dm", "Test DM", "&gamekey=" + encodeURIComponent(other.key["x-game-key"]));
+  await f.ok("POST", "/api/action", { type: "chat", text: "At the table.", who: "Test DM", role: "dm" }, { "x-connection": at.id, "x-role": "dm", "x-name": "Test DM" });
+  await f.ok("POST", "/api/games/main/resume", undefined, other.key);
+  assert.equal((await f.ok("GET", "/api/creator" + other.q, undefined, other.key)).start, undefined);
+  const no = await f.ask("POST", "/api/creator/placed" + other.q, { add: { role: "monster", name: "X", map: "m", count: 1 } }, other.key); assert.deepEqual([no.status, no.body.error.code], [409, "NEEDS_TABLE"]);
+});

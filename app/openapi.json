@@ -15396,6 +15396,189 @@
         ]
       }
     },
+    "/api/creator/placed": {
+      "post": {
+        "tags": [
+          "Campaign Creator"
+        ],
+        "summary": "Place, move or take away what stands on the maps when a game starts, in a Create session that was never at the table",
+        "security": [
+          {
+            "dmConnection": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "One of add, move and remove.",
+                "properties": {
+                  "add": {
+                    "type": "object",
+                    "properties": {
+                      "role": {
+                        "enum": [
+                          "monster",
+                          "npc"
+                        ]
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "map": {
+                        "type": "string"
+                      },
+                      "count": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 20
+                      },
+                      "hidden": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "role",
+                      "name",
+                      "map",
+                      "count"
+                    ]
+                  },
+                  "move": {
+                    "type": "object",
+                    "properties": {
+                      "index": {
+                        "type": "integer"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "x": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "y": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      }
+                    },
+                    "required": [
+                      "index",
+                      "name",
+                      "x",
+                      "y"
+                    ]
+                  },
+                  "remove": {
+                    "type": "object",
+                    "properties": {
+                      "index": {
+                        "type": "integer"
+                      },
+                      "name": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "index",
+                      "name"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "{placed: [{index, name, kind, url, map, x, y, size, hidden}]}: the start tokens as they stand now (content/game-start.json).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "BAD_REQUEST or the reason the input was refused.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "DM_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "METHOD_NOT_ALLOWED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "NEEDS_TABLE (the session has a saved game: its tokens are placed at the table), PLACED_CHANGED (the list changed meanwhile), BAD_START or GAME_CHANGED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "507": {
+            "description": "TOO_MANY or PACK_FULL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NO_CREATURE, NO_MAP, NO_GAME or `BUILDERS_OFF`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-auth-need": "dm",
+        "parameters": [
+          {
+            "name": "session",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The Create session (`g-...`), which is not the open game. Needs `BUILDERS=1`, the right to use the dashboard and the session's key (`x-game-key`)."
+          }
+        ]
+      }
+    },
     "/api/creator/library": {
       "get": {
         "tags": [
