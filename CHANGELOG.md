@@ -30,6 +30,7 @@ Campaign packs have their own versions and notes in their folders under `campaig
 - **A player's action bar stays in reach on a phone** (new screens): with the menu drawn up, the bar under the map was covered by it, so going from Fight to Items took closing the menu first. The menu now stands on the bar.
 - **Walls of ice, stone and force** now stop walks, blows, shots and spells. The heroes and monsters could walk and strike through them.
 - **A sealed exit holds monsters too.** A monster no longer steps out through a way out that is sealed while the fight lasts and in again round the end of a wall. One that stands outside can still come back in.
+- **Being pulled back from a sealed exit is no free move.** In a fight the way to the exit costs the hero's movement, and a monster left behind may strike, as with any other walk.
 - **"The mansion pulls you back"** is said only to a hero who tries to leave. It came again at almost every look at the room.
 - **Monsters move at their own speed:** a monster that plays its own turn walks as far as its stat block says. In the Halloween campaign every monster walked 30 feet; now a Zombie walks 20 and a Black Cat 40.
 - **The fight simulator** ([guide](docs/fight-simulator.md)) counts with the own speed of a Halloween creature, and of a creature that only flies, instead of 30 feet.

@@ -4255,10 +4255,7 @@ function exitSealContext(map){
   const grid=mapGrid&&(mapGrid.calibrated?{width:mapGrid.width,height:mapGrid.height,squareSizePx:mapGrid.squareSizePx,offsetXPx:mapGrid.offsetXPx,offsetYPx:mapGrid.offsetYPx}:{width:mapGrid.width,height:mapGrid.height,squaresAcross:cols});
   return {config,grid,mapGrid,tokens:state.tokens.filter(t=>t.map===map)};
 }
-function exitSealReturn(t,ctx,door){
-  if(!t||!door||!ctx.grid)return;
-  Object.assign(t,LairExitSeal.returnSquare({...ctx,door,token:t}));
-}
+// null: the move does not leave by a sealed exit; { x, y }: where the pull back puts the hero, just inside the exit it went for
 function sealedMove(t,to){
   const hero=state.sheets.find(s=>!s.role&&s.id===t.sheetId&&s.room===t.map);
   if(!hero||t.hidden)return null;
@@ -4266,8 +4263,8 @@ function sealedMove(t,to){
   if(!ctx?.grid)return null;
   const door=LairExitSeal.crossing(ctx.config,ctx.grid,t,to);
   if(!door)return null;
-  exitSealReturn(t,ctx,door);
-  return LairExitSeal.MESSAGE;
+  const back=LairExitSeal.returnSquare({...ctx,door,token:t});
+  return playerMoveBlocked(t,back)?{x:t.x,y:t.y}:{x:back.x,y:back.y}; // (a spell's wall may stand before that square)
 }
 // a walk to this place that keeps to the sealed room: whether a step leaves it (LairExitSeal.outward)
 function sealKeeps(t,target){
@@ -9360,7 +9357,9 @@ function act(a) {
         else if (!dm && playerMoveBlocked(t, to)) reply = { message: "A wall is in the way." };
         else {
           const sealed=!dm&&typeof sealedMove==="function"?sealedMove(t,to):null;
-          if(sealed){reply={message:sealed};break;}
+          // the hero walked there: the pull back leaves it beside the exit, and that walk costs movement and may be struck at like any other
+          // (with too little movement left for that square, it stays where it stands)
+          if(sealed)Object.assign(to,typeof moveRefused==="function"&&moveRefused(t,sealed,who)?{x:t.x,y:t.y}:sealed);
           // what the move does in height (Phase 16B); a fall request goes to the DM's chat. The DM's drag sends the token along
           // as it goes (drag: true) and then where it is let go (dragged: true): the height is worked out once, from where it started.
           let start=null;
@@ -9383,8 +9382,9 @@ function act(a) {
           // walking into a spell that lies on the map (the DM's drags only place tokens; a monster on its own turn walks)
           if (typeof Zones !== "undefined" && (!dm || sender.own === true || (a.drag !== true && isFoeToken(t) && (entryUp(t.map) || {}).tokenId === t.id))) { const met = Zones.walked(t, start || was, sender.own && a.steps); if (met) reply = { ...reply, message: [reply && reply.message, met].filter(Boolean).join(" ") }; }
           // a player's own move through a door or off a road's end (the DM's drags only place tokens)
-          if (!dm && typeof walkThrough === "function") { const walked = walkThrough(t, was); if (walked) reply = { ...reply, ...walked }; }
+          if (!dm && !sealed && typeof walkThrough === "function") { const walked = walkThrough(t, was); if (walked) reply = { ...reply, ...walked }; }
           if (!dm && typeof standApart === "function") standApart(t, was);
+          if (sealed) reply = { ...reply, message: [LairExitSeal.MESSAGE, reply && reply.message].filter(Boolean).join(" ") };
         }
       }
       break; // even a refusal broadcasts the unchanged position

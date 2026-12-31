@@ -2,6 +2,7 @@
 const test=require("node:test"),assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path");
 const {DM,HALL,OTHER,seg,envelope,fixture}=require("./darkness-kit");
 const {fetchTimed:fetch,actionHeaders}=require("./server-test-kit");
+const {table}=require("./spell-table-kit");
 const {MESSAGE}=require("../engine/lair-exit-seal");
 const setup=(door={state:"open"})=>envelope(HALL,{doors:[{...seg(.5,.4,.5,.6),exitSealed:true,...door}]},{doorIds:["private-exit"]});
 const hero=s=>s.state().tokens.find(t=>t.name==="Hero A");
@@ -42,6 +43,20 @@ test("the seal speaks to a hero who tries to leave, never while the hero only pl
  for(const x of [.275,.325,.275])await f.action({type:"move",id:hero(one).id,x,y:.525},"Player One","player");
  await f.sync(one,f.watcher);assert.ok(!one.said(MESSAGE));
  await f.dm({type:"room",id:"hero-00a",url:OTHER});await f.sync(one,f.watcher);assert.ok(one.said(MESSAGE));
+});
+test("in a fight the way to the exit costs movement, and a foe left behind strikes",async t=>{
+ const f=await table(t,{walls:setup(),hero:{hp:200,hpMax:200,attacks:[]},d20:15});
+ await f.put("Hero B",.225,.825);await f.monster("Ogre",.275,.525);await f.monster("Guard",.875,.875);await f.fight();
+ await f.put("Hero A",.325,.525);await f.as({type:"autoFight",on:true});const hp=f.hero("Hero A").hp,id=f.id("Hero A");
+ const r=await f.send({type:"move",id,x:.525,y:.525}),at=f.token("Hero A");
+ assert.ok(r.message.startsWith(MESSAGE),r.message);assert.match(r.message,/on the way out/);
+  assert.ok(at.x>.42&&at.x<.5,"beside the exit: "+at.x);assert.ok(f.hero("Hero A").hp<hp,"struck");
+ // 16 of the 30 feet are spent: 25 more are refused, 10 are not
+ assert.match((await f.send({type:"move",id,x:.225,y:.525})).message,/^You can only move 10 more feet/);
+ await f.send({type:"move",id,x:.475,y:.375});assert.ok(Math.abs(f.token("Hero A").y-.375)<1e-6);
+ // with 5 feet left the square inside the exit is out of reach: the hero stays where it stands
+ await f.put("Hero A",.475,.575);const last=await f.send({type:"move",id,x:.525,y:.575});assert.equal(last.message,MESSAGE);
+ assert.ok(Math.abs(f.token("Hero A").x-.475)<1e-6&&Math.abs(f.token("Hero A").y-.575)<1e-6,"not farther than it may go: "+f.token("Hero A").y);
 });
 test("unknown HP remains uncleared, removal clears it, and an ordinary door is not sealed",async t=>{
  const f=await fixture(t,{configuration:setup()});
