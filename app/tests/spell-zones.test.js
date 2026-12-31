@@ -374,6 +374,13 @@ test("Shatter breaks what it reaches of a wall, and hurts who stands there", ALL
   await f.again(); await f.put("Goblin", 0.225, 0.675); assert.match((await f.cast("Cast Shatter", "Goblin")).message, /The Wall of Ice takes 24 damage/);
 });
 
+test("Shatter on a wall with a stronger slot does the damage of that slot", ALL, async t => {
+  const f = await table(t, { hero: { ...MAGE, ...HUGE, spells: "Spell slots: one level 3, one level 6. Wall of Ice, Shatter" }, dice: { 8: 5, 10: 1 } });
+  await f.monster("Ogre", 0.725, 0.525); await f.fight(); await f.cast("Cast Wall of Ice", "Hero A", { at: { x: 0.275, y: 0.525 }, how: { form: "line", turn: 90, side: 1, long: 50 } });
+  await f.again(); assert.equal((await f.choice("Break the Wall of Ice with Shatter", "Hero A")).sub, "Uses a level 3 slot");
+  assert.match((await f.cast("Break the Wall of Ice with Shatter", "Hero A")).message, /takes 20 damage/, "4d8");
+});
+
 test("Storm of Vengeance: thunder, acid, six bolts, hail, then wind and rain that hides everything", ALL, async t => {
   const f = await table(t, { hero: { ...DRUID, ...HUGE }, other: { hp: 400, hpMax: 400 }, d20: 9 });
   await f.monster("Goblin", 0.475, 0.525); await f.monster("Ogre", 0.725, 0.525); await f.put("Hero B", 0.225, 0.725); await f.fight();

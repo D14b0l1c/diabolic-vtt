@@ -6735,20 +6735,22 @@ function fightChoices(sh, token, target, sender, opt = {}) {
         else { const slot = slotsFrom(level)[0]; if (!slot) return "None left until you rest."; slot.spend(); sh.rev = (sh.rev || 0) + 1; }
         spend("action", "spell"); if (entry) entry.leveledSpell = true; return "";
     };
+    // the level of the slot payFor will spend: a stronger one when those of the spell's own level are used up
+    const slotOf = x => { const v = x.built && x.built.ways.find(v => v.left === null || v.left > 0), slot = !x.built && slotsFrom(x.def.level)[0]; return (v ? Number((/(\d+)/.exec(v.way) || /level (\d+)/i.exec(v.label || "") || [])[1]) : slot && slot.level) || x.def.level; };
     const offOf = (x, level) => blockedBy("action") || (x.built || slotsFrom(level).length ? "" : "None left until you rest."), slotWord = level => `Uses a level ${level} slot`;
     // a spell that breaks things (Shatter), put on a wall: every section in its area takes the damage
     for (const x of late ? [] : listed.filter(x => SpellAreas.breaksThings(x.def) && x.def.level > 0 && !SpellAreas.BURSTS[x.def.id] && SpellAreas.areaOf(x.def))) {
       const def = x.def, area = SpellAreas.areaOf(def), range = areaRange(def), d = HeroSpells.diceOf(def, 0), p = at(range)[0]; if (!d || !p) continue;
       const words = [].concat(def.description || []).join(" "), abil = /(Strength|Dexterity|Constitution) saving throw/i.exec(words), a = () => aimOf(def.id, area, range), aim = () => (opt.at ? aimNow(a()) : a().spot(Zones.nearest(p.z, token, { ...p.z.area, only: [p.k] })));
-      add({ key: `wall:${p.z.id}:${def.id}`, group, label: `Break ${Zones.the(p.z)} with ${def.name}`, sub: slotWord(def.level), off: offOf(x, def.level), area: SpellAreas.words(area),
+      add({ key: `wall:${p.z.id}:${def.id}`, group, label: `Break ${Zones.the(p.z)} with ${def.name}`, sub: slotWord(slotOf(x)), off: offOf(x, def.level), area: SpellAreas.words(area),
         plan() {
           const to = aim(), off = to ? a().refused(to) : NOWHERE, hit = to ? caughtBy(def.id, area, range, to).filter(seenHere) : [];
           return { shape: { kind: area.kind, size: area.size, from: area.from }, range, text: SpellAreas.words(area), movable: true, from: { x: token.x, y: token.y }, spots: [], ...(to ? { at: { x: to.x, y: to.y } } : {}), words: hit.length ? `Also catches ${caughtWords(hit)}.` : "Nobody is in it.", friends: hit.filter(t => !isFoeToken(t)).length, ids: hit.map(t => t.id), ...(off ? { off } : {}) };
         },
         run() {
-          const to = aim(), no = !to ? NOWHERE : a().refused(to) || payFor(x, def.level)(); if (no) return no;
+          const to = aim(), slot = slotOf(x), no = !to ? NOWHERE : a().refused(to) || payFor(x, def.level)(); if (no) return no;
           if (state.sneak) delete state.sneak[sh.id];
-          return [said(`${sh.name} casts ${def.name}.`), spellBlast(def, def.name, { dice: HeroSpells.scaled(d, 0), type: d.type, save: (x.built && x.built.save) || { abil: abil ? abil[1].slice(0, 3).toLowerCase() : "con", dc: 8 + prof + HandSpells.castMod(sh) }, half: /half as much/i.test(words), level: def.level }, { aim: to })].filter(Boolean).join(" ");
+          return [said(`${sh.name} casts ${def.name}.`), spellBlast(def, def.name, { dice: HeroSpells.scaled(d, Math.max(0, slot - def.level)), type: d.type, save: (x.built && x.built.save) || { abil: abil ? abil[1].slice(0, 3).toLowerCase() : "con", dc: 8 + prof + HandSpells.castMod(sh) }, half: /half as much/i.test(words), level: def.level }, { aim: to })].filter(Boolean).join(" ");
         } });
     }
     // the outer layer of a Prismatic Wall falls to one spell of its own
