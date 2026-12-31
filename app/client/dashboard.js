@@ -245,6 +245,8 @@
         `<button id="dashEnter">${game.mode === "authoring" ? "Go on" : "Open the game"}</button>`;
       box.hidden = false; box.scrollIntoView({ block: "center" }); // below a long library list it would be out of sight, and Create would seem to do nothing
       $("#dashEnter").onclick = () => onEnter(game);
+      // the list of saved games is from before this one was made: it is read again, so that the new game stands in it at once
+      const now = running; refresh().then(() => { if (running && running.id === now.id) running = { ...running, ...now }; }).catch(() => {});
       return;
     }
     onEnter(game);
