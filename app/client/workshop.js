@@ -329,11 +329,11 @@
   const GROUPS = [["Items", ["item", "magic-item", "weapon", "armor"]], ["Spells", ["spell"]], ["Creatures", ["monster", "npc"]], ["Species", ["race"]], ["Subclasses", ["subclass"]], ["Other", null]];
   const groupOf = kind => (GROUPS.find(([, kinds]) => !kinds || kinds.includes(kind)) || [])[0];
   const found = (find, ...texts) => { const q = String(find).trim().toLowerCase(); return !q || texts.some(t => String(t).toLowerCase().includes(q)); };
-  // md and ownCard are the page's own (notes.js, lookup.js); without them the words stand as they are
+  // md, ownCard and HomebrewPictures are the page's own (notes.js, lookup.js, homebrew-pictures.js); without them the words stand as they are
   function cardHtml(e) {
     if (!e) return `<p class="hint">Reading...</p>`;
     const words = e.option ? (typeof ownCard === "function" ? ownCard(e.option) : `<p>${esc(e.option.text || "")}</p>`) : typeof md === "function" ? md(e.page || "") : `<p>${esc(e.page || "")}</p>`;
-    return `<p class="hint">by ${esc(e.creator)}</p>${words}${e.credit && !String(e.page || e.option?.text || "").includes(e.credit) ? `<p class="hint">${esc(e.credit)}</p>` : ""}`;
+    return `<p class="hint">by ${esc(e.creator)}</p>${words}${e.credit && !String(e.page || e.option?.text || "").includes(e.credit) ? `<p class="hint">${esc(e.credit)}</p>` : ""}${e.key && typeof HomebrewPictures === "object" ? HomebrewPictures.html({ id: e.key }) : ""}`;
   }
   const link = url => /^https:\/\//.test(url) ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(url.replace(/^https:\/\/(www\.)?/, "").replace(/\/$/, ""))}</a>` : "";
   function browse(c) {
