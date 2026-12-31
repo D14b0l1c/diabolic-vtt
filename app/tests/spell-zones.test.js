@@ -190,6 +190,16 @@ test("Wall of Force stops a walk and a shot, Wall of Ice pushes aside and cuts, 
   assert.equal(f.lost("Ogre"), 30, "10d6"); assert.ok(Math.abs(f.token("Ogre").y - o.y) > 0.04, "pushed to one side");
 });
 
+test("a wall that ends in the middle of the last square before the edge leaves no way by", ALL, async t => {
+  const f = await table(t, { hero: MAGE });
+  await summon(f, "mage", "Mage", 0.725, 0.425); await f.put("Hero B", 0.225, 0.625); await f.fight();
+  // 100 feet long across a room 100 feet deep, put on the middle of a square: it ends half a square short of the upper edge
+  await f.cast("Cast Wall of Force", "Hero A", { at: { x: 0.375, y: 0.525 }, how: { form: "line", turn: 90, side: 1, long: 100 } });
+  const ys = zones(f)[0].rings[0].map(p => p[1]); assert.ok(Math.abs(Math.min(...ys) - 0.025) < 1e-6 && Math.max(...ys) > 0.999, "from half a square under the edge to the other edge: " + ys);
+  for (let i = 0; i < 3; i++) { await play(f, "Mage"); assert.ok(f.token("Mage").x > 0.38, "round " + (i + 1) + ": it stays behind the wall, at " + f.token("Mage").x + ", " + f.token("Mage").y); }
+  assert.deepEqual([f.hero("Hero A").hp, f.hero("Hero B").hp], [80, 90], "and reaches nobody");
+});
+
 test("a fight that is won ends what was cast for it, and a new campaign starts without any", ALL, async t => {
   const f = await table(t, { hero: DRUID });
   await f.monster("Goblin", 0.475, 0.525, { hpMax: 1 }); await f.fight(); await f.cast("Cast Moonbeam", "Goblin");
