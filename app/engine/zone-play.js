@@ -4,7 +4,8 @@
 // The table's own functions are handed in (api), as for engine/play-powers.js.
 // state.zones: [{ id, map, spell, name, tokenId (the caster), by (the caster's key in the concentration table), conc (the
 //   concentration it lasts with, or null), foe (cast by a monster), dc, abil, dice, type, half, level, rounds, area, at { x, y
-//   (picture fractions), z (feet) }, aim (degrees, for a line from the caster), level3, hit { token id: the turn it was last hurt in } }]
+//   (picture fractions), z (feet) }, aim (degrees, for a line from the caster), floor, ac (a wall whose own words say so), hurt { section: damage }, fire [squares on fire], of (the wall whose broken pieces it is),
+//   bound (it ends when its caster is down), hit { token id: the turn it was last hurt in } }]
 const Areas = require("./spell-areas.js");
 const Zones = require("./spell-zones.js");
 
@@ -28,15 +29,20 @@ function create(api) {
     if (z.area.from === "self" && t.id === z.tokenId) return false;
     const g = api.scale(z.map), o = origin(z, g), c = body(t, g, at);
     if (rule(z).low && c.z > o.z + 5) return false;
+    // (what has burned away of it is not there any more)
+    if (area === z.area && area.kind === "cube" && (area.gone || []).length && !squares(z).some(k => inSquare(z, k, c, o))) return false;
     return Areas.caught(area, { origin: area.kind === "line" ? { ...o, z: o.z + 2.5 } : o, toward: { ...toward(z, o), z: o.z + 2.5 }, creatures: [c] }).length > 0;
   }
+  // the squares of 5 feet that are left of an area that burns, and whether a creature's space overlaps one
+  const squares = z => Array.from({ length: Zones.cells(z.area) }, (_, k) => k).filter(k => !(z.area.gone || []).includes(k));
+  function inSquare(z, k, c, o) { const m = Zones.cell(z.area, o, k), r = 2.5 * (c.size > 0 ? Math.min(6, c.size) : 1); return Math.abs(c.x - m.x) < 2.5 + r - 1e-6 && Math.abs(c.y - m.y) < 2.5 + r - 1e-6; }
   // whether the creature is in it: covered, and no wall of the room between (unless the spell goes round corners)
   const touches = (z, t, at = t, area = z.area) => covers(z, t, at, area) && (z.area.kind === "wall" || api.open(z.map, { ...place(z), level: z.floor }, { x: at.x, y: at.y }, z.area));
   const burns = (z, t, at = t) => { const r = rule(z), g = api.scale(z.map); return !!r.hot && Areas.bySide(z.area, origin(z, g), body(t, g, at), r.hot) && api.open(z.map, { x: at.x, y: at.y, level: z.floor }, nearest(z, at), z.area); };
   // the point of a wall's middle line nearest to a place, a little on that place's side
-  function nearest(z, at) {
-    const g = api.scale(z.map), line = Areas.wallLine(z.area, origin(z, g)), p = { x: at.x * g.fx, y: at.y * g.fy }; let best = null;
-    for (let i = 1; i < line.length; i++) {
+  function nearest(z, at, area = z.area) {
+    const g = api.scale(z.map), p = { x: at.x * g.fx, y: at.y * g.fy }; let best = null;
+    for (const line of Areas.wallLines(area, origin(z, g))) for (let i = 1; i < line.length; i++) {
       const a = line[i - 1], b = line[i], dx = b.x - a.x, dy = b.y - a.y, u = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / (dx * dx + dy * dy || 1))), q = { x: a.x + dx * u, y: a.y + dy * u }, d = Math.hypot(q.x - p.x, q.y - p.y);
       if (!best || d < best.d) best = { d, q };
     }
@@ -108,7 +114,7 @@ function create(api) {
   // o: { token, def, area, aim { x, y, z }, angle, dc, abil, dice, type, half, level, conc, rounds }. Answers what the table is told.
   function lay(o) {
     const r = Zones.rule(o.def.id), map = o.token.map;
-    const z = { id: api.id(), map, spell: o.def.id, name: o.def.name, tokenId: o.token.id, by: o.by || null, conc: o.conc || null, foe: api.isFoe(o.token), dc: o.dc || 10, abil: o.abil || "", dice: o.dice || "", type: o.type || "", half: !!o.half, level: o.level || 0, rounds: o.rounds || 10,
+    const z = { id: api.id(), map, spell: o.def.id, name: o.def.name, tokenId: o.token.id, by: o.by || null, conc: o.conc || null, foe: api.isFoe(o.token), dc: o.dc || 10, abil: o.abil || "", dice: o.dice || "", type: o.type || "", half: !!o.half, level: o.level || 0, rounds: o.rounds || 10, ...(o.bound ? { bound: true } : {}), ...(o.ac ? { ac: o.ac } : {}),
       area: o.area || null, at: o.aim ? { x: o.aim.x, y: o.aim.y, z: o.aim.z || 0 } : { x: o.token.x, y: o.token.y, z: api.height(o.token) }, ...(o.spare && o.spare.length ? { spare: o.spare } : {}), ...(o.angle !== undefined ? { aim: o.angle } : {}), ...(o.token.levelId || o.token.level ? { floor: { level: o.token.level, levelId: o.token.levelId } } : {}), hit: {} };
     if (z.area && z.area.kind === "wall") z.area = { ...z.area, clip: z.area.form === "ring" ? undefined : ends(z) };
     drop(all().filter(x => x.tokenId === z.tokenId && x.spell === z.spell));
@@ -117,6 +123,7 @@ function create(api) {
     const lines = [], inIt = r.on.includes("cast") || r.solid ? api.bodies(map).filter(t => touches(z, t)) : [];
     if (r.solid) for (const t of inIt) aside(z, t);
     if (r.on.includes("cast") && inIt.length) lines.push(meet(z, inIt, "cast"));
+    lines.push(catchFire(map));
     return lines.filter(Boolean).join(" ");
   }
   // how far a straight wall gets each way before the room ends
@@ -145,10 +152,12 @@ function create(api) {
   function turn(map, o, phase) {
     if (!all().length) return;
     const t = o && S().tokens.find(k => k.id === o.tokenId && k.map === map);
+    if (phase === "start") burning(map, o, t);
     if (phase === "start" && !(o && o.extra)) for (const z of all().filter(z => o && z.tokenId === o.tokenId)) {
       if (--z.rounds <= 0) { end(z, "its time is up"); continue; }
       if (rule(z).drift && t) drift(z, t);
     }
+    if (phase === "start") catchFire(map);
     if (!t || !alive(t)) return;
     for (const z of on(map)) {
       if (!alive(t)) return;
@@ -275,17 +284,95 @@ function create(api) {
     return list.some(hides);
   }
 
+  // ----- walls that are broken (SRD 5.1: Wall of Ice, Wall of Stone, Wall of Force) -----
+  // The sections a creature can strike from where it is, the damaged and the near ones first: [{ z, k, feet, ac, left }].
+  // toward: a creature behind the wall: the sections nearest to the way there come first
+  function pieces(t, reach, target) {
+    const g = api.scale(t.map), me = body(t, g), aim = target ? { x: (me.x + target.x * g.fx) / 2, y: (me.y + target.y * g.fy) / 2, size: 1 } : me, out = [];
+    for (const z of on(t.map)) {
+      const b = rule(z).breaks; if (!b || z.area.kind !== "wall") continue;
+      const o = origin(z, g), high = Math.max(me.z - o.z - (z.area.height || 10), o.z - me.z - me.tall, 0), free = api.walls(z.map, z.floor, true);
+      for (let k = 0; k < Areas.sections(z.area); k++) if (Areas.stands(z.area, k)) {
+        const line = Areas.sectionLine(z.area, o, k), feet = Math.max(0, Areas.farFrom(line, me) - 1, high);
+        if (feet <= reach && !free({ x: t.x, y: t.y }, nearest(z, t, { ...z.area, only: [k] }))) out.push({ z, k, feet, ac: z.ac || b.ac, left: b.hp - ((z.hurt || {})[k] || 0), way: Areas.farFrom(line, aim) });
+      }
+    }
+    return out.sort((a, b) => a.way - b.way || a.left - b.left || a.feet - b.feet);
+  }
+  // A section is hit. Objects take nothing from poison or psychic damage. Answers what the table reads after "for N damage".
+  function batter(z, k, amount, type) {
+    const b = rule(z).breaks, took = /poison|psychic/i.test(type) ? 0 : (b.weak || []).includes(String(type).toLowerCase()) ? amount * 2 : amount, now = ((z.hurt || {})[k] || 0) + took;
+    z.hurt = { ...z.hurt, [k]: now };
+    api.note(`${z.name}, section ${k + 1}: ${Math.max(0, b.hp - now)} of ${b.hp} HP.`);
+    return { took, text: now >= b.hp ? breach(z, k) : "" };
+  }
+  function breach(z, k) {
+    const b = rule(z).breaks || {}, area = z.area;
+    z.area = { ...area, gone: [...(area.gone || []), k] };
+    const left = Array.from({ length: Areas.sections(z.area) }, (_, i) => i).some(i => Areas.stands(z.area, i));
+    if (b.air) {
+      const old = all().find(x => x.of === z.id), dice = `${5 + Math.max(0, (z.level || 6) - 6)}d6`;
+      if (old) old.area = { ...old.area, only: [...old.area.only, k] };
+      else { const { gone, ...rest } = area; S().zones = [...all(), { id: api.id(), of: z.id, map: z.map, spell: b.air, name: "Frigid Air", tokenId: z.tokenId, by: z.by, conc: z.conc, foe: z.foe, dc: z.dc, abil: "con", dice, type: "cold", half: true, level: z.level, rounds: z.rounds, area: { ...rest, only: [k] }, at: z.at, ...(z.floor ? { floor: z.floor } : {}), ...(z.bound ? { bound: true } : {}), hit: {} }]; }
+    } else if (!left) { end(z, "it was broken"); return " The last of it falls apart!"; }
+    return ` A piece of ${the(z)} breaks${b.air ? " and leaves freezing air behind" : ""}!`;
+  }
+  // Disintegrate: a wall of force is gone at once, and 10 feet of any other
+  function unmake(z, k) { if (rule(z).force) { end(z, "it was disintegrated"); return ""; } return breach(z, k); }
+  // whether a piece of it is this near, with no wall of the room in between
+  const reaches = (z, t, feet) => { const g = api.scale(z.map), shut = api.walls(z.map, z.floor, true); return Array.from({ length: Areas.sections(z.area) }, (_, k) => k).some(k => { if (!Areas.stands(z.area, k)) return false; const p = nearest(z, t, { ...z.area, only: [k] }); return Math.hypot((p.x - t.x) * g.fx, (p.y - t.y) * g.fy) <= feet + 2.5 && !shut({ x: t.x, y: t.y }, p); }); };
+  const unmakeable = t => on(t.map).filter(z => rule(z).force);
+
+  // ----- webs that burn: each square of 5 feet that fire touches is on fire for a round, then it is gone -----
+  const flammable = map => on(map).filter(z => rule(z).burns);
+  // caught(squares): which of these small bodies ({ id, x, y, z, size, tall }, in feet) the fire touches, as a Set of ids
+  function scorch(map, caught) {
+    const lines = [], it = (S().init || {})[map], up = it && !it.waiting && it.order[it.turn];
+    for (const z of flammable(map)) {
+      const o = origin(z), lit = z.fire || [], open = squares(z).filter(k => !lit.some(f => f.k === k)), ids = caught(open.map(k => ({ id: k, ...Zones.cell(z.area, o, k), z: o.z, size: 1, tall: 5 }))), hit = open.filter(k => ids.has(k));
+      if (!hit.length) continue;
+      const said = `${upper(the(z))} catches fire!`; api.say(said, map); lines.push(said);
+      if (!up) burnt(z, hit);
+      else { z.fire = [...lit, ...hit.map(k => ({ k, by: up.id, round: it.round }))]; glow(z); }
+    }
+    return lines.join(" ");
+  }
+  const glow = z => { const { fire, ...area } = z.area; z.area = (z.fire || []).length ? { ...area, fire: z.fire.map(f => f.k) } : area; };
+  function burnt(z, list) {
+    z.area = { ...z.area, gone: [...(z.area.gone || []), ...list] };
+    z.fire = (z.fire || []).filter(f => !list.includes(f.k)); if (!z.fire.length) delete z.fire; glow(z);
+    if (!squares(z).length) { end(z, "it burned away"); return; }
+    for (const t of S().tokens.filter(t => t.map === z.map)) freed(t);
+  }
+  // fire lit by a creature's own hand or breath on somebody who stands in the webs
+  const scorchOn = t => { const g = api.scale(t.map), c = body(t, g); return scorch(t.map, list => new Set(list.filter(s => Math.max(Math.abs(s.x - c.x), Math.abs(s.y - c.y)) < 2.5 * ((c.size || 1) + 1) - 1e-6 && c.z < s.z + 20).map(s => s.id))); };
+  // spells of fire that lie on the map set what they touch alight
+  function catchFire(map) {
+    if (!flammable(map).length) return "";
+    return on(map).filter(z => rule(z).look === "fire").map(f => { const g = api.scale(map); return scorch(map, list => new Set(list.filter(s => covers(f, { id: "", map, size: 1, fly: Math.round(s.z) }, { x: s.x / g.fx, y: s.y / g.fy })).map(s => s.id))); }).filter(Boolean).join(" ");
+  }
+  // a turn starts: the fire harms the one whose turn it is, and what has burned for a round is gone
+  function burning(map, o, t) {
+    const it = (S().init || {})[map];
+    for (const z of flammable(map).filter(z => z.fire)) {
+      const at = origin(z), hot = z.fire.map(f => f.k);
+      if (t && alive(t) && covers(z, t) && hot.some(k => inSquare(z, k, body(t, api.scale(map)), at))) hurt({ ...z, name: "burning " + z.name }, [t], [{ type: "fire", amount: api.dice(rule(z).burns, `${z.name}: fire damage`) }], true, {});
+      const out = z.fire.filter(f => (o && f.by === o.id && it && it.round > f.round) || (it && it.round > f.round + 1)).map(f => f.k);
+      if (out.length) burnt(z, out);
+    }
+  }
+
   // ----- the caster's later turns -----
-  const heldBy = token => all().filter(z => z.tokenId === token.id);
+  const heldBy = token => all().filter(z => z.tokenId === token.id && !z.of);
   // moved to a place; ram: a creature it is rolled into meets it at once, and it stops there
   function shift(z, to, ram) {
     z.at = { x: to.x, y: to.y, z: to.z || 0 };
-    if (!ram) return "";
+    if (!ram) return catchFire(z.map);
     const g = api.scale(z.map), ball = { ...z.area, kind: "cube", size: 5 }, hits = api.bodies(z.map).filter(t => covers(z, t, t, ball)).slice(0, 1);
     if (!hits.length) return "";
     const said = meet(z, hits, "ram"), t = hits[0], c = caster(z) || z.at, dx = (c.x - t.x) * g.fx, dy = (c.y - t.y) * g.fy, d = Math.hypot(dx, dy) || 1, back = 2.5 * ((t.size || 1) + 1);
     z.at = { ...z.at, x: t.x + Math.round(dx / d) * back / g.fx, y: t.y + Math.round(dy / d) * back / g.fy }; // (it stops beside the one it struck)
-    return said;
+    return [said, catchFire(z.map)].filter(Boolean).join(" ");
   }
 
   // ----- its end -----
@@ -300,7 +387,7 @@ function create(api) {
   const fightOver = map => { for (const z of all().filter(z => z.map === map)) end(z, "the fight is over"); };
   // after every action: one whose caster has left the game goes with it, and one that lies around the caster goes along to another map
   function tidy() {
-    for (const z of all()) { const t = caster(z); if (!t && z.area && z.area.from === "self") end(z, "its caster is gone"); else if (t && t.map !== z.map && (!z.area || z.area.from === "self")) z.map = t.map; }
+    for (const z of all()) { const t = caster(z); if (z.bound && !(t && api.awake(t))) { end(z, "its caster is down"); continue; } if (!t && z.area && z.area.from === "self") end(z, "its caster is gone"); else if (t && t.map !== z.map && (!z.area || z.area.from === "self")) z.map = t.map; }
   }
 
   // ----- what a screen draws -----
@@ -309,11 +396,12 @@ function create(api) {
     return all().filter(z => z.area).flatMap(z => {
       const g = api.scale(z.map); if (!g) return [];
       const r = rule(z), o = origin(z, g), out = Zones.outlines(z.area, o, z.area.kind === "line" ? toward(z, o) : null, r), tidyRing = p => p.map(q => [Math.round(q.x / g.fx * 1e5) / 1e5, Math.round(q.y / g.fy * 1e5) / 1e5]);
+      if (!out.rings.length) return []; // (broken to the last piece: only the concentration is left)
       if (!shown(z, [{ x: o.x / g.fx, y: o.y / g.fy }, ...out.rings.flat().map(p => ({ x: p.x / g.fx, y: p.y / g.fy }))], r)) return [];
-      return [{ id: z.id, map: z.map, name: z.name, look: r.look || "light", rings: out.rings.map(tidyRing), ...(out.hot ? { hot: out.hot.map(tidyRing) } : {}) }];
+      return [{ id: z.id, map: z.map, name: z.name, look: r.look || "light", rings: out.rings.map(tidyRing), ...(out.hot ? { hot: out.hot.map(tidyRing), ...(r.burns ? { burning: true } : {}) } : {}) }];
     });
   }
 
-  return { lay, meet, turn, walked, slow, stride, shuns, solids, veils, between, heldBy, held, stuck, retched, shift, end, ended, fightOver, tidy, view, all, on, rule, the, freed, touches };
+  return { lay, meet, turn, walked, slow, stride, shuns, solids, veils, between, heldBy, held, stuck, retched, shift, end, ended, fightOver, tidy, view, all, on, rule, the, freed, touches, pieces, batter, unmake, unmakeable, reaches, scorch, scorchOn, flammable };
 }
 module.exports = Object.freeze({ create });

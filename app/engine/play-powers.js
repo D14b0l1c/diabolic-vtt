@@ -382,7 +382,8 @@ function create(api) {
     const L = api.monsterL(), pack = api.packStats(t), out = [];
     if (pack) {
       // what the profile limits stays limited here: a power's uses and cost, a spell's points and the damage cap
-      for (const w of pack.powers || []) { const m = Moves.fromPower(w); if (m) out.push({ ...m, power: w.name }); }
+      const walls = pack.spells ? [] : api.wallMoves ? api.wallMoves(t, pack) : []; out.push(...walls);
+      for (const w of pack.powers || []) { const m = walls.some(x => x.own && x.own === w.name) ? null : Moves.fromPower(w); if (m) out.push({ ...m, power: w.name }); }
       if (pack.spells) for (const s of pack.spells.list || []) { const m = api.spellMove(s.name, pack.spells.dc); if (m) out.push({ ...m, cast: s.name, ...(pack.spells.cap !== undefined ? { cap: pack.spells.cap } : {}) }); }
     } else {
       if (api.villainMoves) out.push(...api.villainMoves(t)); // a villain: what the Essences of his summoning give him
@@ -401,6 +402,7 @@ function create(api) {
     const grid = api.grid(t.map);
     const heroes = tokensOn(t.map).filter(k => !k.hidden && api.heroSheetOf(k) && api.heroSheetOf(k).hp > 0 && api.clear(t, k)).sort((a, b) => api.feet(t, a, grid) - api.feet(t, b, grid));
     const reached = m => {
+      if (m.wall) { const at = api.walled(t, m); return { move: at ? { ...m, shape: at.area } : m, targets: at ? at.heroes : [], foes: [], whole: true, aim: at ? at.aim : null }; }
       // a shape of its own: where it is put decides who is in it; else everybody within its range
       const at = m.shape && api.placed ? api.placed(t, m.shape, m.range) : null;
       if (m.shape && api.placed && !at) return { move: m, targets: [] };
@@ -408,7 +410,7 @@ function create(api) {
       return { move: m, targets: list.filter(k => !(m.cond && !m.dice && (k.conds || []).includes(m.cond))), foes: at ? at.foes : [], whole: !!at, aim: at ? at.aim : null };
     };
     const used = t.usedMoves || [], round = (S().moveRound = S().moveRound || {});
-    const usable = movesOf(t).filter(m => m.dc && (m.dice || m.cond) && !(m.zone && api.holding(t)) && !(m.once && !m.power && used.includes(m.name)) && round[m.name] !== it.round && (!(m.power || m.cast) || api.pay(t, m, true) !== null))
+    const usable = movesOf(t).filter(m => m.dc && (m.dice || m.cond || m.wall) && !(m.zone && api.holding(t)) && !(m.once && !m.power && used.includes(m.name)) && round[m.name] !== it.round && (!(m.power || m.cast) || api.pay(t, m, true) !== null))
       .map(reached).filter(x => x.targets.length);
     // a limited move is used when it can be; the others every other round, so ordinary attacks still happen
     const pick = usable.find(x => x.move.once) || (it.round % 2 === 0 ? usable[0] : null);
@@ -426,7 +428,7 @@ function create(api) {
     S().moveRound[move.name] = it.round;
     if (api.moveUsed) api.moveUsed(t, move);
     const then = !!(api.packStats(t) || {}).powersWithAttacks || !!(api.alsoAttacks && api.alsoAttacks(t)); // this creature still attacks after its power
-    S().monsterMove = { map, tokenId: t.id, move, then, ...(move.zone ? { aim: { x: aim.x, y: aim.y, z: aim.z } } : {}), queue: move.zone ? [] : targets.map(k => k.sheetId), foes: move.zone ? [] : foes.map(k => k.id), amount: move.parts ? move.parts.map(p => ({ type: p.type, amount: eased(p.dice) })) : move.dice ? eased(move.dice) : 0, lines: [], counter: !!move.spell };
+    S().monsterMove = { map, tokenId: t.id, move, then, ...(move.zone ? { aim: { x: aim.x, y: aim.y, z: aim.z } } : {}), ...(!move.zone && /fire/i.test([move.type, ...(move.parts || []).map(p => p.type)].join()) ? (aim ? { spot: { x: aim.x, y: aim.y, z: aim.z, tall: aim.tall } } : { burnt: targets.map(k => k.sheetId) }) : {}), queue: move.zone ? [] : targets.map(k => k.sheetId), foes: move.zone ? [] : foes.map(k => k.id), amount: move.parts ? move.parts.map(p => ({ type: p.type, amount: eased(p.dice) })) : move.dice ? eased(move.dice) : 0, lines: [], counter: !!move.spell };
     api.say(`${api.capital(api.spoken(t))} uses ${move.name}!`, map);
     return runMove();
   }
@@ -459,6 +461,7 @@ function create(api) {
       }
       turn.lines.push(suffer(sh, token, turn.move, result, turn.amount));
     }
+    if (!turn.move.zone && /fire/i.test([turn.move.type, ...(turn.move.parts || []).map(p => p.type)].join())) api.scorch(t, turn.move, turn.spot, (turn.burnt || []).map(id => S().tokens.find(x => x.sheetId === id && x.map === turn.map)).filter(Boolean)); // (webs it touches catch fire)
     delete S().monsterMove;
     if (!turn.then) return api.monsterDone(turn.map, it, o, turn.lines.join(" "));
     if (turn.lines.length) api.say(turn.lines.join(" "), turn.map);
