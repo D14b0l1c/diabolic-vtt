@@ -2,6 +2,8 @@
 
 The cards and art in this folder were made and posted by **[Dungeon Masters Lair](https://www.instagram.com/dungeonmasterslair/)** and belong to them. Like everything in this creator's folder they are included with permission and are not under Diabolic VTT's own licenses: see [LICENSE.md](../LICENSE.md).
 
+Find Dungeon Masters Lair: [Instagram](https://www.instagram.com/dungeonmasterslair/) · [DMs Guild](https://www.dmsguild.com/en/browse?author=%22dungeonmasters%20lair%22) · [All their links](https://linktr.ee/dungeonmasterslair). If you like their work, support them there.
+
 These are smaller web copies, at most 900 pixels wide. Nothing was cropped, covered or drawn over. The full-size pictures are in the original posts.
 
 | Name | Pictures | Made by | Original post |
