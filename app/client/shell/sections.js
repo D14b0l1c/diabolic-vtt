@@ -103,9 +103,11 @@
       el("h2", { text: "Make something" }), el("p", { class: "hint", text: "Campaigns, maps, heroes, monsters and homebrew are made in Create, with or without a game." }), el("p", {}, el("a", { href: "#create", text: "Go to Create" })));
     // ----- Play -----
     const tv = el("a", { id: "uiTv", href: tvLink(win.location.pathname, ""), target: "_blank", rel: "noopener", text: "Open the game on this screen as a TV" });
+    // the open game's backups, one press away on its DM's screen: the game opens at its Settings tab with the backups in view
+    const backupsLine = el("p", { id: "uiBackupsLine", hidden: true }, button("Back up or restore the open game", () => goOn({ tab: "settings", show: "#gameBackups" }), { id: "uiBackups" }));
     const play = el("section", { class: "ui-part", "data-ui-view": "play" }, el("h2", { text: "A screen that only watches" }),
       el("p", { class: "hint", text: "For a TV or a second screen at the table: it shows the map and the story, and has no hero. It opens in a new tab." }), el("p", {}, tv),
-      el("h2", { text: "Players and backups" }), el("p", { class: "hint", id: "uiInGame", text: "Who is in a game is shown in the game itself: Menu, then Characters. A game's backups (back up now, restore, save as a file) are in the game too, for its DM: Menu, then Settings." }));
+      el("h2", { text: "Players and backups" }), el("p", { class: "hint", id: "uiInGame", text: "Who is in a game is shown in the game itself: Menu, then Characters. A game's backups (back up now, restore, save as a file) are kept with the game, for its DM: Menu, then Settings. On the screen of the open game's DM a button here leads straight to them." }), backupsLine);
     // ----- Create -----
     const campaigns = button("Open campaigns", () => { if (dash.hidden) { wantCreate = true; dmButton.click(); } else tab("create").click(); }, { id: "uiCampaigns", class: "go" });
     const off = () => el("p", { class: "hint ui-off", text: "Not switched on on this server." });
@@ -179,7 +181,13 @@
       const now = doc.body.classList.contains("dm") && win.Dashboard && win.Dashboard.running && win.Dashboard.running();
       if (now && now.id) try { win.localStorage.setItem(DM_OF, now.id); } catch {}
     }).observe(doc.body, { attributes: true, attributeFilter: ["class"] });
-    function goOn() {
+    const mineId = () => {
+      let keys = null; try { keys = JSON.parse(win.localStorage.getItem("dvtt-game-keys") || "{}"); } catch {}
+      let was = ""; try { was = win.localStorage.getItem(DM_OF) || ""; } catch {}
+      return straightIn(openGame, keys, was);
+    };
+    function goOn(at) {
+      if (at && win.UiTable && win.UiTable.open) win.UiTable.open(at.tab, at.show);
       let keys = null; try { keys = JSON.parse(win.localStorage.getItem("dvtt-game-keys") || "{}"); } catch {}
       let was = ""; try { was = win.localStorage.getItem(DM_OF) || ""; } catch {}
       const id = straightIn(openGame, keys, was), mine = () => [...gamesList.querySelectorAll("[data-resume]")].find(b => b.dataset.resume === id);
@@ -196,7 +204,7 @@
       const ask = async (url, headers) => { try { const r = await win.fetch(url, { headers }); return r.ok ? await r.json() : null; } catch { return null; } };
       const h = {}; try { const pass = win.sessionStorage.getItem("dvtt-dm-key"); if (pass) h["x-dm-key"] = pass; } catch {}
       const [running, list] = await Promise.all([ask("/api/games/running"), ask("/api/games", h)]), games = (list && list.games) || [];
-      openGame = running; const line = continueLine(running, games); cont.textContent = line.text; contGo.textContent = line.button;
+      openGame = running; const line = continueLine(running, games); cont.textContent = line.text; contGo.textContent = line.button; backupsLine.hidden = !mineId();
       const some = lately(games);
       latelyList.replaceChildren(...some.map(g => el("li", {}, el("span", { class: "ui-name", text: g.name }), el("span", { class: "hint ui-note", text: g.note }))));
       latelyBox.hidden = !some.length;

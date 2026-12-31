@@ -55,6 +55,9 @@
     return { get on() { return on; } };
   }
 
+  // Asked from the first screen before the game is open: which tab, and what in it, to show when it opens.
+  let want = null;
+  const open = (tab, show) => { want = TABS.some(t => t.id === tab) ? { tab, show: moved().includes(show) ? show : "" } : null; return !!want; };
   function start(doc, win) {
     tv(doc, win);
     const $ = s => doc.querySelector(s), bar = $("#tabs"), aside = bar && bar.closest("aside");
@@ -87,9 +90,22 @@
         if (t.empty) { const p = doc.createElement("p"); p.className = "hint ui-added"; p.textContent = t.empty; pages[t.id].append(p); }
       }
     }
-    new win.MutationObserver(build).observe(doc.body, { attributes: true, attributeFilter: ["class"] });
-    build();
+    // what Play asked to have open when the game opens (the open game's backups): done once, on the DM's screen
+    function bring() {
+      if (!done || !want || !doc.body.classList.contains("dm") || $("#app").hidden) return;
+      const { tab, show } = want, panel = show && $(show); want = null;
+      win.showTab(tab);
+      // the menu is brought out where it is put away: the drawer on a phone, the folded menu on a wide screen (the page's own buttons)
+      const shown = e => e && !e.hidden && e.getClientRects().length > 0, body = doc.body;
+      if (shown($("#menuShow"))) $("#menuShow").click();
+      if (!body.classList.contains("drawer-open") && shown($("#drawerBtn"))) $("#drawerBtn").click();
+      if (panel) { if ("open" in panel) panel.open = true; if (panel.scrollIntoView) panel.scrollIntoView({ block: "start" }); const first = panel.querySelector("summary, button"); if (first) first.focus(); }
+    }
+    const both = () => { build(); bring(); };
+    new win.MutationObserver(both).observe(doc.body, { attributes: true, attributeFilter: ["class"] });
+    new win.MutationObserver(both).observe($("#app"), { attributes: true, attributeFilter: ["hidden"] });
+    both();
     return { build, get done() { return done; } };
   }
-  return Object.freeze({ TABS, moved, isTv, readTime, start });
+  return Object.freeze({ TABS, moved, isTv, readTime, open, start });
 });

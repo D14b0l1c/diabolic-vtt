@@ -44,3 +44,14 @@ test("a story card stays on the TV as long as reading it aloud takes: at least 1
   assert.ok(Table.readTime(words(100)) > Table.readTime(words(40)));
   assert.equal(Table.readTime(words(5000)), 90000);
 });
+
+test("Play can ask for the open game's backups: a tab of the DM's and a panel that was moved into it, nothing else", () => {
+  const code = file("shell/table.js"), sections = file("shell/sections.js");
+  assert.equal(Table.open("settings", "#gameBackups"), true);
+  assert.equal(Table.open("library", "#somethingElse"), true, "an unknown panel only opens the tab");
+  for (const tab of ["map", "chat", "", null]) assert.equal(Table.open(tab, "#gameBackups"), false, String(tab));
+  assert.ok(Table.moved().includes("#gameBackups"));
+  assert.match(code, /!doc\.body\.classList\.contains\("dm"\) \|\| \$\("#app"\)\.hidden\) return;/, "only on the DM's screen, once the game is open");
+  assert.match(sections, /goOn\(\{ tab: "settings", show: "#gameBackups" \}\)/, "Play's button goes into the game by Continue's own way");
+  assert.match(sections, /backupsLine\.hidden = !mineId\(\)/, "shown only on the screen of the open game's DM");
+});

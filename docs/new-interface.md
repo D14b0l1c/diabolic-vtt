@@ -66,7 +66,7 @@ key shows **Leave** for four seconds. The page's own parts do the work: its **Ju
 and the DM's screen is never a TV. The old screens ignore `screen=tv`.
 
 Starting another game asks first, as before. Who is in a game and a game's backups need the DM's connection to that game, so
-they are in the game: who is online under Characters, the backups under Settings. The address names the section (`#play`), so a section can be linked.
+they are in the game: who is online under Characters, the backups under Settings. On the screen of the open game's DM, Play has **Back up or restore the open game**: it goes into the game as Continue does and opens the Settings tab at the backups (the server gives them only to the DM's connection, so they cannot be listed on the first screen itself). The address names the section (`#play`), so a section can be linked.
 
 ## When you add a panel or a control
 
