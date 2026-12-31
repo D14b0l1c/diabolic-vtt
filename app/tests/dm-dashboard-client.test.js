@@ -156,3 +156,12 @@ test("a game just started stands in the list of saved games at once: the list is
   assert.match(shown, /refresh\(\)/, "the saved games are listed again, or the new game is missing until the page is loaded again");
   assert.match(shown, /running = \{ \.\.\.running, \.\.\.now \}/, "what the page knows of the new game (its code, its kind) is kept over the reading");
 });
+
+test("Join as DM puts the player's choice away, so that it does not stay above the DM's dashboard", () => {
+  const play = app.slice(app.indexOf("const Play = (() => {"), app.indexOf("})();", app.indexOf("const Play = (() => {")));
+  assert.match(play, /function close\(\) \{ if \(busy\) return false; if \(!box\.hidden\) \{ say\(""\); show\(""\); \} return true; \}/, "the choice and what it said are put away, but not while a game is being made");
+  assert.match(play, /return \{ open, close, /);
+  const buttons = app.slice(app.indexOf('document.querySelectorAll("#join .row button[data-role]")'), app.indexOf("// Enter in the name or join code field"));
+  assert.match(buttons, /b\.dataset\.role === "dm" && typeof Play === "object" && !Play\.close\(\)\) return;/, "the DM's button closes it first, and waits while a player's game is being made");
+  assert.match(buttons, /joinButton\(b\.dataset\.role, false\)/);
+});
