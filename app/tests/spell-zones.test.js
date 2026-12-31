@@ -4,7 +4,7 @@
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { HALL, room } = require("./darkness-kit.js");
+const { HALL, envelope, room, seg } = require("./darkness-kit.js");
 const { table, make } = require("./spell-table-kit.js");
 
 const ALL = { concurrency: 2 };
@@ -198,6 +198,29 @@ test("a wall that ends in the middle of the last square before the edge leaves n
   const ys = zones(f)[0].rings[0].map(p => p[1]); assert.ok(Math.abs(Math.min(...ys) - 0.025) < 1e-6 && Math.max(...ys) > 0.999, "from half a square under the edge to the other edge: " + ys);
   for (let i = 0; i < 3; i++) { await play(f, "Mage"); assert.ok(f.token("Mage").x > 0.38, "round " + (i + 1) + ": it stays behind the wall, at " + f.token("Mage").x + ", " + f.token("Mage").y); }
   assert.deepEqual([f.hero("Hero A").hp, f.hero("Hero B").hp], [80, 90], "and reaches nobody");
+});
+
+test("a monster does not go out of a sealed way out and in again round the end of a wall", ALL, async t => {
+  // the room ends at 0.1, with an open mouth from 0.4 to 0.6 that nobody leaves by while a monster lives
+  const mouth = envelope(HALL, { walls: [seg(0.1, 0, 0.1, 0.4), seg(0.1, 0.6, 0.1, 1)], doors: [{ ...seg(0.1, 0.4, 0.1, 0.6), state: "open", exitSealed: true }] }, { doorIds: ["mouth"] });
+  for (const size of [1, 2]) {
+    const f = await table(t, { walls: mouth, hero: { ...MAGE, ...HUGE }, d20: 12 });
+    await summon(f, "ogre", "Ogre", size === 1 ? 0.225 : 0.25, size === 1 ? 0.375 : 0.35); await f.as({ type: "update", id: f.id("Ogre"), size });
+    await f.put("Hero A", 0.225, 0.725); await f.put("Hero B", 0.275, 0.775); await f.fight();
+    // from a hair inside the mouth to the far edge
+    await f.cast("Cast Wall of Force", "Hero A", { at: { x: 0.602, y: 0.5 }, how: { form: "line", turn: 0, side: 1, long: 100 } });
+    const xs = zones(f)[0].rings[0].map(p => p[0]); assert.ok(Math.min(...xs) > 0.1 && Math.min(...xs) < 0.11 && Math.max(...xs) > 0.975, "" + xs);
+    for (let i = 0; i < 4; i++) { await play(f, "Ogre"); const o = f.token("Ogre"); assert.ok(o.x > 0.1 && o.y < 0.5, `size ${size}, round ${i + 1}: ${o.x}, ${o.y}`); }
+  }
+});
+
+test("the sealed way out does not bring back a low wall that a flying monster passes over", ALL, async t => {
+  const pts = (l, top, r, b) => [[l, top], [r, top], [r, b], [l, b]].map(([x, y]) => ({ x, y }));
+  const hall = { ...envelope(HALL, { walls: [seg(0.5, 0.6, 0.5, 1), { ...seg(0.5, 0.7, 1, 0.7), height: 3 }], doors: [{ ...seg(0.5, 0.4, 0.5, 0.6), state: "open", exitSealed: true }] }, { doorIds: ["mouth"] }),
+    terrain: [{ points: pts(0, 0, 0.1, 0.1), difficultTerrain: false, obscured: false, hazard: false, elevation: 10, underFt: 9, levelId: "ledge" }] };
+  const f = await table(t, { walls: hall, hero: { ...MAGE, ...HUGE }, d20: 12 });
+  await summon(f, "ogre", "Ogre", 0.725, 0.825); await f.put("Hero B", 0.225, 0.625); await f.as({ type: "tokenFly", id: f.id("Ogre"), feet: 10, held: true }); await f.fight();
+  await play(f, "Ogre"); assert.ok(f.token("Ogre").y < 0.7, "over the wall: " + f.token("Ogre").x + ", " + f.token("Ogre").y);
 });
 
 test("a fight that is won ends what was cast for it, and a new campaign starts without any", ALL, async t => {

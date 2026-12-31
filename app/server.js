@@ -4269,7 +4269,14 @@ function sealedMove(t,to){
   exitSealReturn(t,ctx,door);
   return LairExitSeal.MESSAGE;
 }
-function sealedDepartures(heroes,destination){
+// a walk to this place that keeps to the sealed room: whether a step leaves it (LairExitSeal.outward)
+function sealKeeps(t,target){
+  const ctx=exitSealContext(t.map),size=Math.max(1,within(t.size,0.5,6,1));
+  const config=ctx&&typeof levelWalls==="function"?levelWalls(ctx.config,t):ctx?.config; // only the walls at its height, as for any step (wallBlocker)
+  return ctx?.grid?(from,to)=>{try{return LairExitSeal.outward(config,ctx.grid,size,from,to,target);}catch{return false;}}:()=>false;
+}
+// asking: only whether the seal holds them (the list of the ways out asks at every look); nobody tried to leave, so nobody is told
+function sealedDepartures(heroes,destination,asking){
   if(typeof LairExitSeal==="undefined")return false;
   const blocked=[];
   for(const sh of heroes){
@@ -4279,7 +4286,7 @@ function sealedDepartures(heroes,destination){
   }
   for(const sh of blocked){
     const recipients=[...new Set([sh.owner,...[...clients].filter(c=>!c.dm&&doorHero(c)===sh).map(c=>c.name)].filter(Boolean))];
-    if(recipients.length)chat({sys:true,to:recipients,text:LairExitSeal.MESSAGE});
+    if(recipients.length&&!asking)chat({sys:true,to:recipients,text:LairExitSeal.MESSAGE});
   }
   return blocked.length>0;
 }
@@ -5523,11 +5530,11 @@ function pathTo(t, target, reach, squares, grid, ...how) {
 }
 function walkTo(t, target, reach, squares, grid, shuns, anyway, lined, clearWay) { // lined: only a square it can strike from will do; clearWay: over free squares only
   const others = anyway ? [] : state.tokens.filter(o => o.map === t.map && o !== t && !o.hidden && standing(o));
-  const wall = moveBlocker(t), onLine = wallLineAt(t, grid), leaves = wayOutAt(t, grid);
+  const wall = moveBlocker(t), onLine = wallLineAt(t, grid), leaves = wayOutAt(t, grid), out = typeof sealKeeps === "function" ? sealKeeps(t, target) : () => false;
   return EncounterPlay.walk({ from: t, grid, squares, near: target,
     done: at => EncounterPlay.feet(t.afloat || target.afloat ? { ...t, ...at } : { ...at, size: t.size }, target, grid) <= reach && (!lined || overLine({ ...t, ...at }, target)),
     free: at => !others.some(o => overlaps(at, t.size || 1, o, grid)) && !onLine(at),
-    blocked: (from, to) => leaves(to) || wall({ x: from.x, y: from.y }, to) || (!!shuns && shuns(from, to)) || (!!clearWay && others.some(o => overlaps(to, t.size || 1, o, grid))) });
+    blocked: (from, to) => leaves(to) || wall({ x: from.x, y: from.y }, to) || out(from, to) || (!!shuns && shuns(from, to)) || (!!clearWay && others.some(o => overlaps(to, t.size || 1, o, grid))) });
 }
 // The squares of this turn's walk on the whole way round the walls to the first of these heroes it can get to. That way may
 // lead away from them at first. null: there is no way to any of them; []: there is one, and no square to stop on now.
@@ -11577,7 +11584,7 @@ function playerExitsFor(ctx) {
     if (exit.after && !((state.ending || {}).done || []).includes(exit.after)) continue;
     let map = exit.to;
     if (exit.closed && (exitDoor(exit.to, exit.closed.door) || {}).state === "closed") map = exit.closed.to;
-    const sealed = typeof sealedDepartures === "function" && sealedDepartures([ctx.hero], map);
+    const sealed = typeof sealedDepartures === "function" && sealedDepartures([ctx.hero], map, true);
     if (sealed && !exit.door) continue;
     const waits = typeof storyLocked === "function" ? storyLocked(exit.map, exit.door) : "", door = exit.door && exitDoor(exit.map, exit.door);
     const shut = waits || (sealed ? LairExitSeal.MESSAGE : door && door.state !== "open" ? (door.locked ? "This door is locked." : "The door is closed. Open it first.") : "");
@@ -11600,7 +11607,7 @@ function walkRoute(t, goal, near, every, strict) {
   const inside = ([c, r]) => { const p = mid([c, r]); return p.x > 0 && p.x < 1 && p.y > 0 && p.y < 1; }, key = ([c, r]) => c + "," + r;
   // (a wall between two squares is worked out once for a walk, whichever of the passes below asks; and a pass looks at no
   // more than WALK_SQUARES squares, so a place that cannot be walked to is refused quickly)
-  const wall = moveBlocker(t), walls = new Map(), start = cellOf(t), end = cellOf(goal);
+  const shut = moveBlocker(t), out = isFoeToken(t) && typeof sealKeeps === "function" ? sealKeeps(t, goal) : null, wall = out ? (a, b) => shut(a, b) || out(a, b) : shut, walls = new Map(), start = cellOf(t), end = cellOf(goal);
   const blocked = (a, b) => { const k = a.x + "," + a.y + ">" + b.x + "," + b.y; if (!walls.has(k)) walls.set(k, wall(a, b)); return walls.get(k); };
   // a friend's square is walked through and never stopped on (pals: the heroes' own squares, for a hero that walks)
   const friend = o => !!t.sheetId && !!o.sheetId && !isFoeToken(o), pals = new Set(state.tokens.filter(o => o !== t && o.map === t.map && !o.hidden && !o.down && friend(o)).map(o => key(cellOf(o))));

@@ -1,7 +1,7 @@
 "use strict";
-const test=require("node:test"),assert=require("node:assert/strict"),fs=require("node:fs");
+const test=require("node:test"),assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path");
 const {DM,HALL,OTHER,seg,envelope,fixture}=require("./darkness-kit");
-const {fetchTimed:fetch}=require("./server-test-kit");
+const {fetchTimed:fetch,actionHeaders}=require("./server-test-kit");
 const {MESSAGE}=require("../engine/lair-exit-seal");
 const setup=(door={state:"open"})=>envelope(HALL,{doors:[{...seg(.5,.4,.5,.6),exitSealed:true,...door}]},{doorIds:["private-exit"]});
 const hero=s=>s.state().tokens.find(t=>t.name==="Hero A");
@@ -31,6 +31,17 @@ test("hidden living foes stop a crossing and room departure, even after initiati
  await f.dm({type:"update",id:foe.id,hp:0});
  await f.dm({type:"room",id:"hero-00a",url:OTHER});await f.sync(one,two,f.watcher);
  assert.equal(f.watcher.state().sheets.find(s=>s.id==="hero-00a").room,OTHER);
+});
+test("the seal speaks to a hero who tries to leave, never while the hero only plays on",async t=>{
+ const f=await fixture(t,{configuration:setup()});
+ const pack=path.join(f.data,"..","content","content");fs.mkdirSync(pack,{recursive:true});
+ fs.writeFileSync(path.join(pack,"map-exits.json"),JSON.stringify({version:1,exits:[{map:"00 Start",name:"Mouth",area:[.9,.4,1,.6],to:"01 Other"}]}));
+ await f.dm({type:"add",map:HALL,name:"Guard",kind:"monster",hpMax:100,x:.8,y:.8});
+ const {one}=await f.players(),look=await fetch(f.base+"/api/action",{method:"POST",headers:await actionHeaders(f.base,"player","Player One"),body:JSON.stringify({who:"Player One",role:"player",connection:one.id,type:"fightCard",targetId:hero(one).id})});
+ assert.equal(look.status,200);
+ for(const x of [.275,.325,.275])await f.action({type:"move",id:hero(one).id,x,y:.525},"Player One","player");
+ await f.sync(one,f.watcher);assert.ok(!one.said(MESSAGE));
+ await f.dm({type:"room",id:"hero-00a",url:OTHER});await f.sync(one,f.watcher);assert.ok(one.said(MESSAGE));
 });
 test("unknown HP remains uncleared, removal clears it, and an ordinary door is not sealed",async t=>{
  const f=await fixture(t,{configuration:setup()});
