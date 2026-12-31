@@ -65,12 +65,15 @@ test("Home lists the games played last, three at most, and never changes the lis
   assert.equal(Sections.localDay("not a time"), "not a time"); assert.equal(Sections.localDay(""), "");
   assert.doesNotMatch(file("shell/sections.js"), /lastPlayedAt\.slice\(0, 10\)/, "never the UTC day cut from the text");
   assert.equal(JSON.stringify(games), was); assert.deepEqual(Sections.lately(null), []);
+  // a session in which a campaign is made is not a game that was played
+  assert.deepEqual(Sections.lately([{ id: "c", name: "Making", mode: "authoring", lastPlayedAt: "2026-12-31" }, { id: "b", name: "B" }]).map(g => g.id), ["b"]);
+  assert.match(file("shell/sections.js"), /campaignPage\.hidden = !\(running && running\.campaignPage\)/, "the campaigns' own page is offered where the server has it");
 });
 
 test("the TV's link joins as a player called TV and carries only a clean code", () => {
-  assert.equal(Sections.tvLink("/", ""), "/?join=player&name=TV");
-  assert.equal(Sections.tvLink("/", "abc234"), "/?join=player&name=TV&code=ABC234");
-  assert.equal(Sections.tvLink("/vtt/", "ab c&x=1\"<"), "/vtt/?join=player&name=TV&code=ABCX1");
+  assert.equal(Sections.tvLink("/", ""), "/?join=player&name=TV&screen=tv");
+  assert.equal(Sections.tvLink("/", "abc234"), "/?join=player&name=TV&screen=tv&code=ABC234");
+  assert.equal(Sections.tvLink("/vtt/", "ab c&x=1\"<"), "/vtt/?join=player&name=TV&screen=tv&code=ABCX1");
 });
 
 test("the sections move what the first screen has and name only things that are there", () => {

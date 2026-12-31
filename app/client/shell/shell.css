@@ -190,3 +190,20 @@ body.ui-new #join .ui-part .ui-search input { min-height: 40px; padding: 6px 12p
 body.ui-new aside .ui-tab > h3.ui-added:has(+ [hidden]) { display: none; }
 body.ui-new.dm #tabs button { padding: 6px 2px; }
 body.ui-new aside .ui-tab > #settingsBox > summary { display: none; }
+
+/* ---------- the TV: a screen that only watches (shell/table.js) ---------- */
+body.ui-new.ui-tv #sidePanel, body.ui-new.ui-tv .panel-grip, body.ui-new.ui-tv #drawerBtn, body.ui-new.ui-tv #menuShow, body.ui-new.ui-tv #heroAsk,
+body.ui-new.ui-tv #dock button, body.ui-new.ui-tv #whereNow, body.ui-new.ui-tv #selInfo, body.ui-new.ui-tv #roomJump, body.ui-new.ui-tv #tellCard button, body.ui-new.ui-tv #initBar button, body.ui-new.ui-tv #initBar input { display: none !important; }
+body.ui-new.ui-tv #tellCard { width: min(1400px, 84vw); max-height: 92vh; }
+body.ui-new.ui-tv #tellCard h3, body.ui-new.ui-tv #tellCard .tell-words { font-size: max(var(--fs-display), 3.2vh); }
+body.ui-new.ui-tv #tellCard .tell-words { max-height: 60vh; }
+body.ui-new.ui-tv #initBar, body.ui-new.ui-tv #initBar .ini { font-size: max(var(--fs-title), 2.4vh); }
+body.ui-new.ui-tv #initBar .ini { padding: 4px 16px 4px 4px; gap: 8px; }
+body.ui-new.ui-tv #initBar .ini img, body.ui-new.ui-tv #initBar .ini .unk { width: 4.4vh; height: 4.4vh; }
+body.ui-new.ui-tv #initBar .ini.now { font-weight: 700; }
+body.ui-new.ui-tv #stageCol { flex: 1 1 100%; max-width: none; }
+body.ui-new.ui-tv #dock { min-height: 0; padding: 0; justify-content: center; }
+body.ui-new.ui-tv #turn { font-size: var(--fs-title); padding: 10px 24px; text-align: center; }
+body.ui-new.ui-tv #board { cursor: none; }
+body.ui-new #uiTvOut { position: fixed; right: 12px; top: 12px; z-index: 60; display: flex; align-items: center; gap: 8px; padding: 6px 10px; background: var(--overlay); border: 1px solid var(--line); border-radius: var(--radius); color: var(--dim); font-size: var(--fs-body); }
+body.ui-new #uiTvOut[hidden] { display: none; }
