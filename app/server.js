@@ -15871,7 +15871,7 @@ function creatorAway(req, res, url, p, rec) {
     guard(() => { still(); return json(200, fn(input)); });
   });
   const get = fn => req.method === "GET" ? guard(() => json(200, fn())) : refuse(405, "METHOD_NOT_ALLOWED", "Use GET.");
-  const saved = () => (gameStates.exists(rec.id) && gameStates.peek(rec.id)) || {}, tokens = () => (Array.isArray(saved().tokens) ? saved().tokens : []).filter(t => t && typeof t === "object");
+  const saved = () => gameStates.peek(rec.id) || {}, tokens = () => (Array.isArray(saved().tokens) ? saved().tokens : []).filter(t => t && typeof t === "object");
   if (p === "/api/creator") return get(() => ({
     campaign: Creator.getSettings(dir, unwritten), creatures: Creator.listCreatures(dir), pictures: Creator.listPictures(dir), handouts: Creator.listHandouts(dir), events: Creator.listEvents(dir),
     goals: Creator.listGoals(dir), rules: Creator.listRules(dir), ruleForm: Creator.RULE_FORM, maps: awayMaps(dir, library.gameDir(rec)), away: true, placed: tokens().filter(t => t.kind === "monster" || t.kind === "npc").length,

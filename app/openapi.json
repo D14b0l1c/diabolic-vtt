@@ -11739,6 +11739,10 @@
                       "play",
                       "authoring"
                     ]
+                  },
+                  "open": {
+                    "type": "boolean",
+                    "description": "`false` with `mode: \"authoring\"` makes the Create session without opening it: the open game goes on (needs `BUILDERS=1`; 400 with `mode: \"play\"`). The answer is 201 `{game, open: false, dmKey?}`."
                   }
                 },
                 "required": [
@@ -14759,7 +14763,113 @@
             }
           }
         },
-        "x-auth-need": "dm"
+        "x-auth-need": "dm",
+        "description": "With `?session=<id>` (and on every other `/api/creator/...` route but materials, improvised and library, which answer 409 `NEEDS_TABLE`) the work is done on a Create session that is not the open game: needs `BUILDERS=1`, the right to use the dashboard and the session's key (`x-game-key`), never a player's screen. The open game and its screens are not touched. The answer then also has `away: true` and `placed`."
+      }
+    },
+    "/api/creator/file": {
+      "get": {
+        "tags": [
+          "Campaign Creator"
+        ],
+        "summary": "A picture or map file of a Create session that is not the open game",
+        "security": [
+          {
+            "dmConnection": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The file.",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "BAD_REQUEST or the reason the input was refused.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "DM_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "METHOD_NOT_ALLOWED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "NOT_AUTHORING: the running game has no copy of its campaign of its own (the server's first game). `TOOL_DISABLED`: that tool is switched off on this server.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: no such file or session. `BUILDERS_OFF`: the builders are off on this server.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-auth-need": "dm",
+        "parameters": [
+          {
+            "name": "at",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The file's address inside the campaign, as the Creator's lists give it (`/content/...`)."
+          },
+          {
+            "name": "session",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The Create session (`g-...`). Needs `BUILDERS=1`, the right to use the dashboard, and the session's key (`x-game-key`, or `gamekey` here, since a picture cannot send a header)."
+          },
+          {
+            "name": "gamekey",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
       }
     },
     "/api/creator/library": {
