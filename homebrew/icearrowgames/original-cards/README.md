@@ -2,6 +2,8 @@
 
 The cards and art in this folder were made and posted by **[Icearrow Games](https://www.instagram.com/icearrowgames/)** and belong to them. Like everything in this creator's folder they are included with permission and are not under Diabolic VTT's own licenses: see [LICENSE.md](../LICENSE.md).
 
+Find Icearrow Games: [Instagram](https://www.instagram.com/icearrowgames/) · TikTok @icearrowgames · [Patreon](https://www.patreon.com/Adventurers) · [All their links](https://allmylinks.com/icearrow-games). If you like their work, support them there.
+
 These are smaller web copies, at most 900 pixels wide. Nothing was cropped, covered or drawn over. The full-size pictures are in the original posts.
 
 The cards of Shatter Rune and The defender are not here, because their art is by another artist, Dean Spencer. Their posts are linked in the collection.

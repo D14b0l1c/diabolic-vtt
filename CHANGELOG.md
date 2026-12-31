@@ -8,7 +8,7 @@ Campaign packs have their own versions and notes in their folders under `campaig
 
 ### Added
 
-- **Community homebrew** ([collections](homebrew/README.md)): magic items, spells, creatures and more by Icearrow Games, Dungeon Masters Lair and The Forgotten Guild, included with their permission, as files for the Homebrew panel. Smaller copies of their original cards and art lie beside them. The work belongs to its creators.
+- **Community homebrew** ([collections](homebrew/README.md)): magic items, spells, creatures and more by Icearrow Games, Dungeon Masters Lair and The Forgotten Guild, included with their permission, as files for the Homebrew panel. Smaller copies of their original cards and art lie beside them. The work belongs to its creators. The front page, the collections page and the card pages say who each creator is and where to follow and support them.
 - **The creators' cards and art in the game** ([how](docs/workshop.md#the-creators-pictures)): under a homebrew entry in Find, on the DM's monster card and under an item a hero carries, always with the creator's name and the original post. The DM can show one to the players. The pictures come from the `homebrew` folder beside the server, which the compose files mount.
 
 ### Fixed
