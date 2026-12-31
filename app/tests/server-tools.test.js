@@ -73,7 +73,7 @@ const PLAY_ROUTES = [
   "GET /api/hero-preview", "POST /api/darkness-door", "POST /api/exit-seal", "POST /api/room-light-state",
   "GET /api/map-configuration", "GET /api/elevation-ground", "GET /api/local-ai/status", "POST /api/local-ai/test",
   "POST /api/local-ai/pull", "GET /api/auth/session", "POST /api/auth/login", "POST /api/auth/logout",
-  "GET+POST /api/auth/players", "GET+POST /api/auth/dms", "GET+POST /api/auth/sessions", "GET /api/games/running", "GET /api/join",
+  "GET+POST /api/auth/players", "GET+POST /api/auth/dms", "GET+POST /api/auth/sessions", "GET /api/games/running", "GET+POST /api/join",
   "GET /api/library/campaigns", "GET /api/games", "GET /api/games/{id}", "POST /api/games/{id}/rename",
   "POST /api/games/{id}/duplicate", "POST /api/games/{id}/delete", "POST /api/games/{id}/dm-key", "GET /api/library/validate",
   "GET /api/library/export", "POST /api/library/import", "GET /api/saved-heroes",
