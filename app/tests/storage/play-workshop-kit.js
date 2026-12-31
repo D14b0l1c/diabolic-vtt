@@ -70,8 +70,13 @@ async function host(t, { data, content, packs = "", env = ALL, protect = false }
   h.walls = async url => (await h.good("/api/map-configuration?map=" + encodeURIComponent(url))).configuration.vision.walls.length;
   await h.start(); return h;
 }
+// The first request to a server that has just started. On its first start the server makes the Workshop's database, and until that is
+// done it answers nothing: 0.3 s here, 21 s where each step of the database takes 0.4 s, as on a slow Windows disk. So it is given as
+// long as a start, like every other first request of this kit, and a failure says what the server printed.
 async function login(h) {
-  const r = await fetchTimed(h.s.base + "/api/auth/login", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ role: "dm", secret: PASS }) }); assert.equal(r.status, 200, await r.text());
+  const r = await fetchTimed(h.s.base + "/api/auth/login", { method: "POST", timeoutMs: START_GAME_MS, headers: { "content-type": "application/json" }, body: JSON.stringify({ role: "dm", secret: PASS }) })
+    .catch(e => { throw Error("The DM could not sign in (" + e.message + "). The server printed:\n" + h.s.output); });
+  assert.equal(r.status, 200, await r.text());
   return r.headers.getSetCookie().map(c => c.split(";")[0]).join("; ");
 }
 const screen = (h, query) => new Promise((done, failed) => {
