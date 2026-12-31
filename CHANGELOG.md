@@ -8,6 +8,8 @@ Campaign packs have their own versions and notes in their folders under `campaig
 
 ### Added
 
+- **Spells that stay on the map.** Moonbeam, Spirit Guardians, Cloudkill, Web, Entangle, Grease, Spike Growth, Sleet Storm, Stinking Cloud, Insect Plague, Incendiary Cloud, Black Tentacles, Flaming Sphere and Gust of Wind lie on the map for as long as they last. Every screen that can see them shows them, and they work on whoever enters them or starts or ends a turn in them, as each spell says. They slow, hide what is inside, are moved on later turns, and end with the concentration. Call Lightning and Sunbeam strike again on later turns without another slot.
+- **Walls.** Wall of Fire, Blade Barrier, Wall of Thorns, Wind Wall, Wall of Ice, Wall of Stone and Wall of Force are put on the map, turned, made shorter or bent into a ring before they are cast. Fire burns on the side the player picks; ice, stone and force let nobody through.
 - **Community homebrew** ([collections](homebrew/README.md)): magic items, spells, creatures and more by Icearrow Games, Dungeon Masters Lair and The Forgotten Guild, included with their permission, as files for the Homebrew panel. Smaller copies of their original cards and art lie beside them. The work belongs to its creators. The front page, the collections page and the card pages say who each creator is and where to follow and support them.
 
 ### Fixed

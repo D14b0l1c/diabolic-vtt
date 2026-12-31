@@ -10,9 +10,8 @@ const { harm, spellReach } = require("../engine/encounter-play.js");
 const Moves = require("../engine/monster-moves.js");
 const Options = require("../engine/class-options-2014.js");
 const SPELLS = require("../catalogs/srd-5.1/spells.json");
-const { HALL, fixture, room, sheet } = require("./darkness-kit.js");
-const { actionHeaders, fetchTimed } = require("./server-test-kit.js");
-const { diceEnv } = require("./seeded-dice.js");
+const { HALL, room, sheet } = require("./darkness-kit.js");
+const { table, WIZARD } = require("./spell-table-kit.js");
 
 const ALL = { concurrency: 2 };
 const spell = id => SPELLS.find(s => s.id === id);
@@ -66,43 +65,6 @@ test("the player's screen: the shape's outline, and a card that says who is caug
 });
 
 // ----- on a running server -----
-// A square is 0.05 wide. Hero A, the caster, stands at (0.225, 0.525); Hero B is put where a test wants it. Every d20 shows 3 (a
-// saving throw that fails), every d6 a 3, every d8 a 5.
-const WIZARD = { cls: "Wizard", level: 9, hp: 50, hpMax: 50, ac: 14, speed: 30, abil: { str: 10, dex: 14, con: 14, int: 18, wis: 10, cha: 10 },
-  spells: "Spell slots: four level 1, three level 2, three level 3, three level 4, one level 5. Fire Bolt, Burning Hands, Thunderwave, Sleep, Fireball, Lightning Bolt, Ice Storm, Cone of Cold, Web",
-  attacks: [{ name: "Longsword", hit: 20, dmg: "1d8+3 slashing" }, { name: "Longsword +1", hit: 20, dmg: "1d8+3 slashing" }] };
-async function table(t, { hero = WIZARD, other = {}, d20 = 3, walls = null, fight = true, build } = {}) {
-  const f = await fixture(t, { configuration: walls, env: diceEnv(1, { 20: d20, 6: 3, 8: 5 }) });
-  await f.dm({ type: "sheet", owner: "Player One", sheet: sheet("hero-00a", "Hero A", { ...hero, ...(build ? { build } : {}) }) });
-  await f.dm({ type: "sheet", owner: "Player Two", sheet: sheet("hero-00b", "Hero B", { level: 9, hp: 90, hpMax: 90, abil: { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 }, ...other }) });
-  f.one = await f.screen("player", "Player One", "hero-00a");
-  f.now = () => f.sync(f.watcher, f.one);
-  f.as = async a => { await f.dm({ map: HALL, ...a }); await f.now(); };
-  f.send = async a => {
-    const r = await fetchTimed(f.base + "/api/action", { method: "POST", headers: await actionHeaders(f.base, "player", "Player One"), body: JSON.stringify({ who: "Player One", role: "player", connection: f.one.id, ...a }) });
-    const out = r.status === 200 ? await r.json() : { status: r.status };
-    await f.now(); return out;
-  };
-  f.id = name => f.token(name).id;
-  f.card = async name => (await f.send({ type: "fightCard", targetId: f.id(name) })).card;
-  f.choice = async (label, name) => (await f.card(name)).choices.find(c => c.label === label);
-  f.key = async (label, name) => { const c = await f.choice(label, name); assert.ok(c && !c.off, `${label} at ${name}: ${c ? c.off : "not offered"}`); return c.key; };
-  f.aim = async (label, name, more) => { const r = await f.send({ type: "fightAim", targetId: f.id(name), key: await f.key(label, name), ...more }); assert.ok(r.aim, r.message); return r.aim; };
-  f.cast = async (label, name, more) => f.send({ type: "fightDo", targetId: f.id(name), key: await f.key(label, name), ...more });
-  f.hero = name => f.watcher.state().sheets.find(s => s.name === name);
-  f.monster = async (name, x, y, more = {}) => { await f.as({ type: "add", url: "", name, kind: "monster", x, y, hpMax: 900, ...more }); return f.token(name); };
-  f.lost = name => 900 - f.token(name).hp;
-  f.put = async (name, x, y) => { await f.move(name, x, y); await f.now(); };
-  f.lines = () => f.watcher.messages.filter(m => m.type === "chat").map(m => m.entry);
-  f.turn = async (name = "Hero A") => { const it = () => f.watcher.state().init[HALL]; const id = f.id(name); for (let i = 0; i < 14 && it().order[it().turn].tokenId !== id; i++) await f.as({ type: "initNext" }); assert.equal(it().order[it().turn].tokenId, id); };
-  f.again = async () => { await f.as({ type: "initNext" }); await f.turn(); };
-  await f.as({ type: "autoFight", on: false });
-  // the fight is started once its monsters stand where the test wants them
-  f.fight = async () => { await f.as({ type: "initRoll" }); await f.turn(); };
-  await f.now();
-  return f;
-}
-
 test("Fireball: everybody in the ball by one roll, each with its own save and defenses, friends too, nobody behind the wall", ALL, async t => {
   const f = await table(t);
   // four monsters round one place 45 feet away, one 35 feet from it, and a friend in the middle of them
@@ -187,6 +149,7 @@ test("a condition a monster can never have is not given to it by an area", ALL, 
   const f = await table(t);
   await f.monster("Goblin", 0.675, 0.525); await f.monster("Ghost", 0.675, 0.475); await f.fight(); // (a ghost is never restrained)
   await f.cast("Cast Web", "Goblin", { at: { id: f.id("Goblin") } });
+  await f.turn("Goblin"); await f.turn("Ghost"); // (webs catch whoever starts a turn in them: spell-zones.test.js)
   assert.deepEqual(["Goblin", "Ghost"].map(n => (f.token(n).conds || []).includes("restrained")), [true, false]);
 });
 
@@ -271,16 +234,16 @@ test("a monster's line takes the heroes in it and nobody beside it", ALL, async 
 });
 
 test("a condition from a spell loses one round for each turn, also when the DM steps back and forward again", ALL, async t => {
-  const f = await table(t);
+  const f = await table(t, { hero: { ...WIZARD, spells: WIZARD.spells + ", Hold Monster" } });
   await f.monster("Ogre", 0.625, 0.525); await f.put("Hero B", 0.225, 0.725); await f.fight();
-  await f.cast("Cast Web", "Ogre", { at: { id: f.id("Ogre") } });
-  assert.deepEqual(f.token("Ogre").conds, ["restrained"]);
+  await f.cast("Cast Hold Monster", "Ogre");
+  assert.deepEqual(f.token("Ogre").conds, ["paralyzed"]);
   const it = () => f.watcher.state().init[HALL];
   await f.turn("Ogre"); await f.as({ type: "initNext" }); // its turn ends: one round of the ten is gone, and it has failed its save
   const at = [it().turn, it().round];
   for (let i = 0; i < 12; i++) { await f.as({ type: "initPrev" }); await f.as({ type: "initNext" }); }
   assert.deepEqual([it().turn, it().round], at, "the same turn of the same round");
-  assert.deepEqual(f.token("Ogre").conds, ["restrained"], "twelve times back and forward took no round off it");
-  for (let i = 0; i < 12 && !f.lines().some(e => /no longer restrained/.test(e.text || "")); i++) { await f.turn("Ogre"); await f.as({ type: "initNext" }); }
+  assert.deepEqual(f.token("Ogre").conds, ["paralyzed"], "twelve times back and forward took no round off it");
+  for (let i = 0; i < 12 && !f.lines().some(e => /no longer paralyzed/.test(e.text || "")); i++) { await f.turn("Ogre"); await f.as({ type: "initNext" }); }
   assert.equal(it().round, 11, "ten turns of its own end it");
 });

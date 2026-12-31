@@ -30880,6 +30880,35 @@
             "items": {
               "type": "string"
             }
+          },
+          "how": {
+            "type": "object",
+            "description": "The shape of a wall, as `aim.how` and each entry of `aim.tune` give it. Without it the game takes the shape that catches the most enemies and the fewest friends.",
+            "properties": {
+              "form": {
+                "type": "string",
+                "enum": [
+                  "line",
+                  "ring"
+                ]
+              },
+              "turn": {
+                "type": "number",
+                "description": "Degrees from the map's left-to-right line."
+              },
+              "side": {
+                "type": "number",
+                "enum": [
+                  1,
+                  -1
+                ],
+                "description": "The side that burns."
+              },
+              "long": {
+                "type": "number",
+                "description": "Feet: the length, or the width across of a ring."
+              }
+            }
           }
         },
         "required": [
@@ -30932,6 +30961,35 @@
             "description": "Token ids: who gets a help that several share. Without it the target and the worst hurt.",
             "items": {
               "type": "string"
+            }
+          },
+          "how": {
+            "type": "object",
+            "description": "The shape of a wall, as `aim.how` and each entry of `aim.tune` give it. Without it the game takes the shape that catches the most enemies and the fewest friends.",
+            "properties": {
+              "form": {
+                "type": "string",
+                "enum": [
+                  "line",
+                  "ring"
+                ]
+              },
+              "turn": {
+                "type": "number",
+                "description": "Degrees from the map's left-to-right line."
+              },
+              "side": {
+                "type": "number",
+                "enum": [
+                  1,
+                  -1
+                ],
+                "description": "The side that burns."
+              },
+              "long": {
+                "type": "number",
+                "description": "Feet: the length, or the width across of a ring."
+              }
             }
           }
         },
