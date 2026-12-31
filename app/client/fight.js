@@ -40,6 +40,7 @@ const Fight = (() => {
       (people.length ? `<div class="fc-list fc-people">${people.map(p => `<label class="fc-person"><input type="checkbox" data-fight="who" value="${h(p.id)}"${p.picked ? " checked" : ""}${!p.picked && (p.off || full) ? " disabled" : ""}><span><b>${h(p.name)}</b><small>${h(Math.max(0, p.hp))} / ${h(p.hpMax)} HP${p.off ? ` · ${h(p.off)}` : ""}</small></span></label>`).join("")}</div>` : "") +
       (aim.movable ? `<p class="fc-note">Tap the map to aim it somewhere else.</p>` : "") +
       ((aim.spots || []).length > 1 ? `<div class="fc-list">${aim.spots.map((s, i) => `<button type="button" class="fc-spot" data-fight="spot" data-i="${i}"${aim.at && Math.hypot(aim.at.x - s.at.x, aim.at.y - s.at.y) < 1e-6 ? ` aria-pressed="true"` : ""}><b>${h(s.label)}</b><small>${h(s.words)}</small></button>`).join("")}</div>` : "") +
+      ((aim.tune || []).length ? `<div class="fc-tune">${aim.tune.map((x, i) => `<button type="button" data-fight="tune" data-i="${i}">${h(x.label)}</button>`).join("")}</div>` : "") +
       `<button type="button" class="mh-big go" data-fight="cast"${aim.off ? " disabled" : ""}>${friends ? "Do it anyway" : "Do it"}</button><button type="button" class="mh-big" data-fight="back">Back</button>`;
   }
   // the DM's one button for the turn on the tracker: null when a hero (or nobody) is up
@@ -111,8 +112,9 @@ const Fight = (() => {
     const aim = !el.hidden && open.aim;
     el.classList.toggle("aiming", !!aim);
     el.innerHTML = el.hidden ? "" : aim ? aimHtml(aim) : cardHtml(open.card, open.said, open.more, (state.improv || {}).on);
-    if (aim && aim.shape) AreaAim.show(aim, at => look({ at })); else AreaAim.clear();
+    if (aim && aim.shape) AreaAim.show(aim, at => look({ at, ...shaped(aim) })); else AreaAim.clear();
   }
+  const shaped = aim => (aim.how ? { how: aim.how } : {}); // a wall keeps its shape when it is put somewhere else
   const close = () => { open = null; draw(); };
   // what the chosen spell would do from here: asked before it is cast, and again for every other place or person
   async function look(more, key) {
@@ -273,7 +275,8 @@ const Fight = (() => {
     if (what === "do") return b.dataset.plan ? look(null, b.dataset.key) : press(b.dataset.key);
     if (what === "back") return back();
     if (what === "spot" && open && open.aim) return look({ at: open.aim.spots[Number(b.dataset.i)].at });
-    if (what === "cast" && open && open.aim) return press(open.key, open.aim.people ? { picks: open.aim.people.filter(p => p.picked).map(p => p.id) } : open.aim.at && open.aim.movable ? { at: open.aim.at } : {});
+    if (what === "tune" && open && open.aim) return look({ ...(open.aim.at ? { at: open.aim.at } : {}), how: open.aim.tune[Number(b.dataset.i)].how });
+    if (what === "cast" && open && open.aim) return press(open.key, open.aim.people ? { picks: open.aim.people.filter(p => p.picked).map(p => p.id) } : open.aim.at && open.aim.movable ? { at: open.aim.at, ...shaped(open.aim) } : {});
     if (what === "walk") { b.disabled = true; return walkUp(); }
     if (what === "end") { const hero = playing(), it = hero && (state.init || {})[viewMap()]; close(); if (it) endMyTurn(viewMap(), hero.id); }
   });

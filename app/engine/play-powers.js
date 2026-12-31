@@ -151,9 +151,11 @@ function create(api) {
     else if (result.made && amount) text += " and takes nothing";
     text += "." + (took ? api.hurt(sh, took) : "");
     if (!result.made && move.cond && token && !Save.immune(derived, move.cond, { ...ctx, source: move.source })) {
-      condition(token, move.cond, { rounds: move.rounds || 2, abil: move.abil, dc: move.dc, conc: move.conc });
+      condition(token, move.cond, { rounds: move.rounds || 2, abil: move.abil, dc: move.dc, conc: move.conc, keep: move.keep, zone: move.zone });
       text += ` ${sh.name} is ${move.cond}.`;
     }
+    // a cloud that takes the breath away: the action of this turn is gone
+    if (!result.made && move.retch && token && !Save.immune(derived, "poisoned", { ...ctx, source: "poison" })) { api.retch(token); text += ` ${sh.name} can only cough and gasp this turn.`; }
     return text;
   }
 
@@ -195,7 +197,7 @@ function create(api) {
   function condition(token, cond, opt = {}) {
     token.conds = [...new Set([...(token.conds || []), cond])];
     S().timed = (S().timed || []).filter(x => !(x.tokenId === token.id && x.cond === cond));
-    S().timed.push({ tokenId: token.id, map: token.map, cond, rounds: opt.rounds || 2, ...(opt.abil ? { abil: opt.abil, dc: opt.dc } : {}), ...(opt.keep ? { keep: true } : {}), ...(opt.conc ? { conc: opt.conc } : {}) });
+    S().timed.push({ tokenId: token.id, map: token.map, cond, rounds: opt.rounds || 2, ...(opt.abil ? { abil: opt.abil, dc: opt.dc } : {}), ...(opt.keep ? { keep: true } : {}), ...(opt.zone ? { zone: opt.zone } : {}), ...(opt.conc ? { conc: opt.conc } : {}) });
     if (S().timed.length > 200) S().timed.shift();
   }
   function lift(token, cond) {
@@ -403,28 +405,28 @@ function create(api) {
       const at = m.shape && api.placed ? api.placed(t, m.shape, m.range) : null;
       if (m.shape && api.placed && !at) return { move: m, targets: [] };
       const list = at ? at.heroes : heroes.filter(k => api.feet(t, k, grid) <= Math.max(5, m.range));
-      return { move: m, targets: list.filter(k => !(m.cond && !m.dice && (k.conds || []).includes(m.cond))), foes: at ? at.foes : [], whole: !!at };
+      return { move: m, targets: list.filter(k => !(m.cond && !m.dice && (k.conds || []).includes(m.cond))), foes: at ? at.foes : [], whole: !!at, aim: at ? at.aim : null };
     };
     const used = t.usedMoves || [], round = (S().moveRound = S().moveRound || {});
-    const usable = movesOf(t).filter(m => m.dc && (m.dice || m.cond) && !(m.once && !m.power && used.includes(m.name)) && round[m.name] !== it.round && (!(m.power || m.cast) || api.pay(t, m, true) !== null))
+    const usable = movesOf(t).filter(m => m.dc && (m.dice || m.cond) && !(m.zone && api.holding(t)) && !(m.once && !m.power && used.includes(m.name)) && round[m.name] !== it.round && (!(m.power || m.cast) || api.pay(t, m, true) !== null))
       .map(reached).filter(x => x.targets.length);
     // a limited move is used when it can be; the others every other round, so ordinary attacks still happen
     const pick = usable.find(x => x.move.once) || (it.round % 2 === 0 ? usable[0] : null);
     if (!pick) return null;
-    return { move: pick.move, foes: pick.foes, targets: pick.whole ? pick.targets : pick.targets.slice(0, pick.move.area ? pick.move.targets || pick.targets.length : 1) };
+    return { move: pick.move, aim: pick.aim, foes: pick.foes, targets: pick.whole ? pick.targets : pick.targets.slice(0, pick.move.area ? pick.move.targets || pick.targets.length : 1) };
   }
   function monsterSpecial(map, it, t) {
     const entry = it.order[it.turn];
     if (entry && entry.powered) return null; // its power of this turn is used: now its attacks
     const found = pickMove(t, it);
     if (!found) return null;
-    const { move, targets, foes = [] } = found, eased = expr => (api.ease || ((m, n) => n))(t, Math.min(dice(expr), move.cap ?? Infinity));
+    const { move, targets, foes = [], aim } = found, eased = expr => (api.ease || ((m, n) => n))(t, Math.min(dice(expr), move.cap ?? Infinity));
     if (move.once && !move.power) t.usedMoves = [...(t.usedMoves || []), move.name];
     if (move.power || move.cast) api.pay(t, move);
     S().moveRound[move.name] = it.round;
     if (api.moveUsed) api.moveUsed(t, move);
     const then = !!(api.packStats(t) || {}).powersWithAttacks || !!(api.alsoAttacks && api.alsoAttacks(t)); // this creature still attacks after its power
-    S().monsterMove = { map, tokenId: t.id, move, then, queue: targets.map(k => k.sheetId), foes: foes.map(k => k.id), amount: move.parts ? move.parts.map(p => ({ type: p.type, amount: eased(p.dice) })) : move.dice ? eased(move.dice) : 0, lines: [], counter: !!move.spell };
+    S().monsterMove = { map, tokenId: t.id, move, then, ...(move.zone ? { aim: { x: aim.x, y: aim.y, z: aim.z } } : {}), queue: move.zone ? [] : targets.map(k => k.sheetId), foes: move.zone ? [] : foes.map(k => k.id), amount: move.parts ? move.parts.map(p => ({ type: p.type, amount: eased(p.dice) })) : move.dice ? eased(move.dice) : 0, lines: [], counter: !!move.spell };
     api.say(`${api.capital(api.spoken(t))} uses ${move.name}!`, map);
     return runMove();
   }
@@ -437,6 +439,8 @@ function create(api) {
       const who = tokensOn(turn.map).map(k => ({ k, sh: api.heroSheetOf(k) })).find(x => x.sh && x.sh.hp > 0 && api.feet(x.k, t, api.grid(turn.map)) <= 60 && api.canReact(it.order.find(e => e.tokenId === x.k.id)) && countering(x.sh) && api.screenOf(x.sh.id));
       if (who) return api.prompt({ kind: "counter", map: turn.map, sheetId: who.sh.id, text: `${api.capital(api.spoken(t))} is casting ${turn.move.name}!`, options: [{ key: "counter", label: "Counterspell!", sub: "Stop the spell" }, { key: "take", label: "Let it happen", sub: "" }] });
     }
+    // a spell that stays on the map lies there now, and does what it does (engine/zone-play.js)
+    if (turn.move.zone && turn.aim) { const { aim } = turn; delete turn.aim; api.zone(t, turn.move, aim); if (!api.standing(t) || it.order[it.turn] !== o) { delete S().monsterMove; return {}; } }
     // its own side caught in it: the same save, the same harm
     for (const m of (turn.foes || []).splice(0).map(id => S().tokens.find(x => x.id === id)).filter(m => m && api.standing(m))) {
       api.ready(m);

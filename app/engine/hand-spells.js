@@ -15,7 +15,7 @@ const num = t => (t === undefined ? 0 : Object.hasOwn(WORDS, t) ? WORDS[t] : Num
 // an enemy next to the caster does not spoil the roll as it does a shot.
 const MELEE_SPELLS = new Set(["spiritual-weapon", "flame-blade", "vampiric-touch", "shocking-grasp", "inflict-wounds", "thorn-whip", "arcane-sword"]);
 const meleeSpell = id => MELEE_SPELLS.has(String(id || ""));
-const PERSISTS = new Set(["spiritual-weapon", "flaming-sphere", "moonbeam", "call-lightning", "heat-metal", "vampiric-touch", "witch-bolt", "spirit-guardians", "flame-blade"]);
+const PERSISTS = new Set(["spiritual-weapon", "heat-metal", "vampiric-touch", "witch-bolt", "flame-blade"]);
 
 // { 1: 4, 2: 3 } from the words after "slots", or null when the text does not say
 function slotsFromText(text) {

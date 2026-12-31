@@ -9,6 +9,12 @@ const AreaAim = (() => {
     const size = shape.size * foot;
     if (shape.kind === "sphere" || shape.kind === "cylinder") { const c = shape.from === "self" ? from : at; return { circle: { x: c.x, y: c.y, r: size } }; }
     if (shape.kind === "cube" && shape.from === "point") { const h = size / 2; return { points: [[-h, -h], [h, -h], [h, h], [-h, h]].map(([x, y]) => ({ x: at.x + x, y: at.y + y })) }; }
+    if (shape.kind === "wall") {
+      const wide = Math.max(1, shape.width || 1) * foot, hot = (shape.hot || 0) * foot, side = shape.side === -1 ? -1 : 1;
+      if (shape.form === "ring") return { circle: { x: at.x, y: at.y, r: size / 2 }, ring: wide, ...(hot ? { hot: { circle: { x: at.x, y: at.y, r: side > 0 ? size / 2 + hot : size / 2 } } } : {}) };
+      const a = (shape.turn || 0) * Math.PI / 180, u = { x: Math.cos(a), y: Math.sin(a) }, p = (along, across) => ({ x: at.x + u.x * along - u.y * across, y: at.y + u.y * along + u.x * across }), band = (near, far) => [p(-size / 2, near), p(size / 2, near), p(size / 2, far), p(-size / 2, far)];
+      return { points: band(-wide / 2, wide / 2), ...(hot ? { hot: { points: band(0, side * hot) } } : {}) };
+    }
     const dx = at.x - from.x, dy = at.y - from.y, d = Math.hypot(dx, dy);
     if (!d) return { points: [] };
     // along the way it points, and across it; a cone is as wide at its end as it is long
@@ -29,8 +35,9 @@ const AreaAim = (() => {
     const aim = now.aim, body = [];
     if (aim.shape && aim.at) {
       const o = outline(aim.shape, place(aim.from), place(aim.at), foot), look = aim.off ? "aim-shape aim-no" : "aim-shape";
-      if (o.circle) body.push(make("circle", { class: look, cx: o.circle.x, cy: o.circle.y, r: o.circle.r }));
-      else if (o.points.length) body.push(make("polygon", { class: look, points: o.points.map(p => p.x + "," + p.y).join(" ") }));
+      const put = (o, look, more) => { if (o.circle) body.push(make("circle", { class: look, cx: o.circle.x, cy: o.circle.y, r: o.circle.r, ...more })); else if (o.points.length) body.push(make("polygon", { class: look, points: o.points.map(p => p.x + "," + p.y).join(" ") })); };
+      if (o.hot) put(o.hot, "aim-hot"); // the side of a wall that burns
+      put(o, look + (o.ring ? " aim-ring" : ""), o.ring ? { "stroke-width": Math.max(4, o.ring) } : {});
       for (const id of aim.ids || []) {
         const t = (state.tokens || []).find(t => t.id === id); if (!t) continue;
         const at = place(t); body.push(make("circle", { class: t.sheetId ? "aim-friend" : "aim-foe", cx: at.x, cy: at.y, r: (Number(t.size) || 1) * 2.7 * foot }));

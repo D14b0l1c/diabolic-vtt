@@ -125,8 +125,8 @@ async function game(t) {
   };
   f.it = () => f.watcher.state().init[HALL];
   f.up = () => f.watcher.state().tokens.find(k => k.id === f.it().order[f.it().turn].tokenId);
-  // moves the tracker on until this token is up
-  f.turnTo = async id => { for (let i = 0; i < 8 && f.up().id !== id; i++) { await f.dm({ type: "initNext", map: HALL }); await f.sync(f.watcher); } assert.equal(f.up().id, id); await f.sync(f.one, f.two); };
+  // moves the tracker on until this token is up (first the screen catches up: an old turn would look like this token's)
+  f.turnTo = async id => { await f.sync(f.watcher); for (let i = 0; i < 8 && f.up().id !== id; i++) { await f.dm({ type: "initNext", map: HALL }); await f.sync(f.watcher); } assert.equal(f.up().id, id); await f.sync(f.one, f.two); };
   f.lines = () => f.one.messages.filter(m => m.type === "chat" && m.entry.fight).map(m => m.entry.text);
   return f;
 }
