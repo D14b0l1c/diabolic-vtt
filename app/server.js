@@ -8996,7 +8996,7 @@ function fightDefend(a, who, dm) {
     landHit(turn, sh, token, t, hit);
     if (key === "rebuke" && sh.hp > 0) {
       const { s, way } = cast("hellish-rebuke"), n = monsterNumbers(t), saved = monsterSave(t, "dex", { magic: true }).made((s.save && s.save.dc) || 13);
-      const d = roll((way.roll && way.roll.dice) || "2d10").total, got = EncounterPlay.harm(saved ? Math.floor(d / 2) : d, "fire", n.defenses);
+      const d = roll((way.roll && way.roll.dice) || "2d10").total, got = EncounterPlay.harm(villainTaken(t, saved ? Math.floor(d / 2) : d, "fire", {}), "fire", n.defenses);
       turn.note = ` ${sh.name}'s flames burn it for ${got.amount}!` + hurtMonster(t, got.amount);
       if (!standing(t)) { delete state.monsterTurn; fightSay(`${spoken(t)} hits ${sh.name}.${turn.note}`, p.map); return { message: "It is down!" }; }
     }

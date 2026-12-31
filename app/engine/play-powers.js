@@ -29,6 +29,8 @@ function create(api) {
   const boons = sh => (sh ? list(sh.id) : []);
   const sum = (sh, key) => boons(sh).reduce((n, b) => n + (Number(b[key]) || 0), 0);
   const first = (sh, key) => boons(sh).find(b => b[key] !== undefined && b[key] !== false);
+  // what a monster takes of damage a power deals by itself: the villain's own rules, then what the monster resists or shrugs off
+  const dealt = (m, n, type) => api.harm(api.taken ? api.taken(m, n, type) : n, type, api.numbers(m).defenses).amount;
   const all = (sh, key) => boons(sh).flatMap(b => b[key] || []);
   function give(sh, boon) {
     drop(sh, boon.name); // the same help again does not stack
@@ -236,7 +238,7 @@ function create(api) {
     if (heal) { const got = api.heal(sh, heal); if (got) api.say(`${sh.name} gets ${got} health back.`, map); }
     // the blazing light round a paladin
     const light = sh.hp > 0 && first(sh, "nimbus");
-    if (light) for (const m of foesNear(token, 30)) { api.ready(m); api.say(`Holy light burns ${api.spoken(m)}.` + api.hurtMonster(m, light.nimbus), map); }
+    if (light) for (const m of foesNear(token, 30)) { api.ready(m); const n = dealt(m, light.nimbus, "radiant"); if (n) api.say(`Holy light burns ${api.spoken(m)}.` + api.hurtMonster(m, n), map); }
   }
   function fightStart(map) {
     for (const t of tokensOn(map)) {
@@ -373,8 +375,8 @@ function create(api) {
   }
   function thorns(m, sh) {
     const b = first(sh, "thorns"); if (!b) return "";
-    const n = dice(b.thorns);
-    return ` ${sh.name}'s flames burn it for ${n}!` + api.hurtMonster(m, n);
+    const n = dealt(m, dice(b.thorns), "fire");
+    return n ? ` ${sh.name}'s flames burn it for ${n}!` + api.hurtMonster(m, n) : "";
   }
 
   // ----- the monster's special moves -----
