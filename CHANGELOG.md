@@ -17,7 +17,7 @@ Campaign packs have their own versions and notes in their folders under `campaig
 
 ### Fixed
 
-- **Deleting a Create session says what is lost.** The question no longer says the campaign "stays in the library" when it was never saved there: it says that everything made in the session goes, or which saved version the library keeps. The Campaign Creator's own page has a Delete for a campaign, which asks first.
+- **A player's action bar stays in reach on a phone** (new screens): with the menu drawn up, the bar under the map was covered by it, so going from Fight to Items took closing the menu first. The menu now stands on the bar.
 - **Walls of ice, stone and force** now stop walks, blows, shots and spells. The heroes and monsters could walk and strike through them.
 - **Monsters move at their own speed:** a monster that plays its own turn walks as far as its stat block says. In the Halloween campaign every monster walked 30 feet; now a Zombie walks 20 and a Black Cat 40.
 - **The fight simulator** ([guide](docs/fight-simulator.md)) counts with the own speed of a Halloween creature, and of a creature that only flies, instead of 30 feet.
@@ -55,6 +55,7 @@ Campaign packs have their own versions and notes in their folders under `campaig
 - **A PDF's monster** whose armor class stands under its label is no longer left out.
 - **After an update** a page no longer works with the rules of the version before for up to five minutes.
 - **A monster's turn uses the attacks its Multiattack names:** one bite and two claws, where it used to bite three times. It comes near enough for the shortest of them when it can.
+- **Deleting a Create session says what is lost.** The question no longer says the campaign "stays in the library" when it was never saved there: it says that everything made in the session goes, or which saved version the library keeps. The Campaign Creator's own page has a Delete for a campaign, which asks first.
 
 ## [1.1.0] - 2026-12-30
 
