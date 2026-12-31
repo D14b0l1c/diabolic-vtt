@@ -14,6 +14,9 @@
 //   foes    only the caster's enemies · step: damage for each 5 feet walked in it
 //   move    the caster moves it on a later turn: { cost, feet, ram } · turn: the caster aims it anew (what that costs)
 //   again   the caster uses it again on a later turn, without a slot (what that costs)
+//   breaks  a wall of sections 10 feet long, each with this armor class and these hit points, and what is weak: types it takes
+//           twice the damage of; air: what a broken section leaves behind (a rule of its own)
+//   burns   made of cubes of 5 feet that fire burns away in a round: the damage to whoever starts a turn in the fire
 //   forms   a wall: its full length as a straight one, and its width across as a ring
 const Areas = require("./spell-areas.js");
 
@@ -25,7 +28,7 @@ const RULES = Object.freeze({
   "insect-plague": { on: ["cast", "enter", "end"], slow: 2, look: "dark" },
   "stinking-cloud": { on: ["start"], thick: true, retch: true, look: "poison" },
   "sleet-storm": { on: ["enter", "start"], cond: "prone", slow: 2, thick: true, shakes: true, look: "ice" },
-  "web": { on: ["enter", "start"], cond: "restrained", slow: 2, inside: true, look: "dust" },
+  "web": { on: ["enter", "start"], cond: "restrained", slow: 2, inside: true, burns: "2d4", look: "dust" },
   "black-tentacles": { on: ["enter", "start"], cond: "restrained", slow: 2, low: true, squeeze: true, look: "dark" },
   "entangle": { on: ["cast"], cond: "restrained", slow: 2, low: true, look: "plant" },
   "grease": { on: ["cast", "enter", "end"], cond: "prone", slow: 2, low: true, look: "dust" },
@@ -38,9 +41,10 @@ const RULES = Object.freeze({
   "blade-barrier": { on: ["enter", "start"], slow: 2, look: "steel", forms: { line: 100, ring: 60 } },
   "wall-of-thorns": { on: ["cast", "enter", "end"], dice: "7d8", up: 1, type: "piercing", later: "slashing", half: true, slow: 4, opaque: true, look: "plant", forms: { line: 60, ring: 20 } },
   "wind-wall": { on: ["cast"], windy: true, look: "wind", forms: { line: 50, ring: 15 } },
-  "wall-of-ice": { on: ["cast"], dice: "10d6", up: 2, type: "cold", half: true, solid: true, look: "ice", forms: { line: 100, ring: 20 } },
-  "wall-of-stone": { on: [], solid: true, opaque: true, look: "stone", forms: { line: 100, ring: 20 } },
-  "wall-of-force": { on: [], solid: true, unseen: true, look: "force", forms: { line: 100, ring: 20 } }
+  "wall-of-ice": { on: ["cast"], dice: "10d6", up: 2, type: "cold", half: true, solid: true, breaks: { ac: 12, hp: 30, weak: ["fire"], air: "frigid-air" }, look: "ice", forms: { line: 100, ring: 20 } },
+  "frigid-air": { on: ["enter"], look: "dust" },
+  "wall-of-stone": { on: [], solid: true, opaque: true, breaks: { ac: 15, hp: 180 }, look: "stone", forms: { line: 100, ring: 20 } },
+  "wall-of-force": { on: [], solid: true, unseen: true, force: true, look: "force", forms: { line: 100, ring: 20 } }
 });
 const rule = id => (Object.hasOwn(RULES, String(id)) ? RULES[id] : null);
 
@@ -70,27 +74,34 @@ function outlines(area, at, toward, r = {}) {
     const wide = Math.max(1, area.width) / 2;
     if (area.form === "ring") {
       const R = area.size / 2;
+      if ((area.gone || []).length || area.only) return { rings: Areas.wallLines(area, at).map(line => ribbon(line, at, R, wide)) };
       return { rings: [round(at, R + wide), round(at, Math.max(0.5, R - wide))], ...(r.hot ? { hot: area.side > 0 ? [round(at, R + r.hot), round(at, R)] : [round(at, R), ...(R > r.hot ? [round(at, R - r.hot)] : [])] } : {}) };
     }
     const line = Areas.wallLine(area, at);
-    return { rings: [band(line, -wide, wide)], ...(r.hot ? { hot: [band(line, 0, area.side * r.hot)] } : {}) };
+    return { rings: Areas.wallLines(area, at).map(p => band(ends(p), -wide, wide)), ...(r.hot ? { hot: [band(line, 0, area.side * r.hot)] } : {}) };
   }
   if (r.ball) return { rings: [round(at, r.ball / 2, 16)], hot: [square(at, area.size)] };
-  if (area.kind === "cube" && area.from === "point") return { rings: [square(at, area.size)] };
+  if (area.kind === "cube" && area.from === "point") return { rings: [square(at, area.size), ...(area.gone || []).map(k => square(cell(area, at, k), 5))], ...((area.fire || []).length ? { hot: area.fire.map(k => square(cell(area, at, k), 5)) } : {}) };
   if (area.kind === "line" && toward) { const d = Math.hypot(toward.x - at.x, toward.y - at.y) || 1, end = { x: at.x + (toward.x - at.x) / d * area.size, y: at.y + (toward.y - at.y) / d * area.size }, w = (area.width || 5) / 2; return { rings: [band([at, end], -w, w)] }; }
   return { rings: [round(at, area.size)] };
 }
 const square = (c, side) => { const h = side / 2; return [[-h, -h], [h, -h], [h, h], [-h, h]].map(([x, y]) => ({ x: c.x + x, y: c.y + y })); };
+// a cube as squares of 5 feet: how many, and the middle of each
+const cells = area => Math.round(area.size / 5) ** 2;
+const cell = (area, at, k) => { const n = Math.round(area.size / 5); return { x: at.x + ((k % n) + 0.5) * 5 - area.size / 2, y: at.y + (Math.floor(k / n) + 0.5) * 5 - area.size / 2 }; };
+// both ends of a line, and a piece of a ring as wide as its wall
+const ends = p => [p[0], p[p.length - 1]];
+const ribbon = (line, c, R, wide) => { const at = far => line.map(p => ({ x: c.x + (p.x - c.x) * far / R, y: c.y + (p.y - c.y) * far / R })); return [...at(R + wide), ...at(R - wide).reverse()]; };
 // The lines nobody gets past: both faces of the wall, so that nobody stops in the middle of it either.
 function faces(area, at) {
   const closed = p => p.map((a, i) => ({ a, b: p[(i + 1) % p.length] })), wide = Math.max(1, area.width) / 2;
+  if ((area.gone || []).length) return Areas.wallLines(area, at).flatMap(p => closed(area.form === "ring" ? ribbon(p, at, area.size / 2, wide) : band(ends(p), -wide, wide)));
   if (area.form === "ring") return [...closed(round(at, area.size / 2 + wide, 16)), ...closed(round(at, area.size / 2 - wide, 16))];
   return closed(band(Areas.wallLine(area, at), -wide, wide));
 }
 // the one line nobody sees through
 function screen(area, at) {
-  const p = Areas.wallLine(area, at);
-  return p.slice(1).map((b, i) => ({ a: p[i], b }));
+  return Areas.wallLines(area, at).flatMap(p => p.slice(1).map((b, i) => ({ a: p[i], b })));
 }
 
-module.exports = Object.freeze({ RULES, rule, roundsOf, shaped, outlines, faces, screen });
+module.exports = Object.freeze({ RULES, rule, roundsOf, shaped, outlines, faces, screen, cells, cell });
