@@ -38,7 +38,7 @@
   // code gets it from the link.
   function tvLink(pathname, code) {
     const c = String(code || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8);
-    return pathname + "?join=player&name=TV" + (c ? "&code=" + c : "");
+    return pathname + "?join=player&name=TV&screen=tv" + (c ? "&code=" + c : "");
   }
   // What Create offers, in the order of the approved plan: [title, what it is for, the present link that opens it]. Encounters
   // have no page of their own yet; items, spells, classes and races are made in the one Homebrew Builder.

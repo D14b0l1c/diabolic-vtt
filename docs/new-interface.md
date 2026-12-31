@@ -58,6 +58,13 @@ files and collections; **Settings** takes the settings of this screen, the game'
 panels are moved whole, with their ids, so nothing about the library or the server is left under Characters. A player's
 screen is as before.
 
+The link for a TV on Play opens the game with `screen=tv` in the address, and that screen only watches (`shell/table.js`):
+the map takes the whole screen; in a fight the turn strip stands above it, large, with whose turn it is; a story card that a
+hero's player is being told opens large, without its OK, and goes away by itself after the time it takes to read it aloud
+(between 10 and 90 seconds), which changes nothing for the players. Nothing to press shows. A move of the mouse, a touch or a
+key shows **Leave** for four seconds. The page's own parts do the work: its **Just watch on this screen** is pressed for it,
+and the DM's screen is never a TV. The old screens ignore `screen=tv`.
+
 Starting another game asks first, as before. Who is in a game and a game's backups need the DM's connection to that game, so
 they are in the game: who is online under Characters, the backups under Settings. The address names the section (`#play`), so a section can be linked.
 

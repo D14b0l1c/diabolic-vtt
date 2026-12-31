@@ -63,9 +63,9 @@ test("Home lists the games played last, three at most, and never changes the lis
 });
 
 test("the TV's link joins as a player called TV and carries only a clean code", () => {
-  assert.equal(Sections.tvLink("/", ""), "/?join=player&name=TV");
-  assert.equal(Sections.tvLink("/", "abc234"), "/?join=player&name=TV&code=ABC234");
-  assert.equal(Sections.tvLink("/vtt/", "ab c&x=1\"<"), "/vtt/?join=player&name=TV&code=ABCX1");
+  assert.equal(Sections.tvLink("/", ""), "/?join=player&name=TV&screen=tv");
+  assert.equal(Sections.tvLink("/", "abc234"), "/?join=player&name=TV&screen=tv&code=ABC234");
+  assert.equal(Sections.tvLink("/vtt/", "ab c&x=1\"<"), "/vtt/?join=player&name=TV&screen=tv&code=ABCX1");
 });
 
 test("the sections move what the first screen has and name only things that are there", () => {
