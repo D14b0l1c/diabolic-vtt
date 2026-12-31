@@ -1,5 +1,5 @@
 "use strict";
-// The sample page of the shared parts (shell/parts.html; only with NEW_UI=1): each part as the new screens will use it, with
+// The sample page of the shared parts (shell/parts.html; not with NEW_UI=0): each part as the new screens will use it, with
 // made-up things. Nothing here is sent, and only the panel's arrangement is kept, under a name of its own.
 (function () {
   const { el, button, pageFrame, tableFrame, panel, itemList, editorFrame, card, ask } = UiParts;

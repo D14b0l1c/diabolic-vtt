@@ -80,7 +80,7 @@ const GameLibrary = require("./engine/game-library.js");
 const CampaignExport = require("./engine/campaign-export.js");
 const CampaignSend = require("./engine/campaign-send.js");
 const NewUi = require("./engine/new-ui.js"); // the new interface beside the present one
-const NEW_UI = NewUi.enabled(process.env); // off unless NEW_UI=1
+const NEW_UI = NewUi.enabled(process.env); // on unless NEW_UI=0
 const BuilderLibrary = require("./engine/builder-library.js"), BuilderKinds = require("./engine/builder-kinds.js"), HomebrewBuilder = require("./engine/homebrew-builder.js"); // what is made with the builders (docs/builder-library.md)
 const Creator = require("./engine/campaign-creator.js"), CampaignPackage = require("./engine/campaign-package.js"); // the Campaign Creator (docs/campaign-creator.md)
 const CampaignTheme = require("./engine/campaign-theme.js");
@@ -14719,7 +14719,7 @@ function route(req, res, url, p) {
   else if (f.startsWith(path.join(CLIENT, NewUi.FOLDER))) { res.writeHead(404); return res.end("not found"); }
   return sendFile(res, f);
 }
-// A page with the script that offers the new interface (engine/new-ui.js); only with NEW_UI=1.
+// A page with the script that offers the new interface (engine/new-ui.js); not with NEW_UI=0.
 function sendPage(res, file) {
   fs.readFile(file, "utf8", (err, html) => {
     if (err) { res.writeHead(404); return res.end("not found"); }
