@@ -23,7 +23,7 @@
       .filter(Boolean).map(s => String(s).trim()).join(", ");
   }
   // The rows of each list, as the shared item list takes them: { name, note, tags, can, href? }. Nothing but Open is offered.
-  const ruleItems = options => (options || []).map(o => ({ name: o.name, note: ruleNote(o), tags: { source: sourceWords(o.source) }, can: [] }));
+  const ruleItems = options => (options || []).map(o => ({ name: o.name, note: ruleNote(o), tags: { source: sourceWords(o.by || o.source) }, can: [] }));
   function campaignItems(list) {
     return (list || []).map(c => ({ name: c.title || c.id, note: c.description || "", ref: c.ref, can: ["open"],
       tags: { kind: c.kind === "custom" ? "Your own" : "Ready-made", state: c.status === "draft" ? "Draft" : "Published" } }));

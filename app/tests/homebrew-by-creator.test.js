@@ -12,6 +12,7 @@ const UI = require("../client/workshop.js");
 const Builder = require("../client/builder-core.js");
 const Rules = require("../engine/rules-catalog.js");
 const Kinds = require("../engine/homebrew-kinds.js");
+const Library = require("../client/shell/library.js");
 const { game, until } = require("./auth-kit.js");
 
 const W = "/api/v1/workshop", key = () => crypto.randomUUID(), ROOT = path.join(__dirname, "../..");
@@ -64,8 +65,10 @@ test("the three community collections are in the game once installed, and in a n
   assert.equal((await s.req(W + "/browse", { headers: { "x-connection": player.id } }))[0], 403, "the DM's");
 
   await s.begin("Second table");
-  assert.deepEqual(await s.inGame(), CREATORS, "a new game has them too");
-  assert.equal((await s.get("/api/rules-catalog?kind=spell&role=dm")).options.filter(o => o.source === "homebrew").length, spells.length);
+  // (played from the database a new game gets them just after it is made: the screens are told)
+  await until("a new game has them too", async () => (await s.inGame()).length === CREATORS.length, 30000);
+  assert.deepEqual(await s.inGame(), CREATORS);
+  await until("with their entries in the lists", async () => (await s.get("/api/rules-catalog?kind=spell&role=dm")).options.filter(o => o.source === "homebrew").length === spells.length, 30000);
 
   // Browse by creator: what each made, by kind, with a card for each
   const { creators } = await s.get(W + "/browse");
@@ -104,6 +107,7 @@ test("a collection a DM switched off stays off: after a restart, another install
   assert.deepEqual(await s.inGame(), ["Deep Sea", "Tide Shop"], "the copy has the same switched off");
 
   await s.begin("Fresh");
+  await until("the new game has them", async () => (await s.inGame()).length === 3, 30000);
   assert.deepEqual(await s.inGame(), ["Deep Sea", "Harbor Lab", "Tide Shop"]);
   // switched on again, it is as any other
   await s.use((await s.sources()).map(c => c.releases.at(-1).releaseId));
@@ -135,6 +139,7 @@ test("the lists name the creator; what names none, and what was made in the buil
   const catalog = Rules.createRulesCatalog({ srd: {}, homebrew: { "hb-icearrowgames": [made("icearrowgames", "Icearrow Games", "ring")], "hb-nobody": [made("nobody", "Unknown author", "cup")], "hb-homebrew-builder": [made("homebrew-builder", "Homebrew Builder", "pan")] } });
   const options = catalog.list("item");
   assert.deepEqual(options.map(o => [o.name, o.by]), [["cup", undefined], ["pan", undefined], ["ring", "Icearrow Games"]]);
+  assert.deepEqual(Library.ruleItems(options).map(r => r.tags.source), ["Homebrew", "Homebrew", "Icearrow Games"], "the new screens' Library too");
   const html = Builder.groupHtml({ key: "k", label: "Things", count: 1, chosen: [], options });
   assert.match(html, /ring \(Icearrow Games\)/); assert.match(html, /cup \(homebrew\)/); assert.match(html, /pan \(homebrew\)/);
 
