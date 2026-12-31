@@ -38,9 +38,9 @@ const Fight = (() => {
     return `<header><b>${h(aim.label)}${aim.text ? `<small>${h(aim.text)}${aim.range && (aim.shape || {}).from !== "self" ? `, up to ${h(aim.range)} ft away` : ""}</small>` : ""}</b><button type="button" class="mini" data-fight="back" aria-label="Back">✕</button></header>` +
       `<p class="fc-aim${friends ? " fc-warn" : ""}" role="status">${h(aim.words || "")}</p>` + (aim.off && aim.off !== aim.words ? `<p class="fc-note fc-warn">${h(aim.off)}</p>` : "") +
       (people.length ? `<div class="fc-list fc-people">${people.map(p => `<label class="fc-person"><input type="checkbox" data-fight="who" value="${h(p.id)}"${p.picked ? " checked" : ""}${!p.picked && (p.off || full) ? " disabled" : ""}><span><b>${h(p.name)}</b><small>${h(Math.max(0, p.hp))} / ${h(p.hpMax)} HP${p.off ? ` · ${h(p.off)}` : ""}</small></span></label>`).join("")}</div>` : "") +
-      (aim.movable ? `<p class="fc-note">Tap the map to aim it somewhere else.</p>` : "") +
+      (aim.movable ? `<p class="fc-note">${h(aim.note || "Tap the map to aim it somewhere else.")}</p>` : "") +
       ((aim.spots || []).length > 1 ? `<div class="fc-list">${aim.spots.map((s, i) => `<button type="button" class="fc-spot" data-fight="spot" data-i="${i}"${aim.at && Math.hypot(aim.at.x - s.at.x, aim.at.y - s.at.y) < 1e-6 ? ` aria-pressed="true"` : ""}><b>${h(s.label)}</b><small>${h(s.words)}</small></button>`).join("")}</div>` : "") +
-      ((aim.tune || []).length ? `<div class="fc-tune">${aim.tune.map((x, i) => `<button type="button" data-fight="tune" data-i="${i}">${h(x.label)}</button>`).join("")}</div>` : "") +
+      ((aim.tune || []).length ? `<div class="fc-tune">${aim.tune.map((x, i) => `<button type="button" data-fight="tune" data-i="${i}"${x.on ? ` aria-pressed="true"` : ""}>${h(x.label)}</button>`).join("")}</div>` : "") +
       `<button type="button" class="mh-big go" data-fight="cast"${aim.off ? " disabled" : ""}>${friends ? "Do it anyway" : "Do it"}</button><button type="button" class="mh-big" data-fight="back">Back</button>`;
   }
   // the DM's one button for the turn on the tracker: null when a hero (or nobody) is up

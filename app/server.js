@@ -2544,7 +2544,9 @@ function veiledTokens(viewer) { // viewer: a screen that may not be in the list 
     if (!looked.has(t.map)) looked.set(t.map, { v: carriedVision(t.map, mapVision(t.map)),
       heroes: state.tokens.filter(k => k.map === t.map && !k.hidden && heroSheetOf(k) && (!anyPlaying || playing.has(k.sheetId))) });
     const { v, heroes } = looked.get(t.map);
-    if (!heroes.some(k => heroSees(k, t, false, v))) veiled.add(t.id);
+    // (in a cloud a spell made, one that stands right beside a hero in a fight is known to be there, as on a map with fog: nearFoes)
+    const felt = k => typeof Zones !== "undefined" && Zones.on(t.map).length > 0 && nearFoes(t.map, { id: k.sheetId }, state.tokens).includes(t);
+    if (!heroes.some(k => heroSees(k, t, false, v) || felt(k))) veiled.add(t.id);
   }
   return veiled;
 }
@@ -4290,7 +4292,7 @@ function sealedDepartures(heroes,destination,asking){
 function playerMoveBlocked(t, to) { return moveBlocker(t)({ x: t.x, y: t.y }, to); }
 // the same for many steps of one token: the map's setup is read once
 function moveBlocker(t, over) {
-  const room = wallBlocker(t, over), raised = typeof Zones !== "undefined" ? Zones.solids(t.map, t) : [];
+  const room = wallBlocker(t, over), raised = typeof Zones !== "undefined" ? Zones.solids(t.map, t, over) : [];
   if (!raised.length) return room;
   // walls of ice, stone and force stand on every map, also on one with no walls of its own
   const g = fightGrid(t.map), grid = g.squareSizePx ? { width: g.width, height: g.height, squareSizePx: g.squareSizePx, offsetXPx: g.offsetXPx || 0, offsetYPx: g.offsetYPx || 0 } : { squaresAcross: g.squaresAcross, width: g.width, height: g.height };
@@ -6054,7 +6056,7 @@ function areaAim(token, area, range, seen, own = t => !isFoeToken(t)) {
   // a wall between keeps a creature out of it, unless the spell goes round the corner
   const open = (aim, t) => {
     const from = area.from === "self" ? token : aim;
-    if (!wall({ x: from.x, y: from.y }, { x: t.x, y: t.y })) return true;
+    if (area.sky || !wall({ x: from.x, y: from.y }, { x: t.x, y: t.y })) return true;
     return !!area.around && EncounterPlay.walk({ from, grid, squares: Math.ceil(area.size / 5), free: () => true, blocked: wall, done: at => EncounterPlay.feet({ ...at, size: 1 }, t, grid) <= 5 && !wall(at, { x: t.x, y: t.y }) }).found;
   };
   const caught = aim => { const ids = shapeAt(aim); return bodies.filter(t => ids.has(t.id) && open(aim, t)); };
@@ -6172,7 +6174,7 @@ function fightChoices(sh, token, target, sender, opt = {}) {
     const friend = heroSheetOf(target); // another hero, by a ruling of the DM alone: the sheet has the armor class and takes the damage
     if (!friend) monsterReady(target);
     if (!standing(target)) return "";
-    if (shot && !o.spell && Zones.between(token, target, "windy")) return said(`The wall of wind throws ${sh.name}'s shot aside.`);
+    if (shot && !o.spell && Zones.between(token, target, "windy")) return said(`The wind throws ${sh.name}'s shot aside.`);
     // a reckless swing gives advantage to every melee attack with Strength of that turn: the second swing and the quick one too
     const wild = o.reckless || (!!up && !!mine().reckless && !!melee && !o.spell && !(finesse && mod("dex") > mod("str")));
     const n = friend ? { ac: effectStat(target, "ac", Number(friend.ac) || 10).value + ((entryOf(it, target.id) || {}).shield ? 5 : 0), saves: {}, defenses: undefined } : monsterNumbers(target), side = edge(shot, wild);
@@ -6280,6 +6282,7 @@ function fightChoices(sh, token, target, sender, opt = {}) {
   // why it cannot be cast from here, or ""
   const areaOff = (id, area, range) => {
     const a = aimOf(id, area, range);
+    if (SpellAreas.BURSTS[id] && (opt.at || (opt.how || {}).points)) return burstsOf({ id }, area, range).off;
     if (opt.at) { const aim = aimNow(a); return aim ? a.refused(aim) : "Choose a place on the map."; }
     const reach = area.from === "self" ? area.size : range;
     if (dist <= reach && !walled) return "";
@@ -6303,8 +6306,29 @@ function fightChoices(sh, token, target, sender, opt = {}) {
     const sculpt = feature("sculpt-spells") && /evocation/i.test(String(school || "")) ? friends.slice(0, 1 + (Number(level) || 0)) : [];
     return { sculpt, careful: meta.careful ? friends.filter(t => !sculpt.includes(t)).slice(0, Math.max(1, mod("cha"))) : [] };
   };
+  // The places of a spell that comes down in several at once (Meteor Swarm): as the player put them, else the best one, then the
+  // enemies it left out as long as no more friends are caught, and what is left over close beside the first.
+  const burstsOf = (def, area, range) => {
+    const n = SpellAreas.BURSTS[def.id], a = aimOf(def.id, area, range), how = opt.how || {}, own = how.points && how.points.length === n;
+    let points = own ? how.points.map(p => a.spot(p)) : [aimNow(a) || a.on(target)], pick = own ? how.pick : 0;
+    if (own && how.put && opt.at) { const p = aimNow(a); if (p) { points[pick] = p; pick = (pick + 1) % n; } }
+    const has = new Set(points.flatMap(p => a.caught(p))), friends = list => list.filter(t => !isFoeToken(t) && !has.has(t)).length, put = p => { points.push(p); a.caught(p).forEach(t => has.add(t)); };
+    if (!own && !opt.at) for (const m of foesHere().filter(m => m !== target && seenHere(m)).slice(0, 24)) { if (points.length >= n) break; if (has.has(m)) continue; const best = a.spots(m)[0]; if (best && !friends(a.caught(best.aim))) put(best.aim); }
+    const g = mapFeet(map), first = points[0], near = [5, 10, 15].flatMap(d => [[d, 0], [-d, 0], [0, d], [0, -d], [d, d], [-d, -d], [d, -d], [-d, d]]).map(([x, y]) => a.spot({ x: first.x + x / g.fx, y: first.y + y / g.fy }));
+    for (const p of near) if (points.length < n && p.x >= 0 && p.x <= 1 && p.y >= 0 && p.y <= 1 && !a.refused(p) && !friends(a.caught(p))) put(p);
+    while (points.length < n) points.push(first);
+    const wrong = points.findIndex(p => a.refused(p));
+    return { points, pick, list: areaBodies(map).filter(t => points.some(p => a.caught(p).includes(t))), off: wrong < 0 ? "" : `Number ${wrong + 1}: ${a.refused(points[wrong])}`, over: list => new Set(points.flatMap(p => [...a.over(p, list)])) };
+  };
+  const burstsPlan = (def, area, range, meta = {}) => () => {
+    const b = burstsOf(def, area, range), all = b.list.filter(seenHere), { careful } = sparedBy(all, def.school, def.level, meta), n = b.points.length, points = b.points.map(p => ({ x: p.x, y: p.y })), spared = new Set(sparedBy(all, def.school, def.level, meta).sculpt), hit = all.filter(t => !spared.has(t));
+    return { shape: { kind: area.kind, size: area.size, from: area.from }, range, text: `${n} times a ${SpellAreas.words(area)}`, movable: true, from: { x: token.x, y: token.y }, at: points[b.pick], n: b.pick + 1, more: points.map((p, i) => ({ ...p, n: i + 1 })).filter((p, i) => i !== b.pick),
+      how: { points, pick: b.pick, put: true }, tune: points.map((p, i) => ({ label: `Number ${i + 1}`, on: i === b.pick, how: { points, pick: i } })), note: `Tap the map to put number ${b.pick + 1} of ${n} somewhere else.`,
+      words: `Catches ${caughtWords(hit)}.` + (spared.size ? ` The spell flows around ${caughtWords([...spared])}.` : "") + (careful.length ? ` ${caughtWords(careful)}: sure to make the save.` : ""), friends: hit.filter(t => !isFoeToken(t)).length, ids: hit.map(t => t.id), ...(b.off ? { off: b.off } : {}), spots: [] };
+  };
   // what a choice with an area shows on the player's screen before it is cast: its shape, where, and who is in it
   const planOf = (id, area, range, school, level, meta = {}) => () => {
+    if (SpellAreas.BURSTS[id]) return burstsPlan({ id, school, level }, area, range, meta)();
     const a = aimOf(id, area, range), spots = opt.at ? [] : a.spots(target), aim = opt.at ? aimNow(a) : (spots[0] || {}).aim || a.on(target);
     const tell = x => {
       const all = caughtBy(id, area, range, x).filter(seenHere), { sculpt, careful } = sparedBy(all, school, level, meta), hit = all.filter(t => !sculpt.includes(t));
@@ -6320,7 +6344,7 @@ function fightChoices(sh, token, target, sender, opt = {}) {
   // rolled once for all of them (SRD 5.1, p. 97), and each creature's own defenses are met by its own part of it.
   // on: the tokens (else the target alone); parts: damage of several types ([{ dice, type }], else dice and type).
   // rider: what else a failed save does ({ cond, rounds, push }).
-  function saveOrSuffer({ name, dice, type, save, half, level, disadvantage, on, parts, rider, conc, spared = { sculpt: [], careful: [] }, opening = "" }) {
+  function saveOrSuffer({ name, dice, type, save, half, level, disadvantage, on, parts, rider, conc, spared = { sculpt: [], careful: [] }, opening = "", things }) {
     if (feature("potent-cantrip") && level === 0) half = true;
     const list = (on || [target]).filter(t => !spared.sculpt.includes(t)), foes = list.filter(isFoeToken), alone = foes.length === 1 && list.length === 1;
     const rolled = (parts || [{ dice, type }]).map((p, i) => ({ type: p.type, roll: roll(p.dice), extra: i || level === undefined ? 0 : spellExtra(p.type, level) }));
@@ -6350,13 +6374,17 @@ function fightChoices(sh, token, target, sender, opt = {}) {
     // friends in the area: each its own save, with what its sheet gives it
     const more = friends.length ? Powers.blast(map, { name, abil: save.abil, dc: save.dc, half, magic: level !== undefined, dice: true, ...(rider && rider.cond ? { cond: rider.cond, rounds: rider.rounds || 10 } : {}), ...(conc ? { conc } : {}), ...(rider && rider.push ? { push: rider.push, from: token.id } : {}) },
       friends.map(t => t.id), share(false), spared.careful.map(t => t.id)) : "";
-    return [answer, more].filter(Boolean).join(" ");
+    return [answer, more, things ? things(share(false)) : ""].filter(Boolean).join(" "); // (things in the area: they have no saving throw)
   }
   // damage of a spell on everybody in its area, or on the target alone when it has none
+  // (meta.aim: where it goes, when that is not on the target)
   const spellBlast = (def, name, o, meta = {}) => {
-    const area = SpellAreas.areaOf(def), range = areaRange(def), on = area ? caughtBy(def.id, area, range) : [target];
-    const burnt = /fire/i.test([o.type, ...(o.parts || []).map(p => p.type)].join()), a = burnt && area ? aimOf(def.id, area, range) : null, aim = a && aimNow(a), answer = saveOrSuffer({ name, ...o, on, rider: SpellAreas.RIDERS[def.id], spared: area ? sparedBy(on, def.school, o.level, meta) : undefined, ...(def.concentration ? { conc: { by: sh.id, name: def.name } } : {}) });
-    return [answer, !burnt ? "" : aim ? Zones.scorch(map, list => a.over(aim, list)) : area ? "" : Zones.scorchOn(target)].filter(Boolean).join(" ");
+    const area = SpellAreas.areaOf(def), range = areaRange(def), many = area && SpellAreas.BURSTS[def.id] ? burstsOf(def, area, range) : null;
+    if (many && many.off) return many.off;
+    const a = area && aimOf(def.id, area, range), aim = a && !many ? meta.aim || aimNow(a) : null, on = many ? many.list : area ? caughtBy(def.id, area, range, aim) : [target], over = many ? many.over : aim ? list => a.over(aim, list) : null;
+    const burnt = /fire/i.test([o.type, ...(o.parts || []).map(p => p.type)].join()), things = over ? parts => Zones.burst(map, over, parts, SpellAreas.breaksThings(def)) : undefined;
+    const answer = saveOrSuffer({ name, ...o, on, things, rider: SpellAreas.RIDERS[def.id], spared: area ? sparedBy(on, def.school, o.level, meta) : undefined, ...(def.concentration ? { conc: { by: sh.id, name: def.name } } : {}) });
+    return [answer, !burnt ? "" : over ? Zones.scorch(map, over) : area ? "" : Zones.scorchOn(target)].filter(Boolean).join(" ");
   };
   // the rays of Prismatic Spray: a d8 for each creature, and an 8 is two of them
   const rays = (def, name, o, meta) => {
@@ -6561,11 +6589,11 @@ function fightChoices(sh, token, target, sender, opt = {}) {
   };
   // ----- spells that stay on the map (engine/spell-zones.js): cast at a monster or, from the hero's own card, anywhere -----
   // what the spell does to those in it, for the player who aims it
-  const zoneWords = rule => (rule.step ? "Walking through it hurts." : rule.solid ? "Nobody gets through it." : rule.windy ? "" : rule.on.includes("cast") ? "" : rule.on.includes("start") ? "It works on whoever walks in or starts a turn there." : "It works on whoever ends a turn there.");
+  const zoneWords = rule => (rule.storm ? "It does something worse every round." : rule.prism ? "Your friends may go through. An enemy that does meets seven layers of light." : rule.step ? "Walking through it hurts." : rule.solid ? "Nobody gets through it." : rule.windy ? "" : rule.on.includes("cast") ? "" : rule.on.includes("start") ? "It works on whoever walks in or starts a turn there." : "It works on whoever ends a turn there.");
   const NOWHERE = "Choose a place on the map.";
   // where a wall goes: { aim, area, how, list (who it touches now), off }, or null when nobody has said where yet
   const wallAt = (def, rule, range) => {
-    const base = SpellAreas.areaOf(def), a = aimOf(def.id, base, range), how = opt.how || {}, g = mapFeet(map), harms = rule.on.length > 0 && !rule.windy;
+    const base = SpellAreas.areaOf(def), a = aimOf(def.id, base, range), how = opt.how || {}, g = mapFeet(map), harms = rule.on.length > 0 && !rule.windy && !rule.prism;
     const bodies = areaBodies(map).filter(seenHere).map(t => ({ t, id: t.id, x: t.x * g.fx, y: t.y * g.fy, z: tokenHeight(t), size: t.size, tall: VisionElevation.eyeFt(t.size) }));
     let aim = opt.at ? aimNow(a) : null;
     if (opt.at && !aim) return null;
@@ -6580,7 +6608,8 @@ function fightChoices(sh, token, target, sender, opt = {}) {
       return { aim, area, list, how: { form: area.form, turn: area.turn, side: area.side, long: area.size }, friends: list.filter(t => !isFoeToken(t)).length, foes: list.filter(isFoeToken).length };
     };
     const best = turns.flatMap(t => sides.map(x => lie(t, x))).reduce((x, y) => (y.friends < x.friends || (y.friends === x.friends && y.foes > x.foes) ? y : x));
-    return { ...best, off: a.refused(aim) };
+    // (a Prismatic Wall fails where it would go through somebody)
+    return { ...best, far: a.refused(aim), off: a.refused(aim) || (rule.prism && best.list.length ? `The spell fails where somebody stands: ${caughtWords(best.list)}.` : "") };
   };
   const wallPlan = (def, rule, range) => () => {
     const now = wallAt(def, rule, range), most = rule.forms, how = now ? now.how : { form: "line", turn: 0, side: 1, long: most.line };
@@ -6605,24 +6634,27 @@ function fightChoices(sh, token, target, sender, opt = {}) {
   // ways: [{ key, level, label, sub, off, pay() }], the plain casting first
   function castZone(def, name, dc, ways) {
     if (!self && !(foe && standing(target))) return;
-    const rule = ZoneRules.rule(def.id), area = SpellAreas.areaOf(def), range = areaRange(def), wall = area.kind === "wall", d = HeroSpells.diceOf(def, 0), words = [].concat(def.description || []).join(" ");
+    const rule = ZoneRules.rule(def.id), base = SpellAreas.areaOf(def), range = areaRange(def), wall = base.kind === "wall", d = HeroSpells.diceOf(def, 0), words = [].concat(def.description || []).join(" ");
     const asked = /(Strength|Dexterity|Constitution|Intelligence|Wisdom|Charisma) saving throw/i.exec(words), abil = asked ? asked[1].slice(0, 3).toLowerCase() : "", effect = SpellOutcomes.outcome(def.id);
     const diceAt = level => { const up = Math.max(0, level - def.level); return rule.dice ? rule.dice.replace(/^\d+/, n => Number(n) + up * rule.up) : d ? HeroSpells.scaled(d, up) : ""; };
-    const place = () => { if (wall) return wallAt(def, rule, range); const aim = zoneAim(def.id, area, range); return aim ? { aim, area, off: aimOf(def.id, area, range).refused(aim), list: caughtBy(def.id, area, range, aim) } : null; };
+    // (a fog grows with the slot)
+    const areaFor = level => (rule.wider ? { ...base, size: base.size + rule.wider * Math.max(0, level - def.level) } : base), keyOf = area => def.id + (area.size === base.size ? "" : ":" + area.size);
+    const place = area => { if (wall) return wallAt(def, rule, range); const id = keyOf(area), aim = zoneAim(id, area, range); return aim ? { aim, area, off: aimOf(id, area, range).refused(aim), list: caughtBy(id, area, range, aim) } : null; };
     // (on a monster's card the button says when it is too far; what is wrong with a chosen place is said while aiming)
-    const far = foe && !opt.at ? (dist > range + (wall ? 0 : area.size) || (wall && wallAt(def, rule, range).off) || (!wall && area.from === "point" && !zoneAim(def.id, area, range)) ? tooFar(range) : "") : "";
-    const plan = wall ? wallPlan(def, rule, range) : zonePlan(def.id, area, range, rule, def.school, def.level);
+    const far = foe && !opt.at ? (dist > range + (wall ? 0 : base.size) || (wall && wallAt(def, rule, range).far) || (!wall && base.from === "point" && !zoneAim(def.id, base, range)) ? tooFar(range) : "") : "";
     if (foe) reachSay(name, range, reachWord(range));
-    for (const way of ways) add({ key: way.key, group: way.group || "magic", label: way.label, sub: way.sub, off: way.off || far, area: SpellAreas.words(area), plan, run() {
+    for (const way of ways) { const area = areaFor(way.level), plan = wall ? wallPlan(def, rule, range) : zonePlan(keyOf(area), area, range, rule, def.school, def.level); add({ key: way.key, group: way.group || "magic", label: way.label, sub: way.sub, off: way.off || far, area: SpellAreas.words(area), plan, run() {
       if (foe && starts()) return declare();
-      const put = place(); if (!put) return NOWHERE;
+      const put = place(area); if (!put) return NOWHERE;
       if (put.off) return put.off;
       const spare = sparedBy(put.list, def.school, def.level, {}).sculpt.map(t => t.id);
       way.pay(); hold(def);
       if (state.sneak) delete state.sneak[sh.id];
       const opening = said(`${sh.name} casts ${name}.` + (effect && effect.on === "area" ? " " + effect.line : ""));
-      return [opening, Zones.lay({ token, def, area: put.area, aim: area.from === "self" ? null : put.aim, ...(SpellAreas.aimed(area) ? { angle: angleTo(put.aim) } : {}), dc, abil, dice: diceAt(way.level), type: rule.type || (d ? d.type : ""), half: rule.half || /half as much/i.test(words), level: way.level, spare, ...zoneHeld(def) })].filter(Boolean).join(" ");
-    } });
+      // (somebody the player cannot see stands in its way: the slot is lost)
+      if (rule.prism) { const g = mapFeet(map), o = { x: put.aim.x * g.fx, y: put.aim.y * g.fy, z: put.aim.z || 0 }; if (areaBodies(map).some(t => SpellAreas.inWall(put.area, o, { x: t.x * g.fx, y: t.y * g.fy, z: tokenHeight(t), size: t.size, tall: VisionElevation.eyeFt(t.size) }))) return [opening, said("Something nobody sees is in the way. The light flickers and is gone.")].join(" "); }
+      return [opening, Zones.lay({ token, def, area: put.area, aim: area.from === "self" ? null : put.aim, ...(SpellAreas.aimed(area) ? { angle: angleTo(put.aim) } : {}), dc, abil, dice: diceAt(way.level), type: rule.type || (d ? d.type : ""), half: rule.half ?? /half as much/i.test(words), level: way.level, spare, ...zoneHeld(def) })].filter(Boolean).join(" ");
+    } }); }
   }
   // what this hero has on the map already: moved, aimed anew, used again, or let go
   function heldZones() {
@@ -6630,6 +6662,8 @@ function fightChoices(sh, token, target, sender, opt = {}) {
       const rule = ZoneRules.rule(z.spell) || {}, def = defOf(z.spell), key = "zone:" + z.spell, off = cost => blockedBy(cost), big = cost => (cost === "bonus" ? "Uses your quick extra" : "Uses your big thing, no slot");
       if (self) add({ key: key + ":end", group: "extra", label: `Let ${z.name} go`, sub: "It ends now", off: "", run() { Zones.end(z, "it was let go"); return `${z.name} is gone.`; } });
       if (!self && !(foe && standing(target))) continue;
+      if (z.bolts && foe && up) add({ key: key + ":bolt", group: "magic", label: "Call down a lightning bolt", sub: `${z.bolts.left} left, and you can still act`, off: Zones.strikable(z, target) ? "" : z.bolts.hit.includes(target.id) ? "A bolt has struck it already." : "The storm is not over it.",
+        run() { return [said(`${sh.name} calls lightning down on ${spoken(target)}.`), Zones.bolt(z, target)].filter(Boolean).join(" "); } });
       if (rule.move && z.area) {
         const from = { ...token, x: z.at.x, y: z.at.y, size: 1 }, id = key, range = rule.move.feet; if (!aims.has(id)) aims.set(id, areaAim(from, z.area, range, seenHere));
         const a = aims.get(id), to = () => (rule.move.ram && foe && !opt.at ? a.on(target) : zoneAim(id, z.area, range)), gone = () => { const aim = to(); return !aim ? NOWHERE : a.refused(aim); };
@@ -6695,14 +6729,38 @@ function fightChoices(sh, token, target, sender, opt = {}) {
         } });
       }
     }
-    if (ray && !late) {
-      const pay = () => {
-        if (ray.built) { const v = ray.built.ways.find(v => v.left === null || v.left > 0), done = HeroSpells.cast(spellDerived, sh.play, deriveCatalogs(), { spell: "disintegrate", way: v.way, classId: ray.built.classId || undefined }); if (done.error) return done.error; if (v.left !== null) { sh.play = done.play; sh.rev = (sh.rev || 0) + 1; } }
-        else { const slot = slotsFrom(6)[0]; if (!slot) return "None left until you rest."; slot.spend(); sh.rev = (sh.rev || 0) + 1; }
+    // casts a listed spell of this level: what stops it, or ""
+    const payFor = (x, level) => () => {
+        if (x.built) { const v = x.built.ways.find(v => v.left === null || v.left > 0), done = HeroSpells.cast(spellDerived, sh.play, deriveCatalogs(), { spell: x.def.id, way: v.way, classId: x.built.classId || undefined }); if (done.error) return done.error; if (v.left !== null) { sh.play = done.play; sh.rev = (sh.rev || 0) + 1; } }
+        else { const slot = slotsFrom(level)[0]; if (!slot) return "None left until you rest."; slot.spend(); sh.rev = (sh.rev || 0) + 1; }
         spend("action", "spell"); if (entry) entry.leveledSpell = true; return "";
-      };
-      const left = ray.built || slotsFrom(6).length, seen = at(60), force = Zones.unmakeable(token).filter(z => Zones.reaches(z, token, 60)).map(z => ({ z, k: 0 }));
-      for (const p of [...seen, ...force]) add({ key: `wall:${p.z.id}:ray`, group: "extra", label: `Disintegrate ${Zones.the(p.z)}`, sub: "Uses a level 6 slot", off: blockedBy("action") || (left ? "" : "None left until you rest."), run() {
+    };
+    const offOf = (x, level) => blockedBy("action") || (x.built || slotsFrom(level).length ? "" : "None left until you rest."), slotWord = level => `Uses a level ${level} slot`;
+    // a spell that breaks things (Shatter), put on a wall: every section in its area takes the damage
+    for (const x of late ? [] : listed.filter(x => SpellAreas.breaksThings(x.def) && x.def.level > 0 && !SpellAreas.BURSTS[x.def.id] && SpellAreas.areaOf(x.def))) {
+      const def = x.def, area = SpellAreas.areaOf(def), range = areaRange(def), d = HeroSpells.diceOf(def, 0), p = at(range)[0]; if (!d || !p) continue;
+      const words = [].concat(def.description || []).join(" "), abil = /(Strength|Dexterity|Constitution) saving throw/i.exec(words), a = () => aimOf(def.id, area, range), aim = () => (opt.at ? aimNow(a()) : a().spot(Zones.nearest(p.z, token, { ...p.z.area, only: [p.k] })));
+      add({ key: `wall:${p.z.id}:${def.id}`, group, label: `Break ${Zones.the(p.z)} with ${def.name}`, sub: slotWord(def.level), off: offOf(x, def.level), area: SpellAreas.words(area),
+        plan() {
+          const to = aim(), off = to ? a().refused(to) : NOWHERE, hit = to ? caughtBy(def.id, area, range, to).filter(seenHere) : [];
+          return { shape: { kind: area.kind, size: area.size, from: area.from }, range, text: SpellAreas.words(area), movable: true, from: { x: token.x, y: token.y }, spots: [], ...(to ? { at: { x: to.x, y: to.y } } : {}), words: hit.length ? `Also catches ${caughtWords(hit)}.` : "Nobody is in it.", friends: hit.filter(t => !isFoeToken(t)).length, ids: hit.map(t => t.id), ...(off ? { off } : {}) };
+        },
+        run() {
+          const to = aim(), no = !to ? NOWHERE : a().refused(to) || payFor(x, def.level)(); if (no) return no;
+          if (state.sneak) delete state.sneak[sh.id];
+          return [said(`${sh.name} casts ${def.name}.`), spellBlast(def, def.name, { dice: HeroSpells.scaled(d, 0), type: d.type, save: (x.built && x.built.save) || { abil: abil ? abil[1].slice(0, 3).toLowerCase() : "con", dc: 8 + prof + HandSpells.castMod(sh) }, half: /half as much/i.test(words), level: def.level }, { aim: to })].filter(Boolean).join(" ");
+        } });
+    }
+    // the outer layer of a Prismatic Wall falls to one spell of its own
+    if (self && !late) for (const z of Zones.on(map)) {
+      const x = listed.find(x => x.def.id === Zones.undoes(z)); if (!x) continue;
+      add({ key: `wall:${z.id}:layer`, group: "extra", label: `Take down the ${z.layers[0]} layer with ${x.def.name}`, sub: slotWord(x.def.level), off: offOf(x, x.def.level) || (Zones.reaches(z, token, Math.max(30, areaRange(x.def))) ? "" : "Too far away from the wall."),
+        run() { const no = payFor(x, x.def.level)(); if (no) return no; return [said(`${sh.name} casts ${x.def.name} at the wall.`), Zones.peel(z)].join(" "); } });
+    }
+    if (ray && !late) {
+      const pay = payFor(ray, 6);
+      const seen = at(60), force = Zones.unmakeable(token).filter(z => Zones.reaches(z, token, 60)).map(z => ({ z, k: 0 }));
+      for (const p of [...seen, ...force]) add({ key: `wall:${p.z.id}:ray`, group: "extra", label: `Disintegrate ${Zones.the(p.z)}`, sub: slotWord(6), off: offOf(ray, 6), run() {
         const no = pay(); if (no) return no;
         return said(`A thin green ray from ${sh.name} strikes ${Zones.the(p.z)}.${Zones.unmake(p.z, p.k) || " It is gone!"}`);
       } });
@@ -6719,7 +6777,7 @@ function fightChoices(sh, token, target, sender, opt = {}) {
     const staying = ZoneRules.rule(s.id);
     if (staying && !staying.again) {
       if (entry && (entry.bonusSpell || (entry.leveledSpell && s.time === "bonus"))) continue;
-      const def = defOf(s.id), at = way => Number((/(\d+)/.exec(way.way) || /level (\d+)/i.exec(way.label || "") || [])[1]) || s.level, grows = staying.up || (HeroSpells.diceOf(def, 0) || {}).upcast;
+      const def = defOf(s.id), at = way => Number((/(\d+)/.exec(way.way) || /level (\d+)/i.exec(way.label || "") || [])[1]) || s.level, grows = staying.up || staying.wider || (HeroSpells.diceOf(def, 0) || {}).upcast;
       const pay = (way, cost, quick) => () => {
         const done = HeroSpells.cast(spellDerived, sh.play, deriveCatalogs(), { spell: s.id, way: way.way, classId: s.classId || undefined });
         if (!done.error && way.left !== null) { sh.play = done.play; sh.rev = (sh.rev || 0) + 1; }
@@ -6874,7 +6932,7 @@ function fightChoices(sh, token, target, sender, opt = {}) {
     // spell's own dice and the hero's casting numbers. A stronger slot may be spent on it, as on a healing spell.
     const lies = def => { const rule = ZoneRules.rule(def.id); return !!rule && !rule.again; };
     const laid = (def, key, name, dc) => {
-      const ways = slots(def), rule = ZoneRules.rule(def.id), grows = rule.up || (HeroSpells.diceOf(def, 0) || {}).upcast;
+      const ways = slots(def), rule = ZoneRules.rule(def.id), grows = rule.up || rule.wider || (HeroSpells.diceOf(def, 0) || {}).upcast;
       castZone(def, name, dc || 8 + prof + HandSpells.castMod(sh), (ways.length ? ways : [null]).slice(0, grows ? undefined : 1).map((way, n) => ({ key: key + (n ? ":" + way.level : ""), group: n ? "extra" : "magic", level: way ? way.level : def.level, label: n ? `${name}: level ${way.level} slot` : "Cast " + name, sub: sub(way, n ? null : def), off: offFor(def, way, 0, ""), pay: () => pay(def, way) })));
     };
     const thrown = (def, key, name, hit, info) => {
@@ -7320,7 +7378,7 @@ function wallMoves(t, pack) {
   for (const w of texts) {
     const text = String(w.text || ""), dc = Number((/(?:save )?DC (\d+)/i.exec(text) || [])[1]) || w.dc || 12;
     for (const def of deriveCatalogs().spells || []) {
-      if (!(ZoneRules.rule(def.id) || {}).forms) continue;
+      const wall = ZoneRules.rule(def.id) || {}; if (!wall.forms || wall.prism) continue; // (no rulebook monster has a Prismatic Wall)
       if (/spellcasting/i.test(w.name) ? new RegExp("\\b" + def.name + "\\b", "i").test(text) : String(w.name).replace(/\s*\(.*$/, "").toLowerCase() === def.name.toLowerCase()) {
         const own = !/spellcasting/i.test(w.name), n = re => Number((re.exec(text) || [])[1]) || undefined;
         out.push(wallMove(def, dc, own ? { spell: false, own: w.name, bound: !/concentrat/i.test(text), long: n(/up to (\d+) feet long/i), range: n(/within (\d+) feet/i) || 60, ...(raw ? { ac: n(/\bAC (\d+)/) } : {}) } : {}));
@@ -7333,6 +7391,7 @@ function wallMoves(t, pack) {
 function spellMove(name, dc) {
   const def = (deriveCatalogs().spells || []).find(s => String(s.name).toLowerCase() === String(name).toLowerCase());
   if (!def) return null;
+  if ((ZoneRules.rule(def.id) || {}).prism) return null;
   if ((ZoneRules.rule(def.id) || {}).forms) return wallMove(def, dc);
   const HeroSpells = require("./engine/hero-spells.js"), words = [].concat(def.description || []).join(" "), save = /(Strength|Dexterity|Constitution|Intelligence|Wisdom|Charisma) saving throw/.exec(words);
   const entry = require("./engine/spell-outcomes.js").outcome(def.id), d = HeroSpells.diceOf(def, 3), dice = d ? HeroSpells.scaled(d, 0) : "";
@@ -7499,7 +7558,7 @@ var Zones = require("./engine/zone-play.js").create({
   isFoe: t => isFoeToken(t), standing, awake: t => (sheetOfToken(t) ? sheetOfToken(t).hp > 0 : standing(t)) && !(typeof Conditions !== "undefined" && Conditions.incapacitated(t.conds)), sheetOf: t => sheetOfToken(t), dead: sh => dead(sh), dice: (expr, label) => { const r = roll(expr); fightNote(`${label}: ${r.total} (${expr})`); return r.total; }, save: (m, abil) => monsterSave(m, abil, { magic: true }),
   harm: (m, amount, type) => EncounterPlay.harm(villainTaken(m, amount, type, {}), type, monsterNumbers(m).defenses).amount, hurtMonster, spoken, capital: EncounterPlay.capital, say: fightSay, note: fightNote, table: tableRoll, ready: monsterReady, shrugs: (m, cond) => shrugsOff(m, cond),
   immune: (m, type) => EncounterPlay.harm(10, type, monsterNumbers(m).defenses).amount === 0, condition: (t, cond, o) => Powers.condition(t, cond, o), lift: (t, cond) => Powers.lift(t, cond), blast: (...a) => Powers.blast(...a), suffer: (t, move, parts) => Powers.suffer(sheetOfToken(t), t, move, { made: false }, parts),
-  entry: t => entryOf((state.init || {})[t.map], t.id), push: pushAway, ground: (map, at, floor) => { const hills = elevationAreas(map); return hills.length ? Math.round(Elevation.groundAt(hills, at, floor && floor.level, floor && floor.levelId)) || 0 : 0; },
+  stays: t => tooSetToCalm(t), entry: t => entryOf((state.init || {})[t.map], t.id), push: pushAway, ground: (map, at, floor) => { const hills = elevationAreas(map); return hills.length ? Math.round(Elevation.groundAt(hills, at, floor && floor.level, floor && floor.levelId)) || 0 : 0; },
   concentrates: t => !!concentrationTable().by[effectTarget(t)], steady: (t, dc) => (isFoeToken(t) ? monsterSave(t, "con", { magic: true }).made(dc) : Powers.save(sheetOfToken(t), t, { abil: "con", dc, magic: true }).made), unhold: (t, why) => concentrationEnd(effectTarget(t), why, why),
   release: (by, conc, why) => { const r = concentrationTable().by[by]; if (r && r.id === conc) concentrationEnd(by, why, why); }
 });
@@ -7514,7 +7573,7 @@ function layFoe(t, move, aim) {
 function zonesFor(c) {
   if (c.dm) return Zones.view(() => true);
   const hero = typeof doorHero === "function" && doorHero(c), eyes = state.tokens.filter(t => !t.hidden && heroSheetOf(t) && (!hero || t.sheetId === hero.id));
-  return Zones.view((z, points, r) => eyes.some(e => e.map === z.map && (e.id === z.tokenId || (!(r.unseen && z.foe) && points.some(p => { const wall = wallBlocker({ ...e, size: 1 }, true); return p.x >= 0 && p.x <= 1 && p.y >= 0 && p.y <= 1 && !wall({ x: e.x, y: e.y }, p); })))));
+  return Zones.view((z, points, r) => eyes.some(e => e.map === z.map && (e.id === z.tokenId || z.area.sky || (!(r.unseen && z.foe) && points.some(p => { const wall = wallBlocker({ ...e, size: 1 }, true); return p.x >= 0 && p.x <= 1 && p.y >= 0 && p.y <= 1 && !wall({ x: e.x, y: e.y }, p); })))));
 }
 
 // ----- lore boosts (engine/lore-boosts.js rules, engine/lore-play.js table): what a hero earns by studying the campaign's
@@ -8635,6 +8694,8 @@ function fightCard(a, who) {
 function aimOf(a) {
   const at = a.at && typeof a.at === "object" ? (typeof a.at.id === "string" ? { id: a.at.id.slice(0, 200) } : { x: Number(a.at.x), y: Number(a.at.y) }) : null;
   const n = v => (Number.isFinite(Number(v)) ? Number(v) : undefined), how = a.how && typeof a.how === "object" ? { form: a.how.form === "ring" ? "ring" : "line", turn: n(a.how.turn), side: n(a.how.side) === -1 ? -1 : 1, long: n(a.how.long) } : null; // a wall as the player shaped it
+  // a spell that comes down in several places: the places, the one to move now (pick), and whether `at` is its new place (put)
+  if (how && Array.isArray(a.how.points)) { const spots = a.how.points.slice(0, 8).map(p => ({ x: Number((p || {}).x), y: Number((p || {}).y) })); if (spots.every(p => p.x >= 0 && p.x <= 1 && p.y >= 0 && p.y <= 1)) Object.assign(how, { points: spots, pick: Math.max(0, Math.min(spots.length - 1, Math.floor(n(a.how.pick) || 0))), put: a.how.put === true }); }
   return { ...(at ? { at } : {}), ...(how ? { how } : {}), ...(Array.isArray(a.picks) ? { picks: a.picks.filter(p => typeof p === "string").slice(0, 40) } : {}) };
 }
 // What a spell with an area or a shared help would do from here, before anything is spent: its shape, the places the game

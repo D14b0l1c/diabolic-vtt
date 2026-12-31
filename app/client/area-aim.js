@@ -37,7 +37,10 @@ const AreaAim = (() => {
       const o = outline(aim.shape, place(aim.from), place(aim.at), foot), look = aim.off ? "aim-shape aim-no" : "aim-shape";
       const put = (o, look, more) => { if (o.circle) body.push(make("circle", { class: look, cx: o.circle.x, cy: o.circle.y, r: o.circle.r, ...more })); else if (o.points.length) body.push(make("polygon", { class: look, points: o.points.map(p => p.x + "," + p.y).join(" ") })); };
       if (o.hot) put(o.hot, "aim-hot"); // the side of a wall that burns
+      // a spell that comes down in several places: the others, and the number of each
+      for (const p of aim.more || []) put(outline(aim.shape, place(aim.from), place(p), foot), look + " aim-more");
       put(o, look + (o.ring ? " aim-ring" : ""), o.ring ? { "stroke-width": Math.max(4, o.ring) } : {});
+      if (aim.more) for (const p of [...aim.more, { ...aim.at, n: aim.n }]) { const at = place(p), text = make("text", { class: "aim-number", x: at.x, y: at.y, "text-anchor": "middle", "dominant-baseline": "central" }); text.textContent = p.n; body.push(text); }
       for (const id of aim.ids || []) {
         const t = (state.tokens || []).find(t => t.id === id); if (!t) continue;
         const at = place(t); body.push(make("circle", { class: t.sheetId ? "aim-friend" : "aim-foe", cx: at.x, cy: at.y, r: (Number(t.size) || 1) * 2.7 * foot }));

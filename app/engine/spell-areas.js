@@ -32,9 +32,11 @@ const NAMED = Object.freeze({
   "flaming-sphere": point("cube", 15),               // the ball is 5 feet across; it burns whoever is within 5 feet of it
   // the walls: size and form are the caster's (engine/spell-zones.js), here the longest straight one
   "wall-of-fire": wall(60, 1, 20), "blade-barrier": wall(100, 5, 20), "wall-of-thorns": wall(60, 5, 10), "wind-wall": wall(50, 1, 15),
-  "wall-of-ice": wall(100, 1, 10), "wall-of-stone": wall(100, 1, 10), "wall-of-force": wall(100, 1, 10),
+  "wall-of-ice": wall(100, 1, 10), "wall-of-stone": wall(100, 1, 10), "wall-of-force": wall(100, 1, 10), "prismatic-wall": wall(90, 1, 30),
+  "fog-cloud": point("sphere", 20, { around: true }),
+  "storm-of-vengeance": point("cylinder", 360, { height: 5000, sky: true }), // (sky: it comes down from above, so no wall of the map keeps it off)
   // one creature, or more than an area: none here
-  "disintegrate": null, "prismatic-wall": null, "branding-smite": null, "flame-blade": null, "produce-flame": null, "fire-shield": null, "storm-of-vengeance": null
+  "disintegrate": null, "branding-smite": null, "flame-blade": null, "produce-flame": null, "fire-shield": null
 });
 // What a failed save does besides the damage. push: feet away from the caster.
 const RIDERS = Object.freeze({ "thunderwave": { push: 10 }, "sunburst": { cond: "blinded", rounds: 10 }, "sunbeam": { cond: "blinded", rounds: 1 }, "black-tentacles": { cond: "restrained", rounds: 10 }, "weird": { cond: "frightened", rounds: 10 } });
@@ -44,6 +46,10 @@ const PARTS = Object.freeze({
   "meteor-swarm": { dice: [["20d6", "fire"], ["20d6", "bludgeoning"]], up: 0 }, "delayed-blast-fireball": { dice: [["12d6", "fire"]], up: 1 }, "prismatic-spray": { rays: true }
 });
 const partsOf = (id, steps) => { const p = PARTS[id]; return p && p.dice ? p.dice.map(([d, type], i) => ({ dice: i ? d : d.replace(/^\d+/, n => Number(n) + Math.max(0, steps || 0) * p.up), type })) : null; };
+// Spells that come down in several places at once: how many. A creature in more than one of them is caught once.
+const BURSTS = Object.freeze({ "meteor-swarm": 4 });
+// whether a spell also harms the things in its area that nobody wears or carries (a wall of stone, a wall of ice)
+const breaksThings = def => /damages objects in the area|object that isn't being worn or carried also takes the damage/i.test(tidy(def));
 // The rays of Prismatic Spray by the d8 (8: two of the others)
 const RAYS = Object.freeze([["red", "fire"], ["orange", "acid"], ["yellow", "lightning"], ["green", "poison"], ["blue", "cold"], ["indigo", "", "restrained"], ["violet", "", "blinded"]]);
 // Spells the game sums up in a sentence (engine/spell-outcomes.js) whose area catches every creature in it, friend or foe.
@@ -165,7 +171,7 @@ function caught(area, { origin, toward, creatures, exclude = [] }) {
   }
   // a cube that starts at the caster is as wide as it is long
   const shape = area.kind === "cube" ? { kind: "line", size: area.size, width: area.size } : area.kind === "cylinder" ? { kind: "cylinder", size: area.size, height: area.height || 40 } : { kind: area.kind, size: area.size, ...(area.kind === "line" ? { width: area.width || 5 } : {}) };
-  return Area3d.within({ shape, origin, toward, creatures: list });
+  return Area3d.within({ shape, origin: area.sky ? { ...origin, z: origin.z - shape.height / 2 } : origin, toward, creatures: list }); // (under the sky, also what stands lower than its middle)
 }
 
-module.exports = Object.freeze({ areaOf, areaFor, areaOfWords, partsOf, PARTS, RAYS, RIDERS, groupOf, words, aimed, caught, wallLine, wallLines, sections, stands, sectionLine, farFrom, inWall, bySide, NAMED });
+module.exports = Object.freeze({ BURSTS, breaksThings, areaOf, areaFor, areaOfWords, partsOf, PARTS, RAYS, RIDERS, groupOf, words, aimed, caught, wallLine, wallLines, sections, stands, sectionLine, farFrom, inWall, bySide, NAMED });
