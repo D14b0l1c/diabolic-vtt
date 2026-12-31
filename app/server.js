@@ -4272,7 +4272,8 @@ function sealedMove(t,to){
 // a walk to this place that keeps to the sealed room: whether a step leaves it (LairExitSeal.outward)
 function sealKeeps(t,target){
   const ctx=exitSealContext(t.map),size=Math.max(1,within(t.size,0.5,6,1));
-  return ctx?.grid?(from,to)=>{try{return LairExitSeal.outward(ctx.config,ctx.grid,size,from,to,target);}catch{return false;}}:()=>false;
+  const config=ctx&&typeof levelWalls==="function"?levelWalls(ctx.config,t):ctx?.config; // only the walls at its height, as for any step (wallBlocker)
+  return ctx?.grid?(from,to)=>{try{return LairExitSeal.outward(config,ctx.grid,size,from,to,target);}catch{return false;}}:()=>false;
 }
 // asking: only whether the seal holds them (the list of the ways out asks at every look); nobody tried to leave, so nobody is told
 function sealedDepartures(heroes,destination,asking){

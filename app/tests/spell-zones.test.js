@@ -214,6 +214,15 @@ test("a monster does not go out of a sealed way out and in again round the end o
   }
 });
 
+test("the sealed way out does not bring back a low wall that a flying monster passes over", ALL, async t => {
+  const pts = (l, top, r, b) => [[l, top], [r, top], [r, b], [l, b]].map(([x, y]) => ({ x, y }));
+  const hall = { ...envelope(HALL, { walls: [seg(0.5, 0.6, 0.5, 1), { ...seg(0.5, 0.7, 1, 0.7), height: 3 }], doors: [{ ...seg(0.5, 0.4, 0.5, 0.6), state: "open", exitSealed: true }] }, { doorIds: ["mouth"] }),
+    terrain: [{ points: pts(0, 0, 0.1, 0.1), difficultTerrain: false, obscured: false, hazard: false, elevation: 10, underFt: 9, levelId: "ledge" }] };
+  const f = await table(t, { walls: hall, hero: { ...MAGE, ...HUGE }, d20: 12 });
+  await summon(f, "ogre", "Ogre", 0.725, 0.825); await f.put("Hero B", 0.225, 0.625); await f.as({ type: "tokenFly", id: f.id("Ogre"), feet: 10, held: true }); await f.fight();
+  await play(f, "Ogre"); assert.ok(f.token("Ogre").y < 0.7, "over the wall: " + f.token("Ogre").x + ", " + f.token("Ogre").y);
+});
+
 test("a fight that is won ends what was cast for it, and a new campaign starts without any", ALL, async t => {
   const f = await table(t, { hero: DRUID });
   await f.monster("Goblin", 0.475, 0.525, { hpMax: 1 }); await f.fight(); await f.cast("Cast Moonbeam", "Goblin");
