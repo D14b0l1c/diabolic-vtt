@@ -100,9 +100,10 @@ test("a hero who comes later brings one more creature, but none past the most th
   for (const [toLevel, after] of [[2, 2], [3, 1]]) { // (the heroes are of level 3)
     const f = await fixture(t, { configuration: null }), dir = path.join(path.dirname(f.data), "content", "content"); fs.mkdirSync(dir, { recursive: true });
     fs.writeFileSync(path.join(dir, "encounters.json"), JSON.stringify({ ...imps, tables: [{ ...imps.tables[0], most: { toLevel, count: 1 } }] }));
-    const dm = await f.screen("dm", "Test DM"), there = () => dm.state().tokens.filter(k => k.name === "Road Imp").length;
+    const dm = await f.screen("dm", "Test DM"), there = () => dm.state().tokens.filter(k => /^Road Imp( \d+)?$/.test(k.name)).length;
     await f.dm({ type: "room", id: "hero-00a", url: OTHER }); await f.sync(dm); assert.equal(there(), 1);
     await f.dm({ type: "room", id: "hero-00b", url: OTHER }); await f.sync(dm); assert.equal(there(), after, "up to level " + toLevel);
+    if (after === 2) assert.deepEqual(dm.state().tokens.filter(k => /^Road Imp/.test(k.name)).map(k => k.name).sort(), ["Road Imp", "Road Imp 2"], "the one that came later is told apart");
   }
 });
 
@@ -121,7 +122,7 @@ test("the DM's screen knows where monsters would appear, a player's does not, an
   await f.dm({ type: "update", id: dm.state().tokens.find(k => k.sheetId === "hero-00b").id, hidden: true }); await f.sync(dm);
   assert.equal(dm.state().tokens.find(k => k.sheetId === "hero-00b").hidden, true);
   await f.dm({ type: "map", url: OTHER }); await f.sync(dm);
-  assert.equal(dm.state().tokens.filter(k => k.name === "Road Imp").length, 1, "one hero in sight, one imp");
+  assert.equal(dm.state().tokens.filter(k => /^Road Imp( \d+)?$/.test(k.name)).length, 1, "one hero in sight, one imp");
   assert.equal(dm.state().meets, undefined, "that room is done");
 });
 

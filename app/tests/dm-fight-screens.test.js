@@ -59,3 +59,20 @@ test("the words that answer Everyone rests reach the DM", async () => {
 });
 
 test("the scaling dialog's messages stay in sight when it is scrolled", () => { assert.match(client("scaling.css"), /\.scaling-dialog \[data-note\]:not\(:empty\) \{ position: sticky; top: 0;/); });
+
+test("a map thing's marker stands beside a creature that is on its square, so that a press reaches the creature", () => {
+  const drawn = [], ctx = vm.createContext({ console, $: () => null, W: () => 1000, Hh: () => 1000, cell: () => 50, viewMap: () => "/hall", isDM: () => true, SheetRoles: require("../client/sheet-roles.js"),
+    state: { sheets: [], things: [{ id: "a", map: "/hall", x: 0.5, y: 0.5, kind: "book", name: "Ledger" }], tokens: [] },
+    document: { body: {}, createElement: () => { const c = new Set(); return { style: {}, classList: { add: k => c.add(k), has: k => c.has(k) }, setAttribute() {}, appendChild() {} }; } } });
+  vm.runInContext(client("interact.js") + "\nglobalThis.Interact = Interact;", ctx);
+  const draw = tokens => { ctx.state.tokens = tokens; drawn.length = 0; ctx.Interact.render({ appendChild: b => drawn.push(b) }); return drawn[0]; };
+  const at = (kind, x, y, more) => ({ id: kind + x + y, kind, map: "/hall", x, y, size: 1, ...more });
+  let b = draw([]); assert.deepEqual({ ...b.style }, { left: "500px", top: "500px" });
+  b = draw([at("monster", 0.5, 0.5, { hp: 5 })]); assert.match(b.style.left, /^calc\(525px \+ 15px/); assert.match(b.style.top, /^calc\(500px \+ 0px/); assert.ok(b.classList.has("aside"));
+  b = draw([at("monster", 0.5, 0.5, { hp: 5 }), at("player", 0.55, 0.5)]); assert.match(b.style.left, /^calc\(475px \+ -15px/, "not on the hero to the right");
+  // shown small, a player's marker is larger and further out: the side is chosen by that size, so it does not cover the next monster instead
+  const crowd = [at("monster", 0.5, 0.5, { hp: 5 }), at("monster", 0.6, 0.5, { hp: 5 })]; b = draw(crowd); assert.match(b.style.left, /^calc\(525px/);
+  Object.assign(ctx, { isDM: () => false, view: { z: 0.25 } }); ctx.state.playerThings = { map: "/hall", markers: [{ handle: "h", kind: "book", x: 0.5, y: 0.5, tokenId: "t" }] };
+  b = draw(crowd); assert.match(b.style.left, /^calc\(475px \+ -15px/); Object.assign(ctx, { isDM: () => true, view: undefined });
+  for (const t of [at("player", 0.5, 0.5), at("monster", 0.5, 0.5, { hp: 0 }), at("monster", 0.5, 0.5, { hp: 5, map: "/other" }), at("monster", 0.7, 0.5, { hp: 5 })]) assert.equal(draw([t]).style.left, "500px");
+});

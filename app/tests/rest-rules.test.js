@@ -129,16 +129,16 @@ test("before a hard fight the leader is asked: rest first, not yet, go on; and a
   await f.send(f.one, { type: "exitAnswer", id: ask.id, key: "go" });
   await until("there", () => f.hero(A).room === OTHER);
   // what came is beaten; the hero goes home, rests and comes back: the room is as it was left
-  let saved = await f.disk(); const came = saved.tokens.filter(k => k.name === "Road Imp"); assert.ok(came.length, "the dice brought some");
+  let saved = await f.disk(); const came = saved.tokens.filter(k => /^Road Imp( \d+)?$/.test(k.name)); assert.ok(came.length, "the dice brought some");
   await f.stop();
-  for (const k of saved.tokens) if (k.name === "Road Imp") k.hp = 0;
+  for (const k of saved.tokens) if (/^Road Imp( \d+)?$/.test(k.name)) k.hp = 0;
   saved.init = {}; const h = saved.sheets.find(x => x.id === A); h.room = HALL; h.hp = 5; Object.assign(saved.tokens.find(k => k.sheetId === A), { map: HALL, x: 0.85, y: 0.5 });
   fs.writeFileSync(f.file, JSON.stringify(saved)); forgetDM(f.base); await f.start(); f.one = await f.screen("player", "Player One", A);
   await new Promise(r => setTimeout(r, 400));
   await f.rest(f.one, A); await until("rested at home", () => f.hero(A).hp === 40);
   await walk(); await until("back, with no warning: the fight is over", () => f.hero(A).room === OTHER);
   saved = await f.disk();
-  assert.deepEqual(saved.tokens.filter(k => k.name === "Road Imp" && k.hp !== 0), [], "no monster is back");
+  assert.deepEqual(saved.tokens.filter(k => /^Road Imp( \d+)?$/.test(k.name) && k.hp !== 0), [], "no monster is back");
   assert.equal(saved.init[OTHER], undefined);
 });
 

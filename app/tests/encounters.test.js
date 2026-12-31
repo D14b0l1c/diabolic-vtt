@@ -51,7 +51,7 @@ async function game(t, table, auto = false, more = [], env) {
   await f.dm({ type: "sheet", owner: "Player Two", sheet: sheet("hero-00b", "Hero B", { level: 9, room: HALL }) });
   await f.dm({ type: "team", id: "hero-00b", group: 2 });
   await f.sync(f.watcher);
-  f.imps = async () => { await f.sync(f.watcher); return f.watcher.state().tokens.filter(k => k.name === "Road Imp"); };
+  f.imps = async () => { await f.sync(f.watcher); return f.watcher.state().tokens.filter(k => /^Road Imp( \d+)?$/.test(k.name)); };
   f.walk = async () => {
     const id = (await (async () => { await f.sync(f.watcher); return f.watcher.state().tokens.find(k => k.sheetId === "hero-00a"); })()).id;
     await f.dm({ type: "move", id, x: 0.85, y: 0.5 });
@@ -82,6 +82,12 @@ test("an ambush is put down hidden, and a road the table calls quiet still has m
   const quiet = await game(t, TABLE(1, "none"));
   await quiet.walk();
   assert.ok((await quiet.imps()).length >= 1);
+});
+
+test("several of one name that arrive together are numbered, and one alone is not", async t => {
+  const f = await game(t, TABLE(1, "none")); await f.walk();
+  const names = (await f.imps()).map(k => k.name).sort(); assert.deepEqual(names, names.length === 1 ? ["Road Imp"] : names.map((_, i) => "Road Imp " + (i + 1)));
+  assert.ok((await f.imps()).every(k => k.stat), "a number in the name leaves its profile alone");
 });
 
 test("a party's first walked road has its monsters unhidden, and the next road has some too", async t => {
