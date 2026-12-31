@@ -81,11 +81,11 @@
     ".tab[data-tab=party]", ".tab[data-tab=map]", ".tab[data-tab=chat]", ".tab[data-tab=tokens]", ".tab[data-tab=combat]"]);
   // The pages of their own, and the scripts that draw controls, each with the place most of its controls go to. What a script
   // draws inside a panel of ROWS goes with that panel; a window it opens over the page comes here.
-  const PAGES = Object.freeze({ "characters.html": "create.characters", "maps.html": "create.maps", "monsters.html": "create.monsters",
+  const PAGES = Object.freeze({ "characters.html": "create.characters", "maps.html": "create.maps", "monsters.html": "create.monsters", "campaign.html": "create.campaigns",
     "homebrew.html": "create.homebrew", "send-homebrew.html": "create.homebrew", "api-docs.html": "settings.server" });
   const SCRIPTS = Object.freeze(Object.fromEntries([
     ["play.games", "dashboard"], ["play.backups", "game-backups"],
-    ["create", "add-to import-gaps"], ["create.campaigns", "campaign-flow creator"],
+    ["create", "add-to import-gaps"], ["create.campaigns", "campaign-flow creator campaign-page"],
     ["create.maps", "map-builder map-import maps region-builder"],
     ["create.characters", "builder builder-core builder-equipment builder-spells characters hero-file-card hero-shelf saved-heroes"],
     ["create.monsters", "monster-builder monster-library"], ["create.encounters", "scaling-form scaling-panel"],

@@ -19,6 +19,24 @@ A campaign that was imported is as open as one made here, at every point:
 - **In the library:** **Edit**, beside the campaign, at any time. Games started before keep the campaign they have; new ones have the change. A campaign that came with the server is changed in a copy (**Duplicate**, or **Create a campaign** beginning with a copy).
 - **While a game of it is played:** **Add or change** in the DM's menu opens the same steps for this game. What is added is there at once, for this game alone: each game has its own copy of its campaign, and the one in the library stays as it is until the DM puts a change there ([Into the library](#into-the-library)). **Open in the Map Builder** there shows the building tools in this game until the page is loaded again. The server's first game, which plays the mounted campaign itself, does not have the button.
 
+### Beside a game
+
+On a server with the builders switched on (`BUILDERS=1`), a campaign is made on a page of its own, `/campaign.html`, while a game is open. The game stays open and nobody is sent away: **Create a campaign**, **Go on** and **Edit** lead to that page instead of closing the game, and no longer ask.
+
+- The page lists your own campaigns and makes a new one from a name. Choosing one opens the Creator on its Create session. A session that does not exist yet is made without being opened.
+- **Name**, **Monsters and people**, **Story**, **Rules and items** and **Check and play** work there as at the table, token pictures and the monster builder included. **Save to library** and **Export as a ZIP** work there too.
+- **Maps**, **Place them** and what belongs to each map need the map on the screen. Those steps say so and offer **Open it at the table**, which opens the session as the game at the table. That closes the game that is open, so it asks first and says how many players are in it.
+- **Save and start a game** starts a game, which closes the open one too, and asks first in the same way.
+- Things from the Monster Builder and the Homebrew Builder are added to a campaign at the table for now.
+
+Nothing of such a session is kept in memory. The server reads and writes its folder for each request, never reads or changes the open game for it, and tells the open game's screens nothing. A session can be worked on in either place: when it is the open game, the page says so and leads to the table.
+
+Who may: whoever may use the DM dashboard (the DM passphrase where one is set, a signed-in DM in protected mode) and holds the session's DM key, which the browser that made the session keeps. A screen that joined the game as a player is refused.
+
+A session that has things put on its maps by hand, or rooms being drawn, is saved at the table: those are written down from the open game. The page says so instead of leaving them out.
+
+Without `BUILDERS=1` all of this is off, and the Creator works as described above. The routes: `POST /api/games` with `mode: "authoring"` and `open: false`; `?session=<game id>` on every `/api/creator` address; `GET /api/creator/file?session=...&at=/content/...` for a picture of the session's campaign; `POST /api/games/{id}/save-to-library` for a session that is not open.
+
 ### Into the library
 
 What the DM made or changed while playing can go into the campaign too, so that new games have it. In a running game: **Add or change**, the last step, **See what is different**. The list shows what this game has that the campaign in the library has not, or has otherwise. The DM ticks what is to go and chooses:
