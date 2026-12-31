@@ -147,3 +147,12 @@ test("a wrong DM passphrase is asked for again in words and not kept; cancelling
   kept["dvtt-dm-key"] = "old"; // the server has a new phrase, and the DM closes the window
   assert.equal((await withPassphrase(lib)).code, "DM_REQUIRED"); assert.equal(asked.length, 3); assert.deepEqual(kept, {});
 });
+
+test("a game just started stands in the list of saved games at once: the list is read again while its key is shown", () => {
+  const code = fs.readFileSync(path.join(client, "dashboard.js"), "utf8");
+  const entered = code.slice(code.indexOf("function entered("), code.indexOf("async function enterByCode("));
+  const shown = entered.slice(entered.indexOf("if (dmKey) {"), entered.indexOf("return;"));
+  assert.ok(entered.includes("function entered(") && shown.includes("dashEnter"), "the part that shows a new game's key is found");
+  assert.match(shown, /refresh\(\)/, "the saved games are listed again, or the new game is missing until the page is loaded again");
+  assert.match(shown, /running = \{ \.\.\.running, \.\.\.now \}/, "what the page knows of the new game (its code, its kind) is kept over the reading");
+});
