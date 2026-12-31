@@ -13,6 +13,9 @@
     { id: "settings", label: "Settings", panels: [["#settingsBox", "This screen"], ["#gameBackups", "This game"], ["#signIns", "People and access"], ["#localAi", "The server"]], empty: "" }
   ].map(Object.freeze));
   const moved = () => TABS.flatMap(t => t.panels.map(([s]) => s));
+  // The DM's table: the Scene panel, which stood left of the map, is the first tab of the one panel on the right, and the
+  // tools above the map stand in a column on its left, with Library and Settings (their tabs leave the row).
+  const DESK = Object.freeze({ id: "scene", label: "Scene", panel: "#scene" });
   // a player's two new tabs: what was told and found, and what the party holds together; My hero keeps the hero alone
   const SEAT = Object.freeze([
     { id: "journal", label: "Journal", panels: [["#playerJournal", ""], ["#playerGuide", ""], ["#howTo", ""], ["#booksBox", ""]], empty: "" },
@@ -107,6 +110,59 @@
     return nav;
   }
 
+  // ---------- the DM's table ----------
+  // The page's scripts open the Scene panel by sceneOpen(true), many of them only when it is hidden, and then scroll to what
+  // they put there. So the panel keeps saying it is hidden, and sceneOpen opens its tab instead, at once, with the menu out.
+  // One caller is left out: choosing Combat opens the Combat tab and then asks for the Scene panel beside it; with one panel
+  // the Combat tab stays.
+  function desk(doc, win, pages, out) {
+    const $ = s => doc.querySelector(s), scene = $(DESK.panel), dock = $("#dock"), bar = $("#tabs");
+    if (!scene || !dock || !pages[DESK.id] || typeof win.sceneOpen !== "function") return null;
+    pages[DESK.id].append(scene);
+    scene.hidden = true; doc.body.classList.remove("scene-open"); doc.body.classList.add("ui-desk");
+    const show = $("#sceneShow"); if (show) show.hidden = true;
+    // Library and Settings: from the tab row to the tools
+    const rail = TABS.map(t => {
+      const b = doc.createElement("button"); b.type = "button"; b.id = "uiRail-" + t.id; b.className = "mini dm-only ui-added"; b.textContent = t.label; b.setAttribute("aria-pressed", "false");
+      b.title = t.id === "library" ? "Rulebooks and homebrew collections" : "This screen, backups, sign-ins and the server";
+      b.addEventListener("click", () => { win.showTab(t.id); out(); });
+      dock.append(b); return b;
+    });
+    const row = () => [...bar.querySelectorAll("button")].filter(b => b.getClientRects().length > 0);
+    const paint = () => {
+      const now = (bar.querySelector('button[aria-selected="true"]') || { dataset: {} }).dataset.tab;
+      rail.forEach((b, i) => b.setAttribute("aria-pressed", String(TABS[i].id === now)));
+      // the row keeps one Tab stop when the open tab's button is not in it (Library, Settings)
+      const shown = row(); if (shown.length && !shown.some(b => b.tabIndex === 0)) shown[0].tabIndex = 0;
+    };
+    // the arrow keys walk the tabs that show; the page's own walk would also stop at the three that left the row
+    doc.addEventListener("keydown", e => {
+      const on = e.target && e.target.closest ? e.target.closest("#tabs button") : null;
+      if (!on || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      const shown = row(), i = shown.indexOf(on), n = shown.length; if (i < 0) return;
+      const to = e.key === "ArrowRight" ? shown[(i + 1) % n] : e.key === "ArrowLeft" ? shown[(i - 1 + n) % n] : e.key === "Home" ? shown[0] : e.key === "End" ? shown[n - 1] : null;
+      if (!to) return;
+      e.preventDefault(); e.stopPropagation(); win.showTab(to.dataset.tab); to.focus();
+    }, true);
+    // Tokens: from a tab of its own into the Map tab, folded; whatever asks for the Tokens tab gets it there, open
+    const tokens = bar.querySelector('[data-tab="tokens"]'), tokensPage = tokens && [...doc.querySelectorAll("aside .tab")].find(t => t.dataset.tab === "tokens"), mapPage = [...doc.querySelectorAll("aside .tab")].find(t => t.dataset.tab === "map");
+    let fold = null;
+    if (tokensPage && mapPage) {
+      fold = doc.createElement("details"); fold.id = "uiTokens"; fold.className = "ui-added";
+      const sum = doc.createElement("summary"); sum.textContent = "Tokens"; fold.append(sum, ...tokensPage.childNodes); mapPage.append(fold);
+    }
+    const tab = win.showTab; let last = "", fresh = false;
+    win.showTab = name => {
+      const asked = name; if (name === "tokens" && fold) { name = "map"; fold.open = true; }
+      tab(name); if (asked === "tokens" && fold && fold.scrollIntoView) fold.scrollIntoView({ block: "start" }); last = name; fresh = true; Promise.resolve().then(() => { fresh = false; }); paint();
+    };
+    if (fold && (bar.querySelector('button[aria-selected="true"]') || { dataset: {} }).dataset.tab === "tokens") win.showTab("tokens");
+    win.sceneOpen = open => { if (!open || (fresh && last === "combat")) return; win.showTab(DESK.id); out(); };
+    paint();
+    win.setTimeout(() => win.dispatchEvent(new win.Event("resize")), 50); // the map is fitted to its new room
+    return scene;
+  }
+
   // Asked from the first screen before the game is open: which tab, and what in it, to show when it opens.
   let want = null;
   const open = (tab, show) => { want = TABS.some(t => t.id === tab) ? { tab, show: moved().includes(show) ? show : "" } : null; return !!want; };
@@ -117,17 +173,18 @@
     // The tabs are made at once, so that the tab this screen had open last is found when the game opens; whose they are their
     // class says. The panels move when the screen turns out to be the DM's or a player's.
     const last = [...aside.querySelectorAll(".tab")].pop(), chat = bar.querySelector('[data-tab="chat"]'), pages = {};
-    const make = (t, who, after) => {
+    const make = (t, who, after, first) => {
       const button = doc.createElement("button"), page = doc.createElement("div");
       button.type = "button"; button.id = "tab-" + t.id; button.dataset.tab = t.id; button.className = who + " ui-added"; button.textContent = t.label; button.tabIndex = -1;
       button.setAttribute("role", "tab"); button.setAttribute("aria-selected", "false"); button.setAttribute("aria-controls", "panel-" + t.id);
       button.addEventListener("click", () => win.showTab(t.id));
-      (chat || bar.lastElementChild).before(button);
+      if (first) bar.prepend(button); else (chat || bar.lastElementChild).before(button);
       page.id = "panel-" + t.id; page.className = "tab " + who + " ui-tab"; page.dataset.tab = t.id; page.hidden = true;
       page.setAttribute("role", "tabpanel"); page.setAttribute("aria-labelledby", button.id);
       after.after(page); pages[t.id] = page; return page;
     };
     let at = last;
+    at = make(DESK, "dm-only", at, true);
     for (const t of TABS) at = make(t, "dm-only", at);
     for (const t of SEAT) at = make(t, "player-only", at);
     const fill = list => {
@@ -150,8 +207,8 @@
       done = true; whose = dm ? "dm" : "player";
       fill(dm ? TABS : SEAT);
       // a tab of the other role, kept by this browser from before, has nothing in it: the role's first tab instead
-      if ((dm ? SEAT : TABS).some(t => t.id === tabNow())) win.showTab(dm ? "map" : "party");
-      if (!dm) seat(doc, win, out);
+      if ((dm ? SEAT : [DESK, ...TABS]).some(t => t.id === tabNow())) win.showTab(dm ? "map" : "party");
+      if (dm) desk(doc, win, pages, out); else seat(doc, win, out);
     }
     // the menu is brought out where it is put away: the drawer on a phone, the folded menu on a wide screen (the page's own buttons)
     const shown = e => !!e && !e.hidden && e.getClientRects().length > 0;
@@ -172,5 +229,5 @@
     both();
     return { build, get done() { return done; }, get whose() { return whose; } };
   }
-  return Object.freeze({ TABS, SEAT, ACTIONS, moved, isTv, readTime, open, start });
+  return Object.freeze({ TABS, SEAT, ACTIONS, DESK, moved, isTv, readTime, open, start });
 });

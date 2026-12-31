@@ -191,6 +191,21 @@ body.ui-new aside .ui-tab > h3.ui-added:has(+ [hidden]) { display: none; }
 body.ui-new.dm #tabs button { padding: 6px 2px; }
 body.ui-new aside .ui-tab > #settingsBox > summary { display: none; }
 
+/* ---------- the DM's table: Scene is a tab of the one panel, the tools stand left of the map (shell/table.js) ---------- */
+body.ui-new.ui-desk aside#scene { display: block !important; position: static; order: 0; width: auto; height: auto; overflow: visible; transform: none; border: 0; border-radius: 0; z-index: auto; padding: 0; background: none; }
+body.ui-new.ui-desk #sceneHide, body.ui-new.ui-desk #sceneShow, body.ui-new.ui-desk #app > .panel-grip:not(.menu), body.ui-new.ui-desk #tabs #tab-library, body.ui-new.ui-desk #tabs #tab-settings, body.ui-new.ui-desk #tabs button[data-tab=tokens] { display: none !important; }
+body.ui-new.ui-desk #uiTokens { margin: 12px 0 0; } body.ui-new.ui-desk #uiTokens > summary { font-weight: 600; cursor: pointer; padding: 6px 0; }
+@media (min-width: 901px) {
+  body.ui-new.ui-desk #stageCol { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+  body.ui-new.ui-desk #dock { grid-column: 1; grid-row: 1 / span 2; display: flex; flex-direction: column; align-items: stretch; gap: 6px; width: 96px; padding: 8px 6px; overflow-y: auto; border-right: 1px solid var(--line); }
+  body.ui-new.ui-desk #initBar { grid-column: 2; grid-row: 1; }
+  body.ui-new.ui-desk #stage { grid-column: 2; grid-row: 2; min-height: 0; }
+  body.ui-new.ui-desk #dmMode { display: flex; flex-direction: column; gap: 4px; margin: 0 0 8px; }
+  body.ui-new.ui-desk #dock button { width: 100%; min-height: var(--target-touch); margin: 0; }
+  body.ui-new.ui-desk #dock #selInfo { margin: 0; overflow-wrap: anywhere; }
+  body.ui-new.ui-desk #dock #uiRail-library { margin-top: auto; }
+}
+body.ui-new.ui-desk #dock .ui-added[aria-pressed=true] { border-color: var(--accent); }
 /* ---------- a player's seat: the bar under the map (shell/table.js) ---------- */
 body.ui-new #uiActions { flex: none; display: flex; gap: 6px; padding: 6px 8px; overflow-x: auto; overscroll-behavior-x: contain; background: var(--panel); border-top: 1px solid var(--line); }
 body.ui-new #uiActions[hidden], body.ui-new #uiActions button[hidden] { display: none !important; }

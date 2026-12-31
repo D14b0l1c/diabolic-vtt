@@ -57,6 +57,15 @@ In a game the DM's menu gets two more tabs (`shell/table.js`). **Library** takes
 files and collections; **Settings** takes the settings of this screen, the game's backups, the sign-ins and the local AI. The
 panels are moved whole, with their ids, so nothing about the library or the server is left under Characters.
 
+The DM's table (`shell/table.js`): the map has the tools on its left and one panel on its right. The tools are the
+page's own, in a column (Play, Build and Combat, Measure, Dice, Find), with **Library** and **Settings** at its foot; on a
+phone they stay in a row above the map. The panel's tabs are **Scene**, **Characters**, **Map**, **Combat** and **Chat**.
+Scene is the Scene panel that stood left of the map, moved whole: whatever opened that panel (the guide, a rule that is
+looked up, a room's notes, a key) now opens the Scene tab, with the menu brought out; choosing Combat keeps the Combat tab.
+The tokens are folded into the Map tab, and what asked for the Tokens tab opens them there. In a fight the turn strip stands
+above the map as before. Play, Build and Combat do what they did. The map gets the room the Scene panel took: at 1280×800
+it is 858 pixels wide, against 608 with the Scene panel open before.
+
 A player's screen (`shell/table.js`): the side panel gets two more tabs. **Journal** takes the journal, the guide, the
 first steps and the rulebooks; **Party** takes the party's things; **My hero** keeps the hero alone. While the screen plays a
 hero, a bar stands under the map: **My hero**, **Fight**, **Spells** (where the hero has them), **Roll**, **Try something**,
