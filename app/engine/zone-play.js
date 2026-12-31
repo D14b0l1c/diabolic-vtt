@@ -247,10 +247,14 @@ function create(api) {
 
   // ----- what it blocks and hides -----
   const part = (g, p) => ({ x: Math.max(0, Math.min(1, p.x / g.fx)), y: Math.max(0, Math.min(1, p.y / g.fy)) });
-  const lines = (z, list) => { const g = api.scale(z.map); return list.map(s => ({ a: part(g, s.a), b: part(g, s.b) })).filter(s => Math.hypot(s.a.x - s.b.x, s.a.y - s.b.y) > 1e-6); };
+  // A piece is made a hair longer at both ends: a wall that ends in the middle of a square shuts that square, so nobody slips
+  // by along the end of a wall that reaches to within half a square of the room's wall or the edge of the map.
+  const HAIR = 1e-4, clamp = v => Math.max(0, Math.min(1, v));
+  const longer = s => { const d = Math.hypot(s.b.x - s.a.x, s.b.y - s.a.y), ux = (s.b.x - s.a.x) / d * HAIR, uy = (s.b.y - s.a.y) / d * HAIR; return { a: { x: clamp(s.a.x - ux), y: clamp(s.a.y - uy) }, b: { x: clamp(s.b.x + ux), y: clamp(s.b.y + uy) } }; };
+  const lines = (z, list, solid) => { const g = api.scale(z.map); return list.map(s => ({ a: part(g, s.a), b: part(g, s.b) })).filter(s => Math.hypot(s.a.x - s.b.x, s.a.y - s.b.y) > 1e-6).map(s => (solid ? longer(s) : s)); };
   // the walls nobody walks or shoots through, as pieces of wall of the map
   // (one that flies over the top, or stands far below, is not stopped)
-  const solids = (map, t) => on(map).filter(z => rule(z).solid && !(t && t.id && (api.height(t) >= z.at.z + z.area.height || api.height(t) + api.tall(t) <= z.at.z))).flatMap(z => lines(z, Zones.faces(z.area, origin(z))));
+  const solids = (map, t) => on(map).filter(z => rule(z).solid && !(t && t.id && (api.height(t) >= z.at.z + z.area.height || api.height(t) + api.tall(t) <= z.at.z))).flatMap(z => lines(z, Zones.faces(z.area, origin(z)), true));
   // a cloud cut off at the edges of the picture, as the points of an area of the map
   function clip(ring) {
     let p = ring;
