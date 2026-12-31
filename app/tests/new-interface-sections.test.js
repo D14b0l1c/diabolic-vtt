@@ -60,6 +60,9 @@ test("Home lists the games played last, three at most, and never changes the lis
   assert.deepEqual(out.map(g => g.id), ["c", "d", "a"]); assert.equal(out[0].note, "Halloween, last played 2026-03-01");
   assert.equal(Sections.lately([{ id: "b", name: "B" }])[0].note, "not played yet");
   assert.equal(JSON.stringify(games), was); assert.deepEqual(Sections.lately(null), []);
+  // a session in which a campaign is made is not a game that was played
+  assert.deepEqual(Sections.lately([{ id: "c", name: "Making", mode: "authoring", lastPlayedAt: "2026-12-31" }, { id: "b", name: "B" }]).map(g => g.id), ["b"]);
+  assert.match(file("shell/sections.js"), /campaignPage\.hidden = !\(running && running\.campaignPage\)/, "the campaigns' own page is offered where the server has it");
 });
 
 test("the TV's link joins as a player called TV and carries only a clean code", () => {

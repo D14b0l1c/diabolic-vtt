@@ -31,7 +31,7 @@
   }
   // The saved games for Home, the last played first, three at most. One never played comes after those that were.
   function lately(games, n = 3) {
-    return [...(games || [])].sort((a, b) => String(b.lastPlayedAt || "").localeCompare(String(a.lastPlayedAt || ""))).slice(0, n)
+    return (games || []).filter(g => g.mode !== "authoring").sort((a, b) => String(b.lastPlayedAt || "").localeCompare(String(a.lastPlayedAt || ""))).slice(0, n)
       .map(g => ({ id: g.id, name: g.name, note: [(g.campaign && g.campaign.title) || "", g.lastPlayedAt ? "last played " + g.lastPlayedAt.slice(0, 10) : "not played yet"].filter(Boolean).join(", ") }));
   }
   // The address that opens this page as a screen that only watches: a player called TV, with no hero. A game that asks for a
@@ -109,11 +109,13 @@
       el("p", { class: "hint", text: "For a TV or a second screen at the table: it shows the map and the story, and has no hero. It opens in a new tab." }), el("p", {}, tv),
       el("h2", { text: "Players and backups" }), el("p", { class: "hint", id: "uiInGame", text: "Who is in a game is shown in the game itself: Menu, then Characters. A game's backups (back up now, restore, save as a file) are kept with the game, for its DM: Menu, then Settings. On the screen of the open game's DM a button here leads straight to them." }), backupsLine);
     // ----- Create -----
+    // the campaigns' own page, beside a running game, where the server has it (it says so with the open game)
+    const campaignPage = el("p", { id: "uiCampaignPage", hidden: true }, el("a", { href: "/campaign.html", text: "Make or change a campaign on its own page" }), el("span", { class: "hint", text: " The open game goes on meanwhile." }));
     const campaigns = button("Open campaigns", () => { if (dash.hidden) { wantCreate = true; dmButton.click(); } else tab("create").click(); }, { id: "uiCampaigns", class: "go" });
     const off = () => el("p", { class: "hint ui-off", text: "Not switched on on this server." });
     const entry = (title, line, thing, more) => el("div", { class: "ui-entry" }, el("h2", { text: title }), el("p", { class: "hint", text: line }), thing, more);
     const create = el("section", { class: "ui-part", "data-ui-view": "create" }, el("div", { id: "uiCreateWays", class: "ui-entries" }, CREATE.map(([title, line, what]) =>
-      what === "campaigns" ? entry(title, line, el("p", {}, campaigns)) : what ? entry(title, line, $(what), off()) : entry(title, line))));
+      what === "campaigns" ? entry(title, line, el("p", {}, campaigns), campaignPage) : what ? entry(title, line, $(what), off()) : entry(title, line))));
     // ----- Library and Settings: filled by shell/library.js and shell/about.js, each read when it is shown -----
     const library = el("section", { class: "ui-part", "data-ui-view": "library" }), settings = el("section", { class: "ui-part", "data-ui-view": "settings" }, $("#uiChoice"));
     const filled = {
@@ -204,7 +206,7 @@
       const ask = async (url, headers) => { try { const r = await win.fetch(url, { headers }); return r.ok ? await r.json() : null; } catch { return null; } };
       const h = {}; try { const pass = win.sessionStorage.getItem("dvtt-dm-key"); if (pass) h["x-dm-key"] = pass; } catch {}
       const [running, list] = await Promise.all([ask("/api/games/running"), ask("/api/games", h)]), games = (list && list.games) || [];
-      openGame = running; const line = continueLine(running, games); cont.textContent = line.text; contGo.textContent = line.button; backupsLine.hidden = !mineId();
+      openGame = running; const line = continueLine(running, games); cont.textContent = line.text; contGo.textContent = line.button; backupsLine.hidden = !mineId(); campaignPage.hidden = !(running && running.campaignPage);
       const some = lately(games);
       latelyList.replaceChildren(...some.map(g => el("li", {}, el("span", { class: "ui-name", text: g.name }), el("span", { class: "hint ui-note", text: g.note }))));
       latelyBox.hidden = !some.length;
