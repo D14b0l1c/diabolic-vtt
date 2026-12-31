@@ -30,6 +30,7 @@ const CampaignHeroes = require("./engine/campaign-heroes.js"); // the ready-made
 const HeroFile = require("./engine/hero-file.js"); // a hero as a file for another server (docs/hero-files.md)
 const Workshop = require("./engine/workshop.js");
 const WorkshopLibrary = require("./engine/workshop-library.js");
+const HomebrewPictures = require("./engine/homebrew-pictures.js");
 const HomebrewKinds = require("./engine/homebrew-kinds.js");
 const HomebrewFields = require("./engine/homebrew-fields.js");
 const ImportStaging = require("./engine/import-staging.js");
@@ -120,6 +121,8 @@ const UPLOAD_BYTES_LIMIT = positiveLimit(process.env.UPLOAD_BYTES_LIMIT, 250e6);
 const PROFILES = path.join(__dirname, "monster-profiles");
 const SRD = path.join(__dirname, "catalogs", "srd-5.1"); // System Reference Document 5.1 (CC BY 4.0): the free rules and catalogs
 const BOOKS = path.resolve(process.env.BOOKS_DIR || "/books"); // optional read-only rulebook PDFs (never in the repo)
+// the community homebrew's folder (homebrew/ of the repository; /homebrew in the container): its creators' pictures, when it is there
+const homebrewPictures = HomebrewPictures.create({ dir: path.resolve(process.env.HOMEBREW_DIR || path.join(__dirname, "..", "homebrew")), warn: m => console.warn(m) });
 // Optional DM-only local AI (Ollama). Off unless OLLAMA_URL is set; see docs/local-ai-walkthrough.md.
 const localAi = LocalAi.create({ env: process.env });
 // ---------- playing from the database (docs/engineering/sqlite-foundation.md) ----------
@@ -1766,6 +1769,20 @@ function rulesCatalogRoute(p, query) {
   if (!RulesCatalog.KINDS.includes(kind)) return [400, { error: { code: "UNKNOWN_KIND", message: "Unknown kind" } }];
   return [200, { kind, options: cat.list(kind, { role, text: query.get("text") === "own" ? "own" : query.get("text") === "1", replaced: query.get("replaced") === "1" }) }];
 }
+// GET /api/homebrew-pictures: the pictures of an entry of the community homebrew, or of a copy of one, and whose they are (engine/homebrew-pictures.js).
+//   id     a key of the rules lists, or of the DM's monster list (the DM's only)
+//   item   the name of a thing a hero carries: what the game's homebrew says about it, too
+//   post   a text that names its original post, with name
+function homebrewPicturesRoute(query, dm) {
+  const role = dm ? "dm" : "player", id = String(query.get("id") || "").slice(0, 200), item = clean(query.get("item"), 120).toLowerCase(), set = e => homebrewPictures.of(e.key || e.id) || homebrewPictures.byPost(e.text ?? e.note, e.name);
+  if (query.get("post")) return { set: homebrewPictures.byPost(query.get("post").slice(0, 20000), clean(query.get("name"), 120)) };
+  if (item) {
+    const e = ["magic-item", "weapon", "armor", "item"].flatMap(k => rulesCatalog().list(k, { role, text: true })).find(o => o.source === "homebrew" && o.name.toLowerCase() === item);
+    return e ? { set: set(e), text: e.text || "" } : { set: null };
+  }
+  if (/^[0-9a-f]{32}$/.test(id)) { const c = dm ? homebrewKept(id) || gameCreatures().find(c => c.id === id) : null; return { set: c ? set(c) : null }; }
+  return { set: homebrewPictures.of(id) || set(rulesCatalog().get(id, { role }) || {}) };
+}
 try { rulesCatalog(); } catch (e) { console.error("rules catalog unavailable", e.message); } // report a bad campaign pack at start
 // What the derived-sheet engine reads for a sheet with a build: the SRD files as they are, plus the campaign's and the table's
 // own entries (DM-only ones too: an item the DM handed out still counts). Rebuilt when the rules catalog is.
@@ -2028,6 +2045,8 @@ function grantFiles(g) {
     const text = b.manuscript ? enc(b.manuscript) : null;
     return { name: b.title, cover: enc(b.cover), ...(text ? { text, ...embedded(text) } : {}) };
   }
+  const made = g.kind === "picture" && typeof homebrewPictures !== "undefined" ? homebrewPictures.at(g.ref) : null; // a creator's: never without whose it is
+  if (made) return { name: made.name, pictures: [g.ref], words: made.credit };
   if (g.kind === "picture") { const p = campaignPicture(g.ref); return p ? { name: pictureName(p), pictures: [p.url] } : null; }
   // a story told at the table (ref "<npc>|<event id>"), a line the DM answered with (ref "<npc>\n<words>") and a pinned
   // note a player opened (ref "<title>\n<note>")
@@ -2108,10 +2127,10 @@ function grantedRoute(res, p) {
   const item = p.match(/^\/granted\/([a-f0-9]{48})\/item\.[a-z]+$/), held = item && heldCards().find(x => x.token === item[1] && x.card.art);
   if (held) return sendFile(res, safeJoin(CONTENT, held.card.art), { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" });
   const thing = p.match(/^\/granted\/([a-f0-9]{48})\/t(\d{1,2})\.[a-z]+$/), shown = thing && typeof thingPicture === "function" ? thingPicture(thing[1], Number(thing[2])) : null;
-  if (shown) return sendFile(res, safeJoin(CONTENT, shown.slice(9).split("/").map(decodeURIComponent).join("/")), { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" });
+  if (shown) return sendFile(res, (homebrewPictures.at(shown) || {}).file || safeJoin(CONTENT, shown.slice(9).split("/").map(decodeURIComponent).join("/")), { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" });
   const m = p.match(/^\/granted\/([a-f0-9]{48})\/(cover|text|p\d{1,2})\.[a-z]+$/), g = m && grantsList().find(x => x.token === m[1]), f = g && grantFiles(g);
   const url = f && (m[2] === "cover" ? f.cover : m[2] === "text" ? f.text : (f.pictures || [])[Number(m[2].slice(1))]);
-  let file = null; try { file = url ? safeJoin(CONTENT, url.slice(9).split("/").map(decodeURIComponent).join("/")) : null; } catch {}
+  let file = null; try { file = url ? (homebrewPictures.at(url) || {}).file || safeJoin(CONTENT, url.slice(9).split("/").map(decodeURIComponent).join("/")) : null; } catch {}
   if (!file) { res.writeHead(404); return res.end("not found"); }
   return sendFile(res, file, { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" });
 }
@@ -2249,7 +2268,8 @@ function mapVision(url) {
     const room = catalog().maps.find(m => m.url === url), cols = state.grid[url] || (room && room.cols) || 30;
     const campaign = (() => { try { const n = MapConfiguration.campaignFilename(url); return n ? path.join(CONTENT, "content", "map-configs", n) : ""; } catch { return ""; } })();
     const stamp = f => { try { const st = fs.statSync(f); return st.mtimeMs + ":" + st.size; } catch (e) { return e.code || "?"; } };
-    const sig = JSON.stringify([roomSetups.stamp(GAME_ID, url), campaign && stamp(campaign), room ? [room.width, room.height, room.calibration || null] : null, cols,state.roomLightState?.[url]?.extinguished||[],state.darknessDoorState?.[url]||null]);
+    const veil = typeof Zones !== "undefined" ? Zones.veils(url) : null; // clouds nobody sees into and walls of flame (engine/zone-play.js)
+    const sig = JSON.stringify([roomSetups.stamp(GAME_ID, url), campaign && stamp(campaign), room ? [room.width, room.height, room.calibration || null] : null, cols,state.roomLightState?.[url]?.extinguished||[],state.darknessDoorState?.[url]||null,...(veil?[veil]:[])]);
     const kept = visionEngines.get(url);
     if (kept && kept.sig === sig) return kept.vision;
     visionLogged.delete(url);
@@ -2265,6 +2285,7 @@ function mapVision(url) {
           // Phase 16D: the raised and sunken areas (shaped) are given to the engine too: sight and light with height
           const shaped = (r.configuration.terrain || []).filter(Elevation.shaped);
           vision = { config, grid, obscured: r.configuration.terrain?.filter(a=>a.obscured) || [], shaped, wallArt: r.configuration.wallArt, engine: VisionRuntime.prepare(config, grid, r.configuration.terrain?.filter(a=>a.obscured) || [], shaped) };
+          if (veil) try { vision = { ...vision, veil, engine: veiledEngine(vision, veil, config) }; } catch (e) { console.error("The spells that lie on " + url + " do not take the sight there: " + (e && e.message)); }
         }
       // a stored configuration that cannot be read is not the same as no setup: the DM turned vision on for this map
       } else if (r.warnings.length) throw new Error(r.warnings.join("; "));
@@ -2273,6 +2294,8 @@ function mapVision(url) {
     return vision;
   } catch (e) { visionFailed(url, e); return { failed: true }; }
 }
+// the sight of a map with what the spells that lie on it take away
+const veiledEngine = (v, veil, config) => VisionRuntime.prepare({ ...config, walls: [...config.walls, ...veil.walls.map(w => ({ ...w, blocksMovement: false }))] }, v.grid, [...(v.obscured || []), ...veil.clouds], v.shaped);
 // ----- carried lights: a hero's candle, torch, lamp, hooded lantern or light spell (engine/carried-light.js) -----
 // state.carriedLights holds the choice by hero sheet id, not by token id: a hero has one token, which keeps its id from room
 // to room but gets a new one when it is removed and placed again, and the choice goes with the hero. Where vision is applied
@@ -2303,7 +2326,7 @@ function carriedVision(url, v) {
         const budgetConfig=v.obscured?.length?VisionRuntime.obscuredConfig(v.config,v.obscured).config:v.config;
         const merged = CarriedLight.merge({ config: budgetConfig, lights });
         const config={...v.config,lights:merged.config.lights};
-        v.carried = { key, dropped: merged.dropped, vision: merged.dropped === lights.length ? v : { config, grid: v.grid, obscured:v.obscured, shaped:v.shaped, wallArt:v.wallArt, engine: VisionRuntime.prepare(config, v.grid, v.obscured, v.shaped) } };
+        v.carried = { key, dropped: merged.dropped, vision: merged.dropped === lights.length ? v : { config, grid: v.grid, obscured:v.obscured, shaped:v.shaped, wallArt:v.wallArt, engine: v.veil ? veiledEngine(v, v.veil, config) : VisionRuntime.prepare(config, v.grid, v.obscured, v.shaped) } };
       }
       ({ vision, dropped } = v.carried);
     }
@@ -2491,7 +2514,7 @@ const unfound = t => !t.located && (t.conds || []).includes("invisible");
 // Whether the hero of token k can see the creature t: nothing solid between them and light enough. far: also beyond SIGHT_FEET.
 function heroSees(k, t, far, vision) {
   const sh = heroSheetOf(k);
-  if (!sh || (typeof waterBetween === "function" && waterBetween(k, t))) return false;
+  if (!sh || (typeof waterBetween === "function" && waterBetween(k, t)) || (typeof Zones !== "undefined" && Zones.between(k, t))) return false;
   const v = vision !== undefined ? vision : carriedVision(t.map, mapVision(t.map));
   const dark = !!v && !v.failed && v.config.ambient === "dark";
   if (!far && !dark && (state.visionEnabled || {})[t.map] !== true && EncounterPlay.feet(k, t, fightGrid(t.map)) > SIGHT_FEET) return false;
@@ -3661,6 +3684,7 @@ function viewFor(c, sight = sightFor(c)) {
   if (typeof grantedFor === "function" && !c.dm) Object.assign(base, grantedFor(c), itemCardsFor(c));
   if (typeof ImprovPlay === "object") base.improv = ImprovPlay.shown(c, c.dm || typeof doorHero !== "function" ? null : (doorHero(c) || {}).id);
   if (c.dm && typeof encounterMaps === "function") { const list = encounterMaps(); if (list.length) base.meets = list; }
+  if (typeof Zones !== "undefined" && state.zones) { const list = zonesFor(c); if (list.length) base.zones = list; }
   if (c.dm && typeof heldShows === "function") { const list = heldShows(); if (list.length) base.heldShows = list; }
   if (!c.dm && typeof storyNow === "function" && typeof CONTENT !== "undefined" && storyNow()) base.storyNow = (typeof nightNowFor === "function" && !(state.ending && state.ending.next) && nightNowFor(c)) || storyNow();
   // the ending's words follow the party: on a map with a step of its own (a ward to set, a guardian, a thing to take) that step is the line
@@ -4113,7 +4137,7 @@ function initResort(it, cur) { sortInit(it.order); it.turn = it.waiting ? 0 : Ma
 // what a creature has again when its turn starts
 function newTurn(o, it) {
   if (o.readied === "spell" && typeof letReadiedGo === "function") letReadiedGo(o);
-  for (const k of ["did", "deathRolled", "swings", "dodge", "sneaked", "disengaged", "dash", "reckless", "attacked", "bonusSpell", "leveledSpell", "gwm", "lightUsed", "meleed", "martial", "loaded", "struck", "colossus", "shield", "readied", "horde", "slayer"]) delete o[k];
+  for (const k of ["did", "deathRolled", "swings", "dodge", "sneaked", "disengaged", "dash", "reckless", "attacked", "bonusSpell", "leveledSpell", "gwm", "lightUsed", "meleed", "martial", "loaded", "struck", "colossus", "shield", "readied", "horde", "slayer", "retch"]) delete o[k];
   // the Help this creature gave lasts until its own next turn starts, not until the turn of the one it was given against
   if (it) for (const x of it.order) if (x.helped === o.tokenId) delete x.helped;
   for (const [id, list] of Object.entries(state.boons || {})) if (list.some(b => b.helper === o.tokenId)) state.boons[id] = list.filter(b => b.helper !== o.tokenId);
@@ -4130,6 +4154,7 @@ function turnBegins(it) {
   o.began = it.round; newTurn(o, it);
   if (typeof scaledRegain === "function") scaledRegain(o, it.round);
   Powers.turnStart(room, o);
+  if (typeof Zones !== "undefined") Zones.turn(room, o, "start"); // the spells that lie on the map (engine/zone-play.js)
 }
 // one step through the order, forward or back: the DM's Next and Previous, and a player's "End my turn"
 function initStep(it, dir) {
@@ -4137,7 +4162,12 @@ function initStep(it, dir) {
   // round and no creature saves against it a second time when the DM steps back and forward again
   const room = dir > 0 && typeof Powers !== "undefined" && !it.waiting ? Object.keys(state.init).find(m => state.init[m] === it) : null;
   const once = (o, key) => !!o && !(o[key] >= it.round) && ((o[key] = it.round), true);
-  if (room && once(it.order[it.turn], "ended")) Powers.turnEnd(room, it.order[it.turn]);
+  const ending = it.order[it.turn];
+  if (room && once(ending, "ended")) {
+    Powers.turnEnd(room, ending);
+    if (typeof Zones !== "undefined") Zones.turn(room, ending, "end");
+    if (it.order[it.turn] !== ending) return; // it fell as its turn ended: the turn has passed on already
+  }
   if (dir > 0) { it.turn++; if (it.turn >= it.order.length) { it.turn = 0; it.round++; } turnBegins(it); }
   else if (it.turn <= 0 && it.round <= 1) return; // the first turn of round 1: there is nothing before it
   else { it.turn--; if (it.turn < 0) { it.turn = it.order.length - 1; it.round = Math.max(1, it.round - 1); } }
@@ -4168,6 +4198,7 @@ function endFight(map) {
     if (state.effects) effectDrop(state.effects.ledger.effects.filter(e => e.definition.duration.kind === "turn" && (inRoom.has(e.targetId) || inRoom.has(e.turnOf))), "the fight ended");
   }
   if (state.init[map] && typeof Powers !== "undefined") Powers.fightEnd(map);
+  if (state.init[map] && typeof Zones !== "undefined" && !state.tokens.some(t => t.map === map && isFoeToken(t) && !t.hidden && standing(t))) Zones.fightOver(map); // a fight won: what was cast for it is let go
   if (state.init[map] && typeof fightReward === "function") fightReward(map);
   if (state.init[map] && typeof winReveal === "function") winReveal(map);
   const fought = !!state.init[map];
@@ -4254,7 +4285,16 @@ function sealedDepartures(heroes,destination){
 }
 function playerMoveBlocked(t, to) { return moveBlocker(t)({ x: t.x, y: t.y }, to); }
 // the same for many steps of one token: the map's setup is read once
-function moveBlocker(t, over) { // over: what stands low (it stops a walk, not a look) is left out
+function moveBlocker(t, over) {
+  const room = wallBlocker(t, over), raised = typeof Zones !== "undefined" ? Zones.solids(t.map, t) : [];
+  if (!raised.length) return room;
+  // walls of ice, stone and force stand on every map, also on one with no walls of its own
+  const g = fightGrid(t.map), grid = g.squareSizePx ? { width: g.width, height: g.height, squareSizePx: g.squareSizePx, offsetXPx: g.offsetXPx || 0, offsetYPx: g.offsetYPx || 0 } : { squaresAcross: g.squaresAcross, width: g.width, height: g.height };
+  const config = { walls: raised, doors: [], windows: [] }, size = Math.max(1, within(t.size, 0.5, 6, 1));
+  return (from, to) => room(from, to) || (() => { try { return Movement.blocked({ config, grid, from, to, size, escapeOverlap: true }).blocked; } catch { return false; } })();
+}
+// the same by the walls of the room alone
+function wallBlocker(t, over) { // over: what stands low (it stops a walk, not a look) is left out
   const open = () => false;
   try {
     const saved = resolvedMapConfig(t.map);
@@ -4308,19 +4348,19 @@ function playerTerrainMessage(t,to,who,elev) {
     const advice=areas?.length?Terrain.message(contact):null;
     if(areas?.some(a=>a.hazard))promptHazards(t,contact);
     const cost=TerrainCost.pathCost({areas:areas??[],grid,path:[from,to]});
-    const climb=elev?.climbExtra>0?elev.climbExtra:0,swim=typeof swimFeet==="function"?swimFeet(t,from,to,cost.distanceFeet):0,total=cost.costFeet+climb+swim;
+    const climb=elev?.climbExtra>0?elev.climbExtra:0,swim=typeof swimFeet==="function"?swimFeet(t,from,to,cost.distanceFeet):0,mire=typeof Zones!=="undefined"?Zones.slow(t,from,to,cost.costFeet-cost.distanceFeet):0,total=cost.costFeet+climb+swim+mire;
     const warning=budget?combatMovement.add(state,t,who,companionOwner,total):null;
-    if(!(cost.difficultFeet>0)&&!advice&&!elev?.text&&!(swim>0&&state.init[t.map]))return warning;
+    if(!(cost.difficultFeet>0)&&!advice&&!elev?.text&&!((swim>0||mire>0)&&state.init[t.map]))return warning;
     // with no DM: outside a fight a walk says nothing of feet and heights; in a fight, in a child's words
     if(typeof noDM==="function"&&noDM()){
       if(!state.init[t.map])return warning;
-      const plain=[cost.difficultFeet>0||/difficult/.test(advice||"")?"Slow ground here: you can move less.":"",swim>0?"Swimming is slow: you can move less.":"",/hazard/.test(advice||"")?"Careful: this ground can hurt you.":""].filter(Boolean).join(" ");
+      const plain=[cost.difficultFeet>0||mire>0||/difficult/.test(advice||"")?"Slow ground here: you can move less.":"",swim>0?"Swimming is slow: you can move less.":"",/hazard/.test(advice||"")?"Careful: this ground can hurt you.":""].filter(Boolean).join(" ");
       return [plain,warning].filter(Boolean).join(" ")||null;
     }
     const feet=n=>String(Math.ceil(n-1e-9));
     const detail=climb>0?" ("+feet(total)+" feet of movement"+(cost.difficultFeet>0?" with difficult terrain":"")+", climbing "+Elevation.feetText(elev.climbFeet)+" ft)"
       :cost.difficultFeet>0?" ("+feet(cost.costFeet)+" feet of movement through difficult terrain)":"";
-    const tail=[advice&&advice.slice(0,-1),level,swim>0?"swimming took "+feet(swim)+" feet more":""].filter(Boolean).map(x=>"; "+x[0].toLowerCase()+x.slice(1)).join("");
+    const tail=[advice&&advice.slice(0,-1),level,swim>0?"swimming took "+feet(swim)+" feet more":"",mire>0?"the spell on the ground took "+feet(mire)+" feet more":""].filter(Boolean).map(x=>"; "+x[0].toLowerCase()+x.slice(1)).join("");
     const message="You moved "+feet(cost.distanceFeet)+" feet"+detail+tail+".";
     return warning?message.slice(0,-1)+"; "+warning[0].toLowerCase()+warning.slice(1):message;
   }catch{return null;}
@@ -4808,6 +4848,7 @@ function effectEventCounts(event, targets, reason) {
 function effectsTick() {
   const fx = state.effects; if (!fx) return;
   const E = effectsEngine(), clockOf = map => fx.clocks[effectClockId(map)] || (fx.clocks[effectClockId(map)] = { map, clock: 0 });
+  if (typeof Zones !== "undefined") Zones.tidy();
   concentrationChecks(); // a concentration its creature can no longer hold ends, with every effect it holds
   effectDeaths(); // a creature that has died: what ends on death ends, once
   effectDrop(fx.ledger.effects.filter(e => !effectTargetKnown(e.targetId)), "its target left the game");
@@ -5166,6 +5207,7 @@ function concentrationEnd(k, why, said) {
   const r = concentrationEngine().end(fx.concentration, k); if (!r.ended) return null;
   const rec = r.ended, who = concentrationWho(rec), E = effectsEngine();
   fx.concentration = r.table;
+  if (typeof Zones !== "undefined") Zones.ended(rec.id); // what lay on the map with it goes too
   const open = rec.visibility !== "secret" && effectToken(k) && !effectToken(k).hidden;
   const lk = E.removeLinked(fx.ledger, rec.id); fx.ledger = lk.ledger;
   effectsEnded(lk.removed, `${who}'s concentration on ${rec.name} ended (${why})`, !open ? "" : rec.visibility === "named" ? null : `${who}'s concentration ended`);
@@ -5323,7 +5365,11 @@ function hurtMonster(t, amount) {
   t.hp = Math.max(0, t.hp - left);
   // a monster that was talked into peace and is hurt is angry again
   const angry = left > 0 && t.hp > 0 && t.calmed ? (delete t.calmed, Powers.lift(t, "charmed"), ` ${EncounterPlay.capital(spoken(t))} is angry again!`) : "";
-  if (t.hp > 0) return angry;
+  if (t.hp > 0) {
+    const held = left > 0 && typeof Zones !== "undefined" && Zones.held(t); // a spell of its own that lies on the map: a Constitution save keeps it
+    if (held && !monsterSave(t, "con").made(Math.max(10, Math.floor(left / 2)))) { concentrationEnd(effectTarget(t), "it was hurt", "it was hurt"); return angry + ` ${EncounterPlay.capital(spoken(t))} loses hold of ${held.name}!`; }
+    return angry;
+  }
   if (t.kind === "villain") { const raised = state.tokens.filter(k => k.raisedBy === t.id); for (const k of raised) initDrop(state.init[t.map], o => o.tokenId === k.id); if (raised.length) dropTokens(raised); } // what he raised falls with him
   initDrop(state.init[t.map], o => o.tokenId === t.id);
   return ` ${EncounterPlay.capital(spoken(t))} is down!`;
@@ -5469,20 +5515,26 @@ function wayOutAt(t, grid) {
   const exits = (exitData() || { exits: [] }).exits.filter(e => e.map === t.map);
   return at => exits.some(e => MapExits.over(e, at, half));
 }
-function pathTo(t, target, reach, squares, grid, anyway, lined, clearWay) { // lined: only a square it can strike from will do; clearWay: over free squares only
+function pathTo(t, target, reach, squares, grid, ...how) {
+  const shuns = typeof Zones !== "undefined" && isFoeToken(t) ? Zones.shuns(t) : null, round = shuns && walkTo(t, target, reach, squares, grid, shuns, ...how);
+  // a monster goes round what would harm it when it can, else through; slow ground takes more of its walk
+  const go = round && round.found ? round : walkTo(t, target, reach, squares, grid, null, ...how), path = typeof Zones !== "undefined" && isFoeToken(t) ? Zones.stride(t, go.path, squares) : go.path;
+  return path && go.path && path.length < go.path.length ? { ...go, found: false, path } : go;
+}
+function walkTo(t, target, reach, squares, grid, shuns, anyway, lined, clearWay) { // lined: only a square it can strike from will do; clearWay: over free squares only
   const others = anyway ? [] : state.tokens.filter(o => o.map === t.map && o !== t && !o.hidden && standing(o));
   const wall = moveBlocker(t), onLine = wallLineAt(t, grid), leaves = wayOutAt(t, grid);
   return EncounterPlay.walk({ from: t, grid, squares, near: target,
     done: at => EncounterPlay.feet(t.afloat || target.afloat ? { ...t, ...at } : { ...at, size: t.size }, target, grid) <= reach && (!lined || overLine({ ...t, ...at }, target)),
     free: at => !others.some(o => overlaps(at, t.size || 1, o, grid)) && !onLine(at),
-    blocked: (from, to) => leaves(to) || wall({ x: from.x, y: from.y }, to) || (!!clearWay && others.some(o => overlaps(to, t.size || 1, o, grid))) });
+    blocked: (from, to) => leaves(to) || wall({ x: from.x, y: from.y }, to) || (!!shuns && shuns(from, to)) || (!!clearWay && others.some(o => overlaps(to, t.size || 1, o, grid))) });
 }
 // The squares of this turn's walk on the whole way round the walls to the first of these heroes it can get to. That way may
 // lead away from them at first. null: there is no way to any of them; []: there is one, and no square to stop on now.
 function wayRound(t, targets, reach, squares, grid, lined, most = 40) { // most: how many squares long a way may be (a monster that follows looks further)
   for (const k of targets) {
     if (!pathTo(t, k, reach, most, grid, true, lined).found) continue;
-    const whole = pathTo(t, k, reach, most, grid, false, lined), path = (whole.found ? whole : pathTo(t, k, reach, most, grid, true, lined)).path.slice(0, squares);
+    const whole = pathTo(t, k, reach, most, grid, false, lined), all = (whole.found ? whole : pathTo(t, k, reach, most, grid, true, lined)).path.slice(0, squares), path = typeof Zones !== "undefined" ? Zones.stride(t, all, squares).slice() : all;
     const others = state.tokens.filter(o => o.map === t.map && o !== t && !o.hidden && standing(o));
     while (path.length && others.some(o => overlaps(path[path.length - 1], t.size || 1, o, grid))) path.pop();
     return path;
@@ -5516,7 +5568,7 @@ function lurkingRoll(m) {
 // Whether a monster sees a hero's token: nothing solid between them, light enough for it, and the hero not sneaking past it.
 function monsterSees(m, k, grid) {
   const sh = heroSheetOf(k);
-  if (!sh || !clearLine(m, k) || (typeof waterBetween === "function" && waterBetween(m, k))) return false;
+  if (!sh || !clearLine(m, k) || (typeof waterBetween === "function" && waterBetween(m, k)) || (typeof Zones !== "undefined" && Zones.between(m, k))) return false;
   let dark = false;
   try { dark = !!(state.visionEnabled || {})[m.map] && resolvedMapConfig(m.map).configuration.vision.ambient === "dark"; } catch { /* no setup: light */ }
   if (dark && EncounterPlay.feet(m, k, grid) > 60 && !(state.carriedLights || {})[sh.id]) return false;
@@ -5769,7 +5821,7 @@ function fightWatch() {
     }
     if (!state.tokens.some(t => t.map === map && it.foes.includes(t.id) && standing(t))) { endFight(map); fightTidy(map); fightSay("You won! The fight is over.", map); continue; }
     // every monster of the fight is out of view and out of reach: the fight is over, and they follow
-    if (party.length && !state.tokens.some(t => t.map === map && it.foes.includes(t.id) && standing(t) && (hidingFoe(t) || near(t)))) { fightApart(map); continue; }
+    if (party.length && !(typeof Zones !== "undefined" && Zones.on(map).length) && !state.tokens.some(t => t.map === map && it.foes.includes(t.id) && standing(t) && (hidingFoe(t) || near(t)))) { fightApart(map); continue; }
     skipSurprised(map);
   }
   for (const map of state.winOwed || []) if (!state.init[map]) winReveal(map);
@@ -5817,6 +5869,7 @@ function moveRefused(t, to, who) {
     const areas = resolvedMapConfig(t.map).configuration?.terrain, g = areas?.length && placementGrid(catalog().maps.find(m => m.url === t.map), fightGrid(t.map).squaresAcross);
     if (g) cost = TerrainCost.pathCost({ areas, grid: { squaresAcross: fightGrid(t.map).squaresAcross, width: g.width, height: g.height }, path: [{ x: t.x, y: t.y }, to] }).costFeet;
   } catch {}
+  if (typeof Zones !== "undefined") cost += Zones.slow(t, t, to, cost - HeroOptions.moveFeet(t, to, fightGrid(t.map)));
   if (typeof swimFeet === "function") cost += swimFeet(t, t, to, HeroOptions.moveFeet(t, to, fightGrid(t.map)));
   if (left !== null && cost > left + 2.5) return left < 5 ? "You have no movement left this turn." : `You can only move ${Math.floor(left / 5) * 5} more feet this turn.`;
   return "";
@@ -5842,7 +5895,7 @@ function dodging(t) {
 // A dodger only makes it harder for an attacker it can see.
 function seesAttacker(t, from) {
   if (!from) return true;
-  if ((from.conds || []).includes("invisible") || (t.conds || []).includes("blinded")) return false;
+  if ((from.conds || []).includes("invisible") || (t.conds || []).includes("blinded") || (typeof Zones !== "undefined" && Zones.between(t, from))) return false;
   return isFoeToken(t) ? !heroSheetOf(from) || !(entryOf(state.init[t.map], from.id) || {}).unseen : !hidingFoe(from) && (!heroSheetOf(t) || !isFoeToken(from) || heroSees(t, from, true));
 }
 // a monster's saving throw is rolled with two dice while it dodges
@@ -5908,7 +5961,7 @@ function provoke(mover, from) {
 }
 
 // ----- spells and breaths with an area, and healing for a group (SRD 5.1, p. 97 and 101 to 103; engine/spell-areas.js) -----
-const SpellAreas = require("./engine/spell-areas.js");
+const SpellAreas = require("./engine/spell-areas.js"), ZoneRules = require("./engine/spell-zones.js");
 // Where a monster puts its area so that it catches the most heroes and the fewest of its own, and who is in it then: { heroes,
 // foes } (tokens), or null when it would hurt as many of its own as of them. It aims at what it could see: no hidden hero.
 function monsterArea(t, area, range) {
@@ -5918,7 +5971,7 @@ function monsterArea(t, area, range) {
   for (const k of near) for (const x of aim.spots(k)) if (worth(x) > 0 && (!best || worth(x) > worth(best) || (worth(x) === worth(best) && x.friends < best.friends))) best = x;
   if (!best) return null;
   const list = aim.caught(best.aim);
-  return { heroes: list.filter(k => !isFoeToken(k)), foes: list.filter(isFoeToken) };
+  return { heroes: list.filter(k => !isFoeToken(k)), foes: list.filter(isFoeToken), aim: best.aim };
 }
 // The creatures an area on this map can catch: monsters, heroes and people of the DM's with a sheet, also those in hiding. Not
 // one the DM keeps out of play (hidden, asleep, waiting for the end of the story), and nobody who is dead.
@@ -6074,7 +6127,7 @@ function fightChoices(sh, token, target, sender, opt = {}) {
   const edge = (shot, reckless) => {
     let adv = 0, dis = 0; const why = [];
     if (mine().unseen || (!it && quietOf(sh) !== null)) { adv++; why.push("hidden"); }
-    if (!(target.conds || []).includes("invisible") && !heroSees(token, target, true)) { dis++; why.push("you cannot see it"); } // invisible: the conditions say so
+    if (!(target.conds || []).includes("invisible") && !heroSees(token, target, true) && !Zones.between(token, target)) { dis++; why.push("you cannot see it"); } // invisible: the conditions say so
     const te = targetEntry();
     if (te && te.helped && te.helped !== token.id) { adv++; why.push("a friend helps"); }
     if (assassin && te && it.round === 1 && it.order.indexOf(te) > it.turn) { adv++; why.push("strikes first"); }
@@ -6089,6 +6142,7 @@ function fightChoices(sh, token, target, sender, opt = {}) {
     const friend = heroSheetOf(target); // another hero, by a ruling of the DM alone: the sheet has the armor class and takes the damage
     if (!friend) monsterReady(target);
     if (!standing(target)) return "";
+    if (shot && !o.spell && Zones.between(token, target, "windy")) return said(`The wall of wind throws ${sh.name}'s shot aside.`);
     // a reckless swing gives advantage to every melee attack with Strength of that turn: the second swing and the quick one too
     const wild = o.reckless || (!!up && !!mine().reckless && !!melee && !o.spell && !(finesse && mod("dex") > mod("str")));
     const n = friend ? { ac: effectStat(target, "ac", Number(friend.ac) || 10).value + ((entryOf(it, target.id) || {}).shield ? 5 : 0), saves: {}, defenses: undefined } : monsterNumbers(target), side = edge(shot, wild);
@@ -6473,6 +6527,93 @@ function fightChoices(sh, token, target, sender, opt = {}) {
     if (before && before.name !== spell.name) fightSay(`${sh.name} lets ${before.name} go: only one such spell can be held at a time.`, map);
     concentrationBegin({ creature: effectTarget(token), id: "conc-" + crypto.randomUUID(), name: spell.name, source: sh.name, visibility: "named" });
   };
+  // ----- spells that stay on the map (engine/spell-zones.js): cast at a monster or, from the hero's own card, anywhere -----
+  // what the spell does to those in it, for the player who aims it
+  const zoneWords = rule => (rule.step ? "Walking through it hurts." : rule.solid ? "Nobody gets through it." : rule.windy ? "" : rule.on.includes("cast") ? "" : rule.on.includes("start") ? "It works on whoever walks in or starts a turn there." : "It works on whoever ends a turn there.");
+  const NOWHERE = "Choose a place on the map.";
+  // where a wall goes: { aim, area, how, list (who it touches now), off }, or null when nobody has said where yet
+  const wallAt = (def, rule, range) => {
+    const base = SpellAreas.areaOf(def), a = aimOf(def.id, base, range), how = opt.how || {}, g = mapFeet(map), harms = rule.on.length > 0 && !rule.windy;
+    const bodies = areaBodies(map).filter(seenHere).map(t => ({ t, id: t.id, x: t.x * g.fx, y: t.y * g.fy, z: tokenHeight(t), size: t.size, tall: VisionElevation.eyeFt(t.size) }));
+    let aim = opt.at ? aimNow(a) : null;
+    if (opt.at && !aim) return null;
+    if (!aim && !foe) return null;
+    const to = aim || a.on(target), dx = (token.x - to.x) * g.fx, dy = (token.y - to.y) * g.fy, across = Math.abs(dx) >= Math.abs(dy);
+    // one that only bars the way stands on the near side of the monster, across the hero's line to it
+    if (!aim) { const side = 2.5 * Math.max(1, target.size || 1); aim = harms || how.form === "ring" ? to : { ...to, x: to.x + (across ? Math.sign(dx) * side / g.fx : 0), y: to.y + (across ? 0 : Math.sign(dy) * side / g.fy) }; }
+    const turns = how.turn !== undefined ? [how.turn] : harms ? [0, 90, 45, 135] : [across ? 90 : 0], sides = rule.hot ? (how.side ? [how.side] : [1, -1]) : [1];
+    const lie = (turn, side) => {
+      const area = ZoneRules.shaped(base, rule, { ...how, turn, side }), o = { x: aim.x * g.fx, y: aim.y * g.fy, z: aim.z || 0 };
+      const list = bodies.filter(b => SpellAreas.inWall(area, o, b) || (rule.hot && SpellAreas.bySide(area, o, b, rule.hot))).map(b => b.t);
+      return { aim, area, list, how: { form: area.form, turn: area.turn, side: area.side, long: area.size }, friends: list.filter(t => !isFoeToken(t)).length, foes: list.filter(isFoeToken).length };
+    };
+    const best = turns.flatMap(t => sides.map(x => lie(t, x))).reduce((x, y) => (y.friends < x.friends || (y.friends === x.friends && y.foes > x.foes) ? y : x));
+    return { ...best, off: a.refused(aim) };
+  };
+  const wallPlan = (def, rule, range) => () => {
+    const now = wallAt(def, rule, range), most = rule.forms, how = now ? now.how : { form: "line", turn: 0, side: 1, long: most.line };
+    const area = now ? now.area : ZoneRules.shaped(SpellAreas.areaOf(def), rule, how), shape = { kind: "wall", form: area.form, size: area.size, width: area.width, from: "point", turn: area.turn, side: area.side, ...(rule.hot ? { hot: rule.hot } : {}) }, ring = area.form === "ring";
+    const half = Math.round(most[area.form] / 10) * 5, tune = [...(ring ? [] : [{ label: "Turn it", how: { ...how, turn: (how.turn + 45) % 360 } }]), ...(rule.hot ? [{ label: "Burn the other side", how: { ...how, side: -how.side } }] : []),
+      { label: ring ? "Make it straight" : "Make it a ring", how: { ...how, form: ring ? "line" : "ring", long: most[ring ? "line" : "ring"] } }, area.size > half ? { label: "Half as long", how: { ...how, long: half } } : { label: "Full length", how: { ...how, long: most[area.form] } }];
+    return { shape, range, text: SpellAreas.words(area), movable: true, from: { x: token.x, y: token.y }, how, tune, spots: [], ...(now ? { at: { x: now.aim.x, y: now.aim.y }, words: [now.list.length ? `${rule.on.includes("cast") && !rule.windy ? "Catches" : "Touches"} ${caughtWords(now.list)}.` : "Nobody is in it.", zoneWords(rule)].filter(Boolean).join(" "), friends: now.friends, ids: now.list.map(t => t.id) } : { words: "Tap the map where it should go.", off: NOWHERE }), ...(now && now.off ? { off: now.off } : {}) };
+  };
+  // the same for a ball, a square or a line. around: where it is moved from, when it lies there already
+  const zoneAim = (id, area, range) => { const a = aimOf(id, area, range); return opt.at ? aimNow(a) : area.from === "self" && !SpellAreas.aimed(area) ? a.on(token) : foe ? aimNow(a) : null; };
+  const zonePlan = (id, area, range, rule, school, level) => () => {
+    const a = aimOf(id, area, range), note = zoneWords(rule), tidy = p => ({ ...p, words: [String(p.words || "").replace(/^Catches/, note ? "In it now:" : "Catches"), note].filter(Boolean).join(" ") });
+    if (!zoneAim(id, area, range) && !foe) return { shape: { kind: area.kind, size: area.size, ...(area.width ? { width: area.width } : {}), from: area.from }, range, text: SpellAreas.words(area), aimed: SpellAreas.aimed(area), movable: true, from: { x: token.x, y: token.y }, words: "Tap the map where it should go.", off: NOWHERE, spots: [] };
+    const p = planOf(id, area, range, school, level)();
+    return { ...tidy(p), spots: self ? [] : p.spots.map(tidy), ...(self && opt.at && a.refused(aimNow(a)) ? { off: a.refused(aimNow(a)) } : {}) };
+  };
+  const angleTo = aim => { const g = mapFeet(map); return Math.atan2((aim.y - token.y) * g.fy, (aim.x - token.x) * g.fx) * 180 / Math.PI; };
+  // the concentration a spell just cast is held with, and how it lasts
+  const zoneHeld = def => { const c = def.concentration ? concentrationTable().by[effectTarget(token)] : null; return { by: effectTarget(token), conc: c && c.name === def.name ? c.id : null, rounds: ZoneRules.roundsOf(def) }; };
+  // one that is used again on later turns (Call Lightning, Sunbeam) keeps its numbers
+  const zoneAgain = (def, o) => { const rule = ZoneRules.rule(def.id); if (rule && rule.again) Zones.lay({ token, def, area: null, dc: o.save.dc, abil: o.save.abil, dice: o.dice, type: o.type, half: o.half, level: o.level, ...zoneHeld(def) }); };
+  // ways: [{ key, level, label, sub, off, pay() }], the plain casting first
+  function castZone(def, name, dc, ways) {
+    if (!self && !(foe && standing(target))) return;
+    const rule = ZoneRules.rule(def.id), area = SpellAreas.areaOf(def), range = areaRange(def), wall = area.kind === "wall", d = HeroSpells.diceOf(def, 0), words = [].concat(def.description || []).join(" ");
+    const asked = /(Strength|Dexterity|Constitution|Intelligence|Wisdom|Charisma) saving throw/i.exec(words), abil = asked ? asked[1].slice(0, 3).toLowerCase() : "", effect = SpellOutcomes.outcome(def.id);
+    const diceAt = level => { const up = Math.max(0, level - def.level); return rule.dice ? rule.dice.replace(/^\d+/, n => Number(n) + up * rule.up) : d ? HeroSpells.scaled(d, up) : ""; };
+    const place = () => { if (wall) return wallAt(def, rule, range); const aim = zoneAim(def.id, area, range); return aim ? { aim, area, off: aimOf(def.id, area, range).refused(aim), list: caughtBy(def.id, area, range, aim) } : null; };
+    // (on a monster's card the button says when it is too far; what is wrong with a chosen place is said while aiming)
+    const far = foe && !opt.at ? (dist > range + (wall ? 0 : area.size) || (wall && wallAt(def, rule, range).off) || (!wall && area.from === "point" && !zoneAim(def.id, area, range)) ? tooFar(range) : "") : "";
+    const plan = wall ? wallPlan(def, rule, range) : zonePlan(def.id, area, range, rule, def.school, def.level);
+    if (foe) reachSay(name, range, reachWord(range));
+    for (const way of ways) add({ key: way.key, group: way.group || "magic", label: way.label, sub: way.sub, off: way.off || far, area: SpellAreas.words(area), plan, run() {
+      if (foe && starts()) return declare();
+      const put = place(); if (!put) return NOWHERE;
+      if (put.off) return put.off;
+      const spare = sparedBy(put.list, def.school, def.level, {}).sculpt.map(t => t.id);
+      way.pay(); hold(def);
+      if (state.sneak) delete state.sneak[sh.id];
+      const opening = said(`${sh.name} casts ${name}.` + (effect && effect.on === "area" ? " " + effect.line : ""));
+      return [opening, Zones.lay({ token, def, area: put.area, aim: area.from === "self" ? null : put.aim, ...(SpellAreas.aimed(area) ? { angle: angleTo(put.aim) } : {}), dc, abil, dice: diceAt(way.level), type: rule.type || (d ? d.type : ""), half: rule.half || /half as much/i.test(words), level: way.level, spare, ...zoneHeld(def) })].filter(Boolean).join(" ");
+    } });
+  }
+  // what this hero has on the map already: moved, aimed anew, used again, or let go
+  function heldZones() {
+    for (const z of Zones.heldBy(token)) {
+      const rule = ZoneRules.rule(z.spell) || {}, def = defOf(z.spell), key = "zone:" + z.spell, off = cost => blockedBy(cost), big = cost => (cost === "bonus" ? "Uses your quick extra" : "Uses your big thing, no slot");
+      if (self) add({ key: key + ":end", group: "extra", label: `Let ${z.name} go`, sub: "It ends now", off: "", run() { Zones.end(z, "it was let go"); return `${z.name} is gone.`; } });
+      if (!self && !(foe && standing(target))) continue;
+      if (rule.move && z.area) {
+        const from = { ...token, x: z.at.x, y: z.at.y, size: 1 }, id = key, range = rule.move.feet; if (!aims.has(id)) aims.set(id, areaAim(from, z.area, range, seenHere));
+        const a = aims.get(id), to = () => (rule.move.ram && foe && !opt.at ? a.on(target) : zoneAim(id, z.area, range)), gone = () => { const aim = to(); return !aim ? NOWHERE : a.refused(aim); };
+        add({ key: key + ":move", group: "magic", label: `Move ${z.name}`, sub: `${big(rule.move.cost)}: up to ${range} ft`, off: off(rule.move.cost) || (foe && !opt.at && gone() ? "Too far away to move it there this turn." : ""), area: SpellAreas.words(z.area),
+          plan: () => { const p = zonePlan(id, z.area, range, rule, "", 0)(); return { ...p, from: { x: z.at.x, y: z.at.y }, ...(rule.move.ram && foe && !opt.at ? { at: { x: target.x, y: target.y }, words: `It rolls into ${spoken(target)}.`, ids: [target.id], friends: 0, spots: [] } : {}) }; },
+          run() { const aim = to(), no = gone(); if (no) return no; spend(rule.move.cost, "hand"); return [said(`${sh.name} moves ${Zones.the(z)}.`), Zones.shift(z, aim, rule.move.ram)].filter(Boolean).join(" "); } });
+      }
+      if (rule.turn && z.area) add({ key: key + ":turn", group: "magic", label: `Turn ${z.name}`, sub: big(rule.turn), off: off(rule.turn) || (foe && !opt.at && dist > z.area.size ? tooFar(z.area.size) : ""), area: SpellAreas.words(z.area), plan: zonePlan(key, z.area, z.area.size, rule, "", 0),
+        run() { const aim = zoneAim(key, z.area, z.area.size); if (!aim) return NOWHERE; spend(rule.turn, "hand"); z.aim = angleTo(aim); return said(`${sh.name} turns ${Zones.the(z)}.`); } });
+      if (rule.again && foe) {
+        const area = SpellAreas.areaOf(def), range = areaRange(def);
+        add({ key: key + ":again", group: "magic", label: `${z.name} again`, sub: big(rule.again), off: off(rule.again) || areaOff(def.id, area, range), area: SpellAreas.words(area), plan: planOf(def.id, area, range, def.school, def.level),
+          run() { spend(rule.again, "hand"); return spellBlast({ ...def, concentration: false }, z.name, { dice: z.dice, type: z.type, save: { abil: z.abil, dc: z.dc }, half: z.half, level: def.level }); } });
+      }
+    }
+  }
   const showOff = (name, effect) => `${sh.name} casts ${name}. ` + EncounterPlay.capital(SpellOutcomes.say(effect.line, sh.name, sh.name));
   for (const s of noCast ? [] : spellList) {
     if (s.time === "reaction") continue; // answered when its moment comes: an attack or a fall
@@ -6481,6 +6622,25 @@ function fightChoices(sh, token, target, sender, opt = {}) {
     const ways = s.ways.filter(w => w.way !== "ritual" || (effect && !it));
     const usable = ways.filter(w => w.left === null || w.left > 0), first = usable[0] || ways[0];
     if (!first) continue;
+    const staying = ZoneRules.rule(s.id);
+    if (staying && !staying.again) {
+      if (entry && (entry.bonusSpell || (entry.leveledSpell && s.time === "bonus"))) continue;
+      const def = defOf(s.id), at = way => Number((/(\d+)/.exec(way.way) || /level (\d+)/i.exec(way.label || "") || [])[1]) || s.level, grows = staying.up || (HeroSpells.diceOf(def, 0) || {}).upcast;
+      const pay = (way, cost, quick) => () => {
+        const done = HeroSpells.cast(spellDerived, sh.play, deriveCatalogs(), { spell: s.id, way: way.way, classId: s.classId || undefined });
+        if (!done.error && way.left !== null) { sh.play = done.play; sh.rev = (sh.rev || 0) + 1; }
+        for (const b of Powers.boons(sh).filter(b => b.invisible && !b.stays)) { Powers.drop(sh, b.name); Powers.lift(token, "invisible"); }
+        if (quick) points().spend(cost);
+        spend(quick ? "bonus" : s.time, "spell");
+        if (entry) { if (s.time === "bonus") entry.bonusSpell = true; else entry.leveledSpell = true; }
+      };
+      const empty = way => (way.left !== null && way.left <= 0 ? "None left until you rest." : ""), list = usable.slice(0, grows ? undefined : 1);
+      castZone(def, s.name, (s.save || {}).dc || 8 + prof + Math.max(mod("int"), mod("wis"), mod("cha")), [
+        { key: "spell:" + s.id, level: at(first), label: "Cast " + s.name, sub: first !== ways[0] && /level \d/i.test(first.label) ? `Uses a ${first.label.toLowerCase()} (${first.left} left)` : first.left === null ? "As often as you like" : first.left + " left", off: blockedBy(s.time) || empty(first), pay: pay(first) },
+        ...list.slice(1).map(way => ({ key: "spell:" + s.id + ":" + way.way, group: "extra", level: at(way), label: `${s.name}: ${way.label.toLowerCase()}`, sub: `(${way.left} left)`, off: blockedBy(s.time), pay: pay(way) })),
+        ...(picks.includes("quickened") && sorc >= 3 && s.time === "action" ? [{ key: "spell:" + s.id + ":quickened", group: "extra", level: at(first), label: `${s.name}: fast`, sub: `Uses your quick extra instead (2 points, ${points().left} left)`, off: points().left < 2 ? "Not enough sorcery points." : blockedBy("bonus") || empty(first), pay: pay(first, 2, true) }] : [])]);
+      continue;
+    }
     const roll1 = first.roll, heal = !!(roll1 && roll1.heal), missile = s.id === "magic-missile";
     const special = !!effect && !missile && !(roll1 && (s.attack !== undefined || s.save || heal));
     const harmful = special ? effect.on === "foe" || effect.on === "area" : !heal && (s.attack !== undefined || !!s.save || missile);
@@ -6539,6 +6699,7 @@ function fightChoices(sh, token, target, sender, opt = {}) {
         return lines.join(" ");
       }
       if (dice && s.save) {
+        zoneAgain(def, { dice: dice.dice, type: dice.type, save: s.save, half: true, level: slot });
         return spellBlast(def, s.name, { dice: meta.empowered ? dice.dice + "+" + Math.max(1, mod("cha")) : dice.dice, type: dice.type, save: s.save, half: /half as much/i.test([].concat(def.description || []).join(" ")), level: s.level, disadvantage: meta.heightened }, meta);
       }
       if (state.sneak && harmful) delete state.sneak[sh.id];
@@ -6562,6 +6723,7 @@ function fightChoices(sh, token, target, sender, opt = {}) {
     }
   }
 
+  heldZones();
   // ----- a sheet filled in by hand: the spells its rows and its text name (engine/hand-spells.js) -----
   if (!sh.build) handMagic();
   function handMagic() {
@@ -6615,7 +6777,13 @@ function fightChoices(sh, token, target, sender, opt = {}) {
     }
     // a spell thrown at a monster: an attack row of the sheet with its own numbers, or a spell the sheet only names, with the
     // spell's own dice and the hero's casting numbers. A stronger slot may be spent on it, as on a healing spell.
+    const lies = def => { const rule = ZoneRules.rule(def.id); return !!rule && !rule.again; };
+    const laid = (def, key, name, dc) => {
+      const ways = slots(def), rule = ZoneRules.rule(def.id), grows = rule.up || (HeroSpells.diceOf(def, 0) || {}).upcast;
+      castZone(def, name, dc || 8 + prof + HandSpells.castMod(sh), (ways.length ? ways : [null]).slice(0, grows ? undefined : 1).map((way, n) => ({ key: key + (n ? ":" + way.level : ""), group: n ? "extra" : "magic", level: way ? way.level : def.level, label: n ? `${name}: level ${way.level} slot` : "Cast " + name, sub: sub(way, n ? null : def), off: offFor(def, way, 0, ""), pay: () => pay(def, way) })));
+    };
     const thrown = (def, key, name, hit, info) => {
+      if (lies(def)) return laid(def, key, name, info.typed && info.typed.dc);
       const words = [].concat(def.description || []).join(" "), range = EncounterPlay.spellReach(def.range, words), ways = slots(def);
       reachSay(name, range, reachWord(range));
       const asked = /(Strength|Dexterity|Constitution|Intelligence|Wisdom|Charisma) saving throw/i.exec(words);
@@ -6634,6 +6802,7 @@ function fightChoices(sh, token, target, sender, opt = {}) {
             const d = roll(cast.expr); chat({ who, roll: d, label: `${sh.name}: ${name} damage (${cast.times} darts)` });
             return said(`${sh.name}'s ${cast.times} magic darts hit ${spoken(target)} for ${d.total} damage!` + hurtMonster(target, d.total));
           }
+          if (save) zoneAgain(def, { dice: cast.expr, type: info.type, save, half: true, level: way ? way.level : def.level });
           if (save) return spellBlast(def, name, { dice: cast.expr, type: info.type, save, half: /half as much/i.test(words), level: def.level });
           const lines = [];
           for (let k = 0; k < cast.times && standing(target); k++) lines.push(strike({ name, bonus: hit, expr: cast.each, type: info.type, melee: range <= 5, finesse: false, shot: range > 5 && !HandSpells.meleeSpell(def.id) ? { long: false } : null, spell: true, level: def.level }));
@@ -6651,6 +6820,7 @@ function fightChoices(sh, token, target, sender, opt = {}) {
     // every other spell the sheet names, so that none of them is without a button: what the game makes of it
     // (engine/spell-outcomes.js: a help, a condition, one plain sentence), else the casting alone with the sheet's own words
     for (const def of HandSpells.listed(sh, catalogs)) {
+      if (lies(def) && !known.has(def.id)) { if (self || !inRows.has(def.id)) laid(def, "hand:" + def.id, def.name); continue; }
       if (known.has(def.id) || inRows.has(def.id) || def.id === "spare-the-dying" || HandSpells.helpers(sh, catalogs).includes(def)) continue;
       const time = HeroSpells.timeOf(def.castingTime), effect = SpellOutcomes.outcome(def.id), d = HeroSpells.diceOf(def, HandSpells.castMod(sh));
       if (time === "reaction" || (time === "long" && it)) continue; // a reaction is asked when its moment comes; a long casting waits for quiet
@@ -7047,9 +7217,9 @@ function spellMove(name, dc) {
   if (!def) return null;
   const HeroSpells = require("./engine/hero-spells.js"), words = [].concat(def.description || []).join(" "), save = /(Strength|Dexterity|Constitution|Intelligence|Wisdom|Charisma) saving throw/.exec(words);
   const entry = require("./engine/spell-outcomes.js").outcome(def.id), d = HeroSpells.diceOf(def, 3), dice = d ? HeroSpells.scaled(d, 0) : "";
-  const parts = SpellAreas.partsOf(def.id, 0), shape = SpellAreas.areaFor(def, !dice);
+  const parts = SpellAreas.partsOf(def.id, 0), shape = SpellAreas.areaFor(def, !dice), rule = ZoneRules.rule(def.id);
   if (!save || HeroSpells.timeOf(def.castingTime) !== "action" || (!dice && !parts && !(entry && entry.cond))) return null;
-  return { name: def.name, abil: save[1].slice(0, 3).toLowerCase(), dc, dice: dice || (parts ? parts.map(p => p.dice).join("+") : ""), type: d ? d.type : "", half: /half as much/i.test(words), cond: !dice && !parts && entry ? entry.cond : "", ...(parts ? { parts } : {}), ...(shape && !shape.choose ? { shape } : {}),
+  return { name: def.name, abil: save[1].slice(0, 3).toLowerCase(), dc, dice: dice || (parts ? parts.map(p => p.dice).join("+") : ""), type: d ? d.type : "", half: /half as much/i.test(words), cond: !dice && !parts && entry ? entry.cond : "", ...(parts ? { parts } : {}), ...(shape && !shape.choose && shape.kind !== "wall" ? { shape, ...(rule && !rule.again && !rule.turn ? { zone: def.id } : {}) } : {}),
     area: /radius|cube|cone|line/i.test(words), range: EncounterPlay.spellReach(def.range, words), once: def.level > 0, magic: true, spell: true };
 }
 const slotKeys = (sh, derived) => { const Build = require("./engine/build-sheet.js"); return derived ? { trackers: Build.trackers(derived), used: Build.cleanPlay(sh.play, derived).used } : { trackers: [], used: {} }; };
@@ -7166,11 +7336,13 @@ function openNear(sh, token, how) {
 function pushAway(from, m, feet) {
   const grid = fightGrid(m.map), sq = grid.squareSizePx ?? grid.width / grid.squaresAcross;
   const dx = Math.sign(Math.round((m.x - from.x) * grid.width / sq)), dy = Math.sign(Math.round((m.y - from.y) * grid.height / sq));
+  const was = { x: m.x, y: m.y };
   for (let i = 0; i < feet / 5; i++) {
     const to = { x: m.x + dx * sq / grid.width, y: m.y + dy * sq / grid.height };
     if (to.x < 0 || to.x > 1 || to.y < 0 || to.y > 1 || playerMoveBlocked(m, to)) break;
     Object.assign(m, to);
   }
+  if (typeof Zones !== "undefined" && (m.x !== was.x || m.y !== was.y)) Zones.walked(m, was);
 }
 var Powers = require("./engine/play-powers.js").create({
   state: () => state, roll, d20Plus, say: fightSay, grid: fightGrid, feet: EncounterPlay.feet, clear: (a, b) => clearLine(a, b), isFoe: t => isFoeToken(t), standing, heroSheetOf, spoken,
@@ -7183,11 +7355,48 @@ var Powers = require("./engine/play-powers.js").create({
   packStats: t => { const p = packProfileFor(t); return p ? packShown(t, p) : null; }, profile: name => (profileOf(name) || {}).data || null, scalingDC: data => Scaling.saveDC(data, monsterL()).dc, fitMoves: (t, moves) => groupMoves(t, moves), moveUsed: t => { const it = state.init[t.map]; if (it && t.group && t.kind !== "villain") it.groupPower = true; }, alsoAttacks: t => !!(t.group && t.kind === "villain") || bossAlso(t),
   villainMoves: t => { const kit = villainKit(t), it = state.init[t.map]; return kit ? VillainPowers.rotate(kit.moves, it ? Math.floor(it.round / 2) : 0) : []; },
   tooSet: t => tooSetToCalm(t), pickUp: sh => pickUpThrown(sh), spellMove, pay: payMove, spellReady, spendSpell, spareWeapons, draw: drawWeapon, restPlay: restHeroPlay, restoreSlot, slotSpent, giveBack, longRest: sh => nightRest(sh), restOff: (sh, kind) => restRefused(sh, kind), rested: sh => { if (typeof nightSlept === "function") nightSlept(sh); },
-  light: sh => { (state.carriedLights = state.carriedLights || {})[sh.id] = "light"; }, reveal: revealNear, openNear, push: pushAway,
+  retch: t => Zones.retched(t), zone: (t, move, aim) => layFoe(t, move, aim), holding: t => !!Zones.held(t), light: sh => { (state.carriedLights = state.carriedLights || {})[sh.id] = "light"; }, reveal: revealNear, openNear, push: pushAway,
   endConcentration: t => concentrationEnd(effectTarget(t), "dispelled", "it was dispelled"),
   lasting: sheetId => [...essenceBoons(sheetId), ...thingBoons(sheetId)], granted: sh => [...essenceButtons(sh), ...(typeof LorePlay !== "undefined" ? LorePlay.buttons(sh) : [])], // an absorbed Essence's power (engine/essence-powers.js), and the lore boosts
   concentrate: (sh, token, name) => concentrationBegin({ creature: effectTarget(token), id: "conc-" + crypto.randomUUID(), name, source: sh.name, visibility: "named" })
 });
+
+// ----- spells that stay on the map (engine/spell-zones.js rules, engine/zone-play.js table) -----
+// feet across a map's picture
+function mapFeet(map) {
+  const room = catalog().maps.find(m => m.url === map), g = placementGrid(room, state.grid[map] || (room && room.cols) || 30) || fightGrid(map), sq = g.squareSizePx ?? g.width / g.squaresAcross;
+  return { fx: g.width / sq * 5, fy: g.height / sq * 5 };
+}
+// whether a spell that starts at one place reaches another: past the walls, or round their corners when it spreads
+function spreads(map, from, to, area) {
+  const blocked = moveBlocker({ map, x: from.x, y: from.y, size: 1, ...(from.level || {}) }, true);
+  if (!blocked({ x: from.x, y: from.y }, { x: to.x, y: to.y })) return true;
+  const grid = fightGrid(map);
+  return !!area.around && EncounterPlay.walk({ from: { x: from.x, y: from.y, size: 1 }, grid, squares: Math.ceil(area.size / 5), free: () => true, blocked, done: at => EncounterPlay.feet({ ...at, size: 1 }, { x: to.x, y: to.y, size: 1 }, grid) <= 5 && !blocked(at, { x: to.x, y: to.y }) }).found;
+}
+const entryUp = map => { const it = (state.init || {})[map]; return it && !it.waiting ? it.order[it.turn] : null; };
+var Zones = require("./engine/zone-play.js").create({
+  state: () => state, id: () => "zone-" + crypto.randomUUID(), height: t => tokenHeight(t), ground: (map, p) => tokenGround({ map, x: p.x, y: p.y }), tall: t => VisionElevation.eyeFt(t.size), scale: mapFeet, open: spreads, walls: (map, floor, over) => wallBlocker({ map, x: 0, y: 0, size: 1, ...(floor || {}) }, over), bodies: map => areaBodies(map),
+  isFoe: t => isFoeToken(t), standing, sheetOf: t => sheetOfToken(t), dead: sh => dead(sh), dice: (expr, label) => { const r = roll(expr); fightNote(`${label}: ${r.total} (${expr})`); return r.total; }, save: (m, abil) => monsterSave(m, abil, { magic: true }),
+  harm: (m, amount, type) => EncounterPlay.harm(villainTaken(m, amount, type, {}), type, monsterNumbers(m).defenses).amount, hurtMonster, spoken, capital: EncounterPlay.capital, say: fightSay, note: fightNote, table: tableRoll, ready: monsterReady, shrugs: (m, cond) => shrugsOff(m, cond),
+  immune: (m, type) => EncounterPlay.harm(10, type, monsterNumbers(m).defenses).amount === 0, condition: (t, cond, o) => Powers.condition(t, cond, o), lift: (t, cond) => Powers.lift(t, cond), blast: (...a) => Powers.blast(...a), suffer: (t, move, parts) => Powers.suffer(sheetOfToken(t), t, move, { made: false }, parts),
+  entry: t => entryOf((state.init || {})[t.map], t.id), push: pushAway, ground: (map, at, floor) => { const hills = elevationAreas(map); return hills.length ? Math.round(Elevation.groundAt(hills, at, floor && floor.level, floor && floor.levelId)) || 0 : 0; },
+  concentrates: t => !!concentrationTable().by[effectTarget(t)], steady: (t, dc) => (isFoeToken(t) ? monsterSave(t, "con", { magic: true }).made(dc) : Powers.save(sheetOfToken(t), t, { abil: "con", dc, magic: true }).made), unhold: (t, why) => concentrationEnd(effectTarget(t), why, why),
+  release: (by, conc, why) => { const r = concentrationTable().by[by]; if (r && r.id === conc) concentrationEnd(by, why, why); }
+});
+// a monster's own spell that stays: it holds it as a hero would
+function layFoe(t, move, aim) {
+  const by = effectTarget(t), def = (deriveCatalogs().spells || []).find(s => s.id === move.zone), conc = def.concentration ? "conc-" + crypto.randomUUID() : null;
+  if (conc) concentrationBegin({ creature: by, id: conc, name: def.name, source: t.name, visibility: "named" });
+  return Zones.lay({ token: t, def, area: move.shape, aim, dc: move.dc, abil: move.abil, dice: move.dice, type: move.type, half: move.half, by, conc, rounds: ZoneRules.roundsOf(def) });
+}
+// The areas a screen draws: the DM every one, a player those on the maps its heroes are on, when their hero has a clear line to
+// some of it. A wall of force an enemy raised cannot be seen.
+function zonesFor(c) {
+  if (c.dm) return Zones.view(() => true);
+  const hero = typeof doorHero === "function" && doorHero(c), eyes = state.tokens.filter(t => !t.hidden && heroSheetOf(t) && (!hero || t.sheetId === hero.id));
+  return Zones.view((z, points, r) => eyes.some(e => e.map === z.map && (e.id === z.tokenId || (!(r.unseen && z.foe) && points.some(p => { const wall = wallBlocker({ ...e, size: 1 }, true); return p.x >= 0 && p.x <= 1 && p.y >= 0 && p.y <= 1 && !wall({ x: e.x, y: e.y }, p); })))));
+}
 
 // ----- lore boosts (engine/lore-boosts.js rules, engine/lore-play.js table): what a hero earns by studying the campaign's
 // books (content/lore-boosts.json). A campaign without the file has none, and nothing below does anything. -----
@@ -8306,7 +8515,8 @@ function fightCard(a, who) {
 // several share (picks: token ids). Without them the game chooses: the place that harms the fewest friends, and the worst hurt.
 function aimOf(a) {
   const at = a.at && typeof a.at === "object" ? (typeof a.at.id === "string" ? { id: a.at.id.slice(0, 200) } : { x: Number(a.at.x), y: Number(a.at.y) }) : null;
-  return { ...(at ? { at } : {}), ...(Array.isArray(a.picks) ? { picks: a.picks.filter(p => typeof p === "string").slice(0, 40) } : {}) };
+  const n = v => (Number.isFinite(Number(v)) ? Number(v) : undefined), how = a.how && typeof a.how === "object" ? { form: a.how.form === "ring" ? "ring" : "line", turn: n(a.how.turn), side: n(a.how.side) === -1 ? -1 : 1, long: n(a.how.long) } : null; // a wall as the player shaped it
+  return { ...(at ? { at } : {}), ...(how ? { how } : {}), ...(Array.isArray(a.picks) ? { picks: a.picks.filter(p => typeof p === "string").slice(0, 40) } : {}) };
 }
 // What a spell with an area or a shared help would do from here, before anything is spent: its shape, the places the game
 // offers, and who is caught or helped. Only creatures this player can see are named or counted.
@@ -8561,7 +8771,7 @@ function monsterSwings() {
     if (guard) { const e = entryOf(it, guard.id); e.did = { ...e.did, reaction: "hand" }; fightSay(`${heroSheetOf(guard).name} raises a shield to protect ${sh.name}.`, turn.map); }
     const helped = mine.helped && mine.helped !== t.id, sprung = !!o.sprung; delete o.sprung; if (helped) delete mine.helped; // another monster's Help, and a strike out of hiding
     const quiet = o.shaken || mine.unseen || crowded || !!guard;
-    const unseen = !(t.conds || []).includes("invisible") && !heroSees(token, t, true), keen = mine.reckless || unseen || helped || sprung; // invisible: the conditions say so
+    const unseen = !(t.conds || []).includes("invisible") && !heroSees(token, t, true) && !Zones.between(token, t), keen = mine.reckless || unseen || helped || sprung; // invisible: the conditions say so
     const mode = keen && !quiet ? "adv" : quiet && !keen ? "dis" : null;
     if ((t.conds || []).includes("invisible")) t.located = true; // its attack gives away where it is
     const poor = Powers.hardToHit(t, sh), rules = conditionRoll("attack", null, t, token, poor ? "dis" : mode);
@@ -8569,7 +8779,8 @@ function monsterSwings() {
     if (rules.mode === "adv" && Powers.elusive(sh)) rules.mode = null;
     const attack = roll(d20Plus(turn.use.bonus + rules.bonus - (t.shaky ? 2 : 0)), rules.mode), ac = effectStat(token, "ac", Number(sh.ac) || 10).value + (mine.shield ? 5 : 0);
     const hit = { attack, ac, total: attack.total, nat: attack.nat, ranged: turn.use.kind === "ranged", damage: null, amount: 0 };
-    if (!(attack.nat === 20 || (attack.nat !== 1 && attack.total >= ac))) { record(turn, sh, t, hit, "miss"); tableRoll(t, `${spoken(t)} rolls to hit ${sh.name}: ${attack.nat} on the die, a miss.`); continue; }
+    const blown = turn.use.kind === "ranged" && Zones.between(t, token, "windy"); // a wall of wind takes an ordinary shot out of the air
+    if (blown || !(attack.nat === 20 || (attack.nat !== 1 && attack.total >= ac))) { record(turn, sh, t, hit, "miss"); tableRoll(t, `${spoken(t)} rolls to hit ${sh.name}: ${attack.nat} on the die, a miss.`); continue; }
     hit.damage = roll(attack.nat === 20 || rules.critical ? critDice(turn.use.expr) : turn.use.expr); hit.amount = eased(t, hit.damage.total);
     const rider = turn.use.kind !== "ranged" && typeof villainRider === "function" ? villainRider(t, it) : null; // one empowered hit each round
     // the rider's damage has a type of its own: a hero who takes half of that type (and not already of the blow itself) takes half of it
@@ -8698,8 +8909,8 @@ function monsterGo(a) {
   // the hero it can see, the nearest one, and of two as near the one with the most health
   heroes.sort((x, y) => unseen(x) - unseen(y) || EncounterPlay.feet(t, x, grid) - EncounterPlay.feet(t, y, grid) || heroSheetOf(y).hp - heroSheetOf(x).hp);
   // the action the DM chose for it (monsterAct) is its action of this turn: a Dash still has its walk, nothing else is left
-  const acted = !!(o.did && o.did.action);
-  if (acted && !o.dash) return next("");
+  const acted = !!(o.did && o.did.action) || !!o.retch; // (one that coughs in a cloud only walks)
+  if (acted && !o.dash && !o.retch) return next("");
   if (!acted && hidingFoe(t)) { reveal(t); delete t.stealth; o.sprung = true; fightSay(`${spoken(t)} comes out of hiding!`, a.map); }
   const special = acted ? null : Powers.monsterSpecial(a.map, it, t);
   if (special) return special;
@@ -8716,7 +8927,10 @@ function monsterGo(a) {
   let speed = typeof Conditions === "undefined" ? n.speed : Conditions.speed(t.conds, n.speed).speed;
   if ((t.conds || []).includes("prone") && speed) { t.conds = t.conds.filter(c => c !== "prone"); speed = Math.floor(speed / 2); fightSay(`${spoken(t)} gets up.`, a.map); }
   const swum = o.stopped || typeof swimToward !== "function" ? 0 : swimToward(t, target, speed);
-  const squares = o.stopped ? 0 : Math.floor((speed * (o.dash ? 2 : 1) - swum) / 5);
+  let squares = o.stopped ? 0 : Math.floor((speed * (o.dash ? 2 : 1) - swum) / 5);
+  // its walk, square by square through what lies on the map: true when that was the end of it. Held fast, it walks no further.
+  const step = (to, path) => { act({ type: "move", id: t.id, x: to.x, y: to.y, steps: path }, { dm: true, who: "DM", own: true }); if (Zones.stuck(t)) squares = 0; return !standing(t) || state.init[a.map] !== it || it.order[it.turn] !== o; };
+  const fell = () => { delete state.monsterTurn; delete state.monsterMove; formTurn(a.map); return { message: "" }; };
   const melee = n.attacks.filter(x => x.kind !== "ranged"), ranged = n.attacks.filter(x => x.kind === "ranged");
   let dist = EncounterPlay.feet(t, target, grid), use = null, walked = false, shut = false, stepped = 0;
   const inReach = list => list.find(x => dist <= (x.kind === "ranged" ? x.range : x.reach) && overLine(t, target));
@@ -8724,7 +8938,7 @@ function monsterGo(a) {
   const named = n.count > 1 && melee.length > 1 ? EncounterPlay.planOf(n.multi, melee, n.count) : null, close = named ? Math.min(...named.map(x => x.reach)) : 0;
   if (named && !acted && squares && dist > close && melee.some(x => x.reach > close)) {
     const go = pathTo(t, target, close, squares, grid, false, true), to = go && go.found && go.path[go.path.length - 1];
-    if (to) { act({ type: "move", id: t.id, x: to.x, y: to.y }, { dm: true, who: "DM", own: true }); walked = true; stepped = go.path.length; dist = EncounterPlay.feet(t, target, grid); }
+    if (to) { if (step(to, go.path)) return fell(); walked = true; stepped = go.path.length; dist = EncounterPlay.feet(t, target, grid); }
   }
   use = inReach(melee);
   if (!use && fair && t.kind === "villain") use = inReach(ranged); // nobody beside him: what his Essences let him throw
@@ -8732,7 +8946,7 @@ function monsterGo(a) {
     // a square it can strike from, when this turn's walk gets to one; else as near as it gets
     const struck = melee.length && squares ? pathTo(t, target, melee[0].reach, squares, grid, false, true) : null;
     const go = struck && struck.found ? struck : melee.length && squares ? pathTo(t, target, melee[0].reach, squares, grid) : null;
-    if (!(go && go.found)) use = inReach(ranged);
+    if (!(go && go.found) && !o.retch) use = inReach(ranged);
     if (!use && squares) {
       let path = go && go.path.length ? go.path : pathTo(t, target, 5, squares, grid).path;
       if (!(go && go.found)) {
@@ -8744,7 +8958,7 @@ function monsterGo(a) {
         if (!lined && round && !round.length) shut = true;
       }
       const to = path[path.length - 1];
-      if (to) { act({ type: "move", id: t.id, x: to.x, y: to.y }, { dm: true, who: "DM", own: true }); walked = true; stepped = path.length; dist = EncounterPlay.feet(t, target, grid); use = inReach(melee) || inReach(ranged); }
+      if (to) { if (step(to, path)) return fell(); walked = true; stepped = path.length; dist = EncounterPlay.feet(t, target, grid); use = inReach(melee) || inReach(ranged); }
     }
   }
   if (fair && !use && !walked && !shut && squares && melee.length) {
@@ -8755,10 +8969,17 @@ function monsterGo(a) {
     for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (dx || dy) spots.push({ map: t.map, x: target.x + dx / cols, y: target.y + dy / rows });
     const to = spots.filter(p => p.x > 0 && p.x < 1 && p.y > 0 && p.y < 1 && !others.some(k => Math.abs(k.x - p.x) < 0.5 / cols && Math.abs(k.y - p.y) < 0.5 / rows) && clearLine(p, target) && EncounterPlay.feet(t, p, grid) <= squares * 5)
       .sort((p, q) => EncounterPlay.feet(t, p, grid) - EncounterPlay.feet(t, q, grid))[0];
-    if (to) { act({ type: "move", id: t.id, x: to.x, y: to.y }, { dm: true, who: "DM", own: true }); walked = true; stepped = squares; dist = EncounterPlay.feet(t, target, grid); use = inReach(melee); }
+    if (to) { if (step(to)) return fell(); walked = true; stepped = squares; dist = EncounterPlay.feet(t, target, grid); use = inReach(melee); }
     else shut = true;
   }
-  if (acted) return next(walked ? `${spoken(t)} dashes toward ${sh.name}.` : "");
+  if (acted) return next(walked ? `${spoken(t)} ${o.retch ? "staggers" : "dashes"} toward ${sh.name}.` : "");
+  const web = !use && Zones.stuck(t); // held by a spell and nobody in reach: its action goes into getting loose
+  if (web) {
+    const r = roll(d20Plus(monsterSkill(t, "Athletics")));
+    tableRoll(t, `${spoken(t)} pulls at what holds it: ${r.nat} on the die, ${r.total >= web.dc ? "free" : "still held"}.`);
+    if (r.total >= web.dc) Powers.lift(t, web.cond);
+    return next(r.total >= web.dc ? `${spoken(t)} tears itself loose!` : `${spoken(t)} struggles but is held fast.`);
+  }
   if (!use && shut && !walked) {
     // shut off from every hero, and unhurt since its last turn: after a second such turn it is out of the fight, and a
     // fight with nothing else left in it ends
@@ -8794,7 +9015,7 @@ function monsterGo(a) {
   if (!use && walked && squares) {
     const far = melee.length ? melee[0].reach : 5, all = [target, ...heroes.filter(k => k !== target)], straight = pathTo(t, target, far, squares, grid, false, true);
     const path = straight.found ? straight.path : wayRound(t, all, far, squares, grid, true) || wayRound(t, all, far, squares, grid) || [], to = path[path.length - 1];
-    if (to && (to.x !== t.x || to.y !== t.y)) { act({ type: "move", id: t.id, x: to.x, y: to.y }, { dm: true, who: "DM", own: true }); return next(`${spoken(t)} dashes toward ${sh.name}.`); }
+    if (to && (to.x !== t.x || to.y !== t.y)) { if (step(to, path)) return fell(); return next(`${spoken(t)} dashes toward ${sh.name}.`); }
   }
   if (!use) return next(walked ? `${spoken(t)} moves closer to ${sh.name}.` : `${spoken(t)} cannot reach anyone.`);
   if (t.group && n.count === 0) return next(`${spoken(t)} circles, waiting for an opening.`); // the group's attacks of this round are with the others
@@ -8881,7 +9102,7 @@ function groupNext(turn, it, t) {
     let use = reach(melee), walked = false;
     if (!use && melee.length && left > 0) {
       const go = pathTo(t, k, melee[0].reach, left, grid), to = go && go.found && go.path[go.path.length - 1];
-      if (to) { act({ type: "move", id: t.id, x: to.x, y: to.y }, { dm: true, who: "DM", own: true }); left -= go.path.length; walked = true; use = reach(melee); }
+      if (to) { act({ type: "move", id: t.id, x: to.x, y: to.y, steps: go.path }, { dm: true, who: "DM", own: true }); if (!standing(t)) return null; left = Zones.stuck(t) ? 0 : left - go.path.length; walked = true; use = reach(melee); }
     }
     if (!use) use = reach(ranged);
     if (!use) continue;
@@ -9023,6 +9244,8 @@ function act(a) {
           if (typeof formMoved === "function") formMoved(t, was); // a creature with forms that crossed into another region
           // walking out of an enemy's reach (the DM's drags of a hero only place it; a monster moving on its turn counts)
           if (typeof provoke === "function" && !(dm && (a.drag === true || heroSheetOf(t)))) { const hit = provoke(t, start || was); if (hit) reply = { ...reply, message: hit }; }
+          // walking into a spell that lies on the map (the DM's drags only place tokens; a monster on its own turn walks)
+          if (typeof Zones !== "undefined" && (!dm || sender.own === true || (a.drag !== true && isFoeToken(t) && (entryUp(t.map) || {}).tokenId === t.id))) { const met = Zones.walked(t, start || was, sender.own && a.steps); if (met) reply = { ...reply, message: [reply && reply.message, met].filter(Boolean).join(" ") }; }
           // a player's own move through a door or off a road's end (the DM's drags only place tokens)
           if (!dm && typeof walkThrough === "function") { const walked = walkThrough(t, was); if (walked) reply = { ...reply, ...walked }; }
           if (!dm && typeof standApart === "function") standApart(t, was);
@@ -10003,7 +10226,7 @@ function act(a) {
       const it = state.init[a.map]; if (!dm || !it || !it.order.length || it.waiting) return; // no turns while rolls are awaited
       if (typeof settleBlast === "function") settleBlast(a.map);
       if (state.init[a.map] !== it) break;
-      initStep(it, a.type === "initNext" ? 1 : -1); if (a.type === "initNext") { formTurn(a.map); if (typeof skipSurprised === "function") { delete state.pendingHit; delete state.monsterTurn; skipSurprised(a.map); } }
+      initStep(it, a.type === "initNext" ? 1 : -1); if (a.type === "initNext") { formTurn(a.map); if (typeof skipSurprised === "function") { if (!(state.pendingHit && state.pendingHit.kind === "blast")) delete state.pendingHit; delete state.monsterTurn; skipSurprised(a.map); } }
       if (typeof dawnTick === "function") dawnTick(a.map);
       break;
     }
@@ -10081,7 +10304,7 @@ function act(a) {
       if (typeof forgetExplored === "function") forgetExplored(); // a new night: nothing is explored yet
       const first = (catalog().maps[0] || {}).url || state.map;
       state.campaign = { round: 0, trust: 0, essences: [], clues: [false, false, false, false, false], lockL: null };
-      state.expedition = null; for (const k of ["sneak", "night", "rolledRooms", "reactions", "pendingHit", "monsterTurn", "monsterMove", "moveRound", "fall", "rescue", "leftSaid", "behind", "askedOf", "placeShut", "onward", "counted", "bands", "exitAsk", "leaveAsks", "joinAsks", "majorAsks", "majorSaid", "loreDone", "guided", "guidedDue", "catalogNotes", "boons", "shapes", "timed", "hitDice", "picked", "dmAsks", "ammoUsed", "potionsUsed", "inspired", "atlas"]) delete state[k]; if (state.improv) { const { settings, actions, things } = state.improv; state.improv = { settings, actions, things }; } state.visits = {}; state.progress = {}; state.counterplay = {}; state.init = {}; state.encounterRolls = []; state.monsterCombatRolls = [];
+      state.expedition = null; for (const k of ["zones", "sneak", "night", "rolledRooms", "reactions", "pendingHit", "monsterTurn", "monsterMove", "moveRound", "fall", "rescue", "leftSaid", "behind", "askedOf", "placeShut", "onward", "counted", "bands", "exitAsk", "leaveAsks", "joinAsks", "majorAsks", "majorSaid", "loreDone", "guided", "guidedDue", "catalogNotes", "boons", "shapes", "timed", "hitDice", "picked", "dmAsks", "ammoUsed", "potionsUsed", "inspired", "atlas"]) delete state[k]; if (state.improv) { const { settings, actions, things } = state.improv; state.improv = { settings, actions, things }; } state.visits = {}; state.progress = {}; state.counterplay = {}; state.init = {}; state.encounterRolls = []; state.monsterCombatRolls = [];
       // every active effect ends with the campaign, and so does the record of ended ones
       if (state.effects && state.effects.concentration) for (const k of Object.keys(state.effects.concentration.by)) { const t = effectToken(k); if (t && Array.isArray(t.conds)) t.conds = t.conds.filter(c => c !== "concentrating"); }
       if (state.effects) { const n = state.effects.ledger.effects.length; delete state.effects; if (n) chat({ sys: true, secret: true, text: `🔒 ${n} active ${n === 1 ? "effect" : "effects"} ended: the campaign was reset.` }); }
@@ -13921,6 +14144,11 @@ function route(req, res, url, p) {
     try { [status, out] = rulesCatalogRoute(p, url.searchParams); } catch (e) { console.error(e); [status, out] = [500, { error: { code: "RULES_UNAVAILABLE", message: "Rules catalog unavailable" } }]; }
     res.writeHead(status, { "Content-Type": "application/json", "Cache-Control": "no-store" }); return res.end(JSON.stringify(out));
   }
+  if (p === "/api/homebrew-pictures") {
+    if (req.method !== "GET") { res.setHeader("Allow", "GET"); return v1Error(res, 405, "METHOD_NOT_ALLOWED", "Use GET."); }
+    try { return v1Json(res, 200, homebrewPicturesRoute(url.searchParams, mapDM(req))); } catch (e) { console.error(e); return v1Error(res, 500, "SERVER", "The pictures could not be looked up."); }
+  }
+  if (p.startsWith(HomebrewPictures.BASE)) { const made = homebrewPictures.at(p); if (!made) { res.writeHead(404); return res.end("not found"); } return sendFile(res, made.file, { "X-Content-Type-Options": "nosniff", "Cache-Control": "private, max-age=86400" }); }
   if (p.startsWith("/granted/")) return grantedRoute(res, p);
   if (p === "/engine/map-grid.js") return sendFile(res,path.join(__dirname,"engine","map-grid.js"));
   if (p === "/engine/monster-statblock.js") return sendFile(res,path.join(__dirname,"engine","monster-statblock.js")); // the Creator's page reads and previews a stat block with the server's own engine

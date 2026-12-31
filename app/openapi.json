@@ -1711,6 +1711,123 @@
         "x-auth-need": "player"
       }
     },
+    "/api/homebrew-pictures": {
+      "get": {
+        "tags": [
+          "Join screen, catalogs and actions"
+        ],
+        "summary": "The original pictures of an entry of the community homebrew, and whose they are",
+        "security": [],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "query",
+            "required": false,
+            "description": "A key of the rules lists, or a monster's id from the DM's list (only the DM is answered).",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "item",
+            "in": "query",
+            "required": false,
+            "description": "Instead of id: the name of a homebrew thing a hero carries.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "post",
+            "in": "query",
+            "required": false,
+            "description": "Instead of id: a text that names its original post at its end.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "name",
+            "in": "query",
+            "required": false,
+            "description": "With post: the name of the thing, when several come from one post.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "set is null when there are no pictures. text: what the homebrew says, with item.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "set": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "by": {
+                          "type": "string"
+                        },
+                        "page": {
+                          "type": "string"
+                        },
+                        "post": {
+                          "type": "string"
+                        },
+                        "credit": {
+                          "type": "string"
+                        },
+                        "pictures": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    "text": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "set"
+                  ]
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "`METHOD_NOT_ALLOWED`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`SERVER`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-auth-need": "player"
+      }
+    },
     "/api/rules-catalog/entry": {
       "get": {
         "tags": [
@@ -30990,6 +31107,35 @@
             "items": {
               "type": "string"
             }
+          },
+          "how": {
+            "type": "object",
+            "description": "The shape of a wall, as `aim.how` and each entry of `aim.tune` give it. Without it the game takes the shape that catches the most enemies and the fewest friends.",
+            "properties": {
+              "form": {
+                "type": "string",
+                "enum": [
+                  "line",
+                  "ring"
+                ]
+              },
+              "turn": {
+                "type": "number",
+                "description": "Degrees from the map's left-to-right line."
+              },
+              "side": {
+                "type": "number",
+                "enum": [
+                  1,
+                  -1
+                ],
+                "description": "The side that burns."
+              },
+              "long": {
+                "type": "number",
+                "description": "Feet: the length, or the width across of a ring."
+              }
+            }
           }
         },
         "required": [
@@ -31042,6 +31188,35 @@
             "description": "Token ids: who gets a help that several share. Without it the target and the worst hurt.",
             "items": {
               "type": "string"
+            }
+          },
+          "how": {
+            "type": "object",
+            "description": "The shape of a wall, as `aim.how` and each entry of `aim.tune` give it. Without it the game takes the shape that catches the most enemies and the fewest friends.",
+            "properties": {
+              "form": {
+                "type": "string",
+                "enum": [
+                  "line",
+                  "ring"
+                ]
+              },
+              "turn": {
+                "type": "number",
+                "description": "Degrees from the map's left-to-right line."
+              },
+              "side": {
+                "type": "number",
+                "enum": [
+                  1,
+                  -1
+                ],
+                "description": "The side that burns."
+              },
+              "long": {
+                "type": "number",
+                "description": "Feet: the length, or the width across of a ring."
+              }
             }
           }
         },

@@ -4,7 +4,7 @@
 // the few whose words do not say it in the usual way are named below. Pure: no game state, no I/O, no dice.
 //
 // An area: { kind, size, from, ... }
-//   kind    "sphere" | "cylinder" (size: the radius; height) | "cube" (size: its side) | "cone" | "line" (size: the length; width)
+//   kind    "sphere" | "cylinder" (size: the radius; height) | "cube" (size: its side) | "cone" | "line" (size: the length; width) | "wall"
 //   from    "point": a place the caster chooses within the range · "self": it starts at the caster and is aimed (a cone, a
 //           line, a cube) or lies around the caster (a sphere)
 //   around  it spreads around corners
@@ -14,6 +14,9 @@ const Area3d = require("./area-3d.js");
 
 const point = (kind, size, more = {}) => ({ kind, size, from: "point", ...more });
 const self = (kind, size, more = {}) => ({ kind, size, from: "self", ...more });
+// a wall: size its length (a ring: its width across), width its thickness; turn: degrees from the picture's left-to-right line;
+// side: 1 or -1, the side that harms, when only one does; clip: how far it gets each way from its middle before the room ends
+const wall = (size, width, height) => ({ kind: "wall", form: "line", size, width, height, from: "point", turn: 0, side: 1 });
 // Not read from the words: what the words tell in another way, or name for something else than who is caught.
 const NAMED = Object.freeze({
   "call-lightning": point("sphere", 5),
@@ -24,9 +27,14 @@ const NAMED = Object.freeze({
   "reverse-gravity": point("cylinder", 50, { height: 100 }),
   "sleep": point("sphere", 20),
   "web": point("cube", 20),
-  // one creature, or a wall the players draw themselves: no area here
-  "disintegrate": null, "flaming-sphere": null, "blade-barrier": null, "wall-of-fire": null, "wall-of-ice": null, "wall-of-thorns": null, "wind-wall": null, "prismatic-wall": null,
-  "branding-smite": null, "flame-blade": null, "produce-flame": null, "fire-shield": null, "spike-growth": null, "storm-of-vengeance": null
+  "sleet-storm": point("cylinder", 40, { height: 20 }),
+  "spike-growth": point("cylinder", 20, { height: 5 }),
+  "flaming-sphere": point("cube", 15),               // the ball is 5 feet across; it burns whoever is within 5 feet of it
+  // the walls: size and form are the caster's (engine/spell-zones.js), here the longest straight one
+  "wall-of-fire": wall(60, 1, 20), "blade-barrier": wall(100, 5, 20), "wall-of-thorns": wall(60, 5, 10), "wind-wall": wall(50, 1, 15),
+  "wall-of-ice": wall(100, 1, 10), "wall-of-stone": wall(100, 1, 10), "wall-of-force": wall(100, 1, 10),
+  // one creature, or more than an area: none here
+  "disintegrate": null, "prismatic-wall": null, "branding-smite": null, "flame-blade": null, "produce-flame": null, "fire-shield": null, "storm-of-vengeance": null
 });
 // What a failed save does besides the damage. push: feet away from the caster.
 const RIDERS = Object.freeze({ "thunderwave": { push: 10 }, "sunburst": { cond: "blinded", rounds: 10 }, "sunbeam": { cond: "blinded", rounds: 1 }, "black-tentacles": { cond: "restrained", rounds: 10 }, "weird": { cond: "frightened", rounds: 10 } });
@@ -39,7 +47,8 @@ const partsOf = (id, steps) => { const p = PARTS[id]; return p && p.dice ? p.dic
 // The rays of Prismatic Spray by the d8 (8: two of the others)
 const RAYS = Object.freeze([["red", "fire"], ["orange", "acid"], ["yellow", "lightning"], ["green", "poison"], ["blue", "cold"], ["indigo", "", "restrained"], ["violet", "", "blinded"]]);
 // Spells the game sums up in a sentence (engine/spell-outcomes.js) whose area catches every creature in it, friend or foe.
-const EVERYBODY = new Set([...Object.keys(PARTS), "color-spray", "confusion", "earthquake", "entangle", "faerie-fire", "fear", "grease", "gust-of-wind", "hypnotic-pattern", "reverse-gravity", "sleep", "sleet-storm", "slow", "stinking-cloud", "web"]);
+const EVERYBODY = new Set([...Object.keys(PARTS), "color-spray", "confusion", "earthquake", "entangle", "faerie-fire", "fear", "grease", "gust-of-wind", "hypnotic-pattern", "reverse-gravity", "sleep", "sleet-storm", "slow", "stinking-cloud", "web",
+  "spike-growth", "wall-of-thorns", "wall-of-ice", "wall-of-stone", "wall-of-force"]);
 const tidy = def => [].concat((def && def.description) || []).join(" ").replace(/-{2,}\s*/g, "-").replace(/\s+/g, " ");
 const CAUGHT = /\b(?:each|any|every|all|a) (?:other )?(?:creatures?|targets?|humanoids?)\b|\bcreatures? (?:in|within|that)\b/i;
 
@@ -90,12 +99,43 @@ function groupOf(def) {
 }
 
 // the shape in a few words for a button: "20-foot ball", "15-foot cone"
-const words = a => (a.kind === "sphere" || a.kind === "cylinder" ? `${a.size}-foot ${a.from === "self" ? "ring around you" : "ball"}` : a.kind === "line" ? `${a.size}-foot line` : `${a.size}-foot ${a.kind}`);
+const words = a => (a.kind === "wall" ? (a.form === "ring" ? `ring of ${a.size} feet across` : `${a.size}-foot wall`) : a.kind === "sphere" || a.kind === "cylinder" ? `${a.size}-foot ${a.from === "self" ? "ring around you" : "ball"}` : a.kind === "line" ? `${a.size}-foot line` : `${a.size}-foot ${a.kind}`);
 const aimed = a => a.from === "self" && a.kind !== "sphere";
+
+// ----- walls -----
+// the middle line of a wall whose middle is at o: its points, in feet
+function wallLine(area, o) {
+  if (area.form === "ring") return Array.from({ length: 25 }, (_, i) => ({ x: o.x + area.size / 2 * Math.cos(Math.PI * i / 12), y: o.y + area.size / 2 * Math.sin(Math.PI * i / 12) }));
+  const a = (Number(area.turn) || 0) * Math.PI / 180, [back, on] = area.clip || [area.size / 2, area.size / 2];
+  return [{ x: o.x - Math.cos(a) * back, y: o.y - Math.sin(a) * back }, { x: o.x + Math.cos(a) * on, y: o.y + Math.sin(a) * on }];
+}
+// how far a creature's space (a foot in from its edges: a wall along a grid line stands beside it, not in it) is from a line, on the flat
+function farFrom(line, c) {
+  const h = Math.max(0.1, (c.size > 0 ? Math.min(6, c.size) : 1) * 2.5 - 1), out = (v, m) => Math.max(0, Math.abs(v - m) - h);
+  let best = Infinity;
+  for (let i = 1; i < line.length; i++) {
+    // (the distance from a point of the line to the box is convex along it: narrowed down to the nearest point)
+    const a = line[i - 1], b = line[i], at = t => Math.hypot(out(a.x + (b.x - a.x) * t, c.x), out(a.y + (b.y - a.y) * t, c.y));
+    let lo = 0, hi = 1;
+    for (let k = 0; k < 24; k++) { const p = lo + (hi - lo) / 3, q = hi - (hi - lo) / 3; if (at(p) <= at(q)) hi = q; else lo = p; }
+    best = Math.min(best, at((lo + hi) / 2), at(0), at(1));
+  }
+  return best;
+}
+const beside = (area, o, c) => c.z < o.z + (area.height || 10) - 1e-6 && c.z + (c.tall > 0 ? c.tall : 5) > o.z + 1e-6;
+const inWall = (area, o, c) => beside(area, o, c) && farFrom(wallLine(area, o), c) < Math.max(1, area.width) / 2 - 1e-6;
+// within so many feet of the side of the wall that harms
+function bySide(area, o, c, feet) {
+  if (!beside(area, o, c) || farFrom(wallLine(area, o), c) >= feet - 1e-6) return false;
+  if (area.form === "ring") return (Math.hypot(c.x - o.x, c.y - o.y) - area.size / 2) * area.side > 0;
+  const a = (Number(area.turn) || 0) * Math.PI / 180;
+  return ((c.y - o.y) * Math.cos(a) - (c.x - o.x) * Math.sin(a)) * area.side > 0;
+}
 
 // The ids of the creatures whose bodies the area overlaps. origin and toward: { x, y, z } in feet; creatures: [{ id, x, y, z, size, tall }].
 function caught(area, { origin, toward, creatures, exclude = [] }) {
   const list = creatures.filter(c => !exclude.includes(c.id));
+  if (area.kind === "wall") return list.filter(c => inWall(area, origin, c)).map(c => c.id);
   if (area.kind === "cube" && area.from === "point") {
     const half = area.size / 2;
     return list.filter(c => {
@@ -108,4 +148,4 @@ function caught(area, { origin, toward, creatures, exclude = [] }) {
   return Area3d.within({ shape, origin, toward, creatures: list });
 }
 
-module.exports = Object.freeze({ areaOf, areaFor, areaOfWords, partsOf, PARTS, RAYS, RIDERS, groupOf, words, aimed, caught, NAMED });
+module.exports = Object.freeze({ areaOf, areaFor, areaOfWords, partsOf, PARTS, RAYS, RIDERS, groupOf, words, aimed, caught, wallLine, inWall, bySide, NAMED });
