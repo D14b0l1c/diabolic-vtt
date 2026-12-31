@@ -168,3 +168,26 @@ test("a session that was at the table is saved from its saved game when it is no
   [status, out] = await s.post("/api/games/" + id + "/save-to-library"); assert.equal(status, 200, JSON.stringify(out)); assert.equal(out.templateVersion, 1);
   assert.equal((await a.get("/api/games"))[1].running, "main");
 });
+
+test("one code for everybody: the DM's own browser deletes a campaign and its session beside the game it runs; another browser is told who the DM is", async t => {
+  const f = await apiFixture(t, { env: { BUILDERS: "1", ONE_CODE: "1" } });
+  const call = async (p, body, device, key) => { const r = await f.post(p, body, { ...json, "x-device": device, ...(key ? { "x-game-key": key } : {}) }); return [r.status, await r.json().catch(() => null)]; };
+  // the DM of the open game, in browser-a
+  const games = await (await f.get("/api/games", { "x-device": "browser-a" })).json(), open = games.games.find(g => g.id === games.running);
+  const seat = await f.screen("dm", "Dad", "&device=browser-a" + (open.joinCode ? "&gamekey=" + open.joinCode : ""));
+  assert.ok(seat.messages.some(m => m.type === "hello"), "the DM is in the game");
+  const [, c] = await call("/api/library/campaigns", { title: "Frost Keep" }, "browser-a");
+  let [status, out] = await call("/api/games", { campaign: c.ref, mode: "authoring", name: "Create session", open: false }, "browser-a"); assert.equal(status, 201, JSON.stringify(out));
+  const id = out.game.id, key = out.dmKey || open.joinCode;
+  // another browser changes nothing while the DM sits there
+  [status, out] = await call("/api/library/campaigns/delete", { ref: c.ref }, "browser-b"); assert.deepEqual([status, out.error.code], [409, "DM_SEATED"]);
+  [status, out] = await call("/api/games/" + id + "/delete", {}, "browser-b", key); assert.deepEqual([status, out.error.code], [409, "DM_SEATED"]);
+  // the DM's own browser: the session, then the campaign, and the game goes on
+  [status, out] = await call("/api/games/" + id + "/delete", {}, "browser-a", key); assert.equal(status, 200, JSON.stringify(out));
+  [status, out] = await call("/api/library/campaigns/delete", { ref: c.ref }, "browser-a"); assert.equal(status, 200, JSON.stringify(out));
+  assert.equal((await (await f.get("/api/games", { "x-device": "browser-a" })).json()).running, games.running);
+  // the campaign page says which browser it is, as the dashboard does
+  const host = fs.readFileSync(path.join(__dirname, "..", "client", "campaign-host.js"), "utf8");
+  assert.match(host, /h\["x-device"\] = device\(\)/); assert.match(host, /localStorage\.getItem\("dvtt-device"\)/);
+  assert.doesNotMatch(fs.readFileSync(path.join(__dirname, "..", "client", "campaign.html"), "utf8"), /placing monsters on them are done at the table/);
+});
