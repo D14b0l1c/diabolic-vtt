@@ -194,7 +194,7 @@ function publish(db, args) {
 // ---------- games ----------
 // Puts a whole set of releases in a game, in place of the set it had. choose says whose definition a key means when two have it.
 function use(db, args) {
-  const { gameId, epoch, releases, choose } = args, game = db.prepare("SELECT epoch FROM games WHERE game_id = ?").get(gameId);
+  const { gameId, epoch, releases, choose, takeOut = false, from = null } = args, game = db.prepare("SELECT epoch FROM games WHERE game_id = ?").get(gameId);
   if (!game) throw new StorageError("NOT_FOUND", "game");
   if (game.epoch !== epoch) throw new StorageError("GAME_CHANGED");
   return once(db, "game.use", args, { releases, choose }, () => {
@@ -221,10 +221,16 @@ function use(db, args) {
     }
     for (const [key, id] of chosen) if (!keys.get(key)?.some(f => f.id === id)) findings.push(error("BAD_VALUE", "/choose", "The chosen release is not in this game, or does not have this key.", { entry: key }));
     if (refused(findings)) return refusal(findings);
+    // the homebrew a DM gave the game before this change: what of it they take out now stays switched off (game_collections_off)
+    const before = takeOut ? db.prepare("SELECT g.source_key AS key FROM game_releases g JOIN content_sources s USING (source_key) JOIN creators c USING (creator_id) WHERE g.game_id = ? AND s.source_type = 'homebrew' AND c.principal <> 'system:campaigns'").all(gameId) : [];
     db.prepare("DELETE FROM game_bindings WHERE game_id = ?").run(gameId);
     db.prepare("DELETE FROM game_releases WHERE game_id = ?").run(gameId);
     const put = db.prepare("INSERT INTO game_releases (game_id, release_id, source_key, ruleset_id) VALUES (?, ?, ?, ?)"), bind = db.prepare("INSERT INTO game_bindings (game_id, public_id, release_id, kind) VALUES (?, ?, ?, ?)");
     for (const r of rows.values()) put.run(gameId, r.releaseId, r.sourceKey, r.ruleset);
+    const off = db.prepare("INSERT INTO game_collections_off (game_id, source_key) VALUES (?, ?) ON CONFLICT DO NOTHING");
+    for (const { key } of before) if (!sources.has(key)) off.run(gameId, key);
+    if (from) for (const r of db.prepare("SELECT source_key AS key FROM game_collections_off WHERE game_id = ?").all(from)) off.run(gameId, r.key); // a copy keeps them off too
+    for (const key of sources.keys()) db.prepare("DELETE FROM game_collections_off WHERE game_id = ? AND source_key = ?").run(gameId, key);
     for (const [key, { id, kind }] of bindings) bind.run(gameId, key, id, kind);
     matchAgain(db, gameId);
     return { status: "set", ref: gameId, findings };
@@ -324,7 +330,8 @@ const HANDLERS = {
   "game.use": use,
   "game.content": (db, { gameId }) => ({
     releases: db.prepare("SELECT g.release_id AS releaseId, g.source_key AS sourceKey, s.source_id AS sourceId, s.name, r.version_label AS version, r.digest, g.ruleset_id AS ruleset, c.principal = 'system:campaigns' AS made FROM game_releases g JOIN releases r USING (release_id) JOIN content_sources s ON s.source_key = g.source_key JOIN creators c USING (creator_id) WHERE g.game_id = ? ORDER BY s.source_id, g.release_id").all(gameId).map(({ made, ...r }) => ({ ...plain(r), ...(made && { made: true }) })),
-    bindings: db.prepare("SELECT public_id AS key, release_id AS releaseId FROM game_bindings WHERE game_id = ? ORDER BY public_id").all(gameId).map(b => ({ ...b }))
+    bindings: db.prepare("SELECT public_id AS key, release_id AS releaseId FROM game_bindings WHERE game_id = ? ORDER BY public_id").all(gameId).map(b => ({ ...b })),
+    off: db.prepare("SELECT source_key AS key FROM game_collections_off WHERE game_id = ? ORDER BY source_key").all(gameId).map(r => r.key)
   }),
   "campaign.set": setCampaign,
   "campaign.read": (db, { principal, campaignKey }) => {

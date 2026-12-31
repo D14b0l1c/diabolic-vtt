@@ -1,20 +1,18 @@
 # The new interface beside the present one
 
-The screens are being reorganized: five sections (Home, Play, Create, Library, Settings) and a table with more room for the
-map. It is built in steps, and until it is finished the present screens stay the ones everybody gets. **So far the first screen has
-the five sections, with Home, Play and Create, and the builder pages have the section menu; in a game the screens are still
-the present ones.**
+The screens are organized by what somebody wants to do: five sections (Home, Play, Create, Library, Settings) and a table
+with more room for the map, with a screen of its own for the DM, a player and a TV. They are the screens everybody gets. The
+old screens stay in the program beside them, for a browser or a whole server that wants them.
 
-## Trying it
+## Old or new
 
-It is off unless the server is started with `NEW_UI=1` (`DVTT_NEW_UI=1` in `.env` with Docker Compose). Then every browser gets
-the new screens straight away. The first screen's **Settings**, **Settings** in a game and the end of each builder's page have
+Every browser gets the new screens straight away. A server started with `NEW_UI=0` (`DVTT_NEW_UI=0` in `.env` with Docker
+Compose) has the old screens only. The first screen's **Settings**, **Settings** in a game and the end of each builder's page have
 **Back to the old screens**. That choice is kept in that browser alone, so one person can stay on the old screens while
 everybody else uses the new ones; **Try the new screens** in the same places undoes it. `?ui=old` after the address leads back
 as well, also when a new screen does not work. Changing loads the page again; in a game, join it again as after any reload.
 
-Nothing about a game depends on the choice. The server's addresses, the rights and the saved games are the same. A server
-started without `NEW_UI=1` has the present screens only.
+Nothing about a game depends on the choice. The server's addresses, the rights and the saved games are the same.
 
 ## How it is built
 

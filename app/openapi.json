@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Diabolic VTT HTTP API",
-    "version": "1.11.0",
+    "version": "1.12.0",
     "description": "The HTTP API of a self-hosted Diabolic VTT server, as docs/api.md describes it.\n\n**Versioned names.** Every `/api/<path>` below also answers as `/api/v1/<path>` with the same handler, so the same status, headers and body (for example `/api/v1/map-configuration`, `/api/v1/events`, `/api/v1/action`, `/api/v1/openapi.json`). `/api/v1/game/...` and `/api/v1/workshop/...` are v1's own routes and have no other name.\n\n**DM requests** carry `x-connection: <id>`, the id the DM's screen was given in its event-stream `hello` (`hello.you.connection`), or, on a trusted table whose server has `DM_PASSPHRASE`, the passphrase as `x-dm-key`; without either a DM-only route answers 403.\n\n**Errors.** Every refusal of every `/api` route is JSON `{\"error\":{\"code\",\"message\"}}` (`components/schemas/Error`): `code` is a fixed upper-case word a program tests (`DM_REQUIRED`, `ACTION_REFUSED`, `TOO_LARGE`...), `message` the sentence a person is shown; a few add `details`. The status says the kind: 400 the request cannot be used, 401 nobody is signed in (protected mode), 403 not allowed, 404 no such thing, 405 the route takes another method (with `Allow`), 409 a conflict with the game as it is, 413 too large, 415 wrong media type, 422 a package that fails its checks, 429 too many tries, 500 the server failed, 503 not healthy, or `PREPARING` while the server moves its games into or out of its database at its start (only `GET /api/health` answers then), 507 storage full. An `/api` address no route answers is 404 `NOT_FOUND`. An address that cannot be read is 400 `BAD_ADDRESS`; a handler that fails unexpectedly is 500 `SERVER`. The files outside `/api` (pages, campaign files, pictures) answer an empty or plain-text 403 or 404.\n\n**Where the data is.** Games are kept in files, or in the server's database (`GAME_STORAGE=auto`, or `EXPERIMENTAL_DATABASE=1`); the routes and their answers are the same either way, and docs/api.md says what is kept where. From the database an answer comes only when the change is saved, so any route that needs the game may also answer 503 `SAVE_FAILED` (the change was taken back), `SAVE_UNCERTAIN`, `GAME_PAUSED`, `TOO_BUSY` or `STOPPING`, or 409 `GAME_CHANGED` (another game, or an older copy, took its place; nothing was done).\n\n**Headers a screen says of itself:** `x-device` (which browser asks, for the DM's one place with `ONE_CODE=1`) and `x-at-work: 1` (the DM is at work in the Creator or a map editor, so the game does not play by itself meanwhile).\n\n**Protected mode.** A server started with `AUTH_MODE=protected` (and `DM_PASSPHRASE`) asks everybody to sign in (`/api/auth/...`). Every route is then checked on the server before it runs: the sign-in routes, health, version, this description and the page's own files are open; everything else needs a session (`sessionCookie` or `bearerSession`), and the DM's routes, marked `dmConnection` here, need the DM's session. Nobody signed in is 401 `AUTH_REQUIRED`; a player on a DM route is 403 `DM_REQUIRED`; a player acting on another player's character is 403 `NOT_YOUR_CHARACTER`; a changing request from another site is 403 `CROSS_SITE`. In trusted mode (the default) none of this applies. See docs/security-model.md.\n\n**Versions.** `info.version` is the revision of this description, in SemVer: its major is the HTTP API generation (the `1` of `/api/v1/` and `\"api\":\"1\"` in `GET /api/version`), and its minor and patch count revisions of the description within that generation. It is not the application version (`version` in `GET /api/version`). Every `/api` answer carries the header `API-Version: 1`. Within v1 nothing is removed or changed in a way an existing client would notice; a deprecated feature (marked `deprecated: true` here) keeps working, and a request that uses one is answered with `Deprecation: true` and a `Warning` that says what to send instead. A change that breaks clients comes only with `/api/v2/`, served beside v1 for at least one minor application release. See docs/versioning.md.\n\n**Who may call an operation.** `x-auth-need` on every operation is what it needs in protected mode, as `app/engine/authorization.js` decides it: `public`, `player` (any signed-in person) or `dm`. In trusted mode (the default) the `security` of the operation says what the route checks itself."
   },
   "servers": [
@@ -19525,6 +19525,277 @@
           }
         },
         "x-auth-need": "dm"
+      }
+    },
+    "/api/v1/workshop/browse": {
+      "get": {
+        "tags": [
+          "Workshop"
+        ],
+        "summary": "What is installed, by creator",
+        "security": [
+          {
+            "dmConnection": []
+          }
+        ],
+        "description": "Only on a server started with `WORKSHOP=1` and `WORKSHOP_STORE=1`; otherwise 404. The DM's. Every installed collection this DM sees, by who made it, with the names of its entries.",
+        "responses": {
+          "200": {
+            "description": "What is installed, by creator.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "creators"
+                  ],
+                  "properties": {
+                    "creators": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "creator",
+                          "links",
+                          "collections"
+                        ],
+                        "properties": {
+                          "creator": {
+                            "type": "string"
+                          },
+                          "links": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "The addresses the creator's collections give."
+                          },
+                          "collections": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "required": [
+                                "id",
+                                "version",
+                                "release",
+                                "inGame",
+                                "entries"
+                              ],
+                              "properties": {
+                                "id": {
+                                  "type": "string"
+                                },
+                                "version": {
+                                  "type": "string"
+                                },
+                                "release": {
+                                  "type": "string",
+                                  "description": "The version that is listed: the one the running game uses, else the newest."
+                                },
+                                "inGame": {
+                                  "type": "boolean"
+                                },
+                                "entries": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "required": [
+                                      "key",
+                                      "kind",
+                                      "name",
+                                      "dmOnly"
+                                    ],
+                                    "properties": {
+                                      "key": {
+                                        "type": "string"
+                                      },
+                                      "kind": {
+                                        "type": "string"
+                                      },
+                                      "name": {
+                                        "type": "string"
+                                      },
+                                      "dmOnly": {
+                                        "type": "boolean"
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/WorkshopRefused"
+          },
+          "404": {
+            "description": "`NOT_FOUND`: installing is off.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "409": {
+            "description": "`STALE_CONNECTION`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "`STORAGE_BUSY` or `OUTCOME_UNKNOWN`, with `Retry-After`: send the same request again. `STORAGE_UNAVAILABLE`: the database cannot be used.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-auth-need": "dm"
+      }
+    },
+    "/api/v1/workshop/browse/entry": {
+      "get": {
+        "tags": [
+          "Workshop"
+        ],
+        "summary": "One entry of an installed collection",
+        "security": [
+          {
+            "dmConnection": []
+          }
+        ],
+        "description": "Only on a server started with `WORKSHOP=1` and `WORKSHOP_STORE=1`; otherwise 404. The DM's.",
+        "responses": {
+          "200": {
+            "description": "One entry of an installed collection.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "key",
+                    "kind",
+                    "name",
+                    "creator",
+                    "collection",
+                    "version",
+                    "dmOnly"
+                  ],
+                  "properties": {
+                    "key": {
+                      "type": "string"
+                    },
+                    "kind": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "creator": {
+                      "type": "string"
+                    },
+                    "collection": {
+                      "type": "string"
+                    },
+                    "version": {
+                      "type": "string"
+                    },
+                    "dmOnly": {
+                      "type": "boolean"
+                    },
+                    "option": {
+                      "type": "object",
+                      "description": "The entry as the rules lists have it, for a kind that has a place there."
+                    },
+                    "page": {
+                      "type": "string",
+                      "description": "Else its page in Markdown: a monster's stat block, or its words."
+                    },
+                    "credit": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/WorkshopRefused"
+          },
+          "404": {
+            "description": "`NOT_FOUND`: there is no such entry in that version, or installing is off.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "409": {
+            "description": "`STALE_CONNECTION`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "`STORAGE_BUSY` or `OUTCOME_UNKNOWN`, with `Retry-After`: send the same request again. `STORAGE_UNAVAILABLE`: the database cannot be used.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-auth-need": "dm",
+        "parameters": [
+          {
+            "name": "release",
+            "in": "query",
+            "required": true,
+            "description": "`release` of the collection, from the list by creator.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "key",
+            "in": "query",
+            "required": true,
+            "description": "`key` of the entry.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
       }
     },
     "/api/v1/workshop/sources": {

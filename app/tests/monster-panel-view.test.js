@@ -73,7 +73,7 @@ test("a homebrew monster opens with its numbers and page, is placed by its id, a
   vm.runInContext(fs.readFileSync(path.join(__dirname, "../client/creature-profile-view.js"), "utf8"), p.ctx);
   const open = async (value, creature) => { p.$("#monsters").value = value; await p.$("#monsters").onchange({ target: p.$("#monsters"), creature }); await new Promise(r => setImmediate(r)); return p.$("#mpanel").innerHTML; };
   const html = await open("brew:bb");
-  for (const s of ["Bog Lurker", "harbor-lab 2.0.0, by Harbor Lab", "<td>60</td>", "The new page", "Bite"]) assert.ok(html.includes(s), s);
+  for (const s of ["Bog Lurker", "By Harbor Lab · harbor-lab 2.0.0", "<td>60</td>", "The new page", "Bite"]) assert.ok(html.includes(s), s);
   assert.ok(!html.includes('id="mEnc"'), "it has no groups that enter a lair");
   assert.ok(html.includes('id="mEncBrew"'));
   p.$("#mpanel").listeners.click({ target: { id: "mPlace", dataset: {} } });

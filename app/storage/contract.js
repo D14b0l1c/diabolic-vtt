@@ -134,7 +134,7 @@ const OPERATIONS = {
   // role: whom the answer is for. Without "dm" it is a player, who is not told of what only the DM may see.
   "definition.find": { kind: "read", args: { gameId: SLUG, role: optional(oneOf("dm", "player")), kind: SLUG, text: optional(LINE(120)), filters: optional(FILTER), limit: optional(whole(1, 1000)), offset: optional(whole(0, 1000000)) } },
   "content.check": { kind: "read", args: {} },
-  "game.use": { kind: "write", args: { ...REQUEST, shared: optional(flag), from: optional(SLUG), gameId: SLUG, epoch: whole(1, Number.MAX_SAFE_INTEGER), releases: list(200, RELEASE), choose: list(20000, record({ key: KEY, releaseId: RELEASE })) } },
+  "game.use": { kind: "write", args: { ...REQUEST, takeOut: optional(flag), shared: optional(flag), from: optional(SLUG), gameId: SLUG, epoch: whole(1, Number.MAX_SAFE_INTEGER), releases: list(200, RELEASE), choose: list(20000, record({ key: KEY, releaseId: RELEASE })) } },
   "game.content": { kind: "read", args: { gameId: SLUG } },
   // what a game uses of the application's own collections, beside what a person gave it (sqlite/shipped.js)
   "game.shipped": { kind: "read", args: {} },

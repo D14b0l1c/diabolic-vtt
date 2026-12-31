@@ -15,7 +15,7 @@ const Migrations = require("./migrations/index.js");
 
 const RELEASE = " WHERE release_id = ?", LIBRARY = " WHERE game_id IS NULL"; // (a receipt without a game is the library's: also who a creator is, is found by one)
 // What is copied, in an order in which every row finds what it points at; a release goes with everything of it, in the order they were published
-const BEFORE = ["rulesets", "content_licenses", "creators", "content_sources"], OF_A_RELEASE = ["release_dependencies", "asset_refs", "definitions", "definition_edges"], AFTER = ["campaigns", "campaign_sources"], MADE = ["library_entries", "library_additions", "map_projects", "map_drafts", "map_edits", "map_releases", "map_assets"], OF_A_GAME = ["game_releases", "game_bindings"];
+const BEFORE = ["rulesets", "content_licenses", "creators", "content_sources"], OF_A_RELEASE = ["release_dependencies", "asset_refs", "definitions", "definition_edges"], AFTER = ["campaigns", "campaign_sources"], MADE = ["library_entries", "library_additions", "map_projects", "map_drafts", "map_edits", "map_releases", "map_assets"], OF_A_GAME = ["game_releases", "game_bindings", "game_collections_off"];
 const COLUMNS = new Map();
 function columnsOf(db, table) {
   if (!COLUMNS.has(table)) COLUMNS.set(table, db.prepare("SELECT name FROM pragma_table_info(?)").all(table).map(c => c.name).filter(c => c !== "receipt_id"));
@@ -29,7 +29,7 @@ const MADE_HERE = "SELECT creator_id FROM creators WHERE principal = 'system:cam
 const NOT_MADE = { creators: ["creator_id", MADE_HERE], content_sources: ["source_key", MADE_SOURCES], releases: ["release_id", MADE_RELEASES], ...Object.fromEntries([...OF_A_RELEASE.filter(t => t !== "asset_refs"), "game_releases", "game_bindings"].map(t => [t, ["release_id", MADE_RELEASES]])) };
 const less = (table, where = "") => (NOT_MADE[table] ? (where ? where + " AND " : " WHERE ") + NOT_MADE[table][0] + " NOT IN (" + NOT_MADE[table][1] + ")" : where);
 // The games of a list that use homebrew. The application's own collections alone say nothing: a game played from the database has them anyway (../shipped.js).
-function using(db, games) { const uses = db.prepare("SELECT 1 FROM game_releases JOIN content_sources USING (source_key) WHERE game_id = ? AND source_type = 'homebrew' AND source_key NOT IN (" + MADE_SOURCES + ") LIMIT 1"); return games.filter(id => uses.get(id)); }
+function using(db, games) { const uses = db.prepare("SELECT 1 FROM game_releases JOIN content_sources USING (source_key) WHERE game_id = ? AND source_type = 'homebrew' AND source_key NOT IN (" + MADE_SOURCES + ") LIMIT 1"), off = db.prepare("SELECT 1 FROM game_collections_off WHERE game_id = ? LIMIT 1"); return games.filter(id => uses.get(id) || off.get(id)); }
 // { collections, versions } of homebrew, and how many of the games (a list of ids) use some; made: how much is in the builders' library, when there is some
 function count(db, games) {
   const one = sql => db.prepare(sql).get();

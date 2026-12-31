@@ -1,6 +1,6 @@
 "use strict";
-// Which interface this browser shows (docs/new-interface.md). The server adds this script to the pages only when it was started
-// with NEW_UI=1. Then the new screens are what every browser gets; "Back to the old screens" is remembered in this browser
+// Which interface this browser shows (docs/new-interface.md). The server adds this script to the pages
+// unless it was started with NEW_UI=0. So the new screens are what every browser gets; "Back to the old screens" is remembered in this browser
 // alone and sends nothing. ?ui=old in the address always leads back, also when a new screen does not work.
 (function (root, factory) {
   if (typeof module === "object" && module.exports) module.exports = factory();

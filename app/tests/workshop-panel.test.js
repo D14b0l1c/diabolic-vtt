@@ -32,7 +32,8 @@ test("a table is explained, its error named by row, the good rows installed and 
   let html = UI.HTML(c); assert.match(html, /Row 3, Price:/); assert.match(html, /data-w="install" disabled/);
   await c.choose("valid"); assert.equal(c.file.preview.usable, true); assert.match(UI.HTML(c), /data-w="install">Install 1 entry</);
   assert.equal(await c.install(), true, c.message); assert.equal(c.file, null);
-  assert.deepEqual([c.sources[0].inGame, c.changed()], [null, true], "installed, chosen on the page, and in no game yet");
+  assert.deepEqual([c.sources[0].inGame === c.sources[0].releases[0].releaseId, c.changed()], [true, false], "installed, and in the game at once");
+  assert.match(c.message, /Every game has it now/);
   assert.equal(await c.use(), true); assert.equal(c.sources[0].inGame, c.sources[0].releases[0].releaseId); assert.equal(c.changed(), false);
   const list = await s.req("/api/rules-catalog?kind=item&role=dm", { headers: { "x-connection": screen.id } }); assert.ok(list[1].options.some(o => o.id === "hb-tide-shop:item:tide-cloak"));
   assert.ok(sent.every(([, url]) => url.startsWith("/api/v1/workshop/")));

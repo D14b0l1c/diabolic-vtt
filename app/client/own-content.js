@@ -18,7 +18,12 @@
     return `<div class="tc-conds" role="group" aria-label="Your own conditions">${all.map(k => { const is = on.includes(k); return `<button type="button" class="chip ${is ? "on" : ""}" ${dm() ? `aria-pressed="${is}" data-c="${esc(k)}"` : "disabled"} title="${esc(title(k))}">${esc(name(k))}</button>`; }).join("")}</div>`;
   }
   const from = c => c ? `<p><small>Homebrew: ${esc(c.id)} ${esc(c.version)}, by ${esc(c.author)}</small></p>` : "";
-  const options = () => { const l = listed("homebrewPeople"); return l.length ? `<optgroup label="Homebrew NPCs">${l.map(p => `<option value="npc:${esc(p.key)}">${esc(p.name)}</option>`).join("")}</optgroup>` : ""; };
+  // a group for each creator; what was made at this table is "Homebrew NPCs"
+  const options = () => {
+    const groups = new Map(), who = p => { const c = p.collection, by = c && c.id !== "homebrew-builder" && c.author !== "Unknown author" && c.author; return by ? by + ": NPCs" : "Homebrew NPCs"; };
+    for (const p of listed("homebrewPeople")) (groups.get(who(p)) || groups.set(who(p), []).get(who(p))).push(p);
+    return [...groups].map(([name, l]) => `<optgroup label="${esc(name)}">${l.map(p => `<option value="npc:${esc(p.key)}">${esc(p.name)}</option>`).join("")}</optgroup>`).join("");
+  };
   const person = value => String(value).startsWith("npc:") ? listed("homebrewPeople").find(p => "npc:" + p.key === value) || null : null;
   const panel = p => `<div class="mhead"><h3>${esc(p.name)}</h3> <button id="mClose" class="mini" type="button" aria-label="Close" title="Close">\u2715</button></div><p>${esc([p.race, p.cls].filter(Boolean).join(", "))}</p>
     ${p.why ? `<p class="bad">${esc(p.why)}</p>` : `<p><button type="button" id="mPerson" data-person="${esc(p.key)}">Place on this map</button></p><p class="hint">They come with a character sheet of their own, hidden from the players until you reveal them. Your notes on them are on that sheet, for you alone.</p>`}${from(p.collection)}`;

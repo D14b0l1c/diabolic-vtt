@@ -25,9 +25,10 @@ With the Workshop on, the DM has **Homebrew** on the Characters tab, under **Sav
 1. **Choose a file**, or paste text, or [fill in a blank sheet](import-formats.md). [A PDF](homebrew-pdf.md) is read on your screen, and what it does not say you fill in or skip. [A map](map-import.md) opens its own check below. For a table, say who made it, which version it is, what its rows are and what each column means, then **Check the table**. The columns
    it knows are filled in.
 2. Read what is to be put right, by row and column or by entry. What a box can put right is asked for on the spot. Anything else you put right in the file and choose it again, or take only the entries without errors.
-3. **Install** adds exactly the ticked entries. It changes no game.
-4. Under **Installed collections** choose the version this game uses of each, or "not in this game", and press **Use these in this game**. You are asked first when
+3. **Install** adds exactly the ticked entries. What is installed is in [every game](#in-every-game) at once.
+4. Under **Installed collections** you can choose another version for this game, or "not in this game", and press **Use these in this game**. You are asked first when
    a hero would lose something, and which one counts when two collections have the same entry.
+5. **Browse by creator** lists what is installed by who made it: items, spells, creatures, species, subclasses and the rest, with a search, a card for each entry and the creator's link when the file gives one. Nothing is changed there.
 
 ## What happens to a file
 
@@ -215,7 +216,7 @@ Under **Pass homebrew on to another game** the DM ticks installed collections, f
 - **Everything written in a collection goes along**, also entries for the DM only and fields the app does not know. The list counts the entries for the DM
   only; they stay marked so. Nothing about this server, its games, heroes or players is in the file.
 - **Taking it in:** choose the ZIP in the Homebrew panel. It lists its parts, what is needed first at the top. **Look at it** shows a part like
-  any file you were sent, and you install it there or leave it. Nothing is installed by itself, and no game uses a collection until you say so.
+  any file you were sent, and you install it there or leave it. Nothing is installed by itself; what you install is then in [every game](#in-every-game).
 - A part that was changed or damaged on the way is named and cannot be used; the others can. `homebrew.json` in the ZIP says of each collection which
   versions of others it was made with, each by its digest. Each file in the ZIP can also be sent by itself.
 - Heroes are not in it. At most 60 MB together.
@@ -244,9 +245,19 @@ People can send you files without being in a game. This is off unless `DVTT_WORK
 
 ## Installing, and the games that use it
 
+### In every game
+
+Every installed collection is in every game, without anybody pressing a button: a game gets it when it is installed, when the server starts, and when the game is begun. A DM switches a collection off for one game by choosing "not in this game"; the server keeps that choice, and does not switch it on again until the DM does.
+
+- A game gets the newest version of a collection it does not have. One that it has stays at its version.
+- A copy of a game has the same collections switched off. A [restored backup](game-backups.md) brings back the versions it used; what is installed and not switched off is in the game beside them.
+- Where [more than one DM signs in](shared-homebrew.md), only collections shared with the other DMs go into a game by themselves, so that nothing private is shown. A private one goes in when its keeper chooses it for the game, or when they share it.
+- One that cannot be used with the others, such as one that needs a collection switched off, is left out, and the server's log says why.
+- Choices made before this: a collection that was simply never chosen for a game counts as not switched off, and is in that game after the update.
+
 - **You approve what you saw.** The preview has a `digest`, the name of exactly the chosen entries. Installing takes that digest and nothing else: after
   another choice, or when another version was installed meanwhile, it is refused and you look again. Whoever is the DM approves; there is no second person.
-- **A version never changes.** Another content needs another `packVersion`. Older versions stay installed beside it. Installing gives a version to no game.
+- **A version never changes.** Another content needs another `packVersion`. Older versions stay installed beside it. A game that has the collection keeps the version it has.
 - **A collection is private to the DM who installs it.** Where several DMs sign in, its keeper can [share it](shared-homebrew.md) with the others, who use it and do not change it.
 - **A collection is its id and its author.** The same id from another author is another collection, never a new version of the first. The author is only
   what the file says: nobody checks who made it.
@@ -256,15 +267,15 @@ People can send you files without being in a game. This is off unless `DVTT_WORK
   or `winter-wonderland`, version `1.3.0`, or `halloween-haunted-mansion`, version `1.0.0`, for the monsters of a campaign that is there. A game gets them by itself with
   the homebrew that needs them, and they are in no list to choose from. The preview says when there is no such version. This is only needed to
   hold a file to one version, and a later version that has all of the one you name will do: naming an entry such as `srd-5-1:item:torch` works without it.
-- **At the table** its entries are in the rules lists and the hero builder beside the others, marked "homebrew", and their numbers count
+- **At the table** its entries are in the rules lists and the hero builder beside the others, under the creator's name ("homebrew" when the file names none, and for what was made in the builders here), and their numbers count
   on a hero. An entry marked `dmOnly` is in the DM's lists only. What an entry says and the app does not work out, such as a field it does not
   know, is in `manual` and stands beside the entry in the hero builder as "not worked out by the app".
 - An `effect` is in the DM's Effects list on the token card, under Homebrew, and in no list a player sees. One that is already on a creature stays as it
   was put on, whatever version the game uses later.
-- A `monster` is in the DM's monster list, under Homebrew, with its numbers, its page and what stays with the DM. **Place one** puts it on the map, hidden;
+- A `monster` is in the DM's monster list, under its creator's name, with its numbers, its page and what stays with the DM. **Place one** puts it on the map, hidden;
   **Build encounter here** puts down as many as you say, up to 12, hidden and numbered, on free squares near the middle of the map (it knows no walls: drag them where you want them). It
   keeps the numbers it had then, its damage and its used powers, whatever version the game uses later: the saved game holds them, so a backup does too.
-- An `npc` is in the DM's monster list, under Homebrew NPCs. **Place on this map** puts them down hidden, with a character sheet of their own that you can change like any other. Your notes are on that sheet,
+- An `npc` is in the DM's monster list, under its creator's NPCs. **Place on this map** puts them down hidden, with a character sheet of their own that you can change like any other. Your notes are on that sheet,
   under **Notes for the DM only**. Each is there once: taken off the map they keep the sheet, hit points and all, and are placed with it again; delete the sheet to begin anew. Another version of the collection, or none, changes nothing for them.
 - A `condition` is on the token card, below the game's own conditions. The DM presses it to put it on a hero, an NPC or a monster and again to take it off; players see it on the token and the sheet and cannot change it. What it does counts
   in the rolls, the speed and the fight as the game's own do, and the roll says its name. One marked `dmOnly` counts too, and players are told only "something the DM knows of". The game keeps what the condition was when it was put on,
@@ -282,7 +293,7 @@ The order is always the same, and nothing depends on when a thing was installed:
 1. **What is written on the hero itself.** A race, a class, a path and a background are copies from the day they were chosen. A hero brought in from a file or from the saved heroes carries its things as well.
 2. **What the running game has of its own**: things from the Homebrew Builder, and what was made with **Add your own**.
 3. **What the game's campaign brings** (`content/homebrew.json`, `content/collection.json`, `content/rules-catalog.json`): the game's own copy, as it was begun from it.
-4. **The versions of installed collections this game chose.** Installing another version changes nothing here; choosing it does. For an entry that two collections have, the game's own choice counts.
+4. **The versions of installed collections this game chose.** Installing another version changes nothing here; choosing it does. Where two collections were put in a game by themselves and have the same entry, the one that was installed first keeps it until the DM says otherwise. For an entry that two collections have, the game's own choice counts.
 5. **The free rules.**
 
 Every collection has a name space of its own in the keys, so a thing never takes the place of another by its name alone. A saved hero keeps the numbers of a homebrew thing, and where it is from, also while its collection is switched off or gone.
@@ -310,8 +321,8 @@ load the page again. What is added belongs to that game: its campaign stays as i
 |---|---|
 | A monster of the free rules (SRD 5.1) | **Find**, open the monster, say how many, **Place on this map (hidden)** |
 | An item or spell of the free rules | It is in every game's lists already: give the item, or add the spell on the hero's sheet |
-| A homebrew collection | **Homebrew** panel: choose the version for this game. Its entries are in the lists at once |
-| Somebody with a name, or a condition of your own | in a homebrew collection: write a file, a table or [a sheet](import-formats.md), install it and choose it for this game. The NPC is then in the monster list, the condition on every token card |
+| A homebrew collection | **Homebrew** panel: install it. Its entries are in the lists at once |
+| Somebody with a name, or a condition of your own | in a homebrew collection: write a file, a table or [a sheet](import-formats.md), and install it. The NPC is then in the monster list, the condition on every token card |
 | Something of your own | **Add your own** in the lists of the hero builder: a race, class, background, feat, spell, weapon, armor, item, magic item, or ability |
 
 What cannot be added to a game that is being played:

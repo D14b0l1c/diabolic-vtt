@@ -76,7 +76,7 @@ function srdSearch() {
   if (q.length < 2) { out.innerHTML = ""; return; }
   if (!ownRules) ownLoad();
   const own = (ownRules || []).filter(e => e.name.toLowerCase().includes(q)).sort((a, b) => b.name.toLowerCase().startsWith(q) - a.name.toLowerCase().startsWith(q)).slice(0, 10);
-  const local = localHtml(localHits(q)) + own.map(e => `<details class="lk" ${own.length === 1 ? "open" : ""}><summary><b>${esc(e.name)}</b> <small>${esc(OWN_KIND[e.kind] || "Rule")}, ${esc(OWN_FROM[e.source] || "homebrew")}</small></summary><div class="note-body">${ownCard(e)}${typeof HomebrewPictures === "object" ? HomebrewPictures.later({ id: e.id }) : ""}</div></details>`).join("");
+  const local = localHtml(localHits(q)) + own.map(e => `<details class="lk" ${own.length === 1 ? "open" : ""}><summary><b>${esc(e.name)}</b> <small>${esc(OWN_KIND[e.kind] || "Rule")}, ${esc(e.by ? "by " + e.by : OWN_FROM[e.source] || "homebrew")}</small></summary><div class="note-body">${ownCard(e)}${typeof HomebrewPictures === "object" ? HomebrewPictures.later({ id: e.id }) : ""}</div></details>`).join("");
   if (!srdData) { out.innerHTML = local + `<p class="hint">Loading the rules...</p>`; return srdLoad().then(srdSearch); }
   const pool = srdData.filter(e => isDM() || e._k !== "Monster");
   const hits = pool.filter(e => e.name.toLowerCase().startsWith(q)).concat(pool.filter(e => !e.name.toLowerCase().startsWith(q) && e.name.toLowerCase().includes(q))).slice(0, 15);

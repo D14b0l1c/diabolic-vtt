@@ -225,7 +225,7 @@ test("the same key in two games means the release of each; a new release changes
   await repo.setGameReleases({ gameId: "main", principal: DM, releases: [young] });
   assert.deepEqual((await repo.readGameContent("main")).bindings, [{ key, releaseId: young }]);
   await repo.setGameReleases({ gameId: "main", principal: DM, releases: [] });
-  assert.deepEqual(await repo.readGameContent("main"), { releases: [], bindings: [] });
+  assert.deepEqual(await repo.readGameContent("main"), { releases: [], bindings: [], off: [] });
   await storage.close();
   assert.equal(raw(file, db => db.prepare("SELECT count(*) AS n FROM campaigns").get().n), 0);
 });

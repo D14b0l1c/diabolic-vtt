@@ -80,7 +80,7 @@ const GameLibrary = require("./engine/game-library.js");
 const CampaignExport = require("./engine/campaign-export.js");
 const CampaignSend = require("./engine/campaign-send.js");
 const NewUi = require("./engine/new-ui.js"); // the new interface beside the present one
-const NEW_UI = NewUi.enabled(process.env); // off unless NEW_UI=1
+const NEW_UI = NewUi.enabled(process.env); // on unless NEW_UI=0
 const BuilderLibrary = require("./engine/builder-library.js"), BuilderKinds = require("./engine/builder-kinds.js"), HomebrewBuilder = require("./engine/homebrew-builder.js"); // what is made with the builders (docs/builder-library.md)
 const Creator = require("./engine/campaign-creator.js"), CampaignPackage = require("./engine/campaign-package.js"); // the Campaign Creator (docs/campaign-creator.md)
 const CampaignTheme = require("./engine/campaign-theme.js");
@@ -1690,7 +1690,7 @@ function flushSave() {
 // ---------- the Workshop's switches ----------
 const WORKSHOP = process.env.WORKSHOP === "1"; // the Workshop for homebrew files (docs/workshop.md); its routes are further down
 // What is installed, in the server's database. Off unless WORKSHOP_STORE=1 as well: without it no database is loaded or made.
-const homebrewLibrary = WORKSHOP && process.env.WORKSHOP_STORE === "1" ? WorkshopLibrary.create({ dataDir: DATA, keeperName, warn: m => console.warn(m), games: () => [...new Set([GAME_ID, ...library.games().map(g => g.id)])], layoutOf: id => id === GameLibrary.ROOT_ID ? "root" : "folder",
+const homebrewLibrary = WORKSHOP && process.env.WORKSHOP_STORE === "1" ? WorkshopLibrary.create({ dataDir: DATA, keeperName, onlyDm: () => !auth || !auth.listDms().length, warn: m => console.warn(m), games: () => [...new Set([GAME_ID, ...library.games().map(g => g.id)])], layoutOf: id => id === GameLibrary.ROOT_ID ? "root" : "folder",
   shipped: () => require("./storage/built-in.js").load(process.env.CONTENT_PACKS_DIR ? { campaigns: process.env.CONTENT_PACKS_DIR } : {}),
   // played from the database it is the same one, opened and locked once, and stocked by the server
   ...(PLAY ? { open: PLAY.store, ownGames: false, stocking: PLAY.stocked } : {}),
@@ -12695,9 +12695,9 @@ function mapEncounterParts(tables, map, { level, heroes, party = heroes, at, sta
 }
 // ----- the DM's panel -----
 function scaleMonsters() {
-  const all = catalog().monsters, seen = new Set(), out = [], add = (id, name, from) => { if (!seen.has(id)) { seen.add(id); out.push({ id, name, from }); } };
+  const all = catalog().monsters, seen = new Set(), out = [], add = (id, name, from, by) => { if (!seen.has(id)) { seen.add(id); out.push({ id, name, from, ...(by && by !== "Unknown author" ? { by } : {}) }); } };
   for (const m of all) { const p = packProfiles().by[Scaling.key(m.name)] || profileOf(m.name); if (p || m.villain) add(scaleId(p ? p.data.name : m.name), p ? p.data.name : m.name, "campaign"); }
-  for (const c of gameCreatures()) add(c.key || c.id, c.name, "homebrew");
+  for (const c of gameCreatures()) add(c.key || c.id, c.name, "homebrew", c.collection && c.collection.author);
   try { srdCreature("goblin"); } catch {} for (const [id, m] of srdMonsters || []) add("srd-5-1:monster:" + id, m.name, "srd");
   return out;
 }
@@ -14726,7 +14726,7 @@ function route(req, res, url, p) {
   else if (f.startsWith(path.join(CLIENT, NewUi.FOLDER))) { res.writeHead(404); return res.end("not found"); }
   return sendFile(res, f);
 }
-// A page with the script that offers the new interface (engine/new-ui.js); only with NEW_UI=1.
+// A page with the script that offers the new interface (engine/new-ui.js); not with NEW_UI=0.
 function sendPage(res, file) {
   fs.readFile(file, "utf8", (err, html) => {
     if (err) { res.writeHead(404); return res.end("not found"); }
@@ -14947,6 +14947,9 @@ function workshopRoute(req, res, p, query) {
       });
     }));
   }
+  // what is installed, by who made it, and one entry's card (read only)
+  if (homebrewLibrary && p === "/api/v1/workshop/browse") return req.method === "GET" ? answer(async () => v1Json(res, 200, { creators: await homebrewLibrary.browse({ ruleset: Rulesets.DEFAULT, gameId: actor.gameId, who: actor.keeper }) })) : only("GET");
+  if (homebrewLibrary && p === "/api/v1/workshop/browse/entry") return req.method === "GET" ? answer(async () => v1Json(res, 200, await homebrewLibrary.card({ release: query.get("release") || "", key: query.get("key") || "", gameId: actor.gameId, who: actor.keeper }))) : only("GET");
   if (homebrewLibrary && p === "/api/v1/workshop/sources") return req.method === "GET" ? answer(async () => v1Json(res, 200, { sources: await homebrewLibrary.sources({ ruleset: Rulesets.DEFAULT, gameId: actor.gameId, who: actor.keeper }) })) : only("GET");
   const shared = homebrewLibrary && p.match(/^\/api\/v1\/workshop\/sources\/([^/]{1,60})\/sharing$/);
   if (shared) return req.method !== "PUT" ? only("PUT") : body(req, res, 4096, b => answer(async () => {
@@ -15767,7 +15770,13 @@ function dashboardRoute(req, res, url, p) {
       // Phase 10: in protected mode the DM's signed-in session is the DM of every game, so no DM key goes to the browser to keep.
       // The game still has one (only its hash is stored), for a deployment that goes back to the trusted table: the passphrase
       // then gives a new one (POST /api/games/{id}/dm-key).
-      return json(201, { game: GameLibrary.publicGame(library.game(game.id), { withCode: true }), ...(PROTECTED ? {} : { dmKey }) });
+      const answer = () => json(201, { game: GameLibrary.publicGame(library.game(game.id), { withCode: true }), ...(PROTECTED ? {} : { dmKey }) });
+      if (!homebrewLibrary) return answer();
+      // the new game gets every installed collection (workshop-library.js): now, or, played from the database, once it is saved there
+      const join = () => homebrewLibrary.join(game.id).catch(e => console.warn("Game " + game.id + " has no homebrew: " + e.message));
+      if (!PLAY) return join().then(answer);
+      PLAY.afterwards(() => void join());
+      return answer();
     });
   }
   const act2 = p.match(/^\/api\/games\/([^/]+)\/(dm-key|save-to-library)$/);

@@ -30,7 +30,7 @@
   function pickers(context) {
     const lists = obj(obj(context).options);
     return PICKERS.map(([id, label, kind]) => ({ id, label, custom: id === "pack" ? null : kind,
-      options: arr(lists[kind]).filter(o => !o.replaced && (id === "pack" ? o.pack === true : id === "gear" ? !o.pack : true)).map(o => ({ id: o.id, name: o.name, source: o.source, hint: withManual(hint(id, o, context), o), entry: o })) }));
+      options: arr(lists[kind]).filter(o => !o.replaced && (id === "pack" ? o.pack === true : id === "gear" ? !o.pack : true)).map(o => ({ id: o.id, name: o.name, source: o.source, by: o.by, hint: withManual(hint(id, o, context), o), entry: o })) }));
   }
   // the weapons or armor a "+1 weapon" style magic item can be made from
   function baseOptions(baseItem, context) {
@@ -45,12 +45,13 @@
   function rows(build, derived, context) {
     const cat = obj(obj(context).catalogs), magic = new Map(arr(cat.magicItems).map(m => [m.id, m]));
     const said = new Map([...arr(cat.weapons), ...arr(cat.armor), ...arr(cat.magicItems)].filter(o => arr(o.manual).length).map(o => [o.id, withManual("", o)]));
+    const whose = new Map([...arr(cat.weapons), ...arr(cat.armor), ...arr(cat.magicItems), ...arr(cat.gear), ...arr(cat.tools), ...arr(cat.packs)].filter(o => o.by).map(o => [o.id, o.by]));
     return entries(build).map((e, index) => {
       const d = derived.equipment[index] || { name: e.name || title(String(e.id || "item").split(":").pop()), kind: "item", quantity: 1, equipped: e.equipped !== false, attuned: false, requiresAttunement: false, active: false };
       const def = magic.get(e.id), bases = def && def.baseItem && arr(def.baseItem.ids).length !== 1 ? baseOptions(def.baseItem, context) : [];
       const wearable = d.kind !== "item" || !!def;
       return { index, id: e.id, name: d.name, kind: d.kind, quantity: d.quantity, equipped: d.equipped, attuned: d.attuned, requiresAttunement: d.requiresAttunement, active: d.active, wearable,
-        bonusChoices: def && Array.isArray(def.bonusChoices) ? def.bonusChoices : null, bonus: e.bonus ?? null, baseOptions: bases, baseItemId: e.baseItemId || "", offHand: e.offHand === true, manual: said.get(e.id) || "",
+        bonusChoices: def && Array.isArray(def.bonusChoices) ? def.bonusChoices : null, bonus: e.bonus ?? null, baseOptions: bases, baseItemId: e.baseItemId || "", offHand: e.offHand === true, manual: said.get(e.id) || "", by: whose.get(e.id) || "",
         note: d.requiresAttunement && d.equipped && !d.attuned ? "Its magic does nothing until you attune to it." : d.handsFull ? "No free hand: carried, not held. Tick it to take it in hand instead." : !d.equipped && wearable ? "Carried, not in use." : "" };
     });
   }
@@ -158,7 +159,7 @@
   }
   function rowsHtml(list) {
     if (!list.length) return `<p class="hint">Nothing yet. Add what your hero carries from the lists below.</p>`;
-    return list.map(r => `<div class="eq-row${r.active || !r.wearable ? "" : " off"}" data-eq="${r.index}"><span class="eq-name"><b>${r.quantity > 1 ? esc(r.quantity) + " x " : ""}${esc(r.name)}</b>${r.note ? `<small>${esc(r.note)}</small>` : ""}${r.manual ? `<small>${esc(r.manual)}</small>` : ""}</span>
+    return list.map(r => `<div class="eq-row${r.active || !r.wearable ? "" : " off"}" data-eq="${r.index}"><span class="eq-name"><b>${r.quantity > 1 ? esc(r.quantity) + " x " : ""}${esc(r.name)}</b>${r.by ? `<small>by ${esc(r.by)}</small>` : ""}${r.note ? `<small>${esc(r.note)}</small>` : ""}${r.manual ? `<small>${esc(r.manual)}</small>` : ""}</span>
       ${r.wearable ? `<label class="bd-tog"><input type="checkbox" data-eq-equipped="${r.index}"${r.equipped ? " checked" : ""}> ${r.kind === "weapon" ? "In hand" : r.kind === "armor" || r.kind === "shield" ? "Wearing" : "Using"}</label>` : ""}
       ${r.requiresAttunement ? `<label class="bd-tog"><input type="checkbox" data-eq-attuned="${r.index}"${r.attuned ? " checked" : ""}> Attuned</label>` : ""}
       ${r.kind === "weapon" && r.equipped ? `<label class="bd-tog"><input type="checkbox" data-eq-offhand="${r.index}"${r.offHand ? " checked" : ""}> Off hand</label>` : ""}
@@ -169,7 +170,7 @@
   }
   function pickersHtml(list) {
     return list.map(p => `<div class="bd-group"><h4>${esc(p.label)}</h4><select data-eq-add="${esc(p.id)}" class="bd-select"><option value="">Add from ${esc(p.label.toLowerCase())}...</option>${
-      p.options.map(o => `<option value="${esc(o.id)}">${esc(o.name)}${o.source !== "srd" ? " (" + (o.source === "campaign" ? "campaign" : o.source === "homebrew" ? "homebrew" : "your table") + ")" : ""}${o.hint ? " - " + esc(o.hint.slice(0, 70)) : ""}</option>`).join("")}
+      p.options.map(o => `<option value="${esc(o.id)}">${esc(o.name)}${o.source !== "srd" ? " (" + (o.source === "campaign" ? "campaign" : o.source === "homebrew" ? esc(o.by || "homebrew") : "your table") + ")" : ""}${o.hint ? " - " + esc(o.hint.slice(0, 70)) : ""}</option>`).join("")}
       ${p.custom ? `<option value="${Core.CUSTOM}">Add your own...</option>` : ""}</select></div>`).join("");
   }
   function startingHtml(kit, selections) {

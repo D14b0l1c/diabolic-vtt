@@ -8,10 +8,13 @@ Campaign packs have their own versions and notes in their folders under `campaig
 
 ### Changed
 
+- **The new screens are the ones everybody gets** ([how](docs/new-interface.md)): five sections on the first screen, and in a game a screen of its own for the DM, a player and a TV. A server no longer has to switch them on. **Back to the old screens** (Settings) is remembered in each browser as before, and a server started with `NEW_UI=0` (`DVTT_NEW_UI=0` in `.env`) has the old screens only. Games, saves, rights and the API are the same on both.
 - **The API description** ([reference](docs/api.md)) says where each kind of data is kept with games in files and in the database, and names the answer fields and request fields it had left out. `GET /api/health` has `ready` from the database too.
 
 ### Added
 
+- **Installed homebrew is in every game** ([guide](docs/workshop.md#in-every-game)): nobody has to press a button. A DM can still switch a collection off for a game.
+- **Homebrew goes by its creator's name:** the lists, search, cards and the monster list (one group for each creator) say whose it is, and **Browse by creator** in the Homebrew panel shows what each one made. What was made in the builders keeps its label.
 - **Spells that stay on the map.** Moonbeam, Spirit Guardians, Cloudkill, Web, Entangle, Grease, Spike Growth, Sleet Storm, Stinking Cloud, Insect Plague, Incendiary Cloud, Black Tentacles, Flaming Sphere and Gust of Wind lie on the map for as long as they last. Every screen that can see them shows them, and they work on whoever enters them or starts or ends a turn in them, as each spell says. They slow, hide what is inside, are moved on later turns, and end with the concentration. Call Lightning and Sunbeam strike again on later turns without another slot.
 - **Walls.** Wall of Fire, Blade Barrier, Wall of Thorns, Wind Wall, Wall of Ice, Wall of Stone and Wall of Force are put on the map, turned, made shorter or bent into a ring before they are cast. Fire burns on the side the player picks; ice, stone and force let nobody through.
 - **Walls break and webs burn.** Pieces of a Wall of Ice or Wall of Stone are broken with weapons and Fire Bolt, broken ice leaves freezing air behind, Disintegrate ends a Wall of Force, and fire burns webs away. Monsters whose spells or powers name a wall raise it themselves, and one that is shut in strikes at the wall.
@@ -22,6 +25,7 @@ Campaign packs have their own versions and notes in their folders under `campaig
 
 ### Fixed
 
+- **The TV button asks for the join code** (new screens, Play): for a game with a join code, **Open the game on this screen as a TV** now has a box for the code beside it and says so when it is empty. Before, the TV was only told that the code was wrong, and the box for it was under joining as a player.
 - **Three small things on the screens:** the tick boxes in **Create a campaign** (Look, Features) stand before their words at their own size; an entry opened in **Find** is as long as it is, in one scroll box, so its last picture and the credit line are reached; and Home's **Played lately** shows the day by this screen's clock, not the day in UTC.
 - **A player's action bar stays in reach on a phone** (new screens): with the menu drawn up, the bar under the map was covered by it, so going from Fight to Items took closing the menu first. The menu now stands on the bar.
 - **Walls of ice, stone and force** now stop walks, blows, shots and spells. The heroes and monsters could walk and strike through them.
@@ -64,6 +68,7 @@ Campaign packs have their own versions and notes in their folders under `campaig
 - **After an update** a page no longer works with the rules of the version before for up to five minutes.
 - **A monster's turn uses the attacks its Multiattack names:** one bite and two claws, where it used to bite three times. It comes near enough for the shortest of them when it can.
 - **Deleting a Create session says what is lost.** The question no longer says the campaign "stays in the library" when it was never saved there: it says that everything made in the session goes, or which saved version the library keeps. The Campaign Creator's own page has a Delete for a campaign, which asks first.
+- **Delete on the Campaign Creator's page works for the DM of the open game.** With one code for everybody, the page did not say which browser it was, so the DM's own browser was taken for somebody else's and told that the DM's place was taken. The page's opening line no longer says that maps and placing are done at the table.
 
 ## [1.1.0] - 2026-12-30
 

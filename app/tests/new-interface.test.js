@@ -1,5 +1,5 @@
 // Run from repository root: node --test app/tests/new-interface.test.js
-// The new interface beside the present one (docs/new-interface.md): nothing of it is there without NEW_UI=1, each browser
+// The new interface beside the present one (docs/new-interface.md): nothing of it is there with NEW_UI=0, each browser
 // chooses with it, and the table of places (client/shell/places.js) leaves no panel and no control out.
 "use strict";
 const test = require("node:test");
@@ -13,15 +13,15 @@ const { apiFixture } = require("./api-test-kit.js");
 const CLIENT = path.join(__dirname, "../client"), file = name => fs.readFileSync(path.join(CLIENT, name), "utf8");
 
 // ---------- the switch ----------
-test("without the switch every page is sent as it is and the new interface is not there", async t => {
-  const f = await apiFixture(t, { env: { NEW_UI: "" } });
+test("switched off, every page is sent as it is and the new interface is not there", async t => {
+  const f = await apiFixture(t, { env: { NEW_UI: "0" } });
   for (const page of NewUi.PAGES) assert.equal(await (await f.get("/" + page)).text(), file(page), page);
   assert.equal(await (await f.get("/")).text(), file("index.html"));
   for (const name of fs.readdirSync(path.join(CLIENT, "shell"))) assert.equal((await f.get("/shell/" + name)).status, 404, name);
 });
 
-test("with the switch the pages get the one script that offers the choice, and nothing else changes", async t => {
-  const f = await apiFixture(t, { env: { NEW_UI: "1" } });
+test("as a server starts, the pages get the one script that offers the choice, and nothing else changes", async t => {
+  const f = await apiFixture(t, { env: { NEW_UI: "" } });
   for (const page of ["", ...NewUi.PAGES]) {
     const r = await f.get("/" + page), html = await r.text(), was = file(page || "index.html");
     assert.equal(r.status, 200); assert.match(r.headers.get("content-type"), /^text\/html/); assert.equal(r.headers.get("cache-control"), "no-cache");
@@ -32,8 +32,8 @@ test("with the switch the pages get the one script that offers the choice, and n
   for (const name of [...Choice.SCRIPTS, Choice.STYLE, "shell/choice.js"]) assert.equal((await f.get("/" + name)).status, 200, name);
 });
 
-test("only 1 switches it on", () => {
-  assert.deepEqual(["1", "", undefined, "0", "true"].map(v => NewUi.enabled({ NEW_UI: v })), [true, false, false, false, false]);
+test("only 0 switches it off", () => {
+  assert.deepEqual(["1", "", undefined, "0", " 0 ", "true", "off"].map(v => NewUi.enabled({ NEW_UI: v })), [true, true, true, false, false, true, true]);
 });
 
 // ---------- the choice of a browser ----------

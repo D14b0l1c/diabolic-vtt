@@ -82,13 +82,14 @@ function create(storage) {
 
   // Makes these releases the ones a game uses, in place of what it used. All or none: a missing dependency, two releases of one
   // collection or a key that means two things is refused. choose: { "<key>": releaseId } for such a key. shared: as for listCollections.
-  // from: a game this one is a copy of, which may use what that one uses. Answers { status, findings }.
-  async function setGameReleases({ gameId, epoch = 1, principal, releases, choose = {}, request, shared, from }) {
-    const { status, findings } = await ask("game.use", { gameId, epoch, principal, shared, from, releases, choose: pairs(choose, "key", "releaseId"), request });
+  // from: a game this one is a copy of, which may use what that one uses, and has switched off what that one has. takeOut: a DM chose this
+  // list, so the homebrew that was in the game and is not in it stays switched off. Answers { status, findings }.
+  async function setGameReleases({ gameId, epoch = 1, principal, releases, choose = {}, request, shared, from, takeOut }) {
+    const { status, findings } = await ask("game.use", { gameId, epoch, principal, shared, from, takeOut, releases, choose: pairs(choose, "key", "releaseId"), request });
     return { status, findings };
   }
 
-  // { releases, bindings }: what a game uses, and the release behind each key. For someone the server let into the game.
+  // { releases, bindings, off }: what a game uses, the release behind each key, and the collections switched off for it. For someone the server let into the game.
   const readGameContent = gameId => ask("game.content", { gameId });
 
   // Names the collections of a campaign: [{ sourceKey, required, releaseId }], in place of those it named. It makes the campaign's
