@@ -601,6 +601,7 @@ function renderTokens() {
   if (typeof RevealAreasPanel === "object") RevealAreasPanel.render(); // the DM's hand-made areas: the list and the outlines (reveal-areas.js)
   if (typeof FormRegionsPanel === "object") FormRegionsPanel.render(); // the DM's regions for creature forms (creature-forms.js)
   if (typeof MapPinsView === "object") MapPinsView.render(); // the map pins this screen was sent (map-pins-view.js)
+  if (typeof SpellZones === "object") SpellZones.render(); // spells that lie on the map (spell-zones.js)
   if (typeof MapDrawingsView === "object") MapDrawingsView.render(); // the sketches this screen was sent (map-drawings-view.js)
 }
 // A light marker only describes a currently perceptible saved fixture.
