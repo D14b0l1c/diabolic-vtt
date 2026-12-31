@@ -34,6 +34,8 @@ data/
                                 the root game, where it always was
 ```
 
+This is the layout with the games in files. A server that [keeps its games in the database](engineering/switching-to-the-database.md) has their records, saved games, room setups and map names in `data/db/` instead of `active.json`, `game.json`, `state.json`, `map-configs/` and `map-names.json`; campaign copies, backups and uploads stay where they are.
+
 The deployment's own pack (`CONTENT_DIR`, `/content`, mounted read-only) is listed as a prebuilt campaign too. Its id is its `campaign.json` id, or the slug of `GAME_TITLE` when the pack has no `campaign.json`.
 
 Every campaign is named by a source-qualified reference, so the same id in two places gives two entries, each shown with its source:

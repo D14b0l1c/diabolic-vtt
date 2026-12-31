@@ -30,7 +30,7 @@ A drawing the server cannot read is left out of a new backup, and the page names
 
 ## Files
 
-In `backups/` of the game:
+In `backups/` of the game, also when the server [keeps its games in the database](engineering/switching-to-the-database.md): the backups stay files, and hold the game as `state.json` would.
 
 | File | What it holds |
 |---|---|
@@ -39,4 +39,4 @@ In `backups/` of the game:
 | `<the same name>/drawings.json` | Its map projects, without undo |
 | `<the same name>/collections.json` | The versions of homebrew collections it uses, each with its digest |
 
-Each file in the folder is `{ format: "diabolic-vtt-backup-part", schemaVersion: 1, part, data }` (`app/engine/backup-parts.js`). A backup without a folder is restored as ever, and an older server restores the game and ignores the folder. The folder goes when its backup does. While a restore writes the game and its region maps, `restore-unfinished.json` lies beside `state.json`; the next start settles what was cut short and removes it.
+Each file in the folder is `{ format: "diabolic-vtt-backup-part", schemaVersion: 1, part, data }` (`app/engine/backup-parts.js`). A backup without a folder is restored as ever, and an older server restores the game and ignores the folder. The folder goes when its backup does. While a restore writes the game and its region maps in files, `restore-unfinished.json` lies beside `state.json`; the next start settles what was cut short and removes it.

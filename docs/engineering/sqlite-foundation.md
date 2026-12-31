@@ -12,6 +12,8 @@ What uses it:
 - With `BUILDERS=1` the maps of the map builder are kept in the builders' library, through `app/engine/map-draft-database.js`: in
   memory for the requests, written as one transaction before anybody is answered. `app/engine/map-draft-carry.js` brings those kept as files over once and notes
   it in the library as `map-files`, `atlas` ([where the maps are kept](../map-library.md#in-the-database)).
+- With `BUILDERS=1` the builders' library is in [tables of its own](#the-builders-library), and every saved hero is in the database as well as in its file
+  (`heroes-beside.js`).
 - A server that plays from the database puts the shipped collections there at every start, with the Workshop on or off, and [gives them to its games](#in-the-games-of-a-server).
 - Two commands run by hand: [one](#the-applications-own-collections) for the shipped collections and [one](#copying-a-data-folder) that copies a data folder.
 - With `GAME_STORAGE=auto` a server [moves its games into the database by itself](#the-switch-that-the-server-makes-by-itself) and plays from it.
@@ -635,7 +637,7 @@ A program from before step 8 does not open such a database (`SCHEMA_TOO_NEW`). B
 
 ### What stays files
 
-Pictures, campaigns, drawings, region maps, files that wait in the Workshop, backups and the sign-in records. The first start copies those that the import kept from `db/assets` to where the server
+Pictures, campaigns, the drawings and region maps being drawn (without `BUILDERS=1`; with it they are [in the database](../map-library.md#in-the-database)), a game's region maps, files that wait in the Workshop, backups and the sign-in records. The first start copies those that the import kept from `db/assets` to where the server
 has always read them, so the folder needs that room twice. It can be interrupted and goes on at the next start. From then on the folder has the
 files, and they are served, added and removed there as ever. They are no part of a commit: a file that a change takes away is removed after it, and a new
 game's folder is removed if its record was not saved. A picture that was uploaded or a backup that was made just before a failure can be left over.

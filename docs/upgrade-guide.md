@@ -31,7 +31,7 @@ The image moves from `node:22-alpine` to Node 26 LTS, pinned exactly: `node:26.1
 
 What stays the same:
 
-- **Saved games, campaigns and uploads.** They are JSON files and plain files in the data volume and the campaign folder; nothing in them depends on the Node version. The data volume, the read-only campaign mount and `/books` are mounted exactly as before.
+- **Saved games, campaigns and uploads.** They are JSON files and plain files in the data volume and the campaign folder (with the games [in the database](engineering/switching-to-the-database.md), the saved games are in `db/` instead); nothing in them depends on the Node version. The data volume, the read-only campaign mount and `/books` are mounted exactly as before.
 - **Protected mode.** Join codes (scrypt hashes) and sessions (SHA-256 of the token) are kept in `auth.json` in the data volume, and Node 26 computes both the same way, so existing codes and unexpired sessions keep working.
 - **Event streams and the health check.** The server-sent event stream and `GET /api/health` are unchanged; the container health check still calls `/api/health`.
 

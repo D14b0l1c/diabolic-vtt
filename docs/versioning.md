@@ -11,7 +11,7 @@ Diabolic VTT uses [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.htm
 | OpenAPI document | `app/openapi.json` `info.version` | SemVer whose major is the API generation: `1.0.0` | Minor or patch when the description of API v1 is revised (a route or field documented, wording corrected); major only with a new API generation |
 | Campaign manifest schema | `version` in a campaign manifest, checked by `app/engine/campaign-manifest.js` | Integer: `1` | The manifest's fields change incompatibly |
 | Campaign content files | `version` in `room-checks.json`, `room-scenes.json`, `rules-catalog.json` and each map configuration | Integer: `1` | That file's format changes incompatibly |
-| Saved game | `state.json` in the data volume | Not versioned yet | A later change adds a schema number and upgrade steps; until then every format change must load older saves unchanged |
+| Saved game | `state.json` in the data volume, or the same text in the database | Not versioned yet | A later change adds a schema number and upgrade steps; until then every format change must load older saves unchanged |
 | Campaign pack | The campaign's own folder and tags `campaign/<name>/vX.Y.Z` | SemVer | The campaign's story, maps or content are released |
 | Image | `diabolic-vtt:<application version>` | Same as the application | Never on its own: the image is the application release |
 | Build id | The git commit the image was built from (`build` in `GET /api/version`, the `org.opencontainers.image.revision` label) | Full or short commit SHA | Every build |

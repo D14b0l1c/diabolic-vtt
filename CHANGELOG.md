@@ -6,6 +6,10 @@ Campaign packs have their own versions and notes in their folders under `campaig
 
 ## [Unreleased]
 
+### Changed
+
+- **The API description** ([reference](docs/api.md)) says where each kind of data is kept with games in files and in the database, and names the answer fields and request fields it had left out. `GET /api/health` has `ready` from the database too.
+
 ### Added
 
 - **Spells that stay on the map.** Moonbeam, Spirit Guardians, Cloudkill, Web, Entangle, Grease, Spike Growth, Sleet Storm, Stinking Cloud, Insect Plague, Incendiary Cloud, Black Tentacles, Flaming Sphere and Gust of Wind lie on the map for as long as they last. Every screen that can see them shows them, and they work on whoever enters them or starts or ends a turn in them, as each spell says. They slow, hide what is inside, are moved on later turns, and end with the concentration. Call Lightning and Sunbeam strike again on later turns without another slot.
