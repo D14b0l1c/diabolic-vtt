@@ -15464,11 +15464,12 @@ function backupRoute(req, res, p) {
     });
   }
   if (req.method !== "GET") return v1Error(res, 405, "METHOD_NOT_ALLOWED", "Use GET.");
-  let st;
-  try { st = fs.statSync(file); } catch {}
-  if (!st || !st.isFile()) return v1Error(res, 404, "NOT_FOUND", "There is no backup " + id + ".");
-  res.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store", "Content-Length": st.size, "Content-Disposition": `attachment; filename="${id}.json"`, "X-Content-Type-Options": "nosniff" });
-  fs.createReadStream(file).on("error", () => res.destroy()).pipe(res);
+  // sent whole, not as a stream: with the maps in the database the answer is held until they are saved (answerAfter), and a stream is not
+  let bytes;
+  try { bytes = fs.readFileSync(file); } catch {}
+  if (!bytes) return v1Error(res, 404, "NOT_FOUND", "There is no backup " + id + ".");
+  res.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store", "Content-Length": bytes.length, "Content-Disposition": `attachment; filename="${id}.json"`, "X-Content-Type-Options": "nosniff" });
+  res.end(bytes);
 }
 // ----- the DM dashboard: the campaign library and the game instances (docs/dm-dashboard.md) -----
 // The running game's record (the root game's is made when first asked for).

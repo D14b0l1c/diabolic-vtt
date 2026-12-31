@@ -16,8 +16,8 @@ const saved = f => fs.readFileSync(f.stateFile, "utf8");
 const savedNow = async f => { await until("the game is saved", () => fs.existsSync(f.stateFile)); return saved(f); };
 
 // The DM's screen and a game with a hero and a chat line, saved.
-async function game(t) {
-  const f = await apiFixture(t);
+async function game(t, more) {
+  const f = await apiFixture(t, more);
   f.dmScreen = await f.screen("dm", "Test DM");
   await f.action({ type: "sheet", sheet: sheet("hero-00a", "Test Hero A", "Player One") });
   await f.action({ type: "chat", text: "before the backup" });
@@ -28,6 +28,18 @@ async function game(t) {
   f.restore = id => f.post("/api/v1/game/backups/" + encodeURIComponent(id) + "/restore", undefined, f.dm);
   return f;
 }
+
+// With the builders on the maps are in the server's database, and an answer waits until they are saved.
+test("a backup is downloaded whole on a server with the builders switched on", async t => {
+  const f = await game(t, { env: { BUILDERS: "1" } });
+  const b = await f.backup(), text = fs.readFileSync(path.join(f.backups, b.id + ".json"), "utf8");
+  const d = await f.get("/api/v1/game/backups/" + b.id, f.dm);
+  assert.equal(d.status, 200);
+  assert.match(d.headers.get("content-disposition"), new RegExp(`attachment; filename="${b.id}\\.json"`));
+  assert.equal(d.headers.get("content-length"), String(Buffer.byteLength(text)));
+  assert.equal(await d.text(), text);
+  assert.equal((await f.get("/api/v1/game/backups/game-2020-01-01T00-00-00-000Z", f.dm)).status, 404);
+});
 
 test("back up, play on, restore: the saved game is the backup again, byte for byte", async t => {
   const f = await game(t);
