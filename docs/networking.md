@@ -1,6 +1,6 @@
 # Diabolic VTT — Offline and online deployment
 
-Diabolic VTT supports self-hosted tabletop campaigns for local, geographically distributed, or hybrid groups. Run the campaign offline on a local area network (LAN), or online over a private overlay network (a mesh VPN). Players use a browser; remote participants also need the chosen overlay client unless their network already provides access.
+Diabolic VTT supports self-hosted tabletop campaigns for local, geographically distributed, or hybrid groups. Run the campaign offline on a local area network (LAN), or online over a private overlay network (a mesh VPN such as Tailscale or ZeroTier). Players use a browser; remote participants also need the chosen overlay client unless their network already provides access.
 
 ## Start the tabletop
 
@@ -29,13 +29,33 @@ Host the same Docker instance at home or in a lab. Local participants can contin
 
 ### Set up a private overlay network
 
-Any private overlay network (a mesh VPN that gives each device a private address) works; the tabletop needs no changes for it. The steps are the same in outline whichever one you choose; follow that overlay's own documentation for the exact commands.
+Any private overlay network (a mesh VPN that gives each device a private address) works; the tabletop needs no changes for it. The steps are the same in outline whichever one you choose; exact steps for Tailscale and ZeroTier follow the outline.
 
 1. Create the private network in the overlay's admin page, or use your existing one. If it asks for an address range, choose one that does not overlap your local networks.
 2. Install the overlay's client on the host and on each remote player's device, and sign in or join the network.
 3. Admit each player individually: share the host with them, invite them with their own identity, or authorize each known device. Avoid one shared login for everybody.
 4. Restrict access with the overlay's access rules and the host firewall, so remote devices reach only the host's TCP port 30000; review any existing broad rules too.
 5. Find the host's overlay address in the admin page or the client, then players open `http://<HOST_OVERLAY_IP>:30000` in their browser.
+
+### Tailscale
+
+1. Install [Tailscale](https://tailscale.com/download) on the host and remote devices. On Linux follow the official instructions and authenticate with `sudo tailscale up`.
+2. Find the host overlay address with `tailscale ip -4`.
+3. In the [admin console](https://login.tailscale.com/admin/machines), share the host with specific players using machine sharing or invite them to a dedicated tailnet. Each player accepts the invitation with their own identity.
+4. Configure grants/ACLs to restrict access to the host's TCP port 30000; review existing broad grants too.
+5. Players open `http://<HOST_TAILSCALE_IP>:30000` in their browser.
+
+Official documentation: [Quickstart](https://tailscale.com/docs/how-to/quickstart), [Installation](https://tailscale.com/docs/install), [Linux installation](https://tailscale.com/docs/install/linux), [Device sharing](https://tailscale.com/docs/features/sharing), [Access control grants](https://tailscale.com/docs/features/access-control/grants), and [Connecting to devices](https://tailscale.com/docs/how-to/connect-to-devices).
+
+### ZeroTier
+
+1. Create a private network in [ZeroTier Central](https://central.zerotier.com/) and copy its network ID. Choose a managed address range that does not overlap local networks.
+2. Install [ZeroTier](https://www.zerotier.com/download/) on the host and remote devices.
+3. Join the network from each device; on Linux use `sudo zerotier-cli join <NETWORK_ID>`.
+4. Authorize each known device individually in Central. Obtain the host's managed IP in Central or with `sudo zerotier-cli listnetworks`.
+5. Players open `http://<HOST_ZEROTIER_IP>:30000`. Restrict access using flow rules and host firewall policy.
+
+Official documentation: [Quickstart](https://docs.zerotier.com/quickstart/), [Network administration and device authorization](https://docs.zerotier.com/networks/), [CLI reference](https://docs.zerotier.com/cli/), and [Documentation home](https://docs.zerotier.com/).
 
 ## Security and troubleshooting
 
