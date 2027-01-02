@@ -42,6 +42,10 @@ function build() {
   const lists = Object.fromEntries(LISTS.map(f => ["/srd/" + f + ".json", JSON.parse(read(SRD, f + ".json"))]));
   const minion = "data:image/svg+xml;base64," + Buffer.from(read(CLIENT, "minion.svg")).toString("base64");
   let html = read(CLIENT, "characters.html");
+  // the file is the builder alone: the frame of the screens (client/shell) leads to pages of a server, and the file has none
+  html = html.replace(/<script src="shell\/[^"]+"><\/script>\r?\n/g, "");
+  html = swap(html, '<link rel="stylesheet" href="shell/shell.css">\n', "");
+  html = swap(html, '<body class="characters ui-new">', '<body class="characters">');
   html = html.replace(/<script src="([^"]+)"><\/script>/g, (_, src) => "<script>\n" + inScript(src === "/engine/bundle.js" ? engineBundle() : read(CLIENT, src), src) + "\n</script>");
   const more = ["import-gaps.css", "add-to.css"];
   for (const f of more) html = swap(html, '<link rel="stylesheet" href="' + f + '">\n', "");

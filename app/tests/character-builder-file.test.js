@@ -17,7 +17,8 @@ test("the file is complete, reaches nothing outside itself and is the same each 
   assert.match(name, /^diabolic-vtt-character-builder-\d+\.\d+\.\d+.*\.html$/);
   assert.equal(build().html, html);
   const list = scripts(html), rest = html.replace(/<script>[\s\S]*?<\/script>/g, "");
-  assert.equal(list.length, 1 + (fs.readFileSync(path.join(__dirname, "../client/characters.html"), "utf8").match(/<script src=/g) || []).length, "the rules lists, then the scripts of the page");
+  assert.equal(list.length, 1 + (fs.readFileSync(path.join(__dirname, "../client/characters.html"), "utf8").match(/<script src="(?!shell\/)/g) || []).length, "the rules lists, then the scripts of the page without the frame of the screens");
+  assert.doesNotMatch(html, /ui-new|UiShell|shell\.css/, "the file is the builder alone, without the frame of the screens");
   for (const s of list) new vm.Script(s);
   assert.doesNotMatch(rest, /<script|<link rel="stylesheet"|@import|url\((?!["']?data:)|Back to the table/);
   assert.match(rest, /default-src 'none'/);
