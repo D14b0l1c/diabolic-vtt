@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="import-gaps.css">
 <link rel="stylesheet" href="add-to.css">
+<link rel="stylesheet" href="homebrew-list.css">
 <link rel="stylesheet" href="homebrew.css">
 <link rel="stylesheet" href="shell/shell.css">
 </head>
@@ -15,26 +16,35 @@
 <main id="homebrew">
   <p><a href="/">Back to the table</a> · <a href="monsters.html">Monster Builder</a></p>
   <h1>Homebrew Builder</h1>
-  <p>Make your own spells, items, races, classes and more. You need no game and no campaign. What you make is kept on this server, and you can add it to a game or a campaign, or save it as a file.</p>
+  <p id="hbIntro">Make your own spells, items, species, classes and more, and read what is installed, under the name of who made it. You need no game and no campaign. What you make is kept on this server, and you can add it to a game or a campaign, or save it as a file.</p>
   <p id="hbMsg" role="alert"></p>
-  <form id="hbKey" class="ch-row" hidden><label>The DM passphrase <input type="password" autocomplete="current-password"></label> <button class="go">Open</button></form>
+  <form id="hbKey" class="hb-box" hidden><label>The DM passphrase <input type="password" autocomplete="current-password"></label> <button class="go">Open</button></form>
   <section id="hbForm" hidden></section>
   <div id="hbAll" hidden>
-    <form id="hbNew" class="ch-row">
-      <label>Make a new <select name="kind"></select></label>
-      <label>Start from <select name="from"></select></label>
-      <button type="submit" class="go">Make it</button>
-    </form>
-    <details id="workshop" data-of="library" class="ch-row"></details>
-    <h2>Your homebrew</h2>
-    <div id="hbFind" class="ch-top">
-      <input id="hbSearch" type="search" placeholder="Search by name" aria-label="Search by name" autocomplete="off">
-      <select id="hbKind" aria-label="Show"></select>
-    </div>
-    <div id="hbTicked" class="ch-top"></div>
-    <section id="hbFile" hidden></section>
-    <p id="hbNone" class="hint" hidden></p>
-    <ul id="hbList"></ul>
+    <section class="hb-part" aria-labelledby="hbMakeTitle">
+      <h2 id="hbMakeTitle">Make Something New</h2>
+      <form id="hbNew" class="hb-grid">
+        <label class="hb-creator">Creator <select name="creator"></select></label>
+        <label class="hb-kind">Kind <select name="group"></select></label>
+        <label class="hb-type" hidden>Type <select name="kind"></select></label>
+        <label class="hb-title">Title <input name="title" type="text" maxlength="80" autocomplete="off" placeholder="The name of the new thing"></label>
+        <label class="hb-from">Start from <select name="from"></select></label>
+        <button type="submit" class="go">Make it</button>
+      </form>
+      <form id="hbShelf" class="hb-box" hidden>
+        <label>Name of the new creator or collection <input name="name" type="text" maxlength="60" required autocomplete="off"></label>
+        <button type="submit" class="go">Add</button><button type="button" class="ghost" data-shelf="close">Cancel</button>
+        <p class="hint">It is listed below like the others. What you make under it is yours and is kept on this server.</p>
+      </form>
+      <details id="workshop" data-of="library" class="hb-box"></details>
+    </section>
+    <section class="hb-part" aria-labelledby="hbListTitle">
+      <h2 id="hbListTitle">Homebrew, by Creator</h2>
+      <p class="hint">Everything installed on this server and everything made here, under the name of who made it. Open a creator, choose a kind, and open an entry to read it. A creator's own work is never changed here.</p>
+      <div id="hbTicked" class="hb-row" role="group" aria-label="What is ticked"></div>
+      <section id="hbFile" class="hb-box" hidden></section>
+      <div id="hbList"></div>
+    </section>
   </div>
 </main>
 <div id="toast" role="status" hidden></div>
@@ -46,6 +56,7 @@
 <script src="import-gaps.js"></script>
 <script src="add-to.js"></script>
 <script src="workshop.js"></script>
+<script src="homebrew-list.js"></script>
 <script src="homebrew-page.js"></script>
 <script src="shell/places.js"></script>
 <script src="shell/parts.js"></script>

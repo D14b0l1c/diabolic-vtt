@@ -1,21 +1,21 @@
 "use strict";
-// Diabolic VTT - the Homebrew Builder page (homebrew.html, docs/homebrew-builder.md): the list of what is kept in the builders' library, one form
-// for every kind, and the ways in and out. The library is the server's (/api/builder, shared with the other builders); the boxes of a form are
-// those of engine/homebrew-fields.js. The parts without a page are for tests:
+// Diabolic VTT - the Homebrew Builder page (homebrew.html, docs/homebrew-builder.md): a row to make something new, the ways in, and one list of
+// all homebrew by creator: what the Workshop has installed, under the name of who made it, and what was made or brought in here. The library is
+// the server's (/api/builder, shared with the other builders); the boxes of a form are those of engine/homebrew-fields.js; the list and its cards
+// are client/homebrew-list.js, which also has the one set of names for the kinds. The parts without a page are for tests:
 //   boxes(raw, findings, typed, wrong)   the form's boxes: what a kind needs first, the rest folded
 //   filled(raw, findings, answers)       { raw, wrong }: the thing with the answers in it. A field it cannot do without must be there
-// Above "Your homebrew" the page lists what the Workshop has installed, by who made it ("Installed homebrew, by creator"): the creator's link, the
-// entries by kind, a search, and each entry's own words and pictures as they are kept. Nothing is changed there. The server: GET
-// /api/homebrew-builder/creators and .../creators/entry. Its parts without a page, under `creators`:
-//   listHtml(told)   the creators, each with its link, what a DM does with it, and its entries by kind
-//   noteHtml(told)   what is said about collections that are beside the server and not installed
-//   cardHtml(card)   one entry: what it is, its text as it is kept, its pictures with whose they are
-//   shows(entry, find, group)   whether a search and a chosen kind leave an entry in the list
+//   KINDS                                 [kind, what one is called], in the order of the list's kinds
+//   makeKinds(group)                      what the Make row offers under a kind of the list: [kind, name]
+//   noteHtml(told)                        what is said about collections that are beside the server and not installed
+//   actionsHtml(entry, card, ctx)         what can be done with an entry, under its card
+// A creator's installed collection is never changed here. What is made "under" a creator is the server's own, kept in the library with the
+// creator's name as its shelf (own.shelf), and the list marks it "Added here".
 (function (root, factory) {
-  if (typeof module === "object" && module.exports) module.exports = factory(require("../engine/homebrew-fields.js")); else { root.HomebrewPage = factory(root.HomebrewFields); root.HomebrewPage.start(root.document); }
-})(typeof globalThis === "object" ? globalThis : this, function (Fields) {
-  const KINDS = [["spell", "Spells"], ["magic-item", "Magic items"], ["item", "Items"], ["weapon", "Weapons"], ["armor", "Armor"], ["feat", "Feats"], ["background", "Backgrounds"], ["race", "Races"], ["class", "Classes"], ["subclass", "Paths of classes"], ["ability", "Rules and features"], ["poison", "Poisons"], ["disease", "Diseases"], ["trap", "Traps"], ["madness", "Madness"], ["mechanic", "Campaign rules"], ["lore", "Story texts"], ["effect", "Effects"], ["condition", "Conditions"], ["npc", "NPCs"], ["monster", "Monsters"]];
-  const MADE = KINDS.filter(([k]) => k !== "monster");
+  if (typeof module === "object" && module.exports) module.exports = factory(require("../engine/homebrew-fields.js"), require("./homebrew-list.js")); else { root.HomebrewPage = factory(root.HomebrewFields, root.HomebrewList); root.HomebrewPage.start(root.document); }
+})(typeof globalThis === "object" ? globalThis : this, function (Fields, List) {
+  const KINDS = List.GROUPS.flatMap(([, kinds]) => kinds.map(k => [k, List.called(k)]));
+  const makeKinds = group => ((List.GROUPS.find(([t]) => t === group) || [])[1] || []).map(k => [k, List.called(k)]);
   const needs = raw => new Set(["/name", ...Fields.of(raw.kind).filter(d => d.ask === "must").map(d => "/data/" + d.key)]);
 
   function boxes(raw, findings = [], typed = {}, wrong = {}) {
@@ -32,67 +32,33 @@
   }
   const esc = v => String(v ?? "").replace(/[&<>"']/g, x => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[x]);
 
-  // ---------- the installed homebrew, by creator ----------
-  const GROUPS = [["Items", ["item", "magic-item", "weapon", "armor"]], ["Spells", ["spell"]], ["Creatures", ["monster", "npc"]], ["Species", ["race"]], ["Classes", ["class"]], ["Subclasses", ["subclass"]], ["Feats", ["feat"]], ["Backgrounds", ["background"]], ["Other", null]];
-  const groupOf = kind => (GROUPS.find(([, kinds]) => !kinds || kinds.includes(kind)) || [])[0];
-  const web = u => (typeof u === "string" && /^https:\/\/[^\s<>"]+$/.test(u) ? u : ""), own = u => /^\/homebrew-pictures\/[a-z0-9-]+\/[a-z0-9-]+\.webp$/.test(String(u));
-  const link = (u, text = u) => (web(u) ? `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(text)}</a>` : "");
-  const count = (n, one, many) => n + " " + (n === 1 ? one : many), called = kind => Fields.called(kind);
-  const entriesOf = maker => maker.collections.flatMap(s => s.entries.map(e => ({ ...e, release: s.release })));
-  const shows = (e, find, group) => (!group || groupOf(e.kind) === group) && (!String(find).trim() || [e.name, e.creator].join(" ").toLowerCase().includes(String(find).trim().toLowerCase()));
-
-  // What a DM does with an installed collection today: it is in every game already, so there is nothing to press here.
-  const use = maker => maker.collections.some(s => s.inGame)
-    ? `It is in the game that is open now; every game has what is installed unless its DM switches it off there. At the table its entries are in <b>Find</b> and in the lists of the hero builder under this name: give an item, or add a spell, on a hero's sheet. Creatures are in the DM's monster list. <a href="/">Open the table</a>`
-    : `It is installed, but not in the game that is open now: its DM chose "not in this game". That is changed in the game, on the Characters tab, under <b>Homebrew</b>. <a href="/">Open the table</a>`;
-
-  function listHtml(told) {
-    return (told.creators || []).map(maker => {
-      const entries = entriesOf(maker).map(e => ({ ...e, creator: maker.creator })), versions = [...new Set(maker.collections.map(s => s.version))];
-      return `<section class="hbc-maker"><h3>${esc(maker.creator)} <small>${count(entries.length, "entry", "entries")} · version ${esc(versions.join(", "))}</small></h3>
-        ${maker.links.some(web) ? `<p class="hbc-links">${maker.links.map(u => link(u)).filter(Boolean).join(" · ")}</p>` : ""}<p class="hint">${use(maker)}</p>
-        ${GROUPS.map(([title]) => {
-          const some = entries.filter(e => groupOf(e.kind) === title).sort((a, b) => a.name.localeCompare(b.name));
-          return !some.length ? "" : `<details class="hbc-kind" data-group="${esc(title)}"><summary>${title} <small>${some.length}</small></summary>${some.map(e =>
-            `<details class="hbc-card" data-release="${esc(e.release)}" data-key="${esc(e.key)}" data-kind="${esc(e.kind)}" data-name="${esc(e.name)}" data-creator="${esc(e.creator)}"><summary><b>${esc(e.name)}</b> <small>${esc(called(e.kind))}${e.dmOnly ? " · only the DM sees it" : ""}</small></summary><div class="hbc-body"></div></details>`).join("")}</details>`;
-        }).join("")}</section>`;
-    }).join("");
-  }
+  // ---------- the list: what is said beside it ----------
+  const count = (n, one, many) => n + " " + (n === 1 ? one : many);
   // Collections that came with the server and are in no database yet: who they are by, and how they get here.
   function noteHtml(told) {
-    const beside = (told.beside || []).filter(c => c && c.creator); if (!beside.length) return "";
-    const who = `<ul>${beside.map(c => `<li><b>${esc(c.creator)}</b>${web(c.link) ? " · " + link(c.link) : ""} · ${count(Number(c.entries) || 0, "entry", "entries")}</li>`).join("")}</ul>`;
-    const how = `in a game, as the DM, open the Characters tab, then <b>Homebrew</b>, choose the creator's <code>collection.json</code> from the <code>homebrew</code> folder and press <b>Install</b>. It is then in every game, and listed here.`;
-    return told.store ? `<p class="hint">Not installed yet. To install one, ${how}</p>${who}`
-      : `<p class="hint">Homebrew by these creators comes with Diabolic VTT, but this server installs no collections. Start it with <code>WORKSHOP=1</code> and <code>WORKSHOP_STORE=1</code> (with Docker: <code>DVTT_WORKSHOP=1</code> and <code>DVTT_WORKSHOP_STORE=1</code> in <code>.env</code>). Then, ${how}</p>${who}`;
+    const beside = ((told && told.beside) || []).filter(c => c && c.creator); if (!beside.length) return "";
+    const who = `<ul>${beside.map(c => `<li><b>${esc(c.creator)}</b> · ${count(Number(c.entries) || 0, "entry", "entries")}</li>`).join("")}</ul>`;
+    const how = `in a game, as the DM, open the <b>Library</b> tab, then <b>Homebrew files and collections</b>, choose the creator's <code>collection.json</code> from the <code>homebrew</code> folder and press <b>Install</b>. It is then in every game, and listed here.`;
+    return `<section class="hb-beside"><h3>Came with Diabolic VTT, not installed</h3>` + (told.store ? `<p class="hint">To install one, ${how}</p>${who}`
+      : `<p class="hint">This server installs no collections. Start it with <code>WORKSHOP=1</code> and <code>WORKSHOP_STORE=1</code> (with Docker: <code>DVTT_WORKSHOP=1</code> and <code>DVTT_WORKSHOP_STORE=1</code> in <code>.env</code>). Then, ${how}</p>${who}`) + `</section>`;
   }
-  const ord = n => n + (["th", "st", "nd", "rd"][n % 100 > 10 && n % 100 < 14 ? 0 : n % 10] || "th");
-  // What the rules lists say of an entry beside its text (as Find shows it in a game).
-  function facts(e) {
-    const signed = n => (n >= 0 ? "+" : "") + n, list = (t, v) => (Array.isArray(v) && v.length ? t + v.join(", ") : "");
-    return [e.kind === "spell" && (e.level ? ord(e.level) + "-level " + (e.school || "spell") : (e.school || "") + " cantrip"), e.kind === "spell" && list("", e.classes), e.castingTime && "Casting time: " + e.castingTime,
-      e.kind === "spell" && typeof e.range === "string" && "Range: " + e.range, list("Components: ", e.components), e.duration && "Duration: " + e.duration, typeof e.type === "string" && e.type, list("", e.rarity), e.attunement && "needs attunement", e.weaponKind, e.damage && e.damage + " " + (e.damageType || ""),
-      Array.isArray(e.range) && "range " + e.range.join("/") + " ft.", list("", e.properties), e.baseAc && "AC " + e.baseAc, e.abilityBonus && typeof e.abilityBonus === "object" && Object.entries(e.abilityBonus).map(([k, n]) => signed(n) + " " + k.toUpperCase()).join(", "), e.speed && "speed " + e.speed + " ft.", list("traits: ", e.traits), list("speaks ", e.languages), list("", e.skills), e.hitDie && "d" + e.hitDie + " hit die", typeof e.weight === "number" && e.weight + " lb."]
-      .filter(x => typeof x === "string" && x.trim());
+  // What can be done with an entry. ctx: { sharing, shelves: the names a thing can be filed under }.
+  function actionsHtml(e, card, ctx = {}) {
+    const n = esc(e.name), b = (what, text, cls = "ghost") => `<button type="button" class="${cls}" data-hbl-do="${what}" aria-label="${text}: ${n}">${text}</button>`;
+    if (!e.thing) return `<p class="hint">${(ctx.inGame || {})[e.creator] === false ? "Installed, but switched off in the open game. Its DM switches it on in the game, in the Library tab." : "Already in the open game, as in every game: look it up in <b>Find</b>, and give it or choose it on a hero's sheet. There is nothing to add."} It is ${esc(e.creator)}'s and cannot be changed here.</p>`;
+    const t = e.thing, at = t.shelf || "";
+    return (t.keeper ? "" : b("open", "Change", "go") + b("rename", "Rename")) + b("copy", t.keeper ? "Copy to mine" : "Copy") + b("file", "Save as file") + b("add", "Add to a game or campaign") +
+      (t.keeper ? "" : (ctx.sharing ? t.shared ? b("unshare", "Stop sharing") : b("share", "Share with other DMs") : "") +
+        `<label>Filed under <select data-hbl-do="shelf" aria-label="File ${n} under">${[["", List.MINE], ...(ctx.shelves || []).map(x => [x, x])].map(([v, text]) => `<option value="${esc(v)}"${v === at ? " selected" : ""}>${esc(text)}</option>`).join("")}</select></label>` + b("remove", "Delete", "danger"));
   }
-  function picturesHtml(set, name) {
-    const all = set && typeof set.by === "string" && set.by && Array.isArray(set.pictures) ? set.pictures.filter(own) : []; if (!all.length) return "";
-    return `<div class="hbp-row">${all.map((u, i) => `<a class="hbc-pic" href="${esc(u)}" target="_blank" rel="noopener" aria-label="${esc(`${name}, picture ${i + 1} of ${all.length}`)}"><img src="${esc(typeof ContentKey === "object" ? ContentKey.src(u) : u)}" alt="" loading="lazy"></a>`).join("")}</div><span class="hbp-by">By ${link(set.page, set.by) || esc(set.by)}${web(set.post) ? " · " + link(set.post, "Original post") : ""}</span>`;
-  }
-  // The words are the creator's: they are shown as they are kept, line for line.
-  function cardHtml(c) {
-    if (!c) return `<p class="hint">Reading...</p>`;
-    const o = c.option || null, text = String(o ? o.text || "" : c.page || ""), said = o ? facts(o) : [];
-    return `<p class="hint">${esc(called(c.kind))} by ${esc(c.creator)}</p>${said.length ? `<p>${esc(said.join(" · "))}</p>` : ""}${text ? `<div class="hbc-text">${esc(text)}</div>` : ""}` +
-      (c.credit && !text.includes(c.credit) ? `<p class="hint">${esc(c.credit)}</p>` : "") + (o && Array.isArray(o.manual) && o.manual.length ? `<p class="hint">Not worked out by the app: ${esc(o.manual.join("; "))}.</p>` : "") + picturesHtml(c.pictures, c.name);
-  }
-  const pure = { boxes, filled, KINDS, creators: { GROUPS, groupOf, listHtml, noteHtml, cardHtml, shows } };
+  const pure = { boxes, filled, KINDS, makeKinds, noteHtml, actionsHtml, creators: { GROUPS: List.GROUPS, groupOf: List.groupOf, listHtml: List.listHtml, noteHtml, cardHtml: List.cardHtml, shows: List.shows } };
   if (typeof document === "undefined") return { ...pure, start() {} };
 
   // ---------- the page ----------
-  const $ = q => document.querySelector(q);
-  const one = kind => Fields.called(kind).toLowerCase(), option = (v, t, now) => `<option value="${esc(v)}"${v === now ? " selected" : ""}>${esc(t)}</option>`, keyOf = t => t.kind + "/" + t.id;
-  let things = [], sharing = false, ticked = new Set(), open = null, saving = null; // open: { raw, rev, origin, findings, typed, wrong, was }; saving: what goes in a file
+  const $ = q => document.querySelector(q), HB = "/api/homebrew-builder/";
+  const option = (v, t, now) => `<option value="${esc(v)}"${v === now ? " selected" : ""}>${esc(t)}</option>`, keyOf = t => t.kind + "/" + t.id;
+  let things = [], sharing = false, ticked = new Set(), open = null, saving = null; // open: { raw, rev, origin, shelf, findings, typed, wrong, was }; saving: what goes in a file
+  let list = null, told = null, ready = { sections: [], note: "" }, shelves = []; // told: what is installed, asked once; shelves: the names under "Creator", but for "Your homebrew"
   const say = text => { $("#hbMsg").textContent = text || ""; if (text) $("#hbMsg").scrollIntoView({ block: "nearest" }); };
   let toastTimer = 0; const toast = text => { const t = $("#toast"); t.textContent = text; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, 5000); };
   async function call(method, path, body) {
@@ -103,29 +69,22 @@
   }
   const post = (path, body = {}) => call("POST", path, body), at = t => "/api/builder/" + t.kind + "/" + t.id;
   const download = (name, text) => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: "application/json" })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); };
-  const about = t => [Fields.called(t.kind), t.keeper ? "from " + t.keeper + ", who shares it" : t.shared && "shared with the other DMs", t.dmOnly && "only the DM sees it", t.origin && !(t.keeper && t.origin.author === t.keeper) && (t.origin.source === "srd-5-1" ? "from the free rules" : t.origin.source === "shared on this server" ? "a copy of " + t.origin.author + "'s" : "from " + (t.origin.author ? t.origin.source + ", by " + t.origin.author : t.origin.source))].filter(Boolean).join(" · ");
-
-  function row(t) {
-    const n = esc(t.name), b = (what, text, cls = "ghost") => `<button type="button" class="${cls}" data-do="${what}" aria-label="${text}: ${n}">${text}</button>`;
-    return `<li class="ch-row" data-thing="${esc(keyOf(t))}"><input type="checkbox" data-tick aria-label="Tick ${n}"${ticked.has(keyOf(t)) ? " checked" : ""}><div class="ch-who"><b>${n}</b><small>${esc(about(t))}</small></div>
-      <div class="ch-do">${t.keeper ? "" : b("open", "Open", "go") + b("rename", "Rename")}${b("copy", t.keeper ? "Copy to mine" : "Copy")}${b("file", "Save as file")}${b("add", "Add to a campaign or game")}${t.keeper ? "" : (sharing ? t.shared ? b("unshare", "Stop sharing") : b("share", "Share with other DMs") : "") + b("remove", "Delete", "danger")}</div></li>`;
-  }
-  const shown = () => { const q = $("#hbSearch").value.trim().toLowerCase(), k = $("#hbKind").value; return things.filter(t => (!k || t.kind === k) && (!q || t.name.toLowerCase().includes(q))); };
   const chosen = () => things.filter(t => ticked.has(keyOf(t))), mine = () => chosen().filter(t => !t.keeper);
-  function draw() {
-    const list = shown(), now = $("#hbKind").value, n = chosen().length;
-    $("#hbKind").innerHTML = option("", `Everything (${things.length})`, now) + KINDS.map(([k, t]) => [k, t, things.filter(x => x.kind === k).length]).filter(([k, , c]) => c || k === now).map(([k, t, c]) => option(k, `${t} (${c})`, now)).join("");
-    $("#hbList").innerHTML = list.map(row).join(""); $("#hbFind").hidden = !things.length;
-    $("#hbNone").hidden = list.length > 0; $("#hbNone").textContent = things.length ? "Nothing here is called that." : "Nothing yet. Make something new above, or bring in a file.";
-    drawTicked(n, list);
+  function drawTicked() {
+    const n = chosen().length, m = mine().length;
+    $("#hbTicked").innerHTML = !n ? "" : `<b>${n} ticked</b><button type="button" class="ghost" data-all="file">Save as one file</button><button type="button" class="ghost" data-all="add">Add to a game or campaign</button>${!m ? "" : (!sharing ? "" : mine().some(t => !t.shared) ? `<button type="button" class="ghost" data-all="share">Share with other DMs</button>` : `<button type="button" class="ghost" data-all="unshare">Stop sharing</button>`) + `<button type="button" class="danger" data-all="remove">Delete ${m}</button>`}<button type="button" class="ghost" data-all="none">Untick all</button>`;
   }
-  function drawTicked(n = chosen().length, list = shown()) {
-    $("#hbTicked").innerHTML = !things.length ? "" : `<button type="button" class="ghost" data-all="${list.length && list.every(t => ticked.has(keyOf(t))) ? "none" : "all"}">${list.length && list.every(t => ticked.has(keyOf(t))) ? "Tick none" : "Tick all"}</button>${n ? `<button type="button" class="ghost" data-all="file">Save ${n} as one file</button><button type="button" class="ghost" data-all="add">Add ${n} to a campaign or game</button>${!mine().length ? "" : (!sharing ? "" : mine().some(t => !t.shared) ? `<button type="button" class="ghost" data-all="share">Share ${mine().length} with other DMs</button>` : `<button type="button" class="ghost" data-all="unshare">Stop sharing ${mine().length}</button>`) + `<button type="button" class="danger" data-all="remove">Delete ${mine().length}</button>`}` : ""}`;
+  function drawCreators() {
+    const f = $("#hbNew"), now = f.elements.creator.value === "+" ? "" : f.elements.creator.value;
+    f.elements.creator.innerHTML = option("", List.MINE, now) + shelves.map(n => option(n, n, now)).join("") + option("+", "+ Add new", now);
   }
   async function refresh() {
-    const kinds = KINDS.map(([k]) => k).join(","); const got = await call("GET", "/api/builder?kinds=" + kinds); $("#hbKey").hidden = true; sharing = got.sharing === true; things = got.things.sort((a, b) => a.name.localeCompare(b.name));
-    const there = new Set(things.map(keyOf)); ticked = new Set([...ticked].filter(k => there.has(k))); $("#hbAll").hidden = !!open; draw();
-    readCreators(); // what the Workshop has installed, by creator
+    const own = await call("GET", HB + "own"); $("#hbKey").hidden = true; sharing = own.sharing === true; things = own.things;
+    if (!told) try { const got = await call("GET", HB + "creators"); told = { store: got.store === true, creators: Array.isArray(got.creators) ? got.creators : [], beside: Array.isArray(got.beside) ? got.beside : [] }; } catch { /* asked again at the next turn; the list has what was made here meanwhile */ }
+    const sections = List.sectionsOf(told, own); shelves = sections.filter(s => !(s.mine && !s.named)).map(s => s.creator);
+    ready = { sections, note: noteHtml(told), inGame: Object.fromEntries(sections.filter(s => s.installed).map(s => [s.creator, s.inGame])) };
+    const there = new Set(things.map(keyOf)); ticked = new Set([...ticked].filter(k => there.has(k))); $("#hbAll").hidden = !!open; drawCreators(); drawTicked();
+    await list.refresh();
   }
 
   // Lets the other DMs of this server use things, or no longer. What they cannot do without goes along only after a yes.
@@ -140,7 +99,7 @@
   function showForm() {
     const o = open, box = $("#hbForm"); $("#hbAll").hidden = !!o; box.hidden = !o; if (!o) { box.innerHTML = ""; return; }
     const stuck = Fields.stuck(o.raw, o.findings || []);
-    box.innerHTML = `<h2>${esc(o.rev ? o.raw.name : "A new " + one(o.raw.kind))}</h2><p class="hint">${esc(Fields.called(o.raw.kind))}${o.origin ? ". " + esc(o.origin.source === "srd-5-1" ? "A copy from the free rules. The original stays as it is." : o.origin.source === "shared on this server" ? "A copy of " + o.origin.author + "'s." : "From " + o.origin.source + ".") : ""}</p>
+    box.innerHTML = `<h2>${esc(o.rev ? o.raw.name : "New " + List.called(o.raw.kind) + (o.raw.name ? ": " + o.raw.name : ""))}</h2><p class="hint">${esc(List.called(o.raw.kind))}${o.shelf ? ". Filed under " + esc(o.shelf) + ": it is yours, made on this server" : ""}${o.origin ? ". " + esc(o.origin.source === "srd-5-1" ? "A copy from the free rules. The original stays as it is." : o.origin.source === "shared on this server" ? "A copy of " + o.origin.author + "'s." : "From " + o.origin.source + ".") : ""}</p>
       <form>${stuck.length ? `<ul class="bad">${stuck.map(m => `<li>${esc(m)}</li>`).join("")}</ul>` : ""}${ImportGaps.html(boxes(o.raw, o.findings, o.typed, o.wrong), o.typed, esc, "More fields")}
       <label><input type="checkbox" name="secret"${o.secret ? " checked" : ""}> Only the DM may see it</label>
       <p class="ch-top hb-save"><button type="submit" class="go">Save</button><button type="button" class="ghost" data-form="close">Close</button></p></form>`;
@@ -149,19 +108,19 @@
   }
   const typed = () => { const f = $("#hbForm form"); return f ? JSON.stringify([ImportGaps.read(f), f.elements.secret.checked]) : ""; };
   const dirty = () => !!open && typed() !== open.was;
-  const edit = t => { say(""); open = { raw: { kind: t.kind, id: t.id || "new", name: t.name, data: t.data }, rev: t.rev || 0, origin: t.origin, secret: !!t.dmOnly, findings: [], typed: {}, wrong: {}, was: "" }; showForm(); if (!t.rev && t.name) open.was = "new"; window.scrollTo(0, 0); };
-  function close() { if (dirty() && !window.confirm("Close without saving what you changed?")) return false; open = null; showForm(); say(""); draw(); return true; }
+  const edit = t => { say(""); open = { raw: { kind: t.kind, id: t.id || "new", name: t.name, data: t.data }, rev: t.rev || 0, origin: t.origin, shelf: t.rev ? (t.own && t.own.shelf) || "" : t.shelf || "", secret: !!t.dmOnly, findings: [], typed: {}, wrong: {}, was: "" }; showForm(); if (!t.rev && t.name) open.was = "new"; window.scrollTo(0, 0); };
+  function close() { if (dirty() && !window.confirm("Close without saving what you changed?")) return false; open = null; showForm(); say(""); return true; }
   async function save() {
     const o = open, form = $("#hbForm form"), answers = ImportGaps.read(form); o.secret = form.elements.secret.checked;
     const { raw, wrong } = filled(o.raw, o.findings, answers); o.wrong = wrong; o.typed = answers; say("");
     if (Object.keys(wrong).length) { o.was = "not saved"; showForm(); return say("Not saved yet. Look at the lines in red."); }
-    const send = { name: raw.name, dmOnly: o.secret, data: raw.data }; let kept;
-    try { kept = o.rev ? await call("PUT", at(o.raw), { ...send, rev: o.rev }) : await post("/api/builder/" + raw.kind, { ...send, ...(o.origin ? { origin: o.origin } : {}) }); }
+    const send = { name: raw.name, dmOnly: o.secret, data: raw.data }, fresh = { ...(o.origin ? { origin: o.origin } : {}), ...(o.shelf ? { own: { shelf: o.shelf } } : {}) }; let kept;
+    try { kept = o.rev ? await call("PUT", at(o.raw), { ...send, rev: o.rev }) : await post("/api/builder/" + raw.kind, { ...send, ...fresh }); }
     catch (e) {
-      if (e.code === "CHANGED_MEANWHILE" && window.confirm("This was changed on another screen since you opened it. Save yours as a new one beside it?")) kept = await post("/api/builder/" + raw.kind, { ...send, name: raw.name.slice(0, 74) + " copy", ...(o.origin ? { origin: o.origin } : {}) });
+      if (e.code === "CHANGED_MEANWHILE" && window.confirm("This was changed on another screen since you opened it. Save yours as a new one beside it?")) kept = await post("/api/builder/" + raw.kind, { ...send, name: raw.name.slice(0, 74) + " copy", ...fresh });
       else { o.was = "not saved"; if (e.findings) { o.raw = raw; o.typed = {}; o.findings = e.findings; showForm(); } throw e; }
     }
-    open = null; showForm(); await refresh(); toast(kept.name + " is saved.");
+    open = null; showForm(); await refresh(); list.show(o.shelf || List.MINE, "own " + kept.kind + "/" + kept.id); toast(kept.name + " is saved" + (o.shelf ? " under " + o.shelf : "") + ".");
   }
 
   // ---------- out ----------
@@ -197,75 +156,69 @@
     if (!window.confirm(`Delete ${list.length === 1 ? list[0].name : list.length + " things"} from your homebrew? What was added to a game or a campaign stays there.`)) return;
     try { for (const t of list) await call("DELETE", at(t) + "?rev=" + t.rev); } finally { await refresh(); } toast("Deleted.");
   }
+  const thingOf = e => things.find(x => keyOf(x) === keyOf(e.thing)) || e.thing;
   const DO = {
-    open: async t => t.kind === "monster" ? void (location.href = "monsters.html#" + t.id) : edit(await call("GET", at(t))), copy: async t => { const c = await post(at(t) + "/copy"); await refresh(); toast(c.name + " is here."); },
+    open: async t => t.kind === "monster" ? void (location.href = "monsters.html#" + t.id) : edit(await call("GET", at(t))), copy: async t => { const c = await post(at(t) + "/copy"); await refresh(); list.show(t.shelf || List.MINE, "own " + c.kind + "/" + c.id); toast(c.name + " is here."); },
     rename: async t => { const name = window.prompt("The new name", t.name); if (name === null || name.trim() === t.name) return; if (!name.trim()) throw Error("It needs a name."); await call("PUT", at(t), { name: name.trim().slice(0, 80), rev: t.rev }); await refresh(); },
-    file: t => fileForm([t]), add: t => addTo([t]), remove: t => remove([t]), share: t => share([t], true), unshare: t => share([t], false)
+    file: t => fileForm([t]), add: t => addTo([t]), remove: t => remove([t]), share: t => share([t], true), unshare: t => share([t], false),
+    // the name a thing is filed under is its maker's alone: it is in no file and in no game
+    shelf: async (t, el) => { await call("PUT", at(t), { own: { shelf: el.value }, rev: t.rev }); await refresh(); list.show(el.value || List.MINE, "own " + keyOf(t)); toast(t.name + " is under " + (el.value || List.MINE) + " now."); }
   };
 
+  // ---------- the Make row ----------
   async function originals() {
-    const f = $("#hbNew"), kind = f.elements.kind.value, list = (await call("GET", "/api/homebrew-builder/originals/" + kind)).things; if (f.elements.kind.value !== kind) return;
-    f.elements.from.innerHTML = option("", "an empty form", "") + (list.length ? `<optgroup label="A copy from the free rules">${list.map(o => option(o.id, o.name, "")).join("")}</optgroup>` : "");
+    const f = $("#hbNew"), kind = f.elements.kind.value;
+    if (kind === "monster") { f.elements.from.innerHTML = option("", "The Monster Builder", ""); return; }
+    const found = (await call("GET", HB + "originals/" + kind)).things; if (f.elements.kind.value !== kind) return;
+    f.elements.from.innerHTML = option("", "An empty form", "") + (found.length ? `<optgroup label="A copy from the free rules">${found.map(o => option(o.id, o.name, "")).join("")}</optgroup>` : "");
   }
-  // ---------- the installed homebrew, by creator: on the page ----------
-  let box = null, told = null, asking = false; const cards = new Map(), get = path => call("GET", path);
-  function sift() {
-    const find = box.querySelector("#hbcSearch").value, group = box.querySelector("#hbcKind").value;
-    for (const x of box.querySelectorAll(".hbc-card")) x.hidden = !shows({ kind: x.dataset.kind, name: x.dataset.name, creator: x.dataset.creator }, find, group);
-    for (const x of box.querySelectorAll(".hbc-kind")) { x.hidden = !x.querySelector(".hbc-card:not([hidden])"); if (find.trim() && !x.hidden) x.open = true; }
-    for (const x of box.querySelectorAll(".hbc-maker")) x.hidden = !x.querySelector(".hbc-card:not([hidden])");
-    box.querySelector("#hbcNone").hidden = !told.creators.length || !!box.querySelector(".hbc-maker:not([hidden])");
+  function drawKinds() {
+    const f = $("#hbNew"), kinds = makeKinds(f.elements.group.value);
+    f.elements.kind.innerHTML = kinds.map(([k, t]) => option(k, t, "")).join(""); f.elements.kind.closest("label").hidden = kinds.length < 2; f.classList.toggle("has-type", kinds.length > 1);
   }
-  function drawCreators() {
-    const all = told.creators.flatMap(entriesOf), note = noteHtml(told); box.hidden = !all.length && !note; if (box.hidden) return;
-    box.innerHTML = `<h2>Installed homebrew, by creator</h2>` + (!told.creators.length ? "" : `<p class="hint">What is installed on this server, under the name of who made it. Open an entry to read it. Nothing is changed here.</p>
-      <div class="ch-top"><input id="hbcSearch" type="search" placeholder="Search by name or creator" aria-label="Search the installed homebrew by name or creator" autocomplete="off">
-      <select id="hbcKind" aria-label="Show"><option value="">Everything (${all.length})</option>${GROUPS.map(([t]) => [t, all.filter(e => groupOf(e.kind) === t).length]).filter(([, n]) => n).map(([t, n]) => `<option value="${esc(t)}">${t} (${n})</option>`).join("")}</select></div>
-      <p id="hbcNone" class="hint" hidden>Nothing here is called that.</p>${listHtml(told)}`) + note;
-    if (told.creators.length) { box.querySelector("#hbcSearch").oninput = sift; box.querySelector("#hbcKind").onchange = sift; }
-  }
-  // Asked once the DM is known, and again only while nothing has been told yet.
-  async function readCreators() {
-    if (!box || told || asking) return; asking = true;
-    try { const got = await get("/api/homebrew-builder/creators"); told = { store: got.store === true, creators: Array.isArray(got.creators) ? got.creators : [], beside: Array.isArray(got.beside) ? got.beside : [] }; drawCreators(); } catch { /* the page's own list says what is wrong */ } finally { asking = false; }
-  }
-  function startCreators(doc) {
-    const all = doc.getElementById("hbAll"), find = all && doc.getElementById("hbFind"); if (!all || !find || doc.getElementById("hbCreators")) return;
-    box = doc.createElement("section"); box.id = "hbCreators"; box.hidden = true;
-    const title = find.previousElementSibling; all.insertBefore(box, title && title.tagName === "H2" ? title : find);
-    box.addEventListener("toggle", e => {
-      const d = e.target; if (!d.classList || !d.classList.contains("hbc-card") || !d.open) return;
-      const out = d.querySelector(".hbc-body"), at = d.dataset.release + " " + d.dataset.key; if (out.innerHTML && !out.dataset.failed) return;
-      delete out.dataset.failed; out.innerHTML = cardHtml(null);
-      if (!cards.has(at)) cards.set(at, get("/api/homebrew-builder/creators/entry?release=" + encodeURIComponent(d.dataset.release) + "&key=" + encodeURIComponent(d.dataset.key)));
-      cards.get(at).then(card => { out.innerHTML = cardHtml(card); }, x => { cards.delete(at); out.innerHTML = `<p class="bad">${esc(x.message)}</p>`; out.dataset.failed = "1"; }); // (asked again when it is opened again)
-    }, true);
-  }
+  function shelfForm(on) { const f = $("#hbShelf"); f.hidden = !on; if (on) { f.elements.name.value = ""; f.elements.name.focus(); } else if ($("#hbNew").elements.creator.value === "+") $("#hbNew").elements.creator.value = ""; }
+
   const guard = act => (...a) => { Promise.resolve().then(() => act(...a)).catch(e => { if (!e.status) console.error(e); say(e.message); }); };
   function start(doc) {
     if (!doc || !doc.getElementById("homebrew")) return;
-    const make = $("#hbNew"); make.elements.kind.innerHTML = MADE.map(([k]) => option(k, one(k), "")).join("");
-    make.elements.kind.onchange = guard(originals);
+    const make = $("#hbNew"); make.elements.group.innerHTML = List.GROUPS.map(([t]) => option(t, t, "Items")).join(""); drawKinds(); drawCreators();
+    make.elements.group.onchange = guard(() => { drawKinds(); return originals(); }); make.elements.kind.onchange = guard(originals);
+    make.elements.creator.onchange = () => shelfForm(make.elements.creator.value === "+");
     let busy = false; const once = act => guard(async (...a) => { if (busy) return; busy = true; try { await act(...a); } finally { busy = false; } });
-    const making = once(async () => { const kind = make.elements.kind.value, from = make.elements.from.value; edit(from ? { ...await call("GET", "/api/homebrew-builder/originals/" + kind + "/" + from), id: "" } : { kind, name: "", data: {} }); });
+    const making = once(async () => {
+      const kind = make.elements.kind.value, from = make.elements.from.value, title = make.elements.title.value.trim().slice(0, 80), shelf = make.elements.creator.value;
+      if (shelf === "+") { shelfForm(true); return say("Give the new creator or collection a name first."); }
+      if (kind === "monster") return void (location.href = "monsters.html");
+      const o = from ? await call("GET", HB + "originals/" + kind + "/" + from) : { kind, name: "", data: {} };
+      edit({ ...o, id: "", name: title || o.name, shelf }); make.elements.title.value = "";
+    });
     make.onsubmit = e => { e.preventDefault(); making(); };
-    const saveNow = once(save), fileNow = once(saveFile), rowNow = once((what, t) => { say(""); return DO[what](t); }), allNow = once(what => ({ file: () => fileForm(chosen()), add: () => addTo(chosen()), remove: () => remove(mine()), share: () => share(mine(), true), unshare: () => share(mine(), false) })[what]());
+    const naming = once(async () => { const got = await post(HB + "shelves", { name: $("#hbShelf").elements.name.value }); await refresh(); make.elements.creator.value = got.name; shelfForm(false); list.show(got.name, ""); toast(got.name + " is listed. Make something under it, or file things there."); });
+    $("#hbShelf").addEventListener("submit", e => { e.preventDefault(); naming(); });
+    $("#hbShelf").addEventListener("click", e => { if (e.target.dataset.shelf === "close") shelfForm(false); });
+    const saveNow = once(save), fileNow = once(saveFile), rowNow = once((what, t, el) => { say(""); return DO[what](t, el); }), allNow = once(what => ({ file: () => fileForm(chosen()), add: () => addTo(chosen()), remove: () => remove(mine()), share: () => share(mine(), true), unshare: () => share(mine(), false) })[what]());
     $("#hbForm").addEventListener("submit", e => { e.preventDefault(); saveNow(); });
     $("#hbForm").addEventListener("click", e => { if (e.target.dataset.form === "close") close(); });
     $("#hbFile").addEventListener("submit", e => { e.preventDefault(); fileNow(e.target); });
     $("#hbFile").addEventListener("click", e => { if (e.target.dataset.file) fileForm(null); });
-    $("#hbSearch").oninput = draw; $("#hbKind").onchange = draw;
-    $("#hbList").addEventListener("change", e => { if (!("tick" in e.target.dataset)) return; const k = e.target.closest("[data-thing]").dataset.thing; if (e.target.checked) ticked.add(k); else ticked.delete(k); drawTicked(); });
-    $("#hbList").addEventListener("click", e => { const b = e.target.closest("[data-do]"), t = b && things.find(x => keyOf(x) === b.closest("[data-thing]").dataset.thing); if (t) rowNow(b.dataset.do, t); });
-    $("#hbTicked").addEventListener("click", e => { const what = e.target.dataset.all; if (!what) return; if (what === "all" || what === "none") { for (const t of shown()) if (what === "all") ticked.add(keyOf(t)); else ticked.delete(keyOf(t)); draw(); } else allNow(what); });
+    list = List.mount($("#hbList"), {
+      read: async () => ready,
+      card: async e => (e.thing ? { ...await call("GET", HB + "own/entry?kind=" + encodeURIComponent(e.thing.kind) + "&id=" + encodeURIComponent(e.thing.id)), added: !!e.added, mine: !e.added } : call("GET", HB + "creators/entry?release=" + encodeURIComponent(e.release) + "&key=" + encodeURIComponent(e.key))),
+      lead: e => (e.thing ? `<input type="checkbox" data-tick="${esc(keyOf(e.thing))}" aria-label="Tick ${esc(e.name)}"${ticked.has(keyOf(e.thing)) ? " checked" : ""}>` : ""),
+      actions: (e, card) => actionsHtml(e.thing ? { ...e, thing: thingOf(e) } : e, card, { sharing, shelves, inGame: ready.inGame }),
+      more: s => (s.named && !s.entries.length ? `<p class="hbl-use"><button type="button" class="ghost" data-shelf-drop="${esc(s.creator)}" aria-label="Remove the name ${esc(s.creator)}">Remove this name</button></p>` : ""),
+      act: (what, e, el) => { if (e.thing && DO[what]) rowNow(what, thingOf(e), el); }
+    });
+    const dropping = once(async name => { await call("DELETE", HB + "shelves?name=" + encodeURIComponent(name)); await refresh(); toast(name + " is no longer listed."); });
+    $("#hbList").addEventListener("click", e => { const name = e.target.dataset && e.target.dataset.shelfDrop; if (name) dropping(name); });
+    $("#hbList").addEventListener("change", e => { const k = e.target.dataset && e.target.dataset.tick; if (!k) return; if (e.target.checked) ticked.add(k); else ticked.delete(k); drawTicked(); });
+    $("#hbTicked").addEventListener("click", e => { const what = e.target.dataset.all; if (!what) return; if (what === "none") { ticked.clear(); for (const x of $("#hbList").querySelectorAll("[data-tick]")) x.checked = false; drawTicked(); } else allNow(what); });
     window.addEventListener("beforeunload", e => { if (dirty()) e.preventDefault(); });
-    document.addEventListener("visibilitychange", () => { if (!document.hidden && !open) guard(refresh)(); }); // another tab may have changed the library
-    const HB = "/api/homebrew-builder/";
+    document.addEventListener("visibilitychange", () => { if (!document.hidden && !open && !saving) guard(refresh)(); }); // another tab may have changed the library
     WorkshopPanel.mount(doc, { title: "Bring in a file", library: {
       check: async pack => (await post(HB + "check", { entries: pack.entries, source: pack.source })).things, open: file => post(HB + "open", { file }), table: (text, answers) => post(HB + "table", { text, ...answers }),
       bring: async (entries, head) => { const r = await post(HB + "bring", { entries, head }); await refresh(); return r; }
     } });
-    startCreators(doc);
     const begin = guard(async () => { try { await refresh(); } catch (e) { $("#hbKey").hidden = e.code !== "DM_REQUIRED"; throw e; } say(""); await originals(); });
     $("#hbKey").addEventListener("submit", e => { e.preventDefault(); try { sessionStorage.setItem("dvtt-dm-key", $("#hbKey input").value); } catch {} begin(); });
     begin();

@@ -75,7 +75,7 @@
   const versionLine = version => (version && version.version ? "Version " + version.version : "");
   // the page of a builder inside the frame: the address of a section from there
   const fromBuilder = id => "./#" + id;
-  const LISTS = ".ch-list, #chList, #mlRows", OWN_SEARCH = "#hbSearch";
+  const LISTS = ".ch-list, #chList, #mlRows";
   // A row of the saved games, from the words the dashboard writes ("name · campaign · open now"): whether it is the open one.
   const gameMark = line => ({ open: /· open now$/.test(String(line || "").trim()) });
   // whether the page before this one was a page of this server: then Back is one step back in the browser's own history
@@ -94,11 +94,11 @@
   }
   // One search for the lists of a builder's page. Every builder draws its things as rows of the same kind (li.ch-row, the
   // name and a line about it in .ch-who), in one list or in several. The search hides the rows that do not fit; the builder's
-  // script draws its lists again whenever something changes, so the search is put on again each time. A page that has a
-  // search of its own (Homebrew) keeps it.
+  // script draws its lists again whenever something changes, so the search is put on again each time. A page without such
+  // lists (Homebrew, whose one list by creator has a search of its own) gets none.
   function listSearch(doc, page, Parts) {
     const lists = [...page.querySelectorAll(LISTS)];
-    if (!lists.length || page.querySelector(OWN_SEARCH)) return null;
+    if (!lists.length) return null;
     const { el } = Parts, count = el("span", { class: "hint", role: "status" });
     const box = el("input", { type: "search", id: "uiListSearch", placeholder: "Search by name", "aria-label": "Search by name", autocomplete: "off", on: { input: () => apply() } });
     const bar = el("div", { class: "ui-row ui-search ui-list-search", role: "search", hidden: true }, box, count);

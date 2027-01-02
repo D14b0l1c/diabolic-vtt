@@ -127,8 +127,8 @@ test("the builders' lists that the one search reads are there, with rows of the 
   const lists = Sections.LISTS.split(", ");
   assert.match(file("characters.html"), /class="ch-list"/); assert.match(file("maps.html"), /id="chList"/); assert.match(file("monsters.html"), /id="mlRows"/);
   assert.equal(lists.length, 3);
-  for (const script of ["characters.js", "maps.js", "monster-library.js", "homebrew-page.js"]) assert.match(file(script), /<li class="ch-row"[^>]*>(<input[^>]*>|\$\{[^}]*\})?<div class="ch-who"><b>/, script + ": a row has its name in .ch-who");
-  assert.match(file("homebrew.html"), /id="hbSearch"/); // Homebrew keeps the search it has
+  for (const script of ["characters.js", "maps.js", "monster-library.js"]) assert.match(file(script), /<li class="ch-row"[^>]*>(<input[^>]*>|\$\{[^}]*\})?<div class="ch-who"><b>/, script + ": a row has its name in .ch-who");
+  assert.match(file("homebrew.html"), /id="hbList"/); assert.match(file("homebrew-list.js"), /data-hbl="find"/); // Homebrew has one list by creator with a search of its own (homebrew-list.js)
 });
 
 test("the open game is told from the saved ones by the words the dashboard writes", () => {

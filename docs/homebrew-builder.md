@@ -8,13 +8,29 @@ files. It is for the DM: a server with a passphrase asks for it.
 
 ## Make something
 
-1. Under **Make a new**, choose what it is.
-2. Under **Start from**, choose an empty form or something from the free rules (SRD 5.1). You get a copy; the original never changes.
-3. Fill in the form. Only the fields marked *needed* must be there. **More fields** holds what few things have.
-4. Press **Save**.
+The row under **Make Something New** reads from left to right: **Creator**, **Kind**, **Title**, **Start from**, **Make it**. It stands on the same
+columns as the search and the filter of the list below.
+
+1. **Creator**: where the new thing is listed. **Your homebrew**, a creator whose collection is installed, a name of your own, or **+ Add new**,
+   which asks for the name of a new creator or collection and lists it like the others.
+2. **Kind**: Items, Spells, Creatures, Species, Classes, Subclasses, Feats, Backgrounds or Other, the same names in the same order as the list.
+   A kind with more than one sort asks for the **Type**: Item, Magic Item, Weapon or Armor; NPC or Monster (a monster is made in the
+   [Monster Builder](monster-builder.md)); Rule or Feature, Campaign Rule, Story Text, Trap, Poison, Disease, Madness, Effect or Condition.
+3. **Title**: the name of the new thing. It is in the form when that opens.
+4. **Start from**: an empty form, or something from the free rules (SRD 5.1). You get a copy; the original never changes.
+5. Fill in the form. Only the fields marked *needed* must be there. **More fields** holds what few things have. Press **Save**.
 
 The fields are the same as in [the standard formats](import-formats.md). Tick **Only the DM may see it** for what players should not find in their
 lists.
+
+### Under a creator's name
+
+A creator's installed collection is their work, and nothing here changes it. What you make with a creator chosen is yours: it is kept in this
+server's own library, it is listed in that creator's section with the mark **Added here**, and its card says that it was made on this server and
+not by the creator. The name is only where you file it: it is not in a file you save and not in a game you add the thing to, so nothing you
+typed is passed on as the creator's. **Filed under** on a thing's card moves it to another name, or back to **Your homebrew**.
+
+A name you added with **+ Add new** is kept by the server also while nothing is under it. **Remove this name** takes an empty one away.
 
 ## Bring in a file
 
@@ -25,30 +41,39 @@ since, is added beside the one you have.
 
 Pictures and maps are not for this page ([maps from a file](map-import.md)). A ZIP goes into a game, in [the Homebrew panel](workshop.md).
 
-## Installed homebrew, by creator
+## Homebrew, by Creator
 
-Above **Your homebrew** the page lists what [the Workshop](workshop.md) has installed on this server, such as the
-[community homebrew](../homebrew/README.md), under the name of who made it. Each creator has a section with the link their collection gives, and
-their entries by kind: items, spells, creatures, species, subclasses and the rest. Search by name or creator, or choose one kind. Open an entry to
-read it: its words are shown as the creator wrote them, with the creator's own cards and art, who made them and the original post. Nothing is
-changed here, and the list is for the DM.
+One list has everything: what [the Workshop](workshop.md) has installed on this server, such as the [community homebrew](../homebrew/README.md),
+under the name of who made it, and what was made or brought in here, under **Your homebrew** or the name you filed it under. Every creator
+starts folded, with its name and how many entries it has. Open one, press a kind (**Items 158**, **Spells 79**), and open an entry. A search by
+name, kind or creator opens what fits; **Show** keeps one kind.
+
+An entry opens as a card: its name, what it is and whose, its facts (a spell's level, school, casting time, range, components and duration; an
+item's type and rarity), its text, and the creator's own cards and art beside it. Press a picture to see it large. One card is open at a time in
+a list. The words are shown as they are kept. The creator is named once, and nothing on the page leads outside the server: no address is shown
+or linked, and the closing line of a text that names the original post is left out of what is shown. What is kept is not changed.
 
 An installed collection needs no button to be used: it is in [every game](workshop.md#in-every-game) already, unless a game's DM chose "not in this
-game". At the table its entries are in **Find** and in the lists of the hero builder under the creator's name, and its creatures are in the DM's
-monster list. The section says whether the game that is open now has it.
+game", and the card says so. At the table its entries are in **Find** and in the lists of the hero builder under the creator's name, and its
+creatures are in the DM's monster list. The line under a creator's name says whether the open game has it; **How to use it** has the rest.
 
 A collection that is in the `homebrew` folder and is not installed is named below the list, with how to install it: in a game, as the DM, open
-**Characters**, then **Homebrew**, choose the creator's `collection.json` and press **Install**. A server that installs nothing (`WORKSHOP=1` and
-`WORKSHOP_STORE=1` are not both set) says so, and names the two switches.
+the **Library** tab, then **Homebrew files and collections**, choose the creator's `collection.json` and press **Install**. A server that installs
+nothing (`WORKSHOP=1` and `WORKSHOP_STORE=1` are not both set) says so, and names the two switches.
 
-## Your homebrew
+The same list, to read only, is in the **Library** section of the first screen under **Homebrew**, and in a game under **Homebrew by creator**
+(the DM's Library tab, a player's Journal tab). The DM is told everything; a player is told what the open game has and what **Find** would tell a
+player: nothing that is the DM's alone, and no rules to look up.
 
-Each thing can be opened, renamed, copied, saved as a file, added to a campaign or a game, and deleted. Tick several to do it with all of them.
+### Your own things
+
+The card of a thing you made or brought in has **Change**, **Rename**, **Copy**, **Save as file**, **Add to a game or campaign**, **Filed under**
+and **Delete**. Tick several in the list to save them as one file, add them, or delete them together.
 Monsters that came with a file are in the list too; they have a [builder of their own](monster-builder.md).
 
 - **Save as file** makes one homebrew file. What a thing needs, such as the items in a pack, goes along. The file says whose work is in it and
   whether it may be passed on. If somebody else made part of it and nothing says that it may be, the page tells you to ask first.
-- **Add to a campaign or game** gives away a copy. What you change here later does not change it there; add it again to put the new one in its place.
+- **Add to a game or campaign** gives away a copy. The game that is open now is offered first. What you change here later does not change it there; add it again to put the new one in its place.
   A game that is not open gets it when it is opened next.
 
 | | A game | A campaign of your own |
@@ -83,6 +108,10 @@ who stands on a map when the campaign is saved is there when a game starts, with
 ## For developers
 
 The library itself is shared with the other builders ([the builders' library](builder-library.md), `/api/builder`). `engine/homebrew-builder.js` checks, copies the
-originals, and reads and makes files; its routes are in [the API](api.md#the-homebrew-builder). `client/homebrew-page.js` is the page, with its list of installed homebrew (`GET /api/homebrew-builder/creators` and `.../creators/entry`, read only). The import
-is the Homebrew panel's (`client/workshop.js`) with a `library` in place of the Workshop's routes. A game keeps what was added in
-`builderEntries` of its saved state, and every entry is checked again when it is read.
+originals, and reads and makes files; its routes are in [the API](api.md#the-homebrew-builder). `client/homebrew-page.js` is the page. The list and its
+cards are `client/homebrew-list.js`, which the Library's Homebrew shelf and the game's window use too; it has the one set of names for the kinds
+(`GROUPS`, `NAMES`). The page reads `GET /api/homebrew-builder/creators` and `.../creators/entry` (what is installed, read only) and
+`GET /api/homebrew-builder/own` and `.../own/entry` (the DM's own, each with the name it is filed under); the names with nothing under them are
+`/api/homebrew-builder/shelves`. A screen that is not the DM's reads `GET /api/homebrew/by-creator`. The import is the Homebrew panel's
+(`client/workshop.js`) with a `library` in place of the Workshop's routes. A game keeps what was added in `builderEntries` of its saved state, and
+every entry is checked again when it is read.

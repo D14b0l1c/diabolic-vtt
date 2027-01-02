@@ -42,6 +42,7 @@ const ROUTES = Object.freeze([
   { path: "/api/guest-name", need: "player" },
   { path: "/api/rules-catalog", need: "player" },
   { path: "/api/rules-catalog/entry", need: "player" },
+  { path: "/api/homebrew/by-creator", need: "player" }, // the game's homebrew by who made it, as the rules lists tell the asker
   { path: "/api/upload", need: "player" },
   { path: "/api/play/atlas", need: "player" },   // the region maps, as far as the asking screen may know them
   { path: "/api/saved-heroes", need: "player" },  // which of them a player is offered is decided by the server (savedHeroList)

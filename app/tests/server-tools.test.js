@@ -69,7 +69,7 @@ const PLAY_ROUTES = [
   "GET /api/events", "GET /api/health", "GET /api/version", "GET /api/capabilities", "GET /api/openapi.json", "GET /api/docs",
   "GET /api/v1/game/state", "GET+POST /api/v1/game/backups", "POST /api/v1/game/backups/import", "GET /api/v1/game/backups/{id}",
   "POST /api/v1/game/backups/{id}/restore", "GET /api/guest-name", "GET /api/catalog", "GET /api/rules-catalog",
-  "GET /api/rules-catalog/entry", "GET /api/homebrew-pictures", "POST /api/action", "POST /api/upload", "GET /api/cover", "GET /api/area",
+  "GET /api/rules-catalog/entry", "GET /api/homebrew-pictures", "GET /api/homebrew/by-creator", "POST /api/action", "POST /api/upload", "GET /api/cover", "GET /api/area",
   "GET /api/hero-preview", "POST /api/darkness-door", "POST /api/exit-seal", "POST /api/room-light-state",
   "GET /api/map-configuration", "GET /api/elevation-ground", "GET /api/local-ai/status", "POST /api/local-ai/test",
   "POST /api/local-ai/pull", "GET /api/auth/session", "POST /api/auth/login", "POST /api/auth/logout",
@@ -82,7 +82,7 @@ const PLAY_ROUTES = [
   "GET /api/builder", "POST /api/builder/sharing", "GET+POST /api/builder/{kind}", "GET+PUT+DELETE /api/builder/{kind}/{id}", "POST /api/builder/{kind}/{id}/copy",
   "POST /api/builder/{kind}/{id}/add", "GET /api/homebrew-builder/originals/{kind}", "GET /api/homebrew-builder/originals/{kind}/{id}",
   "POST /api/homebrew-builder/check", "POST /api/homebrew-builder/open", "POST /api/homebrew-builder/table",
-  "POST /api/homebrew-builder/bring", "POST /api/homebrew-builder/file", "GET /api/homebrew-builder/creators", "GET /api/homebrew-builder/creators/entry",
+  "POST /api/homebrew-builder/bring", "POST /api/homebrew-builder/file", "GET /api/homebrew-builder/creators", "GET /api/homebrew-builder/creators/entry", "GET /api/homebrew-builder/own", "GET /api/homebrew-builder/own/entry", "POST /api/homebrew-builder/shelves", "DELETE /api/homebrew-builder/shelves",
   // the Workshop has a switch of its own (WORKSHOP), and is off without it
   "GET /api/v1/workshop/capabilities", "POST /api/v1/workshop/imports", "GET+DELETE /api/v1/workshop/imports/{id}",
   "PUT /api/v1/workshop/imports/{id}/file", "PUT /api/v1/workshop/imports/{id}/mapping", "GET /api/v1/workshop/imports/{id}/entries",

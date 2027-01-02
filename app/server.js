@@ -14354,6 +14354,21 @@ function route(req, res, url, p) {
     try { [status, out] = rulesCatalogRoute(p, url.searchParams); } catch (e) { console.error(e); [status, out] = [500, { error: { code: "RULES_UNAVAILABLE", message: "Rules catalog unavailable" } }]; }
     res.writeHead(status, { "Content-Type": "application/json", "Cache-Control": "no-store" }); return res.end(JSON.stringify(out));
   }
+  // What the open game has of homebrew, under the name of who made it: for the "Homebrew by creator" list of a screen that is not the DM's
+  // (client/homebrew-list.js). It is read from the rules lists as /api/rules-catalog reads them, so a player is told what Find tells a player.
+  if (p === "/api/homebrew/by-creator") {
+    if (req.method !== "GET") { res.setHeader("Allow", "GET"); return v1Error(res, 405, "METHOD_NOT_ALLOWED", "Use GET."); }
+    if (PROTECTED ? (principalOf(req) || {}).role !== "dm" : dmIsGuarded() && url.searchParams.get("role") === "dm" && !mapDM(req)) url.searchParams.delete("role");
+    try {
+      const role = url.searchParams.get("role") === "dm" ? "dm" : "player", cat = rulesCatalog(), makers = new Map();
+      for (const o of RulesCatalog.KINDS.flatMap(k => cat.list(k, { role }))) {
+        if (o.source !== "homebrew" || (role !== "dm" && (o.kind === "ability" || o.dmOnly))) continue;
+        const by = typeof o.by === "string" ? o.by : ""; if (!makers.has(by)) makers.set(by, { creator: by, entries: [] });
+        makers.get(by).entries.push({ key: o.id, kind: o.kind, name: o.name, ...(o.dmOnly ? { dmOnly: true } : {}) });
+      }
+      return v1Json(res, 200, { role, creators: [...makers.values()].sort((a, b) => (!a.creator) - (!b.creator) || a.creator.localeCompare(b.creator)) });
+    } catch (e) { console.error(e); return v1Error(res, 500, "SERVER", "The homebrew of this game could not be read."); }
+  }
   if (p === "/api/homebrew-pictures") {
     if (req.method !== "GET") { res.setHeader("Allow", "GET"); return v1Error(res, 405, "METHOD_NOT_ALLOWED", "Use GET."); }
     try { return v1Json(res, 200, homebrewPicturesRoute(url.searchParams, mapDM(req))); } catch (e) { console.error(e); return v1Error(res, 500, "SERVER", "The pictures could not be looked up."); }
@@ -16124,8 +16139,42 @@ function homebrewBuilderRoute(req, res, url, p) {
     const key = (url.searchParams.get("key") || "").slice(0, 300), card = await homebrewLibrary.card({ release: url.searchParams.get("release") || "", key, gameId: GAME_ID, who });
     return json(200, { ...card, pictures: homebrewPictures.of(key) });
   });
+  // What this DM made or brought in, each with the name it is filed under (shelf), and the names that have nothing under them yet: the page's one list.
+  if (p === "/api/homebrew-builder/own") return req.method !== "GET" ? only("GET") : answer(async () => json(200, { things: await builderLibrary.list({ filed: true, who }), shelves: await homebrewShelves.of(who), ...(PROTECTED ? { sharing: true } : {}) }));
+  // one of them as a card, in the shape of a creator's entry (creators/entry), so that both read alike
+  if (p === "/api/homebrew-builder/own/entry") return req.method !== "GET" ? only("GET") : answer(async () => {
+    const t = await builderLibrary.get(url.searchParams.get("kind") || "", url.searchParams.get("id") || "", who), shelf = (t.own && t.own.shelf) || "", text = typeof t.data.text === "string" ? t.data.text : "";
+    const option = HomebrewKinds.optionOf({ kind: t.kind, id: t.id, name: t.name, dmOnly: t.dmOnly, data: t.data }), monster = t.kind === "monster" && HomebrewKinds.creatureOf({ name: t.name, data: t.data }), o = t.origin;
+    const from = t.keeper ? "Shared by " + t.keeper : !o ? "" : o.source === "srd-5-1" ? "A copy from the free rules" : o.source === "shared on this server" ? "A copy of " + o.author + "'s" : "From " + [o.source, o.author && o.author !== o.source ? "by " + o.author : ""].filter(Boolean).join(", ");
+    return json(200, { kind: t.kind, id: t.id, name: t.name, rev: t.rev, creator: shelf || "Your homebrew", ...(shelf ? { shelf } : {}), dmOnly: !!t.dmOnly, ...(from ? { from } : {}), ...(option ? { option } : { page: (monster && monster.note) || text }), pictures: homebrewPictures.byPost(text || String((t.data.source && t.data.source.attribution) || ""), t.name) });
+  });
+  // A name to file things under that has nothing under it yet ("+ Add new" on the page). One with things needs no row here: they name it themselves.
+  if (p === "/api/homebrew-builder/shelves") {
+    if (req.method === "DELETE") return answer(async () => json(200, { shelves: await homebrewShelves.drop(who, url.searchParams.get("name") || "") }));
+    return post(async ({ name }) => {
+      const n = BuilderLibrary.line(name, BuilderLibrary.SHELF);
+      if (!n || n.toLowerCase() === "your homebrew") throw builderRefusal(400, "NAME_NEEDED", "Give the new creator or collection a name.");
+      return json(201, { name: n, shelves: await homebrewShelves.add(who, n) });
+    });
+  }
   return v1Error(res, 404, "NOT_FOUND", "Not found.");
 }
+// The names of /api/homebrew-builder/shelves, by whose they are. They are kept where the things are, in the builders' library, as records of a
+// kind of their own ("shelf") that no builder lists: a name is its DM's alone.
+const shelfLibrary = BuilderLibrary.create({ store: builderStore, kinds: { shelf: { check: ({ name }) => ({ name: BuilderLibrary.line(name, BuilderLibrary.SHELF), data: {}, findings: [] }) } }, nameOf: keeperName });
+const homebrewShelves = (() => {
+  const MOST = 200, mine = async who => (await shelfLibrary.list({ who })).filter(t => !t.keeper);
+  const of = async who => (await mine(who)).map(t => t.name).sort((a, b) => a.localeCompare(b));
+  return {
+    of,
+    async add(who, name) {
+      const had = await mine(who); if (had.some(t => t.name.toLowerCase() === name.toLowerCase())) return of(who);
+      if (had.length >= MOST) throw builderRefusal(507, "LIBRARY_FULL", "There are " + MOST + " names already. Remove one first.");
+      await shelfLibrary.create([{ kind: "shelf", name, data: {} }], { who }); return of(who);
+    },
+    async drop(who, name) { for (const t of (await mine(who)).filter(t => t.name === name)) await shelfLibrary.remove("shelf", t.id, t.rev, who); return of(who); }
+  };
+})();
 
 // ----- managing the library (docs/dm-dashboard.md, Managing the library): what a saved game holds; rename, duplicate and delete a
 // saved game or a campaign -----

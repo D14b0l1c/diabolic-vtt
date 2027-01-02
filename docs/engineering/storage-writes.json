@@ -77,6 +77,7 @@
     "POST /api/homebrew-builder/table": ["builder-look"],
     "POST /api/homebrew-builder/file": ["builder-look"],
     "POST /api/homebrew-builder/bring": ["builder-keep"],
+    "POST /api/homebrew-builder/shelves": ["builder-keep"],
     "POST /api/builder/sharing": ["builder-keep"],
     "POST /api/builder/{kind}": ["builder-keep"],
     "POST /api/builder/{kind}/{id}": ["builder-keep"],
