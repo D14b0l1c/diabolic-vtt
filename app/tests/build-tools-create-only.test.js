@@ -4,7 +4,7 @@ const test = require("node:test"), assert = require("node:assert/strict"), fs = 
 const read = f => fs.readFileSync(path.join(__dirname, "..", "client", f), "utf8");
 
 test("the page starts without building tools and the style hides every one of them", () => {
-  assert.match(read("index.html"), /<body class="no-build">/);
+  assert.match(read("index.html"), /<body class="no-build ui-new">/);
   const rule = read("style.css").split("\n").find(l => l.startsWith("body.no-build"));
   const ids = rule.match(/#[A-Za-z]+/g);
   for (const id of ["dmModeBuild", "mapMode", "mapManage", "gridRowSquares", "gridRowLines", "gridAlignment", "mapEditor", "mapSetups", "mapUploadBox", "formRegionTools", "mapMaterials"])
