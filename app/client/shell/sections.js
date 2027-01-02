@@ -177,7 +177,8 @@
     const parts = [home, play, create, library, settings];
 
     frame.main.append(card, play, create, library, settings);
-    // Home is one block: in the card, under the banner and the join strip, its buttons and what goes on; the gear in its corner
+    // Home is one block: in the card, under the banner, its buttons and what goes on; the gear in its corner. The join strip
+    // (name, Join as Player, Join as DM) stays in the card and shows in Play
     dash.before(tileBox, home); card.prepend(gear);
     join.append(frame.root);
     // a builder's button follows that builder's own link: its address, and whether it is there at all
@@ -190,7 +191,7 @@
     function paint() {
       join.dataset.uiView = view;
       for (const p of parts) p.hidden = p.dataset.uiView !== view;
-      // the card: the join strip on Home and Play; in Create only while the dashboard is open, for its Create part
+      // the card: Home's block, and the join strip in Play; in Create only while the dashboard is open, for its Create part
       card.hidden = !(view === "home" || view === "play" || (view === "create" && !dash.hidden));
       create.querySelector("#uiCreateWays").hidden = !dash.hidden; // its links stay one press away: Back closes the dashboard
       for (const a of links) { if (a.getAttribute("href") === "#" + view) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); }
@@ -236,8 +237,10 @@
     for (const a of [...tiles, gear]) a.addEventListener("click", e => {
       const to = a.dataset.to || a.getAttribute("href");
       if (to === "campaigns") { e.preventDefault(); go("create", true); campaigns.click(); frame.main.focus(); }
-      else if (to.startsWith("#") && !isLink(to)) { e.preventDefault(); go(to.slice(1), true); frame.main.focus(); }
+      else if (to.startsWith("#") && !isLink(to)) { e.preventDefault(); go(to.slice(1), true); toName() || frame.main.focus(); }
     });
+    // Play is where a name is typed: the box has the keyboard as soon as Play is open, where it is shown
+    const toName = () => { const box = $("#name"); if (view !== "play" || !box || !dash.hidden || box.hidden) return false; box.focus(); return true; };
     // one step back: out of the dashboard where it was opened inside a section, else to Home
     const stepBack = () => { if (view === "home") return false; if (!dash.hidden && $("#dashBack")) { $("#dashBack").click(); if (view !== "home") { go(view); return true; } } go("home", true); frame.main.focus(); return true; };
     back.addEventListener("click", e => { e.preventDefault(); stepBack(); });
@@ -288,9 +291,12 @@
       latelyList.replaceChildren(...some.map(g => el("li", {}, el("span", { class: "ui-name", text: g.name }), el("span", { class: "hint ui-note", text: g.note }))));
       latelyBox.hidden = !some.length;
     }
-    go(win.location.search.includes("code=") ? "play" : viewOf(win.location.hash));
+    // a link that carries a join code, and a tab that joined with one, come straight to Play: the name and Join are one step
+    const joining = win.location.search.includes("code=") || !!kept();
+    go(joining && !win.location.hash ? "play" : viewOf(win.location.hash));
     fill();
-    return { go, fill, get view() { return view; } };
+    // shown: the frame calls it once the page is to be seen (a box that is not seen cannot take the keyboard)
+    return { go, fill, shown: () => joining && toName(), get view() { return view; } };
   }
   return Object.freeze({ ...pure, start });
 });

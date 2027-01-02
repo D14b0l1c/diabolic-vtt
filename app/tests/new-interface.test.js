@@ -38,8 +38,8 @@ test("nothing of a page shows before its screens are built, and the frame says w
   const Shell = require("../client/shell/shell.js");
   const page = () => { const had = []; return { had, doc: { body: { classList: { add: c => had.push(c) } } } }; };
   const order = [], ok = page();
-  Shell.start(ok.doc, { UiTable: { start: () => order.push("table") }, UiParts: {}, UiSections: { start: () => { order.push("sections:" + ok.had.length); return "built"; } } });
-  assert.deepEqual(order, ["table", "sections:0"], "built first"); assert.deepEqual(ok.had, ["ui-ready"], "then shown");
+  Shell.start(ok.doc, { UiTable: { start: () => order.push("table") }, UiParts: {}, UiSections: { start: () => { order.push("sections:" + ok.had.length); return { shown: () => order.push("shown:" + ok.had.length) }; } } });
+  assert.deepEqual(order, ["table", "sections:0", "shown:1"], "built first, then told that it shows"); assert.deepEqual(ok.had, ["ui-ready"], "then shown");
   const bad = page();
   assert.throws(() => Shell.start(bad.doc, { UiParts: {}, UiSections: { start: () => { throw new Error("no"); } } }), /no/);
   assert.deepEqual(bad.had, ["ui-ready"], "a page is never left blank");

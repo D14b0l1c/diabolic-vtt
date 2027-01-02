@@ -111,17 +111,19 @@ body.ui-new .ui-back[hidden] { display: none; }
    top and foot, never at its sides and never into the name; its shape is never changed. The page's own title is the banner. */
 body.ui-new #join[data-ui-view=home] .ui-body { padding: 0; }
 body.ui-new #join[data-ui-view=home] .ui-head { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-body.ui-new #join[data-ui-view=home] .card { position: relative; display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; margin: 0; border: 0; border-radius: 0; }
-/* The picture spans the window from edge to edge. Its sides and its top are always whole; where the window is too low for
-   all of it, only its foot is left out, never more than what lies under the name and the line below it. The fade into the card
-   begins under that line (a 4.8th of the width from the top), or lower where more of the picture shows. */
-body.ui-new #join[data-ui-view=home] .card .join-banner { flex: none; height: clamp(calc(100vw / 4.5), 46vh, calc(100vw / 3)); aspect-ratio: auto; object-fit: cover; object-position: center top; border-bottom: 0; mask-image: linear-gradient(to bottom, black max(72%, calc(100vw / 4.8)), transparent); }
-body.ui-new #join[data-ui-view=home] .card .join-strip { position: relative; width: 100%; margin: -20px 0 0; padding: 14px clamp(14px, 2vw, 48px); box-sizing: border-box; }
-body.ui-new #join .ui-tiles { flex: 1; display: grid; grid-template-columns: repeat(auto-fit, minmax(clamp(200px, 21vw, 520px), 1fr)); grid-auto-rows: minmax(clamp(76px, 10vh, 200px), 1fr); gap: clamp(10px, 1vw, 24px); padding: 4px clamp(14px, 2vw, 48px) 14px; }
+body.ui-new #join[data-ui-view=home] .card { --ui-need: calc(17rem); position: relative; display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; margin: 0; border: 0; border-radius: 0; }
+/* Home is the banner, the buttons and, when there is a game to go back to, the way back: a name is typed and a game joined in
+   Play. The whole picture shows, never cut: as wide as the window where the window is high enough for it and the buttons at
+   their smallest (--ui-need; more when the way back is shown), else smaller as a whole, in the middle. On a low window it
+   keeps three tenths of the height and the page scrolls. Only its last edge fades into the buttons. */
+body.ui-new #join[data-ui-view=home] .card:has(> .ui-home > div:not([hidden])) { --ui-need: calc(17rem + 6rem); }
+body.ui-new #join[data-ui-view=home] .card .join-banner { flex: none; align-self: center; width: auto; max-width: 100%; height: max(min(calc(100vw / 3), calc(100dvh - var(--ui-need))), min(calc(100vw / 3), 30dvh)); aspect-ratio: 3 / 1; object-fit: contain; border: 0; mask-image: linear-gradient(to bottom, black 95%, transparent); }
+body.ui-new #join[data-ui-view=home] .card :is(.join-strip, #joinMsg:empty) { display: none; }
+body.ui-new #join .ui-tiles { flex: 1; display: grid; grid-template-columns: repeat(auto-fit, minmax(clamp(200px, 21vw, 520px), 1fr)); grid-auto-rows: minmax(max(var(--target-player), 5.5rem), 1fr); gap: clamp(10px, 1vw, 24px); padding: 10px clamp(14px, 2vw, 48px) 14px; }
 body.ui-new #join:not([data-ui-view=home]) :is(.ui-tiles, .ui-gear), body.ui-new #join .card:has(> #playChoice:not([hidden])) .ui-tiles, body.ui-new #join .ui-tile[hidden] { display: none; }
 body.ui-new #join .ui-tile { display: flex; align-items: center; gap: clamp(12px, 1vw, 24px); padding: 10px clamp(14px, 1.2vw, 28px); text-align: left; text-decoration: none; background: var(--control); border: 1px solid var(--line); border-radius: var(--radius-card); }
 body.ui-new #join .ui-tile:hover, body.ui-new #join .ui-tile:focus-visible { border-color: var(--gold); background: var(--tint); }
-body.ui-new #join .ui-tile img { flex: none; width: clamp(40px, 3.4vw, 112px); height: clamp(40px, 3.4vw, 112px); border-radius: 50%; }
+body.ui-new #join .ui-tile img { flex: none; width: clamp(32px, min(3.4vw, 7vh), 112px); height: clamp(32px, min(3.4vw, 7vh), 112px); border-radius: 50%; }
 body.ui-new #join .ui-tile span { min-width: 0; }
 body.ui-new #join .ui-tile b { display: block; font-size: clamp(var(--fs-large), 1.3vw, calc(var(--fs-large) * 2.2)); color: var(--ink); }
 body.ui-new #join .ui-tile small { display: block; font-size: clamp(var(--fs-compact), 0.9vw, calc(var(--fs-compact) * 2)); color: var(--dim); overflow-wrap: anywhere; }
@@ -146,7 +148,7 @@ body.ui-new #join .ui-entry > p { margin: 6px 0; font-size: var(--fs-field); tex
 body.ui-new #join .ui-entry a { display: inline-flex; align-items: center; min-height: var(--target-player); color: var(--gold); }
 body.ui-new #join .ui-entry .ui-off { display: none; }
 body.ui-new #join .ui-entry:has(> p[hidden]) .ui-off { display: block; }
-body.ui-new .ui-main > .ui-moved { margin: 12px 0 0 !important; padding: 0 !important; }
+body.ui-new .ui-main > .ui-moved { max-width: none !important; margin: 12px 0 0 !important; padding: 0 !important; }
 /* the lists of the builders: rows of one look, as the shared list has them; the buttons of a row at its right */
 body.ui-new .ui-moved .ui-list-search { margin: 0 0 8px; }
 body.ui-new .ui-moved .ui-list-search input { flex: 1 1 220px; min-width: 0; max-width: 420px; }

@@ -8,10 +8,13 @@
   else { root.UiShell = factory(); root.UiShell.start(document, root); }
 })(typeof globalThis === "object" ? globalThis : this, function () {
   function start(doc, win) {
+    let built = null;
     try {
       if (win && win.UiTable) win.UiTable.start(doc, win);
-      return win && win.UiSections && win.UiParts ? win.UiSections.start(doc, win, win.UiParts) : null;
+      built = win && win.UiSections && win.UiParts ? win.UiSections.start(doc, win, win.UiParts) : null;
     } finally { doc.body.classList.add("ui-ready"); }
+    if (built && built.shown) built.shown();
+    return built;
   }
   return Object.freeze({ start });
 });

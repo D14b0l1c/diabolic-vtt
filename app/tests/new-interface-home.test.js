@@ -56,7 +56,7 @@ class El {
 const make = (tag, attrs = {}, ...inside) => { const e = new El(tag); for (const [k, v] of Object.entries(attrs)) { if (k === "text") e.text = v; else e.setAttribute(k, v); } e.append(...inside); return e; };
 
 // the first screen as index.html has it, as far as the sections read it; off: the builders that are switched off
-function page({ off = [], version = { version: "9.8.7" }, running = null } = {}) {
+function page({ off = [], version = { version: "9.8.7" }, running = null, search = "" } = {}) {
   const link = (id, href) => make("p", { class: "hint", id, ...(off.includes(id) ? { hidden: "" } : {}) }, make("a", { href, text: id }));
   const pressed = [];
   const dashboard = make("div", { id: "dashboard", hidden: "" }, make("button", { id: "dashBack" }), make("button", { "data-dash": "start" }), make("button", { "data-dash": "create" }),
@@ -67,7 +67,7 @@ function page({ off = [], version = { version: "9.8.7" }, running = null } = {})
   const join = make("div", { id: "join" }, card, link("toCharacters", "characters.html"), link("toMonsters", "monsters.html"), link("toHomebrew", "homebrew.html"), link("toMaps", "maps.html"));
   const body = make("body", {}, join), keys = [];
   const doc = { body, createElement: tag => new El(tag), querySelector: s => body.querySelector(s), querySelectorAll: s => body.querySelectorAll(s), addEventListener: (type, fn) => { if (type === "keydown") keys.push(fn); } };
-  const went = [], location = { hash: "", pathname: "/", search: "" }, put = how => (a, b, url) => { went.push(how + " " + url); location.hash = url; };
+  const went = [], location = { hash: "", pathname: "/", search }, put = how => (a, b, url) => { went.push(how + " " + url); location.hash = url; };
   const answers = { "/api/games/running": running || { id: "main", name: "Diabolic VTT" }, "/api/games": { games: [] }, "/api/auth/session": { mode: "trusted" }, "/api/version": version };
   const win = { location, history: { pushState: put("push"), replaceState: put("replace") }, addEventListener() {}, MutationObserver: class { observe() {} disconnect() {} },
     localStorage: { getItem: () => null, setItem() {} }, sessionStorage: { getItem: () => null }, getComputedStyle: () => ({ display: "block" }), setTimeout: () => 0, clearTimeout() {},
@@ -123,6 +123,8 @@ test("a button of Home opens its section, and Back, Esc and the gear work", () =
     p.use(() => p.join.querySelector("#uiBack").click());
     assert.equal(p.view(), "home", "Back from " + view);
   }
+  // Play is where a name is typed: the box has the keyboard when Play opens
+  p.use(() => p.tile("Play").click()); assert.equal(El.focused.getAttribute("id"), "name"); p.use(() => p.join.querySelector("#uiBack").click());
   assert.ok(p.went.includes("push #play") && p.went.includes("push #home"), "a person's step is one the browser's Back takes back: " + p.went.join(", "));
   p.use(() => p.join.querySelector("#uiGear").click());
   assert.equal(p.view(), "settings");
@@ -149,4 +151,11 @@ test("a builder that is switched off has no button on Home", () => {
   const p = built({ off: ["toMaps", "toMonsters"] });
   assert.deepEqual(p.join.querySelectorAll(".ui-tile").filter(a => a.hidden).map(a => a.querySelector("b").textContent), ["Maps", "Monsters"]);
   assert.equal(p.tile("Characters").hidden, false);
+});
+
+test("a link with a join code opens Play at once, with the keyboard in the name box; without one Home shows", () => {
+  const p = built({ search: "?code=ABC234" });
+  assert.equal(p.view(), "play"); p.use(() => p.sections.shown()); assert.equal(El.focused.getAttribute("id"), "name");
+  assert.equal(p.join.querySelector("#uiBack").hidden, false, "and Back leads to Home");
+  assert.equal(built().view(), "home");
 });
