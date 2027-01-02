@@ -115,6 +115,12 @@ test("each builder's page has the one main part and the title the frame takes, a
     assert.equal(html.split("<main").length, 2, page); assert.match(html, /<body[^>]*>\s*<main[^>]*>\s*<p>.*<\/p>\s*<h1>[^<]+<\/h1>/, page + ": a line of links, then the title");
   }
   assert.equal(Sections.fromBuilder("play"), "./#play");
+  // Back on a builder's page: one step back when the page before was this server's, else the link to Home is followed
+  assert.equal(Sections.cameFromHere("http://table.test/#home", "http://table.test"), true);
+  assert.equal(Sections.cameFromHere("http://table.test.evil.example/", "http://table.test"), false);
+  assert.equal(Sections.cameFromHere("", "http://table.test"), false);
+  assert.match(fs.readFileSync(path.join(__dirname, "..", "client", "shell", "sections.js"), "utf8"), /back: \{ href: fromBuilder\("home"\)/);
+  assert.doesNotMatch(fs.readFileSync(path.join(__dirname, "..", "client", "shell", "sections.js"), "utf8"), /label: "Create", href: fromBuilder\("create"\)/);
 });
 
 test("the builders' lists that the one search reads are there, with rows of the one kind", () => {

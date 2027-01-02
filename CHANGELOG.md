@@ -38,6 +38,7 @@ Campaign packs have their own versions and notes in their folders under `campaig
 
 ### Fixed
 
+- **Back on a builder's page** (Maps, Characters, Monsters, Homebrew) goes back to the screen it was opened from. It used to go to Create, also when the page was opened from Home.
 - **A backup downloads with the builders switched on** (`BUILDERS=1`): **Download** in the DM's Backups panel, `GET /api/v1/game/backups/{id}`, sent an answer no browser or program could read, so the saved game could not be taken off such a server that way. The backups themselves were whole, and making, listing and restoring them worked.
 - **A readied blow lands when the monster comes** (a monster that plays its own turn, and the DM's **play it**): a hero who took Ready is asked as soon as the monster's walk is what they waited for, and the monster's turn waits for the answer before it attacks. With no answer in the usual time for a reaction it goes on. Before, the monster walked, struck and ended its turn in one step, so the question came after its attacks, or never when the hero's own turn was next.
 - **Flames and holy light that answer a blow follow the monster's rules:** the flames of Fire Shield, the flames of Hellish Rebuke and a paladin's holy light now do to the summoned villain what any other fire or radiant damage does (fire keeps his wounds open, the light burns twice as hard while it is on him), and Fire Shield's flames and the holy light no longer burn a monster that takes no fire or radiant damage.

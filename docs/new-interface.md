@@ -40,7 +40,7 @@ There is no menu at the side: Home's buttons lead to every screen, and every oth
 goes one step back (out of the campaigns to Create, from a section to Home); Esc and the browser's Back do the same. The version
 stands at the foot of Home.
 
-The four builder pages get the same frame round them, with **Back to Create**; the page itself is
+The four builder pages get the same frame round them, with **Back**, which goes one step back to the screen the page was opened from (Home or Create) and otherwise to Home; the page itself is
 moved whole and works as before. Their lists get one look, a row for each thing with its buttons at
 the right, and one **Search by name** over the heroes, maps and monsters (Homebrew keeps the search it has). The editors
 are the present forms; in the monster and homebrew editors the buttons that save or leave stay at the foot of the screen

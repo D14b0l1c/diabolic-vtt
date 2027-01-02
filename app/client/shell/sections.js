@@ -78,15 +78,17 @@
   const LISTS = ".ch-list, #chList, #mlRows", OWN_SEARCH = "#hbSearch";
   // A row of the saved games, from the words the dashboard writes ("name · campaign · open now"): whether it is the open one.
   const gameMark = line => ({ open: /· open now$/.test(String(line || "").trim()) });
-  const pure = { SECTIONS, CREATE, TILES, versionLine, LISTS, gameMark, fromBuilder, viewOf, dashView, continueLine, straightIn, lately, localDay, tvLink, tvWants, tvSignIn };
+  // whether the page before this one was a page of this server: then Back is one step back in the browser's own history
+  const cameFromHere = (referrer, origin) => !!origin && String(referrer || "").startsWith(origin + "/");
+  const pure = { SECTIONS, CREATE, TILES, versionLine, LISTS, gameMark, fromBuilder, cameFromHere, viewOf, dashView, continueLine, straightIn, lately, localDay, tvLink, tvWants, tvSignIn };
   if (typeof document === "undefined") return Object.freeze(pure);
 
-  // A builder's page (characters, maps, monsters, homebrew): the same section menu round it, Create marked, and a way back to
-  // Create. The page itself is moved whole; its own first line of links and its title are stood for by the frame's.
+  // A builder's page (characters, maps, monsters, homebrew): the same frame round it, and Back: one step back to the screen
+  // it was opened from (Home or Create), and to Home when it was opened some other way. The page itself is moved whole; its own first line of links and its title are stood for by the frame's.
   function builderPage(doc, Parts) {
     const page = doc.querySelector("body > main"), title = page && page.querySelector("h1");
     if (!page || !title) return null;
-    const frame = Parts.pageFrame({ title: title.textContent, current: "create", back: { label: "Create", href: fromBuilder("create") }, sections: SECTIONS.map(([id, label]) => ({ id, label, href: fromBuilder(id) })) });
+    const frame = Parts.pageFrame({ title: title.textContent, current: "create", back: { href: fromBuilder("home"), on: { click: e => { const win = doc.defaultView; if (win && cameFromHere(doc.referrer, win.location.origin) && win.history.length > 1) { e.preventDefault(); win.history.back(); } } } }, sections: SECTIONS.map(([id, label]) => ({ id, label, href: fromBuilder(id) })) });
     page.before(frame.root); page.setAttribute("role", "presentation"); page.classList.add("ui-moved"); frame.main.append(page);
     return { frame, search: listSearch(doc, page, Parts) };
   }

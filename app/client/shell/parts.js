@@ -86,7 +86,7 @@
     const root = el("div", { class: "ui-page" },
       el("a", { class: "ui-skip", href: "#" + main.id, text: "Go to the page itself", on: { click: e => { e.preventDefault(); main.focus(); } } }),
       el("nav", { class: "ui-sections", "aria-label": "Sections" }, links),
-      el("div", { class: "ui-body" }, el("header", { class: "ui-head" }, back && el("a", { class: "ui-back", href: back.href, text: "Back to " + back.label }),
+      el("div", { class: "ui-body" }, el("header", { class: "ui-head" }, back && el("a", { class: "ui-back", href: back.href, text: back.label ? "Back to " + back.label : "Back", on: back.on }),
         el("h1", { text: title }), el("div", { class: "ui-row" }, actions)), said.root, main));
     return { root, main, say: said.say };
   }
