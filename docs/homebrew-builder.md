@@ -25,6 +25,22 @@ since, is added beside the one you have.
 
 Pictures and maps are not for this page ([maps from a file](map-import.md)). A ZIP goes into a game, in [the Homebrew panel](workshop.md).
 
+## Installed homebrew, by creator
+
+Above **Your homebrew** the page lists what [the Workshop](workshop.md) has installed on this server, such as the
+[community homebrew](../homebrew/README.md), under the name of who made it. Each creator has a section with the link their collection gives, and
+their entries by kind: items, spells, creatures, species, subclasses and the rest. Search by name or creator, or choose one kind. Open an entry to
+read it: its words are shown as the creator wrote them, with the creator's own cards and art, who made them and the original post. Nothing is
+changed here, and the list is for the DM.
+
+An installed collection needs no button to be used: it is in [every game](workshop.md#in-every-game) already, unless a game's DM chose "not in this
+game". At the table its entries are in **Find** and in the lists of the hero builder under the creator's name, and its creatures are in the DM's
+monster list. The section says whether the game that is open now has it.
+
+A collection that is in the `homebrew` folder and is not installed is named below the list, with how to install it: in a game, as the DM, open
+**Characters**, then **Homebrew**, choose the creator's `collection.json` and press **Install**. A server that installs nothing (`WORKSHOP=1` and
+`WORKSHOP_STORE=1` are not both set) says so, and names the two switches.
+
 ## Your homebrew
 
 Each thing can be opened, renamed, copied, saved as a file, added to a campaign or a game, and deleted. Tick several to do it with all of them.
@@ -67,6 +83,6 @@ who stands on a map when the campaign is saved is there when a game starts, with
 ## For developers
 
 The library itself is shared with the other builders ([the builders' library](builder-library.md), `/api/builder`). `engine/homebrew-builder.js` checks, copies the
-originals, and reads and makes files; its routes are in [the API](api.md#the-homebrew-builder). `client/homebrew-page.js` is the page. The import
+originals, and reads and makes files; its routes are in [the API](api.md#the-homebrew-builder). `client/homebrew-page.js` is the page, with its list of installed homebrew (`GET /api/homebrew-builder/creators` and `.../creators/entry`, read only). The import
 is the Homebrew panel's (`client/workshop.js`) with a `library` in place of the Workshop's routes. A game keeps what was added in
 `builderEntries` of its saved state, and every entry is checked again when it is read.

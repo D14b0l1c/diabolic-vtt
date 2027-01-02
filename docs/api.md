@@ -246,6 +246,8 @@ In a game started from the dashboard, `POST /api/action` takes actions only from
 | POST | `/api/homebrew-builder/table` | DM | `{text, kind?, weight?}`: a CSV table | 200 `{entries, notes, head}`, or `{asks, kinds}` when `kind` or `weight` (`lb`, `kg`) must be said; 422 |
 | POST | `/api/homebrew-builder/bring` | DM | `{entries, head?}` | 201 `{things: [{kind, id, name}], there: [{kind, id, name}]}`: `things` are kept in the library with new ids, `there` the asker's own that were the same already and are not kept again (200 when that is all of them); 422 `NOT_USABLE` when one has an error, and nothing is kept |
 | POST | `/api/homebrew-builder/file` | DM | `{things: [{kind, id}], title?, author?, share?}` | 200 `{name, pack, added, ask}`: a homebrew file, what went along, and whose work may not be passed on unasked; 404, 409 `MISSING_PART` |
+| GET | `/api/homebrew-builder/creators` | DM | - | 200 `{store, creators, beside}`: what the Workshop has installed, by who made it. `creators` is as `GET /api/v1/workshop/browse` answers it for the game that is open: `[{creator, links, collections: [{id, version, release, inGame, entries: [{key, kind, name, dmOnly}]}]}]`. `beside`: `[{creator, link, entries}]`, whose collection is in the `homebrew` folder and is not installed. `store` is false on a server that installs nothing (`WORKSHOP=1` and `WORKSHOP_STORE=1` are not both set); `creators` is then empty |
+| GET | `/api/homebrew-builder/creators/entry` | DM | `?release=&key=` | 200 one entry as `GET /api/v1/workshop/browse/entry` answers it, and `pictures`: the creator's pictures of it `{name, by, page?, post?, credit, pictures: [address]}`, or null; 404 `NOT_FOUND` |
 
 ### Campaign Creator and campaign packages (JSON)
 

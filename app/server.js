@@ -16112,6 +16112,18 @@ function homebrewBuilderRoute(req, res, url, p) {
     const chosen = []; for (const t of things) chosen.push(await builderLibrary.get(String(t && t.kind), String(t && t.id), who));
     const { things: all, added } = await HomebrewBuilder.whole(chosen, inBuilders(who)); return json(200, { ...HomebrewBuilder.file(all, { title, author, share: share === true }), added });
   });
+  // What the Workshop has installed, by who made it, for the page's own list (docs/homebrew-builder.md, "Installed homebrew, by creator"): read only.
+  // creators: as GET /api/v1/workshop/browse answers them, for the game that is open. beside: whose collection is in the homebrew folder and is not installed.
+  const told = act => answer(async () => { try { return await act(); } catch (e) { if (!(e instanceof WorkshopLibrary.LibraryError)) throw e; return json(e.status, { error: { code: e.code, message: e.message } }); } });
+  if (p === "/api/homebrew-builder/creators") return req.method !== "GET" ? only("GET") : told(async () => {
+    const creators = homebrewLibrary ? await homebrewLibrary.browse({ ruleset: Rulesets.DEFAULT, gameId: GAME_ID, who }) : [], have = new Set(creators.map(c => c.creator));
+    return json(200, { store: !!homebrewLibrary, creators, beside: homebrewPictures.creators().filter(c => !have.has(c.creator)) });
+  });
+  // one entry as it is read in the game, with its creator's pictures
+  if (p === "/api/homebrew-builder/creators/entry") return req.method !== "GET" ? only("GET") : !homebrewLibrary ? v1Error(res, 404, "NOT_FOUND", "This server installs no collections (WORKSHOP_STORE is off).") : told(async () => {
+    const key = (url.searchParams.get("key") || "").slice(0, 300), card = await homebrewLibrary.card({ release: url.searchParams.get("release") || "", key, gameId: GAME_ID, who });
+    return json(200, { ...card, pictures: homebrewPictures.of(key) });
+  });
   return v1Error(res, 404, "NOT_FOUND", "Not found.");
 }
 

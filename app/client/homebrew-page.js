@@ -4,6 +4,13 @@
 // those of engine/homebrew-fields.js. The parts without a page are for tests:
 //   boxes(raw, findings, typed, wrong)   the form's boxes: what a kind needs first, the rest folded
 //   filled(raw, findings, answers)       { raw, wrong }: the thing with the answers in it. A field it cannot do without must be there
+// Above "Your homebrew" the page lists what the Workshop has installed, by who made it ("Installed homebrew, by creator"): the creator's link, the
+// entries by kind, a search, and each entry's own words and pictures as they are kept. Nothing is changed there. The server: GET
+// /api/homebrew-builder/creators and .../creators/entry. Its parts without a page, under `creators`:
+//   listHtml(told)   the creators, each with its link, what a DM does with it, and its entries by kind
+//   noteHtml(told)   what is said about collections that are beside the server and not installed
+//   cardHtml(card)   one entry: what it is, its text as it is kept, its pictures with whose they are
+//   shows(entry, find, group)   whether a search and a chosen kind leave an entry in the list
 (function (root, factory) {
   if (typeof module === "object" && module.exports) module.exports = factory(require("../engine/homebrew-fields.js")); else { root.HomebrewPage = factory(root.HomebrewFields); root.HomebrewPage.start(root.document); }
 })(typeof globalThis === "object" ? globalThis : this, function (Fields) {
@@ -23,11 +30,67 @@
     const done = Fields.fill({ ...raw }, findings, Object.fromEntries(Object.entries(answers).filter(([p]) => !empty[p]))), { left, ...out } = done.raw;
     return { raw: out, wrong: { ...done.wrong, ...empty } };
   }
-  const pure = { boxes, filled, KINDS };
+  const esc = v => String(v ?? "").replace(/[&<>"']/g, x => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[x]);
+
+  // ---------- the installed homebrew, by creator ----------
+  const GROUPS = [["Items", ["item", "magic-item", "weapon", "armor"]], ["Spells", ["spell"]], ["Creatures", ["monster", "npc"]], ["Species", ["race"]], ["Classes", ["class"]], ["Subclasses", ["subclass"]], ["Feats", ["feat"]], ["Backgrounds", ["background"]], ["Other", null]];
+  const groupOf = kind => (GROUPS.find(([, kinds]) => !kinds || kinds.includes(kind)) || [])[0];
+  const web = u => (typeof u === "string" && /^https:\/\/[^\s<>"]+$/.test(u) ? u : ""), own = u => /^\/homebrew-pictures\/[a-z0-9-]+\/[a-z0-9-]+\.webp$/.test(String(u));
+  const link = (u, text = u) => (web(u) ? `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(text)}</a>` : "");
+  const count = (n, one, many) => n + " " + (n === 1 ? one : many), called = kind => Fields.called(kind);
+  const entriesOf = maker => maker.collections.flatMap(s => s.entries.map(e => ({ ...e, release: s.release })));
+  const shows = (e, find, group) => (!group || groupOf(e.kind) === group) && (!String(find).trim() || [e.name, e.creator].join(" ").toLowerCase().includes(String(find).trim().toLowerCase()));
+
+  // What a DM does with an installed collection today: it is in every game already, so there is nothing to press here.
+  const use = maker => maker.collections.some(s => s.inGame)
+    ? `It is in the game that is open now; every game has what is installed unless its DM switches it off there. At the table its entries are in <b>Find</b> and in the lists of the hero builder under this name: give an item, or add a spell, on a hero's sheet. Creatures are in the DM's monster list. <a href="/">Open the table</a>`
+    : `It is installed, but not in the game that is open now: its DM chose "not in this game". That is changed in the game, on the Characters tab, under <b>Homebrew</b>. <a href="/">Open the table</a>`;
+
+  function listHtml(told) {
+    return (told.creators || []).map(maker => {
+      const entries = entriesOf(maker).map(e => ({ ...e, creator: maker.creator })), versions = [...new Set(maker.collections.map(s => s.version))];
+      return `<section class="hbc-maker"><h3>${esc(maker.creator)} <small>${count(entries.length, "entry", "entries")} · version ${esc(versions.join(", "))}</small></h3>
+        ${maker.links.some(web) ? `<p class="hbc-links">${maker.links.map(u => link(u)).filter(Boolean).join(" · ")}</p>` : ""}<p class="hint">${use(maker)}</p>
+        ${GROUPS.map(([title]) => {
+          const some = entries.filter(e => groupOf(e.kind) === title).sort((a, b) => a.name.localeCompare(b.name));
+          return !some.length ? "" : `<details class="hbc-kind" data-group="${esc(title)}"><summary>${title} <small>${some.length}</small></summary>${some.map(e =>
+            `<details class="hbc-card" data-release="${esc(e.release)}" data-key="${esc(e.key)}" data-kind="${esc(e.kind)}" data-name="${esc(e.name)}" data-creator="${esc(e.creator)}"><summary><b>${esc(e.name)}</b> <small>${esc(called(e.kind))}${e.dmOnly ? " · only the DM sees it" : ""}</small></summary><div class="hbc-body"></div></details>`).join("")}</details>`;
+        }).join("")}</section>`;
+    }).join("");
+  }
+  // Collections that came with the server and are in no database yet: who they are by, and how they get here.
+  function noteHtml(told) {
+    const beside = (told.beside || []).filter(c => c && c.creator); if (!beside.length) return "";
+    const who = `<ul>${beside.map(c => `<li><b>${esc(c.creator)}</b>${web(c.link) ? " · " + link(c.link) : ""} · ${count(Number(c.entries) || 0, "entry", "entries")}</li>`).join("")}</ul>`;
+    const how = `in a game, as the DM, open the Characters tab, then <b>Homebrew</b>, choose the creator's <code>collection.json</code> from the <code>homebrew</code> folder and press <b>Install</b>. It is then in every game, and listed here.`;
+    return told.store ? `<p class="hint">Not installed yet. To install one, ${how}</p>${who}`
+      : `<p class="hint">Homebrew by these creators comes with Diabolic VTT, but this server installs no collections. Start it with <code>WORKSHOP=1</code> and <code>WORKSHOP_STORE=1</code> (with Docker: <code>DVTT_WORKSHOP=1</code> and <code>DVTT_WORKSHOP_STORE=1</code> in <code>.env</code>). Then, ${how}</p>${who}`;
+  }
+  const ord = n => n + (["th", "st", "nd", "rd"][n % 100 > 10 && n % 100 < 14 ? 0 : n % 10] || "th");
+  // What the rules lists say of an entry beside its text (as Find shows it in a game).
+  function facts(e) {
+    const signed = n => (n >= 0 ? "+" : "") + n, list = (t, v) => (Array.isArray(v) && v.length ? t + v.join(", ") : "");
+    return [e.kind === "spell" && (e.level ? ord(e.level) + "-level " + (e.school || "spell") : (e.school || "") + " cantrip"), e.kind === "spell" && list("", e.classes), e.castingTime && "Casting time: " + e.castingTime,
+      e.kind === "spell" && typeof e.range === "string" && "Range: " + e.range, list("Components: ", e.components), e.duration && "Duration: " + e.duration, typeof e.type === "string" && e.type, list("", e.rarity), e.attunement && "needs attunement", e.weaponKind, e.damage && e.damage + " " + (e.damageType || ""),
+      Array.isArray(e.range) && "range " + e.range.join("/") + " ft.", list("", e.properties), e.baseAc && "AC " + e.baseAc, e.abilityBonus && typeof e.abilityBonus === "object" && Object.entries(e.abilityBonus).map(([k, n]) => signed(n) + " " + k.toUpperCase()).join(", "), e.speed && "speed " + e.speed + " ft.", list("traits: ", e.traits), list("speaks ", e.languages), list("", e.skills), e.hitDie && "d" + e.hitDie + " hit die", typeof e.weight === "number" && e.weight + " lb."]
+      .filter(x => typeof x === "string" && x.trim());
+  }
+  function picturesHtml(set, name) {
+    const all = set && typeof set.by === "string" && set.by && Array.isArray(set.pictures) ? set.pictures.filter(own) : []; if (!all.length) return "";
+    return `<div class="hbp-row">${all.map((u, i) => `<a class="hbc-pic" href="${esc(u)}" target="_blank" rel="noopener" aria-label="${esc(`${name}, picture ${i + 1} of ${all.length}`)}"><img src="${esc(typeof ContentKey === "object" ? ContentKey.src(u) : u)}" alt="" loading="lazy"></a>`).join("")}</div><span class="hbp-by">By ${link(set.page, set.by) || esc(set.by)}${web(set.post) ? " · " + link(set.post, "Original post") : ""}</span>`;
+  }
+  // The words are the creator's: they are shown as they are kept, line for line.
+  function cardHtml(c) {
+    if (!c) return `<p class="hint">Reading...</p>`;
+    const o = c.option || null, text = String(o ? o.text || "" : c.page || ""), said = o ? facts(o) : [];
+    return `<p class="hint">${esc(called(c.kind))} by ${esc(c.creator)}</p>${said.length ? `<p>${esc(said.join(" · "))}</p>` : ""}${text ? `<div class="hbc-text">${esc(text)}</div>` : ""}` +
+      (c.credit && !text.includes(c.credit) ? `<p class="hint">${esc(c.credit)}</p>` : "") + (o && Array.isArray(o.manual) && o.manual.length ? `<p class="hint">Not worked out by the app: ${esc(o.manual.join("; "))}.</p>` : "") + picturesHtml(c.pictures, c.name);
+  }
+  const pure = { boxes, filled, KINDS, creators: { GROUPS, groupOf, listHtml, noteHtml, cardHtml, shows } };
   if (typeof document === "undefined") return { ...pure, start() {} };
 
   // ---------- the page ----------
-  const $ = q => document.querySelector(q), esc = v => String(v ?? "").replace(/[&<>"']/g, x => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[x]);
+  const $ = q => document.querySelector(q);
   const one = kind => Fields.called(kind).toLowerCase(), option = (v, t, now) => `<option value="${esc(v)}"${v === now ? " selected" : ""}>${esc(t)}</option>`, keyOf = t => t.kind + "/" + t.id;
   let things = [], sharing = false, ticked = new Set(), open = null, saving = null; // open: { raw, rev, origin, findings, typed, wrong, was }; saving: what goes in a file
   const say = text => { $("#hbMsg").textContent = text || ""; if (text) $("#hbMsg").scrollIntoView({ block: "nearest" }); };
@@ -62,6 +125,7 @@
   async function refresh() {
     const kinds = KINDS.map(([k]) => k).join(","); const got = await call("GET", "/api/builder?kinds=" + kinds); $("#hbKey").hidden = true; sharing = got.sharing === true; things = got.things.sort((a, b) => a.name.localeCompare(b.name));
     const there = new Set(things.map(keyOf)); ticked = new Set([...ticked].filter(k => there.has(k))); $("#hbAll").hidden = !!open; draw();
+    readCreators(); // what the Workshop has installed, by creator
   }
 
   // Lets the other DMs of this server use things, or no longer. What they cannot do without goes along only after a yes.
@@ -143,6 +207,40 @@
     const f = $("#hbNew"), kind = f.elements.kind.value, list = (await call("GET", "/api/homebrew-builder/originals/" + kind)).things; if (f.elements.kind.value !== kind) return;
     f.elements.from.innerHTML = option("", "an empty form", "") + (list.length ? `<optgroup label="A copy from the free rules">${list.map(o => option(o.id, o.name, "")).join("")}</optgroup>` : "");
   }
+  // ---------- the installed homebrew, by creator: on the page ----------
+  let box = null, told = null, asking = false; const cards = new Map(), get = path => call("GET", path);
+  function sift() {
+    const find = box.querySelector("#hbcSearch").value, group = box.querySelector("#hbcKind").value;
+    for (const x of box.querySelectorAll(".hbc-card")) x.hidden = !shows({ kind: x.dataset.kind, name: x.dataset.name, creator: x.dataset.creator }, find, group);
+    for (const x of box.querySelectorAll(".hbc-kind")) { x.hidden = !x.querySelector(".hbc-card:not([hidden])"); if (find.trim() && !x.hidden) x.open = true; }
+    for (const x of box.querySelectorAll(".hbc-maker")) x.hidden = !x.querySelector(".hbc-card:not([hidden])");
+    box.querySelector("#hbcNone").hidden = !told.creators.length || !!box.querySelector(".hbc-maker:not([hidden])");
+  }
+  function drawCreators() {
+    const all = told.creators.flatMap(entriesOf), note = noteHtml(told); box.hidden = !all.length && !note; if (box.hidden) return;
+    box.innerHTML = `<h2>Installed homebrew, by creator</h2>` + (!told.creators.length ? "" : `<p class="hint">What is installed on this server, under the name of who made it. Open an entry to read it. Nothing is changed here.</p>
+      <div class="ch-top"><input id="hbcSearch" type="search" placeholder="Search by name or creator" aria-label="Search the installed homebrew by name or creator" autocomplete="off">
+      <select id="hbcKind" aria-label="Show"><option value="">Everything (${all.length})</option>${GROUPS.map(([t]) => [t, all.filter(e => groupOf(e.kind) === t).length]).filter(([, n]) => n).map(([t, n]) => `<option value="${esc(t)}">${t} (${n})</option>`).join("")}</select></div>
+      <p id="hbcNone" class="hint" hidden>Nothing here is called that.</p>${listHtml(told)}`) + note;
+    if (told.creators.length) { box.querySelector("#hbcSearch").oninput = sift; box.querySelector("#hbcKind").onchange = sift; }
+  }
+  // Asked once the DM is known, and again only while nothing has been told yet.
+  async function readCreators() {
+    if (!box || told || asking) return; asking = true;
+    try { const got = await get("/api/homebrew-builder/creators"); told = { store: got.store === true, creators: Array.isArray(got.creators) ? got.creators : [], beside: Array.isArray(got.beside) ? got.beside : [] }; drawCreators(); } catch { /* the page's own list says what is wrong */ } finally { asking = false; }
+  }
+  function startCreators(doc) {
+    const all = doc.getElementById("hbAll"), find = all && doc.getElementById("hbFind"); if (!all || !find || doc.getElementById("hbCreators")) return;
+    box = doc.createElement("section"); box.id = "hbCreators"; box.hidden = true;
+    const title = find.previousElementSibling; all.insertBefore(box, title && title.tagName === "H2" ? title : find);
+    box.addEventListener("toggle", e => {
+      const d = e.target; if (!d.classList || !d.classList.contains("hbc-card") || !d.open) return;
+      const out = d.querySelector(".hbc-body"), at = d.dataset.release + " " + d.dataset.key; if (out.innerHTML && !out.dataset.failed) return;
+      delete out.dataset.failed; out.innerHTML = cardHtml(null);
+      if (!cards.has(at)) cards.set(at, get("/api/homebrew-builder/creators/entry?release=" + encodeURIComponent(d.dataset.release) + "&key=" + encodeURIComponent(d.dataset.key)));
+      cards.get(at).then(card => { out.innerHTML = cardHtml(card); }, x => { cards.delete(at); out.innerHTML = `<p class="bad">${esc(x.message)}</p>`; out.dataset.failed = "1"; }); // (asked again when it is opened again)
+    }, true);
+  }
   const guard = act => (...a) => { Promise.resolve().then(() => act(...a)).catch(e => { if (!e.status) console.error(e); say(e.message); }); };
   function start(doc) {
     if (!doc || !doc.getElementById("homebrew")) return;
@@ -167,6 +265,7 @@
       check: async pack => (await post(HB + "check", { entries: pack.entries, source: pack.source })).things, open: file => post(HB + "open", { file }), table: (text, answers) => post(HB + "table", { text, ...answers }),
       bring: async (entries, head) => { const r = await post(HB + "bring", { entries, head }); await refresh(); return r; }
     } });
+    startCreators(doc);
     const begin = guard(async () => { try { await refresh(); } catch (e) { $("#hbKey").hidden = e.code !== "DM_REQUIRED"; throw e; } say(""); await originals(); });
     $("#hbKey").addEventListener("submit", e => { e.preventDefault(); try { sessionStorage.setItem("dvtt-dm-key", $("#hbKey input").value); } catch {} begin(); });
     begin();

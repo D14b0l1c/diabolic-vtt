@@ -82,7 +82,7 @@ const PLAY_ROUTES = [
   "GET /api/builder", "POST /api/builder/sharing", "GET+POST /api/builder/{kind}", "GET+PUT+DELETE /api/builder/{kind}/{id}", "POST /api/builder/{kind}/{id}/copy",
   "POST /api/builder/{kind}/{id}/add", "GET /api/homebrew-builder/originals/{kind}", "GET /api/homebrew-builder/originals/{kind}/{id}",
   "POST /api/homebrew-builder/check", "POST /api/homebrew-builder/open", "POST /api/homebrew-builder/table",
-  "POST /api/homebrew-builder/bring", "POST /api/homebrew-builder/file",
+  "POST /api/homebrew-builder/bring", "POST /api/homebrew-builder/file", "GET /api/homebrew-builder/creators", "GET /api/homebrew-builder/creators/entry",
   // the Workshop has a switch of its own (WORKSHOP), and is off without it
   "GET /api/v1/workshop/capabilities", "POST /api/v1/workshop/imports", "GET+DELETE /api/v1/workshop/imports/{id}",
   "PUT /api/v1/workshop/imports/{id}/file", "PUT /api/v1/workshop/imports/{id}/mapping", "GET /api/v1/workshop/imports/{id}/entries",

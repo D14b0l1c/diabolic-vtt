@@ -13,3 +13,9 @@ body.homebrew { display: block; height: auto; min-height: 100vh; overflow: auto;
 #hbFile label { display: block; margin: 8px 0; } #hbFile input:not([type=checkbox]) { width: 100%; } #hbForm h2 { overflow-wrap: anywhere; }
 #hbForm .hb-save { position: sticky; bottom: 0; padding: 10px 0; background: var(--bg); }
 #toast { position: fixed; top: auto; bottom: 80px; transform: translateX(-50%); font-size: var(--fs-body); text-align: center; }
+/* installed homebrew, by creator (homebrew-page.js) */
+#hbCreators { margin: 0 0 18px; } #hbCreators .hbc-maker { padding: 12px; margin: 0 0 10px; border: 1px solid var(--line); border-radius: 10px; } #hbCreators h3 { margin: 0 0 6px; overflow-wrap: anywhere; }
+#hbCreators h3 small, #hbCreators summary small { font-weight: normal; color: var(--dim); } #hbCreators .hbc-links { margin: 0 0 6px; overflow-wrap: anywhere; } #hbCreators summary { min-height: 32px; cursor: pointer; overflow-wrap: anywhere; }
+#hbCreators .hbc-kind { margin: 6px 0; } #hbCreators .hbc-card { margin: 0 0 0 14px; padding: 2px 0; border-bottom: 1px solid var(--line); } #hbCreators .hbc-body { padding: 4px 0 10px; }
+#hbCreators .hbc-text { white-space: pre-wrap; overflow-wrap: anywhere; margin: 6px 0; } #hbCreators .hbc-pic img { display: block; height: 140px; width: auto; max-width: 100%; border-radius: 3px; }
+#hbcSearch { flex: 2 1 200px; min-width: 0; } #hbcKind { flex: 1 1 140px; min-width: 0; }

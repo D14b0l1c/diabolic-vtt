@@ -21,6 +21,7 @@ Campaign packs have their own versions and notes in their folders under `campaig
 
 ### Added
 
+- **The Homebrew page lists installed homebrew by creator** ([how](docs/homebrew-builder.md#installed-homebrew-by-creator)): above Your homebrew, a section for each creator with their link and their items, spells, creatures and the rest by kind. Search by name or creator, and open an entry to read it as the creator wrote it, with their cards and art. It used to be listed only inside a game, in the Homebrew panel.
 - **An address without a port number** ([how](docs/networking.md#without-a-port-number-optional)): started with the extra file `docker-compose.port-80.yml`, the game also answers on the standard web port, so `http://localhost` and the computer's own address open it. The address with `:30000` keeps working, and nothing changes for a game started without the file.
 - **Installed homebrew is in every game** ([guide](docs/workshop.md#in-every-game)): nobody has to press a button. A DM can still switch a collection off for a game.
 - **Homebrew goes by its creator's name:** the lists, search, cards and the monster list (one group for each creator) say whose it is, and **Browse by creator** in the Homebrew panel shows what each one made. What was made in the builders keeps its label.

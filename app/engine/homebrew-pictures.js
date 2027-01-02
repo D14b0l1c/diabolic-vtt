@@ -6,10 +6,11 @@
 //   <folder>/<creator>/original-cards/<entry id>-<n>.webp        the cards of an entry
 //   <folder>/<creator>/original-cards/<entry id>-art-<n>.webp    its art alone, shown first
 //
-// create({ dir, warn }) -> { of(key), byPost(text, name), at(url) }
+// create({ dir, warn }) -> { of(key), byPost(text, name), at(url), creators() }
 //   of        what belongs to an entry's key ("hb-<source id>:<kind>:<id>")
 //   byPost    the same for a copy of an entry under another key: every entry names its original post at its end
 //   at        a picture by its address: { file, name, credit }, or null
+//   creators  whose collection is in the folder, with or without pictures: [{ creator, link, entries }], as each collection.json says it
 // A set: { name, by, page?, post?, credit, pictures: [address] }
 "use strict";
 const fs = require("node:fs"), path = require("node:path"), Contract = require("./content-contract.js");
@@ -23,15 +24,17 @@ function create({ dir, warn = () => {} }) {
   let index = null; // read when the first picture is asked for, and kept
   function read() {
     if (index) return index;
-    index = { keys: new Map(), posts: new Map(), files: new Map() };
+    index = { keys: new Map(), posts: new Map(), files: new Map(), creators: [] };
     let folders = []; try { folders = fs.readdirSync(dir, { withFileTypes: true }).filter(d => d.isDirectory() && FOLDER.test(d.name)).map(d => d.name).sort(); } catch { return index; }
     for (const folder of folders) try { creator(folder); } catch (e) { warn(`The pictures in homebrew/${folder} are not shown: ${e.message}`); }
     return index;
   }
   function creator(folder) {
-    const cards = path.join(dir, folder, "original-cards"); if (!fs.existsSync(cards)) return;
-    const pack = JSON.parse(fs.readFileSync(path.join(dir, folder, "collection.json"), "utf8").replace(/^\ufeff/, "")), by = plain(pack.source && pack.source.author), space = Contract.namespaceOf(pack.source && pack.source.id);
-    if (!by || !space || !Array.isArray(pack.entries)) throw Error("its collection does not say who made it.");
+    const cards = path.join(dir, folder, "original-cards"), file = path.join(dir, folder, "collection.json"), drawn = fs.existsSync(cards); if (!drawn && !fs.existsSync(file)) return;
+    const pack = JSON.parse(fs.readFileSync(file, "utf8").replace(/^\ufeff/, "")), by = plain(pack.source && pack.source.author), space = Contract.namespaceOf(pack.source && pack.source.id);
+    if (!by || !space || !Array.isArray(pack.entries)) { if (!drawn) return; throw Error("its collection does not say who made it."); }
+    index.creators.push(Object.freeze({ creator: by, link: web(pack.source.url), entries: pack.entries.length }));
+    if (!drawn) return;
     const files = new Map();
     for (const f of fs.readdirSync(cards, { withFileTypes: true })) { const m = f.isFile() && FILE.exec(f.name); if (m) files.set(m[1], [...(files.get(m[1]) || []), { file: f.name, art: !!m[2], n: Number(m[3]) }]); }
     for (const e of pack.entries) {
@@ -49,6 +52,6 @@ function create({ dir, warn = () => {} }) {
     const post = postOf(text), all = (post && read().posts.get(post)) || [], same = plain(name).toLowerCase();
     return all.find(s => s.name.toLowerCase() === same) || (all.length === 1 ? all[0] : null);
   }
-  return Object.freeze({ of: key => read().keys.get(String(key)) || null, byPost, at: url => (typeof url === "string" && read().files.get(url)) || null });
+  return Object.freeze({ of: key => read().keys.get(String(key)) || null, byPost, at: url => (typeof url === "string" && read().files.get(url)) || null, creators: () => [...read().creators] });
 }
 module.exports = { create, BASE };

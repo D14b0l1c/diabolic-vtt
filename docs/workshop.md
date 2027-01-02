@@ -28,7 +28,7 @@ With the Workshop on, the DM has **Homebrew** on the Characters tab, under **Sav
 3. **Install** adds exactly the ticked entries. What is installed is in [every game](#in-every-game) at once.
 4. Under **Installed collections** you can choose another version for this game, or "not in this game", and press **Use these in this game**. You are asked first when
    a hero would lose something, and which one counts when two collections have the same entry.
-5. **Browse by creator** lists what is installed by who made it: items, spells, creatures, species, subclasses and the rest, with a search, a card for each entry and the creator's link when the file gives one. Nothing is changed there.
+5. **Browse by creator** lists what is installed by who made it: items, spells, creatures, species, subclasses and the rest, with a search, a card for each entry and the creator's link when the file gives one. Nothing is changed there. The [Homebrew Builder](homebrew-builder.md#installed-homebrew-by-creator) page has the same list, without a game being joined.
 
 ## What happens to a file
 
