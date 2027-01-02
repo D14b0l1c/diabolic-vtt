@@ -65,6 +65,7 @@
     ["dm", "settings.people", "#signIns"],
     ["dm", "settings.server", "#localAi"],
     ["both", "library.rules", "#booksBox"],
+    ["both", "library.homebrew", "#homebrewShelf"],
     // Map
     ["dm", "panel.map", "#maps #allHere #exitRow #finaleToggle #mapVisionStatus #mapVisionSwitch #mapVisionCheck #exitSealControls #roomLightPanel #mapForgetRow"],
     ["dm", "panel.build", "#mapChangeRow #mapMaterials #mapManage #gridRowSquares #gridRowLines #gridAlignment #formRegionTools #mapEditor #mapSetups [data-improv-dm=things]"],

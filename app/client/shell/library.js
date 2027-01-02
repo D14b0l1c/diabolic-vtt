@@ -1,6 +1,7 @@
 "use strict";
-// The Library section of the new interface (docs/new-interface.md): one entrance to the rules, the campaigns and what was made
-// with the builders, each as a list with a search and the filters its data allows. It reads what the server already tells
+// The Library section of the new interface (docs/new-interface.md): one entrance to the rules, the campaigns, what was made
+// with the builders and the homebrew by creator (client/homebrew-list.js, which is fetched when that is first shown), each as a
+// list with a search and the filters its data allows. It reads what the server already tells
 // (the rules catalog, the campaign library, the builders' library, the Map Builder's library) and changes nothing: a thing
 // is opened where it is made. Where the data has a source or a license, the row says it.
 (function (root, factory) {
@@ -8,7 +9,7 @@
 })(typeof globalThis === "object" ? globalThis : this, function () {
   const SRD = Object.freeze({ name: "System Reference Document 5.1", license: "CC BY 4.0", href: "/srd/SRD_CC_v5.1.pdf" });
   // the three lists, in the order of the buttons
-  const SHELVES = Object.freeze([["rules", "Rules"], ["campaigns", "Campaigns"], ["made", "Made here"]].map(Object.freeze));
+  const SHELVES = Object.freeze([["rules", "Rules"], ["campaigns", "Campaigns"], ["made", "Made here"], ["homebrew", "Homebrew"]].map(Object.freeze));
   // where a thing of the builders' library is made: the page that opens it
   const PAGE = Object.freeze({ monster: "monsters.html", map: "maps.html" });
   const pageOf = thing => (thing.kind === "monster" && thing.id ? PAGE.monster + "#" + encodeURIComponent(thing.id) : PAGE[thing.kind] || "homebrew.html");
@@ -71,10 +72,19 @@
     // made here
     const made = Parts.itemList({ label: "things made here", items: [], filters: [{ id: "kind", label: "Kind" }, { id: "source", label: "Source" }, { id: "license", label: "License" }], act: (a, item) => { if (a === "open" && item.href) win.location.href = item.href; }, empty: "Nothing yet. Make something in Create." });
     const madeBox = el("div", { "data-ui-shelf": "made", hidden: true }, el("p", { class: "hint", text: "Monsters, homebrew and maps made with the builders, kept on this server apart from every game. Opening one leads to its builder." }), made.root);
-    const boxes = { rules: rulesBox, campaigns: campaignsBox, made: madeBox };
+    // homebrew by creator: the one list of the Homebrew Builder's page, to read
+    const brewList = el("div", {}), brewBox = el("div", { "data-ui-shelf": "homebrew", hidden: true }, el("p", { class: "hint" }, "Homebrew under the name of who made it: what is installed on this server and what was made here. Open an entry to read it. Things are made and changed in the ", el("a", { href: "homebrew.html", text: "Homebrew Builder" }), "."), brewList);
+    let brew = null, brewAsked = null;
+    // the list's script and style are the page's own files, fetched once
+    const brewReady = () => brewAsked || (brewAsked = new Promise((done, failed) => {
+      if (win.HomebrewList) return done(win.HomebrewList);
+      doc.head.append(el("link", { rel: "stylesheet", href: "homebrew-list.css" }));
+      const s = el("script", { src: "homebrew-list.js" }); s.onload = () => (win.HomebrewList ? done(win.HomebrewList) : failed(Error())); s.onerror = () => failed(Error()); doc.head.append(s);
+    }).catch(e => { brewAsked = null; throw e; }));
+    const boxes = { rules: rulesBox, campaigns: campaignsBox, made: madeBox, homebrew: brewBox };
     let shelf = "rules";
     const picks = SHELVES.map(([id, label]) => button(label, () => choose(id), { "data-ui-shelf-pick": id, "aria-pressed": String(id === shelf) }));
-    into.replaceChildren(el("div", { class: "ui-row ui-shelves", role: "group", "aria-label": "What the Library shows" }, picks), say, rulesBox, campaignsBox, madeBox);
+    into.replaceChildren(el("div", { class: "ui-row ui-shelves", role: "group", "aria-label": "What the Library shows" }, picks), say, rulesBox, campaignsBox, madeBox, brewBox);
 
     async function readRules() {
       const kind = kindPick.value; if (!kind) return rules.set([]);
@@ -92,6 +102,10 @@
           if ([...kindPick.options].some(o => o.value === "spell")) kindPick.value = "spell"; // the longest list, and the one most looked up
         }
         return readRules();
+      }
+      if (shelf === "homebrew") {
+        try { const List = await brewReady(); brew = brew || List.mount(brewList, List.reader(win)); await brew.refresh(); } catch { say.textContent = refusal(0, "the homebrew"); }
+        return;
       }
       // a list the server refused is not shown as an empty one
       if (shelf === "campaigns") { const got = await ask("/api/library/campaigns"); say.textContent = got.out ? "" : refusal(got.status, "the campaigns"); campaigns.root.hidden = !got.out; return campaigns.set(campaignItems(Array.isArray(got.out) ? got.out : [])); }

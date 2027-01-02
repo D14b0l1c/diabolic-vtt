@@ -8,7 +8,7 @@
 })(typeof globalThis === "object" ? globalThis : this, function () {
   // the DM's two new tabs and the panels each takes, in order; a heading stands above a panel that has none of its own
   const TABS = Object.freeze([
-    { id: "library", label: "Library", panels: [["#booksBox", ""], ["#workshop", "Homebrew files and collections"]],
+    { id: "library", label: "Library", panels: [["#booksBox", ""], ["#homebrewShelf", ""], ["#workshop", "Homebrew files and collections"]],
       empty: "Rulebooks of this server and the Workshop's collections show here when the server has them. Campaigns, monsters, maps and homebrew are made in Create, on the first screen." },
     { id: "settings", label: "Settings", panels: [["#settingsBox", "This screen"], ["#gameBackups", "This game"], ["#signIns", "People and access"], ["#localAi", "The server"]], empty: "" }
   ].map(Object.freeze));
@@ -18,7 +18,7 @@
   const DESK = Object.freeze({ id: "scene", label: "Scene", panel: "#scene" });
   // a player's two new tabs: what was told and found, and what the party holds together; My hero keeps the hero alone
   const SEAT = Object.freeze([
-    { id: "journal", label: "Journal", panels: [["#playerJournal", ""], ["#playerGuide", ""], ["#howTo", ""], ["#booksBox", ""]], empty: "" },
+    { id: "journal", label: "Journal", panels: [["#playerJournal", ""], ["#playerGuide", ""], ["#howTo", ""], ["#booksBox", ""], ["#homebrewShelf", ""]], empty: "" },
     { id: "group", label: "Party", panels: [["#playerParty", ""]], empty: "" }
   ].map(Object.freeze));
   // The bar under a player's map: each button brings one part of the side panel into view. sec is a folded part of My hero by

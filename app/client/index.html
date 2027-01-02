@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="monster-library.css">
 <link rel="stylesheet" href="scaling.css">
 <link rel="stylesheet" href="import-gaps.css">
+<link rel="stylesheet" href="homebrew-list.css">
 <link rel="stylesheet" href="shell/shell.css">
 </head>
 <body class="no-build ui-new">
@@ -528,6 +529,11 @@
         <h3>Rulebooks</h3>
         <div id="books"></div>
       </section>
+      <section id="homebrewShelf">
+        <h3>Homebrew</h3>
+        <p class="hint">What this game can use, under the name of who made it.</p>
+        <button type="button" id="homebrewOpen">Homebrew by creator</button>
+      </section>
     </div>
 
     <div class="tab dm-only" data-tab="map">
@@ -974,6 +980,7 @@
 <script src="creator.js"></script>
 <script src="named-actions.js"></script>
 <script src="homebrew-pictures.js"></script>
+<script src="homebrew-list.js"></script>
 <script src="storage-notice.js"></script>
 <script src="app.js"></script>
 <script src="map-tab-mode.js"></script>

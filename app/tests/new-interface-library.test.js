@@ -110,7 +110,7 @@ test("the addresses Library and Settings ask are answered by the server as the p
 test("in a game the DM's Library and Settings tabs take what is about the library and the server out of Characters", () => {
   const html = file("index.html"), party = html.slice(html.indexOf('<div class="tab" data-tab="party">'), html.indexOf('<div class="tab dm-only" data-tab="map">'));
   assert.deepEqual(Table.TABS.map(t => [t.id, t.label]), [["library", "Library"], ["settings", "Settings"]]);
-  assert.deepEqual(Table.moved(), ["#booksBox", "#workshop", "#settingsBox", "#gameBackups", "#signIns", "#localAi"]);
+  assert.deepEqual(Table.moved(), ["#booksBox", "#homebrewShelf", "#workshop", "#settingsBox", "#gameBackups", "#signIns", "#localAi"]);
   for (const s of Table.moved()) assert.equal(html.split(`id="${s.slice(1)}"`).length, 2, s + " is in the page once, so it is moved whole");
   // nothing about the server stays behind: what is left in Characters with an id is about characters
   const left = ["localAi", "gameBackups", "workshop", "signIns", "booksBox"].filter(id => party.includes(`id="${id}"`) && !Table.moved().includes("#" + id));
@@ -128,4 +128,11 @@ test("Library and Settings only read", () => {
   const sections = file("shell/sections.js");
   assert.match(sections, /win\.UiLibrary\.mount\(library, doc, win, Parts,/); assert.match(sections, /win\.UiAbout\.mount\(settings, doc, win, Parts\)/);
   assert.match(sections, /if \(filled\[view\]\) filled\[view\]\.show\(\);/, "a section is read when it is shown");
+});
+
+test("the Library has a Homebrew shelf, and a game has Homebrew by creator for the DM and for a player", () => {
+  const html = fs.readFileSync(path.join(__dirname, "..", "client", "index.html"), "utf8");
+  assert.deepEqual(Library.SHELVES.map(s => s[1]), ["Rules", "Campaigns", "Made here", "Homebrew"]);
+  assert.match(html, /<section id="homebrewShelf">[\s\S]*?<button type="button" id="homebrewOpen">Homebrew by creator<\/button>/); assert.match(html, /<script src="homebrew-list\.js"><\/script>/); assert.match(html, /href="homebrew-list\.css"/);
+  assert.ok(Table.TABS.find(t => t.id === "library").panels.some(p => p[0] === "#homebrewShelf"), "the DM's Library tab"); assert.ok(Table.SEAT.find(t => t.id === "journal").panels.some(p => p[0] === "#homebrewShelf"), "a player's Journal tab");
 });
