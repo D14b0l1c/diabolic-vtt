@@ -180,7 +180,7 @@
     join.append(frame.root);
     // a builder's button follows that builder's own link: its address, and whether it is there at all
     const follow = () => { for (const a of tiles) { const to = a.dataset.to; if (!isLink(to)) continue; const p = $(to), link = p && p.querySelector("a"); a.hidden = !p || p.hidden || !link; if (link) a.setAttribute("href", link.getAttribute("href")); } };
-    for (const a of tiles) { const p = a.dataset.isLink(to) && $(a.dataset.to); if (p) new win.MutationObserver(follow).observe(p, { attributes: true, attributeFilter: ["hidden"] }); }
+    for (const a of tiles) { const p = isLink(a.dataset.to) && $(a.dataset.to); if (p) new win.MutationObserver(follow).observe(p, { attributes: true, attributeFilter: ["hidden"] }); }
     follow();
     // headings for the two halves of the dashboard that Play shows together
     for (const [k, words] of [["start", "Start a game"], ["join", "Your games"]]) dash.querySelector(`[data-dash-panel=${k}]`).prepend(el("h3", { class: "ui-added", text: words }));
