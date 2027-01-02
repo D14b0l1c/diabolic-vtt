@@ -1,0 +1,9 @@
+# Optional: also open Diabolic VTT on the standard web port, so the address needs no port number.
+#   docker compose -f docker-compose.yml -f docker-compose.port-80.yml up -d --build
+# Then http://localhost on this computer and http://<this computer's IP> for players both open the game; the usual
+# address with :30000 keeps working. Use it only when nothing else on this computer listens on port 80 (another web
+# server does), otherwise the container does not start. Everything said about port 30000 in docs/networking.md (firewall,
+# trusted networks only, never the public internet) holds for port 80 too.
+services:
+  diabolic-vtt:
+    ports: ["80:3000"]

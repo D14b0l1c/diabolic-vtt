@@ -185,6 +185,10 @@ When people you did not invite could reach the game (over the internet, or on a 
 
 The [security model](security-model.md#turning-protected-mode-on) has every setting, the time a sign-in lasts and how to end one.
 
+### An address without a port number
+
+Prefer typing just `http://localhost`, or just your IP address for players? Start the game with one more file: `docker compose -f docker-compose.yml -f docker-compose.port-80.yml up -d --build`. The game then also answers on the standard web port, and the address with `:30000` still works. If the start fails with `port is already allocated`, another program on your computer already uses port 80; leave the extra file out. Players may need port 80 allowed through your firewall, as for port 30000.
+
 ### Advanced: one container for one campaign
 
 You don't need this. The Compose file runs everything in one container. To run a single campaign on its own, without the others, see [Without Docker](#without-docker-run-it-with-nodejs) and set `CONTENT_DIR` to that campaign's folder.

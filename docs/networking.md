@@ -13,6 +13,10 @@ docker compose ps
 
 The Compose file maps host TCP port 30000 to container port 3000. Open http://localhost:30000 on the host. Before a session, http://localhost:30000/api/health should answer `"ok":true` (503 means the game cannot be saved); `docker compose ps` shows the container as healthy from the same check. http://localhost:30000/api/version names the running build. Initial setup and image builds may require internet access; once built, local play does not require internet.
 
+### Without a port number (optional)
+
+To open the game as `http://localhost` and `http://<host address>`, with no `:30000` on the end, start it with the extra file `docker-compose.port-80.yml`: `docker compose -f docker-compose.yml -f docker-compose.port-80.yml up -d --build`. It also publishes the tabletop on host TCP port 80, the standard web port; the address with `:30000` keeps working. Use it only when nothing else on the host listens on port 80 (another web server does), otherwise the container does not start. Everything this page says about port 30000 (firewall, overlay access rules, trusted networks only) applies to port 80 as well.
+
 ## Saved-game backups
 
 The DM's **Party** tab has a **Saved-game backups** block: **Back up now** before a session, **Restore** after a mistake, **Download** a backup or **Import a saved game** file (10 MB at most; it is checked and kept as a backup, and played only once restored). A restore first backs up the game being played, then every screen is sent the restored game. Backups live in the data volume: `backups/game-*.json` (newest 20), `backups/before-restore-*.json` (newest 10) and the campaign reset's own `state-before-reset-*.json` (newest 10). The same is available to a connected DM screen at `/api/v1/game/backups` (see [api.md](api.md)).
