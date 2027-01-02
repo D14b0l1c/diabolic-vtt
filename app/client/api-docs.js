@@ -1,5 +1,6 @@
 // The API docs page (/api/docs): reads the server's OpenAPI description (/api/openapi.json) and shows its routes and its
-// action types as tables. Nothing is fetched from anywhere else; every text from the file is set as text, never as HTML.
+// action types as tables, and the file's long introduction after them (the page's own few lines come first).
+// Nothing is fetched from anywhere else; every text from the file is set as text, never as HTML.
 "use strict";
 (function () {
   const $ = id => document.getElementById(id);
@@ -130,6 +131,12 @@
     box.append(t);
   }
 
+  // The file's introduction (versioned names, errors, protected mode, versions) is long: it comes last, under its own heading.
+  function notes() {
+    const text = spec.info && spec.info.description;
+    if (text) $("actions").append(el("h2", { id: "more" }, "More about the API"), ...paras(text));
+  }
+
   function filter() {
     const words = $("filter").value.toLowerCase().split(/\s+/).filter(Boolean);
     for (const e of document.querySelectorAll("[data-search]")) e.classList.toggle("hidden", !words.every(w => e.getAttribute("data-search").includes(w)));
@@ -141,10 +148,11 @@
     .then(json => {
       spec = json;
       document.title = (spec.info && spec.info.title) || document.title;
-      $("status").textContent = "OpenAPI " + spec.openapi + ", API version " + ((spec.info && spec.info.version) || "?") + ".";
-      $("intro").append(...paras(spec.info && spec.info.description));
+      const base = typeof location !== "undefined" && location.origin;
+      $("status").textContent = "OpenAPI " + spec.openapi + ", API version " + ((spec.info && spec.info.version) || "?") + "." + (base ? " Base address: " + base : "");
       routes();
       actions();
+      notes();
       $("filter").addEventListener("input", filter);
     })
     .catch(e => { $("status").textContent = "The API description could not be read: " + e.message; });

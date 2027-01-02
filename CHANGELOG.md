@@ -8,6 +8,7 @@ Campaign packs have their own versions and notes in their folders under `campaig
 
 ### Changed
 
+- **The API page** opens with three short lines (what it is, how sign-in works, where the rest is) in place of a long introduction. The full notes on versions, errors and protected mode moved to the end of the page; the routes are as they were.
 - **The new screens are the only screens** ([how](docs/new-interface.md)): Home and its sections on the first screen, and in a game a screen of its own for the DM, a player and a TV. The pages carry them themselves, and nothing is shown before a screen is built, so no older screen shows for a moment while a page loads. Games, saves, rights and the API are as before.
 - **The API description** ([reference](docs/api.md)) says where each kind of data is kept with games in files and in the database, and names the answer fields and request fields it had left out. `GET /api/health` has `ready` from the database too.
 - **Node 26.15.1.** The image runs on `node:26.15.1-alpine3.25`, pinned by its digest (before: 26.15.0). Nothing else changes.

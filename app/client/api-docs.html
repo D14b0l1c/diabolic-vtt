@@ -38,7 +38,11 @@
 <main>
   <h1>Diabolic VTT API</h1>
   <div id="status" class="muted">Reading the API description...</div>
-  <div id="intro" class="intro"></div>
+  <div id="intro" class="intro">
+    <p>The HTTP API of this server, in JSON. Every <code>/api/...</code> address also answers as <code>/api/v1/...</code>.</p>
+    <p>A home table needs no sign-in. Routes marked <b>DM connection</b> want the header <code>x-connection</code>, the id a DM screen is given when it connects. A protected server wants a sign-in first: <code>POST /api/auth/login</code>.</p>
+    <p>Versions, errors and protected mode are explained at the <a href="#more">end of the page</a>.</p>
+  </div>
   <div class="bar"><input id="filter" type="search" placeholder="Filter routes and actions (path, action type, words)" aria-label="Filter">
     <a href="/api/openapi.json">openapi.json</a></div>
   <div id="routes"></div>
