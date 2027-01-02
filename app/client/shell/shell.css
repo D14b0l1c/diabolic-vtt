@@ -86,11 +86,17 @@ body.ui-new .ui-card > header { display: flex; align-items: center; justify-cont
 body.ui-new .ui-card h2 { margin: 0; font-size: var(--fs-field); overflow-wrap: anywhere; }
 
 /* the first screen: the join card, the dashboard and the builders' links inside the page frame (shell/sections.js) */
-body.ui-new #join { display: block; padding: 0; }
+/* place-items of the old join screen would shrink the page frame to its content: the frame takes the whole width */
+body.ui-new #join { display: block; padding: 0; place-items: normal; }
 body.ui-new #join::before { display: none; }
-body.ui-new #join .card { width: auto; max-width: 720px; margin: 16px 0; text-align: left; }
+/* the join card is a panel like every other of these screens: the same edge, corners and ground, no frame of its own */
+body.ui-new #join .card { width: auto; max-width: 720px; margin: 16px 0; text-align: left; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius-card); box-shadow: none; }
 body.ui-new #join[data-ui-view=play] .card:has(> #dashboard:not([hidden])), body.ui-new #join[data-ui-view=create] .card { max-width: 960px; }
-body.ui-new #join .card .join-banner { height: clamp(90px, 22vh, 220px); object-fit: cover; object-position: center 40%; }
+/* Home: the banner and the parts under it share one column. The banner is as wide as the column and keeps its own shape
+   (three wide to one high, never cut); a column no wider than the screen is high keeps it to a third of the screen's height. */
+body.ui-new #join[data-ui-view=home] :is(.card, .ui-part) { max-width: min(960px, 100vh); }
+body.ui-new #join .card .join-banner { width: 100%; height: auto; aspect-ratio: 3 / 1; border-bottom-color: var(--line); }
+body.ui-new #join .card .join-strip { max-width: none; }
 body.ui-new #join:not([data-ui-view=home]) .card .join-banner { display: none; }
 body.ui-new #join .ui-part { max-width: 720px; }
 body.ui-new #join .ui-part h2 { margin: 20px 0 6px; font-size: var(--fs-title); }

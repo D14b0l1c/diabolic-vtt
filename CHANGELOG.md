@@ -11,6 +11,7 @@ Campaign packs have their own versions and notes in their folders under `campaig
 - **The new screens are the ones everybody gets** ([how](docs/new-interface.md)): five sections on the first screen, and in a game a screen of its own for the DM, a player and a TV. A server no longer has to switch them on. **Back to the old screens** (Settings) is remembered in each browser as before, and a server started with `NEW_UI=0` (`DVTT_NEW_UI=0` in `.env`) has the old screens only. Games, saves, rights and the API are the same on both.
 - **The API description** ([reference](docs/api.md)) says where each kind of data is kept with games in files and in the database, and names the answer fields and request fields it had left out. `GET /api/health` has `ready` from the database too.
 - **Node 26.15.1.** The image runs on `node:26.15.1-alpine3.25`, pinned by its digest (before: 26.15.0). Nothing else changes.
+- **The banner on the first screen keeps its shape.** In the new screens it was cut to a fixed height and sat in a narrow column at the left with a frame of its own. Now it is as wide as the column under it, three wide to one high at every size, never taller than a third of the screen, and the card round it looks like the other panels. The page itself takes the whole width of the window.
 
 ### Added
 

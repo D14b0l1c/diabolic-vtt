@@ -68,3 +68,18 @@ test("the server hands out the banner as a WebP picture", async t => {
   assert.equal(b.toString("ascii", 0, 4), "RIFF");
   assert.equal(b.toString("ascii", 8, 12), "WEBP");
 });
+
+test("in the new screens the banner keeps its own shape and shares one column with the parts of Home", () => {
+  const css = read("shell/shell.css").replace(/\/\*[\s\S]*?\*\//g, "");
+  const banner = css.match(/^body\.ui-new #join \.card \.join-banner \{([^}]*)\}/m);
+  assert.ok(banner, "a rule for the banner");
+  assert.match(banner[1], /width: 100%; height: auto; aspect-ratio: 3 \/ 1;/, "as wide as its column, three wide to one high");
+  assert.doesNotMatch(banner[1], /object-fit|clamp\(|\d(px|vh)/, "no fixed height that would cut the picture");
+  assert.equal(2172 / 724, 3, "the picture itself is three wide to one high");
+  // the page frame takes the whole width: the old join screen's place-items would shrink it to its content
+  assert.match(css, /^body\.ui-new #join \{ display: block; padding: 0; place-items: normal; \}/m);
+  // one column on Home, no wider than the screen is high: the banner stays within a third of the screen's height
+  assert.match(css, /^body\.ui-new #join\[data-ui-view=home\] :is\(\.card, \.ui-part\) \{ max-width: min\(960px, 100vh\); \}/m);
+  // the card looks like the other panels of these screens
+  assert.match(css, /^body\.ui-new #join \.card \{[^}]*background: var\(--panel\); border: 1px solid var\(--line\); border-radius: var\(--radius-card\); box-shadow: none; \}/m);
+});
