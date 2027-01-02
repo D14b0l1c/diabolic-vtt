@@ -100,7 +100,7 @@ test("the sections move what the first screen has and name only things that are 
   // nothing is written as markup, and nothing is kept or sent but the two questions the dashboard asks too
   assert.doesNotMatch(code, /innerHTML|insertAdjacentHTML|document\.write|method:/);
   assert.deepEqual(code.match(/setItem\([^,]+/g), ["setItem(DM_OF"], "it keeps one thing: which game this browser was the DM's screen of");
-  assert.deepEqual([...code.matchAll(/ask\("(\/api\/[^"]*)"/g)].map(m => m[1]), ["/api/games/running", "/api/games", "/api/auth/session"]); // the third is what the page itself asks first: whether everybody signs in here
+  assert.deepEqual([...code.matchAll(/ask\("(\/api\/[^"]*)"/g)].map(m => m[1]), ["/api/games/running", "/api/games", "/api/auth/session", "/api/version"]); // the third is what the page itself asks first: whether everybody signs in here; the fourth is the version at the foot of Home, which anybody may ask
 });
 
 test("Create has the six entries of the plan, and each builder's link is one the first screen has", () => {
@@ -132,4 +132,21 @@ test("the open game is told from the saved ones by the words the dashboard write
   assert.equal(Sections.gameMark(Dashboard.gameLine(g, "g-2")).open, false);
   assert.equal(Sections.gameMark(Dashboard.gameLine({ ...g, name: "open now" }, "g-2")).open, false); // a game that is only called so
   assert.equal(Sections.gameMark(null).open, false);
+});
+
+test("Home has one button for each thing to do, every builder among them, and the gear for Settings", () => {
+  const code = file("shell/sections.js"), html = file("index.html");
+  assert.deepEqual(Sections.TILES.map(t => t[0]), ["Play", "Create", "Campaigns", "Maps", "Characters", "Monsters", "Homebrew", "Library"]);
+  for (const [name, line, to, hue] of Sections.TILES) {
+    assert.ok(name && line.length < 45 && Number.isInteger(hue), name);
+    // it leads to a section, to the campaigns of Create, or to a builder's own link of the first screen
+    if (to.startsWith("#to")) { assert.match(html, new RegExp(`id="${to.slice(1)}"`), to); assert.ok(Sections.CREATE.some(c => c[2] === to), to + " is one of Create's"); }
+    else assert.ok(to === "campaigns" || Sections.SECTIONS.some(s => "#" + s[0] === to), to);
+  }
+  assert.ok(!Sections.TILES.some(t => t[0] === "Settings"), "Settings is the gear");
+  assert.match(code, /id: "uiGear", class: "ui-gear", href: "#settings", title: "Settings", "aria-label": "Settings"/);
+  // every section but Home is reached from Home: by a button or by the gear
+  for (const [id] of Sections.SECTIONS) if (id !== "home") assert.ok(id === "settings" || Sections.TILES.some(t => t[2] === "#" + id), id);
+  assert.match(code, /class: "ui-back", id: "uiBack", href: "#home", text: "Back"/);
+  assert.equal(Sections.versionLine({ version: "1.2.3" }), "Version 1.2.3"); assert.equal(Sections.versionLine(null), "");
 });

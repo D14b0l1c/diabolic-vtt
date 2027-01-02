@@ -26,7 +26,6 @@ body.ui-new .ui-page .ui-sections a[aria-current] { border-left-color: var(--acc
 body.ui-new .ui-body { flex: 1; min-width: 0; max-width: 1200px; padding: 16px 24px 32px; }
 body.ui-new .ui-head { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; }
 body.ui-new .ui-head h1 { margin: 0; font: 600 var(--fs-display)/1.3 var(--font-book); overflow-wrap: anywhere; }
-body.ui-new .ui-back { flex: 1 0 100%; color: var(--gold); }
 body.ui-new .ui-main:focus { outline: none; box-shadow: none; }
 body.ui-new .ui-main:focus-visible { box-shadow: inset 0 2px 0 var(--focus, var(--accent)); }
 
@@ -90,15 +89,44 @@ body.ui-new .ui-card h2 { margin: 0; font-size: var(--fs-field); overflow-wrap: 
 body.ui-new #join { display: block; padding: 0; place-items: normal; }
 body.ui-new #join::before { display: none; }
 /* the join card is a panel like every other of these screens: the same edge, corners and ground, no frame of its own */
-body.ui-new #join .card { width: auto; max-width: 720px; margin: 16px 0; text-align: left; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius-card); box-shadow: none; }
-body.ui-new #join[data-ui-view=play] .card:has(> #dashboard:not([hidden])), body.ui-new #join[data-ui-view=create] .card { max-width: 960px; }
-/* Home: the banner and the parts under it share one column. The banner is as wide as the column and keeps its own shape
-   (three wide to one high, never cut); a column no wider than the screen is high keeps it to a third of the screen's height. */
-body.ui-new #join[data-ui-view=home] :is(.card, .ui-part) { max-width: min(960px, 100vh); }
+body.ui-new #join .card { width: auto; max-width: none; margin: 16px 0; text-align: left; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius-card); box-shadow: none; }
+body.ui-new #join #dashboard { max-width: none; }
+/* the banner keeps its own shape, three wide to one high, wherever it is as wide as its column */
 body.ui-new #join .card .join-banner { width: 100%; height: auto; aspect-ratio: 3 / 1; border-bottom-color: var(--line); }
 body.ui-new #join .card .join-strip { max-width: none; }
+/* No section menu: the buttons of Home lead to every screen, and every other screen has Back at its top left, which goes
+   one step back. The page takes the whole window. */
+body.ui-new .ui-page .ui-sections { display: none; }
+body.ui-new .ui-body { max-width: none; padding: clamp(12px, 1.6vw, 40px) clamp(12px, 2vw, 48px) 32px; }
+body.ui-new .ui-head { justify-content: flex-start; }
+body.ui-new .ui-back { flex: none; display: inline-flex; align-items: center; gap: 8px; min-height: var(--target-player); padding: 6px 16px 6px 12px; font-size: var(--fs-field); font-weight: 600; text-decoration: none; color: var(--ink); background: var(--control); border: 1px solid var(--line); border-radius: var(--radius); }
+body.ui-new .ui-back::before { content: "\2190"; font-size: var(--fs-title); line-height: 1; }
+body.ui-new .ui-back:hover, body.ui-new .ui-back:focus-visible { color: var(--gold); border-color: var(--gold); }
+body.ui-new .ui-back[hidden] { display: none; }
+/* Home is one block that fills the window at every size: the banner across the whole width, fading into the card, the join
+   strip, a button of one size for each thing to do, and what goes on. On a wide, low window the banner is cut a little at its
+   top and foot, never at its sides and never into the name; its shape is never changed. The page's own title is the banner. */
+body.ui-new #join[data-ui-view=home] .ui-body { padding: 0; }
+body.ui-new #join[data-ui-view=home] .ui-head { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+body.ui-new #join[data-ui-view=home] .card { position: relative; display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; margin: 0; border: 0; border-radius: 0; }
+body.ui-new #join[data-ui-view=home] .card .join-banner { flex: none; height: clamp(calc(100vw / 4.8), 42vh, calc(100vw / 3)); aspect-ratio: auto; object-fit: cover; object-position: center 30%; border-bottom: 0; mask-image: linear-gradient(to bottom, black 72%, transparent); }
+body.ui-new #join[data-ui-view=home] .card .join-strip { position: relative; width: 100%; margin: -20px 0 0; padding: 14px clamp(14px, 2vw, 48px); box-sizing: border-box; }
+body.ui-new #join .ui-tiles { flex: 1; display: grid; grid-template-columns: repeat(auto-fit, minmax(clamp(200px, 21vw, 520px), 1fr)); grid-auto-rows: minmax(clamp(76px, 10vh, 200px), 1fr); gap: clamp(10px, 1vw, 24px); padding: 4px clamp(14px, 2vw, 48px) 14px; }
+body.ui-new #join:not([data-ui-view=home]) :is(.ui-tiles, .ui-gear), body.ui-new #join .card:has(> #playChoice:not([hidden])) .ui-tiles, body.ui-new #join .ui-tile[hidden] { display: none; }
+body.ui-new #join .ui-tile { display: flex; align-items: center; gap: clamp(12px, 1vw, 24px); padding: 10px clamp(14px, 1.2vw, 28px); text-align: left; text-decoration: none; background: var(--control); border: 1px solid var(--line); border-radius: var(--radius-card); }
+body.ui-new #join .ui-tile:hover, body.ui-new #join .ui-tile:focus-visible { border-color: var(--gold); background: var(--tint); }
+body.ui-new #join .ui-tile img { flex: none; width: clamp(40px, 3.4vw, 112px); height: clamp(40px, 3.4vw, 112px); border-radius: 50%; }
+body.ui-new #join .ui-tile span { min-width: 0; }
+body.ui-new #join .ui-tile b { display: block; font-size: clamp(var(--fs-large), 1.3vw, calc(var(--fs-large) * 2.2)); color: var(--ink); }
+body.ui-new #join .ui-tile small { display: block; font-size: clamp(var(--fs-compact), 0.9vw, calc(var(--fs-compact) * 2)); color: var(--dim); overflow-wrap: anywhere; }
+body.ui-new #join .ui-gear { position: absolute; right: clamp(8px, 1vw, 24px); top: clamp(8px, 1vw, 24px); z-index: 1; display: grid; place-items: center; width: var(--target-player); height: var(--target-player); font-size: var(--fs-display); line-height: 1; text-decoration: none; color: var(--ink); background: var(--overlay); border: 1px solid var(--line); border-radius: 50%; }
+body.ui-new #join .ui-gear:hover, body.ui-new #join .ui-gear:focus-visible { border-color: var(--gold); color: var(--gold); }
+body.ui-new #join .card > .ui-home { max-width: none; padding: 0 clamp(14px, 2vw, 48px) 12px; }
+body.ui-new #join .card > .ui-home h2 { margin-top: 4px; }
+body.ui-new #join .ui-part .hint.ui-version { max-width: none; margin: 8px 0 0; text-align: right; font-size: var(--fs-small); color: var(--dim); }
 body.ui-new #join:not([data-ui-view=home]) .card .join-banner { display: none; }
-body.ui-new #join .ui-part { max-width: 720px; }
+body.ui-new #join .ui-part { max-width: none; }
+body.ui-new #join .ui-part :is(p, .hint) { max-width: 90ch; }
 body.ui-new #join .ui-part h2 { margin: 20px 0 6px; font-size: var(--fs-title); }
 body.ui-new #join .ui-part .ui-row > p { margin: 0; }
 body.ui-new #join .ui-part .hint { margin: 6px 0; font-size: var(--fs-field); text-align: left; }
@@ -106,7 +134,6 @@ body.ui-new #join .ui-part a { display: inline-flex; align-items: center; min-he
 body.ui-new #join .ui-part .ui-items li > .ui-name { font-weight: 600; }
 /* Create: one entry for each kind of thing; a builder's page inside the frame */
 body.ui-new #join .ui-entries { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; max-width: none; margin-top: 12px; }
-body.ui-new #join .ui-part:has(> .ui-entries) { max-width: 960px; }
 body.ui-new #join .ui-entry { padding: 12px 16px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius-card); }
 body.ui-new #join .ui-entry h2 { margin: 0 0 4px; }
 body.ui-new #join .ui-entry > p { margin: 6px 0; font-size: var(--fs-field); text-align: left; }

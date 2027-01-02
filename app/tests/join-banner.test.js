@@ -69,7 +69,7 @@ test("the server hands out the banner as a WebP picture", async t => {
   assert.equal(b.toString("ascii", 8, 12), "WEBP");
 });
 
-test("in the new screens the banner keeps its own shape and shares one column with the parts of Home", () => {
+test("in the new screens the banner keeps its own shape, and Home is one block that fills the window", () => {
   const css = read("shell/shell.css").replace(/\/\*[\s\S]*?\*\//g, "");
   const banner = css.match(/^body\.ui-new #join \.card \.join-banner \{([^}]*)\}/m);
   assert.ok(banner, "a rule for the banner");
@@ -78,8 +78,16 @@ test("in the new screens the banner keeps its own shape and shares one column wi
   assert.equal(2172 / 724, 3, "the picture itself is three wide to one high");
   // the page frame takes the whole width: the old join screen's place-items would shrink it to its content
   assert.match(css, /^body\.ui-new #join \{ display: block; padding: 0; place-items: normal; \}/m);
-  // one column on Home, no wider than the screen is high: the banner stays within a third of the screen's height
-  assert.match(css, /^body\.ui-new #join\[data-ui-view=home\] :is\(\.card, \.ui-part\) \{ max-width: min\(960px, 100vh\); \}/m);
   // the card looks like the other panels of these screens
   assert.match(css, /^body\.ui-new #join \.card \{[^}]*background: var\(--panel\); border: 1px solid var\(--line\); border-radius: var\(--radius-card\); box-shadow: none; \}/m);
+  // Home: the card is as wide as the window and at least as high, and the banner spans it. It is never stretched (cover), never
+  // taller than its own shape gives and never cut to less than 4.8 wide to one high, which keeps the name and the line under it whole
+  assert.match(css, /^body\.ui-new #join\[data-ui-view=home\] \.card \{[^}]*min-height: 100vh; min-height: 100dvh; margin: 0;/m);
+  const wide = css.match(/^body\.ui-new #join\[data-ui-view=home\] \.card \.join-banner \{([^}]*)\}/m);
+  assert.match(wide[1], /height: clamp\(calc\(100vw \/ 4\.8\), 42vh, calc\(100vw \/ 3\)\); aspect-ratio: auto; object-fit: cover; object-position: center 30%;/);
+  // the buttons grow with the window and stack on a narrow one; nothing of them has a fixed width
+  assert.match(css, /^body\.ui-new #join \.ui-tiles \{[^}]*grid-template-columns: repeat\(auto-fit, minmax\(clamp\(200px, 21vw, 520px\), 1fr\)\);/m);
+  // no section menu at the side or the foot: Back stands at the top left of every screen but Home
+  assert.match(css, /^body\.ui-new \.ui-page \.ui-sections \{ display: none; \}/m);
+  assert.match(css, /^body\.ui-new \.ui-back \{[^}]*min-height: var\(--target-player\);/m);
 });

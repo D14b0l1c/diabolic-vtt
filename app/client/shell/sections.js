@@ -63,12 +63,22 @@
     ["Maps", "Draw a map or bring in a picture, with walls, doors and light.", "#toMaps"], ["Characters", "Make a hero step by step, or bring in a character sheet.", "#toCharacters"],
     ["Monsters", "Make a monster, or bring in a stat block.", "#toMonsters"], ["Encounters", "For now these are made inside a running game: open the game, then the Map tab.", ""],
     ["Homebrew", "Items, spells, classes, races, feats and more, all in one builder.", "#toHomebrew"]].map(Object.freeze));
+  // The buttons of Home, inside the one Diabolic VTT block: [name, a short line, where it leads, the hue of its letter]. Where
+  // it leads is a section (#play), "campaigns", or the present link of a builder (#toMaps), which is hidden where that
+  // builder is switched off: its button is hidden with it. Settings is not among them: it is the small gear in the corner.
+  const TILES = Object.freeze([["Play", "Start a game or join one.", "#play", 350], ["Create", "Make your own adventures.", "#create", 40],
+    ["Campaigns", "Whole adventures to play or change.", "campaigns", 275], ["Maps", "Draw rooms with walls, doors and light.", "#toMaps", 150],
+    ["Characters", "Make a hero step by step.", "#toCharacters", 205], ["Monsters", "Make a monster or bring one in.", "#toMonsters", 10],
+    ["Homebrew", "Items, spells, classes and more.", "#toHomebrew", 300], ["Library", "Everything you have, in one place.", "#library", 25]].map(Object.freeze));
+  const isLink = to => /^#to[A-Z]/.test(to); // a builder's own link on the first screen
+  // what the quiet line in the corner of Home says; version: the answer of /api/version
+  const versionLine = version => (version && version.version ? "Version " + version.version : "");
   // the page of a builder inside the frame: the address of a section from there
   const fromBuilder = id => "./#" + id;
   const LISTS = ".ch-list, #chList, #mlRows", OWN_SEARCH = "#hbSearch";
   // A row of the saved games, from the words the dashboard writes ("name · campaign · open now"): whether it is the open one.
   const gameMark = line => ({ open: /· open now$/.test(String(line || "").trim()) });
-  const pure = { SECTIONS, CREATE, LISTS, gameMark, fromBuilder, viewOf, dashView, continueLine, straightIn, lately, localDay, tvLink, tvWants, tvSignIn };
+  const pure = { SECTIONS, CREATE, TILES, versionLine, LISTS, gameMark, fromBuilder, viewOf, dashView, continueLine, straightIn, lately, localDay, tvLink, tvWants, tvSignIn };
   if (typeof document === "undefined") return Object.freeze(pure);
 
   // A builder's page (characters, maps, monsters, homebrew): the same section menu round it, Create marked, and a way back to
@@ -110,14 +120,26 @@
     const { el, button } = Parts, $ = s => doc.querySelector(s);
     const frame = Parts.pageFrame({ title: "Diabolic VTT", current: "home", sections: SECTIONS.map(([id, label]) => ({ id, label, href: "#" + id })) });
     const heading = frame.root.querySelector("h1"), links = [...frame.root.querySelectorAll(".ui-sections a")];
+    // Back, at the top left of every screen but Home: one step back (an open dashboard is shut first, then Home)
+    const back = el("a", { class: "ui-back", id: "uiBack", href: "#home", text: "Back", hidden: true });
+    heading.before(back);
     const createPanel = dash.querySelector("[data-dash-panel=create]"), tab = k => dash.querySelector(`[data-dash=${k}]`), dmButton = join.querySelector("[data-role=dm]");
     let view = "home", wantCreate = false;
 
     // ----- Home -----
     const cont = el("p", { id: "uiContinueLine" }), contGo = button("Play", () => goOn(), { class: "go", id: "uiContinue" });
     const latelyList = el("ul", { class: "ui-items", id: "uiLately", "aria-label": "Games played lately" }), latelyBox = el("div", { hidden: true }, el("h2", { text: "Played lately" }), latelyList);
-    const home = el("section", { class: "ui-part ui-home", "data-ui-view": "home" }, el("h2", { text: "Continue" }), el("div", { class: "ui-row" }, cont, contGo), latelyBox,
-      el("h2", { text: "Make something" }), el("p", { class: "hint", text: "Campaigns, maps, heroes, monsters and homebrew are made in Create, with or without a game." }), el("p", {}, el("a", { href: "#create", text: "Go to Create" })));
+    const versionSays = el("p", { id: "uiVersion", class: "hint ui-version" });
+    const home = el("section", { class: "ui-part ui-home", "data-ui-view": "home" }, el("h2", { text: "Continue" }), el("div", { class: "ui-row" }, cont, contGo), latelyBox, versionSays);
+    // Home's buttons: one for each thing to do, all of one size, inside the card with the banner. A builder's button takes
+    // the address of that builder's own link and is hidden while the link is (the builder is switched off on this server).
+    const tiles = TILES.map(([name, line, to, hue]) => {
+      const a = el("a", { class: "ui-tile", href: isLink(to) ? "#create" : to === "campaigns" ? "#create" : to, "data-to": to },
+        el("img", { src: "/letter/" + name[0] + "-" + hue + ".svg", alt: "", width: "40", height: "40" }), el("span", {}, el("b", { text: name }), el("small", { text: line })));
+      return a;
+    });
+    const tileBox = el("nav", { id: "uiTiles", class: "ui-tiles", "aria-label": "What you can do here" }, tiles);
+    const gear = el("a", { id: "uiGear", class: "ui-gear", href: "#settings", title: "Settings", "aria-label": "Settings", text: "\u2699" });
     // ----- Play -----
     const tv = el("a", { id: "uiTv", href: tvLink(win.location.pathname, ""), target: "_blank", rel: "noopener", text: "Open the game on this screen as a TV" });
     // a game with a join code: the TV is a player's screen, so the code is asked for right here and goes into the link
@@ -152,8 +174,14 @@
     };
     const parts = [home, play, create, library, settings];
 
-    frame.main.append(card, home, play, create, library, settings);
+    frame.main.append(card, play, create, library, settings);
+    // Home is one block: in the card, under the banner and the join strip, its buttons and what goes on; the gear in its corner
+    dash.before(tileBox, home); card.prepend(gear);
     join.append(frame.root);
+    // a builder's button follows that builder's own link: its address, and whether it is there at all
+    const follow = () => { for (const a of tiles) { const to = a.dataset.to; if (!isLink(to)) continue; const p = $(to), link = p && p.querySelector("a"); a.hidden = !p || p.hidden || !link; if (link) a.setAttribute("href", link.getAttribute("href")); } };
+    for (const a of tiles) { const p = a.dataset.isLink(to) && $(a.dataset.to); if (p) new win.MutationObserver(follow).observe(p, { attributes: true, attributeFilter: ["hidden"] }); }
+    follow();
     // headings for the two halves of the dashboard that Play shows together
     for (const [k, words] of [["start", "Start a game"], ["join", "Your games"]]) dash.querySelector(`[data-dash-panel=${k}]`).prepend(el("h3", { class: "ui-added", text: words }));
 
@@ -165,11 +193,12 @@
       create.querySelector("#uiCreateWays").hidden = !dash.hidden; // its links stay one press away: Back closes the dashboard
       for (const a of links) { if (a.getAttribute("href") === "#" + view) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); }
       heading.textContent = SECTIONS.find(s => s[0] === view)[2];
+      back.hidden = view === "home";
       tv.href = tvLink(win.location.pathname, typed());
     }
     // by: true when a person chose the section; the dashboard's tab then follows it
     function go(to, by) {
-      const next = ids.includes(to) ? to : "home";
+      const next = ids.includes(to) ? to : "home", was = view;
       // Home has the join card as it is on arriving: an open dashboard is shut, as its Back does
       if (by && next === "home" && !dash.hidden) $("#dashBack").click();
       // a person who goes to another section leaves the player's choice (Start a campaign, Join a game) behind: it is put away
@@ -177,7 +206,8 @@
       if (by) { wantCreate = false; if (!dash.hidden && next === "create" && createPanel.hidden) tab("create").click(); else if (!dash.hidden && next === "play" && !createPanel.hidden) tab("start").click(); }
       view = next; paint();
       if (filled[view]) filled[view].show();
-      if (win.location.hash !== "#" + view && (view !== "home" || win.location.hash)) win.history.replaceState(null, "", "#" + view);
+      // a step a person took is a step the browser's Back takes back
+      if (win.location.hash !== "#" + view && (view !== "home" || win.location.hash)) win.history[by && was !== view ? "pushState" : "replaceState"](null, "", "#" + view);
     }
     // the dashboard opened, shut or changed its tab: the section follows it
     new win.MutationObserver(() => {
@@ -200,6 +230,20 @@
     if (gamesList) { new win.MutationObserver(markGames).observe(gamesList, { childList: true }); markGames(); }
     for (const a of links) a.addEventListener("click", e => { e.preventDefault(); go(a.getAttribute("href").slice(1), true); frame.main.focus(); });
     for (const a of frame.main.querySelectorAll(".ui-part a[href^='#']")) a.addEventListener("click", e => { e.preventDefault(); go(a.getAttribute("href").slice(1), true); });
+    // Home's buttons and the gear: a section opens in place, Campaigns opens the campaigns of Create, a builder's page is a link
+    for (const a of [...tiles, gear]) a.addEventListener("click", e => {
+      const to = a.dataset.to || a.getAttribute("href");
+      if (to === "campaigns") { e.preventDefault(); go("create", true); campaigns.click(); frame.main.focus(); }
+      else if (to.startsWith("#") && !isLink(to)) { e.preventDefault(); go(to.slice(1), true); frame.main.focus(); }
+    });
+    // one step back: out of the dashboard where it was opened inside a section, else to Home
+    const stepBack = () => { if (view === "home") return false; if (!dash.hidden && $("#dashBack")) { $("#dashBack").click(); if (view !== "home") { go(view); return true; } } go("home", true); frame.main.focus(); return true; };
+    back.addEventListener("click", e => { e.preventDefault(); stepBack(); });
+    doc.addEventListener("keydown", e => {
+      if (e.key !== "Escape" || e.defaultPrevented || join.hidden || win.getComputedStyle(join).display === "none" || doc.querySelector("dialog[open]")) return;
+      const at = e.target, typing = at && at.matches && at.matches("input, textarea, select, [contenteditable]");
+      if (!typing && stepBack()) e.preventDefault();
+    });
     win.addEventListener("hashchange", () => { if (viewOf(win.location.hash) !== view) go(viewOf(win.location.hash), true); });
     const code = $("#joinCode"); if (code) code.addEventListener("input", paint);
     tvCode.addEventListener("input", () => { tvNote.textContent = ""; paint(); });
@@ -234,7 +278,8 @@
     async function fill() {
       const ask = async (url, headers) => { try { const r = await win.fetch(url, { headers }); return r.ok ? await r.json() : null; } catch { return null; } };
       const h = {}; try { const pass = win.sessionStorage.getItem("dvtt-dm-key"); if (pass) h["x-dm-key"] = pass; } catch {}
-      const [running, list, session] = await Promise.all([ask("/api/games/running"), ask("/api/games", h), ask("/api/auth/session")]), games = (list && list.games) || [];
+      const [running, list, session, version] = await Promise.all([ask("/api/games/running"), ask("/api/games", h), ask("/api/auth/session"), ask("/api/version")]), games = (list && list.games) || [];
+      versionSays.textContent = versionLine(version); versionSays.hidden = !versionSays.textContent;
       signedAs = session; tvWay.textContent = tvSignIn(session); tvWay.hidden = !tvWay.textContent;
       openGame = running; const line = continueLine(running, games); cont.textContent = line.text; contGo.textContent = line.button; backupsLine.hidden = !mineId(); tvAsk.hidden = signIns(session) || !(running && running.needsCode); campaignPage.hidden = !(running && running.campaignPage);
       const some = lately(games);
