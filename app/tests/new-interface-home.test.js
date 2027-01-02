@@ -56,7 +56,7 @@ class El {
 const make = (tag, attrs = {}, ...inside) => { const e = new El(tag); for (const [k, v] of Object.entries(attrs)) { if (k === "text") e.text = v; else e.setAttribute(k, v); } e.append(...inside); return e; };
 
 // the first screen as index.html has it, as far as the sections read it; off: the builders that are switched off
-function page({ off = [], version = { version: "9.8.7" } } = {}) {
+function page({ off = [], version = { version: "9.8.7" }, running = null } = {}) {
   const link = (id, href) => make("p", { class: "hint", id, ...(off.includes(id) ? { hidden: "" } : {}) }, make("a", { href, text: id }));
   const pressed = [];
   const dashboard = make("div", { id: "dashboard", hidden: "" }, make("button", { id: "dashBack" }), make("button", { "data-dash": "start" }), make("button", { "data-dash": "create" }),
@@ -64,11 +64,11 @@ function page({ off = [], version = { version: "9.8.7" } } = {}) {
   const dm = make("button", { "data-role": "dm" }); dm.addEventListener("click", () => { pressed.push("dm"); dashboard.hidden = false; });
   dashboard.querySelector("#dashBack").addEventListener("click", () => { pressed.push("back"); dashboard.hidden = true; });
   const card = make("div", { class: "card" }, make("img", { class: "join-banner" }), make("div", { class: "join-strip" }, make("input", { id: "name" }), make("input", { id: "joinCode", hidden: "" }), dm), make("div", { id: "playChoice", hidden: "" }), dashboard);
-  const join = make("div", { id: "join" }, card, link("toCharacters", "characters.html"), link("toMonsters", "monsters.html"), link("toHomebrew", "homebrew.html"), link("toMaps", "maps.html"), make("div", { id: "uiChoice" }));
+  const join = make("div", { id: "join" }, card, link("toCharacters", "characters.html"), link("toMonsters", "monsters.html"), link("toHomebrew", "homebrew.html"), link("toMaps", "maps.html"));
   const body = make("body", {}, join), keys = [];
   const doc = { body, createElement: tag => new El(tag), querySelector: s => body.querySelector(s), querySelectorAll: s => body.querySelectorAll(s), addEventListener: (type, fn) => { if (type === "keydown") keys.push(fn); } };
   const went = [], location = { hash: "", pathname: "/", search: "" }, put = how => (a, b, url) => { went.push(how + " " + url); location.hash = url; };
-  const answers = { "/api/games/running": { id: "main", name: "Diabolic VTT" }, "/api/games": { games: [] }, "/api/auth/session": { mode: "trusted" }, "/api/version": version };
+  const answers = { "/api/games/running": running || { id: "main", name: "Diabolic VTT" }, "/api/games": { games: [] }, "/api/auth/session": { mode: "trusted" }, "/api/version": version };
   const win = { location, history: { pushState: put("push"), replaceState: put("replace") }, addEventListener() {}, MutationObserver: class { observe() {} disconnect() {} },
     localStorage: { getItem: () => null, setItem() {} }, sessionStorage: { getItem: () => null }, getComputedStyle: () => ({ display: "block" }), setTimeout: () => 0, clearTimeout() {},
     fetch: async url => ({ ok: url in answers && answers[url] !== null, json: async () => answers[url] }) };
@@ -99,11 +99,17 @@ test("the first screen is built from start to end, and Home has its buttons, its
   const inCard = p.card.children.map(c => c.id || c.classes()[0]);
   assert.ok(inCard.indexOf("uiTiles") > inCard.indexOf("join-strip") && inCard.indexOf("uiTiles") < inCard.indexOf("dashboard"), inCard.join(" "));
   assert.equal(p.card.querySelector("#uiGear").getAttribute("aria-label"), "Settings");
-  assert.ok(p.card.querySelector(".ui-home"), "Continue is in the block");
+  assert.ok(p.card.querySelector(".ui-home"), "what goes on is in the block");
+  assert.equal(p.join.querySelector("#uiContinueBox").hidden, true, "nothing about going on before the server has said that there is a game");
   // a builder's button has that builder's own address
   assert.deepEqual(["Maps", "Characters", "Monsters", "Homebrew"].map(n => p.tile(n).getAttribute("href")), ["maps.html", "characters.html", "monsters.html", "homebrew.html"]);
   await p.sections.fill();
   assert.equal(p.join.querySelector("#uiVersion").textContent, "Version 9.8.7");
+  assert.equal(p.join.querySelector("#uiContinueBox").hidden, true, "no game yet: no Continue part, the Play button is the way in");
+  const open = built({ running: { id: "g-1", name: "Friday group", title: "Friday group", needsCode: true } });
+  await open.sections.fill();
+  assert.equal(open.join.querySelector("#uiContinueBox").hidden, false);
+  assert.equal(open.join.querySelector("#uiContinueLine").textContent, "Friday group is open."); assert.equal(open.join.querySelector("#uiContinue").textContent, "Continue");
   assert.equal(p.join.querySelector("#uiBack").hidden, true, "Home has no Back");
 });
 

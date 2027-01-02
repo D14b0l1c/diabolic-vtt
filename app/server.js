@@ -79,8 +79,7 @@ const LairCounterplay = require("./engine/lair-counterplay.js");
 const GameLibrary = require("./engine/game-library.js");
 const CampaignExport = require("./engine/campaign-export.js");
 const CampaignSend = require("./engine/campaign-send.js");
-const NewUi = require("./engine/new-ui.js"); // the new interface beside the present one
-const NEW_UI = NewUi.enabled(process.env); // on unless NEW_UI=0
+const NewUi = require("./engine/new-ui.js"); // the pages of the new screens
 const BuilderLibrary = require("./engine/builder-library.js"), BuilderKinds = require("./engine/builder-kinds.js"), HomebrewBuilder = require("./engine/homebrew-builder.js"); // what is made with the builders (docs/builder-library.md)
 const Creator = require("./engine/campaign-creator.js"), CampaignPackage = require("./engine/campaign-package.js"); // the Campaign Creator (docs/campaign-creator.md)
 const CampaignTheme = require("./engine/campaign-theme.js");
@@ -14797,15 +14796,14 @@ function route(req, res, url, p) {
   }
   const page = p === "/" ? "index.html" : p.slice(1), f = safeJoin(CLIENT, page);
   if (!f) { res.writeHead(403); return res.end(); }
-  if (NEW_UI) { if (NewUi.takesLoader(page)) return sendPage(res, f); }
-  else if (f.startsWith(path.join(CLIENT, NewUi.FOLDER))) { res.writeHead(404); return res.end("not found"); }
+  if (NewUi.PAGES.includes(page)) return sendPage(res, f);
   return sendFile(res, f);
 }
-// A page with the script that offers the new interface (engine/new-ui.js); not with NEW_UI=0.
+// A page of the screens (engine/new-ui.js), as it is in client/: asked for anew each time, so that an update shows at once.
 function sendPage(res, file) {
   fs.readFile(file, "utf8", (err, html) => {
     if (err) { res.writeHead(404); return res.end("not found"); }
-    const out = Buffer.from(NewUi.withLoader(html), "utf8");
+    const out = Buffer.from(html, "utf8");
     res.writeHead(200, { "Content-Type": TYPES[".html"], "Content-Length": out.length, "Cache-Control": "no-cache" });
     res.end(out);
   });

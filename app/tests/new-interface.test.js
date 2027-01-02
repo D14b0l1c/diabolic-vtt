@@ -1,76 +1,61 @@
 // Run from repository root: node --test app/tests/new-interface.test.js
-// The new interface beside the present one (docs/new-interface.md): nothing of it is there with NEW_UI=0, each browser
-// chooses with it, and the table of places (client/shell/places.js) leaves no panel and no control out.
+// The screens (docs/new-interface.md): the pages carry them themselves, there is no way to other screens,
+// and the table of places (client/shell/places.js) leaves no panel and no control out.
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const NewUi = require("../engine/new-ui.js");
-const Choice = require("../client/shell/choice.js");
 const Places = require("../client/shell/places.js");
 const { apiFixture } = require("./api-test-kit.js");
 const CLIENT = path.join(__dirname, "../client"), file = name => fs.readFileSync(path.join(CLIENT, name), "utf8");
 
-// ---------- the switch ----------
-test("switched off, every page is sent as it is and the new interface is not there", async t => {
-  const f = await apiFixture(t, { env: { NEW_UI: "0" } });
-  for (const page of NewUi.PAGES) assert.equal(await (await f.get("/" + page)).text(), file(page), page);
-  assert.equal(await (await f.get("/")).text(), file("index.html"));
-  for (const name of fs.readdirSync(path.join(CLIENT, "shell"))) assert.equal((await f.get("/shell/" + name)).status, 404, name);
-});
-
-test("as a server starts, the pages get the one script that offers the choice, and nothing else changes", async t => {
-  const f = await apiFixture(t, { env: { NEW_UI: "" } });
+// ---------- the only screens ----------
+test("every page of the screens carries them itself: the class, the style sheet and the scripts, with the frame last", async t => {
+  const f = await apiFixture(t, { env: { NEW_UI: "0" } }); // a switch of earlier versions: read no more
   for (const page of ["", ...NewUi.PAGES]) {
-    const r = await f.get("/" + page), html = await r.text(), was = file(page || "index.html");
+    const r = await f.get("/" + page), html = await r.text(), name = page || "index.html";
     assert.equal(r.status, 200); assert.match(r.headers.get("content-type"), /^text\/html/); assert.equal(r.headers.get("cache-control"), "no-cache");
-    assert.equal(html.split(NewUi.LOADER).length, 2, page + ": once"); assert.equal(html.replace(NewUi.LOADER, ""), was, page);
-    assert.ok(html.lastIndexOf("<script") === html.indexOf(NewUi.LOADER), page + ": the last script, after all it may move");
+    assert.equal(html, file(name), name + ": sent as it is");
+    assert.match(html, /<body class="[^"]*\bui-new\b[^"]*">/, name + ": the class is in the page, so the first thing painted is a new screen");
+    assert.doesNotMatch(html, /<body[^>]*\bui-ready\b/, name + ": ready is said by the frame alone");
+    assert.ok(html.slice(0, html.indexOf("</head>")).includes(`<link rel="stylesheet" href="${NewUi.STYLE}">`), name + ": the style sheet, in the head");
+    const scripts = [...html.matchAll(/<script src="([^"]+)"><\/script>/g)].map(m => m[1]);
+    assert.deepEqual(scripts.slice(-NewUi.SCRIPTS.length), [...NewUi.SCRIPTS], name + ": the last scripts, after all they may move");
+    assert.equal(scripts.filter(s => s.startsWith("shell/")).length, NewUi.SCRIPTS.length, name + ": each once");
+    assert.doesNotMatch(html, /<script(?![^>]*\bsrc=)/, name + ": no script of its own in the page");
   }
+  assert.equal(NewUi.SCRIPTS.at(-1), "shell/shell.js");
   assert.doesNotMatch(await (await f.get("/api-docs.html")).text(), /shell\//);
-  for (const name of [...Choice.SCRIPTS, Choice.STYLE, "shell/choice.js"]) assert.equal((await f.get("/" + name)).status, 200, name);
+  for (const name of [...NewUi.SCRIPTS, NewUi.STYLE]) assert.equal((await f.get("/" + name)).status, 200, name);
+  assert.equal((await f.get("/shell/choice.js")).status, 404, "nothing offers other screens");
 });
 
-test("only 0 switches it off", () => {
-  assert.deepEqual(["1", "", undefined, "0", " 0 ", "true", "off"].map(v => NewUi.enabled({ NEW_UI: v })), [true, true, true, false, false, true, true]);
+test("nothing of a page shows before its screens are built, and the frame says when, also when the building fails", () => {
+  const css = file("shell/shell.css");
+  assert.match(css, /^body\.ui-new:not\(\.ui-ready\) > \* \{ visibility: hidden; \}/m);
+  const Shell = require("../client/shell/shell.js");
+  const page = () => { const had = []; return { had, doc: { body: { classList: { add: c => had.push(c) } } } }; };
+  const order = [], ok = page();
+  Shell.start(ok.doc, { UiTable: { start: () => order.push("table") }, UiParts: {}, UiSections: { start: () => { order.push("sections:" + ok.had.length); return "built"; } } });
+  assert.deepEqual(order, ["table", "sections:0"], "built first"); assert.deepEqual(ok.had, ["ui-ready"], "then shown");
+  const bad = page();
+  assert.throws(() => Shell.start(bad.doc, { UiParts: {}, UiSections: { start: () => { throw new Error("no"); } } }), /no/);
+  assert.deepEqual(bad.had, ["ui-ready"], "a page is never left blank");
 });
 
-// ---------- the choice of a browser ----------
-function page({ stored, search = "", broken = false } = {}) {
-  const kept = stored ? { [Choice.KEY]: stored } : {}, went = [];
-  const el = tag => ({ tag, children: [], handlers: {}, append(...x) { this.children.push(...x); }, setAttribute() {}, addEventListener(k, fn) { this.handlers[k] = fn; } });
-  const join = Object.assign(el("div"), { id: "join" }), settings = Object.assign(el("details"), { id: "settingsBox" }), head = el("head"), body = el("body");
-  const store = { getItem: k => { if (broken) throw new Error("no storage"); return kept[k] ?? null; }, setItem: (k, v) => { if (broken) throw new Error("no storage"); kept[k] = v; }, removeItem: k => { if (broken) throw new Error("no storage"); delete kept[k]; } };
-  const href = "http://table/" + search;
-  const win = { URL, localStorage: store, location: { href, search, reload: () => went.push("reload"), replace: u => went.push(u) } };
-  const doc = { head, body, createElement: el, querySelector: s => ({ "#join": join, "#settingsBox": settings })[s] || null };
-  const choice = Choice.start(doc, win);
-  return { choice, kept, went, join, settings, button: join.children[0].children[0], loads: [...head.children.map(x => x.href), ...body.children.map(x => x.src)] };
-}
-
-test("with the switch on the new screens come at once, and going back is kept in this browser alone", () => {
-  const p = page();
-  assert.equal(p.choice, "new"); assert.deepEqual(p.loads, [Choice.STYLE, ...Choice.SCRIPTS]); assert.equal(p.button.textContent, "Back to the old screens");
-  assert.deepEqual(p.kept, {}, "nothing is kept for the screens everybody gets");
-  assert.equal(p.settings.children.length, 1, "in a game it is with the settings");
-  p.button.handlers.click(); assert.deepEqual(p.kept, { "dvtt-ui": "old" }); assert.deepEqual(p.went, ["reload"]);
-  const o = page({ stored: "old" });
-  assert.equal(o.choice, "old"); assert.deepEqual(o.loads, [], "nothing of the new interface is loaded"); assert.equal(o.button.textContent, "Try the new screens");
-  o.button.handlers.click(); assert.deepEqual(o.kept, {}, "as before it went back"); assert.deepEqual(o.went, ["reload"]);
-  // what a browser kept while the new screens had to be chosen means the new screens still
-  assert.equal(page({ stored: "new" }).choice, "new");
-});
-
-test("?ui=old leads back always and is kept; the button then drops it from the address; a browser that keeps nothing uses the address", () => {
-  const p = page({ search: "?ui=old&code=ABC234" });
-  assert.equal(p.choice, "old"); assert.deepEqual(p.kept, { "dvtt-ui": "old" }); assert.deepEqual(p.loads, []);
-  p.button.handlers.click(); assert.deepEqual(p.went, ["http://table/?code=ABC234"]); assert.deepEqual(p.kept, {});
-  assert.equal(page({ stored: "old", search: "?ui=new" }).choice, "new"); assert.equal(page({ stored: "old", search: "?ui=other" }).choice, "old");
-  const b = page({ broken: true });
-  assert.equal(b.choice, "new"); b.button.handlers.click(); assert.deepEqual(b.went, ["http://table/?ui=old"], "the address carries what the browser cannot keep");
-  const back = page({ broken: true, search: "?ui=old" });
-  assert.equal(back.choice, "old"); back.button.handlers.click(); assert.deepEqual(back.went, ["http://table/?ui=new"]);
+test("no script puts the screens on or takes them off, and nothing reads a choice of other screens", () => {
+  const dir = path.join(CLIENT), names = [...fs.readdirSync(dir).filter(n => n.endsWith(".js")), ...fs.readdirSync(path.join(dir, "shell")).filter(n => n.endsWith(".js")).map(n => "shell/" + n)];
+  for (const n of names) {
+    const src = file(n);
+    assert.doesNotMatch(src, /classList\.(add|remove|toggle)\(\s*["']ui-new["']|className\s*[+]?=[^;]*ui-new/, n + " leaves the class alone");
+    assert.doesNotMatch(src, /["']dvtt-ui["']|[?&]ui=|searchParams\.get\(["']ui["']\)|UiChoice|uiChoice/, n + " knows no other screens");
+  }
+  const server = fs.readFileSync(path.join(__dirname, "../server.js"), "utf8"), root = path.join(__dirname, "../..");
+  assert.doesNotMatch(server, /NEW_UI/);
+  for (const n of ["docker-compose.yml", "distribution/compose.yaml", "distribution/.env.example"]) assert.doesNotMatch(fs.readFileSync(path.join(root, n), "utf8"), /NEW_UI/, n);
+  assert.deepEqual(Object.keys(NewUi).sort(), ["FOLDER", "PAGES", "SCRIPTS", "STYLE"]);
 });
 
 // ---------- the table of places ----------
@@ -141,5 +126,5 @@ test("every page, and every script that draws controls, has a place", () => {
 test("the new interface's styles touch nothing unless it was chosen, and its files need no inline style or script", () => {
   const css = file("shell/shell.css").replace(/\/\*[\s\S]*?\*\//g, "");
   for (const m of css.matchAll(/([^{}]+)\{/g)) if (!m[1].trim().startsWith("@")) for (const s of m[1].split(/,(?![^(]*\))/)) assert.match(s.trim(), /^body\.ui-new\b/);
-  for (const n of ["choice.js", "shell.js", "parts.js", "sections.js", "sample.js", "library.js", "about.js", "table.js"]) assert.doesNotMatch(file("shell/" + n), /\.cssText|setAttribute\("style"|\bon[a-z]+=|innerHTML/);
+  for (const n of ["shell.js", "parts.js", "sections.js", "sample.js", "library.js", "about.js", "table.js"]) assert.doesNotMatch(file("shell/" + n), /\.cssText|setAttribute\("style"|\bon[a-z]+=|innerHTML/);
 });

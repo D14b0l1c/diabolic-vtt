@@ -80,11 +80,17 @@ test("in the new screens the banner keeps its own shape, and Home is one block t
   assert.match(css, /^body\.ui-new #join \{ display: block; padding: 0; place-items: normal; \}/m);
   // the card looks like the other panels of these screens
   assert.match(css, /^body\.ui-new #join \.card \{[^}]*background: var\(--panel\); border: 1px solid var\(--line\); border-radius: var\(--radius-card\); box-shadow: none; \}/m);
-  // Home: the card is as wide as the window and at least as high, and the banner spans it. It is never stretched (cover), never
-  // taller than its own shape gives and never cut to less than 4.8 wide to one high, which keeps the name and the line under it whole
+  // Home: the card is as wide as the window and at least as high, and the banner spans it from edge to edge, never stretched.
+  // Its sides and its top are never cut: the box is never higher than the picture's own shape gives (a third of the width), so
+  // cover fits the width, and the picture hangs from its top. Only its foot may be left out, and never the name or the line
+  // under it, whose foot lies at 58 in a hundred of the picture's height: the box is at least a 4.5th of the width high (67 in
+  // a hundred), and the fade begins no higher than a 4.8th of the width (62 in a hundred)
   assert.match(css, /^body\.ui-new #join\[data-ui-view=home\] \.card \{[^}]*min-height: 100vh; min-height: 100dvh; margin: 0;/m);
   const wide = css.match(/^body\.ui-new #join\[data-ui-view=home\] \.card \.join-banner \{([^}]*)\}/m);
-  assert.match(wide[1], /height: clamp\(calc\(100vw \/ 4\.8\), 42vh, calc\(100vw \/ 3\)\); aspect-ratio: auto; object-fit: cover; object-position: center 30%;/);
+  assert.match(wide[1], /height: clamp\(calc\(100vw \/ 4\.5\), 46vh, calc\(100vw \/ 3\)\); aspect-ratio: auto; object-fit: cover; object-position: center top;/);
+  assert.match(wide[1], /mask-image: linear-gradient\(to bottom, black max\(72%, calc\(100vw \/ 4\.8\)\), transparent\);/);
+  const LINE = 0.58; assert.ok(3 / 4.8 > LINE && 3 / 4.5 > 3 / 4.8, "the line is above the fade, and the fade inside the smallest box");
+  assert.doesNotMatch(css, /url\(/, "the styles bring no picture of their own");
   // the buttons grow with the window and stack on a narrow one; nothing of them has a fixed width
   assert.match(css, /^body\.ui-new #join \.ui-tiles \{[^}]*grid-template-columns: repeat\(auto-fit, minmax\(clamp\(200px, 21vw, 520px\), 1fr\)\);/m);
   // no section menu at the side or the foot: Back stands at the top left of every screen but Home

@@ -117,7 +117,7 @@ with the map and also appear in full on the token card. Settings â†’ Text size â
 ### Parts of the new screens
 
 The [new screens](new-interface.md) are put together from the parts in `client/shell/parts.js`; no screen makes its own. They
-use the tokens, sizes and keys of this page. Unless it runs with `NEW_UI=0`, the server shows them all with made-up things at
+use the tokens, sizes and keys of this page. The server shows them all with made-up things at
 `/shell/parts.html`.
 
 | Part | What it is | Rules |

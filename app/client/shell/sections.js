@@ -127,10 +127,12 @@
     let view = "home", wantCreate = false;
 
     // ----- Home -----
-    const cont = el("p", { id: "uiContinueLine" }), contGo = button("Play", () => goOn(), { class: "go", id: "uiContinue" });
+    const cont = el("p", { id: "uiContinueLine" }), contGo = button("Continue", () => goOn(), { class: "go", id: "uiContinue" });
+    // shown only when there is a game to go back to: with none, the Play button among the others is the way in
+    const contBox = el("div", { id: "uiContinueBox", hidden: true }, el("h2", { text: "Continue" }), el("div", { class: "ui-row" }, cont, contGo));
     const latelyList = el("ul", { class: "ui-items", id: "uiLately", "aria-label": "Games played lately" }), latelyBox = el("div", { hidden: true }, el("h2", { text: "Played lately" }), latelyList);
     const versionSays = el("p", { id: "uiVersion", class: "hint ui-version" });
-    const home = el("section", { class: "ui-part ui-home", "data-ui-view": "home" }, el("h2", { text: "Continue" }), el("div", { class: "ui-row" }, cont, contGo), latelyBox, versionSays);
+    const home = el("section", { class: "ui-part ui-home", "data-ui-view": "home" }, contBox, latelyBox, versionSays);
     // Home's buttons: one for each thing to do, all of one size, inside the card with the banner. A builder's button takes
     // the address of that builder's own link and is hidden while the link is (the builder is switched off on this server).
     const tiles = TILES.map(([name, line, to, hue]) => {
@@ -167,7 +169,7 @@
     const create = el("section", { class: "ui-part", "data-ui-view": "create" }, el("div", { id: "uiCreateWays", class: "ui-entries" }, CREATE.map(([title, line, what]) =>
       what === "campaigns" ? entry(title, line, el("p", {}, campaigns), campaignPage) : what ? entry(title, line, $(what), off()) : entry(title, line))));
     // ----- Library and Settings: filled by shell/library.js and shell/about.js, each read when it is shown -----
-    const library = el("section", { class: "ui-part", "data-ui-view": "library" }), settings = el("section", { class: "ui-part", "data-ui-view": "settings" }, $("#uiChoice"));
+    const library = el("section", { class: "ui-part", "data-ui-view": "library" }), settings = el("section", { class: "ui-part", "data-ui-view": "settings" });
     const filled = {
       library: win.UiLibrary ? win.UiLibrary.mount(library, doc, win, Parts, () => { go("create", true); campaigns.click(); }) : null,
       settings: win.UiAbout ? win.UiAbout.mount(settings, doc, win, Parts) : null
@@ -281,7 +283,7 @@
       const [running, list, session, version] = await Promise.all([ask("/api/games/running"), ask("/api/games", h), ask("/api/auth/session"), ask("/api/version")]), games = (list && list.games) || [];
       versionSays.textContent = versionLine(version); versionSays.hidden = !versionSays.textContent;
       signedAs = session; tvWay.textContent = tvSignIn(session); tvWay.hidden = !tvWay.textContent;
-      openGame = running; const line = continueLine(running, games); cont.textContent = line.text; contGo.textContent = line.button; backupsLine.hidden = !mineId(); tvAsk.hidden = signIns(session) || !(running && running.needsCode); campaignPage.hidden = !(running && running.campaignPage);
+      openGame = running; const line = continueLine(running, games); contBox.hidden = line.button === "Play"; cont.textContent = line.text; if (!contBox.hidden) contGo.textContent = line.button; backupsLine.hidden = !mineId(); tvAsk.hidden = signIns(session) || !(running && running.needsCode); campaignPage.hidden = !(running && running.campaignPage);
       const some = lately(games);
       latelyList.replaceChildren(...some.map(g => el("li", {}, el("span", { class: "ui-name", text: g.name }), el("span", { class: "hint ui-note", text: g.note }))));
       latelyBox.hidden = !some.length;

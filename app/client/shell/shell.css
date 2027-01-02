@@ -1,5 +1,8 @@
-/* The new interface's own styles (docs/new-interface.md): the shared parts of client/shell/parts.js. Loaded only in a browser
-   that chose the new screens; every rule begins with body.ui-new and uses the tokens of style.css. */
+/* The styles of the screens (docs/new-interface.md): the shared parts of client/shell/parts.js. Every rule begins with
+   body.ui-new, which the pages carry in their HTML, and uses the tokens of style.css. */
+/* Nothing of a page is shown before its screens are built (shell/shell.js marks it ready): the first thing painted is the
+   finished screen, never the parts it is made from. */
+body.ui-new:not(.ui-ready) > * { visibility: hidden; }
 /* links are gold: the accent of the first screen is a dark red that is hard to read on the dark page */
 body.ui-new :is(.ui-page, .ui-table, .ui-ask) a { color: var(--gold); }
 body.ui-new :is(.ui-page, .ui-table, .ui-ask) textarea { padding: 6px 10px; font: inherit; color: var(--ink); background: var(--control); border: 1px solid var(--control-edge); border-radius: var(--radius); }
@@ -109,7 +112,10 @@ body.ui-new .ui-back[hidden] { display: none; }
 body.ui-new #join[data-ui-view=home] .ui-body { padding: 0; }
 body.ui-new #join[data-ui-view=home] .ui-head { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 body.ui-new #join[data-ui-view=home] .card { position: relative; display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; margin: 0; border: 0; border-radius: 0; }
-body.ui-new #join[data-ui-view=home] .card .join-banner { flex: none; height: clamp(calc(100vw / 4.8), 42vh, calc(100vw / 3)); aspect-ratio: auto; object-fit: cover; object-position: center 30%; border-bottom: 0; mask-image: linear-gradient(to bottom, black 72%, transparent); }
+/* The picture spans the window from edge to edge. Its sides and its top are always whole; where the window is too low for
+   all of it, only its foot is left out, never more than what lies under the name and the line below it. The fade into the card
+   begins under that line (a 4.8th of the width from the top), or lower where more of the picture shows. */
+body.ui-new #join[data-ui-view=home] .card .join-banner { flex: none; height: clamp(calc(100vw / 4.5), 46vh, calc(100vw / 3)); aspect-ratio: auto; object-fit: cover; object-position: center top; border-bottom: 0; mask-image: linear-gradient(to bottom, black max(72%, calc(100vw / 4.8)), transparent); }
 body.ui-new #join[data-ui-view=home] .card .join-strip { position: relative; width: 100%; margin: -20px 0 0; padding: 14px clamp(14px, 2vw, 48px); box-sizing: border-box; }
 body.ui-new #join .ui-tiles { flex: 1; display: grid; grid-template-columns: repeat(auto-fit, minmax(clamp(200px, 21vw, 520px), 1fr)); grid-auto-rows: minmax(clamp(76px, 10vh, 200px), 1fr); gap: clamp(10px, 1vw, 24px); padding: 4px clamp(14px, 2vw, 48px) 14px; }
 body.ui-new #join:not([data-ui-view=home]) :is(.ui-tiles, .ui-gear), body.ui-new #join .card:has(> #playChoice:not([hidden])) .ui-tiles, body.ui-new #join .ui-tile[hidden] { display: none; }
@@ -123,7 +129,7 @@ body.ui-new #join .ui-gear { position: absolute; right: clamp(8px, 1vw, 24px); t
 body.ui-new #join .ui-gear:hover, body.ui-new #join .ui-gear:focus-visible { border-color: var(--gold); color: var(--gold); }
 body.ui-new #join .card > .ui-home { max-width: none; padding: 0 clamp(14px, 2vw, 48px) 12px; }
 body.ui-new #join .card > .ui-home h2 { margin-top: 4px; }
-body.ui-new #join .ui-part .hint.ui-version { max-width: none; margin: 8px 0 0; text-align: right; font-size: var(--fs-small); color: var(--dim); }
+body.ui-new #join .ui-part .hint.ui-version { max-width: none; min-height: 1.4em; margin: 8px 0 0; text-align: right; font-size: var(--fs-small); color: var(--dim); }
 body.ui-new #join:not([data-ui-view=home]) .card .join-banner { display: none; }
 body.ui-new #join .ui-part { max-width: none; }
 body.ui-new #join .ui-part :is(p, .hint) { max-width: 90ch; }

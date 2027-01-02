@@ -10,7 +10,6 @@ const path = require("node:path");
 const Library = require("../client/shell/library.js");
 const About = require("../client/shell/about.js");
 const Table = require("../client/shell/table.js");
-const Choice = require("../client/shell/choice.js");
 const Places = require("../client/shell/places.js");
 const NewUi = require("../engine/new-ui.js");
 const { apiFixture } = require("./api-test-kit.js");
@@ -18,7 +17,7 @@ const { apiFixture } = require("./api-test-kit.js");
 const file = n => fs.readFileSync(path.join(__dirname, "..", "client", n), "utf8");
 
 test("the three files load after the parts and before the frame starts them", () => {
-  const at = n => Choice.SCRIPTS.indexOf("shell/" + n);
+  const at = n => NewUi.SCRIPTS.indexOf("shell/" + n);
   for (const n of ["library.js", "about.js", "table.js"]) assert.ok(at(n) > at("parts.js") && at(n) < at("shell.js"), n);
 });
 
@@ -84,7 +83,7 @@ test("Settings shows the server, and never a secret", () => {
   const is = what => lines.find(l => l.what === what).is;
   assert.equal(is("Version"), "1.1.0"); assert.equal(is("Running for"), "2 hours"); assert.equal(is("Saving"), "Works, last at 2026-12-31 04:05 (UTC)");
   assert.equal(is("Tools"), "The table, maps, the Campaign Creator"); assert.equal(is("The builders' library"), "On"); assert.equal(is("Map Builder"), "Off");
-  assert.deepEqual(lines.filter(l => l.line).map(l => l.line), ["DVTT_GAME_STORAGE", "DVTT_TOOLS", "DVTT_BUILDERS", "DVTT_MAP_BUILDER", "DVTT_NEW_UI"]);
+  assert.deepEqual(lines.filter(l => l.line).map(l => l.line), ["DVTT_GAME_STORAGE", "DVTT_TOOLS", "DVTT_BUILDERS", "DVTT_MAP_BUILDER"]);
   assert.deepEqual(lines.filter(l => l.href).map(l => l.href), ["/api/docs"]);
   assert.equal(About.serverLines({}, { lastSaveOk: false }, null, null).find(l => l.what === "Saving").is, "The last save failed. Look at the server's log");
   assert.deepEqual([0, 59, 60, 3600, 90000, 200000].map(About.span), ["less than a minute", "less than a minute", "1 minute", "1 hour", "1 day", "2 days"]);
@@ -95,7 +94,7 @@ test("Settings shows the server, and never a secret", () => {
 });
 
 test("the addresses Library and Settings ask are answered by the server as the pages expect", async t => {
-  const f = await apiFixture(t, { env: { NEW_UI: "1" } });
+  const f = await apiFixture(t);
   const ask = async p => { const r = await f.get(p); return { status: r.status, body: await r.json() }; };
   const [version, health, running, session, kinds] = await Promise.all(["/api/version", "/api/health", "/api/games/running", "/api/auth/session", "/api/rules-catalog"].map(ask));
   for (const r of [version, health, running, session, kinds]) assert.equal(r.status, 200);

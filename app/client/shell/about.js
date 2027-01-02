@@ -28,7 +28,6 @@
       { what: "Tools", is: made.length ? made.join(", ").replace(/^./, c => c.toUpperCase()) : "Not told", line: "DVTT_TOOLS" },
       { what: "The builders' library", is: onOff(r.builders), line: "DVTT_BUILDERS" },
       { what: "Map Builder", is: onOff(r.mapBuilder), line: "DVTT_MAP_BUILDER" },
-      { what: "New screens", is: "On", line: "DVTT_NEW_UI" },
       { what: "Local AI", is: "Optional. Its state and steps are shown to the DM in a game, under Settings", line: "" },
       { what: "API", is: "Version " + (v.api || "1"), line: "", href: "/api/docs", link: "Open the API description" }
     ];
@@ -48,8 +47,7 @@
     const table = (id, label) => el("table", { class: "ui-facts", id, "aria-label": label });
     const access = table("uiAccess", "People and access"), server = table("uiServer", "The server");
     const say = el("p", { class: "hint", role: "status" });
-    const choice = into.querySelector("#uiChoice") || $("#uiChoice") || el("span");
-    into.replaceChildren(el("h2", { text: "This screen" }), screenBox, el("p", { class: "hint", text: "Kept in this browser only. In a game the same settings, and the look of the grid, are under Menu, Settings." }), choice,
+    into.replaceChildren(el("h2", { text: "This screen" }), screenBox, el("p", { class: "hint", text: "Kept in this browser only. In a game the same settings, and the look of the grid, are under Menu, Settings." }),
       el("h2", { text: "People and access" }), access, el("p", { class: "hint", text: "Sign-ins, when they are on, are managed by the DM in a game, under Settings." }),
       el("h2", { text: "The server" }), el("p", { class: "hint", text: "Shown only. The server reads its settings from the file .env when it starts: change the line named here, then start it again." }), server, say);
     const rows = lines => lines.map(l => el("tr", {}, el("th", { scope: "row", text: l.what }), el("td", {}, l.is, l.href && " ", l.href && el("a", { href: l.href, target: "_blank", rel: "noopener", text: l.link })), el("td", {}, l.line && el("code", { text: l.line }))));

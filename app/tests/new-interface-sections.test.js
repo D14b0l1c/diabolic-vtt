@@ -7,14 +7,14 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const Sections = require("../client/shell/sections.js");
-const Choice = require("../client/shell/choice.js");
+const NewUi = require("../engine/new-ui.js");
 const Places = require("../client/shell/places.js");
 const CLIENT = path.join(__dirname, "../client"), file = name => fs.readFileSync(path.join(CLIENT, name), "utf8");
 
 test("the sections are the five of the approved plan, in their order, and loaded before the frame", () => {
   assert.deepEqual(Sections.SECTIONS.map(s => s[1]), ["Home", "Play", "Create", "Library", "Settings"]);
-  assert.ok(Choice.SCRIPTS.indexOf("shell/sections.js") > Choice.SCRIPTS.indexOf("shell/parts.js"));
-  assert.ok(Choice.SCRIPTS.indexOf("shell/sections.js") < Choice.SCRIPTS.indexOf("shell/shell.js"));
+  assert.ok(NewUi.SCRIPTS.indexOf("shell/sections.js") > NewUi.SCRIPTS.indexOf("shell/parts.js"));
+  assert.ok(NewUi.SCRIPTS.indexOf("shell/sections.js") < NewUi.SCRIPTS.indexOf("shell/shell.js"));
 });
 
 test("an address names a section; anything else is Home", () => {
@@ -110,7 +110,6 @@ test("Create has the six entries of the plan, and each builder's link is one the
 });
 
 test("each builder's page has the one main part and the title the frame takes, and the menu leads back to the first screen", () => {
-  const NewUi = require("../engine/new-ui.js");
   for (const page of NewUi.PAGES.filter(p => p !== "index.html")) {
     const html = file(page);
     assert.equal(html.split("<main").length, 2, page); assert.match(html, /<body[^>]*>\s*<main[^>]*>\s*<p>.*<\/p>\s*<h1>[^<]+<\/h1>/, page + ": a line of links, then the title");
