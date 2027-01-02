@@ -88,3 +88,19 @@ both("what somebody has just the same already is known again, and another DM's o
   const plain = made.find(r => !made.some(o => Builder.pointsAt(o.kind, o.data).includes(r.kind + ":" + r.id))); await lib.remove(plain.kind, plain.id, plain.rev);
   assert.deepEqual((await lib.sift(come(), how)).fresh.map(t => t.name), [plain.name]);
 });
+
+both("a thing is filed under a name of its maker's choosing, which stays when its notes change and is nobody else's", async store => {
+  const lib = create({ store, kinds, nameOf: () => "Ann" });
+  const a = await make(lib, "spell", "Frost Ring", { own: { shelf: "  Mira's\nShop " + "x".repeat(80), notes: "cold" } }), shelf = a.own.shelf;
+  assert.equal(shelf, ("Mira's Shop " + "x".repeat(80)).slice(0, 60), "one line, up to 60 characters"); assert.equal(a.own.notes, "cold");
+  const b = await lib.put({ kind: "spell", id: a.id, rev: a.rev, own: { notes: "colder" } }); assert.deepEqual(b.own, { notes: "colder", shelf }, "what is not named stays");
+  const c = await lib.put({ kind: "spell", id: a.id, rev: b.rev, own: { shelf: "My Press" } }); assert.deepEqual(c.own, { notes: "colder", shelf: "My Press" });
+  await make(lib, "item", "Lamp");
+  assert.deepEqual((await lib.list({ filed: true })).map(t => [t.name, t.shelf, "data" in t, "own" in t]), [["Frost Ring", "My Press", false, false], ["Lamp", undefined, false, false]]);
+  assert.ok((await lib.list()).every(t => !("shelf" in t)), "only when it is asked for");
+  await lib.share([{ kind: "spell", id: a.id }], true);
+  const theirs = (await lib.list({ filed: true, who: "dm:ben" })).find(t => t.name === "Frost Ring"); assert.equal(theirs.keeper, "Ann"); assert.ok(!("shelf" in theirs), "another DM is not told where it is filed");
+  assert.equal((await lib.get("spell", a.id, "dm:ben")).own, undefined);
+  const copy = await lib.copy("spell", a.id); assert.equal(copy.own.shelf, "My Press", "a copy of one's own stays beside it");
+  const d = await lib.put({ kind: "spell", id: a.id, rev: (await lib.get("spell", a.id)).rev, own: { shelf: "", notes: "" } }); assert.equal(d.own, undefined, "an empty name takes it away");
+});

@@ -8,7 +8,8 @@
 // or delete it, and its owner's notes are not told (docs/shared-homebrew.md).
 //
 // A record is { kind, id, name, owner?, shared?, dmOnly?, data, own?, origin?, rev, createdAt, updatedAt }: data is the data of one entry of a homebrew file, and
-// id can be that entry's id. own is what its maker keeps with it and what never goes in a file (notes, for one).
+// id can be that entry's id. own is what its maker keeps with it and what never goes in a file (notes, for one). own.shelf is the name its
+// maker files it under on the Homebrew Builder's page (a creator, or a collection of their own): the maker's alone, in no file and in no game.
 //
 //   store   list({ kinds, withData })            the records by name, without data and own unless they are asked for
 //           get({ kind, id })                    one, whole, or null
@@ -34,7 +35,7 @@ const ID = /^[a-z0-9][a-z0-9-]{0,63}$/, OPERATION = /^[A-Za-z0-9][A-Za-z0-9._-]{
 // an id a homebrew file can use as it is: the first name and six characters by chance. A rename does not change it.
 const SIX = "abcdefghjkmnpqrstuvwxyz23456789";
 const idFor = name => (line(name, 120).normalize("NFKD").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+/, "").slice(0, 53).replace(/-+$/, "") || "thing") + "-" + Array.from({ length: 6 }, () => SIX[crypto.randomInt(SIX.length)]).join("");
-const LIMITS = Object.freeze({ each: 5000, atOnce: 500, bytes: 512 * 1024 });
+const LIMITS = Object.freeze({ each: 5000, atOnce: 500, bytes: 512 * 1024 }), SHELF = 60;
 const CHANGED = "This was changed on another screen since you opened it. Nothing was saved: open it again to see what it is now, or save yours as a copy.";
 
 const OWNER = "dm", ownerOf = r => r.owner || OWNER;
@@ -62,8 +63,8 @@ function create({ store, kinds, newId = idFor, nameOf = () => "Another DM" }) {
   // the maker's own notes and the part it plays: plain text
   function ownOf(v) {
     if (!record(v)) return undefined;
-    const notes = typeof v.notes === "string" ? v.notes.replace(/\r\n?/g, "\n").replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, "").trim().slice(0, 20000) : "", role = line(v.role, 20);
-    return notes || role ? { ...(role ? { role } : {}), ...(notes ? { notes } : {}) } : undefined;
+    const notes = typeof v.notes === "string" ? v.notes.replace(/\r\n?/g, "\n").replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, "").trim().slice(0, 20000) : "", role = line(v.role, 20), shelf = line(v.shelf, SHELF);
+    return notes || role || shelf ? { ...(role ? { role } : {}), ...(notes ? { notes } : {}), ...(shelf ? { shelf } : {}) } : undefined;
   }
   // where a thing comes from, as its file said: words only
   function originOf(v) {
@@ -86,9 +87,11 @@ function create({ store, kinds, newId = idFor, nameOf = () => "Another DM" }) {
     return ownerOf(r) === who ? r : no(403, "NOT_YOURS", r.name + " is " + nameOf(ownerOf(r)) + "'s. You can use it, or make a copy of your own and change that.");
   }
 
-  async function list({ kinds: wanted = [], withData = false, who = OWNER } = {}) {
+  // filed: each of the asker's own also says the name it is filed under (shelf), when it has one
+  async function list({ kinds: wanted = [], withData = false, filed = false, who = OWNER } = {}) {
     const of = wanted.length ? [...new Set(wanted)] : Object.keys(kinds); of.forEach(kindOf);
-    return (await store.list({ kinds: of, withData: withData === true })).filter(seenBy(who)).map(r => (withData === true ? whole : head)(r, who));
+    const told = r => (withData === true ? whole(r, who) : { ...head(r, who), ...(filed === true && ownerOf(r) === who && r.own && r.own.shelf ? { shelf: r.own.shelf } : {}) });
+    return (await store.list({ kinds: of, withData: withData === true || filed === true })).filter(seenBy(who)).map(told);
   }
   const get = async (kind, id, who = OWNER) => whole(await found(kind, id, who), who);
   // how many of each of these kinds there are, whoever keeps them: for asking whether there is room
@@ -122,7 +125,9 @@ function create({ store, kinds, newId = idFor, nameOf = () => "Another DM" }) {
   async function save({ kind, id, rev, ...change }, who = OWNER) {
     const old = await owned(kind, id, who); revision(rev);
     if (change.name !== undefined && !line(change.name, 120)) no(400, "NAME_NEEDED", "Give it a name.");
-    const given = Object.fromEntries(["name", "dmOnly", "data", "own"].filter(k => change[k] !== undefined).map(k => [k, change[k]])), c = checked(kind, { ...old, ...given, id });
+    const given = Object.fromEntries(["name", "dmOnly", "data", "own"].filter(k => change[k] !== undefined).map(k => [k, change[k]]));
+    if (record(given.own)) given.own = { ...old.own, ...given.own }; // what is not named stays: the notes of a thing that is filed elsewhere, the shelf of one whose notes change
+    const c = checked(kind, { ...old, ...given, id });
     return { ...whole((await put([{ ...c.record, ...marks(old), rev }]))[0], who), findings: c.findings };
   }
   const marks = r => ({ ...(r.owner ? { owner: r.owner } : {}), ...(r.shared ? { shared: true } : {}) });
@@ -225,4 +230,4 @@ function memoryStore({ now = () => new Date().toISOString() } = {}) {
   };
 }
 
-module.exports = { create, memoryStore, BuilderError, LIMITS, idFor };
+module.exports = { create, memoryStore, BuilderError, LIMITS, SHELF, idFor, line };
