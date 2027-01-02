@@ -83,7 +83,7 @@ test("the three community collections are in the game once installed, and in a n
     const card = await s.get(W + "/browse/entry?release=" + coll.release + "&key=" + encodeURIComponent(entry.key));
     assert.deepEqual([card.name, card.creator], [entry.name, "The Forgotten Guild"], kind);
     assert.ok(card[has], kind + " has its " + has);
-    assert.match(UI.cardHtml(card), /by The Forgotten Guild/);
+    assert.match(UI.cardHtml(card), /By The Forgotten Guild/); assert.doesNotMatch(UI.cardHtml(card), /https?:|Original post/, "the card names the creator and shows no address");
   }
   const [status] = await s.req(W + "/browse/entry?release=rel_" + "0".repeat(32) + "&key=hb-icearrowgames:item:none", { headers: s.dm });
   assert.equal(status, 404);
@@ -158,7 +158,7 @@ test("the panel's Browse by creator groups by kind, is searched, and nothing a f
   const c = { able: { operations: ["imports", "install", "sources"], game: "main" }, busy: "", message: "", sources: [], picked: {}, people: null, rooms: null, browse: creators, find: "", cards: {}, changed: () => false };
   const html = UI.HTML(c);
   assert.deepEqual([...html.matchAll(/<h4>(\w+) <small>/g)].map(m => m[1]), ["Items", "Spells", "Creatures", "Species", "Subclasses", "Other"]);
-  assert.match(html, /href="https:\/\/example\.org\/ann"/); assert.ok(!html.includes("javascript:") && !html.includes("Ann <b>"));
+  assert.doesNotMatch(html, /example\.org|target="_blank"[^>]*>(?!Homebrew Builder)/, "a creator is named; nothing leads outside the server"); assert.ok(!html.includes("javascript:") && !html.includes("Ann <b>"));
   const found = UI.HTML({ ...c, find: "spel" });
   assert.match(found, /data-key="hb-x:spell:Zap"[^>]*"><summary>Zap/); assert.match(found, /data-key="hb-x:magic-item:Ring"[^>]* hidden><summary>Ring/);
 });

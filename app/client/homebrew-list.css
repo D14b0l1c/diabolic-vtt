@@ -1,0 +1,52 @@
+/* Homebrew by creator: the one list and the one card (homebrew-list.js, docs/homebrew-builder.md). Colours, sizes and corners are the tokens of docs/ui-design-system.md. */
+.hbl { --hbl-gap: 12px; }
+.hbl .hbl-bar, .hb-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--hbl-gap, 12px); align-items: end; margin: 0 0 12px; }
+.hbl .hbl-bar[hidden] { display: none; }
+.hbl .hbl-find { grid-column: span 4; } .hbl .hbl-show { grid-column: span 2; }
+.hbl .hbl-bar label, .hb-grid label { display: flex; flex-direction: column; gap: 4px; min-width: 0; font-size: var(--fs-small); color: var(--dim); }
+.hbl .hbl-bar input, .hbl .hbl-bar select, .hb-grid input, .hb-grid select { width: 100%; min-height: 44px; box-sizing: border-box; font-size: var(--fs-field); }
+.hbl .bad { color: var(--bad); }
+.hbl .hbl-maker { margin: 0 0 10px; border: 1px solid var(--line); border-radius: var(--radius-card, 10px); background: var(--panel); }
+.hbl .hbl-maker > summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; min-height: 44px; box-sizing: border-box; padding: 10px 14px; cursor: pointer; overflow-wrap: anywhere; }
+.hbl .hbl-maker > summary:focus-visible, .hbl .hbl-card > summary:focus-visible, .hbl .hbl-how > summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.hbl .hbl-name { font-size: var(--fs-large); font-weight: 600; } .hbl summary small, .hbl .hbl-tab small { font-weight: 400; color: var(--dim); }
+.hbl .hbl-maker[open] > summary { border-bottom: 1px solid var(--line); }
+.hbl .hbl-use { margin: 10px 14px 0; color: var(--dim); } .hbl .hbl-use a { color: var(--gold); }
+.hbl .hbl-how { margin: 4px 14px 0; font-size: var(--fs-small); color: var(--dim); } .hbl .hbl-how > summary { display: inline-block; min-height: 32px; line-height: 32px; cursor: pointer; text-decoration: underline; } .hbl .hbl-how p { margin: 0 0 6px; max-width: 80ch; }
+.hbl .hbl-tabs { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 14px 4px; }
+.hbl .hbl-tab { min-height: 44px; padding: 6px 14px; background: transparent; color: var(--ink); border: 1px solid var(--control-edge, var(--line)); border-radius: var(--radius, 8px); font-size: var(--fs-body); cursor: pointer; }
+.hbl .hbl-tab[aria-pressed=true] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); } .hbl .hbl-tab[aria-pressed=true] small { color: inherit; }
+.hbl .hbl-panel { padding: 4px 14px 12px; } .hbl .hbl-group { margin: 8px 0 4px; font-size: var(--fs-small); font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--dim); }
+.hbl .hbl-card { border-bottom: 1px solid var(--line); } .hbl .hbl-card:last-child { border-bottom: 0; }
+.hbl .hbl-card > summary { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; min-height: 40px; padding: 4px 0; cursor: pointer; overflow-wrap: anywhere; }
+.hbl .hbl-card > summary input[type=checkbox] { width: 22px; height: 22px; flex: none; margin: 0; }
+.hbl .hbl-card[open] > summary { color: var(--gold); }
+.hbl .hbl-body { padding: 4px 0 14px; }
+/* the card */
+.hbl-cardbox { max-width: 1000px; padding: 14px 16px; background: var(--bg); border: 1px solid var(--control-edge, var(--line)); border-radius: var(--radius-card, 10px); box-shadow: 0 4px 14px var(--shadow, transparent); }
+.hbl-cardbox > header { margin: 0 0 10px; padding: 0 0 8px; border-bottom: 1px solid var(--line); }
+.hbl-cardbox h4 { margin: 0; font-family: var(--font-book, inherit); font-size: var(--fs-title); line-height: 1.2; color: var(--gold); overflow-wrap: anywhere; }
+.hbl-whose { margin: 4px 0 0; font-size: var(--fs-small); color: var(--dim); }
+.hbl-cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; } .hbl-cardbox.has-pics .hbl-cols { grid-template-columns: minmax(0, 80ch) minmax(180px, 300px); justify-content: space-between; }
+.hbl-main { min-width: 0; max-width: 80ch; }
+.hbl-facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px 14px; margin: 0 0 12px; padding: 10px 12px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius, 8px); }
+.hbl-facts div { min-width: 0; } .hbl-facts dt { font-size: var(--fs-small); color: var(--dim); } .hbl-facts dd { margin: 0; overflow-wrap: anywhere; }
+.hbl-text { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.55; } .hbl-page { overflow-wrap: anywhere; line-height: 1.5; }
+.hbl-page h5 { margin: 12px 0 4px; font-size: var(--fs-body); color: var(--gold); } .hbl-page h5.hbl-h1, .hbl-page h5.hbl-h2 { font-size: var(--fs-large); } .hbl-page p { margin: 0 0 8px; } .hbl-page ul { margin: 0 0 8px; padding-left: 20px; } .hbl-page hr { border: 0; border-top: 1px solid var(--line); }
+.hbl-table { border-collapse: collapse; margin: 0 0 8px; } .hbl-table th, .hbl-table td { padding: 4px 10px; border: 1px solid var(--line); text-align: center; }
+.hbl-pics { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+.hbl-pic { padding: 0; border: 1px solid var(--line); border-radius: var(--radius, 8px); background: none; cursor: zoom-in; overflow: hidden; min-height: 0; } .hbl-pic img { display: block; width: 100%; max-width: 300px; height: auto; }
+.hbl-pic:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.hbl-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 14px 0 0; padding: 10px 0 0; border-top: 1px solid var(--line); }
+.hbl-actions button, .hbl-actions select { min-height: 44px; } .hbl-actions label { display: inline-flex; align-items: center; gap: 6px; color: var(--dim); font-size: var(--fs-small); } .hbl-actions .hint { margin: 0; flex: 1 1 100%; }
+/* a picture large, and the list in a window */
+dialog.hbl-view, dialog.hbl-window { color: var(--ink); background: var(--panel); border: 1px solid var(--control-edge, var(--line)); border-radius: var(--radius-card, 10px); padding: 16px; }
+dialog.hbl-view::backdrop, dialog.hbl-window::backdrop { background: var(--scrim, rgba(0, 0, 0, .6)); }
+dialog.hbl-view { max-width: min(96vw, 1100px); } dialog.hbl-view h2 { margin: 0 0 8px; font-size: var(--fs-large); } dialog.hbl-view img { display: block; max-width: 100%; max-height: 74vh; margin: 0 auto; } dialog.hbl-view .hbl-actions { justify-content: center; border: 0; margin: 8px 0 0; padding: 0; }
+dialog.hbl-window { width: min(96vw, 1100px); max-height: 92vh; box-sizing: border-box; } dialog.hbl-window > header { display: flex; align-items: center; justify-content: space-between; gap: 12px; } dialog.hbl-window h2 { margin: 0; font-size: var(--fs-title); }
+dialog.hbl-window button, dialog.hbl-view button { min-height: 44px; }
+@media (max-width: 760px) {
+  .hbl .hbl-bar, .hb-grid { grid-template-columns: minmax(0, 1fr); } .hbl .hbl-find, .hbl .hbl-show, .hb-grid > * { grid-column: auto !important; }
+  .hbl-cardbox { padding: 12px; } .hbl-cardbox.has-pics .hbl-cols { grid-template-columns: minmax(0, 1fr); } .hbl-pics { flex-direction: row; flex-wrap: wrap; order: -1; } .hbl-pic img { max-width: 100%; max-height: 260px; width: auto; }
+  .hbl .hbl-tabs, .hbl .hbl-panel, .hbl .hbl-maker > summary { padding-left: 10px; padding-right: 10px; }
+}

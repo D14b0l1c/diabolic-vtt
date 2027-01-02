@@ -1,13 +1,12 @@
-// Diabolic VTT - the pictures a creator made for their homebrew (engine/homebrew-pictures.js on the server), always with whose they are and the
-// original post. Under an entry in Find and in Browse by creator, on the DM's monster card and under a carried item. A press opens one large; the DM can show it to the players
+// Diabolic VTT - the pictures a creator made for their homebrew (engine/homebrew-pictures.js on the server), always with whose they are: the
+// creator is named, and nothing here leads outside the server. Under an entry in Find and in Browse by creator, on the DM's monster card and under a carried item. A press opens one large; the DM can show it to the players
 // from there. html(query) answers what belongs to an entry, or a place that is filled when the server has answered. query: { id }, a key of the rules
 // lists or of the DM's monster list, { item }, the name of a thing a hero carries, or { post, name }, a text that names its original post. later(query) is the same
 // inside a <details>, asked for when that is opened.
 const HomebrewPictures = (() => {
   const h = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-  const web = u => (/^https:\/\/[^\s<>"]+$/.test(String(u)) ? String(u) : ""), own = u => /^\/homebrew-pictures\/[a-z0-9-]+\/[a-z0-9-]+\.webp$/.test(String(u));
-  const link = (u, text) => (web(u) ? `<a href="${h(u)}" target="_blank" rel="noopener noreferrer">${h(text)}</a>` : h(text));
-  const credit = s => `<span class="hbp-by">By ${link(s.page, s.by)}${web(s.post) ? " · " + link(s.post, "Original post") : ""}</span>`;
+  const own = u => /^\/homebrew-pictures\/[a-z0-9-]+\/[a-z0-9-]+\.webp$/.test(String(u));
+  const credit = s => `<span class="hbp-by">By ${h(s.by)}</span>`;
   const usable = s => (s && typeof s.by === "string" && s.by && Array.isArray(s.pictures) ? { ...s, pictures: s.pictures.filter(own) } : null);
   // told: { set, text } as the server answers it. otherwise: words for when nothing is written about the thing; without it only the pictures are shown
   function toldHtml(told, otherwise) {

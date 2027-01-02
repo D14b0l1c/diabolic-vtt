@@ -332,16 +332,18 @@
   // md, ownCard and HomebrewPictures are the page's own (notes.js, lookup.js, homebrew-pictures.js); without them the words stand as they are
   function cardHtml(e) {
     if (!e) return `<p class="hint">Reading...</p>`;
-    const words = e.option ? (typeof ownCard === "function" ? ownCard(e.option) : `<p>${esc(e.option.text || "")}</p>`) : typeof md === "function" ? md(e.page || "") : `<p>${esc(e.page || "")}</p>`;
-    return `<p class="hint">by ${esc(e.creator)}</p>${words}${e.credit && !String(e.page || e.option?.text || "").includes(e.credit) ? `<p class="hint">${esc(e.credit)}</p>` : ""}${e.key && typeof HomebrewPictures === "object" ? HomebrewPictures.html({ id: e.key }) : ""}`;
+    const o = e.option && { ...e.option, text: shown(e.option.text || "") }, text = shown(e.page || "");
+    const words = o ? (typeof ownCard === "function" ? ownCard(o) : `<p>${esc(o.text)}</p>`) : typeof md === "function" ? md(text) : `<p>${esc(text)}</p>`;
+    return `<p class="hint">By ${esc(e.creator)}</p>${words}${e.credit && !String(e.credit).includes(e.creator) ? `<p class="hint">${esc(shown(e.credit))}</p>` : ""}${e.key && typeof HomebrewPictures === "object" ? HomebrewPictures.html({ id: e.key }) : ""}`;
   }
-  const link = url => /^https:\/\//.test(url) ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(url.replace(/^https:\/\/(www\.)?/, "").replace(/\/$/, ""))}</a>` : "";
+  // A creator is named once, by the card; no address outside the server is shown (as in client/homebrew-list.js). What is kept is not changed.
+  const shown = t => String(t ?? "").replace(/\s*(?:(?:Created|Made|Written) by [^\n]{1,120}?[.!]?\s*)?Original post:\s*\S+\s*$/i, "").replace(/[ \t]*(?:(?:Created|Made|Written) by [^\n]{1,120}?[.!]?\s*)?Original post:\s*(?:https?:\/\/|www\.)\S+/gi, "").replace(/[ \t]?(?:https?:\/\/|www\.)[^\s<>"')\]]+/gi, "").replace(/\n{3,}/g, "\n\n").trimEnd();
   function browse(c) {
     if (!c.sources) return "";
     const list = !c.browse ? "" : !c.browse.length ? `<p class="hint">Nothing is installed yet.</p>` : `<label>Search <input data-w="find" type="search" value="${esc(c.find)}" placeholder="A name, a kind or a creator"></label>` + c.browse.map(maker => {
       const entries = maker.collections.flatMap(s => s.entries.map(e => ({ ...e, release: s.release })));
       return `<details data-w="creator" data-name="${esc(maker.creator)}"${c.open === maker.creator ? " open" : ""}><summary><b>${esc(maker.creator)}</b> <small>${count(entries.length, "entry", "entries")}${maker.collections.some(s => s.inGame) ? "" : " · not in this game"}</small></summary>
-        ${maker.links.length ? `<p>${maker.links.map(link).filter(Boolean).join(" · ")}</p>` : ""}${GROUPS.map(([title]) => {
+        ${GROUPS.map(([title]) => {
           const some = entries.filter(e => groupOf(e.kind) === title).sort((a, b) => a.name.localeCompare(b.name));
           return !some.length ? "" : `<section data-w="kind"><h4>${title} <small>${some.length}</small></h4>${some.map(e => `<details data-w="card" data-release="${esc(e.release)}" data-key="${esc(e.key)}" data-find="${esc([e.name, title, words(e.kind), maker.creator].join(" ").toLowerCase())}"${found(c.find, e.name, title, words(e.kind), maker.creator) ? "" : " hidden"}><summary>${esc(e.name)}${e.dmOnly ? " <small>DM only</small>" : ""}</summary><div class="note-body">${c.cards[e.release + " " + e.key] ? cardHtml(c.cards[e.release + " " + e.key]) : ""}</div></details>`).join("")}</section>`;
         }).join("")}</details>`;

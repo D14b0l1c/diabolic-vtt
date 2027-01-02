@@ -28,7 +28,7 @@ With the Workshop on, the DM has **Homebrew** on the Characters tab, under **Sav
 3. **Install** adds exactly the ticked entries. What is installed is in [every game](#in-every-game) at once.
 4. Under **Installed collections** you can choose another version for this game, or "not in this game", and press **Use these in this game**. You are asked first when
    a hero would lose something, and which one counts when two collections have the same entry.
-5. **Browse by creator** lists what is installed by who made it: items, spells, creatures, species, subclasses and the rest, with a search, a card for each entry and the creator's link when the file gives one. Nothing is changed there. The [Homebrew Builder](homebrew-builder.md#installed-homebrew-by-creator) page has the same list, without a game being joined.
+5. **Browse by creator** lists what is installed by who made it: items, spells, creatures, species, subclasses and the rest, with a search, and a card for each entry that names its creator. Nothing is changed there, and nothing leads outside the server. The [Homebrew Builder](homebrew-builder.md#homebrew-by-creator) page has the same list, without a game being joined.
 
 ## What happens to a file
 
@@ -300,7 +300,7 @@ Every collection has a name space of its own in the keys, so a thing never takes
 
 ### The creators' pictures
 
-The [community homebrew](../homebrew/README.md) comes with its creators' own cards and art. The game shows them where the thing itself is read, always with who made them and a link to the original post: under an entry in **Find** and in **Browse by creator**, on the DM's monster card, and under an item a hero carries. Press a picture to see it large. There the DM has **Show to players...**: it opens on the screens the DM chooses, with the creator's name under it.
+The [community homebrew](../homebrew/README.md) comes with its creators' own cards and art. The game shows them where the thing itself is read, always with the name of who made them, and without a link that leads outside the server: under an entry in **Find** and in **Browse by creator**, on the DM's monster card, and under an item a hero carries. Press a picture to see it large. There the DM has **Show to players...**: it opens on the screens the DM chooses, with the creator's name under it.
 
 A copy that was brought into the Homebrew Builder has the pictures too, as long as its text still ends with the original post. Pictures are not used as tokens, since a token has no room for the creator's name.
 

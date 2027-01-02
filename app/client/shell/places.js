@@ -90,7 +90,7 @@
     ["create.characters", "builder builder-core builder-equipment builder-spells characters hero-file-card hero-shelf saved-heroes"],
     ["create.monsters", "monster-builder monster-library"], ["create.encounters", "scaling-form scaling-panel"],
     ["create.homebrew", "homebrew-draft homebrew-page own-content send-homebrew"],
-    ["library.homebrew", "workshop"], ["settings.people", "sign-ins"], ["settings.server", "api-docs local-ai"],
+    ["library.homebrew", "homebrew-list workshop"], ["settings.people", "sign-ins"], ["settings.server", "api-docs local-ai"],
     ["table.top", "lookup"], ["table.strip", "initiative"], ["table.tools", "dm-dice"],
     ["table.actions", "fight hero-editor heal-ask improvised lore-boosts player sheet spell-buttons standard-sheet turn-helper"],
     ["table.card", "active-effects app creature-profile-view interact map-cards monsters token-quick-actions"],

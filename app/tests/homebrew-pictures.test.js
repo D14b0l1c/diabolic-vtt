@@ -48,7 +48,7 @@ test("every picture of the repository belongs to an entry and names its creator 
 
 test("the page draws no picture without its credit, and nothing a server's answer smuggles in", () => {
   const set = { name: "Glow <Ring>", by: "Mira's <b>Shop</b>", page: "javascript:alert(1)", post: post("one"), pictures: ["/homebrew-pictures/a/b-1.webp", "https://evil.example/x.webp", "/homebrew-pictures/a/\"onerror=.webp"] };
-  const html = View.setHtml(set); assert.equal(html.match(/<img/g).length, 1); assert.match(html, /By Mira&#39;s &lt;b&gt;Shop&lt;\/b&gt; · <a href="https:\/\/example\.org\/p\/one\/" target="_blank" rel="noopener noreferrer">Original post<\/a>/); assert.doesNotMatch(html, /javascript:|evil|onerror/);
+  const html = View.setHtml(set); assert.equal(html.match(/<img/g).length, 1); assert.match(html, /<span class="hbp-by">By Mira&#39;s &lt;b&gt;Shop&lt;\/b&gt;<\/span>$/); assert.doesNotMatch(html, /https?:|<a |Original post/, "the creator is named, and nothing leads outside the server"); assert.doesNotMatch(html, /javascript:|evil|onerror/);
   assert.equal(View.setHtml({ ...set, by: "" }), ""); assert.equal(View.setHtml(null), "");
   assert.match(View.viewHtml(set, 0, true), /data-gv="choose" data-kind="picture"[^>]*>Show to players/); assert.doesNotMatch(View.viewHtml(set, 0, false), /Show to players/); assert.match(View.viewHtml(set, 0, false), /By Mira/);
   assert.equal(View.toldHtml({ set: null, text: "" }, "Nothing is written."), "<p>Nothing is written.</p>"); assert.equal(View.toldHtml({ set: null, text: "It glows." }, "Nothing is written."), "<p>It glows.</p>"); assert.equal(View.toldHtml({ set: null, text: "It glows." }, ""), "");
@@ -70,7 +70,7 @@ test("in a game: Find, the monster's card, a carried item, and shown to the play
   const { creators } = (await s.req("/api/v1/workshop/browse", { cookie, headers: { "x-connection": dm.id } }))[1], listed = creators.find(m => m.creator === "Mira's Shop").collections[0].entries;
   for (const [name, n] of [["Glow Ring", 4], ["Small Glow", 1], ["Glow Worm", 1]]) { const { set } = await ask({ id: listed.find(e => e.name === name).key }); assert.deepEqual([set.name, set.by, set.pictures.length], [name, "Mira's Shop", n]); }
   globalThis.HomebrewPictures = { html: q => `<i>pictures of ${q.id}</i>` }; t.after(() => delete globalThis.HomebrewPictures);
-  assert.match(UI.cardHtml({ key: listed[0].key, name: listed[0].name, creator: "Mira's Shop", page: "Words." }), new RegExp(`by Mira&#39;s Shop.*Words\\..*<i>pictures of ${listed[0].key}</i>$`)); assert.doesNotMatch(UI.cardHtml(null), /pictures of/);
+  assert.match(UI.cardHtml({ key: listed[0].key, name: listed[0].name, creator: "Mira's Shop", page: "Words." }), new RegExp(`By Mira&#39;s Shop.*Words\\..*<i>pictures of ${listed[0].key}</i>$`)); assert.doesNotMatch(UI.cardHtml(null), /pictures of/);
   const carried = await ask({ item: "glow ring" }, player, theirs); assert.equal(carried.set.name, "Glow Ring"); assert.match(carried.text, /^What it does\./); assert.deepEqual(await ask({ item: "Torch" }, player, theirs), { set: null });
   // shown to everybody: under an address of its own, with whose it is
   const [status, why] = await s.act(cookie, { type: "grant", kind: "picture", ref: set.pictures[0], to: "all", show: true }, dm.id); assert.ok(status < 300, JSON.stringify(why));
